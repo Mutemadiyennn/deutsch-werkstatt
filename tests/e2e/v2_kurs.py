@@ -4,7 +4,8 @@ Kurs kipi (K-02; PM-144 md. 2, PM-145 md. 2). Kabul listesi:
   2. ünite seçilmeden 64. gün A1 kilidiyle kapalı; Ü2 seçilince 64. gün A1 sırası beklemeden açılır (gün kilidi açık sınanır)
   3. kurs günü değilse Bugün A1 yolunu verir; Kurs · Ünite 2 satırı bir dokunuş uzakta, dokununca Bugün ünitenin sıradaki gününü verir
   4. kurs gününde (bugünün hafta günü seçili) Bugün kendiliğinden ünitenin sıradaki gününü verir; BAŞLA o günü açar (kilit ekranı yok)
-  5. kurs hattında A1 yolu bir dokunuş uzakta; "Kurs yok" seçilince 64. gün yeniden kilitli, Bugün'de kurs satırı yok
+  5. Yol'da ünitenin haftası 'Kurs · Ünite 2 · açık' (kilitli değil), dokununca Bugün kurs hattında
+  5b. kurs hattında A1 yolu bir dokunuş uzakta; "Kurs yok" seçilince 64. gün yeniden kilitli, Bugün'de kurs satırı yok
   6. kurulumda seviye tespiti bekleyen öğrencide de kurs hattı açılır (tespit A1 hattını bekletir, kursu değil)
   7. açık + koyu, 390 ve 430; taşma yok
   python3 tests/e2e/v2_kurs.py [--browser webkit] [--device "iPhone 15"] [--shots /tmp/shots]
@@ -63,6 +64,16 @@ def main():
                 if vp["width"] == 430: shot(pg, f"kursum-{tema}")
                 pg.goto(base + "#/akis/64"); pg.wait_for_selector("[data-test=gun-kilitli], [data-test=akis], [data-test=akis-hata]", timeout=15000)
                 check(pg.locator("[data-test=gun-kilitli]").count() == 0, f"{ad} Ü2 seçilince 64. gün A1 sırası beklemeden açık")
+                print(f"{ad} 2b: Yol'da ünitenin haftası kilitli görünmez")
+                pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=yol]"); sekme_kok(pg, "yol")
+                pg.wait_for_selector("[data-test=hafta-10]", timeout=15000)
+                check(pg.get_attribute("[data-test=hafta-10]", "data-durum") == "kurs" and "Ünite 2" in pg.inner_text("[data-test=hafta-10]"), f"{ad} Yol: 10. hafta 'Kurs · Ünite 2 · açık' ({pg.inner_text('[data-test=hafta-10]')!r})")
+                if vp["width"] == 430: shot(pg, f"yol-kurs-haftasi-{tema}")
+                pg.click("[data-test=hafta-10]")
+                pg.wait_for_selector("[data-test=bugun-yol][data-hat=kurs] [data-test=gun-64]", timeout=15000)
+                check(True, f"{ad} Yol'daki kurs haftası Bugün'de kurs hattını açar")
+                pg.evaluate("() => { for (const k of Object.keys(sessionStorage)) if (k.startsWith('kurs-hat:')) sessionStorage.removeItem(k); }")
+                sekme_kok(pg, "ben")   # Bugün yeniden kurulsun (bugünkü elle seçim silindi)
                 print(f"{ad} 3: kurs günü değil → A1 yolu, kurs bir dokunuş uzakta")
                 bugun(pg, base)
                 check(pg.get_attribute("[data-test=bugun-yol]", "data-hat") == "temel", f"{ad} kurs günü değilken temel hat")

@@ -9,6 +9,8 @@ import { YOL_SANDIK_XP } from "../core/gorev.ts";
 import { Sandik } from "../ui/gorev.tsx";
 import type { ContentIndex, Gun } from "@dw/shared";
 import { useApp } from "../state.ts";
+import { hatSecimiYaz, useKursAyar } from "../services/kurs.ts";
+import { seciliUnite } from "../core/kurs.ts";
 import { loadM1Gun } from "../services/content.ts";
 import { gunBittiYaz, haftaSonuclari, ilerlemeOku, xpOku, type HaftaSonuc } from "../services/ilerleme.ts";
 import { gecilenGunler } from "../services/seviye.ts";
@@ -155,7 +157,8 @@ const KAYMA = [0, 44, 70, 44, 0, -44, -70, -44];
  * Yol haritası (B11a, D-114; PM #104 notu 1–3): gün bandı + kıvrılan hatta düğümler + yol sandıkları + tekrar düğümü.
  * Bugün sekmesinin kendisidir (`selam` gün bandına tek satır girer); `onBasla` şimdiki düğüme dokununca odak süresini başlatır.
  */
-export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun }: { plan: Plan; selam?: string; ek?: ComponentChildren; onBasla?: () => void; yalnizBugun?: boolean }) {
+export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs }: { plan: Plan; selam?: string; ek?: ComponentChildren; onBasla?: () => void; yalnizBugun?: boolean;
+  /** K-02: seçili kurs ünitesi (Yol'da haftası kilitli görünmez) */ kurs?: { hafta: number; unite: number } | null }) {
   const [acik, setAcik] = useState<Set<string>>(new Set());
   useEffect(() => { void yolSandiklari().then(setAcik); }, []);
   // Bugün sekmesinde yalnızca bugünün günü (inceleme #108 2. tur P1-1): BAŞLA ilk ekranda; ekran dışındaysa ortaya kaydırılır
@@ -268,6 +271,11 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun }: { plan: Pla
   // önceki / sonraki hafta tek satır (md. 2): biten hafta dokununca günlerini açar (dosya yüklenmez: gün adı, Rehber, test)
   const haftaSatiri = (h: Plan["haftalar"][number]) => {
     const ac = acikHafta.has(h.hafta);
+    // K-02: Ben → Kursum'da seçilen ünitenin haftası A1 sırasını beklemez; satır onu söyler ve Bugün'de kurs hattını açar
+    if (h.durum === "kilitli" && kurs && kurs.hafta === h.hafta) return (
+      <a class="card row hafta-satir kurs" href="#/today" data-test={`hafta-${h.hafta}`} data-durum="kurs" onClick={() => hatSecimiYaz("kurs")} style={{ "--vurgu": haftaRengi(h.hafta), textDecoration: "none", color: "inherit" } as Record<string, string>}>
+        <span class="grow"><b>{h.hafta}. hafta</b> <span class="small muted">· Kurs · Ünite {kurs.unite} · açık</span></span><Icon name="next" size={18} stroke={2.5} />
+      </a>);
     if (h.durum === "kilitli") return (
       <section class="card row hafta-satir kilitli" data-test={`hafta-${h.hafta}`} data-durum="kilitli" style={{ "--vurgu": haftaRengi(h.hafta) } as Record<string, string>}>
         <span class="grow"><b>{h.hafta}. hafta</b> <span class="small muted">· {h.gunler.length} gün · önceki hafta bitince açılır</span></span><Icon name="lock" size={18} label="kilitli" />
@@ -315,9 +323,12 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun }: { plan: Pla
 
 export function YolEkrani() {
   const { plan, err, yok, yenile } = usePlan();
+  const { index } = useApp();
+  const kursAyar = useKursAyar();
+  const kurs = kursAyar && index ? seciliUnite(kursAyar, index.kurs) : null;
   if (err) return <div class="stack"><TopBar title="Yol" /><ErrorPanel message={err} onRetry={yenile} /></div>;
   if (yok) return <div class="stack"><TopBar title="Yol" /><section class="card"><p>İlk Hafta'nın günleri hazırlanıyor.</p></section></div>;
   if (!plan) return <Loading />;
   const h = haftaOf(plan.simdi?.day ?? plan.gunler[plan.gunler.length - 1]?.day ?? 1);
-  return <div class="stack"><TopBar title={h === 1 ? "İlk Hafta" : "Yol"} /><YolHarita plan={plan} /></div>;
+  return <div class="stack"><TopBar title={h === 1 ? "İlk Hafta" : "Yol"} /><YolHarita plan={plan} kurs={kurs} /></div>;
 }
