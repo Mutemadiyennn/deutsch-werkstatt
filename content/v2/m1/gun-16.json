@@ -382,7 +382,7 @@
     {
      "kart": "lx:Familienname",
      "de": "Können Sie den Familiennamen buchstabieren?",
-     "tr": "Soyadını harf harf söyleyebilir misiniz?",
+     "tr": "Soyadınızı harf harf söyleyebilir misiniz?",
      "accepted": [
       "Können Sie den Familiennamen buchstabieren?",
       "Können Sie bitte den Familiennamen buchstabieren?",
@@ -727,7 +727,9 @@
      "accepted": [
       "Die Postleitzahl ist acht, fünf, null, vier, neun.",
       "Die Postleitzahl ist acht fünf null vier neun.",
-      "Postleitzahl: acht, fünf, null, vier, neun."
+      "Postleitzahl: acht, fünf, null, vier, neun.",
+      "Meine Postleitzahl ist acht, fünf, null, vier, neun.",
+      "Die Postleitzahl ist fünfundachtzig, null, neunundvierzig."
      ]
     }
    ],
@@ -1991,7 +1993,7 @@
    {
     "id": "m1:16:s12",
     "k": "guided_response",
-    "situation_tr": "Kursta Ioana'nın kayıt kâğıdını dolduruyorsun. Adını yazdın. Şimdi ona soyadını ve posta kodunu sor.",
+    "situation_tr": "Kursta arkadaşın Ioana'nın kayıt formunu dolduruyorsun. Adını yazdın. Şimdi ona soyadını ve posta kodunu sor. Ona sen dersin.",
     "prompt_de": "Ja, bitte? Was noch?",
     "accepted": [
      "Wie ist dein Familienname? Und wie ist deine Postleitzahl?",
@@ -2000,7 +2002,7 @@
      "Wie ist dein Familienname, bitte? Und deine Postleitzahl?",
      "Dein Familienname, bitte? Und die Postleitzahl?"
     ],
-    "why_tr": "**Familienname** soyadı, **Postleitzahl** posta kodu. Arkadaşına **dein**, **deine** dersin; **Postleitzahl** dişil: **deine Postleitzahl**."
+    "why_tr": "**Familienname** soyadı, **Postleitzahl** posta kodu. Arkadaşına **dein Familienname** ve **deine Postleitzahl** dersin."
    }
   ],
   "sesli": [

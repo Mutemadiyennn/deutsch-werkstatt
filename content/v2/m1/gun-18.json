@@ -578,7 +578,7 @@
     {
      "kart": "lx:Post",
      "de": "Ich glaube, die Post kommt um zehn.",
-     "tr": "Sanırım posta onda geliyor.",
+     "tr": "Sanırım posta saat onda geliyor.",
      "accepted": [
       "Ich glaube, die Post kommt um zehn.",
       "Ich glaube, die Post kommt um zehn Uhr.",
@@ -1903,16 +1903,16 @@
    {
     "id": "m1:18:s12",
     "k": "guided_response",
-    "situation_tr": "Komşun soruyor: mektup geldi mi? Mektubu bulamadığını ve postanın bugün gelmediğini sandığını söyle.",
+    "situation_tr": "Komşun soruyor: mektup geldi mi? Mektubu bulamadığını söyle. Sonra postanın bugün gelmediğini sandığını ekle.",
     "prompt_de": "Ist der Brief da?",
     "accepted": [
      "Ich finde den Brief nicht. Ich glaube, die Post kommt heute nicht.",
      "Ich finde den Brief nicht. Die Post kommt heute nicht, glaube ich.",
      "Nein, ich finde den Brief nicht. Ich glaube, die Post kommt heute nicht.",
      "Ich finde den Brief nicht. Ich glaube, heute kommt die Post nicht.",
-     "Nein. Ich glaube, die Post kommt heute nicht."
+     "Nein, ich finde den Brief nicht. Die Post kommt heute nicht, glaube ich."
     ],
-    "why_tr": "**Ich finde … nicht** bulamıyorum demek. **Ich glaube,** sonrasında fiil ikinci sırada kalır: **die Post kommt**."
+    "why_tr": "**Ich finde den Brief nicht** mektubu bulamıyorum demek. **Ich glaube** sanırım demek."
    }
   ],
   "sesli": [
