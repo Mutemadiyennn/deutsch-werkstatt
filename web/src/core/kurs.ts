@@ -36,10 +36,11 @@ export function kursGunuAcik(day: number, a: KursAyar, kurs: readonly KursUnite[
 export const kursGunuMu = (a: KursAyar, t: Date) => a.gunler.includes(isoGun(t));
 /**
  * Bugün hangi hat: öğrencinin bugün için elle seçtiği hat önce gelir; yoksa kurs gününde kurs, öbür günlerde temel.
- * Ünite seçili değilse (ya da pakette yoksa) her zaman temel.
+ * Ünite seçili değilse (ya da pakette yoksa) ya da ünitenin bütün günleri bittiyse her zaman temel: Bugün'de BAŞLA'sız,
+ * bitmiş bir gün gösterilmez (inceleme #298 P1-1).
  */
-export function bugunHat(a: KursAyar, kurs: readonly KursUnite[], t: Date, secim?: Hat | null): Hat {
-  if (!seciliUnite(a, kurs)) return "temel";
+export function bugunHat(a: KursAyar, kurs: readonly KursUnite[], t: Date, secim?: Hat | null, uniteBitti = false): Hat {
+  if (!seciliUnite(a, kurs) || uniteBitti) return "temel";
   if (secim === "kurs" || secim === "temel") return secim;
   return kursGunuMu(a, t) ? "kurs" : "temel";
 }

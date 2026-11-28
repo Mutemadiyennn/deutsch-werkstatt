@@ -80,11 +80,25 @@ export function Today() {
   // tekrar yolun sonunda, "Duyduğum kelime" ve mevsim dersi Öğren'de.
   // K-02 kurs günü kuralı (PM-144 md. 2): kurs gününde kurs ünitesinin sıradaki günü, öbür günlerde temel hat (A1 yolu);
   // öbür hat bir dokunuş uzakta. Kurs hattı seviye tespitini beklemez (ünite A1 sırasından bağımsız açılır).
-  const hat: Hat = kursAyar ? bugunHat(kursAyar, index?.kurs ?? [], new Date(now), hatSecim) : "temel";
+  // ünite bittiyse (planında sıradaki gün yok) kurs gününde de A1 yolu (inceleme #298 P1-1)
+  const uniteBitti = !!kursPlan.plan && !kursPlan.plan.simdi;
+  const hat: Hat = kursAyar ? bugunHat(kursAyar, index?.kurs ?? [], new Date(now), hatSecim, uniteBitti) : "temel";
   const kursta = hat === "kurs" && !!kursUnite;
   const aktif = kursta ? kursPlan.plan : m1;
   const gizle = !kursta && tespitBekliyor;
   const hatDegis = (h: Hat) => { hatSecimiYaz(h); setHatSecim(h); scrollTo(0, 0); };
+  // öbür hat gün bandının hemen altında, ilk ekranda (inceleme #298 P2-1); ünite bittiyse yeni ünite seçimine götüren tek satır
+  const hatSatiri = !kursUnite ? undefined : kursta
+    ? <button type="button" class="hat-degis" data-test="hat-temel" onClick={() => hatDegis("temel")}>
+        <span class="grow"><b>A1 yolu</b><span>{m1?.simdi ? `${m1.simdi.day}. gün · ${m1.simdi.title_tr}` : "Temel yolun"}</span></span><span aria-hidden="true">›</span>
+      </button>
+    : uniteBitti
+      ? <a class="hat-degis" href="#/ben/kurs" data-test="kurs-unite-bitti" style={{ textDecoration: "none" }}>
+          <span class="grow"><b>Kurs · Ünite {kursUnite.unite} bitti</b><span>Ben → Kursum'dan yeni üniteyi seç</span></span><span aria-hidden="true">›</span>
+        </a>
+      : <button type="button" class="hat-degis" data-test="hat-kurs" onClick={() => hatDegis("kurs")}>
+          <span class="grow"><b>Kurs · Ünite {kursUnite.unite}</b><span>{kursPlan.plan?.simdi ? `${kursPlan.plan.simdi.day}. gün · ${kursPlan.plan.simdi.title_tr}` : kursUnite.konu_tr}</span></span><span aria-hidden="true">›</span>
+        </button>;
   // ayar okunmadan hat seçilmez (bir an A1 yolu görünüp kursa atlamasın)
   if (m1 && !kursAyar) return <div class="stack today bugun-yol" data-test="bugun-yol-bekle"><LoadingCard lines={2} /></div>;
   if (m1) return (
@@ -96,15 +110,8 @@ export function Today() {
       {kursta && !aktif && !kursPlan.err && <LoadingCard lines={2} />}
       {!gizle && aktif && <GorevSeridi plan={aktif} />}
       {!gizle && aktif && <YolHarita yalnizBugun plan={aktif} selam={`${greetDe} ${greetTr}${profile.displayName ? `, ${profile.displayName}` : ""}.`}
-        ek={<>{kursta && <span class="gun-bant-kurs" data-test="kurs-rozet">Kurs · Ünite {kursUnite!.unite}</span>}{examOn && <span class="gun-bant-sinav" data-test="exam-badge">B1{exam !== null ? `: ${exam} gün` : ""}</span>}</>} onBasla={devam} />}
-      {kursta && aktif && !aktif.simdi && <p class="small" data-test="kurs-unite-bitti">Ünite {kursUnite!.unite} bitti. Kurs ilerleyince Ben → Kursum'da yeni üniteyi seç.</p>}
-      {kursUnite && (kursta
-        ? <button type="button" class="hat-degis" data-test="hat-temel" onClick={() => hatDegis("temel")}>
-            <span class="grow"><b>A1 yolu</b><span>{m1.simdi ? `${m1.simdi.day}. gün · ${m1.simdi.title_tr}` : "Temel yolun"}</span></span><span aria-hidden="true">›</span>
-          </button>
-        : <button type="button" class="hat-degis" data-test="hat-kurs" onClick={() => hatDegis("kurs")}>
-            <span class="grow"><b>Kurs · Ünite {kursUnite.unite}</b><span>{kursPlan.plan?.simdi ? `${kursPlan.plan.simdi.day}. gün · ${kursPlan.plan.simdi.title_tr}` : kursUnite.konu_tr}</span></span><span aria-hidden="true">›</span>
-          </button>)}
+        ek={<>{kursta && <span class="gun-bant-kurs" data-test="kurs-rozet">Kurs · Ünite {kursUnite!.unite}</span>}{examOn && <span class="gun-bant-sinav" data-test="exam-badge">B1{exam !== null ? `: ${exam} gün` : ""}</span>}</>} onBasla={devam} bantAlti={hatSatiri} />}
+      {gizle && hatSatiri}
       {!gizle && aktif && <GunSonu plan={aktif} />}
     </div>
   );

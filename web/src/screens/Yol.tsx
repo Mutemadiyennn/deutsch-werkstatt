@@ -63,7 +63,8 @@ export function usePlan(): { plan: Plan | null; err: string | null; yok: boolean
       const ilkGun = durumlar[0]!.day;
       const once = days.filter((d) => d < ilkGun).map((d) => gunOzeti(d, ozet.get(d)!.title_tr, true, atlanan.has(d)));
       // eksik dosya: o günden sonrası yola girmez (ileri gün atlanmaz); yoksa sonraki haftalar kilitli özet
-      const sonra = eksik >= 0 ? [] : days.filter((d) => haftaOf(d) > hafta).map((d) => gunOzeti(d, ozet.get(d)!.title_tr, false));
+      // ileri haftalarda kalıcı olarak bitmiş gün (kurs kipinde bitirilen ünite) "bitti" taşır: Yol onu kilitli göstermez (inceleme #298 P2-4)
+      const sonra = eksik >= 0 ? [] : days.filter((d) => haftaOf(d) > hafta).map((d) => gunOzeti(d, ozet.get(d)!.title_tr, bitenler.has(d)));
       const y = yol([...once, ...durumlar, ...sonra]);
       const testler = new Set(Object.keys(index.files.hafta ?? {}).map(Number));
       setPlan({ ...y, sonraki: siradaki(y.simdi), xp, eksik: eksik >= 0, haftalar: haftalara(y.gunler), testler, sonuclar,
@@ -157,7 +158,8 @@ const KAYMA = [0, 44, 70, 44, 0, -44, -70, -44];
  * Yol haritası (B11a, D-114; PM #104 notu 1–3): gün bandı + kıvrılan hatta düğümler + yol sandıkları + tekrar düğümü.
  * Bugün sekmesinin kendisidir (`selam` gün bandına tek satır girer); `onBasla` şimdiki düğüme dokununca odak süresini başlatır.
  */
-export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs }: { plan: Plan; selam?: string; ek?: ComponentChildren; onBasla?: () => void; yalnizBugun?: boolean;
+export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlti }: { plan: Plan; selam?: string; ek?: ComponentChildren; onBasla?: () => void; yalnizBugun?: boolean;
+  /** Bugün'de gün bandının hemen altına giren satır (K-02: öbür hat) */ bantAlti?: ComponentChildren;
   /** K-02: seçili kurs ünitesi (Yol'da haftası kilitli görünmez) */ kurs?: { hafta: number; unite: number } | null }) {
   const [acik, setAcik] = useState<Set<string>>(new Set());
   useEffect(() => { void yolSandiklari().then(setAcik); }, []);
@@ -211,6 +213,7 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs }: { pla
               </div>
               <a class="rehber-btn" href={`#/rehber/${g.day}`} data-test={`rehber-${g.day}`} aria-label={`${g.day}. günün rehberi: hedef ve kelimeler`}>Rehber</a>
             </div>
+            {bantAlti && yalnizBugun && <div class="bant-alti">{bantAlti}</div>}
             <ol class="dugumler">
               {g.adimlar.flatMap((a, ai) => {
                 const kay = KAYMA[sira++ % KAYMA.length]!;
@@ -276,7 +279,7 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs }: { pla
       <a class="card row hafta-satir kurs" href="#/today" data-test={`hafta-${h.hafta}`} data-durum="kurs" onClick={() => hatSecimiYaz("kurs")} style={{ "--vurgu": haftaRengi(h.hafta), textDecoration: "none", color: "inherit" } as Record<string, string>}>
         <span class="grow"><b>{h.hafta}. hafta</b> <span class="small muted">· Kurs · Ünite {kurs.unite} · açık</span></span><Icon name="next" size={18} stroke={2.5} />
       </a>);
-    if (h.durum === "kilitli") return (
+    if (h.durum === "kilitli" && !h.gunler.every((g) => g.bitti)) return (
       <section class="card row hafta-satir kilitli" data-test={`hafta-${h.hafta}`} data-durum="kilitli" style={{ "--vurgu": haftaRengi(h.hafta) } as Record<string, string>}>
         <span class="grow"><b>{h.hafta}. hafta</b> <span class="small muted">· {h.gunler.length} gün · önceki hafta bitince açılır</span></span><Icon name="lock" size={18} label="kilitli" />
       </section>);

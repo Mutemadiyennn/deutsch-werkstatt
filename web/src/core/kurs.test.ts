@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { gunKilitli } from "./gun.ts";
 import { ayarOku, bugunHat, gunlerMetni, isoGun, kursGunuAcik, seciliUnite, uniteGunleri, type KursUnite } from "./kurs.ts";
 
 const KURS: KursUnite[] = [{ unite: 2, hafta: 10, ilk: 64, son: 70, konu_tr: "Çalışmak ve öğrenmek" }];
@@ -43,5 +44,19 @@ describe("kurs kipi (K-02)", () => {
     expect(gunlerMetni([1])).toBe("Pazartesi");
     expect(gunlerMetni([1, 3, 5])).toBe("Pazartesi, Çarşamba ve Cuma");
     expect(gunlerMetni([1, 3], true)).toBe("Pzt, Çar");
+  });
+  it("ünite bittiyse kurs gününde de temel; elle 'kurs' seçimi de bitmiş üniteye götürmez (inceleme #298 P1-1)", () => {
+    const a = { unite: 2, gunler: [1] };
+    expect(bugunHat(a, KURS, PZT, null, true)).toBe("temel");
+    expect(bugunHat(a, KURS, PZT, "kurs", true)).toBe("temel");
+    expect(bugunHat(a, KURS, PZT, null, false)).toBe("kurs");
+  });
+  it("kurs günlerini bitirmek A1 kilidini açmaz (inceleme #298 P2-7)", () => {
+    const days = [...Array.from({ length: 56 }, (_, i) => i + 1), 64, 65, 66, 67, 68, 69, 70, 71];
+    const bitenler = new Set([1, 64, 65, 66, 67, 68, 69, 70]);
+    expect(gunKilitli(2, days, bitenler)).toBe(false);
+    expect(gunKilitli(3, days, bitenler)).toBe(true);
+    expect(gunKilitli(71, days, bitenler)).toBe(true);
+    expect(kursGunuAcik(71, { unite: 2, gunler: [] }, KURS)).toBe(false);
   });
 });
