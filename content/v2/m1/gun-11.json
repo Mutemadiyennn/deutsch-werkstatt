@@ -52,7 +52,9 @@
   "lx:Glückwunsch",
   "lx:unterschreiben",
   "lx:reparieren",
-  "lx:fernsehen"
+  "lx:fernsehen",
+  "lx:Frühstück",
+  "lx:Tee"
  ],
  "halkalar": [
   {
@@ -62,7 +64,9 @@
     "lx:aufstehen",
     "lx:frühstücken",
     "lx:Bus",
-    "lx:fahren"
+    "lx:fahren",
+    "lx:Frühstück",
+    "lx:Tee"
    ],
    "kaliplar": [
     {
@@ -72,6 +76,10 @@
     {
      "de": "Ich fahre mit dem Bus. – Fährst du …? – Der Bus fährt um …",
      "tr": "Otobüsle gidiyorum. – … gidiyor musun? – Otobüs saat …ta kalkıyor."
+    },
+    {
+     "de": "Einen Tee, bitte. – Ich möchte Tee.",
+     "tr": "Bir çay, lütfen. – Çay istiyorum."
     }
    ],
    "gorev_cumleleri": [
@@ -153,6 +161,46 @@
       "Fährst du heute mit dem Bus, Tobi?",
       "Tobi, fährst du heute mit dem Bus?",
       "Fährst du heute auch mit dem Bus, Tobi?"
+     ]
+    },
+    {
+     "kart": "lx:Frühstück",
+     "de": "Das Frühstück ist im Büro.",
+     "tr": "Kahvaltı ofiste.",
+     "accepted": [
+      "Das Frühstück ist im Büro.",
+      "Das Frühstück ist heute im Büro.",
+      "Heute ist das Frühstück im Büro."
+     ]
+    },
+    {
+     "kart": "lx:Frühstück",
+     "de": "Das Frühstück ist gut!",
+     "tr": "Kahvaltı güzel!",
+     "accepted": [
+      "Das Frühstück ist gut!",
+      "Das Frühstück ist gut.",
+      "Das Frühstück ist sehr gut!"
+     ]
+    },
+    {
+     "kart": "lx:Tee",
+     "de": "Einen Tee, bitte.",
+     "tr": "Bir çay, lütfen.",
+     "accepted": [
+      "Einen Tee, bitte.",
+      "Einen Tee, bitte!",
+      "Bitte einen Tee."
+     ]
+    },
+    {
+     "kart": "lx:Tee",
+     "de": "Ich möchte Tee, bitte.",
+     "tr": "Çay istiyorum, lütfen.",
+     "accepted": [
+      "Ich möchte Tee, bitte.",
+      "Ich möchte bitte Tee.",
+      "Tee, bitte. Ich möchte Tee."
      ]
     }
    ],
@@ -1541,11 +1589,27 @@
      "Guten Morgen! Zehn Semmeln und zwei Brote, bitte. Ich habe Gäste."
     ],
     "why_tr": "**Ich möchte** ile iste. **Brot**, çoklukta **Brote**."
+   },
+   {
+    "id": "m1:11:s12",
+    "k": "guided_response",
+    "situation_tr": "Ofiste kahvaltı var. Tobi sana ne içmek istediğini soruyor. Çay istediğini söyle.",
+    "prompt_de": "Frühstück im Büro! Was möchtest du?",
+    "accepted": [
+     "Tee, bitte.",
+     "Ich möchte Tee, bitte.",
+     "Einen Tee, bitte.",
+     "Ich möchte einen Tee, bitte.",
+     "Ich hätte gern Tee.",
+     "Ich hätte gern einen Tee."
+    ],
+    "why_tr": "**Tee** çay demek. Kısa cevap yeter: **Tee, bitte.** Kibar istersen **Ich möchte Tee, bitte.**"
    }
   ],
   "sesli": [
    "m1:11:s9",
-   "m1:11:s10"
+   "m1:11:s10",
+   "m1:11:s12"
   ],
   "dikte": [
    "m1:11:s1",
