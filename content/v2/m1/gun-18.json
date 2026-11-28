@@ -2059,5 +2059,35 @@
    "m1:18:s3",
    "m1:18:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:18:k1",
+      "durum_tr": "Kuaför Luka'yı aradın. Pazartesi vakti olmadığını söylüyor.",
+      "gorev_tr": "Başka bir randevu iste. Sonra dükkânın sabah kaçta açıldığını sor.",
+      "soru_de": "Am Montag habe ich leider keine Zeit.",
+      "konusan": "ch:petrovic",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "başka randevu iste", "kaliplar": ["Könnten Sie mir einen anderen Termin geben?", "Geht auch ein anderer Tag?", "Haben Sie einen anderen Termin?"]},
+        {"id": "h2", "tr": "açılış saatini sor", "kaliplar": ["Wann machen Sie auf?", "Um wie viel Uhr machen Sie auf?", "Wann machen Sie morgen auf?"]}
+      ],
+      "ornek_de": "Geht auch ein anderer Tag? Wann machen Sie auf?",
+      "ornek_tr": "Başka bir gün de olur mu? Saat kaçta açıyorsunuz?"
+    },
+    {
+      "id": "m1:18:k2",
+      "durum_tr": "Kursun önünde Ioana çantasını karıştırıyor. Kimlik kartını bulamıyor.",
+      "gorev_tr": "Kimlik kartının nerede olabileceğini söyle. Sonra sınavın bugün olup olmadığını sor.",
+      "soru_de": "Ich finde meinen Ausweis nicht!",
+      "konusan": "ch:popescu",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kartın nerede olabileceğini söyle", "kaliplar": ["Ich glaube, ___.", "Vielleicht ist er ___.", "Ich glaube, er ist ___."]},
+        {"id": "h2", "tr": "sınav bugün mü diye sor", "kaliplar": ["Musst du heute zur Prüfung?", "Ist die Prüfung heute?", "Wann ist die Prüfung?"]}
+      ],
+      "ornek_de": "Ich glaube, er ist zu Hause. Ist die Prüfung heute?",
+      "ornek_tr": "Bence evde. Sınav bugün mü?"
+    }
+  ]
 }

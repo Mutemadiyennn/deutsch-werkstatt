@@ -2182,5 +2182,36 @@
    "m1:15:s3",
    "m1:15:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:15:k1",
+      "durum_tr": "Şefin Herr Wimmer kapıda duruyor. Cuma akşamı ekip olarak bir şey kutlayacaklar ve seni de çağırıyor.",
+      "gorev_tr": "Geleceğini söyle. Sonra saatin kaçta olduğunu sor.",
+      "soru_de": "Wir feiern am Freitag. Kommen Sie mit?",
+      "konusan": "ch:wimmer",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "geleceğini söyle", "kaliplar": ["Ja, klar, ich komme mit!", "Ja, ich komme mit.", "Ich komme mit.", "Ja, ich habe Lust.", "Ja, gern!"]},
+        {"id": "h2", "tr": "saati sor", "kaliplar": ["Um wie viel Uhr?", "Um wie viel Uhr, Herr Wimmer?", "Wann ist ___?"]}
+      ],
+      "ornek_de": "Ja, klar, ich komme mit! Um wie viel Uhr?",
+      "ornek_tr": "Evet, tabii ki geliyorum! Saat kaçta?"
+    },
+    {
+      "id": "m1:15:k2",
+      "durum_tr": "Sabah Derya'nın yüzü solgun. Yanına gidiyorsun.",
+      "gorev_tr": "Hasta olup olmadığını sor. Bir yerinin ağrıyıp ağrımadığını sor. Sonra doktora gitmesini söyle.",
+      "soru_de": "Mir ist heute übel.",
+      "konusan": "ch:aksoy",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "hasta olup olmadığını sor", "kaliplar": ["Bist du krank?", "Bist du heute krank?", "Bist du krank, Derya?"]},
+        {"id": "h2", "tr": "ağrı olup olmadığını sor", "kaliplar": ["Tut ___ weh?", "Tut dir ___ weh?", "Was tut weh?"]},
+        {"id": "h3", "tr": "doktora gitmesini söyle", "kaliplar": ["Du musst zum Arzt.", "Gehst du zum Arzt?", "Musst du zum Arzt?"]}
+      ],
+      "ornek_de": "Bist du krank? Tut der Kopf weh? Du musst zum Arzt.",
+      "ornek_tr": "Hasta mısın? Başın ağrıyor mu? Doktora gitmen lazım."
+    }
+  ]
 }

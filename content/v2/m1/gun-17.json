@@ -1821,5 +1821,34 @@
    "m1:17:s3",
    "m1:17:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:17:k1",
+      "durum_tr": "Belediyeyi arıyorsun. Santral açıyor. Frau Schneider ile konuşmak istiyorsun.",
+      "gorev_tr": "Kendini tanıt. Sonra kibarca seni Frau Schneider'a bağlamasını rica et.",
+      "soru_de": "Guten Tag! Was kann ich für Sie tun?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kendini tanıt", "kaliplar": ["Guten Tag, hier ist ___.", "Hier ist ___.", "Mein Name ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "kibarca bağlamasını rica et", "kaliplar": ["Könnten Sie mich mit ___ verbinden?", "Könnten Sie mich bitte mit ___ verbinden?", "Könnten Sie mich mit Frau Schneider verbinden?"]}
+      ],
+      "ornek_de": "Guten Tag, hier ist {name}. Könnten Sie mich bitte mit Frau Schneider verbinden?",
+      "ornek_tr": "İyi günler, ben … Beni lütfen Frau Schneider'a bağlayabilir misiniz? (Kendi adını söyle.)"
+    },
+    {
+      "id": "m1:17:k2",
+      "durum_tr": "Frau Schneider sınav için ne getirmen gerektiğini çok hızlı söylüyor.",
+      "gorev_tr": "Kibarca tekrar etmesini rica et. Sonra kimlik kartına ihtiyacın olup olmadığını sor.",
+      "soru_de": "Für die Prüfung brauchen Sie den Ausweis und Ihre Adresse.",
+      "konusan": "ch:schneider",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kibarca tekrar etmesini rica et", "kaliplar": ["Könnten Sie das wiederholen?", "Könnten Sie das bitte wiederholen?", "Könnten Sie bitte langsam sprechen?"]},
+        {"id": "h2", "tr": "kimlik kartını sor", "kaliplar": ["Brauche ich den Ausweis?", "Brauche ich ___?", "Brauche ich den Ausweis für die Prüfung?"]}
+      ],
+      "ornek_de": "Könnten Sie das bitte wiederholen? Brauche ich den Ausweis?",
+      "ornek_tr": "Lütfen tekrar edebilir misiniz? Kimlik kartına ihtiyacım var mı?"
+    }
+  ]
 }

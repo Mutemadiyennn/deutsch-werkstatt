@@ -1585,5 +1585,36 @@
    "m1:21:s3",
    "m1:21:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:21:k1",
+      "durum_tr": "Baban birkaç gündür hasta. Onun için muayenehaneyi arıyorsun.",
+      "gorev_tr": "Kendini tanıt. Baban için randevu iste. Sonra ne zamandan beri hasta olduğunu söyle.",
+      "soru_de": "Praxis Dr. Weber, guten Tag!",
+      "konusan": "ch:huber",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kendini tanıt", "kaliplar": ["Guten Tag, hier ist ___.", "Hier ist ___.", "Mein Name ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "baban için randevu iste", "kaliplar": ["Ich brauche einen Termin für meinen Vater.", "Ich möchte einen Termin für meinen Vater.", "Ich brauche einen Termin für ___."]},
+        {"id": "h3", "tr": "ne zamandan beri hasta olduğunu söyle", "kaliplar": ["Mein Vater ist seit ___ krank.", "Er ist seit ___ krank.", "Seit ___ ist er krank."]}
+      ],
+      "ornek_de": "Guten Tag, hier ist {name}. Ich brauche einen Termin für meinen Vater. Er ist seit Sonntag krank.",
+      "ornek_tr": "İyi günler, ben … Babam için bir randevuya ihtiyacım var. Pazardan beri hasta. (Kendi adını söyle.)"
+    },
+    {
+      "id": "m1:21:k2",
+      "durum_tr": "Frau Huber bir gün ve saat öneriyor. Sana uyuyor.",
+      "gorev_tr": "Günü ve saati tekrar ederek onayla. Sonra teşekkür edip telefonda vedalaş.",
+      "soru_de": "Am Dienstag um zehn, geht das?",
+      "konusan": "ch:huber",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "tekrar ederek onayla", "kaliplar": ["Genau, am ___.", "Ja, ___ passt mir.", "___ passt mir."]},
+        {"id": "h2", "tr": "teşekkür et ve vedalaş", "kaliplar": ["Danke, auf Wiederhören!", "Auf Wiederhören!", "Danke und auf Wiederhören!"]}
+      ],
+      "ornek_de": "Genau, am Dienstag um zehn. Danke, auf Wiederhören!",
+      "ornek_tr": "Tamam, salı saat onda. Teşekkürler, hoşça kalın!"
+    }
+  ]
 }
