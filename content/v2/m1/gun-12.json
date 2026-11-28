@@ -44,7 +44,8 @@
   "lx:zu#2",
   "lx:so",
   "lx:schwimmen",
-  "lx:Alter"
+  "lx:Alter",
+  "lx:Glas"
  ],
  "halkalar": [
   {
@@ -55,7 +56,8 @@
     "lx:zu#2",
     "lx:so",
     "lx:schwimmen",
-    "lx:Alter"
+    "lx:Alter",
+    "lx:Glas"
    ],
    "kaliplar": [
     {
@@ -73,6 +75,10 @@
     {
      "de": "Was sprechen Sie? – Ich spreche …",
      "tr": "Hangi dilleri konuşuyorsunuz? – … konuşuyorum. (dil adlarıyla)"
+    },
+    {
+     "de": "Ich hätte gern ein Glas … – ein Glas Wasser – zwei Glas Wasser – Noch ein Glas, bitte.",
+     "tr": "Bir bardak … rica ediyorum. – bir bardak su – iki bardak su – Bir bardak daha, lütfen."
     }
    ],
    "dersten_sonra": true,
@@ -279,6 +285,40 @@
       "Alter {yas}, Wohnort {sehir}.",
       "Mein Alter: {yas}. Mein Wohnort: {sehir}.",
       "Alter: {yas} Jahre. Wohnort: {sehir}."
+     ]
+    },
+    {
+     "kart": "lx:Glas",
+     "de": "Ich hätte gern ein Glas Wasser, bitte.",
+     "tr": "Bir bardak su alabilir miyim, lütfen?",
+     "accepted": [
+      "Ich hätte gern ein Glas Wasser, bitte.",
+      "Ich hätte gerne ein Glas Wasser, bitte.",
+      "Ein Glas Wasser, bitte.",
+      "Ich hätte gern ein Glas Wasser."
+     ]
+    },
+    {
+     "kart": "lx:Glas",
+     "de": "Wir hätten gern zwei Glas Wasser.",
+     "tr": "İki bardak su rica ediyoruz.",
+     "accepted": [
+      "Wir hätten gern zwei Glas Wasser.",
+      "Wir hätten gerne zwei Glas Wasser.",
+      "Zwei Glas Wasser, bitte.",
+      "Wir hätten gern zwei Glas Wasser, bitte.",
+      "Wir hätten gern zwei Gläser Wasser.",
+      "Zwei Gläser Wasser, bitte."
+     ]
+    },
+    {
+     "kart": "lx:Glas",
+     "de": "Noch ein Glas, bitte!",
+     "tr": "Bir bardak daha, lütfen!",
+     "accepted": [
+      "Noch ein Glas, bitte!",
+      "Noch ein Glas, bitte.",
+      "Bitte noch ein Glas!"
      ]
     }
    ],
@@ -1530,11 +1570,28 @@
      "Nein, danke. Die Rechnung, bitte. Ich möchte mit Karte zahlen."
     ],
     "why_tr": "Önce kibarca hayır de. Sonra hesabı iste: **Die Rechnung, bitte.**"
+   },
+   {
+    "id": "m1:12:s12",
+    "k": "guided_response",
+    "situation_tr": "Kafedesin. Garson ne istediğini soruyor. Bir bardak su iste.",
+    "prompt_de": "Was hätten Sie gern?",
+    "accepted": [
+     "Ich hätte gern ein Glas Wasser, bitte.",
+     "Ein Glas Wasser, bitte.",
+     "Ich hätte gerne ein Glas Wasser.",
+     "Ich hätte gern ein Glas Wasser.",
+     "Ein Glas Wasser, bitte!",
+     "Ich möchte ein Glas Wasser, bitte.",
+     "Ich nehme ein Glas Wasser."
+    ],
+    "why_tr": "Bir bardak su **ein Glas Wasser** olur. Araya başka kelime girmez."
    }
   ],
   "sesli": [
    "m1:12:s9",
-   "m1:12:s10"
+   "m1:12:s10",
+   "m1:12:s12"
   ],
   "dikte": [
    "m1:12:s1",

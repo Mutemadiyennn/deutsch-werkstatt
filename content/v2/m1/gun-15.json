@@ -137,7 +137,10 @@
   "lx:wehtun",
   "lx:mitkommen",
   "lx:üben",
-  "lx:Information"
+  "lx:Information",
+  "lx:Mittagessen",
+  "lx:Abendessen",
+  "lx:Internet"
  ],
  "halkalar": [
   {
@@ -308,12 +311,14 @@
   },
   {
    "id": "m1:15:h2",
-   "title_tr": "Canın istiyor mu? Evet ya da hayır",
+   "title_tr": "Canın istiyor mu? Yemeğe geliyor musun?",
    "kartlar": [
     "lx:Lust",
     "lx:mitkommen",
     "lx:Geschenk",
-    "lx:Stand"
+    "lx:Stand",
+    "lx:Mittagessen",
+    "lx:Abendessen"
    ],
    "kaliplar": [
     {
@@ -323,6 +328,10 @@
     {
      "de": "Kommst du mit? – Kommen Sie mit?",
      "tr": "Sen de geliyor musun? – Siz de geliyor musunuz?"
+    },
+    {
+     "de": "Mittagessen um … – Abendessen um …",
+     "tr": "Öğle yemeği saat …'de – Akşam yemeği saat …'de"
     }
    ],
    "dersten_sonra": true,
@@ -425,6 +434,47 @@
       "Kommst du heute Abend mit, Derya?",
       "Derya, kommst du heute Abend mit?",
       "Kommst du heute Abend auch mit, Derya?"
+     ]
+    },
+    {
+     "kart": "lx:Mittagessen",
+     "de": "Mittagessen um zwölf! Kommst du mit?",
+     "tr": "Öğle yemeği saat on ikide! Sen de geliyor musun?",
+     "accepted": [
+      "Mittagessen um zwölf! Kommst du mit?",
+      "Mittagessen um zwölf. Kommst du mit?",
+      "Um zwölf ist Mittagessen. Kommst du mit?",
+      "Um zwölf gibt es Mittagessen. Kommst du mit?"
+     ]
+    },
+    {
+     "kart": "lx:Mittagessen",
+     "de": "Heute ist das Mittagessen im Büro.",
+     "tr": "Bugün öğle yemeği ofiste.",
+     "accepted": [
+      "Heute ist das Mittagessen im Büro.",
+      "Das Mittagessen ist heute im Büro.",
+      "Das Mittagessen ist heute hier im Büro."
+     ]
+    },
+    {
+     "kart": "lx:Abendessen",
+     "de": "Wir feiern am Freitag. Abendessen um sieben!",
+     "tr": "Cuma günü kutluyoruz. Akşam yemeği saat yedide!",
+     "accepted": [
+      "Wir feiern am Freitag. Abendessen um sieben!",
+      "Am Freitag feiern wir. Abendessen um sieben!",
+      "Wir feiern am Freitag. Abendessen um sieben Uhr!"
+     ]
+    },
+    {
+     "kart": "lx:Abendessen",
+     "de": "Abendessen um sieben? Ja, gern!",
+     "tr": "Akşam yemeği saat yedide mi? Evet, memnuniyetle!",
+     "accepted": [
+      "Abendessen um sieben? Ja, gern!",
+      "Abendessen um sieben? Gern!",
+      "Ja, gern! Abendessen um sieben."
      ]
     }
    ],
@@ -735,10 +785,11 @@
   },
   {
    "id": "m1:15:h5",
-   "title_tr": "Telefonda: bilgi al, bir daha söylet",
+   "title_tr": "Telefonda: bilgi al, bir daha söylet. İnternet var mı?",
    "kartlar": [
     "lx:Information",
-    "lx:nochmal"
+    "lx:nochmal",
+    "lx:Internet"
    ],
    "dersten_sonra": true,
    "kaliplar": [
@@ -753,6 +804,10 @@
     {
      "de": "Kannst du …? – Können Sie …?",
      "tr": "… -abilir misin? – … -abilir misiniz?"
+    },
+    {
+     "de": "Haben Sie hier Internet? – Gibt es hier Internet? – im Internet",
+     "tr": "Burada internetiniz var mı? – Burada internet var mı? – internette"
     }
    ],
    "gorev_cumleleri": [
@@ -794,6 +849,40 @@
       "Bitte nochmal, langsam!",
       "Nochmal, bitte, langsam!",
       "Langsam, bitte, nochmal!"
+     ]
+    },
+    {
+     "kart": "lx:Internet",
+     "de": "Haben Sie hier Internet?",
+     "tr": "Burada internetiniz var mı?",
+     "accepted": [
+      "Haben Sie hier Internet?",
+      "Entschuldigung, haben Sie hier Internet?",
+      "Haben Sie Internet?",
+      "Gibt es hier Internet?",
+      "Haben Sie hier WLAN?"
+     ]
+    },
+    {
+     "kart": "lx:Internet",
+     "de": "Nein, ich habe heute kein Internet.",
+     "tr": "Hayır, bugün internetim yok.",
+     "accepted": [
+      "Nein, ich habe heute kein Internet.",
+      "Nein, heute habe ich kein Internet.",
+      "Ich habe heute kein Internet."
+     ]
+    },
+    {
+     "kart": "lx:Internet",
+     "de": "Ist die Information im Internet?",
+     "tr": "Bilgi internette mi?",
+     "accepted": [
+      "Ist die Information im Internet?",
+      "Ist die Information auch im Internet?",
+      "Ist die Information schon im Internet?",
+      "Steht die Information im Internet?",
+      "Gibt es die Information im Internet?"
      ]
     }
    ],
@@ -1997,15 +2086,22 @@
    },
    {
     "id": "m1:15:s8",
-    "k": "tr_de",
-    "tr": "Hayır, canım istemiyor.",
+    "k": "guided_response",
+    "situation_tr": "Bir kafedesin. Garson ne istediğini soruyor. Önce burada internet var mı diye sor.",
+    "prompt_de": "Guten Tag! Was hätten Sie gern?",
     "accepted": [
-     "Nein, ich habe keine Lust.",
-     "Nein, keine Lust.",
-     "Ich habe keine Lust.",
-     "Nein, ich hab keine Lust."
+     "Guten Tag! Haben Sie hier Internet?",
+     "Haben Sie hier Internet?",
+     "Guten Tag, haben Sie Internet?",
+     "Entschuldigung, haben Sie hier Internet?",
+     "Haben Sie Internet?",
+     "Guten Tag! Haben Sie Internet, bitte?",
+     "Gibt es hier Internet?",
+     "Guten Tag! Gibt es hier Internet?",
+     "Haben Sie hier WLAN?",
+     "Gibt es hier WLAN?"
     ],
-    "why_tr": "Canım istemiyor derken **Ich habe keine Lust** dersin."
+    "why_tr": "Evet ya da hayır diye sorarken **Haben Sie** başa gelir: **Haben Sie hier Internet?**"
    },
    {
     "id": "m1:15:s9",
@@ -2053,11 +2149,32 @@
      "Herr Wimmer, haben Sie morgen kurz Zeit?"
     ],
     "why_tr": "Kibar soruda **Haben Sie** başa gelir, sonra **morgen Zeit** gelir."
+   },
+   {
+    "id": "m1:15:s12",
+    "k": "guided_response",
+    "situation_tr": "Bugün ekipçe iki kez birlikte yemek yiyorsunuz. Derya saatleri soruyor. Öğle yemeği saat on ikide, akşam yemeği saat yedide. İkisini de söyle.",
+    "prompt_de": "Wann essen wir heute?",
+    "accepted": [
+     "Mittagessen um zwölf, Abendessen um sieben.",
+     "Das Mittagessen ist um zwölf und das Abendessen um sieben.",
+     "Mittagessen ist um zwölf. Abendessen ist um sieben.",
+     "Um zwölf ist Mittagessen, um sieben Abendessen.",
+     "Mittagessen um zwölf und Abendessen um sieben.",
+     "Das Mittagessen ist um zwölf. Das Abendessen ist um sieben.",
+     "Um zwölf gibt es Mittagessen und um sieben Abendessen.",
+     "Mittagessen gibt es um zwölf, Abendessen um sieben.",
+     "Das Mittagessen ist um zwölf und das Abendessen ist um sieben.",
+     "Das Mittagessen ist um zwölf, das Abendessen um sieben."
+    ],
+    "why_tr": "**Mittagessen** öğle yemeği, **Abendessen** akşam yemeği. Saatin önüne **um** gelir."
    }
   ],
   "sesli": [
    "m1:15:s9",
-   "m1:15:s10"
+   "m1:15:s10",
+   "m1:15:s8",
+   "m1:15:s12"
   ],
   "dikte": [
    "m1:15:s1",

@@ -136,7 +136,8 @@
   "lx:Mantel",
   "lx:Schrank",
   "lx:Familienname",
-  "lx:Postleitzahl"
+  "lx:Postleitzahl",
+  "lx:E-Mail"
  ],
  "halkalar": [
   {
@@ -423,13 +424,14 @@
   },
   {
    "id": "m1:16:h2",
-   "title_tr": "Ceket, palto, gömlek, elbise ve süt",
+   "title_tr": "Ceket, palto, gömlek, elbise, süt ve e-posta",
    "kartlar": [
     "lx:Jacke",
     "lx:Mantel",
     "lx:Hemd",
     "lx:Kleid",
-    "lx:Milch"
+    "lx:Milch",
+    "lx:E-Mail"
    ],
    "kaliplar": [
     {
@@ -443,6 +445,10 @@
     {
      "de": "Auf Wiederhören!",
      "tr": "Telefonda: hoşça kalın!"
+    },
+    {
+     "de": "Wie ist Ihre E-Mail-Adresse? – Wie ist deine E-Mail-Adresse?",
+     "tr": "E-posta adresiniz ne? – E-posta adresin ne?"
     }
    ],
    "gorev_cumleleri": [
@@ -554,6 +560,37 @@
       "Gut, dann den Mantel am Samstag. Auf Wiederhören!",
       "Gut, den Mantel dann am Samstag. Auf Wiederhören!",
       "Dann den Mantel am Samstag. Auf Wiederhören!"
+     ]
+    },
+    {
+     "kart": "lx:E-Mail",
+     "de": "Haben Sie meine E-Mail?",
+     "tr": "E-postam size geldi mi?",
+     "accepted": [
+      "Haben Sie meine E-Mail?",
+      "Haben Sie meine E-Mail schon?",
+      "Frau Huber, haben Sie meine E-Mail?",
+      "Haben Sie meine E-Mail bekommen?"
+     ]
+    },
+    {
+     "kart": "lx:E-Mail",
+     "de": "Ich habe deine E-Mail nicht. Wie ist deine E-Mail-Adresse?",
+     "tr": "E-postan bana gelmedi. E-posta adresin ne?",
+     "accepted": [
+      "Ich habe deine E-Mail nicht. Wie ist deine E-Mail-Adresse?",
+      "Ich habe deine E-Mail nicht. Wie ist denn deine E-Mail-Adresse?",
+      "Deine E-Mail habe ich nicht. Wie ist deine E-Mail-Adresse?"
+     ]
+    },
+    {
+     "kart": "lx:E-Mail",
+     "de": "Die E-Mail ist für Frau Huber.",
+     "tr": "E-posta Huber Hanım için.",
+     "accepted": [
+      "Die E-Mail ist für Frau Huber.",
+      "Für Frau Huber ist die E-Mail.",
+      "Das ist eine E-Mail für Frau Huber."
      ]
     }
    ],
@@ -1923,14 +1960,32 @@
    },
    {
     "id": "m1:16:s7",
-    "k": "tr_de",
-    "tr": "Ceket açık renk ve ucuz.",
+    "k": "guided_response",
+    "situation_tr": "Muayenehaneyi arıyorsun. Onlara bir e-posta yazmak istiyorsun. Huber Hanım'a e-posta adreslerini sor. Sonra harf harf söylemesini rica et.",
+    "prompt_de": "Praxis Dr. Weber, Huber, guten Tag?",
     "accepted": [
-     "Die Jacke ist hell und billig.",
-     "Die Jacke ist billig und hell.",
-     "Die Jacke ist hell und auch billig."
+     "Wie ist Ihre E-Mail-Adresse? Können Sie das bitte buchstabieren?",
+     "Guten Tag! Wie ist Ihre E-Mail-Adresse? Können Sie das bitte buchstabieren?",
+     "Guten Tag, hier ist {name}. Wie ist Ihre E-Mail-Adresse? Können Sie das buchstabieren?",
+     "Wie ist Ihre E-Mail-Adresse, bitte? Können Sie die Adresse buchstabieren?",
+     "Wie ist Ihre E-Mail-Adresse? Können Sie bitte buchstabieren?",
+     "Guten Tag! Wie ist Ihre E-Mail-Adresse? Bitte buchstabieren Sie.",
+     "Können Sie mir Ihre E-Mail-Adresse buchstabieren?",
+     "Wie ist Ihre E-Mail-Adresse? Buchstabieren Sie bitte.",
+     "Wie ist Ihre E-Mail-Adresse? Können Sie das buchstabieren?"
     ],
-    "why_tr": "Açık renk **hell**, ucuz **billig** demektir."
+    "accepted_adsiz": [
+     "Wie ist Ihre E-Mail-Adresse? Können Sie das bitte buchstabieren?",
+     "Guten Tag! Wie ist Ihre E-Mail-Adresse? Können Sie das bitte buchstabieren?",
+     "Guten Tag! Wie ist Ihre E-Mail-Adresse? Können Sie das buchstabieren?",
+     "Wie ist Ihre E-Mail-Adresse, bitte? Können Sie die Adresse buchstabieren?",
+     "Wie ist Ihre E-Mail-Adresse? Können Sie bitte buchstabieren?",
+     "Guten Tag! Wie ist Ihre E-Mail-Adresse? Bitte buchstabieren Sie.",
+     "Können Sie mir Ihre E-Mail-Adresse buchstabieren?",
+     "Wie ist Ihre E-Mail-Adresse? Buchstabieren Sie bitte.",
+     "Wie ist Ihre E-Mail-Adresse? Können Sie das buchstabieren?"
+    ],
+    "why_tr": "Adresi **Wie ist Ihre E-Mail-Adresse?** diye sorarsın. Harf harf istemek için **buchstabieren** dersin."
    },
    {
     "id": "m1:16:s8",
@@ -2008,7 +2063,8 @@
   "sesli": [
    "m1:16:s9",
    "m1:16:s10",
-   "m1:16:s12"
+   "m1:16:s12",
+   "m1:16:s7"
   ],
   "dikte": [
    "m1:16:s1",

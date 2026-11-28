@@ -115,17 +115,21 @@
   "lx:Weg",
   "lx:reden",
   "lx:schön",
-  "lx:bleiben"
+  "lx:bleiben",
+  "lx:Sport",
+  "lx:Fußball"
  ],
  "halkalar": [
   {
    "id": "m1:19:h1",
-   "title_tr": "Kim hangi dili konuşuyor?",
+   "title_tr": "Kim hangi dili konuşuyor? Kim spor yapıyor?",
    "kartlar": [
     "lx:Deutsch",
     "lx:reden",
     "lx:wirklich",
-    "lx:nie"
+    "lx:nie",
+    "lx:Sport",
+    "lx:Fußball"
    ],
    "dersten_sonra": true,
    "kaliplar": [
@@ -152,6 +156,10 @@
     {
      "de": "Was arbeitest du? – Ich arbeite als …",
      "tr": "Ne iş yapıyorsun? – … olarak çalışıyorum"
+    },
+    {
+     "de": "Machst du Sport? – Sie macht Sport. – Er sieht gern Fußball.",
+     "tr": "Spor yapıyor musun? – O spor yapıyor. – O futbol izlemeyi seviyor."
     }
    ],
    "gorev_cumleleri": [
@@ -293,6 +301,48 @@
       "Ich spreche jeden Tag Deutsch.",
       "Jeden Tag spreche ich Deutsch.",
       "Deutsch spreche ich jeden Tag."
+     ]
+    },
+    {
+     "kart": "lx:Sport",
+     "de": "Machst du Sport?",
+     "tr": "Spor yapıyor musun?",
+     "accepted": [
+      "Machst du Sport?",
+      "Machst du auch Sport?",
+      "Und du, machst du Sport?"
+     ]
+    },
+    {
+     "kart": "lx:Sport",
+     "de": "Basti macht jeden Tag Sport.",
+     "tr": "Basti her gün spor yapıyor.",
+     "accepted": [
+      "Basti macht jeden Tag Sport.",
+      "Jeden Tag macht Basti Sport.",
+      "Basti macht wirklich jeden Tag Sport."
+     ]
+    },
+    {
+     "kart": "lx:Fußball",
+     "de": "Tobi sieht gern Fußball.",
+     "tr": "Tobi futbol izlemeyi seviyor.",
+     "accepted": [
+      "Tobi sieht gern Fußball.",
+      "Tobi sieht gerne Fußball.",
+      "Fußball sieht Tobi gern.",
+      "Tobi schaut gern Fußball."
+     ]
+    },
+    {
+     "kart": "lx:Fußball",
+     "de": "Siehst du am Samstag Fußball?",
+     "tr": "Cumartesi futbol izliyor musun?",
+     "accepted": [
+      "Siehst du am Samstag Fußball?",
+      "Siehst du Samstag Fußball?",
+      "Am Samstag siehst du Fußball?",
+      "Schaust du am Samstag Fußball?"
      ]
     }
    ],
@@ -1826,11 +1876,31 @@
      "Ja, ich fahre nach Hause. Und Basti bleibt hier."
     ],
     "why_tr": "Kendin için **ich fahre**, Basti için **er bleibt** dersin."
+   },
+   {
+    "id": "m1:19:s12",
+    "k": "guided_response",
+    "situation_tr": "Ioana Tobi'yi soruyor: spor yapıyor mu? Evet, Tobi spor yapıyor ve futbol izlemeyi de seviyor.",
+    "prompt_de": "Macht Tobi Sport?",
+    "accepted": [
+     "Ja, und er sieht gern Fußball.",
+     "Ja, Tobi macht Sport. Und er sieht gern Fußball.",
+     "Ja. Er sieht auch gern Fußball.",
+     "Ja, er macht Sport, und er sieht gern Fußball.",
+     "Ja, und Tobi sieht gern Fußball.",
+     "Ja, und er sieht gerne Fußball.",
+     "Ja, und er schaut gern Fußball.",
+     "Ja, er macht Sport, und er schaut gern Fußball.",
+     "Ja, er macht Sport und sieht gern Fußball.",
+     "Ja, Tobi macht Sport und sieht gern Fußball."
+    ],
+    "why_tr": "Tobi için **er sieht** dersin. **Er schaut gern Fußball** da doğru."
    }
   ],
   "sesli": [
    "m1:19:s9",
-   "m1:19:s10"
+   "m1:19:s10",
+   "m1:19:s12"
   ],
   "dikte": [
    "m1:19:s1",

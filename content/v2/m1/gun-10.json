@@ -58,7 +58,8 @@
   "lx:links",
   "lx:rechts",
   "lx:einladen",
-  "lx:heiß"
+  "lx:heiß",
+  "lx:Papier"
  ],
  "halkalar": [
   {
@@ -378,12 +379,13 @@
   },
   {
    "id": "m1:10:h3",
-   "title_tr": "Bu kelime ne demek?",
+   "title_tr": "Bu kelime ne demek? Kâğıdın var mı?",
    "kartlar": [
     "lx:Wort",
     "lx:bedeuten",
     "lx:Entschuldigung",
-    "lx:stark"
+    "lx:stark",
+    "lx:Papier"
    ],
    "kaliplar": [
     {
@@ -393,6 +395,10 @@
     {
      "de": "Ich verstehe … – Verstehen Sie …?",
      "tr": "… anlıyorum. – … anlıyor musunuz?"
+    },
+    {
+     "de": "Ich habe kein Papier. – Hast du Papier?",
+     "tr": "Kâğıdım yok. – Sende kâğıt var mı?"
     }
    ],
    "dersten_sonra": true,
@@ -476,6 +482,36 @@
       "Herr Pichler ist alt, aber sehr stark.",
       "Herr Pichler ist alt, aber stark.",
       "Herr Pichler ist alt, aber noch sehr stark."
+     ]
+    },
+    {
+     "kart": "lx:Papier",
+     "de": "Ich habe kein Papier.",
+     "tr": "Kâğıdım yok.",
+     "accepted": [
+      "Ich habe kein Papier.",
+      "Ich habe leider kein Papier.",
+      "Entschuldigung, ich habe kein Papier."
+     ]
+    },
+    {
+     "kart": "lx:Papier",
+     "de": "Hast du Papier, Ioana?",
+     "tr": "Sende kâğıt var mı, Ioana?",
+     "accepted": [
+      "Hast du Papier, Ioana?",
+      "Ioana, hast du Papier?",
+      "Hast du bitte Papier, Ioana?"
+     ]
+    },
+    {
+     "kart": "lx:Papier",
+     "de": "Hier ist kein Papier.",
+     "tr": "Burada kâğıt yok.",
+     "accepted": [
+      "Hier ist kein Papier.",
+      "Hier ist leider kein Papier.",
+      "Hier ist kein Papier!"
      ]
     }
    ],
@@ -1740,11 +1776,29 @@
      "Guten Tag! Haben Sie am Montag noch einen Termin frei?"
     ],
     "why_tr": "Önce **Hier ist** ve adını söyle. Sonra **einen Termin frei** diye sor."
+   },
+   {
+    "id": "m1:10:s12",
+    "k": "guided_response",
+    "situation_tr": "Kursta Ioana senden kâğıt istiyor. Senin de kâğıdın yok.",
+    "prompt_de": "Hast du Papier?",
+    "accepted": [
+     "Nein, ich habe kein Papier.",
+     "Nein, leider nicht. Ich habe kein Papier.",
+     "Nein, ich habe leider kein Papier.",
+     "Nein, kein Papier.",
+     "Ich habe kein Papier.",
+     "Nein, ich habe auch kein Papier.",
+     "Nein, leider nicht.",
+     "Nein, ich hab kein Papier."
+    ],
+    "why_tr": "Yok derken **kein** dersin: **Ich habe kein Papier.**"
    }
   ],
   "sesli": [
    "m1:10:s9",
-   "m1:10:s10"
+   "m1:10:s10",
+   "m1:10:s12"
   ],
   "dikte": [
    "m1:10:s1",

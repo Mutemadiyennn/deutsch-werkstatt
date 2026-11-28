@@ -38,17 +38,21 @@
   "lx:Kurs",
   "lx:wissen",
   "lx:tun",
-  "lx:Mal"
+  "lx:Mal",
+  "lx:Kuli",
+  "lx:Koffer"
  ],
  "halkalar": [
   {
    "id": "m1:13:h1",
-   "title_tr": "Havuzda: benim kursum, senin kursun",
+   "title_tr": "Havuzda: benim kursum, senin kalemin",
    "kartlar": [
     "lx:Kurs",
     "lx:wissen",
     "lx:tun",
-    "lx:Mal"
+    "lx:Mal",
+    "lx:Kuli",
+    "lx:Koffer"
    ],
    "kaliplar": [
     {
@@ -58,6 +62,10 @@
     {
      "de": "Ich hab … – Ich komm … – Dieses Mal geh ich … – Wie geht's?",
      "tr": "Bende … var. – … geliyorum. – Bu sefer … gidiyorum. – Nasıl gidiyor?"
+    },
+    {
+     "de": "Ist das dein …? – Ja, das ist mein … – Nein, das ist nicht mein …",
+     "tr": "Bu … senin mi? – Evet, bu … benim. – Hayır, bu … benim değil."
     }
    ],
    "dersten_sonra": true,
@@ -244,6 +252,56 @@
       "Hallo! Wie geht es dir? Zum ersten Mal hier?",
       "Hallo, wie geht's? Bist du zum ersten Mal hier?",
       "Hallo! Wie geht's? Das erste Mal hier?"
+     ]
+    },
+    {
+     "kart": "lx:Kuli",
+     "de": "Ist das dein Kuli?",
+     "tr": "Bu kalem senin mi?",
+     "accepted": [
+      "Ist das dein Kuli?",
+      "Ist das hier dein Kuli?",
+      "Entschuldigung, ist das dein Kuli?"
+     ]
+    },
+    {
+     "kart": "lx:Kuli",
+     "de": "Ja, das ist mein Kuli. Danke!",
+     "tr": "Evet, bu kalem benim. Sağ ol!",
+     "accepted": [
+      "Ja, das ist mein Kuli. Danke!",
+      "Ja, das ist mein Kuli, danke!",
+      "Ja, mein Kuli. Danke!"
+     ]
+    },
+    {
+     "kart": "lx:Kuli",
+     "de": "Haben Sie einen Kuli, bitte?",
+     "tr": "Bir tükenmez kaleminiz var mı, lütfen?",
+     "accepted": [
+      "Haben Sie einen Kuli, bitte?",
+      "Haben Sie bitte einen Kuli?",
+      "Entschuldigung, haben Sie einen Kuli?"
+     ]
+    },
+    {
+     "kart": "lx:Koffer",
+     "de": "Ist das dein Koffer?",
+     "tr": "Bu bavul senin mi?",
+     "accepted": [
+      "Ist das dein Koffer?",
+      "Ist das hier dein Koffer?",
+      "Entschuldigung, ist das dein Koffer?"
+     ]
+    },
+    {
+     "kart": "lx:Koffer",
+     "de": "Nein, das ist nicht mein Koffer.",
+     "tr": "Hayır, bu bavul benim değil.",
+     "accepted": [
+      "Nein, das ist nicht mein Koffer.",
+      "Nein, das ist nicht mein Koffer!",
+      "Das ist nicht mein Koffer."
      ]
     }
    ],
@@ -1483,11 +1541,29 @@
      "Ja, das ist meine Karte. Danke! Ich bin um zehn im Kurs."
     ],
     "why_tr": "**deine Karte** sorusuna **meine Karte** ile cevap verirsin."
+   },
+   {
+    "id": "m1:13:s12",
+    "k": "listen_and_respond",
+    "audio_de": "Ist das dein Koffer?",
+    "speed": "normal",
+    "situation_tr": "Kurstan sonra sınıfta bir bavul ve bir kalem kalmış. Ioana bavulu soruyor. Bavul senin değil, ama kalem senin. Cevap ver.",
+    "accepted": [
+     "Nein, das ist nicht mein Koffer. Aber das ist mein Kuli.",
+     "Nein, das ist nicht mein Koffer, aber das ist mein Kuli.",
+     "Das ist nicht mein Koffer. Aber das ist mein Kuli.",
+     "Nein. Aber das ist mein Kuli.",
+     "Nein, nicht mein Koffer. Aber das ist mein Kuli.",
+     "Nein, das ist nicht mein Koffer. Das ist mein Kuli.",
+     "Nein, das ist nicht meiner. Aber der Kuli ist meiner."
+    ],
+    "why_tr": "Benim değil derken **nicht mein Koffer** dersin. Kalem için **mein Kuli**."
    }
   ],
   "sesli": [
    "m1:13:s9",
-   "m1:13:s10"
+   "m1:13:s10",
+   "m1:13:s12"
   ],
   "dikte": [
    "m1:13:s1",

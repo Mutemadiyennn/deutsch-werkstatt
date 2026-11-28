@@ -1,0 +1,1297 @@
+{
+  "batch": "019",
+  "review": {
+    "status": "reviewed",
+    "by": "dilbilimci-ajan",
+    "at": "2026-11-28",
+    "notes": "docs/v2/reviews/ic-a1-paket-2-dilim-3-dilbilimci.md; okur: docs/v2/reviews/okur/ic-a1-paket-2-dilim-3.md",
+    "okur": "passed",
+    "okur_at": "2026-11-28"
+  },
+  "items": [
+    {
+      "id": "lx:Glas",
+      "de": "Glas",
+      "tr": "bardak",
+      "pos": "noun",
+      "art": "das",
+      "pl": "Gläser",
+      "img": "glass of water on cafe table",
+      "collocations": [
+        {
+          "de": "ein Glas Wasser",
+          "tr": "bir bardak su"
+        },
+        {
+          "de": "noch ein Glas",
+          "tr": "bir bardak daha"
+        },
+        {
+          "de": "zwei Glas Wasser",
+          "tr": "iki bardak su (siparişte)"
+        },
+        {
+          "de": "ein Glas Milch",
+          "tr": "bir bardak süt"
+        }
+      ],
+      "patterns": [
+        "pt:ich-haette-gern",
+        "pt:ich-moechte"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:Tasse",
+        "lx:Flasche",
+        "lx:Wasser"
+      ],
+      "mistakes_tr": [
+        "Bir bardak su Almancada da aynı sırayla söylenir: **ein Glas Wasser**. Araya **von** girmez.",
+        "**Glas** **das** alır. **eine Glas** yanlış, doğrusu **ein Glas**.",
+        "Kahve için çoğu zaman **Glas** değil **Tasse** denir: **eine Tasse Kaffee**.",
+        "Masadaki iki bardak **zwei Gläser** olur. Siparişte **zwei Glas Wasser** de, **zwei Gläser Wasser** de denir."
+      ],
+      "examples": [
+        {
+          "id": "lx:Glas:1",
+          "de": "Ich hätte gern ein Glas Wasser, bitte.",
+          "tr": "Bir bardak su alabilir miyim, lütfen?",
+          "layer": "hd",
+          "img": "glass of water on cafe table"
+        },
+        {
+          "id": "lx:Glas:2",
+          "de": "Zwei Glas Wasser, bitte.",
+          "tr": "İki bardak su, lütfen.",
+          "layer": "hd",
+          "img": "two glasses of water on table"
+        },
+        {
+          "id": "lx:Glas:3",
+          "de": "Oh, ich hab ja kein Glas!",
+          "tr": "Aa, bardağım yok ki!",
+          "layer": "alltag",
+          "img": "person looking for a glass in kitchen"
+        },
+        {
+          "id": "lx:Glas:4",
+          "de": "– Was möchten Sie? – Ein Glas Wasser, bitte.",
+          "tr": "– Ne istersiniz? – Bir bardak su, lütfen.",
+          "layer": "hd",
+          "dialog": true,
+          "img": "ordering at bakery cafe counter"
+        },
+        {
+          "id": "lx:Glas:5",
+          "de": "– Noch ein Glas? – Ja, gern!",
+          "tr": "– Bir bardak daha? – Evet, memnuniyetle!",
+          "layer": "alltag",
+          "dialog": true,
+          "img": "pouring water into glass"
+        },
+        {
+          "id": "lx:Glas:6",
+          "de": "– Frau Stadler, ich hätte gern ein Glas Wasser. – Ja, gern. Hier, bitte.",
+          "tr": "– Stadler Hanım, bir bardak su alabilir miyim? – Tabii. Buyurun.",
+          "layer": "hd",
+          "dialog": true,
+          "img": "baker handing glass of water over counter"
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 3840,
+      "domains": [
+        "essen",
+        "einkaufen"
+      ],
+      "exp": {
+        "anlam_tr": "**Glas** su ya da süt içilen bardaktır.",
+        "ne_zaman_tr": "Kafede ve fırında bir şey içmek isterken.",
+        "parcalar": [],
+        "ipucu_tr": "**Glas** aynı zamanda cam demektir."
+      },
+      "forms": [
+        {
+          "de": "Ich hätte gern ein ___ Wasser.",
+          "answer": "Glas",
+          "tr": "Bir bardak su alabilir miyim?",
+          "hint_tr": "Bir bardak su derken **ein Glas Wasser** denir."
+        },
+        {
+          "de": "Noch ein ___, bitte.",
+          "answer": "Glas",
+          "tr": "Bir bardak daha, lütfen.",
+          "hint_tr": "Bir bardak daha derken **noch ein Glas** denir."
+        },
+        {
+          "de": "Wo ist mein ___?",
+          "answer": "Glas",
+          "tr": "Bardağım nerede?",
+          "hint_tr": "Bardağım derken **mein Glas** denir."
+        },
+        {
+          "de": "Ich brauche zwei ___.",
+          "answer": "Gläser",
+          "tr": "İki bardağa ihtiyacım var.",
+          "hint_tr": "İki bardak derken **zwei Gläser** denir."
+        },
+        {
+          "de": "Was möchten Sie? – Ein ___ Wasser, bitte.",
+          "answer": "Glas",
+          "tr": "Ne istersiniz? – Bir bardak su, lütfen.",
+          "hint_tr": "Bir bardak su derken **ein Glas Wasser** denir."
+        }
+      ],
+      "unit": "u:a1:12",
+      "can_do": [
+        "cd:m1:12"
+      ],
+      "arm": "pazar",
+      "place": "pl:baeckerei"
+    },
+    {
+      "id": "lx:Papier",
+      "de": "Papier",
+      "tr": "kâğıt",
+      "pos": "noun",
+      "art": "das",
+      "pl": "Papiere",
+      "img": "sheets of white paper on office desk",
+      "collocations": [
+        {
+          "de": "kein Papier",
+          "tr": "kâğıt yok"
+        },
+        {
+          "de": "ein Blatt Papier",
+          "tr": "bir yaprak kâğıt"
+        },
+        {
+          "de": "Haben Sie Papier?",
+          "tr": "Kâğıdınız var mı?"
+        },
+        {
+          "de": "Ihre Papiere, bitte.",
+          "tr": "Belgeleriniz, lütfen."
+        }
+      ],
+      "patterns": [
+        "pt:kein",
+        "pt:ich-brauche",
+        "pt:ich-habe"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:Kuli"
+      ],
+      "mistakes_tr": [
+        "Kâğıdım yok derken **Ich habe nicht Papier** yanlış. Doğrusu **Ich habe kein Papier**.",
+        "Tek bir yaprak kâğıt için **ein Blatt Papier** denir.",
+        "Birden çok **Papiere** çoğu zaman belgeler ya da kimlik demektir: **Ihre Papiere, bitte**."
+      ],
+      "examples": [
+        {
+          "id": "lx:Papier:1",
+          "de": "Ich habe kein Papier.",
+          "tr": "Kâğıdım yok.",
+          "layer": "hd",
+          "img": "empty hands next to notebook"
+        },
+        {
+          "id": "lx:Papier:2",
+          "de": "Hier ist kein Papier mehr.",
+          "tr": "Burada kâğıt kalmadı.",
+          "layer": "hd",
+          "img": "empty printer paper tray in office"
+        },
+        {
+          "id": "lx:Papier:3",
+          "de": "Wo ist das Papier?",
+          "tr": "Kâğıt nerede?",
+          "layer": "hd",
+          "img": "office shelf with paper packs"
+        },
+        {
+          "id": "lx:Papier:4",
+          "de": "Hast du mal Papier da?",
+          "tr": "Sende kâğıt var mı?",
+          "layer": "alltag",
+          "img": "colleagues at desk asking for paper"
+        },
+        {
+          "id": "lx:Papier:5",
+          "de": "– Haben Sie Papier? – Ja, hier, bitte.",
+          "tr": "– Kâğıdınız var mı? – Evet, buyurun.",
+          "layer": "hd",
+          "dialog": true,
+          "img": "hand giving sheet of paper in office"
+        },
+        {
+          "id": "lx:Papier:6",
+          "de": "– Derya, brauchst du Papier? – Ja, bitte! Danke.",
+          "tr": "– Derya, kâğıt lazım mı? – Evet, lütfen! Sağ ol.",
+          "layer": "alltag",
+          "dialog": true,
+          "img": "two coworkers sharing paper at desk"
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 1163,
+      "domains": [
+        "arbeit",
+        "amt",
+        "post"
+      ],
+      "exp": {
+        "anlam_tr": "**Papier** üstüne yazı yazılan kâğıttır.",
+        "ne_zaman_tr": "Büroda ya da bir şey yazmak isterken.",
+        "parcalar": [],
+        "ipucu_tr": "Kâğıt yok derken **kein Papier** denir."
+      },
+      "forms": [
+        {
+          "de": "Ich habe kein ___.",
+          "answer": "Papier",
+          "tr": "Kâğıdım yok.",
+          "hint_tr": "Kâğıdım yok derken **Ich habe kein Papier** denir."
+        },
+        {
+          "de": "Hier ist kein ___ mehr.",
+          "answer": "Papier",
+          "tr": "Burada kâğıt kalmadı.",
+          "hint_tr": "Kâğıt derken **das Papier** denir."
+        },
+        {
+          "de": "Wo ist das ___?",
+          "answer": "Papier",
+          "tr": "Kâğıt nerede?",
+          "hint_tr": "Kâğıt derken **das Papier** denir."
+        },
+        {
+          "de": "Haben Sie ___?",
+          "answer": "Papier",
+          "tr": "Kâğıdınız var mı?",
+          "hint_tr": "Kâğıdınız var mı derken **Haben Sie Papier** denir."
+        },
+        {
+          "de": "Ich brauche ein Blatt ___.",
+          "answer": "Papier",
+          "tr": "Bir yaprak kâğıda ihtiyacım var.",
+          "hint_tr": "Bir yaprak kâğıt derken **ein Blatt Papier** denir."
+        }
+      ],
+      "unit": "u:a1:10",
+      "can_do": [
+        "cd:m1:10"
+      ],
+      "arm": "pazar",
+      "place": "pl:firma"
+    },
+    {
+      "id": "lx:Kuli",
+      "de": "Kuli",
+      "tr": "tükenmez kalem",
+      "pos": "noun",
+      "art": "der",
+      "pl": "Kulis",
+      "img": "ballpoint pen on desk",
+      "collocations": [
+        {
+          "de": "Haben Sie einen Kuli?",
+          "tr": "Tükenmez kaleminiz var mı?"
+        },
+        {
+          "de": "keinen Kuli haben",
+          "tr": "kalemi olmamak"
+        },
+        {
+          "de": "mit Kuli schreiben",
+          "tr": "tükenmezle yazmak"
+        },
+        {
+          "de": "mein Kuli, dein Kuli",
+          "tr": "benim kalemim, senin kalemin"
+        }
+      ],
+      "patterns": [
+        "pt:ja-nein-frage",
+        "pt:haben-sie",
+        "pt:kein"
+      ],
+      "register": "informal",
+      "related": [
+        "lx:Papier"
+      ],
+      "mistakes_tr": [
+        "Kaleminiz var mı derken **Haben Sie ein Kuli** yanlış. **Kuli** **der** alır: **Haben Sie einen Kuli**.",
+        "**Kuli**, **Kugelschreiber** kelimesinin kısa hâlidir. **Sie** derken bile çoğu zaman **Kuli** denir.",
+        "**Stift** genel olarak kalem demektir. Kurşun kalem de tükenmez de **Stift** olabilir.",
+        "Türkçede **kalemim** dersin. Almancada **mein** kelimenin önüne gelir: **mein Kuli**, **dein Kuli**."
+      ],
+      "examples": [
+        {
+          "id": "lx:Kuli:1",
+          "de": "Haben Sie einen Kuli?",
+          "tr": "Tükenmez kaleminiz var mı?",
+          "layer": "hd",
+          "img": "person asking for pen at office counter"
+        },
+        {
+          "id": "lx:Kuli:2",
+          "de": "Ich habe keinen Kuli.",
+          "tr": "Kalemim yok.",
+          "layer": "hd",
+          "img": "form on desk without pen"
+        },
+        {
+          "id": "lx:Kuli:3",
+          "de": "Der Kuli geht nicht mehr.",
+          "tr": "Kalem artık yazmıyor.",
+          "layer": "hd",
+          "img": "ballpoint pen not writing on paper"
+        },
+        {
+          "id": "lx:Kuli:4",
+          "de": "Hast du mal 'n Kuli?",
+          "tr": "Bir kalemin var mı?",
+          "layer": "alltag",
+          "img": "coworker handing ballpoint pen"
+        },
+        {
+          "id": "lx:Kuli:5",
+          "de": "– Ist das dein Kuli? – Ja, das ist mein Kuli.",
+          "tr": "– Bu senin kalemin mi? – Evet, bu benim kalemim.",
+          "layer": "hd",
+          "dialog": true,
+          "img": "two people with one ballpoint pen on table"
+        },
+        {
+          "id": "lx:Kuli:6",
+          "de": "– Herr Wimmer, haben Sie einen Kuli? – Ja, hier, bitte.",
+          "tr": "– Wimmer Bey, tükenmez kaleminiz var mı? – Evet, buyurun.",
+          "layer": "hd",
+          "dialog": true,
+          "img": "boss giving pen to employee"
+        },
+        {
+          "id": "lx:Kuli:7",
+          "de": "– Tobi, ist das dein Kuli? – Nee, der ist von Derya.",
+          "tr": "– Tobi, bu senin kalemin mi? – Yok, o Derya'nın.",
+          "layer": "alltag",
+          "dialog": true,
+          "img": "ballpoint pen lying on office desk"
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "domains": [
+        "arbeit",
+        "amt",
+        "post"
+      ],
+      "exp": {
+        "anlam_tr": "**Kuli** mürekkepli tükenmez kalemdir.",
+        "ne_zaman_tr": "Form doldururken ya da not alırken.",
+        "parcalar": [],
+        "ipucu_tr": "**Kuli** kısa hâldir, uzun hâli **Kugelschreiber**."
+      },
+      "forms": [
+        {
+          "de": "Haben Sie einen ___?",
+          "answer": "Kuli",
+          "tr": "Tükenmez kaleminiz var mı?",
+          "hint_tr": "Kaleminiz var mı derken **Haben Sie einen Kuli** denir."
+        },
+        {
+          "de": "Ich habe keinen ___.",
+          "answer": "Kuli",
+          "tr": "Kalemim yok.",
+          "hint_tr": "Kalemim yok derken **Ich habe keinen Kuli** denir."
+        },
+        {
+          "de": "Der ___ geht nicht mehr.",
+          "answer": "Kuli",
+          "tr": "Kalem artık yazmıyor.",
+          "hint_tr": "Kalem derken **der Kuli** denir."
+        },
+        {
+          "de": "Hast du mal einen ___?",
+          "answer": "Kuli",
+          "tr": "Bir kalemin var mı?",
+          "hint_tr": "Bir kalem derken **einen Kuli** denir."
+        },
+        {
+          "de": "Ich brauche zwei ___.",
+          "answer": "Kulis",
+          "tr": "İki tükenmez kaleme ihtiyacım var.",
+          "hint_tr": "İki kalem derken **zwei Kulis** denir."
+        },
+        {
+          "de": "Ist das dein ___? – Ja, danke!",
+          "answer": "Kuli",
+          "tr": "Bu senin kalemin mi? – Evet, teşekkürler!",
+          "hint_tr": "Senin kalemin derken **dein Kuli** denir."
+        }
+      ],
+      "unit": "u:a1:13",
+      "can_do": [
+        "cd:m1:13"
+      ],
+      "arm": "pazar",
+      "place": "pl:marktplatz"
+    },
+    {
+      "id": "lx:Internet",
+      "de": "Internet",
+      "tr": "internet",
+      "pos": "noun",
+      "art": "das",
+      "pl": "-",
+      "collocations": [
+        {
+          "de": "im Internet",
+          "tr": "internette"
+        },
+        {
+          "de": "Haben Sie Internet?",
+          "tr": "İnternetiniz var mı?"
+        },
+        {
+          "de": "Das Internet geht nicht.",
+          "tr": "İnternet çalışmıyor."
+        },
+        {
+          "de": "Gibt es hier Internet?",
+          "tr": "Burada internet var mı?"
+        }
+      ],
+      "patterns": [
+        "pt:ja-nein-frage",
+        "pt:haben-sie",
+        "pt:es-gibt"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:WLAN"
+      ],
+      "mistakes_tr": [
+        "İnternetiniz var mı derken **Haben Sie ein Internet** denmez. Doğrusu **Haben Sie Internet**.",
+        "İnternette derken **in Internet** yanlış. Doğrusu **im Internet**.",
+        "Kafede kablosuz internet için çoğu zaman **WLAN** denir: **Haben Sie WLAN**."
+      ],
+      "examples": [
+        {
+          "id": "lx:Internet:1",
+          "de": "Haben Sie hier Internet?",
+          "tr": "Burada internetiniz var mı?",
+          "layer": "hd"
+        },
+        {
+          "id": "lx:Internet:2",
+          "de": "Das Internet geht heute nicht.",
+          "tr": "İnternet bugün çalışmıyor.",
+          "layer": "hd"
+        },
+        {
+          "id": "lx:Internet:3",
+          "de": "Echt jetzt? Das Internet geht schon wieder nicht!",
+          "tr": "Yok artık! İnternet yine çalışmıyor!",
+          "layer": "alltag"
+        },
+        {
+          "id": "lx:Internet:4",
+          "de": "– Gibt es hier Internet? – Ja, aber es ist langsam.",
+          "tr": "– Burada internet var mı? – Evet, ama yavaş.",
+          "layer": "hd",
+          "dialog": true
+        },
+        {
+          "id": "lx:Internet:5",
+          "de": "– Haben Sie die Information? – Ja, sie ist im Internet.",
+          "tr": "– Bilgi sizde var mı? – Evet, internette.",
+          "layer": "hd",
+          "dialog": true
+        },
+        {
+          "id": "lx:Internet:6",
+          "de": "– Hast du Internet? – Nee, leider nicht.",
+          "tr": "– İnternetin var mı? – Yok, maalesef.",
+          "layer": "alltag",
+          "dialog": true
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 2100,
+      "domains": [
+        "medien",
+        "wohnen",
+        "arbeit",
+        "freizeit"
+      ],
+      "exp": {
+        "anlam_tr": "**Internet** Türkçedeki internet demektir.",
+        "ne_zaman_tr": "Kafede, evde ya da işte bağlantı sorarken.",
+        "parcalar": [],
+        "ipucu_tr": "İnternette derken **im Internet** denir."
+      },
+      "forms": [
+        {
+          "de": "Haben Sie hier ___?",
+          "answer": "Internet",
+          "tr": "Burada internetiniz var mı?",
+          "hint_tr": "İnternet sorulurken önüne **ein** gelmez: **Haben Sie Internet**."
+        },
+        {
+          "de": "Das ___ geht heute nicht.",
+          "answer": "Internet",
+          "tr": "İnternet bugün çalışmıyor.",
+          "hint_tr": "İnternet derken **das Internet** denir."
+        },
+        {
+          "de": "Die Information ist im ___.",
+          "answer": "Internet",
+          "tr": "Bilgi internette.",
+          "hint_tr": "İnternette derken **im Internet** denir."
+        },
+        {
+          "de": "Gibt es hier ___?",
+          "answer": "Internet",
+          "tr": "Burada internet var mı?",
+          "hint_tr": "Burada internet var mı derken **Gibt es hier Internet** denir."
+        },
+        {
+          "de": "Ich habe heute kein ___.",
+          "answer": "Internet",
+          "tr": "Bugün internetim yok.",
+          "hint_tr": "İnternetim yok derken **kein Internet** denir."
+        }
+      ],
+      "unit": "u:m1:15",
+      "can_do": [
+        "cd:m1:15"
+      ],
+      "arm": "pazar",
+      "place": "pl:firma"
+    },
+    {
+      "id": "lx:E-Mail",
+      "de": "E-Mail",
+      "tr": "e-posta",
+      "pos": "noun",
+      "art": "die",
+      "pl": "E-Mails",
+      "collocations": [
+        {
+          "de": "die E-Mail-Adresse",
+          "tr": "e-posta adresi"
+        },
+        {
+          "de": "eine E-Mail schreiben",
+          "tr": "e-posta yazmak"
+        },
+        {
+          "de": "per E-Mail",
+          "tr": "e-postayla"
+        },
+        {
+          "de": "Wie ist Ihre E-Mail-Adresse?",
+          "tr": "E-posta adresiniz nedir?"
+        }
+      ],
+      "patterns": [
+        "pt:w-frage",
+        "pt:imperativ-sie",
+        "pt:ja-nein-frage"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:Adresse",
+        "lx:buchstabieren",
+        "lx:Punkt"
+      ],
+      "mistakes_tr": [
+        "**E-Mail** **die** alır: **die E-Mail**, **eine E-Mail**. Güneyde bazen **das E-Mail** de duyarsın.",
+        "Adresteki **@** işareti **ät** diye söylenir, Türkçedeki **et** gibi. Nokta **Punkt** diye söylenir.",
+        "E-posta adresi tek kelime gibi tireyle yazılır: **E-Mail-Adresse**."
+      ],
+      "examples": [
+        {
+          "id": "lx:E-Mail:1",
+          "de": "Wie ist Ihre E-Mail-Adresse?",
+          "tr": "E-posta adresiniz nedir?",
+          "layer": "hd"
+        },
+        {
+          "id": "lx:E-Mail:2",
+          "de": "Schreiben Sie mir eine E-Mail.",
+          "tr": "Bana bir e-posta yazın.",
+          "layer": "hd"
+        },
+        {
+          "id": "lx:E-Mail:3",
+          "de": "Na, hast du meine E-Mail?",
+          "tr": "Eee, e-postam sana geldi mi?",
+          "layer": "alltag"
+        },
+        {
+          "id": "lx:E-Mail:4",
+          "de": "– Wie ist Ihre E-Mail-Adresse? – Aksoy, ich buchstabiere: A, K, S, O, Y.",
+          "tr": "– E-posta adresiniz nedir? – Aksoy, harf harf söylüyorum: A, K, S, O, Y.",
+          "layer": "hd",
+          "dialog": true
+        },
+        {
+          "id": "lx:E-Mail:5",
+          "de": "– Frau Huber, haben Sie meine E-Mail? – Ja, danke, die ist da.",
+          "tr": "– Huber Hanım, e-postam size geldi mi? – Evet, teşekkürler, geldi.",
+          "layer": "hd",
+          "dialog": true
+        },
+        {
+          "id": "lx:E-Mail:6",
+          "de": "– Ist die E-Mail von der Firma? – Nee, vom Chef.",
+          "tr": "– E-posta şirketten mi? – Yok, şeften.",
+          "layer": "alltag",
+          "dialog": true
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 3537,
+      "domains": [
+        "medien",
+        "arbeit",
+        "telefon",
+        "amt"
+      ],
+      "exp": {
+        "anlam_tr": "**E-Mail** internetten gönderilen yazılı mesajdır.",
+        "ne_zaman_tr": "Adresini verirken, işte ve resmî işlerde.",
+        "parcalar": [],
+        "ipucu_tr": "Adreste **@** işareti **ät**, nokta **Punkt** diye söylenir."
+      },
+      "forms": [
+        {
+          "de": "Wie ist Ihre ___-Adresse?",
+          "answer": "E-Mail",
+          "tr": "E-posta adresiniz nedir?",
+          "hint_tr": "E-posta adresi derken **E-Mail-Adresse** denir."
+        },
+        {
+          "de": "Schreiben Sie mir eine ___.",
+          "answer": "E-Mail",
+          "tr": "Bana bir e-posta yazın.",
+          "hint_tr": "Bir e-posta derken **eine E-Mail** denir."
+        },
+        {
+          "de": "Haben Sie meine ___?",
+          "answer": "E-Mail",
+          "tr": "E-postam size geldi mi?",
+          "hint_tr": "E-postam derken **meine E-Mail** denir."
+        },
+        {
+          "de": "Ich habe heute zwei ___.",
+          "answer": "E-Mails",
+          "tr": "Bugün iki e-postam var.",
+          "hint_tr": "İki e-posta derken **zwei E-Mails** denir."
+        },
+        {
+          "de": "Die ___ ist vom Chef.",
+          "answer": "E-Mail",
+          "tr": "E-posta şeften.",
+          "hint_tr": "E-posta derken **die E-Mail** denir."
+        }
+      ],
+      "unit": "u:m1:16",
+      "can_do": [
+        "cd:m1:16"
+      ],
+      "arm": "pazar"
+    },
+    {
+      "id": "lx:Mittagessen",
+      "de": "Mittagessen",
+      "tr": "öğle yemeği",
+      "pos": "noun",
+      "art": "das",
+      "pl": "Mittagessen",
+      "img": "lunch plate on table",
+      "collocations": [
+        {
+          "de": "zum Mittagessen",
+          "tr": "öğle yemeğine, öğle yemeğinde"
+        },
+        {
+          "de": "Was gibt es zum Mittagessen?",
+          "tr": "Öğle yemeğinde ne var?"
+        },
+        {
+          "de": "beim Mittagessen",
+          "tr": "öğle yemeği sırasında"
+        },
+        {
+          "de": "zu Mittag essen",
+          "tr": "öğle yemeği yemek"
+        }
+      ],
+      "patterns": [
+        "pt:um-uhr",
+        "pt:es-gibt",
+        "pt:w-frage"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:Mittag",
+        "lx:essen",
+        "lx:Abendessen",
+        "lx:Frühstück"
+      ],
+      "mistakes_tr": [
+        "Öğle yemeği yiyorum derken **Ich esse Mittagessen** pek denmez. Doğal olanı **Ich esse zu Mittag**.",
+        "**das Mittagessen** tek kelime yazılır. **Ich esse zu Mittag** derken ise **zu Mittag** ayrı yazılır.",
+        "**Mittagessen** **das** alır, çünkü son parça **das Essen**."
+      ],
+      "examples": [
+        {
+          "id": "lx:Mittagessen:1",
+          "de": "Um zwölf gibt es Mittagessen.",
+          "tr": "Saat on ikide öğle yemeği var.",
+          "layer": "hd",
+          "img": "clock at noon and lunch table"
+        },
+        {
+          "id": "lx:Mittagessen:2",
+          "de": "Was gibt es heute zum Mittagessen?",
+          "tr": "Bugün öğle yemeğinde ne var?",
+          "layer": "hd",
+          "img": "lunch menu board in canteen"
+        },
+        {
+          "id": "lx:Mittagessen:3",
+          "de": "Kommst du mit zum Mittagessen?",
+          "tr": "Öğle yemeğine benimle gelir misin?",
+          "layer": "alltag",
+          "img": "coworkers leaving office for lunch"
+        },
+        {
+          "id": "lx:Mittagessen:4",
+          "de": "– Wann ist das Mittagessen? – Um halb eins.",
+          "tr": "– Öğle yemeği ne zaman? – Saat yarımda.",
+          "layer": "hd",
+          "dialog": true,
+          "img": "colleagues talking before lunch"
+        },
+        {
+          "id": "lx:Mittagessen:5",
+          "de": "– Tobi, gehen wir zum Mittagessen? – Ja, gleich!",
+          "tr": "– Tobi, öğle yemeğine gidelim mi? – Evet, hemen geliyorum!",
+          "layer": "alltag",
+          "dialog": true,
+          "img": "two coworkers going to lunch together"
+        },
+        {
+          "id": "lx:Mittagessen:6",
+          "de": "Beim Mittagessen spricht Derya viel.",
+          "tr": "Derya öğle yemeğinde çok konuşur.",
+          "layer": "hd",
+          "img": "colleagues talking at lunch table"
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 1875,
+      "domains": [
+        "essen",
+        "arbeit"
+      ],
+      "exp": {
+        "anlam_tr": "**Mittagessen** öğlen yenen yemektir.",
+        "ne_zaman_tr": "İşte öğle molasında ya da evde öğlen.",
+        "parcalar": [
+          {
+            "de": "Mittag",
+            "tr": "öğle"
+          },
+          {
+            "de": "essen",
+            "tr": "yemek"
+          }
+        ],
+        "ipucu_tr": "Öğle yemeği yemek **zu Mittag essen** olur."
+      },
+      "forms": [
+        {
+          "de": "Um zwölf gibt es ___.",
+          "answer": "Mittagessen",
+          "tr": "Saat on ikide öğle yemeği var.",
+          "hint_tr": "Öğle yemeği derken **Mittagessen** denir."
+        },
+        {
+          "de": "Was gibt es heute zum ___?",
+          "answer": "Mittagessen",
+          "tr": "Bugün öğle yemeğinde ne var?",
+          "hint_tr": "Öğle yemeğinde ne var diye sorarken **zum Mittagessen** denir."
+        },
+        {
+          "de": "Kommst du mit zum ___?",
+          "answer": "Mittagessen",
+          "tr": "Öğle yemeğine benimle gelir misin?",
+          "hint_tr": "Öğle yemeğine derken **zum Mittagessen** denir."
+        },
+        {
+          "de": "Wann ist das ___?",
+          "answer": "Mittagessen",
+          "tr": "Öğle yemeği ne zaman?",
+          "hint_tr": "Öğle yemeği derken **das Mittagessen** denir."
+        },
+        {
+          "de": "Beim ___ spricht Derya viel.",
+          "answer": "Mittagessen",
+          "tr": "Derya öğle yemeğinde çok konuşur.",
+          "hint_tr": "Öğle yemeği yerken, sofrada derken **beim Mittagessen** denir."
+        }
+      ],
+      "unit": "u:m1:15",
+      "can_do": [
+        "cd:m1:15"
+      ],
+      "arm": "pazar"
+    },
+    {
+      "id": "lx:Abendessen",
+      "de": "Abendessen",
+      "tr": "akşam yemeği",
+      "pos": "noun",
+      "art": "das",
+      "pl": "Abendessen",
+      "img": "dinner table in the evening",
+      "collocations": [
+        {
+          "de": "zum Abendessen",
+          "tr": "akşam yemeğine, akşam yemeğinde"
+        },
+        {
+          "de": "zum Abendessen einladen",
+          "tr": "akşam yemeğine davet etmek"
+        },
+        {
+          "de": "Was gibt es zum Abendessen?",
+          "tr": "Akşam yemeğinde ne var?"
+        },
+        {
+          "de": "zu Abend essen",
+          "tr": "akşam yemeği yemek"
+        }
+      ],
+      "patterns": [
+        "pt:um-uhr",
+        "pt:es-gibt",
+        "pt:trennbar"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:Abend",
+        "lx:essen",
+        "lx:Mittagessen",
+        "lx:einladen"
+      ],
+      "mistakes_tr": [
+        "Akşam yemeği yiyorum derken **Ich esse Abendessen** pek denmez. Doğal olanı **Ich esse zu Abend**.",
+        "Bu akşam derken **heute Abend** denir. **Abendessen** yalnız yemeğin kendisidir.",
+        "Akşam yemeğine çağırırken **zum Abendessen** dersin: **Frau Brandl lädt mich zum Abendessen ein**."
+      ],
+      "examples": [
+        {
+          "id": "lx:Abendessen:1",
+          "de": "Um sieben gibt es Abendessen.",
+          "tr": "Saat yedide akşam yemeği var.",
+          "layer": "hd",
+          "img": "family dinner table at seven"
+        },
+        {
+          "id": "lx:Abendessen:2",
+          "de": "Frau Brandl lädt mich zum Abendessen ein.",
+          "tr": "Brandl Hanım beni akşam yemeğine davet ediyor.",
+          "layer": "hd",
+          "img": "elderly woman inviting neighbor at door"
+        },
+        {
+          "id": "lx:Abendessen:3",
+          "de": "Was gibt's heut zum Abendessen?",
+          "tr": "Bugün akşam yemeğinde ne var?",
+          "layer": "alltag",
+          "img": "cooking dinner at home stove"
+        },
+        {
+          "id": "lx:Abendessen:4",
+          "de": "– Wann ist das Abendessen? – Am Samstag um acht.",
+          "tr": "– Akşam yemeği ne zaman? – Cumartesi saat sekizde.",
+          "layer": "hd",
+          "dialog": true,
+          "img": "dinner invitation on calendar"
+        },
+        {
+          "id": "lx:Abendessen:5",
+          "de": "– Kommst du zum Abendessen? – Ja, gern! Um wie viel Uhr?",
+          "tr": "– Akşam yemeğine geliyor musun? – Evet, memnuniyetle! Saat kaçta?",
+          "layer": "alltag",
+          "dialog": true,
+          "img": "friends talking about dinner plans"
+        },
+        {
+          "id": "lx:Abendessen:6",
+          "de": "Das Abendessen ist heute leider spät.",
+          "tr": "Akşam yemeği bugün maalesef geç.",
+          "layer": "hd",
+          "img": "late dinner table at night"
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 1113,
+      "domains": [
+        "essen",
+        "freizeit",
+        "smalltalk"
+      ],
+      "exp": {
+        "anlam_tr": "**Abendessen** akşam yenen yemektir.",
+        "ne_zaman_tr": "Evde, misafirlikte ya da bir davette.",
+        "parcalar": [
+          {
+            "de": "Abend",
+            "tr": "akşam"
+          },
+          {
+            "de": "essen",
+            "tr": "yemek"
+          }
+        ],
+        "ipucu_tr": "Akşam yemeği yemek **zu Abend essen** olur."
+      },
+      "forms": [
+        {
+          "de": "Um sieben gibt es ___.",
+          "answer": "Abendessen",
+          "tr": "Saat yedide akşam yemeği var.",
+          "hint_tr": "Akşam yemeği derken **Abendessen** denir."
+        },
+        {
+          "de": "Frau Brandl lädt mich zum ___ ein.",
+          "answer": "Abendessen",
+          "tr": "Brandl Hanım beni akşam yemeğine davet ediyor.",
+          "hint_tr": "Akşam yemeğine derken **zum Abendessen** denir."
+        },
+        {
+          "de": "Kommst du zum ___?",
+          "answer": "Abendessen",
+          "tr": "Akşam yemeğine geliyor musun?",
+          "hint_tr": "Akşam yemeğine derken **zum Abendessen** denir."
+        },
+        {
+          "de": "Wann ist das ___?",
+          "answer": "Abendessen",
+          "tr": "Akşam yemeği ne zaman?",
+          "hint_tr": "Akşam yemeği derken **das Abendessen** denir."
+        },
+        {
+          "de": "Das ___ ist heute leider spät.",
+          "answer": "Abendessen",
+          "tr": "Akşam yemeği bugün maalesef geç.",
+          "hint_tr": "Akşam yemeği derken **das Abendessen** denir."
+        }
+      ],
+      "unit": "u:m1:15",
+      "can_do": [
+        "cd:m1:15"
+      ],
+      "arm": "pazar"
+    },
+    {
+      "id": "lx:Sport",
+      "de": "Sport",
+      "tr": "spor",
+      "pos": "noun",
+      "art": "der",
+      "pl": "-",
+      "collocations": [
+        {
+          "de": "Sport machen",
+          "tr": "spor yapmak"
+        },
+        {
+          "de": "Machst du Sport?",
+          "tr": "Spor yapıyor musun?"
+        },
+        {
+          "de": "viel Sport machen",
+          "tr": "çok spor yapmak"
+        },
+        {
+          "de": "zum Sport gehen",
+          "tr": "spora gitmek"
+        }
+      ],
+      "patterns": [
+        "pt:ja-nein-frage",
+        "pt:verb-zweite-stelle"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:Fußball",
+        "lx:Fitnessstudio",
+        "lx:machen"
+      ],
+      "mistakes_tr": [
+        "Spor yapmak **Sport machen** olur. Araya **einen** girmez: **Ich mache Sport**.",
+        "**Sport** şport diye okunur. Kelime başında **sp** harfleri şp diye söylenir.",
+        "Spora gidiyorum derken **Ich gehe Sport** yanlış. Doğrusu **Ich gehe zum Sport**."
+      ],
+      "examples": [
+        {
+          "id": "lx:Sport:1",
+          "de": "Ich mache gern Sport.",
+          "tr": "Spor yapmayı severim.",
+          "layer": "hd"
+        },
+        {
+          "id": "lx:Sport:2",
+          "de": "Basti macht jeden Tag Sport.",
+          "tr": "Basti her gün spor yapıyor.",
+          "layer": "hd"
+        },
+        {
+          "id": "lx:Sport:3",
+          "de": "Heut hab ich echt keine Lust auf Sport.",
+          "tr": "Bugün hiç spor yapasım yok.",
+          "layer": "alltag"
+        },
+        {
+          "id": "lx:Sport:4",
+          "de": "– Machst du Sport? – Ja, am Wochenende.",
+          "tr": "– Spor yapıyor musun? – Evet, hafta sonları.",
+          "layer": "hd",
+          "dialog": true
+        },
+        {
+          "id": "lx:Sport:5",
+          "de": "– Basti, machst du heute Sport? – Na klar, um sechs!",
+          "tr": "– Basti, bugün spor yapıyor musun? – Tabii ki, saat altıda!",
+          "layer": "alltag",
+          "dialog": true
+        },
+        {
+          "id": "lx:Sport:6",
+          "de": "Am Abend geht Basti zum Sport.",
+          "tr": "Basti akşam spora gidiyor.",
+          "layer": "hd"
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 2393,
+      "domains": [
+        "sport",
+        "freizeit",
+        "smalltalk"
+      ],
+      "exp": {
+        "anlam_tr": "**Sport** spor demektir.",
+        "ne_zaman_tr": "Boş zamanı ve hafta sonunu konuşurken.",
+        "parcalar": [],
+        "ipucu_tr": "Spor yapmak **Sport machen** olur."
+      },
+      "forms": [
+        {
+          "de": "Ich mache gern ___.",
+          "answer": "Sport",
+          "tr": "Spor yapmayı severim.",
+          "hint_tr": "Spor yapmak derken **Sport machen** denir."
+        },
+        {
+          "de": "Machst du ___?",
+          "answer": "Sport",
+          "tr": "Spor yapıyor musun?",
+          "hint_tr": "Spor yapıyor musun derken **Machst du Sport** denir."
+        },
+        {
+          "de": "Basti macht jeden Tag ___.",
+          "answer": "Sport",
+          "tr": "Basti her gün spor yapıyor.",
+          "hint_tr": "Spor derken **Sport** denir, önüne **einen** gelmez."
+        },
+        {
+          "de": "Heute habe ich keine Lust auf ___.",
+          "answer": "Sport",
+          "tr": "Bugün spor yapasım yok.",
+          "hint_tr": "Spora isteğim yok derken **keine Lust auf Sport** denir."
+        },
+        {
+          "de": "Am Abend geht Basti zum ___.",
+          "answer": "Sport",
+          "tr": "Basti akşam spora gidiyor.",
+          "hint_tr": "Spora gitmek derken **zum Sport gehen** denir."
+        }
+      ],
+      "unit": "u:m1:19",
+      "can_do": [
+        "cd:m1:19"
+      ],
+      "arm": "pazar"
+    },
+    {
+      "id": "lx:Fußball",
+      "de": "Fußball",
+      "tr": "futbol, futbol topu",
+      "pos": "noun",
+      "art": "der",
+      "pl": "Fußbälle",
+      "img": "football match on grass field",
+      "collocations": [
+        {
+          "de": "Fußball spielen",
+          "tr": "futbol oynamak"
+        },
+        {
+          "de": "Fußball sehen",
+          "tr": "futbol izlemek"
+        },
+        {
+          "de": "Fußball schauen",
+          "tr": "futbol izlemek (konuşmada)"
+        },
+        {
+          "de": "zum Fußball gehen",
+          "tr": "maça gitmek"
+        }
+      ],
+      "patterns": [
+        "pt:verb-zweite-stelle",
+        "pt:ja-nein-frage"
+      ],
+      "register": "neutral",
+      "related": [
+        "lx:Sport",
+        "lx:Spiel",
+        "lx:sehen",
+        "lx:schauen",
+        "lx:spielen"
+      ],
+      "mistakes_tr": [
+        "Futbol oynamak **Fußball spielen** olur, **Fußball machen** değil.",
+        "Maç izlemek **Fußball sehen** ya da **Fußball schauen** olur: **Er sieht Fußball**.",
+        "**Fußball** hem oyunun hem topun adıdır. Birden çok top için **Fußbälle** denir.",
+        "**ß** sert bir **s** sesidir. **Fußball** fuus-bal diye okunur."
+      ],
+      "examples": [
+        {
+          "id": "lx:Fußball:1",
+          "de": "Er sieht am Samstag Fußball.",
+          "tr": "Cumartesi futbol izliyor.",
+          "layer": "hd",
+          "img": "man watching football on tv"
+        },
+        {
+          "id": "lx:Fußball:2",
+          "de": "Am Wochenende spielen wir Fußball.",
+          "tr": "Hafta sonu futbol oynuyoruz.",
+          "layer": "hd",
+          "img": "friends playing football in park"
+        },
+        {
+          "id": "lx:Fußball:3",
+          "de": "Heut Abend gibt's Fußball, kommst du mit?",
+          "tr": "Bu akşam maç var, geliyor musun?",
+          "layer": "alltag",
+          "img": "friends watching football match in bar"
+        },
+        {
+          "id": "lx:Fußball:4",
+          "de": "– Siehst du gern Fußball? – Ja, sehr gern!",
+          "tr": "– Futbol izlemeyi sever misin? – Evet, çok severim!",
+          "layer": "hd",
+          "dialog": true,
+          "img": "two people watching football on tv"
+        },
+        {
+          "id": "lx:Fußball:5",
+          "de": "– Basti, ist das dein Fußball? – Ja, der ist neu!",
+          "tr": "– Basti, bu senin topun mu? – Evet, yeni!",
+          "layer": "alltag",
+          "dialog": true,
+          "img": "new football ball on grass"
+        },
+        {
+          "id": "lx:Fußball:6",
+          "de": "Tobi fährt am Samstag zum Fußball.",
+          "tr": "Tobi cumartesi maça gidiyor.",
+          "layer": "hd",
+          "img": "football fans going to stadium"
+        }
+      ],
+      "level": "A1",
+      "tier": "K1",
+      "freqRank": 3402,
+      "domains": [
+        "sport",
+        "freizeit",
+        "smalltalk"
+      ],
+      "exp": {
+        "anlam_tr": "**Fußball** futbol oyunudur, futbol topu da olabilir.",
+        "ne_zaman_tr": "Boş zamanı, hafta sonunu ve maçları konuşurken.",
+        "parcalar": [
+          {
+            "de": "Fuß",
+            "tr": "ayak"
+          },
+          {
+            "de": "Ball",
+            "tr": "top"
+          }
+        ],
+        "ipucu_tr": "Oynamak **spielen**, izlemek **sehen** ya da **schauen** olur."
+      },
+      "forms": [
+        {
+          "de": "Er sieht am Samstag ___.",
+          "answer": "Fußball",
+          "tr": "Cumartesi futbol izliyor.",
+          "hint_tr": "Futbol izlemek derken **Fußball sehen** denir."
+        },
+        {
+          "de": "Am Wochenende spielen wir ___.",
+          "answer": "Fußball",
+          "tr": "Hafta sonu futbol oynuyoruz.",
+          "hint_tr": "Futbol oynamak derken **Fußball spielen** denir."
+        },
+        {
+          "de": "Siehst du gern ___?",
+          "answer": "Fußball",
+          "tr": "Futbol izlemeyi sever misin?",
+          "hint_tr": "Futbol derken **Fußball** denir."
+        },
+        {
+          "de": "Tobi fährt am Samstag zum ___.",
+          "answer": "Fußball",
+          "tr": "Tobi cumartesi maça gidiyor.",
+          "hint_tr": "Maça gitmek derken **zum Fußball** denir."
+        },
+        {
+          "de": "Wir haben zwei ___.",
+          "answer": "Fußbälle",
+          "tr": "İki futbol topumuz var.",
+          "hint_tr": "İki top derken **zwei Fußbälle** denir."
+        }
+      ],
+      "unit": "u:m1:19",
+      "can_do": [
+        "cd:m1:19"
+      ],
+      "arm": "pazar"
+    }
+  ]
+}
