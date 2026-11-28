@@ -1817,5 +1817,34 @@
    "m1:10:s3",
    "m1:10:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:10:k1",
+      "durum_tr": "Kuaför Luka'yı arıyorsun. Telefonu o açıyor.",
+      "gorev_tr": "Kendini tanıt. Bir gün için boş randevusu olup olmadığını sor. Sonra saati sor.",
+      "soru_de": "Hallo, hier ist Luka!",
+      "konusan": "ch:petrovic",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kendini tanıt", "kaliplar": ["Hier ist ___.", "Ich heiße ___.", "Hallo, hier ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "boş randevu sor", "kaliplar": ["Haben Sie am ___ einen Termin frei?", "Haben Sie ___ einen Termin frei?", "Haben Sie einen Termin frei?", "Ist am ___ ein Termin frei?"]},
+        {"id": "h3", "tr": "saati sor", "kaliplar": ["Um wie viel Uhr?", "Um wie viel Uhr, bitte?", "Geht ___ um ___?"]}
+      ],
+      "ornek_de": "Hier ist {name}. Haben Sie am Freitag einen Termin frei? Um wie viel Uhr?",
+      "ornek_tr": "Ben …. Cuma günü boş randevunuz var mı? Saat kaçta?"
+    },
+    {
+      "id": "m1:10:k2",
+      "durum_tr": "Frau Brandl sana apartman hakkında bir şey anlatıyor. Bir kelimeyi hiç bilmiyorsun.",
+      "gorev_tr": "Özür dileyip anlamadığını söyle. Sonra o kelimenin ne demek olduğunu sor.",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "özür dileyip anlamadığını söyle", "kaliplar": ["Entschuldigung, ich verstehe das nicht.", "Entschuldigung, ich verstehe kein Wort.", "Ich verstehe das Wort nicht.", "Entschuldigung!"]},
+        {"id": "h2", "tr": "ne demek olduğunu sor", "kaliplar": ["Was bedeutet ___?", "Was bedeutet das?", "Was bedeutet das Wort?"]}
+      ],
+      "ornek_de": "Entschuldigung, ich verstehe das nicht. Was bedeutet das Wort?",
+      "ornek_tr": "Affedersiniz, bunu anlamıyorum. Bu kelime ne demek?"
+    }
+  ]
 }

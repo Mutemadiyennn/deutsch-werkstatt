@@ -1640,5 +1640,35 @@
    "m1:08:s3",
    "m1:08:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:08:k1",
+      "durum_tr": "İşte çok meşgulsün. Tobi yanına gelip seninle hemen konuşmak istiyor.",
+      "gorev_tr": "Şu an olmadığını kibarca söyle. Sonra ne zaman gelebileceğini söyle.",
+      "soru_de": "Hast du kurz Zeit?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "şu an olmadığını söyle", "kaliplar": ["Jetzt geht es leider nicht.", "Nein, jetzt geht es leider nicht.", "Jetzt nicht, leider.", "Leider nicht."]},
+        {"id": "h2", "tr": "ne zaman gelebileceğini söyle", "kaliplar": ["Ich komme gleich.", "Ich komme gleich, Tobi.", "Erst um ___.", "Ich habe um ___ Zeit."]}
+      ],
+      "ornek_de": "Nein, jetzt geht es leider nicht. Ich komme gleich.",
+      "ornek_tr": "Hayır, şu an maalesef olmuyor. Hemen geliyorum."
+    },
+    {
+      "id": "m1:08:k2",
+      "durum_tr": "Akşam eve dönerken kapıda Frau Brandl'a rastlıyorsun.",
+      "gorev_tr": "Nasıl olduğunu söyle. Sonra ona da nasıl olduğunu sor.",
+      "soru_de": "Guten Abend! Wie geht es Ihnen?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "nasıl olduğunu söyle", "kaliplar": ["Mir geht es gut.", "Mir geht es gut, danke.", "Gut, aber müde.", "Gut, danke."]},
+        {"id": "h2", "tr": "ona da sor", "kaliplar": ["Und Ihnen?", "Und wie geht es Ihnen?", "Wie geht es Ihnen?"]}
+      ],
+      "ornek_de": "Gut, aber müde. Und Ihnen?",
+      "ornek_tr": "İyiyim ama yorgunum. Ya siz?"
+    }
+  ]
 }
