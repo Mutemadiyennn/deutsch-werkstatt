@@ -45,7 +45,7 @@
  "halkalar": [
   {
    "id": "m1:13:h1",
-   "title_tr": "Havuzda: benim kursum, senin kalemin",
+   "title_tr": "Kursta: benim kursum, senin kalemin",
    "kartlar": [
     "lx:Kurs",
     "lx:wissen",
@@ -306,38 +306,37 @@
     }
    ],
    "sahne": {
-    "ortam_tr": "Cumartesi sabahı, yüzme havuzunun girişi. Spor çantalı bir adam sana gülümsüyor.",
+    "ortam_tr": "Akşam kursunda ara. Masada bir bavul ve bir kalem var. Kursa yeni gelen bir adam soruyor.",
     "satirlar": [
      {
       "r": "ein Mann",
-      "de": "Hallo! Na, wie geht's? Zum ersten Mal hier?",
-      "tr": "Selam! Eee, nasıl gidiyor? İlk kez mi buradasın?"
+      "de": "Hallo! Ich bin zum ersten Mal im Kurs. Ist das dein Koffer?",
+      "tr": "Merhaba! Kursa ilk kez geliyorum. Bu senin bavulun mu?"
      },
      {
       "r": "ogrenci",
-      "de": "Ja, das erste Mal. Ich hab heute Zeit.",
-      "tr": "Evet, ilk kez. Bugün vaktim var."
+      "de": "Nein, das ist nicht mein Koffer.",
+      "tr": "Hayır, bu benim bavulum değil."
      },
      {
       "r": "ein Mann",
-      "de": "Mein Kurs ist um zehn. Komm doch mit!",
-      "tr": "Benim kursum onda. Sen de gelsene!"
+      "de": "Und der Kuli? Ist das dein Kuli?",
+      "tr": "Ya kalem? Bu senin kalemin mi?"
      },
      {
       "r": "ogrenci",
-      "de": "Um zehn? Gut, ich komm gleich!",
-      "tr": "Onda mı? Tamam, birazdan geliyorum!"
+      "de": "Ja, das ist mein Kuli. Danke!",
+      "tr": "Evet, bu benim kalemim. Teşekkürler!"
      }
     ],
     "soru": {
-     "q_tr": "Adamın kursu kaçta?",
+     "q_tr": "Masadakilerden hangisi senin?",
      "opts": [
-      "Sekizde",
-      "Onda",
-      "On ikide",
-      "Akşam"
+      "Kalem",
+      "Bavul",
+      "İkisi de"
      ],
-     "ans": 1
+     "ans": 0
     }
    }
   }
@@ -1547,7 +1546,7 @@
     "k": "listen_and_respond",
     "audio_de": "Ist das dein Koffer?",
     "speed": "normal",
-    "situation_tr": "Kurstan sonra sınıfta bir bavul ve bir kalem kalmış. Ioana bavulu soruyor. Bavul senin değil, ama kalem senin. Cevap ver.",
+    "situation_tr": "Ioana'yla Stadtplatz'taki kafedesiniz. Yan sandalyede sahibi belli olmayan bir bavul duruyor, masada da bir kalem var. Ioana bavulu soruyor. Bavulun senin olmadığını söyle. Kalemin senin olduğunu da söyle.",
     "accepted": [
      "Nein, das ist nicht mein Koffer. Aber das ist mein Kuli.",
      "Nein, das ist nicht mein Koffer, aber das ist mein Kuli.",
@@ -1555,7 +1554,9 @@
      "Nein. Aber das ist mein Kuli.",
      "Nein, nicht mein Koffer. Aber das ist mein Kuli.",
      "Nein, das ist nicht mein Koffer. Das ist mein Kuli.",
-     "Nein, das ist nicht meiner. Aber der Kuli ist meiner."
+     "Nein, das ist nicht meiner. Aber der Kuli ist meiner.",
+     "Nein, das ist nicht mein Koffer. Aber der Kuli ist meiner.",
+     "Nein, der Koffer ist nicht meiner. Aber der Kuli ist meiner."
     ],
     "why_tr": "Benim değil derken **nicht mein Koffer** dersin. Kalem için **mein Kuli**."
    }

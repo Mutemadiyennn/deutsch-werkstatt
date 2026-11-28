@@ -532,6 +532,11 @@
       "r": "ch:popescu",
       "de": "Ah, alles klar! Danke!",
       "tr": "Ha, tamamdır! Sağ ol!"
+     },
+     {
+      "r": "ogrenci",
+      "de": "Bitte! Hast du Papier? Ich habe kein Papier.",
+      "tr": "Rica ederim! Kâğıdın var mı? Bende kâğıt yok."
      }
     ],
     "soru": {
@@ -1780,7 +1785,7 @@
    {
     "id": "m1:10:s12",
     "k": "guided_response",
-    "situation_tr": "Kursta Ioana senden kâğıt istiyor. Senin de kâğıdın yok.",
+    "situation_tr": "Kursta Ioana senden kâğıt istiyor. Ona kâğıdın olmadığını söyle.",
     "prompt_de": "Hast du Papier?",
     "accepted": [
      "Nein, ich habe kein Papier.",
@@ -1790,7 +1795,13 @@
      "Ich habe kein Papier.",
      "Nein, ich habe auch kein Papier.",
      "Nein, leider nicht.",
-     "Nein, ich hab kein Papier."
+     "Nein, ich hab kein Papier.",
+     "Nein, leider habe ich kein Papier.",
+     "Leider habe ich kein Papier.",
+     "Leider nicht. Ich habe kein Papier.",
+     "Nein, tut mir leid. Ich habe kein Papier.",
+     "Nein, ich habe leider auch kein Papier.",
+     "Nein, ich habe keins."
     ],
     "why_tr": "Yok derken **kein** dersin: **Ich habe kein Papier.**"
    }

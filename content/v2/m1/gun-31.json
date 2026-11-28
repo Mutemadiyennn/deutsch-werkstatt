@@ -413,7 +413,8 @@
      "accepted": [
       "Wo ist Bahnsteig zwei?",
       "Entschuldigung, wo ist Bahnsteig zwei?",
-      "Wo ist Bahnsteig zwei, bitte?"
+      "Wo ist Bahnsteig zwei, bitte?",
+      "Wo ist Gleis zwei?"
      ]
     },
     {
@@ -538,7 +539,8 @@
      "accepted": [
       "Wo ist Gleis vier, bitte?",
       "Entschuldigung, wo ist Gleis vier?",
-      "Wo ist denn Gleis vier?"
+      "Wo ist denn Gleis vier?",
+      "Wo ist Bahnsteig vier, bitte?"
      ]
     },
     {
@@ -1061,8 +1063,8 @@
     },
     {
      "id": "c2",
-     "de": "Heute ist leider Zugausfall.",
-     "tr": "Bugün maalesef tren iptal."
+     "de": "Der Zug fällt heute leider aus.",
+     "tr": "Tren bugün maalesef iptal."
     },
     {
      "id": "c3",
@@ -1076,7 +1078,7 @@
     },
     {
      "id": "c5",
-     "de": "Wir entschuldigen uns.",
+     "de": "Wir bitten um Entschuldigung.",
      "tr": "Özür dileriz."
     }
    ],
@@ -1101,7 +1103,8 @@
       "ans": 0,
       "kanit": [
        "c1",
-       "c2"
+       "c2",
+       "c4"
       ]
      },
      "ayrinti": [
@@ -1158,20 +1161,24 @@
       },
       {
        "id": "d3",
-       "cumle": "c2",
+       "cumle": "c1",
        "seviye": "zor",
        "banka": [
-        "Heute",
-        "ist",
-        "leider",
-        "Zugausfall",
-        "morgen",
-        "nicht"
+        "Gleis",
+        "zwei",
+        "Abfahrt",
+        "nach",
+        "München",
+        "um",
+        "acht",
+        "Uhr",
+        "drei",
+        "neun"
        ],
        "accepted": [
-        "Heute ist leider Zugausfall.",
-        "heute ist leider zugausfall",
-        "Heute ist leider Zugausfall"
+        "Gleis zwei: Abfahrt nach München um acht Uhr.",
+        "gleis zwei abfahrt nach münchen um acht uhr",
+        "Gleis zwei, Abfahrt nach München um acht Uhr"
        ]
       },
       {
@@ -1188,16 +1195,16 @@
        "id": "d5",
        "seviye": "gercek",
        "gorev_tr": "Duyuruda ne dendiğini Almanca iki kısa cümleyle özetle.",
-       "ornek_de": "Schon wieder Zugausfall! Ich nehme den Bus vor dem Bahnhof.",
+       "ornek_de": "Zugausfall um acht! Ich nehme den Bus vor dem Bahnhof.",
        "zorunlu": [
-        "Zugausfall",
-        "Bus"
+        "Bus",
+        "Bahnhof"
        ]
       }
      ],
      "golge": [
-      "c2",
-      "c3"
+      "c3",
+      "c4"
      ],
      "cevapla": {
       "id": "m1:31:a2:c1",
@@ -1209,7 +1216,7 @@
        "Zugausfall! Ich nehme den Bus.",
        "Es gibt einen Zugausfall. Ich nehme den Bus.",
        "Ich komme mit dem Bus. Es gibt einen Zugausfall.",
-       "Heute ist Zugausfall. Ich nehme den Bus.",
+       "Der Zug fällt heute aus. Ich nehme den Bus.",
        "Der Zug fällt aus. Ich nehme den Bus.",
        "Schon wieder Zugausfall! Ich komme mit dem Bus."
       ],

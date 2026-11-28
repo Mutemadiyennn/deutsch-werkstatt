@@ -363,6 +363,11 @@
       "r": "ch:popescu",
       "de": "Ja, mit uns auch. Nur Deutsch!",
       "tr": "Evet, bizimle de. Sadece Almanca!"
+     },
+     {
+      "r": "ogrenci",
+      "de": "Und mit Tobi? Nur Fußball!",
+      "tr": "Ya Tobi'yle? Onunla sadece futbol!"
      }
     ],
     "soru": {
@@ -1880,7 +1885,7 @@
    {
     "id": "m1:19:s12",
     "k": "guided_response",
-    "situation_tr": "Ioana Tobi'yi soruyor: spor yapıyor mu? Evet, Tobi spor yapıyor ve futbol izlemeyi de seviyor.",
+    "situation_tr": "Ioana, Tobi spor yapıyor mu diye soruyor. Tobi'nin spor yaptığını söyle. Futbol izlemeyi de sevdiğini ekle.",
     "prompt_de": "Macht Tobi Sport?",
     "accepted": [
      "Ja, und er sieht gern Fußball.",
@@ -1892,7 +1897,11 @@
      "Ja, und er schaut gern Fußball.",
      "Ja, er macht Sport, und er schaut gern Fußball.",
      "Ja, er macht Sport und sieht gern Fußball.",
-     "Ja, Tobi macht Sport und sieht gern Fußball."
+     "Ja, Tobi macht Sport und sieht gern Fußball.",
+     "Ja, er macht Sport. Er sieht gern Fußball.",
+     "Ja, er macht Sport. Und er sieht gern Fußball.",
+     "Ja, Tobi macht Sport. Er sieht auch gern Fußball.",
+     "Ja, er macht Sport. Er schaut gern Fußball."
     ],
     "why_tr": "Tobi için **er sieht** dersin. **Er schaut gern Fußball** da doğru."
    }
