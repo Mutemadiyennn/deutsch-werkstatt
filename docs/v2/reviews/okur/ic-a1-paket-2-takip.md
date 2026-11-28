@@ -66,3 +66,19 @@ OD-9.3 açısından 10, 13, 15, 16, 19, 31 ve 51. günlerin değişen Türkçe m
 
 1. **m1:31:a2 d5 ve cevapla (değişmedi).** Duyuruda artık **Zugausfall** sözcüğü geçmiyor. c2 şimdi **Der Zug fällt heute leider aus.** diyor. Ama d5 `gorev_tr` "Duyuruda ne dendiğini … özetle" diyor ve `zorunlu` listesinde hâlâ **Zugausfall** var. Öğrenci duyduğunu yazarsa (**Der Zug fällt heute aus. Ich nehme den Bus.**) zorunlu sözcük yüzünden geri çevrilebilir. Sözcük aynı gün kartta öğretiliyor, yani anlaşılırlık sorunu yok. Sorun, duyulanla istenen arasındaki uyumsuzluk. Karar yazar/dilbilimcide.
 2. **m1:13:h1 sahnesi ve m1:13:s12.** Yeni sahne, s12 göreviyle neredeyse aynı durum: kurs, masada bavul ve kalem, "Ist das dein Koffer?" sorusu. Önce öğret sonra iste açısından yararlı olabilir. Ama aynı gün aynı bağlam iki kez geliyor (H4 §4). Karar dilbilimcide.
+
+## 2. tur
+
+Kapsam: `git diff e83f21a6 e4ef3e89 -- content/v2/m1/`. Öğrenciye görünen, değişen Türkçe metinler. `m1:31:a2` ana_fikir yalnızca `kanit` listesinde değişti, Türkçe metni yok, sayıma girmedi.
+
+| # | Öğe kimliği | Alan | Açıklama | Kendi sözlerimle | Karar | Neden |
+|---|---|---|---|---|---|---|
+| 2-1 | m1:13:s12 | situation_tr | Ioana'yla Stadtplatz'taki kafedesiniz. Yan sandalyede sahibi belli olmayan bir bavul duruyor, masada da bir kalem var. Ioana bavulu soruyor. Bavulun senin olmadığını söyle. Kalemin senin olduğunu da söyle. | Ioana'yla kafedeyiz. Yandaki sandalyede kimin olduğu bilinmeyen bir bavul, masada da bir kalem var. Ioana bavul benim mi diye soruyor. Bavulun benim olmadığını, kalemin benim olduğunu söyleyeceğim. | GEÇTİ | En uzun cümle 13 sözcük. Her cümle tek iş anlatıyor. |
+| 2-2 | m1:51:a3 | ortam_tr | Geziden sonraki pazartesi akşamı, iş çıkışı Tobi ve Ioana ile süpermarkettesin. Hafta için alışveriş yapıyorsunuz. Hoparlörden bir anons geliyor. | Geziden sonraki pazartesi, işten çıkınca arkadaşlarla marketteyim. Haftalık alışveriş yapıyoruz, hoparlörden bir duyuru geliyor. | GEÇTİ | İlk cümle 11 sözcük. Eylem şıklarıyla da uyumlu. |
+| 2-3 | m1:12:h1 sahne, satır 1 | tr | Başka ne istersiniz? Bir bardak su daha mı? | Garson kibarca başka bir şey isteyip istemediğimizi soruyor, mesela bir bardak su daha. | GEÇTİ | Sonraki satırla uyuşuyor: "Hesabı rica ediyoruz." |
+
+2. tur sonucu: toplam 3, GEÇTİ 3, GERİ 0.
+
+Kapsam dışı gözlem: konuşan etiketi `die Kellnerin` ekranda Almanca görünüyorsa, öğrenci bunu A2 düzeyinde "garson (kadın)" diye anlar. Önceden de `ein Mann` etiketi vardı. OD-9 bulgusu değil.
+
+Birinci turdaki iki gözlem e83f21a6'da kapandı. 31. gün a2 d5'te `zorunlu` artık Bus ve Bahnhof. 13. günde s12 artık kafede, h1 sahnesi kursta geçiyor.
