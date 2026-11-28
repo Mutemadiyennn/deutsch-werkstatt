@@ -925,3 +925,19 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 /* PM-137 md. 3: satır içi mikrofon düğmesinin hata kutusu iki kenara bağlı (sağdan taşmaz) */
 .mic-hata-in { position: absolute; left: 16px; right: 16px; margin-top: 60px; }
 .tanilama { margin-top: 12px; } .tanilama p { margin: 8px 0 0; overflow-wrap: anywhere; }
+
+/* ---------- Kurs kipi (K-02): Ben → Kursum, Bugün'de hat satırı ---------- */
+.kurs-bas { margin: 0; font-size: 1.05rem; }
+.kurs-liste { display: flex; flex-direction: column; gap: 10px; }
+.kurs-secim { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 14px; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; cursor: pointer; }
+.kurs-secim b { display: block; font-size: 1rem; }
+.kurs-secim .grow > span { display: block; color: var(--muted); font-size: 0.85rem; }
+.kurs-secim[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.kurs-isaret { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 2px var(--line) inset; }
+.kurs-secim[aria-checked="true"] .kurs-isaret { box-shadow: 0 0 0 7px var(--accent) inset; }
+.kurs-gunler { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.kurs-gunler button { min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+.kurs-gunler button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.gun-bant-kurs { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .22); color: #fff; font-size: .85rem; font-weight: 800; }
+.hat-degis { display: flex; align-items: center; gap: 12px; min-height: 56px; width: 100%; padding: 10px 14px; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 18px; cursor: pointer; }
+.hat-degis .grow > span { display: block; color: var(--muted); font-size: 0.85rem; }

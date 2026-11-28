@@ -7,7 +7,7 @@ import { useEffect, useState } from "preact/hooks";
 import { yolSandigiAc, yolSandiklari } from "../services/gorev.ts";
 import { YOL_SANDIK_XP } from "../core/gorev.ts";
 import { Sandik } from "../ui/gorev.tsx";
-import type { Gun } from "@dw/shared";
+import type { ContentIndex, Gun } from "@dw/shared";
 import { useApp } from "../state.ts";
 import { loadM1Gun } from "../services/content.ts";
 import { gunBittiYaz, haftaSonuclari, ilerlemeOku, xpOku, type HaftaSonuc } from "../services/ilerleme.ts";
@@ -45,10 +45,6 @@ export function usePlan(): { plan: Plan | null; err: string | null; yok: boolean
       const days = yolGunleri(index.m1.map((g) => g.day));
       // PM-114 B: başlangıçtan önceki bitmemiş günler "atlandı" — yüklenecek hafta geçilen (biten ∪ atlanan) kümeden; test yalnız gerçek bitişten
       const [{ bitenler, atlanan, gecilen }, sonuclar, xp] = await Promise.all([gecilenGunler(days), haftaSonuclari(), xpOku()]);
-      const basliklar = Object.fromEntries(index.temel.map((t) => [t.id, t.title_tr]));
-      // Bugün'deki "N yeni kelime" Bahçe'nin gerçekten getireceği kart sayısı; derlemede indekse yazılır, plan 2 MB'lık
-      // sözlüğü yüklemez (inceleme #66 2. ve 3. tur)
-      const kartlar = new Set(index.m1.flatMap((g) => g.kartlar));
       let hafta = yuklenecekHafta(days, gecilen)!;
       let durumlar: GunDurum[] = [], eksik = -1;
       for (;;) {
@@ -57,17 +53,7 @@ export function usePlan(): { plan: Plan | null; err: string | null; yok: boolean
         eksik = sonuc.findIndex((r) => r.status === "rejected");
         const gunler = (eksik < 0 ? sonuc : sonuc.slice(0, eksik)).map((r) => (r as PromiseFulfilledResult<Gun>).value);
         if (!gunler.length) throw new Error(`Günün dosyası yüklenemedi${sonuc[0]?.status === "rejected" ? `: ${String((sonuc[0] as PromiseRejectedResult).reason?.message || sonuc[0].reason)}` : ""}`);
-        const ilr = await ilerlemeOku(gunler.flatMap((g) => g.yeni_kartlar));
-        // akış günlerinin kaydı (PM-148 [ANA-T] md. 2): BAŞLA akıştaki yerin düğümünde, düğüm ✓'i akıştan
-        ilr.akisOzet = await akisOzetleri(gunler.map((g) => g.day).filter((d) => ilr.akisBasladi?.has(d)));
-        // kaydı olmayan ilk bitmemiş akış gününde planlayıcı ısınmayla mı başlayacak (inceleme #282 P1-1): BAŞLA'nın yeri doğru olsun
-        const ilkGunu = gunler.find((g) => !ilr.gunBitti?.has(g.day) && g.halkalar?.length && !ilr.akisBasladi?.has(g.day));
-        if (ilkGunu) ilr.isinmaOnce = (await isinmaVar(ilkGunu, index.m1)) ? new Set([ilkGunu.day]) : new Set();
-        ilr.kartlar = kartlar;
-        ilr.denemeler = new Set(Object.keys(index.files.deneme ?? {}));
-        durumlar = gunler.map((g: Gun) => gunAdimlari(g, ilr, basliklar));
-        // gün bitişi kalıcı yazılır (sonradan hazır olan adım biten günü geri açmaz)
-        for (const g of durumlar) if (g.bitti && !bitenler.has(g.day)) { bitenler.add(g.day); void gunBittiYaz(g.day); }
+        durumlar = await gunDurumlari(index, gunler, bitenler);
         const sonraki = days.find((d) => haftaOf(d) > hafta);
         if (eksik < 0 && durumlar.every((g) => g.bitti) && sonraki !== undefined) { hafta = haftaOf(sonraki); continue; }
         break;
@@ -83,6 +69,57 @@ export function usePlan(): { plan: Plan | null; err: string | null; yok: boolean
     })().catch((e) => setErr(String(e?.message || e)));
   }, [index?.version, n]);
   return { plan, err, yok, yenile: () => setN((x) => x + 1) };
+}
+
+/**
+ * Yüklenen günlerin adım durumları (`usePlan` ve kurs planı ortak). Biten gün kalıcı yazılır (sonradan hazır olan adım biten
+ * günü geri açmaz); `bitenler` yerinde güncellenir.
+ */
+async function gunDurumlari(index: ContentIndex, gunler: Gun[], bitenler: Set<number>): Promise<GunDurum[]> {
+  const basliklar = Object.fromEntries(index.temel.map((t) => [t.id, t.title_tr]));
+  const ilr = await ilerlemeOku(gunler.flatMap((g) => g.yeni_kartlar));
+  // akış günlerinin kaydı (PM-148 [ANA-T] md. 2): BAŞLA akıştaki yerin düğümünde, düğüm ✓'i akıştan
+  ilr.akisOzet = await akisOzetleri(gunler.map((g) => g.day).filter((d) => ilr.akisBasladi?.has(d)));
+  // kaydı olmayan ilk bitmemiş akış gününde planlayıcı ısınmayla mı başlayacak (inceleme #282 P1-1): BAŞLA'nın yeri doğru olsun
+  const ilkGunu = gunler.find((g) => !ilr.gunBitti?.has(g.day) && g.halkalar?.length && !ilr.akisBasladi?.has(g.day));
+  if (ilkGunu) ilr.isinmaOnce = (await isinmaVar(ilkGunu, index.m1)) ? new Set([ilkGunu.day]) : new Set();
+  // Bugün'deki "N yeni kelime" Bahçe'nin gerçekten getireceği kart sayısı; derlemede indekse yazılır, plan 2 MB'lık
+  // sözlüğü yüklemez (inceleme #66 2. ve 3. tur)
+  ilr.kartlar = new Set(index.m1.flatMap((g) => g.kartlar));
+  ilr.denemeler = new Set(Object.keys(index.files.deneme ?? {}));
+  const durumlar = gunler.map((g: Gun) => gunAdimlari(g, ilr, basliklar));
+  for (const g of durumlar) if (g.bitti && !bitenler.has(g.day)) { bitenler.add(g.day); void gunBittiYaz(g.day); }
+  return durumlar;
+}
+
+/**
+ * Kurs planı (K-02): seçili kurs ünitesinin günleri tek hafta olarak, A1 sırasından bağımsız. Ünitenin içinde günler sırayla
+ * (`yol`): sıradaki gün ilk bitmemiş gündür. Dosyası gelmeyen günden sonrası girmez (usePlan ile aynı kural). Ünite yoksa null.
+ */
+export function useKursPlan(gunNo: readonly number[] | null): { plan: Plan | null; err: string | null } {
+  const { index } = useApp();
+  const [plan, setPlan] = useState<Plan | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const anahtar = gunNo?.join(",") ?? "";
+  useEffect(() => {
+    setPlan(null); setErr(null);
+    if (!index || !gunNo?.length) return;
+    let canli = true;
+    (async () => {
+      const [{ bitenler }, sonuclar, xp] = await Promise.all([gecilenGunler(index.m1.map((g) => g.day)), haftaSonuclari(), xpOku()]);
+      const sonuc = await Promise.allSettled(gunNo.map((d) => loadM1Gun(d)));
+      const eksik = sonuc.findIndex((r) => r.status === "rejected");
+      const gunler = (eksik < 0 ? sonuc : sonuc.slice(0, eksik)).map((r) => (r as PromiseFulfilledResult<Gun>).value);
+      if (!gunler.length) throw new Error("Ünitenin ilk gününün dosyası yüklenemedi");
+      const y = yol(await gunDurumlari(index, gunler, bitenler));
+      const days = index.m1.map((g) => g.day);
+      const testler = new Set(Object.keys(index.files.hafta ?? {}).map(Number).filter((h) => gunNo.some((d) => haftaOf(d) === h)));
+      if (canli) setPlan({ ...y, sonraki: siradaki(y.simdi), xp, eksik: eksik >= 0, haftalar: haftalara(y.gunler), testler, sonuclar,
+        testHazir: new Set([...testler].filter((h) => haftaBitti(h, days, bitenler))) });
+    })().catch((e) => canli && setErr(String(e?.message || e)));
+    return () => { canli = false; };
+  }, [index?.version, anahtar]);
+  return { plan, err };
 }
 
 /** Haftanın vurgu rengi (PM-065 madde 4): hafta 1–4 döner; açık ve koyu temada doygun (CSS `--hafta-N`) */

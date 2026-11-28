@@ -6,7 +6,9 @@ import { HeardWordBox } from "../ui/learn.tsx";
 import { useApp } from "../state.ts";
 import { recommend, ACTIVITY_TR } from "../core/planner.ts";
 import { LoadingCard } from "../ui/kit.tsx";
-import { usePlan, YolHarita } from "./Yol.tsx";
+import { useKursPlan, usePlan, YolHarita } from "./Yol.tsx";
+import { bugunHat, seciliUnite, uniteGunleri, type Hat } from "../core/kurs.ts";
+import { hatSecimiOku, hatSecimiYaz, useKursAyar } from "../services/kurs.ts";
 import { adimAdi, seri } from "../core/gun.ts";
 import { seasonal } from "../core/season.ts";
 import { bankItems } from "../data/db.ts";
@@ -36,6 +38,10 @@ export function Today() {
   // PM-115 md. 1: kurulumdan gelen öğrenci tespit bitmeden (ya da karar vermeden) günü açamaz: yol yerine tespit kartı
   const tespit = useTespitDurumu();
   const tespitBekliyor = tespitBekliyorMu(tespit);
+  const kursAyar = useKursAyar();
+  const kursUnite = kursAyar && index ? seciliUnite(kursAyar, index.kurs) : null;
+  const kursPlan = useKursPlan(kursUnite ? uniteGunleri(kursUnite) : null);
+  const [hatSecim, setHatSecim] = useState<Hat | null>(() => hatSecimiOku());
 
   useEffect(() => {
     // B7: "Şu an öğrendiklerin" de kişiselleştirilir (ad yuvası görünmez/okunmaz)
@@ -72,15 +78,34 @@ export function Today() {
   // Şölen 2 (PM 7015070303 A, #104 notu 1): M1'de Bugün = yol. Tek kahraman yol ve BAŞLA; altında yalnızca görev şeridi
   // ve (gün içinde adım bittiyse) gün sonu özeti. Süre ayrıntısı Odak ekranında (durum çubuğundaki dakika halkası);
   // tekrar yolun sonunda, "Duyduğum kelime" ve mevsim dersi Öğren'de.
+  // K-02 kurs günü kuralı (PM-144 md. 2): kurs gününde kurs ünitesinin sıradaki günü, öbür günlerde temel hat (A1 yolu);
+  // öbür hat bir dokunuş uzakta. Kurs hattı seviye tespitini beklemez (ünite A1 sırasından bağımsız açılır).
+  const hat: Hat = kursAyar ? bugunHat(kursAyar, index?.kurs ?? [], new Date(now), hatSecim) : "temel";
+  const kursta = hat === "kurs" && !!kursUnite;
+  const aktif = kursta ? kursPlan.plan : m1;
+  const gizle = !kursta && tespitBekliyor;
+  const hatDegis = (h: Hat) => { hatSecimiYaz(h); setHatSecim(h); scrollTo(0, 0); };
+  // ayar okunmadan hat seçilmez (bir an A1 yolu görünüp kursa atlamasın)
+  if (m1 && !kursAyar) return <div class="stack today bugun-yol" data-test="bugun-yol-bekle"><LoadingCard lines={2} /></div>;
   if (m1) return (
-    <div class="stack today bugun-yol" data-test="bugun-yol">
+    <div class="stack today bugun-yol" data-test="bugun-yol" data-hat={kursta ? "kurs" : "temel"}>
       {breakOn && <BreakCard />}
       {indexError && <ErrorPanel message={`İçerik yüklenemedi: ${indexError}`} onRetry={() => location.reload()} />}
-      <TespitDavet d={tespit} />
-      {!tespitBekliyor && <GorevSeridi plan={m1} />}
-      {!tespitBekliyor && <YolHarita yalnizBugun plan={m1} selam={`${greetDe} ${greetTr}${profile.displayName ? `, ${profile.displayName}` : ""}.`}
-        ek={examOn ? <span class="gun-bant-sinav" data-test="exam-badge">B1{exam !== null ? `: ${exam} gün` : ""}</span> : undefined} onBasla={devam} />}
-      {!tespitBekliyor && <GunSonu plan={m1} />}
+      {!kursta && <TespitDavet d={tespit} />}
+      {kursta && kursPlan.err && <ErrorPanel message={`Ünitenin planı yüklenemedi. ${kursPlan.err}`} onRetry={() => location.reload()} />}
+      {kursta && !aktif && !kursPlan.err && <LoadingCard lines={2} />}
+      {!gizle && aktif && <GorevSeridi plan={aktif} />}
+      {!gizle && aktif && <YolHarita yalnizBugun plan={aktif} selam={`${greetDe} ${greetTr}${profile.displayName ? `, ${profile.displayName}` : ""}.`}
+        ek={<>{kursta && <span class="gun-bant-kurs" data-test="kurs-rozet">Kurs · Ünite {kursUnite!.unite}</span>}{examOn && <span class="gun-bant-sinav" data-test="exam-badge">B1{exam !== null ? `: ${exam} gün` : ""}</span>}</>} onBasla={devam} />}
+      {kursta && aktif && !aktif.simdi && <p class="small" data-test="kurs-unite-bitti">Ünite {kursUnite!.unite} bitti. Kurs ilerleyince Ben → Kursum'da yeni üniteyi seç.</p>}
+      {kursUnite && (kursta
+        ? <button type="button" class="hat-degis" data-test="hat-temel" onClick={() => hatDegis("temel")}>
+            <span class="grow"><b>A1 yolu</b><span>{m1.simdi ? `${m1.simdi.day}. gün · ${m1.simdi.title_tr}` : "Temel yolun"}</span></span><span aria-hidden="true">›</span>
+          </button>
+        : <button type="button" class="hat-degis" data-test="hat-kurs" onClick={() => hatDegis("kurs")}>
+            <span class="grow"><b>Kurs · Ünite {kursUnite.unite}</b><span>{kursPlan.plan?.simdi ? `${kursPlan.plan.simdi.day}. gün · ${kursPlan.plan.simdi.title_tr}` : kursUnite.konu_tr}</span></span><span aria-hidden="true">›</span>
+          </button>)}
+      {!gizle && aktif && <GunSonu plan={aktif} />}
     </div>
   );
 

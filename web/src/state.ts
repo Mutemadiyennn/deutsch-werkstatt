@@ -17,6 +17,7 @@ export type Route =
   | { name: "profile"; bolum?: "raf" }
   | { name: "benDuzen" }
   | { name: "benHakkimda" }
+  | { name: "benKurs" }
   | { name: "assess" }
   | { name: "assessResult"; id?: string }
   | { name: "onboarding" }
@@ -50,7 +51,7 @@ export function parseHash(h: string): Route {
     // Hedef 3 sekmeleri (PM-084 md. 3): Bugün · Yol · Köy · Ben. Eski adresler (learn, progress, profile) yeni yerlerini açar;
     // adres çubuğunu `yeniAdres` düzeltir.
     case "koy": return mekanMi(p[1]) ? { name: "mekan", id: p[1] } : { name: "koy" };
-    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : { name: "ben" };
+    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : p[1] === "kurs" ? { name: "benKurs" } : { name: "ben" };
     case "learn": return p[1] ? { name: "domain", id: p[1] } : { name: "koy" };
     case "scenario": return p[2] ? { name: "section", id: p[1]!, section: p[2] } : { name: "scenario", id: p[1] || "" };
     case "progress": return { name: "ben" };
@@ -95,7 +96,7 @@ export function sekme(r: Route["name"]): string {
   switch (r) {
     case "yol": case "rehber": return "yol";
     case "koy": case "mekan": case "domain": case "scenario": case "sozluk": case "kalip": case "m1day": return "koy";
-    case "ben": case "benDuzen": case "profile": case "ses": return "ben";
+    case "ben": case "benDuzen": case "benKurs": case "profile": case "ses": return "ben";
     default: return "today";
   }
 }
