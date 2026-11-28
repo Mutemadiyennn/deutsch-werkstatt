@@ -53,3 +53,25 @@ GERİ olanlar:
 4. `m1:18:s12` why_tr: `…` var, "fiil" terimi, iki fikir.
 
 OD-9.4: gun-16.json ve gun-18.json "reviewed" sayılamaz. gun-11.json bu farkta temiz.
+
+## 2. tur
+
+1. turdaki 4 GERİ'nin şimdiki hâli ve iki yeni değişiklik (OD-9.3).
+
+| Öğe | Alan | Açıklama | Kendi sözlerimle | Karar | Neden |
+|---|---|---|---|---|---|
+| m1:16:s12 | situation_tr | Kursta arkadaşın Ioana'nın kayıt formunu dolduruyorsun. Adını yazdın. Şimdi ona soyadını ve posta kodunu sor. Ona sen dersin. | Arkadaşım Ioana'nın formunu dolduruyorum. Adını yazdım, şimdi ona "sen" diye soyadını ve posta kodunu soruyorum. | GEÇTİ | "Ona sen dersin" eklenmiş. Artık dein / deine cevabına kutudan ulaşıyorum. |
+| m1:16:s12 | why_tr | **Familienname** soyadı, **Postleitzahl** posta kodu. Arkadaşına **dein Familienname** ve **deine Postleitzahl** dersin. | Familienname soyadı, Postleitzahl posta kodu. Arkadaşıma "dein Familienname", "deine Postleitzahl" diye sorarım. | GEÇTİ | `;` ve "dişil" gitmiş. Neden bir yerde dein, ötekinde deine olduğu söylenmiyor, ama iki hazır kalıp olarak alıyorum. Engel değil. |
+| m1:18:h2 görev (Ich glaube, die Post kommt um zehn.) | tr | Sanırım posta saat onda geliyor. | Postanın saat onda geldiğini tahmin ediyorum. | GEÇTİ | "saat" eklenince iki anlam kalmadı. |
+| m1:18:s12 | situation_tr | Komşun soruyor: mektup geldi mi? Mektubu bulamadığını söyle. Sonra postanın bugün gelmediğini sandığını ekle. | Komşum mektubu soruyor. Önce bulamadığımı söylüyorum, sonra postanın bugün gelmediğini düşündüğümü ekliyorum. | GEÇTİ | İki cümleye bölünmüş; 1. turdaki ağırlık kalktı. |
+| m1:18:s12 | why_tr | **Ich finde den Brief nicht** mektubu bulamıyorum demek. **Ich glaube** sanırım demek. | Ich finde den Brief nicht "mektubu bulamıyorum", Ich glaube "sanırım" demek. | GEÇTİ | `…` ve "fiil" gitmiş. İki kısa cümle, ikisi de cevabımın parçasını anlatıyor. |
+| m1:11:s12 | why_tr | **Tee** çay demek. **Tee, bitte.** de yeter, **Ich möchte Tee, bitte.** de. | Tee çay demek. "Tee, bitte" demem de yeter, "Ich möchte Tee, bitte" demem de. | GEÇTİ | 1. turdaki "Kibar istersen" notu çözülmüş: artık ikisi eşit gösteriliyor. |
+| m1:16:h3 | title_tr | Ucuz mu? Açık renk mi? Posta kodu ve bir de tebrik | Bu bölümde fiyat, renk, posta kodu ve tebrik etmeyi öğreneceğim. | GEÇTİ | Not: kartlarda dolap ve sandalye de var, başlıkta yok. Karşıma çıkınca şaşırırım ama yanlış anlamam. Engel değil. |
+
+### 2. tur sayım
+
+- Toplam: 7
+- GEÇTİ: 7
+- GERİ: 0
+
+OD-9.4: bu farkta gun-11.json, gun-16.json ve gun-18.json'da GERİ kalmadı.
