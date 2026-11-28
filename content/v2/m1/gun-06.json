@@ -2226,16 +2226,16 @@
     {
       "id": "m1:06:k1",
       "durum_tr": "Belediyede bir formu dolduruyorsun. Görevli Frau Schneider seninle konuşuyor.",
-      "gorev_tr": "Adını söyle. Sonra ondan başka neye ihtiyacı olduğunu sor.",
+      "gorev_tr": "Adını söyle. Sonra adresine de ihtiyacı olup olmadığını sor.",
       "soru_de": "Guten Tag! Wie heißen Sie, bitte?",
       "konusan": "ch:schneider",
       "en_az_cumle": 2,
       "hedefler": [
         {"id": "h1", "tr": "adını söyle", "kaliplar": ["Ich heiße ___.", "Mein Vorname ist ___.", "Mein Name ist ___."], "yuva": "name"},
-        {"id": "h2", "tr": "neye ihtiyacı olduğunu sor", "kaliplar": ["Brauchen Sie ___?", "Was brauchen Sie?", "Brauchen Sie meine Adresse?"]}
+        {"id": "h2", "tr": "adresine ihtiyacı olup olmadığını sor", "kaliplar": ["Brauchen Sie ___?", "Was brauchen Sie?", "Brauchen Sie meine Adresse?"]}
       ],
       "ornek_de": "Ich heiße {name}. Brauchen Sie meine Adresse?",
-      "ornek_tr": "Adım …. Adresime ihtiyacınız var mı?"
+      "ornek_tr": "Adım Deniz. Adresime ihtiyacınız var mı? (Sen kendi adını söyle.)"
     },
     {
       "id": "m1:06:k2",
@@ -2250,7 +2250,7 @@
         {"id": "h3", "tr": "nerede oturduğunu sor", "kaliplar": ["Wo wohnst du?", "Und wo wohnst du?", "Wohnst du in ___?"]}
       ],
       "ornek_de": "Ich komme aus {ulke}. Und woher kommst du? Wo wohnst du?",
-      "ornek_tr": "…'den geliyorum. Peki sen nerelisin? Nerede oturuyorsun?"
+      "ornek_tr": "Türkiye'den geliyorum. Peki sen nerelisin? Nerede oturuyorsun? (Sen kendi ülkeni söyle.)"
     }
   ]
 }
