@@ -1215,7 +1215,11 @@
      "Nein. Er hat eine Krankschreibung für drei Tage."
     ],
     "why_tr": "Mesajdaki gün: **am Donnerstag**."
-   }
+   },
+   { "id": "m1:41:o5", "k": "guided_response", "situation_tr": "Şef Wimmer Bey Tobi'yi soruyor. Derya'nın mesajına göre cevap ver.", "prompt_de": "Wo ist Tobi?",
+     "accepted": ["Tobi ist krank.", "Er ist seit Freitag krank.", "Er ist krank. Er war beim Doktor.", "Tobi ist seit Freitag krank.", "Er ist zu Hause. Er ist krank."] },
+   { "id": "m1:41:o6", "k": "guided_response", "situation_tr": "Şef Tobi'nin ne zaman döneceğini soruyor.", "prompt_de": "Wann kommt er wieder?",
+     "accepted": ["Am Donnerstag.", "Er kommt am Donnerstag wieder.", "Am Donnerstag kommt er wieder.", "Tobi kommt am Donnerstag.", "Er kommt am Donnerstag."] }
   ],
   "yazma": {
    "gorev_tr": "Ioana Tobi'yi soruyor. Tobi'nin hikâyesini üç kısa cümleyle yaz: kim, ne oldu, sonra ne oldu?",
@@ -1397,5 +1401,35 @@
    "m1:41:s3",
    "m1:41:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:41:k1",
+      "durum_tr": "Derya'nın sesli mesajını dinledin: bugün doktorda, yarın işe geliyor. Şef Derya'yı soruyor.",
+      "gorev_tr": "Derya'nın nerede olduğunu ve ne zaman geleceğini şefe anlat.",
+      "soru_de": "Wo ist Derya heute?",
+      "konusan": "ch:wimmer",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "nerede olduğunu söyle", "kaliplar": ["Derya ist ___.", "Sie ist ___.", "Sie ist beim Arzt."]},
+        {"id": "h2", "tr": "ne zaman geleceğini söyle", "kaliplar": ["Sie kommt ___.", "Sie kommt morgen wieder.", "Morgen kommt sie wieder."]}
+      ],
+      "ornek_de": "Derya ist beim Arzt. Sie kommt morgen wieder.",
+      "ornek_tr": "Derya doktorda. Yarın geri geliyor."
+    },
+    {
+      "id": "m1:41:k2",
+      "durum_tr": "Kursta öğretmen geçen hafta sonunu üç cümleyle anlatmanı istiyor.",
+      "gorev_tr": "Nerede olduğunu, kiminle olduğunu ve nasıl geçtiğini söyle.",
+      "soru_de": "Erzählen Sie: Wie war Ihr Wochenende?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nerede olduğunu söyle", "kaliplar": ["Ich war ___.", "Am Samstag war ich ___.", "Am Sonntag war ich ___."]},
+        {"id": "h2", "tr": "kiminle olduğunu söyle", "kaliplar": ["Ich war mit ___ dort.", "Ich bin mit ___ gefahren.", "Mit ___."]},
+        {"id": "h3", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Es war ___.", "Das war ___.", "Es war schön."]}
+      ],
+      "ornek_de": "Am Sonntag war ich in der Stadt. Ich war mit Ioana dort. Es war schön.",
+      "ornek_tr": "Pazar şehirdeydim. Ioana ile oradaydım. Güzeldi."
+    }
+  ]
 }

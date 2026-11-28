@@ -1264,7 +1264,13 @@
      "Nein, Sie müssen am Rathaus in den Bus umsteigen."
     ],
     "why_tr": "**umsteigen** aktarma yapmak demek."
-   }
+   },
+   { "id": "m1:38:o5", "k": "guided_response", "situation_tr": "Durakta biri sana soruyor. Duyuruya göre cevap ver.", "prompt_de": "Fährt die Straßenbahn am Samstag zum Bahnhof?",
+     "accepted": ["Nein, am Samstag fährt sie nicht zum Bahnhof.", "Nein. Sie müssen am Rathaus in den Bus umsteigen.", "Nein, steigen Sie am Rathaus in den Bus um.", "Nein, am Wochenende nicht.", "Nein, Sie müssen am Rathaus umsteigen."] },
+   { "id": "m1:38:o6", "k": "guided_response", "situation_tr": "Aynı kişi otobüs için yeni bilet gerekip gerekmediğini soruyor.", "prompt_de": "Brauche ich eine zweite Fahrkarte?",
+     "accepted": ["Nein, Sie brauchen keine zweite Fahrkarte.", "Nein, keine zweite Fahrkarte.", "Nein, das müssen Sie nicht.", "Nein, Sie brauchen keine Fahrkarte für den Bus.", "Nein, Sie brauchen keine zweite."] },
+   { "id": "m1:38:o7", "k": "guided_response", "situation_tr": "Durakta biri nerede aktarma yapması gerektiğini soruyor. Duyuruya göre cevap ver.", "prompt_de": "Wo muss ich umsteigen?",
+     "accepted": ["Am Rathaus.", "Sie müssen am Rathaus umsteigen.", "Am Rathaus in den Bus.", "Steigen Sie am Rathaus um.", "Am Rathaus steigen Sie in den Bus um."] }
   ],
   "yazma": {
    "gorev_tr": "Hafta sonunu üç kısa cümleyle yaz: nereye gittin, neyle gittin, orada ne yaptın?",
@@ -1444,5 +1450,35 @@
    "m1:38:s3",
    "m1:38:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:38:k1",
+      "durum_tr": "Pazartesi kursta öğretmen hafta sonu nereye gittiğini soruyor.",
+      "gorev_tr": "Nereye ve neyle gittiğini söyle. Kaçta eve döndüğünü de söyle.",
+      "soru_de": "Was haben Sie am Wochenende gemacht?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nereye gittiğini söyle", "kaliplar": ["Ich bin ___ gefahren.", "Am Samstag bin ich ___ gefahren.", "Ich bin ___ gegangen.", "Am Sonntag bin ich ___ gegangen."]},
+        {"id": "h2", "tr": "neyle gittiğini söyle", "kaliplar": ["Ich bin mit ___ gefahren.", "Mit dem ___.", "Mit ___."]},
+        {"id": "h3", "tr": "kaçta eve döndüğünü söyle", "kaliplar": ["Um ___ bin ich nach Hause gekommen.", "Ich bin um ___ nach Hause gekommen.", "Ich bin ___ nach Hause gekommen."]}
+      ],
+      "ornek_de": "Am Samstag bin ich in die Stadt gefahren. Ich bin mit dem Bus gefahren. Um acht Uhr bin ich nach Hause gekommen.",
+      "ornek_tr": "Cumartesi şehre gittim. Otobüsle gittim. Saat sekizde eve geldim."
+    },
+    {
+      "id": "m1:38:k2",
+      "durum_tr": "Komşun Brandl Hanım dün kapını çalmış ama sen evde yokmuşsun. Merdivende dün ne yaptığını soruyor.",
+      "gorev_tr": "Dün nereye gittiğini söyle. Orada ne yaptığını da söyle.",
+      "soru_de": "Hallo! Was haben Sie gestern gemacht?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "nereye gittiğini söyle", "kaliplar": ["Ich bin ___ gefahren.", "Ich bin ___ gegangen.", "Ich war ___."]},
+        {"id": "h2", "tr": "ne yaptığını söyle", "kaliplar": ["Ich habe ___ gekauft.", "Ich habe ___.", "Wir haben ___."]}
+      ],
+      "ornek_de": "Ich bin in die Stadt gefahren. Ich habe einen Pullover gekauft.",
+      "ornek_tr": "Şehre gittim. Bir kazak aldım."
+    }
+  ]
 }

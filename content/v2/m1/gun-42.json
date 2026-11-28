@@ -1155,7 +1155,11 @@
      "Super, Ioana! Die Haare sind schön."
     ],
     "why_tr": "Kısa bir iltifat yeter: **Deine Haare sind super!**"
-   }
+   },
+   { "id": "m1:42:o5", "k": "guided_response", "situation_tr": "Kursta biri Ioana'nın cumartesi ne yaptığını soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Ioana am Samstag gemacht?",
+     "accepted": ["Sie war bei Luka.", "Am Samstag war sie bei Luka.", "Ioana war bei Luka.", "Sie war bei Luka. Ihre Haare sind jetzt kurz.", "Sie war am Samstag bei Luka."] },
+   { "id": "m1:42:o6", "k": "guided_response", "situation_tr": "Aynı kişi pazar gününü de soruyor.", "prompt_de": "Und am Sonntag?",
+     "accepted": ["Sie ist in die Stadt gefahren.", "Am Sonntag ist sie mit einer Freundin in die Stadt gefahren.", "Sie ist mit einer Freundin in die Stadt gefahren.", "Sie hat Kaffee getrunken.", "Sie war in der Stadt. Sie hat Kaffee getrunken."] }
   ],
   "yazma": {
    "gorev_tr": "Ioana'ya cevap yaz: hafta sonunu üç kısa cümleyle anlat.",
@@ -1342,5 +1346,35 @@
    "m1:42:s3",
    "m1:42:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:42:k1",
+      "durum_tr": "Pazartesi sabahı Herr Wimmer hafta sonunu soruyor.",
+      "gorev_tr": "Nerede olduğunu ve ne yaptığını söyle. Sonra kibarca onun hafta sonunu sor.",
+      "soru_de": "Guten Morgen! Wie war das Wochenende?",
+      "konusan": "ch:wimmer",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nerede olduğunu söyle", "kaliplar": ["Am Samstag war ich ___.", "Am Sonntag war ich ___.", "Ich war ___."]},
+        {"id": "h2", "tr": "ne yaptığını söyle", "kaliplar": ["Ich habe ___.", "Ich habe ___ gekauft.", "Ich habe ___ gesehen."]},
+        {"id": "h3", "tr": "onun hafta sonunu sor", "kaliplar": ["Wie war Ihr Wochenende?", "Und wie war Ihr Wochenende?", "Und Sie?"]}
+      ],
+      "ornek_de": "Am Samstag war ich in der Stadt. Ich habe eingekauft. Und wie war Ihr Wochenende?",
+      "ornek_tr": "Cumartesi şehirdeydim. Alışveriş yaptım. Sizin hafta sonunuz nasıldı?"
+    },
+    {
+      "id": "m1:42:k2",
+      "durum_tr": "Kuaförde saçını kestiriyorsun. Kuaför dün akşam ne yaptığını soruyor.",
+      "gorev_tr": "Dün akşam nerede olduğunu söyle. Sonra eve ne zaman ve nasıl gittiğini söyle.",
+      "soru_de": "Und, was haben Sie gestern Abend gemacht?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "dün akşam nerede olduğunu söyle", "kaliplar": ["Gestern Abend war ich ___.", "Am Abend war ich ___.", "Ich war ___."]},
+        {"id": "h2", "tr": "eve nasıl gittiğini söyle", "kaliplar": ["Dann bin ich ___ nach Hause gefahren.", "Dann bin ich nach Hause gegangen.", "Um ___ bin ich nach Hause gegangen.", "Ich bin mit ___ nach Hause gefahren."]}
+      ],
+      "ornek_de": "Gestern Abend war ich bei Derya. Um elf Uhr bin ich nach Hause gegangen.",
+      "ornek_tr": "Dün akşam Derya'daydım. Saat on birde eve gittim."
+    }
+  ]
 }

@@ -1283,7 +1283,13 @@
      "Ich komme gleich, in zehn Minuten."
     ],
     "why_tr": "Ne zaman geleceğini **in zehn Minuten** ile söylersin."
-   }
+   },
+   { "id": "m1:37:o5", "k": "guided_response", "situation_tr": "Ioana, Derya'nın dükkânda ne aldığını soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Derya gekauft?",
+     "accepted": ["Sie hat einen Pullover gekauft.", "Einen Pullover.", "Sie hat einen schwarzen Pullover gekauft.", "Einen schwarzen Pullover für eine Freundin.", "Derya hat einen Pullover gekauft."] },
+   { "id": "m1:37:o6", "k": "guided_response", "situation_tr": "Ioana dükkânın kaça kadar açık olduğunu soruyor.", "prompt_de": "Bis wann ist der Laden geöffnet?",
+     "accepted": ["Bis acht Uhr.", "Der Laden ist bis acht Uhr geöffnet.", "Bis acht.", "Er ist bis acht Uhr geöffnet.", "Bis um acht."] },
+   { "id": "m1:37:o7", "k": "guided_response", "situation_tr": "Ioana siyah kazağın nasıl olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Wie ist der schwarze Pullover?",
+     "accepted": ["Er ist schön und billig.", "Der Pullover ist schön und billig.", "Schön und billig.", "Er ist schön und nicht teuer.", "Er ist billig und schön."] }
   ],
   "yazma": {
    "gorev_tr": "Ioana soruyor: cumartesi ne aldın, nasıl ödedin? İki kısa cümleyle cevap yaz.",
@@ -1462,5 +1468,35 @@
    "m1:37:s3",
    "m1:37:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:37:k1",
+      "durum_tr": "Molada bir iş arkadaşın yeni kazağını görüyor ve beğeniyor.",
+      "gorev_tr": "Kazağı nereden aldığını söyle. Pahalı mı ucuz mu olduğunu ve nasıl ödediğini de söyle.",
+      "soru_de": "Der Pullover ist schön! Ist er neu?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nereden aldığını söyle", "kaliplar": ["Ich habe ___ gekauft.", "Ich habe ihn ___ gekauft.", "Den habe ich ___ gekauft."]},
+        {"id": "h2", "tr": "pahalı mı ucuz mu, söyle", "kaliplar": ["Er war billig.", "Er war teuer.", "Er war nicht teuer.", "Er war ___."]},
+        {"id": "h3", "tr": "nasıl ödediğini söyle", "kaliplar": ["Ich habe bar bezahlt.", "Ich habe mit Karte bezahlt.", "Ich habe ___ bezahlt."]}
+      ],
+      "ornek_de": "Ich habe ihn in der Stadt gekauft. Er war billig. Ich habe bar bezahlt.",
+      "ornek_tr": "Şehirde aldım. Ucuzdu. Nakit ödedim."
+    },
+    {
+      "id": "m1:37:k2",
+      "durum_tr": "Akşam kursta Ioana dün ne yaptığını soruyor. Dün çok çalıştın.",
+      "gorev_tr": "Kaç saat çalıştığını söyle. Sonra işten sonra ne yaptığını söyle.",
+      "soru_de": "Und gestern? Was hast du gemacht?",
+      "konusan": "ch:popescu",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kaç saat çalıştığını söyle", "kaliplar": ["Ich habe ___ Stunden gearbeitet.", "Ich habe ___ gearbeitet.", "Ich habe gearbeitet."]},
+        {"id": "h2", "tr": "sonra ne yaptığını söyle", "kaliplar": ["Dann habe ich ___.", "Am Abend habe ich ___.", "Danach habe ich ___."]}
+      ],
+      "ornek_de": "Ich habe acht Stunden gearbeitet. Dann habe ich ferngesehen.",
+      "ornek_tr": "Sekiz saat çalıştım. Sonra televizyon izledim."
+    }
+  ]
 }
