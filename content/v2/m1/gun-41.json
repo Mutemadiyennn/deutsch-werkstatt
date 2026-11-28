@@ -1405,31 +1405,33 @@
   "serbest_konus": [
     {
       "id": "m1:41:k1",
-      "durum_tr": "Derya'nın sesli mesajını dinledin: bugün doktorda, yarın işe geliyor. Şef Derya'yı soruyor.",
-      "gorev_tr": "Derya'nın nerede olduğunu ve ne zaman geleceğini şefe anlat.",
-      "soru_de": "Wo ist Derya heute?",
+      "durum_tr": "Tobi'nin sesli mesajını dinledin. Tobi hasta ve şefe haber vermeni istedi. Sabah şef Wimmer Bey seni görüyor.",
+      "gorev_tr": "Tobi'nin hasta olduğunu söyle. Cuma doktorda olduğunu söyle. Ne zamana kadar raporlu olduğunu da söyle.",
+      "soru_de": "Guten Morgen! Wo ist Tobi heute?",
       "konusan": "ch:wimmer",
-      "en_az_cumle": 2,
+      "en_az_cumle": 3,
       "hedefler": [
-        {"id": "h1", "tr": "nerede olduğunu söyle", "kaliplar": ["Derya ist ___.", "Sie ist ___.", "Sie ist beim Arzt."]},
-        {"id": "h2", "tr": "ne zaman geleceğini söyle", "kaliplar": ["Sie kommt ___.", "Sie kommt morgen wieder.", "Morgen kommt sie wieder."]}
+        {"id": "h1", "tr": "Tobi'nin hasta olduğunu söyle", "kaliplar": ["Tobi ist krank.", "Er ist krank.", "Er ist leider krank.", "Er hat Fieber."]},
+        {"id": "h2", "tr": "cuma doktorda olduğunu söyle", "kaliplar": ["Er war am Freitag beim Hausarzt.", "Er war am Freitag beim Arzt.", "Er war beim ___.", "Am Freitag war er beim ___."]},
+        {"id": "h3", "tr": "ne zamana kadar raporlu olduğunu söyle", "kaliplar": ["Er hat eine Krankschreibung bis ___.", "Er ist bis ___ krank.", "Er kommt bis ___ nicht.", "Bis ___."]}
       ],
-      "ornek_de": "Derya ist beim Arzt. Sie kommt morgen wieder.",
-      "ornek_tr": "Derya doktorda. Yarın geri geliyor."
+      "ornek_de": "Tobi ist krank. Er war am Freitag beim Hausarzt. Er hat eine Krankschreibung bis Mittwoch.",
+      "ornek_tr": "Tobi hasta. Cuma aile hekimindeydi. Çarşambaya kadar raporlu."
     },
     {
       "id": "m1:41:k2",
-      "durum_tr": "Kursta öğretmen geçen hafta sonunu üç cümleyle anlatmanı istiyor.",
-      "gorev_tr": "Nerede olduğunu, kiminle olduğunu ve nasıl geçtiğini söyle.",
-      "soru_de": "Erzählen Sie: Wie war Ihr Wochenende?",
+      "durum_tr": "Ioana bugün kursa gelemedi. Akşam seni arıyor ve kursu soruyor.",
+      "gorev_tr": "Bugün kursta ne yaptığınızı söyle. Kursun nasıl geçtiğini söyle. Bir sonraki kursun ne zaman olduğunu da söyle.",
+      "soru_de": "Hallo! Wie war der Kurs heute?",
+      "konusan": "ch:popescu",
       "en_az_cumle": 3,
       "hedefler": [
-        {"id": "h1", "tr": "nerede olduğunu söyle", "kaliplar": ["Ich war ___.", "Am Samstag war ich ___.", "Am Sonntag war ich ___."]},
-        {"id": "h2", "tr": "kiminle olduğunu söyle", "kaliplar": ["Ich war mit ___ dort.", "Ich bin mit ___ gefahren.", "Mit ___."]},
-        {"id": "h3", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Es war ___.", "Das war ___.", "Es war schön."]}
+        {"id": "h1", "tr": "kursta ne yaptığınızı söyle", "kaliplar": ["Wir haben ___ gelernt.", "Wir haben ___ gemacht.", "Heute haben wir ___."]},
+        {"id": "h2", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Der Kurs war ___.", "Es war ___.", "Das war ___."]},
+        {"id": "h3", "tr": "bir sonraki kursun ne zaman olduğunu söyle", "kaliplar": ["Am ___ ist der Kurs wieder.", "Der Kurs ist am ___.", "Am ___ ist wieder Kurs."]}
       ],
-      "ornek_de": "Am Sonntag war ich in der Stadt. Ich war mit Ioana dort. Es war schön.",
-      "ornek_tr": "Pazar şehirdeydim. Ioana ile oradaydım. Güzeldi."
+      "ornek_de": "Heute haben wir viel gelernt. Der Kurs war gut. Am Montag ist der Kurs wieder.",
+      "ornek_tr": "Bugün çok şey öğrendik. Kurs iyiydi. Pazartesi yine kurs var."
     }
   ]
 }
