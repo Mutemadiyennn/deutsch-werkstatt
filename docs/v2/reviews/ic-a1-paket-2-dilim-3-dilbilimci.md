@@ -78,6 +78,23 @@
 - `m1:16:s7` sorusu **Praxis Dr. Weber, Huber, guten Tag?** diyor, WORLD'deki sık ifade **grüß Gott?**. İkisi de doğru. Değiştirilmedi.
 - İlk denenen Duden adresi (`https://www.duden.de/rechtschreibung/at_Zeichen`) izin beklerken zaman aşımına uğradı. Doğru adres (`/At_Zeichen`) açıldı ve okundu.
 
+## Okur 1. tur düzeltmeleri
+
+Okur 1. turda 7 metni geri gönderdi (`docs/v2/reviews/okur/ic-a1-paket-2-dilim-3.md`). Bir kapsam dışı not da vardı. Hepsi düzeltildi.
+
+| # | Kimlik | Önce → Sonra |
+|---|---|---|
+| 1 | `m1:15:s8` why_tr | "Evet ya da hayır sorusunda fiil başa gelir: …" → "Evet ya da hayır diye sorarken **Haben Sie** başa gelir: **Haben Sie hier Internet?**" (terim yok) |
+| 2 | lx:Papier mistakes_tr[2] | "Çoğul **Papiere** …" → "Birden çok **Papiere** çoğu zaman belgeler ya da kimlik demektir: …" |
+| 3 | lx:Kuli mistakes_tr[3] | "… **kalemim** derken ek sona gelir. …" → "Türkçede **kalemim** dersin. Almancada **mein** kelimenin önüne gelir: **mein Kuli**, **dein Kuli**." |
+| 4 | lx:Mittagessen mistakes_tr[1] | "İsim olarak … bitişik yazılır. Fiille … ayrı yazılır." → "**das Mittagessen** tek kelime yazılır. **Ich esse zu Mittag** derken ise **zu Mittag** ayrı yazılır." (örnekle) |
+| 5 | lx:Mittagessen forms[1] / forms[4] hint_tr | ikisi de "Öğle yemeğinde derken …" → forms[1]: "Öğle yemeğinde ne var diye sorarken **zum Mittagessen** denir." · forms[4]: "Öğle yemeği yerken, sofrada derken **beim Mittagessen** denir." (aynı Türkçeye iki cevap verilmiyor) |
+| 6 | lx:Abendessen mistakes_tr[2] | "… **zum Abendessen einladen** olur. **ein** cümlenin sonuna gider." → "Akşam yemeğine çağırırken **zum Abendessen** dersin: **Frau Brandl lädt mich zum Abendessen ein**." (tek fikir, örnek kartın kendi cümlesi) |
+| 7 | lx:Fußball mistakes_tr[2] | "Çoğulu **Fußbälle** yalnız toplar için kullanılır." → "Birden çok top için **Fußbälle** denir." |
+| 8 | `m1:18:h1` sahne soru q_tr (kapsam dışı not) | "Ioana, Luka'yı arayınca ne olduğunu söylüyor?" → "Ioana ne diyor: Luka'yı arayınca ne olur?" (virgül Ioana'ya hitap gibi okunuyordu) |
+
+Bu turdan sonra komutlar yeniden koşuldu. Sonuçlar aşağıda, değişmedi.
+
 ## Komutlar
 
 - `npm run content:validate` → 0 hata, 338 uyarı (incelemeden önceki sayı da 338; değişen maddeler için yeni uyarı yok)
