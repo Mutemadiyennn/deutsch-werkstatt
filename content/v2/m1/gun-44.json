@@ -363,7 +363,7 @@
         "why_tr": "Yasak için **darf man nicht** dersin." },
       { "id": "m1:44:o6", "k": "guided_response", "situation_tr": "Bekleme odasına yeni biri geliyor ve sana soruyor. Tabelaya göre cevap ver.", "prompt_de": "Muss ich hier eine Nummer nehmen?",
         "accepted": ["Nein, Sie müssen keine Nummer nehmen.", "Nein, man muss keine Nummer nehmen.", "Nein. Frau Huber sagt Ihren Namen.", "Nein, Sie müssen keine Nummer nehmen. Frau Huber sagt Ihren Namen.", "Nein, das müssen Sie nicht."],
-        "why_tr": "**müssen nicht / keine** = gerek yok; yasak değil." },
+        "why_tr": "**Sie müssen keine Nummer nehmen** numara almanız gerekmiyor demek." },
       { "id": "m1:44:o7", "k": "guided_response", "situation_tr": "Aynı kişi su içip içemeyeceğini soruyor. Tabelaya göre cevap ver.", "prompt_de": "Darf ich hier Wasser trinken?",
         "accepted": ["Ja, Wasser trinken dürfen Sie.", "Ja, Wasser dürfen Sie trinken.", "Ja, das dürfen Sie. Aber essen darf man hier nicht.", "Ja, Wasser ist okay. Aber essen darf man hier nicht.", "Ja, Sie dürfen Wasser trinken.", "Ja, das dürfen Sie.", "Ja, Wasser trinken dürfen Sie hier."] },
       { "id": "m1:44:o8", "k": "guided_response", "situation_tr": "Bekleme odasındaki kişi ateşi olduğunu söylüyor. Tabelaya göre ne yapması gerektiğini söyle.", "prompt_de": "Ich habe Fieber. Was soll ich machen?",
@@ -403,13 +403,13 @@
     {
       "id": "m1:44:k1",
       "durum_tr": "İş yerinde Tobi sana yeni mutfağı gösteriyor ve her şeyin tamam olup olmadığını soruyor.",
-      "gorev_tr": "Kibarca izin iste: burada telefon edip edemeyeceğini sor. Sonra bir şeyi yapman gerekip gerekmediğini sor ve teşekkür et.",
+      "gorev_tr": "Önce burada telefon edip edemeyeceğini sor. Sonra burada beklemen gerekip gerekmediğini sor. En sonda teşekkür et.",
       "soru_de": "So, das ist die Küche. Alles klar?",
       "konusan": "ch:lechner",
       "en_az_cumle": 3,
       "hedefler": [
         {"id": "h1", "tr": "izin iste", "kaliplar": ["Darf ich ___?", "Darf ich hier ___?", "Kann ich hier ___?"]},
-        {"id": "h2", "tr": "bir şeyi yapman gerekip gerekmediğini sor", "kaliplar": ["Muss ich ___?", "Muss ich hier ___?", "Muss ich das ___?"]},
+        {"id": "h2", "tr": "burada beklemen gerekip gerekmediğini sor", "kaliplar": ["Muss ich ___?", "Muss ich hier ___?", "Muss ich das ___?"]},
         {"id": "h3", "tr": "teşekkür et", "kaliplar": ["Danke!", "Danke schön!", "Vielen Dank!", "Alles klar, danke!"]}
       ],
       "ornek_de": "Darf ich hier telefonieren? Muss ich hier warten? Alles klar, danke!",

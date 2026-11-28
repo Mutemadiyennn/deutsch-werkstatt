@@ -392,10 +392,10 @@
       { "id": "m1:49:o2", "kind": "detail", "q_tr": "Basti iki hafta ne yapamaz?", "opts": ["Bira içemez ve antrenman yapamaz", "Göle gidemez", "Kek yiyemez"], "ans": 0, "kanit": [3, 4] },
       { "id": "m1:49:o3", "kind": "detail", "q_tr": "Cumartesi Basti kiminle göle gidiyor?", "opts": ["Derya'yla", "Tobi'yle", "Ioana'yla"], "ans": 0, "kanit": [5] },
       { "id": "m1:49:o4", "k": "guided_response",
-        "situation_tr": "Basti'ye cevap ver. Cumartesi geliyorsun. Doktorun sana ne dediğini de **Ich soll …** ile söyle.",
+        "situation_tr": "Basti'ye cevap ver. Cumartesi geliyorsun. Doktorun sana ne dediğini de **Ich soll** ile söyle.",
         "prompt_de": "Und du? Kommst du am Samstag?",
         "accepted": ["Ja, ich komme! Ich soll auch kein Bier trinken.", "Ja, am Samstag komme ich. Ich soll auch kein Bier trinken.", "Klar, ich komme mit! Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme. Ich soll kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll auch kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll kein Bier trinken.", "Ja, ich komme mit. Ich soll auch kein Bier trinken.", "Ja, ich komme mit! Ich soll kein Bier trinken.", "Ja, ich komme. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Klar, ich komme! Ich soll auch kein Bier trinken."],
-        "why_tr": "Doktorun sözünü **Ich soll …** ile aktarırsın: **Ich soll kein Bier trinken**." },
+        "why_tr": "Doktorun sözünü **Ich soll** ile aktarırsın: **Ich soll kein Bier trinken.**" },
       { "id": "m1:49:o5", "k": "guided_response", "situation_tr": "Derya, Basti'nin doktordan ne duyduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was darf Basti nicht?",
         "accepted": ["Er darf zwei Wochen kein Bier trinken.", "Basti darf zwei Wochen kein Bier trinken.", "Kein Bier und kein Training.", "Er darf zwei Wochen kein Bier trinken und kein Training machen.", "Zwei Wochen kein Bier und kein Training.", "Er darf kein Bier trinken.", "Kein Bier.", "Zwei Wochen kein Bier."] },
       { "id": "m1:49:o6", "k": "guided_response", "situation_tr": "Basti sana doktorda nasıl geçtiğini soruyor. Kısaca anlat.", "prompt_de": "Wie war es beim Arzt?",
@@ -445,7 +445,7 @@
         {"id": "h3", "tr": "kaçta geleceğini söyle", "kaliplar": ["Ich komme um ___.", "Ich bin um ___ da.", "Um ___ bin ich da."]}
       ],
       "ornek_de": "Entschuldigung, ich komme zu spät. Ich war beim Arzt. Ich bin um zehn da.",
-      "ornek_tr": "Affedersiniz, geç kalıyorum. Doktordaydım. Onda oradayım."
+      "ornek_tr": "Affedersiniz, geç kalıyorum. Doktordaydım. Saat onda oradayım."
     },
     {
       "id": "m1:49:k2",
