@@ -1729,5 +1729,35 @@
    "m1:25:s3",
    "m1:25:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:25:k1",
+      "durum_tr": "Pazarda Frau Stadler'in tezgâhındasın. İki çeşit elma var.",
+      "gorev_tr": "Hangisinin daha ucuz olduğunu sor. Sonra hangisini alacağını söyle.",
+      "soru_de": "Welche Äpfel möchten Sie?",
+      "konusan": "ch:stadler",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "hangisi daha ucuz diye sor", "kaliplar": ["Welche sind billiger?", "Was ist billiger?", "Sind diese billiger?"]},
+        {"id": "h2", "tr": "hangisini alacağını söyle", "kaliplar": ["Ich nehme diese.", "Ich nehme diese, bitte.", "Ich nehme ___."]}
+      ],
+      "ornek_de": "Welche sind billiger? Ich nehme diese, bitte.",
+      "ornek_tr": "Hangileri daha ucuz? Bunları alıyorum lütfen."
+    },
+    {
+      "id": "m1:25:k2",
+      "durum_tr": "Ioana iki ceket arasında karar veremiyor ve senin fikrini soruyor.",
+      "gorev_tr": "Hangi ceketi seçeceğini söyle. Sonra nedenini söyle.",
+      "soru_de": "Welche Jacke nimmst du?",
+      "konusan": "ch:popescu",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "hangisini seçtiğini söyle", "kaliplar": ["Ich nehme diese Jacke.", "Ich nehme ___.", "Natürlich diese!"]},
+        {"id": "h2", "tr": "nedenini söyle", "kaliplar": ["Sie ist billiger.", "Sie ist schöner.", "Sie ist ___ als ___."]}
+      ],
+      "ornek_de": "Ich nehme diese Jacke. Sie ist billiger.",
+      "ornek_tr": "Ben bu ceketi alırım. Daha ucuz."
+    }
+  ]
 }

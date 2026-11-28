@@ -1936,5 +1936,36 @@
    "m1:22:s3",
    "m1:22:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:22:k1",
+      "durum_tr": "Evde bir şeyi bulamıyorsun. Ioana ne yaptığını soruyor.",
+      "gorev_tr": "Ne aradığını söyle. Sonra Ioana'ya, aradığın şeyin nerede olabileceğini sor.",
+      "soru_de": "Was suchst du?",
+      "konusan": "ch:popescu",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "ne aradığını söyle", "kaliplar": ["Ich suche ___.", "Ich suche das Rezept.", "Ich suche meine ___."]},
+        {"id": "h2", "tr": "aradığın şeyin nerede olabileceğini sor", "kaliplar": ["Wo ist ___?", "Ist ___ in der Küche?", "Ist sie in der Küche?"]}
+      ],
+      "ornek_de": "Ich suche meine Tasse. Ist sie in der Küche?",
+      "ornek_tr": "Fincanımı arıyorum. Mutfakta mı?"
+    },
+    {
+      "id": "m1:22:k2",
+      "durum_tr": "Tobi seni cuma akşamki partisine çağırıyor ve sana davetiyeyi veriyor. Cuma akşamı çalışıyorsun.",
+      "gorev_tr": "Davet için teşekkür et. Gelemeyeceğini söyle. Sonra nedenini söyle.",
+      "soru_de": "Hier ist die Einladung. Kommst du am Freitag?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "teşekkür et", "kaliplar": ["Danke für die Einladung!", "Danke, Tobi!", "Danke!"]},
+        {"id": "h2", "tr": "gelemeyeceğini söyle", "kaliplar": ["Ich kann leider nicht kommen.", "Ich muss leider absagen.", "Ich sage leider ab."]},
+        {"id": "h3", "tr": "nedenini söyle", "kaliplar": ["Ich muss am Freitag arbeiten.", "Ich muss ___ arbeiten.", "Am Freitag habe ich erst um ___ Feierabend."]}
+      ],
+      "ornek_de": "Danke für die Einladung! Ich kann leider nicht kommen. Ich muss am Freitag arbeiten.",
+      "ornek_tr": "Davet için teşekkürler! Maalesef gelemiyorum. Cuma çalışmam lazım."
+    }
+  ]
 }

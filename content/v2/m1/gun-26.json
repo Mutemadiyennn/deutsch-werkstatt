@@ -1748,5 +1748,35 @@
    "m1:26:s3",
    "m1:26:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:26:k1",
+      "durum_tr": "Tobi ile üç ev ilanına bakıyorsunuz. Tobi hangisinin en ucuz olduğunu soruyor.",
+      "gorev_tr": "Hangisinin en ucuz olduğunu söyle. Sonra o evin bir sorununu söyle.",
+      "soru_de": "Welches Angebot ist am billigsten?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "en ucuzu söyle", "kaliplar": ["Das dritte ist am billigsten.", "___ ist am billigsten.", "Hier sind die Nebenkosten am billigsten."]},
+        {"id": "h2", "tr": "bir sorunu söyle", "kaliplar": ["Das Problem ist ___.", "Aber es ist weit vom Bahnhof.", "Es hat keinen Balkon."]}
+      ],
+      "ornek_de": "Das dritte ist am billigsten. Aber es ist weit vom Bahnhof.",
+      "ornek_tr": "Üçüncüsü en ucuz. Ama tren istasyonuna uzak."
+    },
+    {
+      "id": "m1:26:k2",
+      "durum_tr": "Yarın Ioana'nın sınavı var. Akşam onu arıyorsun.",
+      "gorev_tr": "Sınavın saat kaçta olduğunu sor. Sonra kimlik kartını unutmamasını söyle.",
+      "soru_de": "Hallo! Morgen ist die Prüfung!",
+      "konusan": "ch:popescu",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "sınavın saatini sor", "kaliplar": ["Wann fährst du los?", "Um wie viel Uhr ist die Prüfung?", "Wann ist die Prüfung?"]},
+        {"id": "h2", "tr": "unutmamasını söyle", "kaliplar": ["Vergiss den Ausweis nicht!", "Vergiss ___ nicht!", "Vergiss deinen Ausweis nicht!"]}
+      ],
+      "ornek_de": "Um wie viel Uhr ist die Prüfung? Vergiss den Ausweis nicht!",
+      "ornek_tr": "Sınav saat kaçta? Kimliğini unutma!"
+    }
+  ]
 }

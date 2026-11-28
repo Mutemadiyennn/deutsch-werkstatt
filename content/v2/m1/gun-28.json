@@ -1635,5 +1635,37 @@
    "m1:28:s3",
    "m1:28:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:28:k1",
+      "durum_tr": "Merdivende Frau Brandl yeni evini merak ediyor.",
+      "gorev_tr": "Hangi katta oturduğunu söyle. Evini nasıl bulduğunu söyle. Sonra Frau Brandl'a burayı nasıl bulduğunu sor.",
+      "soru_de": "Wo wohnen Sie jetzt genau?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "katını söyle", "kaliplar": ["Ich wohne im ___ Stock.", "Im ersten Stock.", "Im zweiten Stock.", "Im ___ Stock."]},
+        {"id": "h2", "tr": "evini nasıl bulduğunu söyle", "kaliplar": ["Ich finde es hier sehr schön.", "Ich finde es sehr schön.", "Es ist ziemlich ___.", "Ich finde es hier ziemlich ___."]},
+        {"id": "h3", "tr": "onun burayı nasıl bulduğunu sor", "kaliplar": ["Und Sie?", "Wie finden Sie ___?", "Wo wohnen Sie?"]}
+      ],
+      "ornek_de": "Ich wohne im zweiten Stock. Ich finde es hier sehr schön. Und Sie?",
+      "ornek_tr": "İkinci katta oturuyorum. Burayı çok güzel buluyorum. Ya siz?"
+    },
+    {
+      "id": "m1:28:k2",
+      "durum_tr": "Tobi akşam dışarı çıkmak istiyor. Sen çok yorgunsun.",
+      "gorev_tr": "Evde kalacağını söyle. Nedenini söyle. Sonra başka bir gün öner.",
+      "soru_de": "Hast du heute Abend Zeit?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "evde kalacağını söyle", "kaliplar": ["Ich bleibe heute zu Hause.", "Ich bleibe zu Hause.", "Heute bleibe ich zu Hause."]},
+        {"id": "h2", "tr": "nedenini söyle", "kaliplar": ["Ich bin sehr müde.", "Ich bin ziemlich müde.", "Ich bin heute müde."]},
+        {"id": "h3", "tr": "başka bir gün öner", "kaliplar": ["Geht ___?", "Am ___ geht es.", "Vielleicht am ___?"]}
+      ],
+      "ornek_de": "Ich bleibe heute zu Hause. Ich bin ziemlich müde. Geht Samstag?",
+      "ornek_tr": "Bugün evde kalıyorum. Epey yorgunum. Cumartesi olur mu?"
+    }
+  ]
 }
