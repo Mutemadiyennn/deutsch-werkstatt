@@ -1222,7 +1222,7 @@
        "Um drei, gut!",
        "Ab drei, okay. Ich komme um drei."
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Saati tekrar ettin. Böylece yanlış anlama kalmaz."
      },
@@ -1235,7 +1235,7 @@
        "Draußen, gute Idee!",
        "Toll, draußen! Gute Idee!"
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Samimi ve doğal bir cevap."
      },
@@ -1250,6 +1250,69 @@
       "sonraki": "n2",
       "uygun": false,
       "geri_bildirim_tr": "Derya saat üç dedi. **ab drei** üçten itibaren demek."
+     }
+    ]
+   },
+   {
+    "id": "n2a",
+    "de": "Kommst du mit dem Bus?",
+    "tr": "Otobüsle mi geliyorsun?",
+    "secenekler": [
+     {
+      "de": "Ja, ich komme mit dem Bus.",
+      "tr": "Evet, otobüsle geliyorum.",
+      "accepted": [
+       "Ja, ich komme mit dem Bus.",
+       "Ja, mit dem Bus.",
+       "Ja, ich fahre mit dem Bus.",
+       "Mit dem Bus, ja."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Güzel. **mit dem Bus** = otobüsle.",
+      "sonraki": "n2b"
+     },
+     {
+      "de": "Nein, ich komme mit dem Fahrrad.",
+      "tr": "Hayır, bisikletle geliyorum.",
+      "accepted": [
+       "Nein, ich komme mit dem Fahrrad.",
+       "Nein, mit dem Fahrrad.",
+       "Nein, ich fahre mit dem Fahrrad."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Olur. **mit dem Fahrrad** = bisikletle.",
+      "sonraki": "n2b"
+     }
+    ]
+   },
+   {
+    "id": "n2b",
+    "de": "Super! Es gibt Kuchen. Isst du gern Kuchen?",
+    "tr": "Süper! Pasta var. Pasta sever misin?",
+    "secenekler": [
+     {
+      "de": "Ja, sehr gern! Danke für die Einladung!",
+      "tr": "Evet, çok! Davetin için teşekkürler!",
+      "accepted": [
+       "Ja, sehr gern! Danke für die Einladung!",
+       "Ja, sehr gern!",
+       "Ja, gern! Danke für die Einladung.",
+       "Ja, ich esse gern Kuchen. Danke!"
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Çok iyi. Daveti teşekkürle kapattın.",
+      "sonraki": "n4"
+     },
+     {
+      "de": "Ja, ich habe Geburtstag.",
+      "tr": "Evet, doğum günüm.",
+      "accepted": [
+       "Ja, ich habe Geburtstag.",
+       "Ich habe Geburtstag."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Doğum günü Derya'nın. Pastayı sevip sevmediğini söyle.",
+      "sonraki": "n2b"
      }
     ]
    },
@@ -1422,7 +1485,15 @@
      "Danke für die Einladung, aber ich muss leider arbeiten."
     ],
     "why_tr": "Önce teşekkür et. Sonra **leider** ile kısa bir sebep söyle."
-   }
+   },
+   { "id": "m1:33:o5", "k": "guided_response", "situation_tr": "Tobi, Derya'nın ne zaman kutlama yaptığını soruyor. Mesaja göre cevap ver.", "prompt_de": "Wann feiert Derya?",
+     "accepted": ["Am Samstag.", "Am Samstag ab drei Uhr.", "Sie feiert am Samstag.", "Am Samstag, ab drei.", "Derya feiert am Samstag ab drei Uhr."] },
+   { "id": "m1:33:o6", "k": "guided_response", "situation_tr": "Tobi kutlamada ne olduğunu soruyor.", "prompt_de": "Was gibt es da?",
+     "accepted": ["Kuchen.", "Es gibt Kuchen.", "Es gibt Kuchen. Wir sitzen draußen.", "Kuchen! Und wir sitzen draußen.", "Es gibt Kuchen, ab drei Uhr."] },
+   { "id": "m1:33:o7", "k": "guided_response", "situation_tr": "Derya mesajına sesli cevap bekliyor. Daveti kabul et ya da kibarca reddet.", "prompt_de": "Habt ihr Lust und Zeit?",
+     "accepted": ["Ja, gern! Ich komme gern.", "Ja, ich komme gern.", "Danke! Aber am Samstag kann ich leider nicht.", "Leider nicht. Aber danke!", "Ja, gern. Bis Samstag!"] },
+   { "id": "m1:33:o8", "k": "guided_response", "situation_tr": "Tobi, Derya'nın kutlamada nerede oturacağınızı soruyor. Mesaja göre cevap ver.", "prompt_de": "Wo sitzen wir?",
+     "accepted": ["Draußen.", "Wir sitzen draußen.", "Wir sitzen draußen, ab drei Uhr.", "Draußen, ab drei.", "Draußen. Es gibt Kuchen."] }
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir cevap yaz. Önce teşekkür et, sonra gelip gelemeyeceğini söyle.",
@@ -1616,5 +1687,35 @@
    "m1:33:s3",
    "m1:33:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:33:k1",
+      "durum_tr": "Doğum günün yaklaşıyor. Molada bir iş arkadaşını davet ediyorsun.",
+      "gorev_tr": "Ne zaman doğum günün olduğunu söyle, onu davet et ve saati söyle.",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "doğum gününü söyle", "kaliplar": ["Am ___ habe ich Geburtstag.", "Ich habe am ___ Geburtstag.", "Heute habe ich Geburtstag."]},
+        {"id": "h2", "tr": "davet et", "kaliplar": ["Kommst du?", "Hast du Zeit?", "Kommst du am ___?", "Hast du Lust?"]},
+        {"id": "h3", "tr": "saati söyle", "kaliplar": ["Ab ___ Uhr.", "Um ___ Uhr.", "Wir feiern ab ___."]}
+      ],
+      "ornek_de": "Am Samstag habe ich Geburtstag. Kommst du? Ab drei Uhr.",
+      "ornek_tr": "Cumartesi doğum günüm. Gelir misin? Saat üçten itibaren."
+    },
+    {
+      "id": "m1:33:k2",
+      "durum_tr": "Komşun seni pazar günü kahveye çağırıyor. Ama sen pazar çalışıyorsun.",
+      "gorev_tr": "Teşekkür et ve kibarca gelemeyeceğini söyle. Nedenini de söyle.",
+      "soru_de": "Kommen Sie am Sonntag zu mir?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "teşekkür et", "kaliplar": ["Danke für die Einladung!", "Danke, das ist nett.", "Vielen Dank!"]},
+        {"id": "h2", "tr": "kibarca gelemeyeceğini söyle", "kaliplar": ["Am Sonntag kann ich leider nicht.", "Aber am ___ kann ich leider nicht.", "Leider kann ich nicht.", "Ich kann leider nicht."]},
+        {"id": "h3", "tr": "nedenini söyle", "kaliplar": ["Ich muss ___.", "Ich arbeite am ___.", "Am ___ arbeite ich."]}
+      ],
+      "ornek_de": "Danke für die Einladung! Aber am Sonntag kann ich leider nicht. Ich muss arbeiten.",
+      "ornek_tr": "Davetiniz için teşekkürler! Ama pazar ne yazık ki gelemem. Çalışmam lazım."
+    }
+  ]
 }

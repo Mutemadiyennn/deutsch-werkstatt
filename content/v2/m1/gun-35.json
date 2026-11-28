@@ -1204,7 +1204,13 @@
      "Sie fängt um sieben Uhr an."
     ],
     "why_tr": "**fängt** ikinci yerde, **an** en sonda: **Die Arbeit fängt um sieben Uhr an.**"
-   }
+   },
+   { "id": "m1:35:o5", "k": "guided_response", "situation_tr": "Tobi notu okumadı. Pazartesi işin kaçta başladığını soruyor.", "prompt_de": "Wann fängt die Arbeit am Montag an?",
+     "accepted": ["Um sieben Uhr.", "Am Montag um sieben.", "Die Arbeit fängt um sieben Uhr an.", "Um sieben.", "Sie fängt um sieben an."] },
+   { "id": "m1:35:o6", "k": "guided_response", "situation_tr": "Tobi öğlen ne olduğunu soruyor.", "prompt_de": "Und am Mittag?",
+     "accepted": ["Wir essen zusammen.", "Am Mittag essen wir zusammen.", "Wir essen am Mittag zusammen.", "Am Mittag essen wir alle zusammen.", "Wir essen zusammen, Tobi."] },
+   { "id": "m1:35:o7", "k": "guided_response", "situation_tr": "Tobi teknisyenin kaçta geleceğini soruyor.", "prompt_de": "Wann kommt der Techniker?",
+     "accepted": ["Um neun Uhr.", "Er kommt um neun.", "Um neun.", "Der Techniker kommt um neun Uhr.", "Am Montag um neun."] }
   ],
   "yazma": {
    "gorev_tr": "Ioana yarın ne yaptığını soruyor. Planını üç kısa cümleyle yaz.",
@@ -1390,5 +1396,35 @@
    "m1:35:s3",
    "m1:35:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:35:k1",
+      "durum_tr": "Kursta öğretmen sıradan bir iş gününü anlatmanı istiyor.",
+      "gorev_tr": "Kaçta kalktığını, kaçtan kaça çalıştığını ve akşam ne yaptığını söyle.",
+      "soru_de": "Wie ist Ihr Tag? Erzählen Sie!",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kaçta kalktığını söyle", "kaliplar": ["Ich stehe um ___ auf.", "Um ___ stehe ich auf.", "Ich stehe ___ auf."]},
+        {"id": "h2", "tr": "kaçtan kaça çalıştığını söyle", "kaliplar": ["Ich arbeite von ___ bis ___.", "Von ___ bis ___ arbeite ich.", "Ich arbeite ab ___."]},
+        {"id": "h3", "tr": "akşam ne yaptığını söyle", "kaliplar": ["Am Abend ___ ich ___.", "Am Abend ___ ich.", "Am Abend koche ich."]}
+      ],
+      "ornek_de": "Ich stehe um fünf auf. Ich arbeite von sechs bis vierzehn Uhr. Am Abend koche ich.",
+      "ornek_tr": "Beşte kalkıyorum. Altıdan on dörde kadar çalışıyorum. Akşam yemek pişiriyorum."
+    },
+    {
+      "id": "m1:35:k2",
+      "durum_tr": "Bir arkadaşın telefonda pazar planını soruyor.",
+      "gorev_tr": "Öğleden önce ve öğleden sonra ne yaptığını söyle. Sonra onu da çağır.",
+      "soru_de": "Was machst du am Sonntag?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "öğleden önce ne yaptığını söyle", "kaliplar": ["Am Vormittag ___ ich ___.", "Am Vormittag kaufe ich ein.", "Am Vormittag ___ ich."]},
+        {"id": "h2", "tr": "öğleden sonra ne yaptığını söyle", "kaliplar": ["Am Nachmittag ___ ich ___.", "Am Nachmittag fahre ich ___.", "Am Nachmittag ___ ich."]},
+        {"id": "h3", "tr": "onu da çağır", "kaliplar": ["Kommst du mit?", "Hast du Zeit?", "Hast du Lust?"]}
+      ],
+      "ornek_de": "Am Vormittag kaufe ich ein. Am Nachmittag fahre ich zu Ioana. Kommst du mit?",
+      "ornek_tr": "Öğleden önce alışveriş yapıyorum. Öğleden sonra Ioana'ya gidiyorum. Sen de gelir misin?"
+    }
+  ]
 }

@@ -1245,7 +1245,7 @@
        "Ja, ich esse gern Fleisch.",
        "Ja, sehr gerne!"
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve doğal. **sehr gern** çok severim demek."
      },
@@ -1259,7 +1259,7 @@
        "Nein, ich esse nicht gern Fleisch.",
        "Nein, ich esse lieber Gemüse."
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **lieber** ile daha çok sevdiğini söyledin."
      },
@@ -1274,6 +1274,69 @@
       "sonraki": "n2",
       "uygun": false,
       "geri_bildirim_tr": "Tek başına **Nein!** sert duyulur. **Nein, nicht so gern.** de."
+     }
+    ]
+   },
+   {
+    "id": "n2a",
+    "de": "Und Fisch? Am Donnerstag gibt es Fisch.",
+    "tr": "Ya balık? Perşembe balık var.",
+    "secenekler": [
+     {
+      "de": "Ja, Fisch esse ich gern!",
+      "tr": "Evet, balığı severim!",
+      "accepted": [
+       "Ja, Fisch esse ich gern!",
+       "Ja, ich esse gern Fisch.",
+       "Ja, sehr gern!",
+       "Fisch esse ich sehr gern."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Güzel. **gern** fiilden sonra.",
+      "sonraki": "n2b"
+     },
+     {
+      "de": "Nein, Fisch esse ich nicht so gern.",
+      "tr": "Hayır, balığı pek sevmem.",
+      "accepted": [
+       "Nein, Fisch esse ich nicht so gern.",
+       "Nein, ich esse nicht so gern Fisch.",
+       "Nicht so gern."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Kibar bir hayır: **nicht so gern**.",
+      "sonraki": "n2b"
+     }
+    ]
+   },
+   {
+    "id": "n2b",
+    "de": "Und Kuchen? Isst du gern Kuchen?",
+    "tr": "Ya pasta? Pastayı sever misin?",
+    "secenekler": [
+     {
+      "de": "Ja, ich esse sehr gern Kuchen.",
+      "tr": "Evet, pastayı çok severim.",
+      "accepted": [
+       "Ja, ich esse sehr gern Kuchen.",
+       "Ja, sehr gern!",
+       "Ja, Kuchen esse ich gern.",
+       "Ja, ich esse gern Kuchen."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Harika. **sehr gern** = çok severek.",
+      "sonraki": "n3"
+     },
+     {
+      "de": "Ich gern esse Kuchen.",
+      "tr": "Ben severek pasta yerim (yanlış sıra).",
+      "accepted": [
+       "Ich gern esse Kuchen.",
+       "Ich gern Kuchen."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Fiil ikinci yerde, **gern** ondan sonra: **Ich esse gern Kuchen.**",
+      "sonraki": "n2b"
      }
     ]
    },
@@ -1500,7 +1563,14 @@
      "Ich esse lieber Gemüse, Derya."
     ],
     "why_tr": "Daha çok sevdiğin şeyi **lieber** ile söyle."
-   }
+   },
+   { "id": "m1:32:o6", "k": "guided_response", "situation_tr": "İş arkadaşın çarşamba kantinde ne olduğunu soruyor. Listeye göre cevap ver.", "prompt_de": "Was gibt es am Mittwoch?",
+     "accepted": ["Gemüse mit Käse.", "Am Mittwoch gibt es Gemüse mit Käse.", "Es gibt Gemüse mit Käse.", "Mittwoch gibt es Gemüse mit Käse.", "Es gibt am Mittwoch Gemüse mit Käse."] },
+   { "id": "m1:32:o7", "k": "guided_response", "situation_tr": "Aynı arkadaş balığın hangi gün olduğunu soruyor.", "prompt_de": "Wann gibt es Fisch?",
+     "accepted": ["Am Donnerstag.", "Am Donnerstag gibt es Fisch.", "Donnerstag.", "Fisch gibt es am Donnerstag.", "Es gibt am Donnerstag Fisch."] },
+   { "id": "m1:32:o8", "k": "guided_response", "situation_tr": "Arkadaşın balığı mı eti mi daha çok sevdiğini soruyor. Kendi cevabını ver.", "prompt_de": "Isst du lieber Fisch oder Fleisch?",
+     "accepted": ["Ich esse lieber Fisch.", "Ich esse lieber Fleisch.", "Lieber Fisch.", "Lieber Fleisch.", "Ich esse lieber Gemüse."],
+     "why_tr": "Daha çok sevdiğin için **lieber**: **Ich esse lieber …**" }
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir mesaj yaz. Neyi severek yersin, neyi sevmezsin, neyi daha çok seversin?",
@@ -1691,5 +1761,34 @@
    "m1:32:s3",
    "m1:32:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:32:k1",
+      "durum_tr": "Akşam bir arkadaşın yemek yapacak ve ne sevdiğini soruyor.",
+      "gorev_tr": "Neyi sevdiğini ve neyi daha çok sevdiğini söyle. Sonra ona da sor.",
+      "soru_de": "Isst du gern Fisch oder Fleisch?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "neyi sevdiğini söyle", "kaliplar": ["Ich esse gern ___.", "___ esse ich gern.", "Ich mag ___."]},
+        {"id": "h2", "tr": "neyi daha çok sevdiğini söyle", "kaliplar": ["Ich esse lieber ___.", "Aber ich esse lieber ___.", "Lieber ___."]},
+        {"id": "h3", "tr": "ona da sor", "kaliplar": ["Und du?", "Was isst du gern?", "Und was isst du gern?"]}
+      ],
+      "ornek_de": "Ich esse gern Fisch. Aber ich esse lieber Gemüse. Und du?",
+      "ornek_tr": "Balığı severim. Ama sebzeyi daha çok severim. Ya sen?"
+    },
+    {
+      "id": "m1:32:k2",
+      "durum_tr": "Spor salonunda biri boş zamanında ne yapmayı sevdiğini soruyor.",
+      "gorev_tr": "Hobini söyle. Sonra hafta sonu ne yapmayı daha çok sevdiğini söyle.",
+      "soru_de": "Was machst du gern in der Freizeit?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "hobini söyle", "kaliplar": ["Mein Hobby ist ___.", "Meine Hobbys sind ___.", "In der Freizeit mag ich ___."], "yuva": "hobi"},
+        {"id": "h2", "tr": "neyi daha çok sevdiğini söyle", "kaliplar": ["Am Wochenende ___ ich lieber ___.", "Lieber ___.", "___ mag ich lieber."]}
+      ],
+      "ornek_de": "Mein Hobby ist {hobi}. Am Wochenende spiele ich lieber Fußball.",
+      "ornek_tr": "Hobim …. Hafta sonu daha çok futbol oynarım."
+    }
+  ]
 }
