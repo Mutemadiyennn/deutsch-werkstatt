@@ -1502,7 +1502,7 @@
        "Ich arbeite hier in Wendlfing."
       ],
       "uygun": true,
-      "geri_bildirim_tr": "Güzel. **in einer Firma** = bir firmada.",
+      "geri_bildirim_tr": "Güzel. **in einer Firma** bir firmada demek.",
       "sonraki": "n4b"
      },
      {
@@ -1513,7 +1513,7 @@
        "Ich bin Firma."
       ],
       "uygun": false,
-      "geri_bildirim_tr": "Yer için **Ich arbeite in …** dersin; **von Beruf** meslekle gelir.",
+      "geri_bildirim_tr": "Çalıştığın yeri **Ich arbeite in einer Firma** diye söylersin.",
       "sonraki": "n4a"
      }
     ]
@@ -1545,7 +1545,7 @@
        "Am Samstag arbeite ich."
       ],
       "uygun": true,
-      "geri_bildirim_tr": "Olur. Gün başta, fiil ikinci yerde.",
+      "geri_bildirim_tr": "Olur. Günle başladın: **Am Samstag arbeite ich.**",
       "sonraki": "n4c"
      }
     ]
@@ -1566,7 +1566,7 @@
        "Die Arbeit fängt um sechs Uhr an."
       ],
       "uygun": true,
-      "geri_bildirim_tr": "Çok iyi. **von … bis …** = …den …e kadar.",
+      "geri_bildirim_tr": "Çok iyi. **von sechs bis vierzehn** altıdan on dörde kadar demek.",
       "sonraki": "n5"
      },
      {
@@ -1577,7 +1577,7 @@
        "Am sechs."
       ],
       "uygun": false,
-      "geri_bildirim_tr": "Saatle **um** gelir: **um sechs Uhr**. **am** günle gelir.",
+      "geri_bildirim_tr": "Saati söylerken **um** dersin: **um sechs Uhr**.",
       "sonraki": "n4c"
      }
     ]
@@ -1848,7 +1848,7 @@
         {"id": "h3", "tr": "ona mesleğini sor", "kaliplar": ["Und was sind Sie von Beruf?", "Was sind Sie von Beruf?", "Und Sie?"]}
       ],
       "ornek_de": "Ich arbeite als {meslek}. Ich arbeite in einer Firma. Und was sind Sie von Beruf?",
-      "ornek_tr": "… olarak çalışıyorum. Bir firmada çalışıyorum. Siz ne iş yapıyorsunuz?"
+      "ornek_tr": "Aşçı olarak çalışıyorum. Bir firmada çalışıyorum. Siz ne iş yapıyorsunuz? (Sen kendi mesleğini söyle.)"
     },
     {
       "id": "m1:31:k2",
@@ -1862,7 +1862,7 @@
         {"id": "h2", "tr": "kaçtan kaça çalıştığını söyle", "kaliplar": ["Ich arbeite von ___ bis ___.", "Von ___ bis ___.", "Ich arbeite ab ___."]}
       ],
       "ornek_de": "Ich bin {meslek} von Beruf. Ich arbeite von sechs bis vierzehn Uhr.",
-      "ornek_tr": "Mesleğim …. Altıdan on dörde kadar çalışıyorum."
+      "ornek_tr": "Mesleğim aşçılık. Altıdan on dörde kadar çalışıyorum. (Sen kendi mesleğini söyle.)"
     }
   ]
 }

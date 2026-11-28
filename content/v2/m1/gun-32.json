@@ -1292,7 +1292,7 @@
        "Fisch esse ich sehr gern."
       ],
       "uygun": true,
-      "geri_bildirim_tr": "Güzel. **gern** fiilden sonra.",
+      "geri_bildirim_tr": "Güzel: **Ich esse gern Fisch.**",
       "sonraki": "n2b"
      },
      {
@@ -1324,7 +1324,7 @@
        "Ja, ich esse gern Kuchen."
       ],
       "uygun": true,
-      "geri_bildirim_tr": "Harika. **sehr gern** = çok severek.",
+      "geri_bildirim_tr": "Harika. **sehr gern** çok severek demek.",
       "sonraki": "n3"
      },
      {
@@ -1335,7 +1335,7 @@
        "Ich gern Kuchen."
       ],
       "uygun": false,
-      "geri_bildirim_tr": "Fiil ikinci yerde, **gern** ondan sonra: **Ich esse gern Kuchen.**",
+      "geri_bildirim_tr": "Doğru sıra şöyle: **Ich esse gern Kuchen.**",
       "sonraki": "n2b"
      }
     ]
@@ -1570,7 +1570,7 @@
      "accepted": ["Am Donnerstag.", "Am Donnerstag gibt es Fisch.", "Donnerstag.", "Fisch gibt es am Donnerstag.", "Es gibt am Donnerstag Fisch."] },
    { "id": "m1:32:o8", "k": "guided_response", "situation_tr": "Arkadaşın balığı mı eti mi daha çok sevdiğini soruyor. Kendi cevabını ver.", "prompt_de": "Isst du lieber Fisch oder Fleisch?",
      "accepted": ["Ich esse lieber Fisch.", "Ich esse lieber Fleisch.", "Lieber Fisch.", "Lieber Fleisch.", "Ich esse lieber Gemüse."],
-     "why_tr": "Daha çok sevdiğin için **lieber**: **Ich esse lieber …**" }
+     "why_tr": "Daha çok sevdiğini **lieber** ile söylersin: **Ich esse lieber Fisch.**" }
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir mesaj yaz. Neyi severek yersin, neyi sevmezsin, neyi daha çok seversin?",
@@ -1788,7 +1788,7 @@
         {"id": "h2", "tr": "neyi daha çok sevdiğini söyle", "kaliplar": ["Am Wochenende ___ ich lieber ___.", "Lieber ___.", "___ mag ich lieber."]}
       ],
       "ornek_de": "Mein Hobby ist {hobi}. Am Wochenende spiele ich lieber Fußball.",
-      "ornek_tr": "Hobim …. Hafta sonu daha çok futbol oynarım."
+      "ornek_tr": "Hobim yüzmek. Hafta sonu daha çok futbol oynarım. (Sen kendi hobini söyle.)"
     }
   ]
 }
