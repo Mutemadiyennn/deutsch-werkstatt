@@ -26,6 +26,8 @@
 | 13 | P2 | m1:18:s7 accepted / accepted_adsiz | Öğrenci 18. günde Luka'ya "du" diyor ("Luka, kannst du bitte aufmachen?"). Buna rağmen adlı "du/ihr" biçimleri ve "habt ihr offen" reddediliyordu. | accepted: + "Hallo Luka, hier ist {name}. Wann macht ihr am Samstag auf? Und wann macht ihr zu?" · + "Hallo Luka, hier ist {name}. Wann machst du am Samstag auf? Und wann machst du zu?" · iki listeye de: + "Hallo Luka! Wann macht ihr am Samstag auf und wann zu?" · + "Hallo Luka! Wann machst du am Samstag auf? Wann machst du zu?" · + "Hallo Luka! Wann habt ihr am Samstag offen?" · + "Wann habt ihr am Samstag offen?" (adsız listede `{name}` yok) |
 | 14 | P2 | m1:19:s12 accepted | İki ayrı cümleyle verilen cevaplar reddediliyordu. | eklendi: "Ja, er macht Sport. Er sieht gern Fußball." · "Ja, er macht Sport. Und er sieht gern Fußball." · "Ja, Tobi macht Sport. Er sieht auch gern Fußball." · "Ja, er macht Sport. Er schaut gern Fußball." |
 | 15 | P2 | 31. gün Gleis/Bahnsteig görev cümleleri | İkisi de "peron" diye çevriliyor. Türkçeden Almancaya kurarken öbür sözcüğü seçen öğrenci haksız yere reddediliyordu. | "Wo ist Bahnsteig zwei?" kabulüne + "Wo ist Gleis zwei?" · "Wo ist Gleis vier, bitte?" kabulüne + "Wo ist Bahnsteig vier, bitte?" |
+| 16 | P2 | m1:31:a2 d5 (gercek), okur gözlemi | Duyuruda artık "Zugausfall" geçmiyor, ama `zorunlu` hâlâ onu istiyordu. Duyduğunu yazan öğrenciye yanlış ipucu çıkıyordu. Değerlendirme `eksikZorunlu` (tam sözcük, harf duyarsız) ile yapılıyor. Zug 49. günde öğretildiği için `zorunlu`ya konamadı; dikiş, "Zug" ile 3 ihlal verdi. | ornek_de "Schon wieder Zugausfall! Ich nehme den Bus vor dem Bahnhof." → "Zugausfall um acht! Ich nehme den Bus vor dem Bahnhof." · zorunlu `["Zugausfall","Bus"]` → `["Bus","Bahnhof"]` (ikisi de c3'te geçiyor ve öğretildi) |
+| 17 | P2 | m1:13:s12, okur gözlemi | Sınav maddesi yeni mini sahneyle aynı durumdaydı: kurs, masada bavul ve kalem (H4 §4). | situation_tr "Kurstan sonra sınıfta bir bavul ve bir kalem kalmış. Ioana bavulu soruyor. …" → "Ioana'yla Stadtplatz'taki kafedesiniz. Yanınızda bir bavul, masada bir kalem var. Ioana bavulu soruyor. …" Mekân günün yeri (pl:marktplatz), karakter günün karakteri; accepted aynen kaldı. |
 
 Yeni eklenen bütün biçimler `ruleVerdict` ile sınandı: hepsi `correct`.
 
@@ -50,4 +52,4 @@ Yeni eklenen bütün biçimler `ruleVerdict` ile sınandı: hepsi `correct`.
 - `vitest run content`: 243/243 · `vitest run web/src/core`: 496/496
 
 ## Sonuç: KAPANDI
-Hata oranı: 15 bulgu / 15 madde (3 P1, 12 P2); 15'i de düzeltildi.
+Hata oranı: 17 bulgu / 15 madde (3 P1, 14 P2; 16 ve 17 okur gözlemleri); 17'si de düzeltildi. Okurdan sonra araçlar yeniden koşuldu: validate 0 hata / 338 uyarı · dikiş İhlal 0 · hafta kapısı 8 haftada öğretilmeden istenen 0.
