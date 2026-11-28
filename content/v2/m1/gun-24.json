@@ -1744,17 +1744,17 @@
     {
       "id": "m1:24:k1",
       "durum_tr": "Mutfakta bir şey çalışmıyor. Ev sahibine ulaşamıyorsun. Apartman görevlisi Herr Pichler'e gidiyorsun.",
-      "gorev_tr": "Bir arıza olduğunu söyle. Ev sahibinin hiç vakti olmadığını söyle. Sonra bugün gelip gelemeyeceğini sor.",
+      "gorev_tr": "Mutfakta bir şeyin bozuk olduğunu söyle. Ev sahibinin hiç vakti olmadığını söyle. Sonra bugün gelip gelemeyeceğini sor.",
       "soru_de": "Guten Morgen! Was ist los?",
       "konusan": "ch:pichler",
       "en_az_cumle": 3,
       "hedefler": [
-        {"id": "h1", "tr": "arıza olduğunu söyle", "kaliplar": ["Wir haben eine Störung.", "In der Küche ist eine Störung.", "Wir haben eine Störung in der Küche."]},
+        {"id": "h1", "tr": "bir şeyin bozuk olduğunu söyle", "kaliplar": ["In der Küche ist etwas kaputt.", "In der Küche ist ___ kaputt.", "Etwas ist kaputt.", "Wir haben eine Störung."]},
         {"id": "h2", "tr": "ev sahibinin vakti olmadığını söyle", "kaliplar": ["Der Vermieter hat nie Zeit.", "Der Vermieter ist nicht da.", "Der Vermieter ist sehr langsam."]},
         {"id": "h3", "tr": "bugün gelip gelemeyeceğini sor", "kaliplar": ["Können Sie heute kommen?", "Können Sie heute noch kommen?", "Haben Sie heute Zeit?"]}
       ],
-      "ornek_de": "Wir haben eine Störung in der Küche. Der Vermieter hat nie Zeit. Können Sie heute kommen?",
-      "ornek_tr": "Mutfakta bir arıza var. Ev sahibinin hiç vakti yok. Bugün gelebilir misiniz?"
+      "ornek_de": "In der Küche ist etwas kaputt. Der Vermieter hat nie Zeit. Können Sie heute kommen?",
+      "ornek_tr": "Mutfakta bir şey bozuk. Ev sahibinin hiç vakti yok. Bugün gelebilir misiniz?"
     },
     {
       "id": "m1:24:k2",
