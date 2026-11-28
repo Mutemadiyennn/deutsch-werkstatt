@@ -49,11 +49,11 @@ export function KursumEkrani() {
           ))}
         </div>
         <p class="small" style={{ margin: 0 }} data-test="kurs-kural">{!secili ? "Ünite seçince kurs günlerinde Bugün o üniteyi açar."
-          : a.gunler.length ? `${gunlerMetni(a.gunler)} Bugün, Ünite ${secili.unite}'nin sıradaki gününü açar. Öbür günlerde A1 yolun sürer.`
-          : `Kurs günü seçmedin: Bugün A1 yolunu açar, Ünite ${secili.unite} bir dokunuş uzakta.`}</p>
+          : a.gunler.length ? `${gunlerMetni(a.gunler)} günleri Bugün ekranı Ünite ${secili.unite} ile açılır: ünitenin sıradaki günü. Öbür günlerde A1 yolun sürer.`
+          : `Kurs günü seçmedin. Bugün ekranı A1 yolunla açılır; Ünite ${secili.unite} bir dokunuş uzakta.`}</p>
       </section>
 
-      {secili && <a class="btn primary block" href="#/today" data-test="kurs-ac" onClick={() => hatSecimiYaz("kurs")}>Ünite {secili.unite}'yi şimdi aç</a>}
+      {secili && <a class="btn primary block" href="#/today" data-test="kurs-ac" onClick={() => hatSecimiYaz("kurs")}>Üniteyi şimdi aç</a>}
     </div>
   );
 }
