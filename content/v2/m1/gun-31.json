@@ -1061,8 +1061,8 @@
     },
     {
      "id": "c2",
-     "de": "Heute ist leider Zugausfall.",
-     "tr": "Bugün maalesef tren iptal."
+     "de": "Der Zug fällt heute leider aus.",
+     "tr": "Tren bugün maalesef iptal."
     },
     {
      "id": "c3",
@@ -1076,7 +1076,7 @@
     },
     {
      "id": "c5",
-     "de": "Wir entschuldigen uns.",
+     "de": "Wir bitten um Entschuldigung.",
      "tr": "Özür dileriz."
     }
    ],
@@ -1158,20 +1158,24 @@
       },
       {
        "id": "d3",
-       "cumle": "c2",
+       "cumle": "c1",
        "seviye": "zor",
        "banka": [
-        "Heute",
-        "ist",
-        "leider",
-        "Zugausfall",
-        "morgen",
-        "nicht"
+        "Gleis",
+        "zwei",
+        "Abfahrt",
+        "nach",
+        "München",
+        "um",
+        "acht",
+        "Uhr",
+        "drei",
+        "neun"
        ],
        "accepted": [
-        "Heute ist leider Zugausfall.",
-        "heute ist leider zugausfall",
-        "Heute ist leider Zugausfall"
+        "Gleis zwei: Abfahrt nach München um acht Uhr.",
+        "gleis zwei abfahrt nach münchen um acht uhr",
+        "Gleis zwei, Abfahrt nach München um acht Uhr"
        ]
       },
       {
@@ -1196,8 +1200,8 @@
       }
      ],
      "golge": [
-      "c2",
-      "c3"
+      "c3",
+      "c4"
      ],
      "cevapla": {
       "id": "m1:31:a2:c1",
@@ -1209,7 +1213,7 @@
        "Zugausfall! Ich nehme den Bus.",
        "Es gibt einen Zugausfall. Ich nehme den Bus.",
        "Ich komme mit dem Bus. Es gibt einen Zugausfall.",
-       "Heute ist Zugausfall. Ich nehme den Bus.",
+       "Der Zug fällt heute aus. Ich nehme den Bus.",
        "Der Zug fällt aus. Ich nehme den Bus.",
        "Schon wieder Zugausfall! Ich komme mit dem Bus."
       ],
