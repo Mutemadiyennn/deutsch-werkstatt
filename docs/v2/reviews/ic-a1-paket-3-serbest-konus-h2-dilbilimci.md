@@ -24,6 +24,7 @@ m1:08:k1–k2 … m1:14:k1–k2 (33 hedef)
 | 5 | P2 | m1:14:k1 durum_tr | "Bütün alışverişi sen yapıyorsun." belirsiz: kimin yerine? ne demek? | → "Sıra sana geldi." |
 | 6 | P2 | m1:14:k1 ornek_tr | "Guten Tag" için "Merhaba" yazılmış; 4. gündeki eş maddede "İyi günler" var. "Geben Sie mir bitte …" istek kipi ama Türkçesi soru gibi yazılıp noktayla bitiyordu. | → "İyi günler Frau Stadler! Bana lütfen iki küçük ekmek verin. …" |
 | 7 | P2 | m1:14:k2/h2 | Çok doğal "Heute leider nicht." cevabı reddediliyordu. | + "Heute leider nicht." |
+| 8 | **P1** | m1:11:k2/h2 | Cihazdaki değerlendiriciyle (`degerlendir`) sınandı: örnek cevap tek parça söylenince kendi hedeflerini karşılamıyordu. "… Das ist für dich. Möchtest du Tee?" cümlesinde h3 eksik çıkıyordu. Sebep: "Das ist für dich, ___!" kalıbının 1–4 sözcüklük yuvası "Möchtest du Tee" kısmını yutuyor, çünkü sabit sözcüğü daha çok. | "Das ist für dich, ___!" → "Das ist für dich, Derya!" (sınandı: noktalamalı ve noktalamasız 3/3) |
 
 Düzeltmelerden sonra `npm run content:validate` 0 hata, uyarılar değişmedi.
 
@@ -36,6 +37,7 @@ Düzeltmelerden sonra `npm run content:validate` 0 hata, uyarılar değişmedi.
 - **P2 · m1:09:k1 soru_de:** "Was nehmen Sie?" doğru, ama fırında asıl duyulan "Was darf's sein?" ya da "Was bekommen Sie?". Planlayıcının bildiği biçimle sınırlı kaldığı için bırakıldı.
 - **P2 · m1:11:k1/h2:** "Mit der S-Bahn." gibi kısa cevap, "Ich fahre" denmezse yalnız "Mit dem Bus." biçimiyle eşleşiyor. Bunu kapatacak "Mit ___." kalıbı da çok geniş olur, o yüzden bırakıldı.
 - **P2 · eşleştirici (araç):** Ses tanıma "geht's" yazarsa "Heute geht es leider nicht." kalıbıyla eşleşmeyebilir (8., 14. gün). Bu içerikle değil eşleştiriciyle ilgili; baş geliştiriciye not.
+- **Araç notu (baş geliştiriciye):** Değerlendiricide yuvalı kalıpların yuvası cümle sınırını geçebiliyor (ayrıntı: 4. hafta raporu).
 - **m1:13:k2:** Derya öğrencinin kursunu soruyor. Kurs genel kalmış, ad yok; bu kabul edilebilir.
 
 ## Doğru bulunanlar
@@ -44,4 +46,4 @@ Düzeltmelerden sonra `npm run content:validate` 0 hata, uyarılar değişmedi.
 - Almanca doğru: "Bekomme ich eine Tüte?", "Haben Sie am Freitag einen Termin frei?", "Herzlichen Glückwunsch zum Geburtstag!", "Ich hätte gern einen Tee".
 
 ## Sonuç: KAPANDI
-7 hata / 14 madde (P0 0, P1 0, P2 7, yedisi de düzeltildi). Kalan şüpheler takip işi.
+8 hata / 14 madde (P0 0, P1 1, P2 7, hepsi düzeltildi). Değerlendirici sınaması: 14 örneğin 14'ü noktalamalı ve noktalamasız biçimde bütün hedefleri karşılıyor. Kalan şüpheler takip işi.
