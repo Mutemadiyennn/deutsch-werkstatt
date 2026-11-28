@@ -14,12 +14,12 @@
   "requires": { "kelimeler": [], "kaliplar": [], "gramer": ["gr:a1-13:t4", "gr:a1-13:t5"], "tur": [], "baglayicilar": [], "akicilik": [] },
   "review": { "status": "draft" },
   "dersler": ["gr:a1-14:t1", "gr:a1-14:t2", "gr:a1-10:t3"],
-  "yeni_kartlar": ["lx:kennenlernen", "lx:sich_treffen", "lx:siezen", "lx:zusagen", "lx:vermissen", "lx:Freundschaft", "lx:leihen", "lx:kochen", "lx:Tisch", "lx:Messer"],
+  "yeni_kartlar": ["lx:kennenlernen", "lx:sich_treffen", "lx:siezen", "lx:zusagen", "lx:vermissen", "lx:Freundschaft", "lx:leihen", "lx:kochen", "lx:Tisch", "lx:Messer", "lx:Licht"],
   "halkalar": [
     {
       "id": "m1:48:h1",
       "title_tr": "Tobi hasta: öğüt ve yardım",
-      "kartlar": ["lx:vermissen", "lx:kochen", "lx:leihen", "lx:Tisch", "lx:Messer"],
+      "kartlar": ["lx:vermissen", "lx:kochen", "lx:leihen", "lx:Tisch", "lx:Messer", "lx:Licht"],
       "kaliplar": [
         { "de": "Trink viel Wasser! – Bleib im Bett! – Geh ins Bett! – Schlaf viel! – Nimm …! – Frag …!", "tr": "Bol su iç! – Yatakta kal! – Yatağa git! – Bol uyu! – … al! – …ya sor!" },
         { "de": "für dich – für mich – ohne dich – ohne mich – ohne …", "tr": "senin için – benim için – sensiz – bensiz – …sız" },
@@ -27,7 +27,8 @@
         { "de": "Ich koche für …", "tr": "… için yemek yapıyorum." },
         { "de": "Geh zum Arzt, denn du hast Fieber. – Bleib im Bett, denn du bist krank.", "tr": "Doktora git, çünkü ateşin var. – Yatakta kal, çünkü hastasın." },
         { "de": "Lieber … – Liebe … – Viele Grüße", "tr": "Sevgili … (erkeğe) – Sevgili … (kadına) – Sevgiler (mesajın sonu)" },
-        { "de": "… gefällt mir. – Kannst du mir … leihen?", "tr": "…yı beğeniyorum. – Bana … ödünç verebilir misin?" }
+        { "de": "… gefällt mir. – Kannst du mir … leihen?", "tr": "…yı beğeniyorum. – Bana … ödünç verebilir misin?" },
+        { "de": "Hier ist kein Licht. – Das Licht ist kaputt.", "tr": "Burada ışık yok. – Işık bozuk." }
       ],
       "gorev_cumleleri": [
         { "kart": "lx:vermissen", "de": "Ich vermisse dich.", "tr": "Seni özlüyorum.",
@@ -55,7 +56,11 @@
         { "kart": "lx:Messer", "de": "Ohne Messer kann ich nicht kochen.", "tr": "Bıçaksız yemek yapamam.",
           "accepted": ["Ohne Messer kann ich nicht kochen.", "Ich kann ohne Messer nicht kochen.", "Ohne ein Messer kann ich nicht kochen."] },
         { "kart": "lx:Messer", "de": "Das Messer gefällt mir.", "tr": "Bıçağı beğendim.",
-          "accepted": ["Das Messer gefällt mir.", "Mir gefällt das Messer.", "Das Messer gefällt mir gut."] }
+          "accepted": ["Das Messer gefällt mir.", "Mir gefällt das Messer.", "Das Messer gefällt mir gut."] },
+        { "kart": "lx:Licht", "de": "Hier ist kein Licht.", "tr": "Burada ışık yok.",
+          "accepted": ["Hier ist kein Licht.", "Hier ist leider kein Licht.", "Hier ist kein Licht!"] },
+        { "kart": "lx:Licht", "de": "Das Licht ist kaputt.", "tr": "Işık bozuk.",
+          "accepted": ["Das Licht ist kaputt.", "Das Licht ist leider kaputt.", "Das Licht ist schon wieder kaputt."] }
       ],
       "sahne": {
         "ortam_tr": "Akşam. Tobi'yi arıyorsun. Sesi kısık, burnu tıkalı.",

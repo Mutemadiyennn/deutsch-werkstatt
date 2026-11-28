@@ -47,7 +47,8 @@
   "lx:Junge",
   "lx:Polizei",
   "lx:Tochter",
-  "lx:Arm"
+  "lx:Arm",
+  "lx:Bank"
  ],
  "halkalar": [
   {
@@ -58,7 +59,8 @@
     "lx:Kreuzung",
     "lx:Ampel",
     "lx:nah",
-    "lx:Auto"
+    "lx:Auto",
+    "lx:Bank"
    ],
    "kaliplar": [
     {
@@ -80,6 +82,10 @@
     {
      "de": "die nächste … – der nächste …",
      "tr": "en yakın … – bir sonraki …"
+    },
+    {
+     "de": "zur Bank – bei der Bank",
+     "tr": "bankaya – bankada"
     }
    ],
    "dersten_sonra": true,
@@ -182,6 +188,26 @@
       "Ich komme gern, aber mit dem Auto.",
       "Ich komme gerne, aber mit dem Auto.",
       "Gern, aber ich komme mit dem Auto."
+     ]
+    },
+    {
+     "kart": "lx:Bank",
+     "de": "Entschuldigung, wo ist die Bank?",
+     "tr": "Affedersiniz, banka nerede?",
+     "accepted": [
+      "Entschuldigung, wo ist die Bank?",
+      "Entschuldigung, wo ist hier die Bank?",
+      "Wo ist die Bank, bitte?"
+     ]
+    },
+    {
+     "kart": "lx:Bank",
+     "de": "Wie komme ich zur Bank?",
+     "tr": "Bankaya nasıl giderim?",
+     "accepted": [
+      "Wie komme ich zur Bank?",
+      "Entschuldigung, wie komme ich zur Bank?",
+      "Wie komme ich bitte zur Bank?"
      ]
     }
    ],
