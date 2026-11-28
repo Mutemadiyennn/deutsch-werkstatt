@@ -131,17 +131,21 @@
   "lx:leben",
   "lx:vielleicht",
   "lx:Post",
-  "lx:Brief"
+  "lx:Brief",
+  "lx:aufmachen",
+  "lx:zumachen"
  ],
  "halkalar": [
   {
    "id": "m1:18:h1",
-   "title_tr": "Bekleme hattında: belki başka gün",
+   "title_tr": "Bekleme hattında: kaçta açıyor, kaçta kapatıyor?",
    "kartlar": [
     "lx:Warteschleife",
     "lx:los",
     "lx:Mann",
-    "lx:vielleicht"
+    "lx:vielleicht",
+    "lx:aufmachen",
+    "lx:zumachen"
    ],
    "kaliplar": [
     {
@@ -159,6 +163,14 @@
     {
      "de": "am … um … – im …",
      "tr": "… günü saat …'de – … ayında"
+    },
+    {
+     "de": "aufmachen – Wir machen um … auf. – Wann machen Sie auf?",
+     "tr": "açmak – Saat …'de açıyoruz. – Kaçta açıyorsunuz?"
+    },
+    {
+     "de": "zumachen – Um … machen wir zu. – Wann machen Sie zu?",
+     "tr": "kapatmak – Saat …'de kapatıyoruz. – Kaçta kapatıyorsunuz?"
     }
    ],
    "gorev_cumleleri": [
@@ -291,6 +303,76 @@
       "Am Samstag vielleicht bei uns?",
       "Vielleicht bei uns am Samstag?"
      ]
+    },
+    {
+     "kart": "lx:aufmachen",
+     "de": "Kannst du bitte aufmachen?",
+     "tr": "Kapıyı açabilir misin lütfen?",
+     "accepted": [
+      "Kannst du bitte aufmachen?",
+      "Kannst du aufmachen, bitte?",
+      "Luka, kannst du bitte aufmachen?"
+     ]
+    },
+    {
+     "kart": "lx:aufmachen",
+     "de": "Am Samstag muss Luka um acht aufmachen.",
+     "tr": "Cumartesi Luka saat sekizde açmak zorunda.",
+     "accepted": [
+      "Am Samstag muss Luka um acht aufmachen.",
+      "Luka muss am Samstag um acht aufmachen.",
+      "Am Samstag muss Luka schon um acht aufmachen."
+     ]
+    },
+    {
+     "kart": "lx:zumachen",
+     "de": "Luka muss um zwölf zumachen. Mittagessen!",
+     "tr": "Luka saat on ikide kapatmak zorunda. Öğle yemeği!",
+     "accepted": [
+      "Luka muss um zwölf zumachen. Mittagessen!",
+      "Um zwölf muss Luka zumachen. Mittagessen!",
+      "Luka muss um zwölf Uhr zumachen. Mittagessen!"
+     ]
+    },
+    {
+     "kart": "lx:zumachen",
+     "de": "Heute muss Luka schon um sechs zumachen.",
+     "tr": "Luka bugün saat altıda kapatmak zorunda.",
+     "accepted": [
+      "Heute muss Luka schon um sechs zumachen.",
+      "Luka muss heute schon um sechs zumachen.",
+      "Heute muss Luka um sechs zumachen."
+     ]
+    },
+    {
+     "kart": "lx:vielleicht",
+     "de": "Vielleicht macht Luka am Samstag um neun auf.",
+     "tr": "Belki Luka cumartesi saat dokuzda açıyor.",
+     "accepted": [
+      "Vielleicht macht Luka am Samstag um neun auf.",
+      "Luka macht am Samstag vielleicht um neun auf.",
+      "Am Samstag macht Luka vielleicht um neun auf."
+     ]
+    },
+    {
+     "kart": "lx:los",
+     "de": "Was ist los? Macht Luka heute nicht auf?",
+     "tr": "Ne oldu? Luka bugün açmıyor mu?",
+     "accepted": [
+      "Was ist los? Macht Luka heute nicht auf?",
+      "Was ist denn los? Macht Luka heute nicht auf?",
+      "Was ist los? Luka macht heute nicht auf?"
+     ]
+    },
+    {
+     "kart": "lx:Warteschleife",
+     "de": "Ich bin noch in der Warteschleife, und um zwölf macht Luka zu!",
+     "tr": "Hâlâ bekleme hattındayım, Luka da saat on ikide kapatıyor!",
+     "accepted": [
+      "Ich bin noch in der Warteschleife, und um zwölf macht Luka zu!",
+      "Ich bin noch in der Warteschleife. Um zwölf macht Luka zu!",
+      "Um zwölf macht Luka zu, und ich bin noch in der Warteschleife!"
+     ]
     }
    ],
    "sahne": {
@@ -310,6 +392,11 @@
       "r": "ch:popescu",
       "de": "Bei Luka? Da musst du immer lange warten.",
       "tr": "Luka'yı mı? Orada hep uzun beklersin."
+     },
+     {
+      "r": "ogrenci",
+      "de": "Ja, und um zwölf macht er zu!",
+      "tr": "Evet, üstelik saat on ikide kapatıyor!"
      }
     ],
     "soru": {
@@ -1822,16 +1909,23 @@
    },
    {
     "id": "m1:18:s7",
-    "k": "tr_de",
-    "tr": "Belki başka bir gün?",
+    "k": "guided_response",
+    "situation_tr": "Luka'nın salonunu arıyorsun. Cumartesi kaçta açtıklarını sor. Sonra kaçta kapattıklarını da sor.",
+    "prompt_de": "Salon Haarwerk, Luka, hallo!",
     "accepted": [
-     "Vielleicht ein anderer Tag?",
-     "Vielleicht an einem anderen Tag?",
-     "Geht vielleicht ein anderer Tag?",
-     "Vielleicht geht ein anderer Tag?",
-     "Ein anderer Tag vielleicht?"
+     "Wann machen Sie am Samstag auf? Und wann machen Sie zu?",
+     "Hallo! Wann machen Sie am Samstag auf? Und wann machen Sie zu?",
+     "Guten Tag! Wann machen Sie am Samstag auf? Und wann machen Sie zu?",
+     "Wann machen Sie am Samstag auf und wann machen Sie zu?",
+     "Hallo, hier ist {name}. Wann machen Sie am Samstag auf? Und wann machen Sie zu?",
+     "Am Samstag, wann machen Sie auf? Und wann machen Sie zu?"
     ],
-    "why_tr": "Başka bir gün derken **ein anderer Tag** dersin."
+    "accepted_adsiz": [
+     "Wann machen Sie am Samstag auf? Und wann machen Sie zu?",
+     "Hallo! Wann machen Sie am Samstag auf? Und wann machen Sie zu?",
+     "Guten Tag! Wann machen Sie am Samstag auf? Und wann machen Sie zu?"
+    ],
+    "why_tr": "**aufmachen** açmak, **zumachen** kapatmak. Soruda **machen** öne gelir, **auf** ve **zu** en sona gider."
    },
    {
     "id": "m1:18:s8",
@@ -1918,7 +2012,8 @@
   "sesli": [
    "m1:18:s9",
    "m1:18:s10",
-   "m1:18:s12"
+   "m1:18:s12",
+   "m1:18:s7"
   ],
   "dikte": [
    "m1:18:s1",
