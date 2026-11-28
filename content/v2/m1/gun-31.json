@@ -53,7 +53,9 @@
   "lx:Abfahrt",
   "lx:Bahnsteig",
   "lx:Fahrplan",
-  "lx:Zugausfall"
+  "lx:Zugausfall",
+  "lx:Gleis",
+  "lx:Linie"
  ],
  "halkalar": [
   {
@@ -499,6 +501,101 @@
      "ans": 0
     }
    }
+  },
+  {
+   "id": "m1:31:h4",
+   "title_tr": "Duyuru dili: peron ve hat",
+   "kartlar": [
+    "lx:Gleis",
+    "lx:Linie"
+   ],
+   "dersten_sonra": true,
+   "kaliplar": [
+    {
+     "de": "von Gleis … – an Gleis …",
+     "tr": "… numaralı perondan – … numaralı peronda"
+    },
+    {
+     "de": "die Linie … – mit der Linie …",
+     "tr": "… numaralı hat – … numaralı hatla"
+    }
+   ],
+   "gorev_cumleleri": [
+    {
+     "kart": "lx:Gleis",
+     "de": "Abfahrt heute von Gleis drei.",
+     "tr": "Kalkış bugün üç numaralı perondan.",
+     "accepted": [
+      "Abfahrt heute von Gleis drei.",
+      "Heute Abfahrt von Gleis drei.",
+      "Die Abfahrt ist heute von Gleis drei."
+     ]
+    },
+    {
+     "kart": "lx:Gleis",
+     "de": "Wo ist Gleis vier, bitte?",
+     "tr": "Dört numaralı peron nerede, lütfen?",
+     "accepted": [
+      "Wo ist Gleis vier, bitte?",
+      "Entschuldigung, wo ist Gleis vier?",
+      "Wo ist denn Gleis vier?"
+     ]
+    },
+    {
+     "kart": "lx:Linie",
+     "de": "Die Linie fünf fährt zum Rathaus.",
+     "tr": "Beş numaralı hat belediye binasına gidiyor.",
+     "accepted": [
+      "Die Linie fünf fährt zum Rathaus.",
+      "Die Linie fünf fährt auch zum Rathaus.",
+      "Zum Rathaus fährt die Linie fünf."
+     ]
+    },
+    {
+     "kart": "lx:Linie",
+     "de": "Fährt die Linie zwei zum Bahnhof?",
+     "tr": "İki numaralı hat gara gidiyor mu?",
+     "accepted": [
+      "Fährt die Linie zwei zum Bahnhof?",
+      "Fährt die Linie zwei auch zum Bahnhof?",
+      "Die Linie zwei fährt zum Bahnhof?"
+     ]
+    }
+   ],
+   "sahne": {
+    "ortam_tr": "Wendlfing garında kalkış tablosunun önündesin. Yanında Ioana var.",
+    "satirlar": [
+     {
+      "r": "ogrenci",
+      "de": "Die Abfahrt ist um acht. Und das Gleis?",
+      "tr": "Kalkış saat sekizde. Peki peron?"
+     },
+     {
+      "r": "ch:popescu",
+      "de": "Gleis zwei.",
+      "tr": "İki numaralı peron."
+     },
+     {
+      "r": "ogrenci",
+      "de": "Und zum Rathaus? Fährt die Linie fünf?",
+      "tr": "Peki belediye binasına? Beş numaralı hat gidiyor mu?"
+     },
+     {
+      "r": "ch:popescu",
+      "de": "Ja, die Linie fünf fährt zum Rathaus.",
+      "tr": "Evet, beş numaralı hat belediye binasına gidiyor."
+     }
+    ],
+    "soru": {
+     "q_tr": "Tren hangi perondan kalkıyor?",
+     "opts": [
+      "İki numaralı perondan",
+      "Beş numaralı perondan",
+      "Dört numaralı perondan"
+     ],
+     "ans": 0
+    }
+   }
   }
  ],
  "sahne": {
@@ -514,7 +611,7 @@
    },
    {
     "id": "s2",
-    "sahne_tr": "Yeni iş arkadaşı gülümseyip el sallıyor.",
+    "speaker": "die Kollegin", "sahne_tr": "Yeni iş arkadaşı gülümseyip el sallıyor.",
     "de": "Hallo! Freut mich!",
     "tr": "Merhaba! Memnun oldum!"
    },
@@ -534,7 +631,7 @@
    },
    {
     "id": "s5",
-    "sahne_tr": "Yeni iş arkadaşı tepsisini masaya koyuyor.",
+    "speaker": "die Kollegin", "sahne_tr": "Yeni iş arkadaşı tepsisini masaya koyuyor.",
     "de": "Ich bin Technikerin.",
     "tr": "Teknisyenim."
    },
@@ -554,7 +651,7 @@
    },
    {
     "id": "s8",
-    "sahne_tr": "Yeni iş arkadaşı Tobi'ye dönüyor.",
+    "speaker": "die Kollegin", "sahne_tr": "Yeni iş arkadaşı Tobi'ye dönüyor.",
     "de": "Und was machst du hier, Tobi?",
     "tr": "Peki sen burada ne yapıyorsun Tobi?"
    },
@@ -581,7 +678,7 @@
    },
    {
     "id": "s12",
-    "sahne_tr": "Yeni iş arkadaşı etrafa bakıyor.",
+    "speaker": "die Kollegin", "sahne_tr": "Yeni iş arkadaşı etrafa bakıyor.",
     "de": "Und wer ist der Vorgesetzte hier?",
     "tr": "Peki burada amir kim?"
    },
@@ -959,7 +1056,7 @@
    "script": [
     {
      "id": "c1",
-     "de": "Bahnsteig zwei: Abfahrt nach München um acht Uhr.",
+     "de": "Gleis zwei: Abfahrt nach München um acht Uhr.",
      "tr": "İki numaralı peron: Münih'e kalkış saat sekizde."
     },
     {

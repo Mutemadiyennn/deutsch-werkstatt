@@ -136,7 +136,8 @@
   "lx:Kollege",
   "lx:wehtun",
   "lx:mitkommen",
-  "lx:üben"
+  "lx:üben",
+  "lx:Information"
  ],
  "halkalar": [
   {
@@ -631,17 +632,12 @@
    "kartlar": [
     "lx:Ohr",
     "lx:Fuß",
-    "lx:nochmal",
     "lx:üben"
    ],
    "kaliplar": [
     {
      "de": "zu Fuß",
      "tr": "yürüyerek"
-    },
-    {
-     "de": "Kannst du …? – Können Sie …?",
-     "tr": "… -abilir misin? – … -abilir misiniz?"
     }
    ],
    "gorev_cumleleri": [
@@ -683,26 +679,6 @@
       "Nein, mir tut der Fuß weh.",
       "Nein, der Fuß tut mir weh.",
       "Nein, mein Fuß tut weh."
-     ]
-    },
-    {
-     "kart": "lx:nochmal",
-     "de": "Kannst du das nochmal sagen?",
-     "tr": "Bunu bir daha söyleyebilir misin?",
-     "accepted": [
-      "Kannst du das nochmal sagen?",
-      "Kannst du das bitte nochmal sagen?",
-      "Sag das bitte nochmal."
-     ]
-    },
-    {
-     "kart": "lx:nochmal",
-     "de": "Bitte nochmal, langsam!",
-     "tr": "Lütfen bir daha, yavaş!",
-     "accepted": [
-      "Bitte nochmal, langsam!",
-      "Nochmal, bitte, langsam!",
-      "Langsam, bitte, nochmal!"
      ]
     },
     {
@@ -752,6 +728,100 @@
       "Yürüyerek",
       "Bisikletle",
       "Arabayla"
+     ],
+     "ans": 0
+    }
+   }
+  },
+  {
+   "id": "m1:15:h5",
+   "title_tr": "Telefonda: bilgi al, bir daha söylet",
+   "kartlar": [
+    "lx:Information",
+    "lx:nochmal"
+   ],
+   "dersten_sonra": true,
+   "kaliplar": [
+    {
+     "de": "eine Information für Sie",
+     "tr": "size bir bilgi"
+    },
+    {
+     "de": "Wir bitten um …",
+     "tr": "… rica ederiz"
+    },
+    {
+     "de": "Kannst du …? – Können Sie …?",
+     "tr": "… -abilir misin? – … -abilir misiniz?"
+    }
+   ],
+   "gorev_cumleleri": [
+    {
+     "kart": "lx:Information",
+     "de": "Ich habe eine Information für Sie.",
+     "tr": "Size bir bilgim var.",
+     "accepted": [
+      "Ich habe eine Information für Sie.",
+      "Ich habe eine Information für euch.",
+      "Hier ist eine Information für Sie."
+     ]
+    },
+    {
+     "kart": "lx:Information",
+     "de": "Wo ist die Information, bitte?",
+     "tr": "Danışma nerede, lütfen?",
+     "accepted": [
+      "Wo ist die Information, bitte?",
+      "Entschuldigung, wo ist die Information?",
+      "Wo ist hier die Information?"
+     ]
+    },
+    {
+     "kart": "lx:nochmal",
+     "de": "Kannst du das nochmal sagen?",
+     "tr": "Bunu bir daha söyleyebilir misin?",
+     "accepted": [
+      "Kannst du das nochmal sagen?",
+      "Kannst du das bitte nochmal sagen?",
+      "Sag das bitte nochmal."
+     ]
+    },
+    {
+     "kart": "lx:nochmal",
+     "de": "Bitte nochmal, langsam!",
+     "tr": "Lütfen bir daha, yavaş!",
+     "accepted": [
+      "Bitte nochmal, langsam!",
+      "Nochmal, bitte, langsam!",
+      "Langsam, bitte, nochmal!"
+     ]
+    }
+   ],
+   "sahne": {
+    "ortam_tr": "Telefon çalıyor. Arayan, aile hekiminin muayenehanesinden Huber Hanım.",
+    "satirlar": [
+     {
+      "r": "ch:huber",
+      "de": "Praxis Dr. Weber, Huber. Ich habe eine Information für Sie: Ihr Termin ist am Freitag um neun Uhr.",
+      "tr": "Dr. Weber muayenehanesi, Huber. Size bir bilgim var: randevunuz cuma saat dokuzda."
+     },
+     {
+      "r": "ogrenci",
+      "de": "Wie bitte? Können Sie das nochmal sagen?",
+      "tr": "Efendim? Bunu bir daha söyleyebilir misiniz?"
+     },
+     {
+      "r": "ch:huber",
+      "de": "Gern. Am Freitag, um neun Uhr.",
+      "tr": "Tabii. Cuma, saat dokuzda."
+     }
+    ],
+    "soru": {
+     "q_tr": "Randevu ne zaman?",
+     "opts": [
+      "Cuma saat dokuzda",
+      "Pazartesi saat dokuzda",
+      "Cuma saat on ikide"
      ],
      "ans": 0
     }
@@ -1258,6 +1328,11 @@
      "tr": "Birazdan sizinle ilgileneceğiz."
     },
     {
+     "id": "c3b",
+     "de": "Eine Information für Sie:",
+     "tr": "Size bir bilgi:"
+    },
+    {
      "id": "c4",
      "de": "Am Freitag ist das Büro nur am Vormittag offen.",
      "tr": "Cuma günü ofis yalnızca öğleden önce açık."
@@ -1275,6 +1350,7 @@
       "c1",
       "c2",
       "c3",
+      "c3b",
       "c4",
       "c5"
      ],
