@@ -1605,5 +1605,34 @@
    "m1:12:s3",
    "m1:12:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:12:k1",
+      "durum_tr": "Yeni bir kursa kayıt oluyorsun. Görevli formu seninle birlikte dolduruyor.",
+      "gorev_tr": "Kaç yaşında olduğunu söyle. Hangi dilleri konuştuğunu söyle. Sonra nereli olduğunu söyle.",
+      "soru_de": "Wie alt sind Sie?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "yaşını söyle", "kaliplar": ["Ich bin ___ Jahre alt.", "Ich bin ___.", "___ Jahre alt."], "yuva": "yas"},
+        {"id": "h2", "tr": "dillerini söyle", "kaliplar": ["Ich spreche ___.", "Ich spreche ___ und ___.", "Ich spreche auch ___."], "yuva": "diller"},
+        {"id": "h3", "tr": "nereli olduğunu söyle", "kaliplar": ["Ich komme aus ___.", "Aus ___.", "Ich bin aus ___."], "yuva": "ulke"}
+      ],
+      "ornek_de": "Ich bin {yas} Jahre alt. Ich spreche {diller}. Ich komme aus {ulke}.",
+      "ornek_tr": "… yaşındayım. … konuşuyorum. …'den geliyorum. (Kendi bilgilerini söyle.)"
+    },
+    {
+      "id": "m1:12:k2",
+      "durum_tr": "Bir kafedesin ve az vaktin var. Garson masana geliyor.",
+      "gorev_tr": "Kibarca bir şey iste. Sonra hesabı da hemen getirmesini rica et.",
+      "soru_de": "Was hätten Sie gern?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kibarca sipariş ver", "kaliplar": ["Ich hätte gern ___.", "Ich hätte gern ___, bitte.", "Ich hätte gern ein Glas ___.", "Wir hätten gern ___."]},
+        {"id": "h2", "tr": "hesabı iste", "kaliplar": ["Die Rechnung, bitte!", "Und die Rechnung, bitte!", "Ich hätte gern die Rechnung."]}
+      ],
+      "ornek_de": "Ich hätte gern einen Tee, bitte. Und die Rechnung, bitte!",
+      "ornek_tr": "Bir çay rica ediyorum. Hesabı da lütfen!"
+    }
+  ]
 }

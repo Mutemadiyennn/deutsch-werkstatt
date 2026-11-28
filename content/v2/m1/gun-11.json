@@ -1619,5 +1619,34 @@
    "m1:11:s3",
    "m1:11:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:11:k1",
+      "durum_tr": "Tobi yarın sabah seninle birlikte işe gitmek istiyor.",
+      "gorev_tr": "Yarın kaçta kalktığını söyle. Sonra işe neyle gittiğini söyle.",
+      "soru_de": "Wann stehst du morgen auf?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kaçta kalktığını söyle", "kaliplar": ["Ich stehe um ___ auf.", "Ich stehe morgen um ___ auf.", "Um ___."]},
+        {"id": "h2", "tr": "neyle gittiğini söyle", "kaliplar": ["Ich fahre mit dem Bus.", "Ich fahre mit ___.", "Mit dem Bus."]}
+      ],
+      "ornek_de": "Ich stehe morgen um sechs auf. Ich fahre mit dem Bus.",
+      "ornek_tr": "Yarın altıda kalkıyorum. Otobüsle gidiyorum."
+    },
+    {
+      "id": "m1:11:k2",
+      "durum_tr": "Bugün Derya'nın doğum günü. İşe onun için bir kek getirdin.",
+      "gorev_tr": "Doğum gününü kutla. Kekin onun için olduğunu söyle. Sonra ona bir şey ikram et.",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "doğum gününü kutla", "kaliplar": ["Herzlichen Glückwunsch zum Geburtstag!", "Herzlichen Glückwunsch!", "Alles Gute zum Geburtstag!"]},
+        {"id": "h2", "tr": "onun için olduğunu söyle", "kaliplar": ["Das ist für dich.", "Das ist für dich, Derya!", "Der Kuchen ist für dich."]},
+        {"id": "h3", "tr": "bir şey ikram et", "kaliplar": ["Möchtest du ___?", "Möchtest du Tee?", "Möchtest du Kuchen?"]}
+      ],
+      "ornek_de": "Herzlichen Glückwunsch zum Geburtstag! Das ist für dich. Möchtest du Tee?",
+      "ornek_tr": "Doğum günün kutlu olsun! Bu senin için. Çay ister misin?"
+    }
+  ]
 }

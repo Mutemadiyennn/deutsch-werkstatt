@@ -1700,5 +1700,36 @@
    "m1:09:s3",
    "m1:09:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:09:k1",
+      "durum_tr": "Fırındasın. Frau Stadler ne alacağını soruyor.",
+      "gorev_tr": "Ne alacağını söyle. Sonra bir poşet alıp alamayacağını sor.",
+      "soru_de": "Was nehmen Sie?",
+      "konusan": "ch:stadler",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "ne alacağını söyle", "kaliplar": ["Ich nehme ___.", "Ich nehme ___, bitte.", "___, bitte."]},
+        {"id": "h2", "tr": "poşet iste", "kaliplar": ["Bekomme ich eine Tüte?", "Bekomme ich ___?", "Eine Tüte, bitte."]}
+      ],
+      "ornek_de": "Ich nehme zwei Semmeln, bitte. Bekomme ich eine Tüte?",
+      "ornek_tr": "İki küçük ekmek alıyorum lütfen. Bir poşet alabilir miyim?"
+    },
+    {
+      "id": "m1:09:k2",
+      "durum_tr": "Molada Tobi elini başına koyuyor ve kendini iyi hissetmediğini söylüyor.",
+      "gorev_tr": "Başının ne zamandan beri ağrıdığını sor. Ağrının kötü olup olmadığını sor. Sonra ona geçeceğini söyle.",
+      "soru_de": "Mein Kopf tut weh.",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "başının ne zamandan beri ağrıdığını sor", "kaliplar": ["Seit wann?", "Seit wann, Tobi?", "Seit gestern?"]},
+        {"id": "h2", "tr": "ağrının kötü olup olmadığını sor", "kaliplar": ["Ist es schlimm?", "Ist es sehr schlimm?", "Schlimm?"]},
+        {"id": "h3", "tr": "geçeceğini söyle", "kaliplar": ["Das wird schon!", "Das wird schon, Tobi!", "Das wird schon, ___!"]}
+      ],
+      "ornek_de": "Seit wann? Ist es schlimm? Das wird schon, Tobi!",
+      "ornek_tr": "Ne zamandan beri? Kötü mü? Geçer Tobi!"
+    }
+  ]
 }
