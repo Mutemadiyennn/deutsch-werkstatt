@@ -1823,5 +1823,37 @@
    "m1:23:s3",
    "m1:23:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:23:k1",
+      "durum_tr": "Molada Derya boş zamanında ne yaptığını merak ediyor.",
+      "gorev_tr": "Hobini söyle. Ne zaman boş vaktin olduğunu söyle. Sonra ona da hobisini sor.",
+      "soru_de": "Was ist dein Hobby?",
+      "konusan": "ch:aksoy",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "hobini söyle", "kaliplar": ["Mein Hobby ist ___.", "Meine Hobbys sind ___.", "Ich mag ___."], "yuva": "hobi"},
+        {"id": "h2", "tr": "boş vaktini söyle", "kaliplar": ["Am Wochenende habe ich Freizeit.", "Ich habe am ___ Freizeit.", "Ich habe keine Freizeit."]},
+        {"id": "h3", "tr": "ona da sor", "kaliplar": ["Und dein Hobby?", "Was ist dein Hobby?", "Und du?"]}
+      ],
+      "ornek_de": "Mein Hobby ist {hobi}. Am Wochenende habe ich Freizeit. Und dein Hobby?",
+      "ornek_tr": "Hobim …. Hafta sonu boş vaktim var. Ya senin hobin?"
+    },
+    {
+      "id": "m1:23:k2",
+      "durum_tr": "Merdivende yeni taşınan bir komşu kendini tanıtıyor.",
+      "gorev_tr": "Tanıştığına memnun olduğunu söyle. Adını ve ne iş yaptığını söyle. Sonra ona ne iş yaptığını sor.",
+      "soru_de": "Guten Tag! Ich bin neu hier.",
+      "en_az_cumle": 4,
+      "hedefler": [
+        {"id": "h1", "tr": "memnun olduğunu söyle", "kaliplar": ["Freut mich!", "Freut mich, ___!", "Guten Tag, freut mich!"]},
+        {"id": "h2", "tr": "adını söyle", "kaliplar": ["Ich heiße ___.", "Mein Name ist ___.", "Mein Vorname ist ___."], "yuva": "name"},
+        {"id": "h3", "tr": "mesleğini söyle", "kaliplar": ["Ich bin ___.", "Meine Arbeit ist ___.", "Ich arbeite als ___."], "yuva": "meslek"},
+        {"id": "h4", "tr": "onun mesleğini sor", "kaliplar": ["Und was arbeiten Sie?", "Was arbeiten Sie?", "Und Sie?"]}
+      ],
+      "ornek_de": "Freut mich! Ich heiße {name}. Ich bin {meslek}. Und was arbeiten Sie?",
+      "ornek_tr": "Memnun oldum! Adım …. Mesleğim …. Siz ne iş yapıyorsunuz?"
+    }
+  ]
 }

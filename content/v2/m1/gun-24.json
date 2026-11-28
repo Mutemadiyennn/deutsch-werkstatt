@@ -1739,5 +1739,37 @@
    "m1:24:s3",
    "m1:24:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:24:k1",
+      "durum_tr": "Mutfakta bir şey çalışmıyor. Ev sahibine ulaşamıyorsun. Apartman görevlisi Herr Pichler'e gidiyorsun.",
+      "gorev_tr": "Bir arıza olduğunu söyle. Ev sahibinin hiç vakti olmadığını söyle. Sonra bugün gelip gelemeyeceğini sor.",
+      "soru_de": "Guten Morgen! Was ist los?",
+      "konusan": "ch:pichler",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "arıza olduğunu söyle", "kaliplar": ["Wir haben eine Störung.", "In der Küche ist eine Störung.", "Wir haben eine Störung in der Küche."]},
+        {"id": "h2", "tr": "ev sahibinin vakti olmadığını söyle", "kaliplar": ["Der Vermieter hat nie Zeit.", "Der Vermieter ist nicht da.", "Der Vermieter ist sehr langsam."]},
+        {"id": "h3", "tr": "bugün gelip gelemeyeceğini sor", "kaliplar": ["Können Sie heute kommen?", "Können Sie heute noch kommen?", "Haben Sie heute Zeit?"]}
+      ],
+      "ornek_de": "Wir haben eine Störung in der Küche. Der Vermieter hat nie Zeit. Können Sie heute kommen?",
+      "ornek_tr": "Mutfakta bir arıza var. Ev sahibinin hiç vakti yok. Bugün gelebilir misiniz?"
+    },
+    {
+      "id": "m1:24:k2",
+      "durum_tr": "Tobi buradaki insanları nasıl bulduğunu soruyor.",
+      "gorev_tr": "İnsanlar hakkında ne düşündüğünü söyle. Neyin zor olduğunu söyle. Sonra onun fikrini sor.",
+      "soru_de": "Wie findest du die Leute hier?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "ne düşündüğünü söyle", "kaliplar": ["Ich finde die Leute ___.", "Die Leute sind ___.", "Ich finde sie ___."]},
+        {"id": "h2", "tr": "neyin zor olduğunu söyle", "kaliplar": ["Sie sprechen zu schnell.", "Die Leute hier sprechen schnell.", "Sie sprechen sehr schnell."]},
+        {"id": "h3", "tr": "onun fikrini sor", "kaliplar": ["Und du?", "Wie findest du die Leute?", "Und wie findest du ___?"]}
+      ],
+      "ornek_de": "Ich finde die Leute sehr lieb. Sie sprechen zu schnell. Und du?",
+      "ornek_tr": "İnsanları çok tatlı buluyorum. Çok hızlı konuşuyorlar. Ya sen?"
+    }
+  ]
 }
