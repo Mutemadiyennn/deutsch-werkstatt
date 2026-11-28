@@ -2076,13 +2076,14 @@
   "serbest_konus": [
     {
       "id": "m1:16:k1",
-      "durum_tr": "Yeni bir muayenehaneye ilk kez kayıt oluyorsun. Sekreter telefonda formu dolduruyor.",
+      "durum_tr": "Dr. Weber'in muayenehanesinde Frau Huber hasta kaydını güncelliyor. Telefonda bilgilerini soruyor.",
       "gorev_tr": "Adını söyle. Sonra ne iş yaptığını söyle.",
       "soru_de": "Wie ist Ihr Name, und was arbeiten Sie?",
+      "konusan": "ch:huber",
       "en_az_cumle": 2,
       "hedefler": [
         {"id": "h1", "tr": "adını söyle", "kaliplar": ["Mein Name ist ___.", "Ich heiße ___.", "Hier ist ___."], "yuva": "name"},
-        {"id": "h2", "tr": "mesleğini söyle", "kaliplar": ["Ich arbeite als ___.", "Ich bin ___ von Beruf.", "Ich arbeite als ___ in ___."], "yuva": "meslek"}
+        {"id": "h2", "tr": "mesleğini söyle", "kaliplar": ["Ich arbeite als ___.", "Ich bin ___ von Beruf.", "Ich arbeite als ___ in ___.", "Ich bin ___."], "yuva": "meslek"}
       ],
       "ornek_de": "Mein Name ist {name}. Ich arbeite als {meslek}.",
       "ornek_tr": "Adım …. … olarak çalışıyorum."
