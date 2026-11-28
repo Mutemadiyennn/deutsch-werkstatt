@@ -473,7 +473,7 @@
     "satirlar": [
      {
       "r": "ch:huber",
-      "de": "Ihr Termin ist am vierzehnten Dezember.",
+      "de": "Ihr Termin ist am dritten Dezember.",
       "tr": "Randevunuz 14 Aralık'ta."
      },
      {
@@ -1880,5 +1880,36 @@
    "m1:20:s3",
    "m1:20:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:20:k1",
+      "durum_tr": "Frau Huber telefonda randevunun tarihini söylüyor. Kartında başka bir tarih yazıyor.",
+      "gorev_tr": "Emin olup olmadığını sor. Sonra kartında ne yazdığını söyle.",
+      "soru_de": "Ihr Termin ist am dritten Dezember.",
+      "konusan": "ch:huber",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "emin mi diye sor", "kaliplar": ["Sind Sie sicher?", "Sind Sie sicher, Frau Huber?", "Ich bin nicht sicher."]},
+        {"id": "h2", "tr": "kartında yazanı söyle", "kaliplar": ["Auf meiner Karte steht ___.", "Auf der Karte steht ___.", "Da steht ___."]}
+      ],
+      "ornek_de": "Sind Sie sicher? Auf meiner Karte steht der vierte Dezember.",
+      "ornek_tr": "Emin misiniz? Benim kartımda dört aralık yazıyor."
+    },
+    {
+      "id": "m1:20:k2",
+      "durum_tr": "İşe geç kalıyorsun. Tobi seni arıyor.",
+      "gorev_tr": "Özür dile. Nedenini söyle. Sonra kaçta geleceğini söyle.",
+      "soru_de": "Hallo? Wo bist du?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "özür dile", "kaliplar": ["Es tut mir leid.", "Es tut mir leid, Tobi.", "Es tut mir leid, ich komme zu spät."]},
+        {"id": "h2", "tr": "nedenini söyle", "kaliplar": ["Der Bus ist weg.", "Es regnet.", "Mein Bus ist weg."]},
+        {"id": "h3", "tr": "kaçta geleceğini söyle", "kaliplar": ["Ich komme erst um ___.", "Ich komme um ___.", "Ich bin um ___ da."]}
+      ],
+      "ornek_de": "Es tut mir leid. Der Bus ist weg. Ich komme erst um neun.",
+      "ornek_tr": "Özür dilerim. Otobüs kaçtı. Ancak dokuzda gelebilirim."
+    }
+  ]
 }
