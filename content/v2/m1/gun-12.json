@@ -1623,16 +1623,16 @@
     },
     {
       "id": "m1:12:k2",
-      "durum_tr": "Bir kafedesin. Garson masana geliyor.",
-      "gorev_tr": "Kibarca bir içecek ve bir yiyecek iste. Sonra hesabı iste.",
+      "durum_tr": "Bir kafedesin ve az vaktin var. Garson masana geliyor.",
+      "gorev_tr": "Kibarca bir şey iste. Sonra hesabı da hemen getirmesini rica et.",
       "soru_de": "Was hätten Sie gern?",
       "en_az_cumle": 2,
       "hedefler": [
-        {"id": "h1", "tr": "kibarca sipariş ver", "kaliplar": ["Ich hätte gern ___.", "Ich hätte gern ein Glas ___.", "Wir hätten gern ___."]},
-        {"id": "h2", "tr": "hesabı iste", "kaliplar": ["Die Rechnung, bitte!", "Die Rechnung, bitte.", "Ich hätte gern die Rechnung."]}
+        {"id": "h1", "tr": "kibarca sipariş ver", "kaliplar": ["Ich hätte gern ___.", "Ich hätte gern ___, bitte.", "Ich hätte gern ein Glas ___.", "Wir hätten gern ___."]},
+        {"id": "h2", "tr": "hesabı iste", "kaliplar": ["Die Rechnung, bitte!", "Und die Rechnung, bitte!", "Ich hätte gern die Rechnung."]}
       ],
-      "ornek_de": "Ich hätte gern einen Tee. Ich hätte gern einen Kuchen. Die Rechnung, bitte!",
-      "ornek_tr": "Bir çay rica ediyorum. Bir de kek rica ediyorum. Hesap lütfen!"
+      "ornek_de": "Ich hätte gern einen Tee, bitte. Und die Rechnung, bitte!",
+      "ornek_tr": "Bir çay rica ediyorum. Hesabı da getirir misiniz lütfen!"
     }
   ]
 }
