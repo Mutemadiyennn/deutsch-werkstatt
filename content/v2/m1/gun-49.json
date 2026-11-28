@@ -395,7 +395,11 @@
         "situation_tr": "Basti'ye cevap ver. Cumartesi geliyorsun. Doktorun sana ne dediğini de **Ich soll …** ile söyle.",
         "prompt_de": "Und du? Kommst du am Samstag?",
         "accepted": ["Ja, ich komme! Ich soll auch kein Bier trinken.", "Ja, am Samstag komme ich. Ich soll auch kein Bier trinken.", "Klar, ich komme mit! Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme. Ich soll kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll auch kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll kein Bier trinken.", "Ja, ich komme mit. Ich soll auch kein Bier trinken.", "Ja, ich komme mit! Ich soll kein Bier trinken.", "Ja, ich komme. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Klar, ich komme! Ich soll auch kein Bier trinken."],
-        "why_tr": "Doktorun sözünü **Ich soll …** ile aktarırsın: **Ich soll kein Bier trinken**." }
+        "why_tr": "Doktorun sözünü **Ich soll …** ile aktarırsın: **Ich soll kein Bier trinken**." },
+      { "id": "m1:49:o5", "k": "guided_response", "situation_tr": "Derya, Basti'nin doktordan ne duyduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was darf Basti nicht?",
+        "accepted": ["Er darf zwei Wochen kein Bier trinken.", "Basti darf zwei Wochen kein Bier trinken.", "Kein Bier und kein Training.", "Er darf zwei Wochen kein Bier trinken und kein Training machen.", "Zwei Wochen kein Bier und kein Training."] },
+      { "id": "m1:49:o6", "k": "guided_response", "situation_tr": "Basti sana doktorda nasıl geçtiğini soruyor. Kısaca anlat.", "prompt_de": "Wie war es beim Arzt?",
+        "accepted": ["Gut, danke!", "Es war gut.", "Nicht so gut. Ich habe Kopfschmerzen.", "Es war okay.", "Gut. Ich soll eine Tablette nehmen.", "Na ja. Ich soll zwei Tage zu Hause bleiben."] }
     ]
   },
   "gun_sinavi": {
@@ -426,5 +430,37 @@
     ],
     "sesli": ["m1:49:s9", "m1:49:s10"],
     "dikte": ["m1:49:s1", "m1:49:s2", "m1:49:s3", "m1:49:s4"]
-  }
+  },
+  "serbest_konus": [
+    {
+      "id": "m1:49:k1",
+      "durum_tr": "Doktordan çıktın ve işe geç kalıyorsun. Şefin Herr Lechner'i arıyorsun.",
+      "gorev_tr": "Geç kaldığın için özür dile. Nerede olduğunu söyle ve kaçta geleceğini söyle.",
+      "soru_de": "Lechner. Hallo?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "özür dile", "kaliplar": ["Entschuldigung, ich komme zu spät.", "Ich komme zu spät.", "Entschuldigung!"]},
+        {"id": "h2", "tr": "nerede olduğunu söyle", "kaliplar": ["Ich war beim Arzt.", "Ich war ___.", "Ich bin ___."]},
+        {"id": "h3", "tr": "kaçta geleceğini söyle", "kaliplar": ["Ich komme um ___.", "Ich bin um ___ da.", "Um ___ bin ich da."]}
+      ],
+      "ornek_de": "Entschuldigung, ich komme zu spät. Ich war beim Arzt. Ich bin um zehn da.",
+      "ornek_tr": "Affedersiniz, geç kalıyorum. Doktordaydım. Onda oradayım."
+    },
+    {
+      "id": "m1:49:k2",
+      "durum_tr": "Dr. Weber'in muayene odasındasın. Sırtın üç gündür ağrıyor.",
+      "gorev_tr": "Neren ağrıyor ve ne zamandan beri, söyle. Ateşin olup olmadığını da söyle.",
+      "soru_de": "Was fehlt Ihnen?",
+      "konusan": "ch:weber",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "neren ağrıyor, söyle", "kaliplar": ["Mir tut ___ weh.", "___ tut weh.", "Mein ___ tut weh."]},
+        {"id": "h2", "tr": "ne zamandan beri olduğunu söyle", "kaliplar": ["Seit ___.", "Das habe ich seit ___.", "Seit ___ tut ___ weh."]},
+        {"id": "h3", "tr": "ateşin olup olmadığını söyle", "kaliplar": ["Ich habe Fieber.", "Ich habe kein Fieber.", "Fieber habe ich nicht."]}
+      ],
+      "ornek_de": "Mir tut der Rücken weh. Seit drei Tagen. Ich habe kein Fieber.",
+      "ornek_tr": "Sırtım ağrıyor. Üç günden beri. Ateşim yok."
+    }
+  ]
 }

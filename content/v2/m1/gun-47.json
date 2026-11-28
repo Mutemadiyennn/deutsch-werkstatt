@@ -346,7 +346,14 @@
       { "id": "m1:47:o4", "kind": "detail", "q_tr": "Ioana'nın dairesi nerede?", "opts": ["İstasyonun yanında", "Göl kenarında", "Muayenehanenin karşısında"], "ans": 0, "kanit": [6] },
       { "id": "m1:47:o5", "k": "guided_response", "situation_tr": "Cumartesi saat üç sana uyuyor. Ioana'ya cevap ver.", "prompt_de": "Kommst du am Samstag um drei?",
         "accepted": ["Ja, Samstag um drei passt mir!", "Ja, ich komme am Samstag um drei.", "Ja, um drei passt mir gut.", "Klar, ich komme!", "Ja, das passt mir.", "Ja, Samstag um drei passt.", "Ja, am Samstag um drei passt es mir.", "Ja, ich komme.", "Ja, ich komme am Samstag.", "Ja, ich komme um drei.", "Ja, das passt.", "Ja, das passt mir gut.", "Ja, Samstag um drei passt mir gut."],
-        "why_tr": "Uyduğunu **passt mir** ile söylersin: **Samstag um drei passt mir**." }
+        "why_tr": "Uyduğunu **passt mir** ile söylersin: **Samstag um drei passt mir**." },
+      { "id": "m1:47:o6", "k": "guided_response", "situation_tr": "Cumartesi Ioana'dasın. Kırmızı kanepeyi soruyor. Sen kanepeyi beğeniyorsun, söyle.", "prompt_de": "Wie gefällt dir das Sofa?",
+        "accepted": ["Das Sofa gefällt mir!", "Mir gefällt das Sofa.", "Das Sofa gefällt mir gut.", "Es gefällt mir gut.", "Rot ist schön! Das Sofa gefällt mir."],
+        "why_tr": "**gefallen**: beğenilen şey özne, sen **mir**." },
+      { "id": "m1:47:o7", "k": "guided_response", "situation_tr": "Bir arkadaşın Ioana'nın artık nerede oturduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Wo wohnt Ioana jetzt?",
+        "accepted": ["Sie wohnt jetzt beim Bahnhof.", "Ioana wohnt jetzt beim Bahnhof.", "Beim Bahnhof.", "Jetzt wohnt sie beim Bahnhof.", "Sie wohnt beim Bahnhof."] },
+      { "id": "m1:47:o8", "k": "guided_response", "situation_tr": "Ioana'nın mesajını okudun. Arkadaşın Ioana'nın dairesini soruyor. Nasıl olduğunu söyle.", "prompt_de": "Wie ist die Wohnung von Ioana?",
+        "accepted": ["Sie ist klein, aber hell.", "Die Wohnung ist klein, aber hell.", "Klein, aber hell.", "Sie ist klein und hell.", "Die Wohnung ist klein und hell."] }
     ]
   },
   "gun_sinavi": {
@@ -377,5 +384,35 @@
     ],
     "sesli": ["m1:47:s9", "m1:47:s10"],
     "dikte": ["m1:47:s1", "m1:47:s2", "m1:47:s3", "m1:47:s4"]
-  }
+  },
+  "serbest_konus": [
+    {
+      "id": "m1:47:k1",
+      "durum_tr": "Bir giyim mağazasında ceket deniyorsun. Satıcı yanına geliyor.",
+      "gorev_tr": "Ceketi beğendiğini ama sana uymadığını söyle. Sonra fiyatını sor.",
+      "soru_de": "Und? Wie gefällt Ihnen die Jacke?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "beğendiğini söyle", "kaliplar": ["___ gefällt mir.", "___ gefällt mir gut.", "Sie gefällt mir gut."]},
+        {"id": "h2", "tr": "uymadığını söyle", "kaliplar": ["Sie passt mir nicht.", "Aber sie passt mir nicht.", "Die Jacke passt mir nicht.", "Sie ist zu ___."]},
+        {"id": "h3", "tr": "fiyatını sor", "kaliplar": ["Was kostet ___?", "Was kostet die Jacke?", "Wie viel kostet das?"]}
+      ],
+      "ornek_de": "Die Jacke gefällt mir gut. Aber sie passt mir nicht. Was kostet die Jacke?",
+      "ornek_tr": "Ceketi çok beğendim. Ama bana olmuyor. Ceket ne kadar?"
+    },
+    {
+      "id": "m1:47:k2",
+      "durum_tr": "Molada iş arkadaşın telefonunda tatil fotoğraflarını gösteriyor.",
+      "gorev_tr": "Fotoğrafları beğendiğini söyle. Sonra iki soru sor: neresi olduğunu ve nasıl geçtiğini.",
+      "soru_de": "Schau mal, das ist mein Urlaub!",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "beğendiğini söyle", "kaliplar": ["Das gefällt mir.", "___ gefällt mir.", "Das ist schön!", "Klasse!"]},
+        {"id": "h2", "tr": "neresi olduğunu sor", "kaliplar": ["Wo ist das?", "Wo war das?", "Wo warst du?"]},
+        {"id": "h3", "tr": "nasıl geçtiğini sor", "kaliplar": ["Wie war es?", "Wie war der Urlaub?", "Wie war ___?"]}
+      ],
+      "ornek_de": "Das ist schön! Wo ist das? Wie war der Urlaub?",
+      "ornek_tr": "Çok güzel! Burası neresi? Tatil nasıldı?"
+    }
+  ]
 }

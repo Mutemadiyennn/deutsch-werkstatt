@@ -360,7 +360,14 @@
       { "id": "m1:44:o4", "kind": "detail", "q_tr": "Ateşin varsa ne yapmalısın?", "opts": ["Hemen kayıt masasında söylemelisin", "Eve gitmelisin", "Sessizce beklemelisin"], "ans": 0, "kanit": [6, 7] },
       { "id": "m1:44:o5", "k": "guided_response", "situation_tr": "Yanındaki hasta soruyor: burada bir şey yiyebilir miyim? Yasak olduğunu söyle.", "prompt_de": "Darf ich hier etwas essen?",
         "accepted": ["Nein, hier darf man nicht essen.", "Nein, essen darf man hier nicht.", "Nein, leider nicht. Aber Wasser trinken dürfen Sie.", "Nein, das darf man hier nicht.", "Leider nicht. Hier darf man nicht essen.", "Nein, man darf hier nicht essen.", "Nein, das dürfen Sie nicht.", "Nein, Sie dürfen hier nicht essen.", "Nein, hier dürfen Sie nicht essen.", "Nein, im Wartezimmer darf man nicht essen.", "Nein, man darf im Wartezimmer nicht essen.", "Nein, essen dürfen Sie hier nicht.", "Nein, das darf man nicht."],
-        "why_tr": "Yasak için **darf man nicht** dersin." }
+        "why_tr": "Yasak için **darf man nicht** dersin." },
+      { "id": "m1:44:o6", "k": "guided_response", "situation_tr": "Bekleme odasına yeni biri geliyor ve sana soruyor. Tabelaya göre cevap ver.", "prompt_de": "Muss ich hier eine Nummer nehmen?",
+        "accepted": ["Nein, Sie müssen keine Nummer nehmen.", "Nein, man muss keine Nummer nehmen.", "Nein. Frau Huber sagt Ihren Namen.", "Nein, Sie müssen keine Nummer nehmen. Frau Huber sagt Ihren Namen.", "Nein, das müssen Sie nicht."],
+        "why_tr": "**müssen nicht / keine** = gerek yok; yasak değil." },
+      { "id": "m1:44:o7", "k": "guided_response", "situation_tr": "Aynı kişi su içip içemeyeceğini soruyor. Tabelaya göre cevap ver.", "prompt_de": "Darf ich hier Wasser trinken?",
+        "accepted": ["Ja, Wasser trinken dürfen Sie.", "Ja, Wasser dürfen Sie trinken.", "Ja, das dürfen Sie. Aber essen darf man hier nicht.", "Ja, Wasser ist okay. Aber essen darf man hier nicht.", "Ja, Sie dürfen Wasser trinken."] },
+      { "id": "m1:44:o8", "k": "guided_response", "situation_tr": "Bekleme odasındaki kişi ateşi olduğunu söylüyor. Tabelaya göre ne yapması gerektiğini söyle.", "prompt_de": "Ich habe Fieber. Was soll ich machen?",
+        "accepted": ["Bitte sagen Sie es sofort an der Anmeldung.", "Sagen Sie es bitte an der Anmeldung.", "Sagen Sie es sofort an der Anmeldung.", "Bitte gehen Sie zur Anmeldung.", "Sagen Sie es bitte Frau Huber."] }
     ]
   },
   "gun_sinavi": {
@@ -391,5 +398,35 @@
     ],
     "sesli": ["m1:44:s9", "m1:44:s10"],
     "dikte": ["m1:44:s1", "m1:44:s2", "m1:44:s3", "m1:44:s4"]
-  }
+  },
+  "serbest_konus": [
+    {
+      "id": "m1:44:k1",
+      "durum_tr": "Yeni iş yerinde ilk günün. Şefin sana mutfağı gösteriyor ve 'Bir sorun var mı?' diye soruyor.",
+      "gorev_tr": "Kibarca izin iste: burada telefon edip edemeyeceğini sor. Sonra bir şeyi yapman gerekip gerekmediğini sor ve teşekkür et.",
+      "soru_de": "So, das ist die Küche. Alles klar?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "izin iste", "kaliplar": ["Darf ich ___?", "Darf ich hier ___?", "Kann ich hier ___?"]},
+        {"id": "h2", "tr": "bir şeyi yapman gerekip gerekmediğini sor", "kaliplar": ["Muss ich ___?", "Muss ich hier ___?", "Muss ich das ___?"]},
+        {"id": "h3", "tr": "teşekkür et", "kaliplar": ["Danke!", "Danke schön!", "Vielen Dank!", "Alles klar, danke!"]}
+      ],
+      "ornek_de": "Darf ich hier telefonieren? Muss ich hier warten? Alles klar, danke!",
+      "ornek_tr": "Burada telefon edebilir miyim? Burada beklemem gerekiyor mu? Tamam, teşekkürler!"
+    },
+    {
+      "id": "m1:44:k2",
+      "durum_tr": "Muayenehanenin bekleme odasındasın. Yanındaki adam yüksek sesle telefonda konuşuyor. Kapıda bir yasak işareti var.",
+      "gorev_tr": "Kibarca seslen. Burada telefon etmenin yasak olduğunu söyle ve dışarıda konuşabileceğini söyle.",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kibarca seslen", "kaliplar": ["Entschuldigung!", "Entschuldigung, bitte.", "Hallo, Entschuldigung."]},
+        {"id": "h2", "tr": "yasak olduğunu söyle", "kaliplar": ["Hier darf man nicht telefonieren.", "Man darf hier nicht ___.", "Hier darf man nicht ___."]},
+        {"id": "h3", "tr": "dışarıda yapabileceğini söyle", "kaliplar": ["Draußen darf man ___.", "Sie können draußen ___.", "Draußen geht das."]}
+      ],
+      "ornek_de": "Entschuldigung! Hier darf man nicht telefonieren. Draußen darf man telefonieren.",
+      "ornek_tr": "Affedersiniz! Burada telefon etmek yasak. Dışarıda telefon edilebilir."
+    }
+  ]
 }
