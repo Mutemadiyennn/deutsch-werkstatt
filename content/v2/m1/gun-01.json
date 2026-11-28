@@ -2215,5 +2215,36 @@
    "m1:01:s3",
    "m1:01:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:01:k1",
+      "durum_tr": "Sabah merdivende iş arkadaşın Tobi'ye rastlıyorsun. Gün konusunda kafası karışık.",
+      "gorev_tr": "Ona selam ver. Sonra bugünün hangi gün olduğunu söyle.",
+      "soru_de": "Hallo! Heute ist Montag, ja?",
+      "konusan": "ch:lechner",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "selam ver", "kaliplar": ["Hallo!", "Hallo, ___!", "Guten Tag!", "Guten Tag, ___!"]},
+        {"id": "h2", "tr": "bugünün hangi gün olduğunu söyle", "kaliplar": ["Heute ist ___.", "Nein, heute ist ___.", "Ja, heute ist ___.", "Nein, ___."]}
+      ],
+      "ornek_de": "Hallo, Tobi! Nein, heute ist Dienstag.",
+      "ornek_tr": "Selam Tobi! Hayır, bugün salı."
+    },
+    {
+      "id": "m1:01:k2",
+      "durum_tr": "Muayenehane arıyor. Sekreter Frau Huber sana bir gün öneriyor, ama o gün sana uymuyor.",
+      "gorev_tr": "O günün olmadığını söyle. Başka bir gün öner. Sonra teşekkür edip vedalaş.",
+      "soru_de": "Geht Donnerstag?",
+      "konusan": "ch:huber",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "o günün olmadığını söyle", "kaliplar": ["___ geht nicht.", "Nein, ___ geht nicht.", "Nicht ___, danke."]},
+        {"id": "h2", "tr": "başka bir gün öner", "kaliplar": ["Aber ___ geht.", "Geht ___?", "___ geht.", "___, bitte."]},
+        {"id": "h3", "tr": "teşekkür et ve vedalaş", "kaliplar": ["Danke und bis ___!", "Danke, bis ___!", "Bis ___!"]}
+      ],
+      "ornek_de": "Nein, Donnerstag geht nicht. Aber Freitag geht. Danke und bis Freitag!",
+      "ornek_tr": "Hayır, perşembe olmaz. Ama cuma olur. Teşekkürler, cumaya görüşürüz!"
+    }
+  ]
 }

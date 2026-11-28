@@ -2239,5 +2239,36 @@
    "m1:04:s3",
    "m1:04:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:04:k1",
+      "durum_tr": "Fırındasın. Sıra sana geldi, Frau Stadler sana bakıyor.",
+      "gorev_tr": "Selam ver. İki şey iste. Sonra birinin fiyatını sor.",
+      "soru_de": "Guten Tag! Bitte?",
+      "konusan": "ch:stadler",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "selam ver", "kaliplar": ["Guten Tag!", "Guten Tag, ___!", "Hallo!"]},
+        {"id": "h2", "tr": "iki şey iste", "kaliplar": ["___ und ___, bitte.", "___, bitte.", "Noch ___, bitte.", "Und ___, bitte."]},
+        {"id": "h3", "tr": "fiyat sor", "kaliplar": ["Wie viel kostet ___?", "Wie viel kostet das?", "Kostet ___ ___ Euro?"]}
+      ],
+      "ornek_de": "Guten Tag, Frau Stadler! Ein Brot und zwei Semmeln, bitte. Wie viel kostet das Brot?",
+      "ornek_tr": "İyi günler Frau Stadler! Bir ekmek ve iki küçük ekmek lütfen. Ekmek kaç para?"
+    },
+    {
+      "id": "m1:04:k2",
+      "durum_tr": "Pazarda Frau Brandl'ın tezgâhında kasadasın. Toplamı söyledi ve nasıl ödeyeceğini soruyor.",
+      "gorev_tr": "Nasıl ödeyeceğini söyle. Sonra teşekkür et ve vedalaş.",
+      "soru_de": "Das macht sieben Euro neunzig. Bar oder mit Karte?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "nasıl ödeyeceğini söyle", "kaliplar": ["Ich zahle ___.", "Mit Karte, bitte.", "Bar, bitte.", "Ich zahle mit Karte."]},
+        {"id": "h2", "tr": "teşekkür et ve vedalaş", "kaliplar": ["Danke und bis ___!", "Danke, bis ___!", "Danke, ___!", "Danke!"]}
+      ],
+      "ornek_de": "Ich zahle mit Karte. Danke und bis Samstag!",
+      "ornek_tr": "Kartla ödüyorum. Teşekkürler, cumartesiye görüşürüz!"
+    }
+  ]
 }

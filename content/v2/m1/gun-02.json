@@ -2260,5 +2260,36 @@
    "m1:02:s3",
    "m1:02:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:02:k1",
+      "durum_tr": "Apartmanın girişinde alt kattaki komşun Frau Brandl ile ilk kez karşılaşıyorsun. Seni merak ediyor.",
+      "gorev_tr": "Nereli olduğunu ve nerede oturduğunu söyle. Sonra ona da nereli olduğunu sor.",
+      "soru_de": "Guten Tag! Woher kommen Sie?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nereli olduğunu söyle", "kaliplar": ["Ich komme aus ___.", "Aus ___.", "Ich komme aus ___, und Sie?"], "yuva": "ulke"},
+        {"id": "h2", "tr": "nerede oturduğunu söyle", "kaliplar": ["Ich wohne in ___.", "Ich wohne in der ___.", "Und ich wohne in ___."], "yuva": "sehir"},
+        {"id": "h3", "tr": "ona da nereli olduğunu sor", "kaliplar": ["Woher kommen Sie?", "Und Sie?", "Und woher kommen Sie?"]}
+      ],
+      "ornek_de": "Ich komme aus {ulke}. Ich wohne in {sehir}. Und Sie?",
+      "ornek_tr": "…'den geliyorum. …'de oturuyorum. Peki siz?"
+    },
+    {
+      "id": "m1:02:k2",
+      "durum_tr": "Molada şefin Herr Wimmer tatil planlarını soruyor.",
+      "gorev_tr": "Tatilinin hangi ayda olduğunu söyle. Sonra ona da tatilinin ne zaman olduğunu sor.",
+      "soru_de": "Wann ist Ihr Urlaub?",
+      "konusan": "ch:wimmer",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "tatilinin hangi ayda olduğunu söyle", "kaliplar": ["Im ___ habe ich Urlaub.", "Mein Urlaub ist im ___.", "Ich habe im ___ Urlaub.", "Im ___."]},
+        {"id": "h2", "tr": "onun tatilini sor", "kaliplar": ["Wann ist Ihr Urlaub?", "Und Ihr Urlaub?", "Und Sie?"]}
+      ],
+      "ornek_de": "Im August habe ich Urlaub. Wann ist Ihr Urlaub?",
+      "ornek_tr": "Ağustosta tatilim var. Sizin tatiliniz ne zaman?"
+    }
+  ]
 }
