@@ -3,7 +3,7 @@
  "review": {
   "status": "draft"
  },
- "note_tr": "A2 kesin kelime tablosu (PM-094, İÇ-P): 9.–24. hafta (57.–168. gün) için hafta → kesin kart kimlikleri. Bağlayıcı olan HAFTADIR (PM 7087835391 md. 2): haftanın kümesi haftalar[].kartlar; gunler[] yalnız öneridir, hat kartları haftası içinde konuya göre günlere dağıtabilir (günlük adet omurgadaki gunler[].kelime.adet ±2, haftalık toplam sabit). Haftalar arası taşıma yasak: [İÇ-BEKLİYOR] tablo: … ile PM'e. Tablo omurgadan (haftalar[].kelime), k1.json sırasından ve sözlük kayıtlarından betikle üretilir, elle kart seçilmez; yalnız kimliksiz bekleyen yuvalar lex hattında konuya göre seçilen kartlarla doldurulur (kural 7, lex_doldurma). K(t) = A1 tablosu (ogretilmis_sayilan + a1-kesin gunler) + bu tablodaki önceki haftalar + aynı haftanın o adıma kadar dosyalarda tanıtılanlar. k1_disi_bekleyen: omurganın K1 dışı yuvası için sözlükte henüz kart yok (lex işi); kart yazılınca yalnız o yuva doldurulur, haftanın sayısı değişmez. PM-143 (27.11): A2 artık 20 ünitelik Kurs izlencesidir (curriculum/a2-kurs.json; ünite N = hafta 8+N). Yazılan ünitenin haftası bu tabloda yeniden kurulur ve `bagimsiz: true` taşır; öbür haftaların satırları eski izlencedir, ünite yazılınca değişir.",
+ "note_tr": "A2 kesin kelime tablosu (PM-094, İÇ-P): 9.–24. hafta (57.–168. gün) için hafta → kesin kart kimlikleri. Bağlayıcı olan HAFTADIR (PM 7087835391 md. 2): haftanın kümesi haftalar[].kartlar; gunler[] yalnız öneridir, hat kartları haftası içinde konuya göre günlere dağıtabilir (günlük adet omurgadaki gunler[].kelime.adet ±2, haftalık toplam sabit (kural 8 hariç)). Haftalar arası taşıma yasak: [İÇ-BEKLİYOR] tablo: … ile PM'e. Tablo omurgadan (haftalar[].kelime), k1.json sırasından ve sözlük kayıtlarından betikle üretilir, elle kart seçilmez; yalnız kimliksiz bekleyen yuvalar lex hattında konuya göre seçilen kartlarla doldurulur (kural 7, lex_doldurma). K(t) = A1 tablosu (ogretilmis_sayilan + a1-kesin gunler) + bu tablodaki önceki haftalar + aynı haftanın o adıma kadar dosyalarda tanıtılanlar. k1_disi_bekleyen: omurganın K1 dışı yuvası için sözlükte henüz kart yok (lex işi); kart yazılınca yalnız o yuva doldurulur, haftanın sayısı değişmez (kural 8 hariç). PM-143 (27.11): A2 artık 20 ünitelik Kurs izlencesidir (curriculum/a2-kurs.json; ünite N = hafta 8+N). Yazılan ünitenin haftası bu tabloda yeniden kurulur ve `bagimsiz: true` taşır; öbür haftaların satırları eski izlencedir, ünite yazılınca değişir.",
  "kaynak": {
   "omurga": "content/v2/curriculum/omurga.json",
   "k1": "content/v2/curriculum/k1.json",
@@ -23,7 +23,8 @@
   "4. Gün (öneri): haftanın dil noktaları sırasıyla birer güne; kalan ders günleri haftanın birimlerine; 7. gün haftanın sınavı. Günlük adet haftalık toplamın 20/17/16/15/14/13/5 oranında bölünmesi. Kart önce günün başlığında ya da dersinin grammar.json Almanca metninde (başlık, tablo, örnek) geçtiği en erken güne, kalanı K1 sırasıyla.",
   "5. Hafta içi ön koşul: bileşik ya da önekli kart, parçası olan karttan önceki bir güne düşerse parça aynı hafta içinde öne alınır (hafta_ici_takas). Hafta sınırını aşanlar yalnız not (hafta_siniri_notlari).",
   "6. PM 7088230583 md. 1: hafta ve gün başına üç liste. kartlar = öğretilecek sözlük kartları (dikişin hafta kümesi kuralı yalnız bunlar için); cerceve = işlev sözcükleri (sözlükte card:false ya da pos det/pron/conj/prep/particle/num; yeni_kartlar'a yazılmaz, ama o hafta bir kalıpta ya da dil noktasında gösterilmeden kullanılmaz); sozlukte_yok = kartlar içinde derin sözlük kaydı (registry/lexicon/batch-*.json) olmayanlar; yalnız lexemes.v1/v2 kaydı olan da sayılır (#198 ölçüsü) (lex işi; hat o kartların gününü en sona bırakır). Boşalan yer doldurulmaz: haftanın gerçek kart sayısı kart_sayisi (kartlar + k1_disi_bekleyen), planlanan_yeni üst sınırdır. omurga gunler[].kelime.adet = o günün kartlar + bekleyen sayısı (yuva alanı çerçeve dahil yuva).",
-  "7. Lex doldurma (PM-095 md. 4): bekleyen yuvaya giren kart, o günün kartlar listesinin sonuna eklenir; gün bekleyen −1, kart +1; hafta k1_disi_kesin +1, k1_disi_bekleyen −1, kesin +1. kart_sayisi ve planlanan_yeni değişmez. Kayıt lex_doldurma alanında."
+  "7. Lex doldurma (PM-095 md. 4): bekleyen yuvaya giren kart, o günün kartlar listesinin sonuna eklenir; gün bekleyen −1, kart +1; hafta k1_disi_kesin +1, k1_disi_bekleyen −1, kesin +1. kart_sayisi ve planlanan_yeni değişmez. Kayıt lex_doldurma alanında.",
+  "8. A1'e taşınan kart (PM-148 md. 3): kart gün ve hafta listesinden çıkar, gün kart −1, hafta kesin −1. Lex hattının doldurduğu yuva (kural 7) yeniden bekleyen olur: gün bekleyen +1, hafta k1_disi_kesin −1, k1_disi_bekleyen +1; kart_sayisi değişmez. K1 kartının yuvası boş kalır (kural 6): gün adet ve yuva −1, hafta k1 −1, kesin_arti_bekleyen −1, kart_sayisi −1, fark eksiye düşer, birikimli sonraki haftalarda da azalır; omurga gunler[].kelime.adet −1. Kayıt a1e_tasinan alanında."
  ],
  "haftalar": [
   {
@@ -55,15 +56,15 @@
     63
    ],
    "planlanan_yeni": 45,
-   "k1": 45,
+   "k1": 44,
    "k1_disi_omurga": 0,
    "k1_disi_kesin": 0,
    "k1_disi_bekleyen": 0,
-   "kesin": 45,
-   "kesin_arti_bekleyen": 45,
-   "fark": 0,
+   "kesin": 44,
+   "kesin_arti_bekleyen": 44,
+   "fark": -1,
    "omurga_birikimli": 740,
-   "kart_sayisi": 30,
+   "kart_sayisi": 29,
    "kartlar": [
     "lx:Besprechung",
     "lx:Studium",
@@ -85,7 +86,6 @@
     "lx:lassen",
     "lx:bitten",
     "lx:Gott",
-    "lx:halten",
     "lx:versuchen",
     "lx:raus",
     "lx:kriegen",
@@ -123,8 +123,8 @@
      "neden_tr": "Überstunde (57. gün) über kartından önce geliyordu."
     }
    ],
-   "birikimli": 740,
-   "birikimli_fark": 0
+   "birikimli": 739,
+   "birikimli_fark": -1
   },
   {
    "no": 10,
@@ -234,15 +234,15 @@
     77
    ],
    "planlanan_yeni": 45,
-   "k1": 45,
+   "k1": 44,
    "k1_disi_omurga": 0,
    "k1_disi_kesin": 0,
    "k1_disi_bekleyen": 0,
-   "kesin": 45,
-   "kesin_arti_bekleyen": 45,
-   "fark": 0,
+   "kesin": 44,
+   "kesin_arti_bekleyen": 44,
+   "fark": -1,
    "omurga_birikimli": 830,
-   "kart_sayisi": 43,
+   "kart_sayisi": 42,
    "kartlar": [
     "lx:sich_interessieren_(für)",
     "lx:sich_fühlen",
@@ -259,7 +259,6 @@
     "lx:Gutschein",
     "lx:Blumenstrauß",
     "lx:Kette",
-    "lx:Angebot",
     "lx:Kasse",
     "lx:Kassenbon",
     "lx:Quittung",
@@ -314,8 +313,8 @@
      "neden_tr": "Grundschule (71. gün) Grund kartından önce geliyordu."
     }
    ],
-   "birikimli": 830,
-   "birikimli_fark": 0
+   "birikimli": 828,
+   "birikimli_fark": -2
   },
   {
    "no": 12,
@@ -429,8 +428,8 @@
     "lx:Anzeige"
    ],
    "hafta_ici_takas": [],
-   "birikimli": 875,
-   "birikimli_fark": 0
+   "birikimli": 873,
+   "birikimli_fark": -2
   },
   {
    "no": 13,
@@ -471,15 +470,15 @@
     91
    ],
    "planlanan_yeni": 45,
-   "k1": 45,
+   "k1": 44,
    "k1_disi_omurga": 0,
    "k1_disi_kesin": 0,
    "k1_disi_bekleyen": 0,
-   "kesin": 45,
-   "kesin_arti_bekleyen": 45,
-   "fark": 0,
+   "kesin": 44,
+   "kesin_arti_bekleyen": 44,
+   "fark": -1,
    "omurga_birikimli": 920,
-   "kart_sayisi": 44,
+   "kart_sayisi": 43,
    "kartlar": [
     "lx:zuverlässig",
     "lx:sich_verlieben",
@@ -490,7 +489,6 @@
     "lx:Verkehr",
     "lx:Stau",
     "lx:Baustelle",
-    "lx:Gleis",
     "lx:Anschluss",
     "lx:Durchsage",
     "lx:Arbeitsvertrag",
@@ -538,8 +536,8 @@
     "lx:krankmelden"
    ],
    "hafta_ici_takas": [],
-   "birikimli": 920,
-   "birikimli_fark": 0
+   "birikimli": 917,
+   "birikimli_fark": -3
   },
   {
    "no": 14,
@@ -580,15 +578,15 @@
     98
    ],
    "planlanan_yeni": 45,
-   "k1": 45,
+   "k1": 44,
    "k1_disi_omurga": 0,
    "k1_disi_kesin": 0,
    "k1_disi_bekleyen": 0,
-   "kesin": 45,
-   "kesin_arti_bekleyen": 45,
-   "fark": 0,
+   "kesin": 44,
+   "kesin_arti_bekleyen": 44,
+   "fark": -1,
    "omurga_birikimli": 965,
-   "kart_sayisi": 43,
+   "kart_sayisi": 42,
    "kartlar": [
     "lx:um_…_herum",
     "lx:Fluss",
@@ -613,7 +611,6 @@
     "lx:Frist",
     "lx:Mahnung",
     "lx:Staatsangehörigkeit",
-    "lx:Familienname",
     "lx:Geburtsort",
     "lx:Wartenummer",
     "lx:Jobcenter",
@@ -640,8 +637,8 @@
    ],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 965,
-   "birikimli_fark": 0
+   "birikimli": 961,
+   "birikimli_fark": -4
   },
   {
    "no": 15,
@@ -732,8 +729,8 @@
    ],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 1010,
-   "birikimli_fark": 0
+   "birikimli": 1006,
+   "birikimli_fark": -4
   },
   {
    "no": 16,
@@ -754,15 +751,15 @@
     112
    ],
    "planlanan_yeni": 45,
-   "k1": 45,
+   "k1": 42,
    "k1_disi_omurga": 0,
    "k1_disi_kesin": 0,
    "k1_disi_bekleyen": 0,
-   "kesin": 45,
-   "kesin_arti_bekleyen": 45,
-   "fark": 0,
+   "kesin": 42,
+   "kesin_arti_bekleyen": 42,
+   "fark": -3,
    "omurga_birikimli": 1055,
-   "kart_sayisi": 43,
+   "kart_sayisi": 40,
    "kartlar": [
     "lx:damals",
     "lx:Licht",
@@ -783,7 +780,6 @@
     "lx:beeilen",
     "lx:teilen",
     "lx:Boden",
-    "lx:Information",
     "lx:Mund",
     "lx:Schluss",
     "lx:Meinung",
@@ -793,9 +789,7 @@
     "lx:vorher",
     "lx:Punkt",
     "lx:wunderschön",
-    "lx:hinten",
     "lx:riechen",
-    "lx:Markt",
     "lx:traurig",
     "lx:plötzlich",
     "lx:Leben",
@@ -814,8 +808,8 @@
    ],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 1055,
-   "birikimli_fark": 0
+   "birikimli": 1048,
+   "birikimli_fark": -7
   },
   {
    "no": 17,
@@ -881,8 +875,8 @@
    ],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 1085,
-   "birikimli_fark": 0
+   "birikimli": 1078,
+   "birikimli_fark": -7
   },
   {
    "no": 18,
@@ -979,8 +973,8 @@
     "lx:Umkleide"
    ],
    "hafta_ici_takas": [],
-   "birikimli": 1130,
-   "birikimli_fark": 0
+   "birikimli": 1123,
+   "birikimli_fark": -7
   },
   {
    "no": 19,
@@ -992,9 +986,9 @@
    "planlanan_yeni": 45,
    "k1": 0,
    "k1_disi_omurga": 45,
-   "k1_disi_kesin": 45,
-   "k1_disi_bekleyen": 0,
-   "kesin": 45,
+   "k1_disi_kesin": 38,
+   "k1_disi_bekleyen": 7,
+   "kesin": 38,
    "kesin_arti_bekleyen": 45,
    "fark": 0,
    "omurga_birikimli": 1175,
@@ -1012,25 +1006,19 @@
     "lx:Kirche",
     "lx:Ecke",
     "lx:Brücke",
-    "lx:Eingang",
     "lx:Hauptstraße",
-    "lx:Post",
     "lx:Kino",
     "lx:vorbeigehen",
     "lx:frisch",
     "lx:sauer",
-    "lx:Tee",
     "lx:Suppe",
     "lx:Saft",
-    "lx:Obst",
-    "lx:Getränk",
     "lx:Regen",
     "lx:Schnee",
     "lx:Wind",
     "lx:Nebel",
     "lx:Grad",
     "lx:Gepäck",
-    "lx:Koffer",
     "lx:einsteigen",
     "lx:Bahn",
     "lx:Fahrt",
@@ -1041,7 +1029,6 @@
     "lx:abfahren",
     "lx:einfahren",
     "lx:Richtung",
-    "lx:Fahrgast",
     "lx:Ausstieg",
     "lx:Bauarbeiten",
     "lx:Vorsicht"
@@ -1049,8 +1036,8 @@
    "cerceve": [],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 1175,
-   "birikimli_fark": 0
+   "birikimli": 1168,
+   "birikimli_fark": -7
   },
   {
    "no": 20,
@@ -1073,9 +1060,9 @@
    "planlanan_yeni": 45,
    "k1": 6,
    "k1_disi_omurga": 39,
-   "k1_disi_kesin": 39,
-   "k1_disi_bekleyen": 0,
-   "kesin": 45,
+   "k1_disi_kesin": 35,
+   "k1_disi_bekleyen": 4,
+   "kesin": 41,
    "kesin_arti_bekleyen": 45,
    "fark": 0,
    "omurga_birikimli": 1220,
@@ -1087,10 +1074,8 @@
     "lx:Girokonto",
     "lx:Vertrag",
     "lx:Kündigung",
-    "lx:Linie",
     "lx:Hauptbahnhof",
     "lx:Zentrum",
-    "lx:Öffnungszeiten",
     "lx:aufhaben",
     "lx:Notdienst",
     "lx:Mittagspause",
@@ -1106,8 +1091,6 @@
     "lx:Gewohnheit",
     "lx:Regenschirm",
     "lx:ausmachen",
-    "lx:aufmachen",
-    "lx:zumachen",
     "lx:anziehen",
     "lx:mitbringen",
     "lx:rausbringen",
@@ -1135,8 +1118,8 @@
     "lx:Kündigung"
    ],
    "hafta_ici_takas": [],
-   "birikimli": 1220,
-   "birikimli_fark": 0
+   "birikimli": 1213,
+   "birikimli_fark": -7
   },
   {
    "no": 21,
@@ -1157,17 +1140,16 @@
     147
    ],
    "planlanan_yeni": 45,
-   "k1": 11,
+   "k1": 10,
    "k1_disi_omurga": 34,
-   "k1_disi_kesin": 34,
-   "k1_disi_bekleyen": 0,
-   "kesin": 45,
-   "kesin_arti_bekleyen": 45,
-   "fark": 0,
+   "k1_disi_kesin": 32,
+   "k1_disi_bekleyen": 2,
+   "kesin": 42,
+   "kesin_arti_bekleyen": 44,
+   "fark": -1,
    "omurga_birikimli": 1265,
-   "kart_sayisi": 45,
+   "kart_sayisi": 44,
    "kartlar": [
-    "lx:Brief",
     "lx:abholen",
     "lx:Sendung",
     "lx:Lieferung",
@@ -1192,7 +1174,6 @@
     "lx:enttäuscht",
     "lx:sich_erholen",
     "lx:sich_lohnen",
-    "lx:Frühstück",
     "lx:Halbpension",
     "lx:Ferienwohnung",
     "lx:Preis",
@@ -1206,7 +1187,6 @@
     "lx:sauber",
     "lx:Fernseher",
     "lx:Bescheinigung",
-    "lx:Postleitzahl",
     "lx:Benachrichtigung",
     "lx:Zusteller",
     "lx:Filiale",
@@ -1222,8 +1202,8 @@
     "lx:zustellen"
    ],
    "hafta_ici_takas": [],
-   "birikimli": 1265,
-   "birikimli_fark": 0
+   "birikimli": 1257,
+   "birikimli_fark": -8
   },
   {
    "no": 22,
@@ -1264,8 +1244,8 @@
    "cerceve": [],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 1310,
-   "birikimli_fark": 0
+   "birikimli": 1302,
+   "birikimli_fark": -8
   },
   {
    "no": 23,
@@ -1288,8 +1268,8 @@
    "cerceve": [],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 1355,
-   "birikimli_fark": 0
+   "birikimli": 1347,
+   "birikimli_fark": -8
   },
   {
    "no": 24,
@@ -1312,8 +1292,8 @@
    "cerceve": [],
    "sozlukte_yok": [],
    "hafta_ici_takas": [],
-   "birikimli": 1370,
-   "birikimli_fark": 0
+   "birikimli": 1362,
+   "birikimli_fark": -8
   }
  ],
  "gunler": [
@@ -1433,15 +1413,14 @@
    "id": "om:gun:61",
    "title_tr": "Doktordan telefonla randevu almak",
    "dersler": [],
-   "adet": 5,
-   "yuva": 6,
-   "kart": 5,
+   "adet": 4,
+   "yuva": 5,
+   "kart": 4,
    "cerceve_adet": 1,
    "bekleyen": 0,
    "derse_ait": 0,
    "kartlar": [
     "lx:Gott",
-    "lx:halten",
     "lx:versuchen",
     "lx:raus",
     "lx:kriegen"
@@ -1686,9 +1665,9 @@
    "dersler": [
     "gr:a2-03:t2"
    ],
-   "adet": 8,
-   "yuva": 8,
-   "kart": 8,
+   "adet": 7,
+   "yuva": 7,
+   "kart": 7,
    "cerceve_adet": 0,
    "bekleyen": 0,
    "derse_ait": 0,
@@ -1699,7 +1678,6 @@
     "lx:Gutschein",
     "lx:Blumenstrauß",
     "lx:Kette",
-    "lx:Angebot",
     "lx:Kasse"
    ],
    "cerceve": [],
@@ -2044,16 +2022,15 @@
    "dersler": [
     "gr:a2-04:t2"
    ],
-   "adet": 8,
-   "yuva": 8,
-   "kart": 8,
+   "adet": 7,
+   "yuva": 7,
+   "kart": 7,
    "cerceve_adet": 0,
    "bekleyen": 0,
    "derse_ait": 0,
    "kartlar": [
     "lx:Stau",
     "lx:Baustelle",
-    "lx:Gleis",
     "lx:Anschluss",
     "lx:Durchsage",
     "lx:Arbeitsvertrag",
@@ -2254,9 +2231,9 @@
    "dersler": [
     "gr:a2-05:t3"
    ],
-   "adet": 7,
-   "yuva": 7,
-   "kart": 7,
+   "adet": 6,
+   "yuva": 6,
+   "kart": 6,
    "cerceve_adet": 0,
    "bekleyen": 0,
    "derse_ait": 0,
@@ -2266,7 +2243,6 @@
     "lx:Frist",
     "lx:Mahnung",
     "lx:Staatsangehörigkeit",
-    "lx:Familienname",
     "lx:Geburtsort"
    ],
    "cerceve": [],
@@ -2604,9 +2580,9 @@
    "dersler": [
     "gr:a2-08:t3"
    ],
-   "adet": 6,
-   "yuva": 7,
-   "kart": 6,
+   "adet": 5,
+   "yuva": 6,
+   "kart": 5,
    "cerceve_adet": 1,
    "bekleyen": 0,
    "derse_ait": 1,
@@ -2614,7 +2590,6 @@
     "lx:mitnehmen",
     "lx:teilen",
     "lx:Boden",
-    "lx:Information",
     "lx:Mund",
     "lx:Schluss"
    ],
@@ -2658,17 +2633,15 @@
    "dersler": [
     "gr:a2-08:t5"
    ],
-   "adet": 6,
-   "yuva": 6,
-   "kart": 6,
+   "adet": 4,
+   "yuva": 4,
+   "kart": 4,
    "cerceve_adet": 0,
    "bekleyen": 0,
    "derse_ait": 0,
    "kartlar": [
     "lx:wunderschön",
-    "lx:hinten",
     "lx:riechen",
-    "lx:Markt",
     "lx:traurig",
     "lx:plötzlich"
    ],
@@ -3091,17 +3064,15 @@
    ],
    "adet": 8,
    "yuva": 8,
-   "kart": 8,
+   "kart": 6,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 2,
    "derse_ait": 0,
    "kartlar": [
     "lx:Kirche",
     "lx:Ecke",
     "lx:Brücke",
-    "lx:Eingang",
     "lx:Hauptstraße",
-    "lx:Post",
     "lx:Kino",
     "lx:vorbeigehen"
    ],
@@ -3118,18 +3089,15 @@
    ],
    "adet": 7,
    "yuva": 7,
-   "kart": 7,
+   "kart": 4,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 3,
    "derse_ait": 0,
    "kartlar": [
     "lx:frisch",
     "lx:sauer",
-    "lx:Tee",
     "lx:Suppe",
-    "lx:Saft",
-    "lx:Obst",
-    "lx:Getränk"
+    "lx:Saft"
    ],
    "cerceve": [],
    "sozlukte_yok": []
@@ -3144,9 +3112,9 @@
    ],
    "adet": 7,
    "yuva": 7,
-   "kart": 7,
+   "kart": 6,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 1,
    "derse_ait": 0,
    "kartlar": [
     "lx:Regen",
@@ -3154,8 +3122,7 @@
     "lx:Wind",
     "lx:Nebel",
     "lx:Grad",
-    "lx:Gepäck",
-    "lx:Koffer"
+    "lx:Gepäck"
    ],
    "cerceve": [],
    "sozlukte_yok": []
@@ -3193,16 +3160,15 @@
    "dersler": [],
    "adet": 6,
    "yuva": 6,
-   "kart": 6,
+   "kart": 5,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 1,
    "derse_ait": 0,
    "kartlar": [
     "lx:Achtung",
     "lx:abfahren",
     "lx:einfahren",
     "lx:Richtung",
-    "lx:Fahrgast",
     "lx:Ausstieg"
    ],
    "cerceve": [],
@@ -3237,9 +3203,9 @@
    ],
    "adet": 9,
    "yuva": 9,
-   "kart": 9,
+   "kart": 8,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 1,
    "derse_ait": 0,
    "kartlar": [
     "lx:kündigen",
@@ -3248,7 +3214,6 @@
     "lx:Girokonto",
     "lx:Vertrag",
     "lx:Kündigung",
-    "lx:Linie",
     "lx:Hauptbahnhof",
     "lx:Zentrum"
    ],
@@ -3270,12 +3235,11 @@
    ],
    "adet": 8,
    "yuva": 8,
-   "kart": 8,
+   "kart": 7,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 1,
    "derse_ait": 0,
    "kartlar": [
-    "lx:Öffnungszeiten",
     "lx:aufhaben",
     "lx:Notdienst",
     "lx:Mittagspause",
@@ -3323,14 +3287,12 @@
    ],
    "adet": 7,
    "yuva": 7,
-   "kart": 7,
+   "kart": 5,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 2,
    "derse_ait": 0,
    "kartlar": [
     "lx:ausmachen",
-    "lx:aufmachen",
-    "lx:zumachen",
     "lx:anziehen",
     "lx:mitbringen",
     "lx:rausbringen",
@@ -3414,14 +3376,13 @@
    "dersler": [
     "gr:a2-11:t1"
    ],
-   "adet": 9,
-   "yuva": 9,
-   "kart": 9,
+   "adet": 8,
+   "yuva": 8,
+   "kart": 8,
    "cerceve_adet": 0,
    "bekleyen": 0,
    "derse_ait": 0,
    "kartlar": [
-    "lx:Brief",
     "lx:abholen",
     "lx:Sendung",
     "lx:Lieferung",
@@ -3504,12 +3465,11 @@
    ],
    "adet": 7,
    "yuva": 7,
-   "kart": 7,
+   "kart": 6,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 1,
    "derse_ait": 0,
    "kartlar": [
-    "lx:Frühstück",
     "lx:Halbpension",
     "lx:Ferienwohnung",
     "lx:Preis",
@@ -3553,14 +3513,13 @@
    "dersler": [],
    "adet": 6,
    "yuva": 6,
-   "kart": 6,
+   "kart": 5,
    "cerceve_adet": 0,
-   "bekleyen": 0,
+   "bekleyen": 1,
    "derse_ait": 0,
    "kartlar": [
     "lx:Werktag",
     "lx:Bescheinigung",
-    "lx:Postleitzahl",
     "lx:Benachrichtigung",
     "lx:Zusteller",
     "lx:Filiale"
@@ -3975,12 +3934,6 @@
     "on_kosul_gun": 64
    },
    {
-    "kart": "lx:Briefkasten",
-    "gun": 66,
-    "on_kosul": "lx:Brief",
-    "on_kosul_gun": 141
-   },
-   {
     "kart": "lx:Mietvertrag",
     "gun": 66,
     "on_kosul": "lx:Vertrag",
@@ -4263,13 +4216,14 @@
  },
  "denetim": {
   "cift_atama": 0,
-  "onceki_tablolarda_atanmisi_yeniden_atama": 21,
-  "onceki_tablolarda_atanmisi_yeniden_atama_not_tr": "PM-148 md. 3 (İÇ-A1 2. paket): halten 61, Angebot 72, Gleis 86, Information 108, Markt 110, hinten 110, Eingang 128, Obst 129, Getränk 129, Fahrgast 132, Linie 134, Öffnungszeiten 135; P1-4 (2. paket dilim 2): Familienname 94, Tee 129, Post 128, Brief 141, Frühstück 144, Postleitzahl 146; P1-4 (2. paket dilim 3): Koffer 130, aufmachen 137, zumachen 137 artık a1-kesin.json içinde öğretiliyor. Bu günler üretilmeden önce bu satırlardan çıkarılmalı (İÇ-K devri, #12).",
+  "onceki_tablolarda_atanmisi_yeniden_atama": 0,
+  "onceki_tablolarda_atanmisi_yeniden_atama_not_tr": "PM-148 md. 3 (İÇ-A1 2. paket) ile A1'e alınan 21 kart bu tablodan çıkarıldı (İ-1 devri 7240863355 md. 3; kayıt a1e_tasinan). 8 K1 kartının yuvası boş kalır (kural 6), 13 lex kartının yuvası yeniden bekleyen olur (kural 8).",
   "k1_ve_sozlukte_olmayan_kimlik": 0,
   "sozlukte_kaydi_olmayan_isaretsiz_kimlik": 0,
   "sozlukte_yok_isaretli": 32,
   "cerceve_toplam": 31,
-  "haftalik_toplam_farki": 0,
+  "haftalik_toplam_farki": 6,
+  "haftalik_toplam_farki_not_tr": "fark < 0 olan hafta sayısı (Σ fark = −8; kural 8, A1'e taşınan K1 kartlarının boş yuvaları).",
   "gun_toplami_hafta_toplamina_esit_olmayan_hafta": 0,
   "takvim_kolu_karti": 0,
   "pasif_kart": 0,
@@ -4312,11 +4266,11 @@
    "dagitilmamis_k1_karti": 156,
    "birim_haftasindan_tasinan_k1_disi": []
   },
-  "lex_doldurulan": 197,
-  "kalan_bekleyen": 88
+  "lex_doldurulan": 184,
+  "kalan_bekleyen": 101
  },
  "lex_doldurma": {
-  "not_tr": "Bekleyen (kimliksiz) yuvalar lex hattıyla dolduruldu (PM-095 md. 4, İÇ-K2): sözcük günün konusuna göre seçildi, kart yazıldı, dilbilimci + okur turundan geçti. Gün ataması öneridir (hafta bağlayıcı).",
+  "not_tr": "Bekleyen (kimliksiz) yuvalar lex hattıyla dolduruldu (PM-095 md. 4, İÇ-K2): sözcük günün konusuna göre seçildi, kart yazıldı, dilbilimci + okur turundan geçti. Gün ataması öneridir (hafta bağlayıcı). Partilerdeki 13 kart (128–146. günler) sonra A1'e taşındı (kural 8, a1e_tasinan); o günlerin yuvası yeniden bekleyen. Parti kayıtları tarihçedir.",
   "partiler": [
    {
     "batch": "a2-01",
@@ -4630,7 +4584,159 @@
     }
    }
   ],
-  "kalan_bekleyen": 88,
+  "kalan_bekleyen": 101,
   "gun_sirasi_notu_tr": "İnceleme #210 P2: hafta içi ileri göndermeyi azaltmak için gün takası (öneri): bayerisch↔typisch, Akzent↔Ausdruck#2 (114/118), aussprechen↔deutlich (113/117), freundlich↔Café (120/122), witzig↔praktisch (121/122), Möbel↔Oma (122/123). lx:gewöhnen (B1'deki v1 kartıyla aynı sözcük) çıktı, yerine lx:Süden. İnceleme #246 P1: lx:Raute, lx:Stern, lx:Menü öğretilmemiş drücken'e dayanıyordu; lx:drücken (öneri kartı, A1) 139. güne Menü'den önce girdi, lx:Werktag 139'dan 21. haftanın 146. gününe (kargo bildirimi) geçti."
+ },
+ "a1e_tasinan": {
+  "not_tr": "A1 onarımında (PM-148 md. 3) a1-kesin.json'a giren kartlar bu tablodan çıktı; kartın sözlük kaydı yerinde kalır. Kurs ünitesi yazılırken bu kartlar A1'den bilinir sayılır, yeniden tanıtılmaz.",
+  "kartlar": [
+   {
+    "kart": "lx:halten",
+    "a2_gun": 61,
+    "hafta": 9,
+    "a1_gun": 49,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:Angebot",
+    "a2_gun": 72,
+    "hafta": 11,
+    "a1_gun": 25,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:Gleis",
+    "a2_gun": 86,
+    "hafta": 13,
+    "a1_gun": 31,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:Familienname",
+    "a2_gun": 94,
+    "hafta": 14,
+    "a1_gun": 16,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:Information",
+    "a2_gun": 108,
+    "hafta": 16,
+    "a1_gun": 15,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:Markt",
+    "a2_gun": 110,
+    "hafta": 16,
+    "a1_gun": 25,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:hinten",
+    "a2_gun": 110,
+    "hafta": 16,
+    "a1_gun": 27,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:Eingang",
+    "a2_gun": 128,
+    "hafta": 19,
+    "a1_gun": 27,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Post",
+    "a2_gun": 128,
+    "hafta": 19,
+    "a1_gun": 18,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Obst",
+    "a2_gun": 129,
+    "hafta": 19,
+    "a1_gun": 27,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Getränk",
+    "a2_gun": 129,
+    "hafta": 19,
+    "a1_gun": 27,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Tee",
+    "a2_gun": 129,
+    "hafta": 19,
+    "a1_gun": 11,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Koffer",
+    "a2_gun": 130,
+    "hafta": 19,
+    "a1_gun": 13,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Fahrgast",
+    "a2_gun": 132,
+    "hafta": 19,
+    "a1_gun": 49,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Linie",
+    "a2_gun": 134,
+    "hafta": 20,
+    "a1_gun": 31,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Öffnungszeiten",
+    "a2_gun": 135,
+    "hafta": 20,
+    "a1_gun": 27,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:aufmachen",
+    "a2_gun": 137,
+    "hafta": 20,
+    "a1_gun": 18,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:zumachen",
+    "a2_gun": 137,
+    "hafta": 20,
+    "a1_gun": 18,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Brief",
+    "a2_gun": 141,
+    "hafta": 21,
+    "a1_gun": 18,
+    "yuva": "boş (K1, doldurulmaz)"
+   },
+   {
+    "kart": "lx:Frühstück",
+    "a2_gun": 144,
+    "hafta": 21,
+    "a1_gun": 11,
+    "yuva": "bekleyen (lex)"
+   },
+   {
+    "kart": "lx:Postleitzahl",
+    "a2_gun": 146,
+    "hafta": 21,
+    "a1_gun": 16,
+    "yuva": "bekleyen (lex)"
+   }
+  ]
  }
 }
