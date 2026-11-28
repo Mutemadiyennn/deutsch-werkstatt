@@ -106,3 +106,9 @@ Bu turdan sonra komutlar yeniden koşuldu. Sonuçlar aşağıda, değişmedi.
 Dil incelemesi kapandı. batch-019 `review` alanı: `status: "draft"`, `by: "dilbilimci-ajan"`, `at: "2026-11-28"`, notes bu rapor. Doğrulayıcı (`content/tools/load.ts`, OD-9.4) okur geçmeden `reviewed` kabul etmiyor. `reviewed` denenince 1 hata verdi. batch-017'de de aynı yol izlenmişti: okur `passed` yazınca `status` `reviewed` yapılır. Gün dosyalarındaki fark kapandı, günler `draft` kaldı (yalnız fark incelendi).
 
 Hata oranı: 26/59 ≈ 0,44 (P1: 8/59 ≈ 0,14).
+
+## Baş geliştirici notu (inceleme 1. turundan sonra, #294)
+
+- **Tobi şüphesi kapandı:** `m1:19:s12` WORLD ile uyumlu yapıldı (Tobi spor yapıyor; cevaplar "Ja, …"). Yukarıdaki 6. satırdaki "Nein, …" biçimleri ve "Kalan şüpheler"deki Tobi maddesi artık geçerli değil.
+- **İnceleme P1-1:** eksik doğru biçimler eklendi: `m1:16:s7` (accepted + accepted_adsiz) "Wie ist Ihre E-Mail-Adresse? Können Sie das (bitte) buchstabieren?"; `m1:15:s12` "Das Mittagessen ist um zwölf und das Abendessen ist um sieben.", "Das Mittagessen ist um zwölf, das Abendessen um sieben."; `m1:19:s12` "Ja, er/Tobi macht Sport und sieht gern Fußball."; `m1:18:s7` (iki liste) "Wann machen Sie am Samstag auf? Wann machen Sie zu?", "Wann macht ihr am Samstag auf und wann zu?".
+- **İnceleme P2-5:** `m1:15:s12` situation_tr'deki "Bugün cuma" çıktı (aynı günün h2'si cuma kutlamasını ileriye koyuyordu): "Bugün ekipçe iki kez birlikte yemek yiyorsunuz. Derya saatleri soruyor. …"
