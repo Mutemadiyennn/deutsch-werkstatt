@@ -336,10 +336,9 @@
   "serbest_konus": [
     {
       "id": "m1:54:k1",
-      "durum_tr": "Kendin için eczanedesin. Başın ağrıyor ve iyi değilsin.",
+      "durum_tr": "Eczanedesin. Başın ağrıyor ve kendini iyi hissetmiyorsun.",
       "gorev_tr": "Neyin olduğunu söyle. Sonra bir ilaç iste ve ne zaman alman gerektiğini sor.",
       "soru_de": "Guten Tag! Was kann ich für Sie tun?",
-      "konusan": "ch:weber",
       "en_az_cumle": 3,
       "hedefler": [
         {"id": "h1", "tr": "neyin olduğunu söyle", "kaliplar": ["Ich habe ___.", "Mir geht es nicht gut.", "Mein Kopf tut weh."]},
@@ -351,9 +350,10 @@
     },
     {
       "id": "m1:54:k2",
-      "durum_tr": "Sabah hastasın. Muayenehaneyi arıyorsun ve bugün doktora gitmek istiyorsun.",
+      "durum_tr": "Sabah hastasın. Dr. Weber'in muayenehanesini arıyorsun ve bugün doktora gitmek istiyorsun.",
       "gorev_tr": "Kim olduğunu ve neyin olduğunu söyle. Sonra bugün için randevu iste.",
       "soru_de": "Praxis Dr. Weber, guten Morgen!",
+      "konusan": "ch:huber",
       "en_az_cumle": 3,
       "hedefler": [
         {"id": "h1", "tr": "kim olduğunu söyle", "kaliplar": ["Hier ist ___.", "Guten Morgen, hier ist ___.", "___ hier.", "Mein Name ist ___."], "yuva": "name"},
