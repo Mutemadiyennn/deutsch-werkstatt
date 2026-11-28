@@ -430,7 +430,14 @@
       { "id": "m1:43:o4", "kind": "detail", "q_tr": "Tobi senden ne istiyor?", "opts": ["Şefe haber vermeni", "Ona ilaç getirmeni", "Doktoru aramanı"], "ans": 0, "kanit": [5] },
       { "id": "m1:43:o5", "k": "guided_response", "situation_tr": "Şefin Wimmer Bey soruyor: Tobi nerede? Tobi'nin hasta olduğunu ve evde kaldığını söyle.", "prompt_de": "Wo ist Tobi denn?",
         "accepted": ["Tobi ist krank. Er bleibt heute zu Hause.", "Tobi ist krank und bleibt zu Hause.", "Er ist krank. Er hat Fieber und bleibt zu Hause.", "Tobi ist heute krank, er bleibt zu Hause.", "Tobi ist krank. Er bleibt zu Hause.", "Er ist krank. Er bleibt heute zu Hause.", "Er ist krank. Er bleibt zu Hause.", "Er ist krank und bleibt zu Hause.", "Tobi ist krank und bleibt heute zu Hause.", "Er ist krank und bleibt heute zu Hause.", "Tobi ist krank. Er ist zu Hause.", "Er ist krank. Er ist zu Hause.", "Er ist zu Hause. Er ist krank.", "Tobi ist zu Hause. Er ist krank.", "Tobi bleibt heute zu Hause. Er ist krank.", "Er bleibt heute zu Hause. Er ist krank."],
-        "why_tr": "Başka biri için **er bleibt** dersin, kendin için **ich bleibe**." }
+        "why_tr": "Başka biri için **er bleibt** dersin, kendin için **ich bleibe**." },
+      { "id": "m1:43:o6", "k": "guided_response", "situation_tr": "Tobi'yi arıyorsun. Ona geçmiş olsun de ve şefe haber vereceğini söyle.", "prompt_de": "Ja, hallo?",
+        "accepted": ["Gute Besserung! Ich sage dem Chef Bescheid.", "Gute Besserung, Tobi! Ich sage dem Chef Bescheid.", "Hallo Tobi! Gute Besserung! Ich sage dem Chef Bescheid.", "Kein Problem, ich sage dem Chef Bescheid. Gute Besserung!", "Gute Besserung! Ich sage es dem Chef.", "Ich sage dem Chef Bescheid. Gute Besserung!", "Gute Besserung, Tobi! Ich sage es dem Chef.", "Gute Besserung! Ich habe dem Chef Bescheid gesagt."] },
+      { "id": "m1:43:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin neyi olduğunu soruyor. Ne zamandan beri olduğunu da söyle.", "prompt_de": "Was hat Tobi denn?",
+        "accepted": ["Er hat seit gestern Fieber.", "Tobi hat seit gestern Fieber.", "Seit gestern hat er Fieber.", "Er hat Fieber, seit gestern.", "Er ist krank. Er hat seit gestern Fieber.", "Seit gestern Fieber.", "Er hat Fieber. Seit gestern.", "Fieber, seit gestern.", "Er hat seit gestern Fieber. Der Hals tut weh."],
+        "why_tr": "Başkası için **er hat**, kendin için **ich habe**." },
+      { "id": "m1:43:o8", "k": "guided_response", "situation_tr": "Bir iş arkadaşın Tobi'nin bugün gelip gelmeyeceğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Kommt Tobi heute?",
+        "accepted": ["Nein, er bleibt heute zu Hause.", "Nein, Tobi ist krank. Er bleibt zu Hause.", "Nein, er ist krank.", "Nein, er kommt heute nicht. Er ist krank.", "Nein, Tobi bleibt heute zu Hause.", "Nein, er ist krank. Er bleibt zu Hause.", "Nein, er bleibt zu Hause. Er ist krank.", "Nein, heute nicht. Er ist krank."] }
     ]
   },
   "gun_sinavi": {
@@ -461,5 +468,37 @@
     ],
     "sesli": ["m1:43:s9", "m1:43:s10"],
     "dikte": ["m1:43:s1", "m1:43:s2", "m1:43:s3", "m1:43:s4"]
-  }
+  },
+  "serbest_konus": [
+    {
+      "id": "m1:43:k1",
+      "durum_tr": "Sabah hastasın. İş yerini arıyorsun, telefonu şefin Wimmer Bey açıyor.",
+      "gorev_tr": "Kim olduğunu söyle. Neren ağrıyor, ne zamandan beri ağrıyor, söyle. Bugün gelemeyeceğini de söyle.",
+      "soru_de": "Wimmer, guten Morgen!",
+      "konusan": "ch:wimmer",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kim olduğunu söyle", "kaliplar": ["Hier ist ___.", "Guten Morgen, hier ist ___.", "___ hier.", "Mein Name ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "neren ağrıyor, söyle", "kaliplar": ["Ich habe ___.", "Mir tut ___ weh.", "___ tut weh."]},
+        {"id": "h3", "tr": "ne zamandan beri olduğunu söyle", "kaliplar": ["Seit ___.", "Das habe ich seit ___.", "Seit ___ habe ich ___."]},
+        {"id": "h4", "tr": "bugün gelemeyeceğini söyle", "kaliplar": ["Ich kann heute nicht kommen.", "Heute kann ich nicht kommen.", "Ich kann heute nicht arbeiten."]}
+      ],
+      "ornek_de": "Guten Morgen, hier ist {name}. Ich habe Kopfschmerzen. Seit gestern Abend. Ich kann heute nicht kommen.",
+      "ornek_tr": "Günaydın, ben …. Başım ağrıyor. Dün akşamdan beri. Bugün gelemem. (Kendi adını söyle.)"
+    },
+    {
+      "id": "m1:43:k2",
+      "durum_tr": "Molada iş arkadaşın yüzünün solgun olduğunu görüyor ve sana soruyor.",
+      "gorev_tr": "Nasıl olduğunu söyle. Neren ağrıyor ve ne zamandan beri, anlat.",
+      "soru_de": "Du siehst nicht gut aus. Was ist los?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nasıl olduğunu söyle", "kaliplar": ["Mir geht es nicht gut.", "Es geht mir nicht gut.", "Nicht so gut.", "Mir ist kalt."]},
+        {"id": "h2", "tr": "neren ağrıyor, söyle", "kaliplar": ["Ich habe ___.", "Mir tut ___ weh.", "___ tut weh."]},
+        {"id": "h3", "tr": "ne zamandan beri olduğunu söyle", "kaliplar": ["Seit ___.", "Das habe ich seit ___.", "Seit ___ habe ich ___."]}
+      ],
+      "ornek_de": "Mir geht es nicht gut. Mir tut der Bauch weh. Seit heute Morgen.",
+      "ornek_tr": "İyi değilim. Karnım ağrıyor. Bu sabahtan beri."
+    }
+  ]
 }

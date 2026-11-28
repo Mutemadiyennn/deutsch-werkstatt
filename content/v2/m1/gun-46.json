@@ -409,7 +409,11 @@
     "metin_tr": "Merhaba! Ben Josef Pichler. Wendlfing'de doğdum ve burada büyüdüm. Apartman görevlisiyim. Adresim Brunnengasse 7. Formu benim için doldurabilir misiniz lütfen?",
     "sorular": [
       { "id": "m1:46:o1", "kind": "detail", "q_tr": "Pichler Bey nerede doğdu?", "opts": ["Wendlfing'de", "Münih'te", "Yazmıyor"], "ans": 0, "kanit": [2] },
-      { "id": "m1:46:o2", "kind": "detail", "q_tr": "Pichler Bey'in mesleği ne?", "opts": ["Apartman görevlisi", "Doktor", "Fırıncı"], "ans": 0, "kanit": [3] }
+      { "id": "m1:46:o2", "kind": "detail", "q_tr": "Pichler Bey'in mesleği ne?", "opts": ["Apartman görevlisi", "Doktor", "Fırıncı"], "ans": 0, "kanit": [3] },
+      { "id": "m1:46:o3", "k": "guided_response", "situation_tr": "Kayıt masasında Huber Hanım Pichler Bey'in mesleğini soruyor.", "prompt_de": "Was ist Herr Pichler von Beruf?",
+        "accepted": ["Er ist Hausmeister.", "Herr Pichler ist Hausmeister.", "Er ist Hausmeister von Beruf.", "Er arbeitet als Hausmeister.", "Hausmeister."] },
+      { "id": "m1:46:o4", "k": "guided_response", "situation_tr": "Huber Hanım şimdi Pichler Bey'in adresini soruyor.", "prompt_de": "Und wo wohnt er?",
+        "accepted": ["Er wohnt in der Brunnengasse sieben.", "Brunnengasse sieben.", "Seine Adresse ist Brunnengasse sieben.", "Herr Pichler wohnt in der Brunnengasse sieben.", "In der Brunnengasse sieben."] }
     ],
     "yazma": {
       "gorev_tr": "Pichler Bey'in formunu doldur: adı, soyadı, doğum yeri, mesleği. Sonra onun hakkında iki üç cümle yaz (**sein**, **seine** ile). Formu e-postayla gönderiyorsun, kime gittiğini bilmiyorsun. **Sehr geehrte Damen und Herren,** ile başla. **Mit freundlichen Grüßen** ile bitir.",
@@ -466,6 +470,21 @@
       ],
       "ornek_de": "Ich heiße {name}. Ich bin {yas} Jahre alt. Ich komme aus {ulke}. Ich wohne in {sehir}. Ich spreche {diller}. Ich arbeite als {meslek}. Mein Hobby ist {hobi}.",
       "ornek_tr": "Adım … Yaşım … Memleketim … Oturduğum yer … Konuştuğum diller … Mesleğim … Hobim …"
+    },
+    {
+      "id": "m1:46:k2",
+      "durum_tr": "Belediyedesin. Görevli senin için formu dolduruyor ve sana soruyor.",
+      "gorev_tr": "Adını söyle ve harf harf hecele. Nerede oturduğunu ve evli olup olmadığını da söyle.",
+      "soru_de": "Wie ist Ihr Name, bitte?",
+      "konusan": "ch:schneider",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "adını söyle", "kaliplar": ["Mein Name ist ___.", "Ich heiße ___.", "Mein Vorname ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "nerede oturduğunu söyle", "kaliplar": ["Ich wohne in ___.", "wohne in ___.", "Ich wohne jetzt in ___."], "yuva": "sehir"},
+        {"id": "h3", "tr": "evli olup olmadığını söyle", "kaliplar": ["Ich bin ___.", "und bin ___.", "Ich bin nicht verheiratet."], "yuva": "aile"}
+      ],
+      "ornek_de": "Mein Name ist {name}. Ich wohne in {sehir}. Ich bin {aile}.",
+      "ornek_tr": "Adım …. … şehrinde oturuyorum. … (Kendi adını, şehrini ve evli olup olmadığını söyle.)"
     }
   ]
 }
