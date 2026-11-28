@@ -1317,9 +1317,9 @@
     "why_tr": "Nottaki cümleyi kullan: **Am Montag kommt ein Techniker.**"
    },
    { "id": "m1:39:o5", "k": "guided_response", "situation_tr": "Bir komşun panodaki notu okumadı ve sana soruyor.", "prompt_de": "Funktioniert die Heizung wieder?",
-     "accepted": ["Ja, sie funktioniert wieder.", "Ja, die Heizung funktioniert wieder.", "Ja, jetzt funktioniert sie wieder.", "Ja. Aber die Waschmaschine ist noch kaputt.", "Ja, die Heizung ist okay."] },
+     "accepted": ["Ja, sie funktioniert wieder.", "Ja, die Heizung funktioniert wieder.", "Ja, jetzt funktioniert sie wieder.", "Ja. Aber die Waschmaschine ist noch kaputt.", "Ja, die Heizung ist okay.", "Ja, sie funktioniert jetzt wieder.", "Ja, jetzt wieder."] },
    { "id": "m1:39:o6", "k": "guided_response", "situation_tr": "Komşun teknisyenin ne zaman geleceğini soruyor.", "prompt_de": "Wann kommt der Techniker?",
-     "accepted": ["Am Montag um zehn Uhr.", "Er kommt am Montag um zehn.", "Am Montag um zehn.", "Der Techniker kommt am Montag um zehn Uhr.", "Montag, zehn Uhr."] }
+     "accepted": ["Am Montag um zehn Uhr.", "Er kommt am Montag um zehn.", "Am Montag um zehn.", "Der Techniker kommt am Montag um zehn Uhr.", "Montag, zehn Uhr.", "Er kommt am Montag um zehn Uhr."] }
   ],
   "yazma": {
    "gorev_tr": "Komşuna kısa bir mesaj yaz: hafta sonu ne bozuktu, neyin yoktu?",
@@ -1525,7 +1525,7 @@
       "soru_de": "Was machst du gern in der Freizeit?",
       "en_az_cumle": 3,
       "hedefler": [
-        {"id": "h1", "tr": "hobini söyle", "kaliplar": ["Mein Hobby ist ___.", "Meine Hobbys sind ___.", "In der Freizeit mag ich ___."], "yuva": "hobi"},
+        {"id": "h1", "tr": "hobini söyle", "kaliplar": ["Mein Hobby ist ___.", "Meine Hobbys sind ___.", "Ich ___ gern.", "In der Freizeit ___ ich gern.", "In der Freizeit mag ich ___."], "yuva": "hobi"},
         {"id": "h2", "tr": "ne zaman vaktin olduğunu söyle", "kaliplar": ["Am Wochenende habe ich Zeit.", "Ich habe am Wochenende Zeit.", "Ich habe am ___ Zeit.", "Am ___ habe ich Zeit."]},
         {"id": "h3", "tr": "ona da sor", "kaliplar": ["Und du?", "Was ist dein Hobby?", "Und was machst du gern?"]}
       ],

@@ -1157,9 +1157,9 @@
     "why_tr": "Kısa bir iltifat yeter: **Deine Haare sind super!**"
    },
    { "id": "m1:42:o5", "k": "guided_response", "situation_tr": "Kursta biri Ioana'nın cumartesi ne yaptığını soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Ioana am Samstag gemacht?",
-     "accepted": ["Sie war bei Luka.", "Am Samstag war sie bei Luka.", "Ioana war bei Luka.", "Sie war bei Luka. Ihre Haare sind jetzt kurz.", "Sie war am Samstag bei Luka."] },
+     "accepted": ["Sie war bei Luka.", "Am Samstag war sie bei Luka.", "Ioana war bei Luka.", "Sie war bei Luka. Ihre Haare sind jetzt kurz.", "Sie war am Samstag bei Luka.", "Sie war beim Friseur.", "Am Samstag war sie beim Friseur."] },
    { "id": "m1:42:o6", "k": "guided_response", "situation_tr": "Aynı kişi pazar gününü de soruyor.", "prompt_de": "Und am Sonntag?",
-     "accepted": ["Sie ist in die Stadt gefahren.", "Am Sonntag ist sie mit einer Freundin in die Stadt gefahren.", "Sie ist mit einer Freundin in die Stadt gefahren.", "Sie hat Kaffee getrunken.", "Sie war in der Stadt. Sie hat Kaffee getrunken."] }
+     "accepted": ["Sie ist in die Stadt gefahren.", "Am Sonntag ist sie mit einer Freundin in die Stadt gefahren.", "Sie ist mit einer Freundin in die Stadt gefahren.", "Sie hat Kaffee getrunken.", "Sie war in der Stadt. Sie hat Kaffee getrunken.", "Sie war mit einer Freundin in der Stadt.", "Sie ist in die Stadt gefahren. Sie hat Kaffee getrunken."] }
   ],
   "yazma": {
    "gorev_tr": "Ioana'ya cevap yaz: hafta sonunu üç kısa cümleyle anlat.",
@@ -1350,7 +1350,7 @@
   "serbest_konus": [
     {
       "id": "m1:42:k1",
-      "durum_tr": "Pazartesi sabahı Herr Wimmer hafta sonunu soruyor.",
+      "durum_tr": "Pazartesi sabahı şefin Wimmer Bey hafta sonunu soruyor.",
       "gorev_tr": "Nerede olduğunu ve ne yaptığını söyle. Sonra kibarca onun hafta sonunu sor.",
       "soru_de": "Guten Morgen! Wie war das Wochenende?",
       "konusan": "ch:wimmer",
@@ -1365,9 +1365,10 @@
     },
     {
       "id": "m1:42:k2",
-      "durum_tr": "Kuaförde saçını kestiriyorsun. Kuaför dün akşam ne yaptığını soruyor.",
+      "durum_tr": "Kuaförde Luka saçını kesiyor. Dün akşam ne yaptığını soruyor.",
       "gorev_tr": "Dün akşam nerede olduğunu söyle. Sonra eve ne zaman ve nasıl gittiğini söyle.",
       "soru_de": "Und, was haben Sie gestern Abend gemacht?",
+      "konusan": "ch:petrovic",
       "en_az_cumle": 2,
       "hedefler": [
         {"id": "h1", "tr": "dün akşam nerede olduğunu söyle", "kaliplar": ["Gestern Abend war ich ___.", "Am Abend war ich ___.", "Ich war ___."]},
