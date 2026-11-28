@@ -379,5 +379,34 @@
     ],
     "sesli": ["m1:51:s9", "m1:51:s10"],
     "dikte": ["m1:51:s1", "m1:51:s2", "m1:51:s3", "m1:51:s4"]
-  }
+  },
+  "serbest_konus": [
+    {
+      "id": "m1:51:k1",
+      "durum_tr": "Süpermarkettesin ve peynir arıyorsun ama bulamıyorsun. Bir çalışan yanından geçiyor.",
+      "gorev_tr": "Ne aradığını söyle, nerede olduğunu sor. Sonra fiyatını da sor.",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "ne aradığını söyle", "kaliplar": ["Ich suche ___.", "Entschuldigung, ich suche ___.", "Ich brauche ___.", "Ich möchte ___."]},
+        {"id": "h2", "tr": "nerede olduğunu sor", "kaliplar": ["Wo ist ___?", "Wo finde ich ___?", "Wo gibt es ___?"]},
+        {"id": "h3", "tr": "fiyatını sor", "kaliplar": ["Was kostet ___?", "Wie viel kostet ___?", "Was kostet das?"]}
+      ],
+      "ornek_de": "Entschuldigung, ich suche Käse. Wo ist der Käse? Was kostet der Käse?",
+      "ornek_tr": "Affedersiniz, peynir arıyorum. Peynir nerede? Peynir ne kadar?"
+    },
+    {
+      "id": "m1:51:k2",
+      "durum_tr": "Pazardasın ve elma almak istiyorsun. Satıcı elmanın bittiğini söylüyor.",
+      "gorev_tr": "Onun yerine başka bir şey seç ve ne kadar istediğini söyle. Kaç para tuttuğunu sor, sonra teşekkür et.",
+      "soru_de": "Äpfel habe ich leider nicht mehr.",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "başka bir şey seç", "kaliplar": ["Dann nehme ich ___.", "Ich nehme ___.", "Dann ___, bitte.", "Ich möchte ___."]},
+        {"id": "h2", "tr": "kaç para tuttuğunu sor", "kaliplar": ["Was macht das?", "Was kostet das?", "Wie viel kostet das?", "Was kostet ___?"]},
+        {"id": "h3", "tr": "teşekkür et", "kaliplar": ["Danke schön!", "Vielen Dank!", "Danke!"]}
+      ],
+      "ornek_de": "Dann nehme ich zwei Brote. Was macht das? Danke schön!",
+      "ornek_tr": "O zaman iki ekmek alayım. Ne kadar tuttu? Çok teşekkürler!"
+    }
+  ]
 }

@@ -387,6 +387,20 @@
       ],
       "ornek_de": "Ich heiße {name}. Ich bin {yas} Jahre alt. Ich komme aus {ulke}. Ich wohne jetzt in {sehir}. Ich spreche {diller} und ein bisschen Deutsch. Mein Beruf ist {meslek}. Mein Hobby ist {hobi}.",
       "ornek_tr": "Adım … Yaşım … Memleketim … Şimdi oturduğum yer … Konuştuğum diller … ve biraz Almanca. Mesleğim … Hobim …"
+    },
+    {
+      "id": "m1:53:k2",
+      "durum_tr": "Pazartesi akşamı spor salonunda bir arkadaşınla karşılaşıyorsun. Hafta sonunu soruyor.",
+      "gorev_tr": "Hafta sonu nerede olduğunu ve ne yaptığını anlat. Nasıl geçtiğini de söyle.",
+      "soru_de": "Und, wie war dein Wochenende?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nerede olduğunu söyle", "kaliplar": ["Ich war ___.", "Am Samstag war ich ___.", "Am Sonntag war ich ___."]},
+        {"id": "h2", "tr": "ne yaptığını söyle", "kaliplar": ["Ich habe ___ gemacht.", "Ich habe ___ gekocht.", "Ich bin ___ gefahren.", "Ich bin ___ gegangen."]},
+        {"id": "h3", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Es war ___.", "Das war ___.", "Es war schön."]}
+      ],
+      "ornek_de": "Am Samstag war ich am See. Ich bin mit dem Bus gefahren. Es war schön.",
+      "ornek_tr": "Cumartesi göldeydim. Otobüsle gittim. Güzeldi."
     }
   ]
 }

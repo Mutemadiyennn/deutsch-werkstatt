@@ -332,6 +332,21 @@
       ],
       "ornek_de": "Ich komme aus {ulke}. Ich spreche {diller}. Ich arbeite als {meslek}. Mein Hobby ist {hobi}.",
       "ornek_tr": "Memleketim … Konuştuğum diller … Mesleğim … Hobim …"
+    },
+    {
+      "id": "m1:52:k2",
+      "durum_tr": "Spor salonunda Basti seni cumartesi bir maça çağırıyor. Ama sen cumartesi çalışıyorsun.",
+      "gorev_tr": "Teşekkür et. Gelemeyeceğini ve nedenini söyle, sonra başka bir gün öner.",
+      "soru_de": "Hast du am Samstag Zeit? Kommst du mit?",
+      "konusan": "ch:kraus",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "teşekkür et", "kaliplar": ["Danke!", "Danke schön!", "Das ist nett.", "Vielen Dank!"]},
+        {"id": "h2", "tr": "gelemeyeceğini ve nedenini söyle", "kaliplar": ["Am Samstag habe ich keine Zeit.", "Ich habe leider keine Zeit.", "Ich muss ___."]},
+        {"id": "h3", "tr": "başka bir gün öner", "kaliplar": ["Geht ___?", "Hast du ___ Zeit?", "Und am ___?"]}
+      ],
+      "ornek_de": "Danke, das ist nett. Am Samstag habe ich keine Zeit. Ich muss arbeiten. Hast du am Sonntag Zeit?",
+      "ornek_tr": "Teşekkürler, çok naziksin. Cumartesi vaktim yok. Çalışmam lazım. Pazar vaktin var mı?"
     }
   ]
 }

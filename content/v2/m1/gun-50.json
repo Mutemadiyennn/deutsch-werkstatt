@@ -337,5 +337,36 @@
     ],
     "sesli": ["m1:50:s9", "m1:50:s10"],
     "dikte": ["m1:50:s1", "m1:50:s2", "m1:50:s3", "m1:50:s4"]
-  }
+  },
+  "serbest_konus": [
+    {
+      "id": "m1:50:k1",
+      "durum_tr": "Komşun Brandl Hanım'ı arıyorsun. Yarın sabah sekizde buluşacaktınız ama o saatte işin var.",
+      "gorev_tr": "Kim olduğunu söyle. O saatin sana uymadığını ve nedenini söyle, sonra başka bir gün ve saat öner.",
+      "soru_de": "Brandl, hallo?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kim olduğunu söyle", "kaliplar": ["Hier ist ___.", "Hallo, hier ist ___.", "___ hier.", "Mein Name ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "saatin uymadığını ve nedenini söyle", "kaliplar": ["___ ist zu früh.", "Das ist zu früh.", "Ich muss arbeiten.", "Das geht leider nicht."]},
+        {"id": "h3", "tr": "başka bir gün ve saat öner", "kaliplar": ["Geht ___?", "Geht es ___?", "Geht auch ___?"]}
+      ],
+      "ornek_de": "Hallo, hier ist {name}. Morgen um acht ist zu früh. Ich muss arbeiten. Geht Freitag um halb fünf?",
+      "ornek_tr": "Merhaba, ben …. Yarın sekiz çok erken. Çalışmam lazım. Cuma dört buçuk olur mu? (Kendi adını söyle.)"
+    },
+    {
+      "id": "m1:50:k2",
+      "durum_tr": "Bir şirketi arıyorsun. Hat kötü ve karşındaki kişi çok hızlı konuşuyor.",
+      "gorev_tr": "Anlamadığını söyle. Tekrar etmesini ve yavaş konuşmasını rica et.",
+      "soru_de": "Guten Tag! Was kann ich für Sie tun?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "anlamadığını söyle", "kaliplar": ["Ich verstehe ___ nicht.", "Ich verstehe nicht.", "Wie bitte?"]},
+        {"id": "h2", "tr": "tekrar etmesini rica et", "kaliplar": ["Noch einmal, bitte.", "Bitte noch einmal.", "Noch mal, bitte.", "Können Sie das noch einmal sagen?", "Können Sie das bitte wiederholen?"]},
+        {"id": "h3", "tr": "yavaş konuşmasını rica et", "kaliplar": ["Langsam, bitte.", "Bitte langsam.", "Langsamer, bitte.", "Bitte langsamer.", "Können Sie bitte langsam sprechen?", "Können Sie bitte langsamer sprechen?"]}
+      ],
+      "ornek_de": "Wie bitte? Ich verstehe nicht. Noch einmal, bitte. Langsam, bitte.",
+      "ornek_tr": "Efendim? Anlamıyorum. Bir kez daha, lütfen. Yavaş, lütfen."
+    }
+  ]
 }
