@@ -200,8 +200,8 @@
       "ortam_tr": "Cumartesi akşamı, Tobi ve Ioana ile süpermarkettesin. Gezi için son eksikleri alıyorsunuz. Hoparlörden bir anons geliyor.",
       "hizlar": ["slow", "normal"],
       "script": [
-        { "id": "c1", "de": "Liebe Kundinnen und Kunden!", "tr": "Sevgili müşterilerimiz!" },
-        { "id": "c2", "de": "Heute an unserer Fleischtheke: Hähnchen aus der Region.", "tr": "Bugün et reyonumuzda: bölgemizden tavuk." },
+        { "id": "c1", "de": "Liebe Kundinnen und Kunden!", "tr": "Değerli müşterilerimiz!" },
+        { "id": "c2", "de": "Heute im Angebot an unserer Fleischtheke: Hähnchen aus der Region.", "tr": "Bugün et reyonumuzda indirim: bölgemizden tavuk." },
         { "id": "c3", "de": "Ein Kilo kostet nur sechs Euro neunundneunzig.", "tr": "Kilosu sadece altı avro doksan dokuz." },
         { "id": "c4", "de": "Wir machen in fünfzehn Minuten zu.", "tr": "On beş dakika sonra kapatıyoruz." },
         { "id": "c5", "de": "Wir bitten Sie, jetzt zur Kasse zu kommen.", "tr": "Şimdi kasaya gelmenizi rica ediyoruz." },
@@ -211,10 +211,10 @@
         {
           "id": "b1",
           "cumleler": ["c1", "c2", "c3", "c4", "c5", "c6"],
-          "ana_fikir": { "kind": "gist", "q_tr": "Anons ne diyor?", "opts": ["Market yakında kapanıyor", "Market yarın kapalı", "Market bugün geç kapanıyor"], "ans": 0, "kanit": ["c4"] },
+          "ana_fikir": { "kind": "gist", "q_tr": "Anons ne diyor?", "opts": ["Market yarın kapalı", "Market yakında kapanıyor", "Market bugün geç kapanıyor"], "ans": 1, "kanit": ["c4"] },
           "ayrinti": [
-            { "kind": "detail", "q_tr": "Bir kilo kaç avro?", "opts": ["6,99 avro", "6,19 avro", "9,96 avro"], "ans": 0, "kanit": ["c3"] },
-            { "kind": "detail", "q_tr": "Market kaç dakika sonra kapanıyor?", "opts": ["15", "50", "5"], "ans": 0, "kanit": ["c4"] }
+            { "kind": "detail", "q_tr": "Tavuğun kilosu kaç avro?", "opts": ["6,19 avro", "9,96 avro", "6,99 avro"], "ans": 2, "kanit": ["c3"] },
+            { "kind": "detail", "q_tr": "Market kaç dakika sonra kapanıyor?", "opts": ["5", "50", "15"], "ans": 2, "kanit": ["c4"] }
           ],
           "dikte": [
             { "id": "d1", "cumle": "c4", "seviye": "kolay", "q_tr": "Hangi sayıyı duydun?", "opts": ["fünf", "fünfzehn", "fünfzig"], "ans": 1 },
@@ -227,14 +227,14 @@
           "cevapla": {
             "id": "m1:51:a3:c1",
             "k": "guided_response",
-            "situation_tr": "Tobi anonsu duymadı. Vaktiniz var mı diye soruyor. Marketin yakında kapandığını söyle.",
+            "situation_tr": "Tobi anonsu duymadı. Vaktiniz var mı diye soruyor. Marketin yakında kapanacağını söyle.",
             "prompt_de": "Haben wir noch Zeit?",
-            "accepted": ["Nein, der Supermarkt macht in fünfzehn Minuten zu.", "Nein. Der Supermarkt macht in fünfzehn Minuten zu.", "Nein, sie machen in fünfzehn Minuten zu.", "Nein, in fünfzehn Minuten machen sie zu.", "Nein, nur noch fünfzehn Minuten.", "Nur noch fünfzehn Minuten!", "Nein, wir haben nur noch fünfzehn Minuten.", "Nein, der Markt macht in fünfzehn Minuten zu.", "Nur noch fünfzehn Minuten. Dann macht der Supermarkt zu.", "Nein, der Supermarkt macht gleich zu.", "Nein, in fünfzehn Minuten ist der Supermarkt zu."],
+            "accepted": ["Nein, der Supermarkt macht in fünfzehn Minuten zu.", "Nein. Der Supermarkt macht in fünfzehn Minuten zu.", "Nein, sie machen in fünfzehn Minuten zu.", "Nein, in fünfzehn Minuten machen sie zu.", "Nein, nur noch fünfzehn Minuten.", "Nur noch fünfzehn Minuten!", "Nein, wir haben nur noch fünfzehn Minuten.", "Nein, der Markt macht in fünfzehn Minuten zu.", "Nur noch fünfzehn Minuten. Dann macht der Supermarkt zu.", "Nein, der Supermarkt macht gleich zu.", "Nein, in fünfzehn Minuten ist der Supermarkt zu.", "Nein, in fünfzehn Minuten macht der Supermarkt zu.", "Ja, aber nur noch fünfzehn Minuten. Dann macht der Supermarkt zu.", "Nein, der Laden macht in fünfzehn Minuten zu.", "Nein, der Supermarkt macht bald zu.", "Nein, sie machen gleich zu.", "Nein, der Supermarkt schließt in fünfzehn Minuten."],
             "why_tr": "Kapanmayı **macht zu** ile söylersin: **Der Supermarkt macht in fünfzehn Minuten zu.**"
           }
         }
       ],
-      "eylem": { "id": "m1:51:a3:e1", "k": "pick", "q_tr": "Alışverişin daha bitmedi. Ne yapmalısın?", "opts": ["Hemen kasaya git ve öde.", "Yarım saat daha rahatça alışveriş yap.", "Yarın sabah gel, market bugün kapalı."], "ans": 0, "why_tr": "Market on beş dakika sonra kapanıyor. Hemen ödemeye gitmelisin.", "kanit": ["c4"] }
+      "eylem": { "id": "m1:51:a3:e1", "k": "pick", "q_tr": "Alışverişin daha bitmedi. Ne yapmalısın?", "opts": ["Yarım saat daha rahatça alışveriş yap.", "Hemen kasaya git ve öde.", "Yarın sabah gel, market bugün kapalı."], "ans": 1, "why_tr": "Market on beş dakika sonra kapanıyor. Hemen ödemeye gitmelisin.", "kanit": ["c4", "c5"] }
     }
   ],
   "gorsel": [
