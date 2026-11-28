@@ -443,7 +443,8 @@
      "accepted": [
       "Mittagessen um zwölf! Kommst du mit?",
       "Mittagessen um zwölf. Kommst du mit?",
-      "Um zwölf ist Mittagessen. Kommst du mit?"
+      "Um zwölf ist Mittagessen. Kommst du mit?",
+      "Um zwölf gibt es Mittagessen. Kommst du mit?"
      ]
     },
     {
@@ -805,8 +806,8 @@
      "tr": "… -abilir misin? – … -abilir misiniz?"
     },
     {
-     "de": "Haben Sie hier Internet? – im Internet",
-     "tr": "Burada internetiniz var mı? – internette"
+     "de": "Haben Sie hier Internet? – Gibt es hier Internet? – im Internet",
+     "tr": "Burada internetiniz var mı? – Burada internet var mı? – internette"
     }
    ],
    "gorev_cumleleri": [
@@ -857,7 +858,9 @@
      "accepted": [
       "Haben Sie hier Internet?",
       "Entschuldigung, haben Sie hier Internet?",
-      "Haben Sie Internet?"
+      "Haben Sie Internet?",
+      "Gibt es hier Internet?",
+      "Haben Sie hier WLAN?"
      ]
     },
     {
@@ -877,7 +880,9 @@
      "accepted": [
       "Ist die Information im Internet?",
       "Ist die Information auch im Internet?",
-      "Ist die Information schon im Internet?"
+      "Ist die Information schon im Internet?",
+      "Steht die Information im Internet?",
+      "Gibt es die Information im Internet?"
      ]
     }
    ],
@@ -2090,7 +2095,11 @@
      "Guten Tag, haben Sie Internet?",
      "Entschuldigung, haben Sie hier Internet?",
      "Haben Sie Internet?",
-     "Guten Tag! Haben Sie Internet, bitte?"
+     "Guten Tag! Haben Sie Internet, bitte?",
+     "Gibt es hier Internet?",
+     "Guten Tag! Gibt es hier Internet?",
+     "Haben Sie hier WLAN?",
+     "Gibt es hier WLAN?"
     ],
     "why_tr": "Evet ya da hayır sorusunda fiil başa gelir: **Haben Sie hier Internet?**"
    },
@@ -2144,7 +2153,7 @@
    {
     "id": "m1:15:s12",
     "k": "guided_response",
-    "situation_tr": "Derya bugün ne zaman yemek yediğinizi soruyor. Öğle yemeği saat on ikide, akşam yemeği saat yedide. İkisini de söyle.",
+    "situation_tr": "Bugün cuma, akşam kutlama var. Derya ne zaman yemek yiyeceğinizi soruyor. Öğle yemeği saat on ikide, akşam yemeği saat yedide. İkisini de söyle.",
     "prompt_de": "Wann essen wir heute?",
     "accepted": [
      "Mittagessen um zwölf, Abendessen um sieben.",
@@ -2152,7 +2161,9 @@
      "Mittagessen ist um zwölf. Abendessen ist um sieben.",
      "Um zwölf ist Mittagessen, um sieben Abendessen.",
      "Mittagessen um zwölf und Abendessen um sieben.",
-     "Das Mittagessen ist um zwölf. Das Abendessen ist um sieben."
+     "Das Mittagessen ist um zwölf. Das Abendessen ist um sieben.",
+     "Um zwölf gibt es Mittagessen und um sieben Abendessen.",
+     "Mittagessen gibt es um zwölf, Abendessen um sieben."
     ],
     "why_tr": "**Mittagessen** öğle yemeği, **Abendessen** akşam yemeği. Saatin önüne **um** gelir."
    }

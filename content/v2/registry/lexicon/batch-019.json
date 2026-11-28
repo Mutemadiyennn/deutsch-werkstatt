@@ -1,7 +1,10 @@
 {
   "batch": "019",
   "review": {
-    "status": "draft"
+    "status": "draft",
+    "by": "dilbilimci-ajan",
+    "at": "2026-11-28",
+    "notes": "Dilbilimci incelemesi tamam (9 kart, KAPANDI): docs/v2/reviews/ic-a1-paket-2-dilim-3-dilbilimci.md. Okur (OD-9.4) geçince \"reviewed\" yapılır; doğrulayıcı okursuz \"reviewed\" kabul etmiyor."
   },
   "items": [
     {
@@ -44,7 +47,7 @@
         "Bir bardak su Almancada da aynı sırayla söylenir: **ein Glas Wasser**. Araya **von** girmez.",
         "**Glas** **das** alır. **eine Glas** yanlış, doğrusu **ein Glas**.",
         "Kahve için çoğu zaman **Glas** değil **Tasse** denir: **eine Tasse Kaffee**.",
-        "Masadaki iki bardak **zwei Gläser** olur. Siparişte **zwei Glas Wasser** de denir."
+        "Masadaki iki bardak **zwei Gläser** olur. Siparişte **zwei Glas Wasser** de, **zwei Gläser Wasser** de denir."
       ],
       "examples": [
         {
@@ -315,13 +318,13 @@
         "pt:haben-sie",
         "pt:kein"
       ],
-      "register": "neutral",
+      "register": "informal",
       "related": [
         "lx:Papier"
       ],
       "mistakes_tr": [
         "Kaleminiz var mı derken **Haben Sie ein Kuli** yanlış. **Kuli** **der** alır: **Haben Sie einen Kuli**.",
-        "**Kuli**, **Kugelschreiber** kelimesinin kısa hâlidir. Konuşmada çoğu zaman **Kuli** denir.",
+        "**Kuli**, **Kugelschreiber** kelimesinin kısa hâlidir. **Sie** derken bile çoğu zaman **Kuli** denir.",
         "**Stift** genel olarak kalem demektir. Kurşun kalem de tükenmez de **Stift** olabilir.",
         "Türkçede **kalemim** derken ek sona gelir. Almancada **mein** öne gelir: **mein Kuli**, **dein Kuli**."
       ],
@@ -537,7 +540,7 @@
           "de": "Haben Sie hier ___?",
           "answer": "Internet",
           "tr": "Burada internetiniz var mı?",
-          "hint_tr": "İnternet sorulurken artikel gelmez: **Haben Sie Internet**."
+          "hint_tr": "İnternet sorulurken önüne **ein** gelmez: **Haben Sie Internet**."
         },
         {
           "de": "Das ___ geht heute nicht.",
@@ -608,7 +611,7 @@
         "lx:Punkt"
       ],
       "mistakes_tr": [
-        "**E-Mail** **die** alır: **die E-Mail**, **eine E-Mail**.",
+        "**E-Mail** **die** alır: **die E-Mail**, **eine E-Mail**. Güneyde bazen **das E-Mail** de duyarsın.",
         "Adresteki **@** işareti **ät** diye söylenir, Türkçedeki **et** gibi. Nokta **Punkt** diye söylenir.",
         "E-posta adresi tek kelime gibi tireyle yazılır: **E-Mail-Adresse**."
       ],
@@ -849,9 +852,9 @@
           "hint_tr": "Öğle yemeğinde derken **beim Mittagessen** denir."
         }
       ],
-      "unit": "u:m1:18",
+      "unit": "u:m1:15",
       "can_do": [
-        "cd:m1:18"
+        "cd:m1:15"
       ],
       "arm": "pazar"
     },
@@ -999,9 +1002,9 @@
           "hint_tr": "Akşam yemeği derken **das Abendessen** denir."
         }
       ],
-      "unit": "u:m1:18",
+      "unit": "u:m1:15",
       "can_do": [
-        "cd:m1:18"
+        "cd:m1:15"
       ],
       "arm": "pazar"
     },
@@ -1026,8 +1029,8 @@
           "tr": "çok spor yapmak"
         },
         {
-          "de": "Sport im Fernsehen sehen",
-          "tr": "televizyonda spor izlemek"
+          "de": "zum Sport gehen",
+          "tr": "spora gitmek"
         }
       ],
       "patterns": [
@@ -1043,7 +1046,7 @@
       "mistakes_tr": [
         "Spor yapmak **Sport machen** olur. Araya **einen** girmez: **Ich mache Sport**.",
         "**Sport** şport diye okunur. Kelime başında **sp** harfleri şp diye söylenir.",
-        "O spor izliyor derken **er sieht Sport** denir, **er seht** değil."
+        "Spora gidiyorum derken **Ich gehe Sport** yanlış. Doğrusu **Ich gehe zum Sport**."
       ],
       "examples": [
         {
@@ -1080,8 +1083,8 @@
         },
         {
           "id": "lx:Sport:6",
-          "de": "Am Abend sieht er Sport im Fernsehen.",
-          "tr": "Akşamları televizyonda spor izliyor.",
+          "de": "Am Abend geht Basti zum Sport.",
+          "tr": "Basti akşam spora gidiyor.",
           "layer": "hd"
         }
       ],
@@ -1125,10 +1128,10 @@
           "hint_tr": "Spora isteğim yok derken **keine Lust auf Sport** denir."
         },
         {
-          "de": "Am Abend sieht er ___ im Fernsehen.",
+          "de": "Am Abend geht Basti zum ___.",
           "answer": "Sport",
-          "tr": "Akşamları televizyonda spor izliyor.",
-          "hint_tr": "Spor izlemek derken **Sport sehen** denir."
+          "tr": "Basti akşam spora gidiyor.",
+          "hint_tr": "Spora gitmek derken **zum Sport gehen** denir."
         }
       ],
       "unit": "u:m1:19",

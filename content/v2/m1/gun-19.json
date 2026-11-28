@@ -330,7 +330,8 @@
      "accepted": [
       "Tobi sieht gern Fußball.",
       "Tobi sieht gerne Fußball.",
-      "Fußball sieht Tobi gern."
+      "Fußball sieht Tobi gern.",
+      "Tobi schaut gern Fußball."
      ]
     },
     {
@@ -340,7 +341,8 @@
      "accepted": [
       "Siehst du am Samstag Fußball?",
       "Siehst du Samstag Fußball?",
-      "Am Samstag siehst du Fußball?"
+      "Am Samstag siehst du Fußball?",
+      "Schaust du am Samstag Fußball?"
      ]
     }
    ],
@@ -1878,17 +1880,19 @@
    {
     "id": "m1:19:s12",
     "k": "guided_response",
-    "situation_tr": "Ioana Tobi'yi soruyor: spor yapıyor mu? Tobi spor yapmıyor ama futbol izlemeyi seviyor.",
+    "situation_tr": "Ioana Tobi'yi soruyor: spor yapıyor mu? Evet, Tobi spor yapıyor ve futbol izlemeyi de seviyor.",
     "prompt_de": "Macht Tobi Sport?",
     "accepted": [
-     "Nein, aber er sieht gern Fußball.",
-     "Nein, Tobi macht keinen Sport. Aber er sieht gern Fußball.",
-     "Nein. Er sieht aber gern Fußball.",
-     "Nein, er macht keinen Sport, aber er sieht gern Fußball.",
-     "Nein, aber Tobi sieht gern Fußball.",
-     "Nein, er sieht nur gern Fußball."
+     "Ja, und er sieht gern Fußball.",
+     "Ja, Tobi macht Sport. Und er sieht gern Fußball.",
+     "Ja. Er sieht auch gern Fußball.",
+     "Ja, er macht Sport, und er sieht gern Fußball.",
+     "Ja, und Tobi sieht gern Fußball.",
+     "Ja, und er sieht gerne Fußball.",
+     "Ja, und er schaut gern Fußball.",
+     "Ja, er macht Sport, und er schaut gern Fußball."
     ],
-    "why_tr": "Tobi için **er sieht** dersin. Spor yapmak **Sport machen** olur."
+    "why_tr": "Tobi için **er sieht** dersin. **Er schaut gern Fußball** da doğru."
    }
   ],
   "sesli": [
