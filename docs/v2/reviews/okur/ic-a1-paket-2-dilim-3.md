@@ -319,3 +319,37 @@ OD-9.4: bu farkta gun-15.json ve batch-019.json "reviewed" sayılamaz. gun-10, g
 
 - `m1:18:h1` sahne sorusu `q_tr` "Ioana, Luka'yı arayınca ne olduğunu söylüyor?" farkta değil, okumadım sayılır. Göz ucuyla bakınca iki türlü okunuyor: "Ioana arayınca" mı, "biri arayınca" mı? Bir sonraki tam okumada bakılsın.
 - Kart ekranı (`web/src/ui/soru/Soru.tsx`) isimlerde "Çoğulu:" etiketini zaten gösteriyor. Öğrenci bu kelimeyi görüyor ama anlamı hiçbir yerde öğretilmiyor. Terim ölçüsünü değiştirmek PM/baş geliştirici kararıdır. Ben önceki raporlardaki ölçüyü uyguladım.
+
+## 2. tur
+
+Kapsam: dilbilimci raporundaki "Okur 1. tur düzeltmeleri" bölümünün 8 satırı (`docs/v2/reviews/ic-a1-paket-2-dilim-3-dilbilimci.md`). Metinleri dosyaların bugünkü hâlinden okudum: `content/v2/m1/gun-15.json`, `content/v2/m1/gun-18.json`, `content/v2/registry/lexicon/batch-019.json`. Bu turda yalnız bu metinleri okudum. 1. turda geçen öteki maddelere bakmadım.
+
+| Öğe | Alan | Açıklama | Kendi sözlerimle | Karar | Neden |
+|---|---|---|---|---|---|
+| m1:15:s8 | why_tr | Evet ya da hayır diye sorarken **Haben Sie** başa gelir: **Haben Sie hier Internet?** | "Var mı?" diye sorarken cümleye Haben Sie ile başlıyorum. | GEÇTİ | Terim yok. 14 kelime. Neyin başa geldiği artık kutuda yazıyor. |
+| lx:Papier | mistakes_tr[2] | Birden çok **Papiere** çoğu zaman belgeler ya da kimlik demektir: **Ihre Papiere, bitte**. | Papiere çok sayıda kâğıt demek. Ama genelde belgeler ya da kimlik anlamına geliyor. "Belgeleriniz, lütfen." | GEÇTİ | Terim yok. Not: "Birden çok **Papiere**" biraz tuhaf okunuyor. "Birden çok kâğıt" demek istediğini anladım. Engel değil. |
+| lx:Kuli | mistakes_tr[3] | Türkçede **kalemim** dersin. Almancada **mein** kelimenin önüne gelir: **mein Kuli**, **dein Kuli**. | Türkçede "kalemim" tek kelime. Almancada mein öne geliyor: mein Kuli. | GEÇTİ | Terim yok. Örnek, kuralı gösteriyor. |
+| lx:Mittagessen | mistakes_tr[1] | **das Mittagessen** tek kelime yazılır. **Ich esse zu Mittag** derken ise **zu Mittag** ayrı yazılır. | Öğle yemeğinin adı bitişik: Mittagessen. "Öğle yemeği yiyorum" derken zu Mittag iki ayrı kelime. | GEÇTİ | Terim yok. Bitişik ve ayrı yazılan iki durum örnekle ayrılmış. İki cümle de aynı yazım konusunu anlatıyor. |
+| lx:Mittagessen | forms[1].hint_tr | Öğle yemeğinde ne var diye sorarken **zum Mittagessen** denir. | "Öğle yemeğinde ne var?" diye sorarken zum Mittagessen derim. | GEÇTİ | Boşluk cümlesiyle (Was gibt es heute zum ___?) örtüşüyor. |
+| lx:Mittagessen | forms[4].hint_tr | Öğle yemeği yerken, sofrada derken **beim Mittagessen** denir. | Yemek yenirken, sofradayken olan bir şeyi anlatırken beim Mittagessen derim. | GEÇTİ | Artık forms[1]'den ayrılıyor. Aynı Türkçe söze iki ayrı cevap verilmiyor. Eşdizimdeki "öğle yemeği sırasında" ile de örtüşüyor. |
+| lx:Abendessen | mistakes_tr[2] | Akşam yemeğine çağırırken **zum Abendessen** dersin: **Frau Brandl lädt mich zum Abendessen ein**. | Birini akşam yemeğine çağırırken zum Abendessen diyorum. Örnek: Brandl Hanım beni akşam yemeğine çağırıyor. | GEÇTİ | Tek fikir, kartın kendi örneği. 13 kelime. Kutu Abendessen'i anlatıyor. |
+| lx:Fußball | mistakes_tr[2] | **Fußball** hem oyunun hem topun adıdır. Birden çok top için **Fußbälle** denir. | Fußball hem oyun hem top. Birkaç top için Fußbälle diyorum. | GEÇTİ | Terim yok. İkinci cümle "top" anlamından çıkıyor, aynı fikri sürdürüyor. |
+| m1:18:h1 | sahne soru q_tr | Ioana ne diyor: Luka'yı arayınca ne olur? | Ioana'ya göre Luka'yı arayınca ne oluyor? (Cevap: hep uzun beklersin.) | GEÇTİ | Soru artık tek türlü okunuyor. Ioana'nın sahne satırıyla ve doğru şıkla örtüşüyor. |
+
+### 2. tur sayımı
+
+- Okunan metin: 9 (8 düzeltme satırı; 5. satırda iki ayrı alan var)
+- GEÇTİ: 9
+- GERİ: 0
+
+1. turdaki 7 GERİ'nin hepsi kapandı. Kapsam dışı not (m1:18:h1 q_tr) da kapandı.
+
+OD-9.4: bu farkta gun-15.json ve batch-019.json için okur engeli kalmadı. Öteki günlerin farkı 1. turda zaten temizdi. Okumadığım günlerin geri kalanı için bir şey söylemiyorum.
+
+## Toplam özet
+
+- 1. tur: 322 metin, 315 GEÇTİ, 7 GERİ
+- 2. tur: 9 metin, 9 GEÇTİ, 0 GERİ
+- Açık GERİ: 0
+
+**Okur: GEÇTİ**
