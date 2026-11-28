@@ -134,7 +134,9 @@
   "lx:billig",
   "lx:hell",
   "lx:Mantel",
-  "lx:Schrank"
+  "lx:Schrank",
+  "lx:Familienname",
+  "lx:Postleitzahl"
  ],
  "halkalar": [
   {
@@ -145,7 +147,8 @@
     "lx:Buchstabe",
     "lx:buchstabieren",
     "lx:Sprache",
-    "lx:schlucken"
+    "lx:schlucken",
+    "lx:Familienname"
    ],
    "kaliplar": [
     {
@@ -179,6 +182,10 @@
     {
      "de": "Was arbeiten Sie? – Ich arbeite als … – Ich bin …",
      "tr": "Ne iş yapıyorsunuz? – … olarak çalışıyorum – Mesleğim …"
+    },
+    {
+     "de": "Wie ist Ihr Familienname?",
+     "tr": "Soyadınız ne?"
     }
    ],
    "dersten_sonra": true,
@@ -360,6 +367,26 @@
       "Ich arbeite als {meslek}.",
       "Ich bin {meslek}.",
       "Ich arbeite hier als {meslek}."
+     ]
+    },
+    {
+     "kart": "lx:Familienname",
+     "de": "Wie ist Ihr Familienname?",
+     "tr": "Soyadınız ne?",
+     "accepted": [
+      "Wie ist Ihr Familienname?",
+      "Wie ist Ihr Familienname, bitte?",
+      "Und wie ist Ihr Familienname?"
+     ]
+    },
+    {
+     "kart": "lx:Familienname",
+     "de": "Können Sie den Familiennamen buchstabieren?",
+     "tr": "Soyadınızı harf harf söyleyebilir misiniz?",
+     "accepted": [
+      "Können Sie den Familiennamen buchstabieren?",
+      "Können Sie bitte den Familiennamen buchstabieren?",
+      "Können Sie den Familiennamen bitte buchstabieren?"
      ]
     }
    ],
@@ -563,18 +590,23 @@
   },
   {
    "id": "m1:16:h3",
-   "title_tr": "Ucuz mu? Açık renk mi? Bir de tebrik",
+   "title_tr": "Ucuz mu? Açık renk mi? Posta kodu ve bir de tebrik",
    "kartlar": [
     "lx:billig",
     "lx:hell",
     "lx:Schrank",
     "lx:Stuhl",
-    "lx:gratulieren"
+    "lx:gratulieren",
+    "lx:Postleitzahl"
    ],
    "kaliplar": [
     {
      "de": "… ist billig. – Ist … billig?",
      "tr": "… ucuz. – … ucuz mu?"
+    },
+    {
+     "de": "Wie ist Ihre Postleitzahl?",
+     "tr": "Posta kodunuz ne?"
     }
    ],
    "gorev_cumleleri": [
@@ -676,6 +708,28 @@
       "Wir gratulieren, Ioana!",
       "Ioana, wir gratulieren!",
       "Wir gratulieren dir, Ioana!"
+     ]
+    },
+    {
+     "kart": "lx:Postleitzahl",
+     "de": "Wie ist Ihre Postleitzahl?",
+     "tr": "Posta kodunuz ne?",
+     "accepted": [
+      "Wie ist Ihre Postleitzahl?",
+      "Wie ist Ihre Postleitzahl, bitte?",
+      "Und wie ist Ihre Postleitzahl?"
+     ]
+    },
+    {
+     "kart": "lx:Postleitzahl",
+     "de": "Die Postleitzahl ist acht, fünf, null, vier, neun.",
+     "tr": "Posta kodu sekiz, beş, sıfır, dört, dokuz.",
+     "accepted": [
+      "Die Postleitzahl ist acht, fünf, null, vier, neun.",
+      "Die Postleitzahl ist acht fünf null vier neun.",
+      "Postleitzahl: acht, fünf, null, vier, neun.",
+      "Meine Postleitzahl ist acht, fünf, null, vier, neun.",
+      "Die Postleitzahl ist fünfundachtzig, null, neunundvierzig."
      ]
     }
    ],
@@ -1935,11 +1989,26 @@
      "Grüß Gott, hier ist {name}. Ist das Hemd noch da?"
     ],
     "why_tr": "Önce **hier ist** ve adın. Sonra **Ist das Hemd noch da?** diye sor."
+   },
+   {
+    "id": "m1:16:s12",
+    "k": "guided_response",
+    "situation_tr": "Kursta arkadaşın Ioana'nın kayıt formunu dolduruyorsun. Adını yazdın. Şimdi ona soyadını ve posta kodunu sor. Ona sen dersin.",
+    "prompt_de": "Ja, bitte? Was noch?",
+    "accepted": [
+     "Wie ist dein Familienname? Und wie ist deine Postleitzahl?",
+     "Wie ist dein Familienname? Wie ist deine Postleitzahl?",
+     "Und dein Familienname? Und deine Postleitzahl?",
+     "Wie ist dein Familienname, bitte? Und deine Postleitzahl?",
+     "Dein Familienname, bitte? Und die Postleitzahl?"
+    ],
+    "why_tr": "**Familienname** soyadı, **Postleitzahl** posta kodu. Arkadaşına **dein Familienname** ve **deine Postleitzahl** dersin."
    }
   ],
   "sesli": [
    "m1:16:s9",
-   "m1:16:s10"
+   "m1:16:s10",
+   "m1:16:s12"
   ],
   "dikte": [
    "m1:16:s1",

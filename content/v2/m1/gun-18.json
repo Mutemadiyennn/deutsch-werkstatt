@@ -129,7 +129,9 @@
   "lx:anderer",
   "lx:Mann",
   "lx:leben",
-  "lx:vielleicht"
+  "lx:vielleicht",
+  "lx:Post",
+  "lx:Brief"
  ],
  "halkalar": [
   {
@@ -330,7 +332,9 @@
     "lx:anderer",
     "lx:glauben",
     "lx:finden",
-    "lx:leben"
+    "lx:leben",
+    "lx:Post",
+    "lx:Brief"
    ],
    "kaliplar": [
     {
@@ -364,6 +368,10 @@
     {
      "de": "unser Kurs – unser Chef",
      "tr": "kursumuz – şefimiz"
+    },
+    {
+     "de": "der Brief – die Post",
+     "tr": "mektup – posta"
     }
    ],
    "gorev_cumleleri": [
@@ -535,6 +543,46 @@
       "Ich glaube, unser Chef hat im Januar Urlaub.",
       "Unser Chef hat im Januar Urlaub, glaube ich.",
       "Ich glaube, im Januar hat unser Chef Urlaub."
+     ]
+    },
+    {
+     "kart": "lx:Brief",
+     "de": "Ich finde den Brief nicht.",
+     "tr": "Mektubu bulamıyorum.",
+     "accepted": [
+      "Ich finde den Brief nicht.",
+      "Ich finde den Brief nicht!",
+      "Den Brief finde ich nicht."
+     ]
+    },
+    {
+     "kart": "lx:Brief",
+     "de": "Ich glaube, der Brief ist da.",
+     "tr": "Sanırım mektup geldi.",
+     "accepted": [
+      "Ich glaube, der Brief ist da.",
+      "Ich glaube, der Brief ist schon da.",
+      "Der Brief ist da, glaube ich."
+     ]
+    },
+    {
+     "kart": "lx:Post",
+     "de": "Die Post kommt heute nicht.",
+     "tr": "Posta bugün gelmiyor.",
+     "accepted": [
+      "Die Post kommt heute nicht.",
+      "Heute kommt die Post nicht.",
+      "Die Post kommt heute nicht!"
+     ]
+    },
+    {
+     "kart": "lx:Post",
+     "de": "Ich glaube, die Post kommt um zehn.",
+     "tr": "Sanırım posta saat onda geliyor.",
+     "accepted": [
+      "Ich glaube, die Post kommt um zehn.",
+      "Ich glaube, die Post kommt um zehn Uhr.",
+      "Die Post kommt um zehn, glaube ich."
      ]
     }
    ],
@@ -1851,11 +1899,26 @@
      "Hallo Luka, hier ist {name}. Geht es am Freitag um vier?"
     ],
     "why_tr": "Önce adını söyle. Sonra günü **am** ile, saati **um** ile söyle."
+   },
+   {
+    "id": "m1:18:s12",
+    "k": "guided_response",
+    "situation_tr": "Komşun soruyor: mektup geldi mi? Mektubu bulamadığını söyle. Sonra postanın bugün gelmediğini sandığını ekle.",
+    "prompt_de": "Ist der Brief da?",
+    "accepted": [
+     "Ich finde den Brief nicht. Ich glaube, die Post kommt heute nicht.",
+     "Ich finde den Brief nicht. Die Post kommt heute nicht, glaube ich.",
+     "Nein, ich finde den Brief nicht. Ich glaube, die Post kommt heute nicht.",
+     "Ich finde den Brief nicht. Ich glaube, heute kommt die Post nicht.",
+     "Nein, ich finde den Brief nicht. Die Post kommt heute nicht, glaube ich."
+    ],
+    "why_tr": "**Ich finde den Brief nicht** mektubu bulamıyorum demek. **Ich glaube** sanırım demek."
    }
   ],
   "sesli": [
    "m1:18:s9",
-   "m1:18:s10"
+   "m1:18:s10",
+   "m1:18:s12"
   ],
   "dikte": [
    "m1:18:s1",

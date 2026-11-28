@@ -16,7 +16,7 @@
   "2. Hafta: omurganın her k1_aralik grubu için o grubun, sıra aralığındaki, öğretilmemiş, daha önce atanmamış, takvim kolunda olmayan kartları; K1 sırasıyla; adet kadar. r0 grubu r0:* gruplarının tamamıdır. 2. haftanın ilk grubu omurganın 8. gün listesidir.",
   "3. Gün: gunler[].kelime.adet kadar. Önce günün başlığında ya da derslerinin grammar.json kaydında (başlık, tablo, örnek cümle; Türkçe açıklama sayılmaz) tam sözcük olarak geçen kartlar ve dersin K1 grubundaki kartlar (r0:10-buchstabieren ↔ r0:heceleme), en erken uyan güne; kalanı K1 sırasıyla, gün sırasıyla. 8. gün omurgadaki listesinin kalanını öğretir.",
   "4. Dilbilimci gün sırası denetimi: bulgular yalnız aynı hafta içinde gün değiştirerek düzeltilir (duzeltmeler alanı).",
-  "5. Kart ve çerçeve (PM 7088230583 md. 1, PM-047 §2): kartlar = kartMi (card:false değil ve tür det/pron/conj/prep/particle/num değil) ya da sözlükte henüz kaydı olmayan kimlik; cerceve = öteki işlev sözcükleri. Hafta kümesi kuralı yalnız kartlar içindir. cerceve sözcüğü yeni_kartlar'a yazılmaz, ama o hafta bir kalıpta ya da dil noktasında gösterilmeden kullanılamaz. Boşalan yer doldurulmaz; planlanan_yeni üst sınırdır. sozlukte_yok: registry/lexicon/batch-*.json içinde derin kaydı olmayan kimlik; işaretli kimlik (kimlik_isaretleri) lex kaydı girene kadar günün en sonuna bırakılır. Şu an 0: tablodaki 13 kimlik batch-015 ile sözlüğe girdi (İÇ-K2). İstisna (PM-148 md. 3): deneme sınavının metin türü (tabela, anons) için A2'den öne alınan kartlar hafta kümesine eklenir; her biri duzeltmeler'de yazılıdır."
+  "5. Kart ve çerçeve (PM 7088230583 md. 1, PM-047 §2): kartlar = kartMi (card:false değil ve tür det/pron/conj/prep/particle/num değil) ya da sözlükte henüz kaydı olmayan kimlik; cerceve = öteki işlev sözcükleri. Hafta kümesi kuralı yalnız kartlar içindir. cerceve sözcüğü yeni_kartlar'a yazılmaz, ama o hafta bir kalıpta ya da dil noktasında gösterilmeden kullanılamaz. Boşalan yer doldurulmaz; planlanan_yeni üst sınırdır. sozlukte_yok: registry/lexicon/batch-*.json içinde derin kaydı olmayan kimlik; işaretli kimlik (kimlik_isaretleri) lex kaydı girene kadar günün en sonuna bırakılır. Şu an 0: tablodaki 13 kimlik batch-015 ile sözlüğe girdi (İÇ-K2). İstisna (PM-148 md. 3): deneme sınavının metin türü (tabela, anons; P1-3) ve konu sözcükleri (kahvaltı, form, posta; P1-4) için A2'den öne alınan kartlar hafta kümesine eklenir; her biri duzeltmeler'de yazılıdır."
  ],
  "takaslar": {
   "not_tr": "main'deki gun-0N.json dosyalarında takas yok; bilinen takaslar halka dalında duruyor (PM-090 md. 1: tablo onları hesaba katar). one_gelen kartlar 1. haftada öğretilmiş sayılır ve 8. günden düşer. hafta_ici takaslar 1. haftanın içinde kalır, tabloyu değiştirmez.",
@@ -302,15 +302,15 @@
     8,
     14
    ],
-   "adet": 72,
+   "adet": 74,
    "cerceve_adet": 35,
    "onceki_adet": 106,
    "planlanan_yeni": 115,
-   "fark": -44,
-   "birikimli": 270,
+   "fark": -42,
+   "birikimli": 272,
    "omurga_birikimli": 270,
-   "birikimli_fark": 0,
-   "kart_birikimli": 194,
+   "birikimli_fark": 2,
+   "kart_birikimli": 196,
    "gruplar": [
     {
      "grup": "öne çekilen küçük sözcükler (gün 8)",
@@ -351,9 +351,16 @@
      "omurga_adet": 23,
      "aralikta_aday": 23,
      "alinan": 23
+    },
+    {
+     "grup": "PM-148 md. 3: A2'den öne alınan sınav konu kartları",
+     "sira": null,
+     "omurga_adet": 0,
+     "aralikta_aday": 2,
+     "alinan": 2
     }
    ],
-   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123). 2. hafta ayrıca −9: omurganın 8. gün listesindeki 9 kart (noch, schon, nur, gern, dann, oft, sehr, Euro, Cent) PM kararı F2 ile 4.–6. güne çıktı.",
+   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123). 2. hafta ayrıca −9: omurganın 8. gün listesindeki 9 kart (noch, schon, nur, gern, dann, oft, sehr, Euro, Cent) PM kararı F2 ile 4.–6. güne çıktı. PM-148 md. 3 (DENETİM-A1 P1-4): 2 sınav konu kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı.",
    "kartlar": [
     "lx:lange",
     "lx:erst",
@@ -425,7 +432,9 @@
     "lx:geben",
     "lx:Mal",
     "lx:hören",
-    "lx:denken"
+    "lx:denken",
+    "lx:Frühstück",
+    "lx:Tee"
    ],
    "cerceve": [
     "lx:der",
@@ -472,15 +481,15 @@
     15,
     21
    ],
-   "adet": 82,
+   "adet": 86,
    "cerceve_adet": 14,
    "onceki_adet": 96,
    "planlanan_yeni": 95,
-   "fark": -13,
-   "birikimli": 366,
+   "fark": -9,
+   "birikimli": 372,
    "omurga_birikimli": 365,
-   "birikimli_fark": 1,
-   "kart_birikimli": 276,
+   "birikimli_fark": 7,
+   "kart_birikimli": 282,
    "gruplar": [
     {
      "grup": "r0",
@@ -538,9 +547,16 @@
      "omurga_adet": 0,
      "aralikta_aday": 1,
      "alinan": 1
+    },
+    {
+     "grup": "PM-148 md. 3: A2'den öne alınan sınav konu kartları",
+     "sira": null,
+     "omurga_adet": 0,
+     "aralikta_aday": 4,
+     "alinan": 4
     }
    ],
-   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123).  PM-148 md. 3 (DENETİM-A1 P1-3): 1 tabela ve anons kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı.",
+   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123).  PM-148 md. 3 (DENETİM-A1 P1-3): 1 tabela ve anons kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı. PM-148 md. 3 (DENETİM-A1 P1-4): 4 sınav konu kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı.",
    "kartlar": [
     "lx:krank",
     "lx:nochmal",
@@ -623,7 +639,11 @@
     "lx:genau",
     "lx:Vater",
     "lx:passieren",
-    "lx:Information"
+    "lx:Information",
+    "lx:Familienname",
+    "lx:Postleitzahl",
+    "lx:Post",
+    "lx:Brief"
    ],
    "cerceve": [
     "lx:vor",
@@ -654,10 +674,10 @@
    "onceki_adet": 97,
    "planlanan_yeni": 90,
    "fark": 0,
-   "birikimli": 463,
+   "birikimli": 469,
    "omurga_birikimli": 455,
-   "birikimli_fark": 8,
-   "kart_birikimli": 366,
+   "birikimli_fark": 14,
+   "kart_birikimli": 372,
    "gruplar": [
     {
      "grup": "ihtiyac:wohnen",
@@ -822,10 +842,10 @@
    "onceki_adet": 87,
    "planlanan_yeni": 85,
    "fark": 0,
-   "birikimli": 550,
+   "birikimli": 556,
    "omurga_birikimli": 540,
-   "birikimli_fark": 10,
-   "kart_birikimli": 451,
+   "birikimli_fark": 16,
+   "kart_birikimli": 457,
    "gruplar": [
     {
      "grup": "ihtiyac:verkehr",
@@ -990,10 +1010,10 @@
    "onceki_adet": 60,
    "planlanan_yeni": 60,
    "fark": 0,
-   "birikimli": 610,
+   "birikimli": 616,
    "omurga_birikimli": 600,
-   "birikimli_fark": 10,
-   "kart_birikimli": 511,
+   "birikimli_fark": 16,
+   "kart_birikimli": 517,
    "gruplar": [
     {
      "grup": "senaryo",
@@ -1113,10 +1133,10 @@
    "onceki_adet": 82,
    "planlanan_yeni": 80,
    "fark": 0,
-   "birikimli": 692,
+   "birikimli": 698,
    "omurga_birikimli": 680,
-   "birikimli_fark": 12,
-   "kart_birikimli": 591,
+   "birikimli_fark": 18,
+   "kart_birikimli": 597,
    "gruplar": [
     {
      "grup": "ihtiyac:arzt",
@@ -1266,10 +1286,10 @@
    "onceki_adet": 15,
    "planlanan_yeni": 15,
    "fark": 0,
-   "birikimli": 707,
+   "birikimli": 713,
    "omurga_birikimli": 695,
-   "birikimli_fark": 12,
-   "kart_birikimli": 606,
+   "birikimli_fark": 18,
+   "kart_birikimli": 612,
    "gruplar": [
     {
      "grup": "v1-A2",
@@ -1422,7 +1442,7 @@
     "gr:a1-03:t3",
     "gr:a1-03:t4"
    ],
-   "adet": 10,
+   "adet": 12,
    "omurga_adet": 18,
    "derse_ait": 0,
    "kartlar": [
@@ -1435,7 +1455,9 @@
     "lx:Bus",
     "lx:reparieren",
     "lx:Gast",
-    "lx:sehen"
+    "lx:sehen",
+    "lx:Frühstück",
+    "lx:Tee"
    ],
    "cerceve_adet": 8,
    "cerceve": [
@@ -1589,7 +1611,7 @@
     "gr:a1-12:t5",
     "r0:10-buchstabieren"
    ],
-   "adet": 15,
+   "adet": 17,
    "omurga_adet": 16,
    "derse_ait": 3,
    "kartlar": [
@@ -1607,7 +1629,9 @@
     "lx:billig",
     "lx:hell",
     "lx:Mantel",
-    "lx:Schrank"
+    "lx:Schrank",
+    "lx:Familienname",
+    "lx:Postleitzahl"
    ],
    "cerceve_adet": 1,
    "cerceve": [
@@ -1658,7 +1682,7 @@
     "gr:a1-05:t3",
     "gr:a1-12:t3"
    ],
-   "adet": 8,
+   "adet": 10,
    "omurga_adet": 14,
    "derse_ait": 0,
    "kartlar": [
@@ -1669,7 +1693,9 @@
     "lx:anderer",
     "lx:Mann",
     "lx:leben",
-    "lx:vielleicht"
+    "lx:vielleicht",
+    "lx:Post",
+    "lx:Brief"
    ],
    "cerceve_adet": 6,
    "cerceve": [
@@ -2849,6 +2875,42 @@
    "onceki_gun": null,
    "yeni_gun": 49,
    "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-3): tabela ve anons sözcüğü; A1 deneme sınavında okunuyor ya da duyuluyor, önce öğretilmeli. A2 tablosunda 61. günde de duruyor (orada artık tekrar)."
+  },
+  {
+   "kart": "lx:Frühstück",
+   "onceki_gun": null,
+   "yeni_gun": 11,
+   "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-4): sınav konu sözcüğü (kahvaltı); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosunda 144. günde de duruyor (orada artık tekrar)."
+  },
+  {
+   "kart": "lx:Tee",
+   "onceki_gun": null,
+   "yeni_gun": 11,
+   "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-4): sınav konu sözcüğü (kahvaltı ve içecek); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosunda 129. günde de duruyor (orada artık tekrar)."
+  },
+  {
+   "kart": "lx:Familienname",
+   "onceki_gun": null,
+   "yeni_gun": 16,
+   "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-4): sınav konu sözcüğü (form ve kendini tanıtma); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosunda 94. günde de duruyor (orada artık tekrar)."
+  },
+  {
+   "kart": "lx:Postleitzahl",
+   "onceki_gun": null,
+   "yeni_gun": 16,
+   "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-4): sınav konu sözcüğü (form ve adres); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosunda 146. günde de duruyor (orada artık tekrar)."
+  },
+  {
+   "kart": "lx:Post",
+   "onceki_gun": null,
+   "yeni_gun": 18,
+   "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-4): sınav konu sözcüğü (posta ve mektup); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosunda 128. günde de duruyor (orada artık tekrar)."
+  },
+  {
+   "kart": "lx:Brief",
+   "onceki_gun": null,
+   "yeni_gun": 18,
+   "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-4): sınav konu sözcüğü (posta ve mektup); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosunda 141. günde de duruyor (orada artık tekrar)."
   }
  ],
  "hafta_siniri_notlari": {
@@ -2962,7 +3024,7 @@
   "kartlarda_kart_olmayan": 0,
   "cercevede_kart": 0,
   "ust_siniri_asan_hafta": 0,
-  "kart_toplam": 483,
+  "kart_toplam": 489,
   "cerceve_toplam": 60,
   "sozlukte_olmayan": 0
  },
