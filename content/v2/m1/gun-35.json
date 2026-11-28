@@ -1206,7 +1206,7 @@
     "why_tr": "**fängt** ikinci yerde, **an** en sonda: **Die Arbeit fängt um sieben Uhr an.**"
    },
    { "id": "m1:35:o5", "k": "guided_response", "situation_tr": "Tobi notu okumadı. Pazartesi işin kaçta başladığını soruyor.", "prompt_de": "Wann fängt die Arbeit am Montag an?",
-     "accepted": ["Um sieben Uhr.", "Am Montag um sieben.", "Die Arbeit fängt um sieben Uhr an.", "Um sieben.", "Sie fängt um sieben an."] },
+     "accepted": ["Um sieben Uhr.", "Am Montag um sieben.", "Die Arbeit fängt um sieben Uhr an.", "Um sieben.", "Sie fängt um sieben an.", "Am Montag um sieben Uhr."] },
    { "id": "m1:35:o6", "k": "guided_response", "situation_tr": "Tobi öğlen ne olduğunu soruyor.", "prompt_de": "Und am Mittag?",
      "accepted": ["Wir essen zusammen.", "Am Mittag essen wir zusammen.", "Wir essen am Mittag zusammen.", "Am Mittag essen wir alle zusammen.", "Wir essen zusammen, Tobi."] },
    { "id": "m1:35:o7", "k": "guided_response", "situation_tr": "Tobi teknisyenin kaçta geleceğini soruyor.", "prompt_de": "Wann kommt der Techniker?",
@@ -1415,12 +1415,12 @@
     {
       "id": "m1:35:k2",
       "durum_tr": "Bir arkadaşın telefonda pazar planını soruyor.",
-      "gorev_tr": "Öğleden önce ve öğleden sonra ne yaptığını söyle. Sonra onu da çağır.",
+      "gorev_tr": "Öğleden önce ve öğleden sonra ne yapacağını söyle. Sonra onu da çağır.",
       "soru_de": "Was machst du am Sonntag?",
       "en_az_cumle": 3,
       "hedefler": [
-        {"id": "h1", "tr": "öğleden önce ne yaptığını söyle", "kaliplar": ["Am Vormittag ___ ich ___.", "Am Vormittag kaufe ich ein.", "Am Vormittag ___ ich."]},
-        {"id": "h2", "tr": "öğleden sonra ne yaptığını söyle", "kaliplar": ["Am Nachmittag ___ ich ___.", "Am Nachmittag fahre ich ___.", "Am Nachmittag ___ ich."]},
+        {"id": "h1", "tr": "öğleden önce ne yapacağını söyle", "kaliplar": ["Am Vormittag ___ ich ___.", "Am Vormittag kaufe ich ein.", "Am Vormittag ___ ich."]},
+        {"id": "h2", "tr": "öğleden sonra ne yapacağını söyle", "kaliplar": ["Am Nachmittag ___ ich ___.", "Am Nachmittag fahre ich ___.", "Am Nachmittag ___ ich."]},
         {"id": "h3", "tr": "onu da çağır", "kaliplar": ["Kommst du mit?", "Hast du Zeit?", "Hast du Lust?"]}
       ],
       "ornek_de": "Am Vormittag kaufe ich ein. Am Nachmittag fahre ich zu Ioana. Kommst du mit?",

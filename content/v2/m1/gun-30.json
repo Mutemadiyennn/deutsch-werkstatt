@@ -1645,7 +1645,7 @@
     ]
    },
    { "id": "m1:30:o8", "k": "guided_response", "situation_tr": "Tobi Derya'nın doktor randevusunu soruyor. Derya'nın planına göre cevap ver.", "prompt_de": "Wann ist Derya bei Dr. Weber?",
-     "accepted": ["Am Dienstag um zehn Uhr.", "Am Dienstag um zehn.", "Dienstag, zehn Uhr.", "Sie hat am Dienstag um zehn Uhr einen Termin.", "Am Dienstag."] },
+     "accepted": ["Am Dienstag um zehn Uhr.", "Am Dienstag um zehn.", "Dienstag, zehn Uhr.", "Sie hat am Dienstag um zehn Uhr einen Termin.", "Am Dienstag.", "Sie hat am Dienstag einen Termin.", "Am Dienstag um zehn hat sie einen Termin."] },
    { "id": "m1:30:o9", "k": "guided_response", "situation_tr": "Biri marketin cumartesi kaça kadar açık olduğunu soruyor. Tabelaya göre cevap ver.", "prompt_de": "Und am Samstag? Bis wann?",
      "accepted": ["Bis vierzehn Uhr.", "Am Samstag bis vierzehn Uhr.", "Von sieben bis vierzehn Uhr.", "Bis zwei Uhr.", "Am Samstag von sieben bis vierzehn Uhr."] },
    { "id": "m1:30:o10", "k": "guided_response", "situation_tr": "Markette biri içeceklerin nerede olduğunu soruyor. Tabelaya göre cevap ver.", "prompt_de": "Wo sind die Getränke?",
@@ -1838,7 +1838,7 @@
     {
       "id": "m1:30:k1",
       "durum_tr": "Şefin telefonda gelecek hafta hangi günler çalışabileceğini soruyor.",
-      "gorev_tr": "Hangi gün çalıştığını, hangi gün işin ya da randevun olduğunu söyle. Bir gün daha söyle.",
+      "gorev_tr": "Hangi günler çalışabileceğini ve hangi gün randevun olduğunu ya da vaktin olmadığını söyle. En az üç gün söyle.",
       "soru_de": "Wann können Sie nächste Woche arbeiten?",
       "konusan": "ch:wimmer",
       "en_az_cumle": 3,
@@ -1852,12 +1852,12 @@
     {
       "id": "m1:30:k2",
       "durum_tr": "Kursta öğretmen hafta sonu planını soruyor.",
-      "gorev_tr": "Cumartesi ve pazar ne yaptığını söyle.",
+      "gorev_tr": "Cumartesi ve pazar ne yapacağını söyle.",
       "soru_de": "Was machen Sie am Wochenende?",
       "en_az_cumle": 2,
       "hedefler": [
-        {"id": "h1", "tr": "cumartesi ne yaptığını söyle", "kaliplar": ["Am Samstag ___ ich ___.", "Am Samstag fahre ich ___.", "Am Samstag gehe ich ___."]},
-        {"id": "h2", "tr": "pazar ne yaptığını söyle", "kaliplar": ["Am Sonntag ___ ich ___.", "Am Sonntag fahre ich ___.", "Am Sonntag gehe ich ___."]}
+        {"id": "h1", "tr": "cumartesi ne yapacağını söyle", "kaliplar": ["Am Samstag ___ ich ___.", "Am Samstag fahre ich ___.", "Am Samstag gehe ich ___."]},
+        {"id": "h2", "tr": "pazar ne yapacağını söyle", "kaliplar": ["Am Sonntag ___ ich ___.", "Am Sonntag fahre ich ___.", "Am Sonntag gehe ich ___."]}
       ],
       "ornek_de": "Am Samstag arbeite ich bis zwölf Uhr. Am Sonntag fahre ich zu Ioana.",
       "ornek_tr": "Cumartesi saat on ikiye kadar çalışıyorum. Pazar Ioana'ya gidiyorum."

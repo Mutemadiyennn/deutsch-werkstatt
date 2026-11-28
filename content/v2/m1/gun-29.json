@@ -1767,13 +1767,13 @@
     "why_tr": "Bu akşam derken **heute Abend** dersin."
    },
    { "id": "m1:29:o6", "k": "guided_response", "situation_tr": "Şef Tobi'yi soruyor. Tobi'nin mesajına göre cevap ver.", "prompt_de": "Wo ist Tobi heute?",
-     "accepted": ["Tobi ist krank.", "Er ist krank.", "Er ist krank. Er geht in die Sprechstunde.", "Er ist krank. Sein Hals tut weh.", "Tobi ist krank. Er hat Schnupfen."] },
+     "accepted": ["Tobi ist krank.", "Er ist krank.", "Er ist krank. Er geht in die Sprechstunde.", "Er ist krank. Sein Hals tut weh.", "Tobi ist krank. Er hat Schnupfen.", "Er ist beim Arzt.", "Er ist krank. Er ist beim Arzt.", "Tobi ist krank. Er ist beim Arzt."] },
    { "id": "m1:29:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin yarın gelip gelmeyeceğini soruyor.", "prompt_de": "Kommt er morgen?",
-     "accepted": ["Vielleicht.", "Morgen kommt er vielleicht wieder.", "Er kommt morgen vielleicht wieder.", "Vielleicht morgen.", "Vielleicht kommt er morgen wieder."] },
+     "accepted": ["Vielleicht.", "Morgen kommt er vielleicht wieder.", "Er kommt morgen vielleicht wieder.", "Vielleicht morgen.", "Vielleicht kommt er morgen wieder.", "Ja, vielleicht.", "Er kommt vielleicht morgen."] },
    { "id": "m1:29:o8", "k": "guided_response", "situation_tr": "Derya, Tobi'nin bu sabah nereye gittiğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Wohin geht Tobi um acht?",
-     "accepted": ["In die Sprechstunde.", "Um acht geht er in die Sprechstunde.", "Er geht in die Sprechstunde.", "Zum Arzt, in die Sprechstunde.", "Tobi geht um acht in die Sprechstunde."] },
+     "accepted": ["In die Sprechstunde.", "Um acht geht er in die Sprechstunde.", "Er geht in die Sprechstunde.", "Zum Arzt, in die Sprechstunde.", "Tobi geht um acht in die Sprechstunde.", "Zum Arzt.", "Er geht zum Arzt."] },
    { "id": "m1:29:o9", "k": "guided_response", "situation_tr": "Derya Tobi'nin neyi olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Tobi?",
-     "accepted": ["Er hat Schnupfen und sein Hals tut weh.", "Er hat Schnupfen.", "Schnupfen. Und sein Hals tut weh.", "Tobi hat Schnupfen.", "Er ist krank. Er hat Schnupfen."] }
+     "accepted": ["Er hat Schnupfen und sein Hals tut weh.", "Er hat Schnupfen.", "Schnupfen. Und sein Hals tut weh.", "Tobi hat Schnupfen.", "Er ist krank. Er hat Schnupfen.", "Er hat Schnupfen. Sein Hals tut weh.", "Er hat Schnupfen und Halsschmerzen."] }
   ]
  },
  "gun_sinavi": {
@@ -1943,13 +1943,13 @@
   "serbest_konus": [
     {
       "id": "m1:29:k1",
-      "durum_tr": "İlk iş gününde yeni bir iş arkadaşı sabah rutinini soruyor.",
+      "durum_tr": "Molada yeni bir iş arkadaşın sabah rutinini soruyor.",
       "gorev_tr": "Sabah kaçta kalktığını ve kaçta çalışmaya başladığını söyle.",
       "soru_de": "Und am Montag? Wann stehst du auf?",
       "en_az_cumle": 2,
       "hedefler": [
         {"id": "h1", "tr": "kaçta kalktığını söyle", "kaliplar": ["Am Montag stehe ich um ___ auf.", "Um ___ stehe ich auf.", "Ich stehe um ___ auf."]},
-        {"id": "h2", "tr": "işin kaçta başladığını söyle", "kaliplar": ["Am Montag arbeite ich um ___.", "Um ___ arbeite ich.", "Die Arbeit ist um ___."]}
+        {"id": "h2", "tr": "işin kaçta başladığını söyle", "kaliplar": ["Am Montag arbeite ich um ___.", "Um ___ arbeite ich.", "Die Arbeit fängt um ___ an.", "Ich fange um ___ an.", "Ich arbeite ab ___."]}
       ],
       "ornek_de": "Um fünf stehe ich auf. Um sechs arbeite ich.",
       "ornek_tr": "Beşte kalkıyorum. Altıda işteyim."
