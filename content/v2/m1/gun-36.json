@@ -49,7 +49,8 @@
   "lx:Spaß",
   "lx:Freundin",
   "lx:besuchen",
-  "lx:Person"
+  "lx:Person",
+  "lx:Reise"
  ],
  "halkalar": [
   {
@@ -239,7 +240,8 @@
     "lx:Spaß",
     "lx:Freundin",
     "lx:besuchen",
-    "lx:Person"
+    "lx:Person",
+    "lx:Reise"
    ],
    "kaliplar": [
     {
@@ -249,6 +251,10 @@
     {
      "de": "Ich habe … besucht. – Wir haben … gefeiert.",
      "tr": "… ziyaret ettim. – … kutladık."
+    },
+    {
+     "de": "Wie war die Reise? – Gute Reise!",
+     "tr": "Yolculuk nasıldı? – İyi yolculuklar!"
     }
    ],
    "dersten_sonra": true,
@@ -351,6 +357,26 @@
       "Der Kuchen war für zwölf Personen.",
       "Der Kuchen war für 12 Personen.",
       "Für zwölf Personen war der Kuchen."
+     ]
+    },
+    {
+     "kart": "lx:Reise",
+     "de": "Die Reise war lang, aber schön.",
+     "tr": "Yolculuk uzundu ama güzeldi.",
+     "accepted": [
+      "Die Reise war lang, aber schön.",
+      "Die Reise war lang aber schön.",
+      "Die Reise war lang, aber sehr schön."
+     ]
+    },
+    {
+     "kart": "lx:Reise",
+     "de": "Wie war die Reise?",
+     "tr": "Yolculuk nasıldı?",
+     "accepted": [
+      "Wie war die Reise?",
+      "Und, wie war die Reise?",
+      "Wie war deine Reise?"
      ]
     }
    ],

@@ -49,7 +49,8 @@
   "lx:Hilfe",
   "lx:Dank",
   "lx:wichtig",
-  "lx:Auge"
+  "lx:Auge",
+  "lx:Kino"
  ],
  "halkalar": [
   {
@@ -248,7 +249,8 @@
     "lx:Baby",
     "lx:schlecht",
     "lx:letzter",
-    "lx:Wand"
+    "lx:Wand",
+    "lx:Kino"
    ],
    "kaliplar": [
     {
@@ -262,6 +264,10 @@
     {
      "de": "an der Wand",
      "tr": "duvarda"
+    },
+    {
+     "de": "ins Kino gehen – im Kino",
+     "tr": "sinemaya gitmek – sinemada"
     }
    ],
    "dersten_sonra": true,
@@ -344,6 +350,26 @@
       "Der Fahrplan ist dort an der Wand.",
       "Dort an der Wand ist der Fahrplan.",
       "Der Fahrplan hängt dort an der Wand."
+     ]
+    },
+    {
+     "kart": "lx:Kino",
+     "de": "Am Freitag gehen wir ins Kino.",
+     "tr": "Cuma sinemaya gidiyoruz.",
+     "accepted": [
+      "Am Freitag gehen wir ins Kino.",
+      "Wir gehen am Freitag ins Kino.",
+      "Am Freitag gehen wir zusammen ins Kino."
+     ]
+    },
+    {
+     "kart": "lx:Kino",
+     "de": "Gehst du gern ins Kino?",
+     "tr": "Sinemaya gitmeyi sever misin?",
+     "accepted": [
+      "Gehst du gern ins Kino?",
+      "Gehst du gerne ins Kino?",
+      "Sag mal, gehst du gern ins Kino?"
      ]
     }
    ],

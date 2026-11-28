@@ -864,15 +864,15 @@
     29,
     35
    ],
-   "adet": 85,
+   "adet": 87,
    "cerceve_adet": 2,
    "onceki_adet": 87,
    "planlanan_yeni": 85,
-   "fark": 0,
-   "birikimli": 568,
+   "fark": 2,
+   "birikimli": 570,
    "omurga_birikimli": 540,
-   "birikimli_fark": 28,
-   "kart_birikimli": 470,
+   "birikimli_fark": 30,
+   "kart_birikimli": 472,
    "gruplar": [
     {
      "grup": "ihtiyac:verkehr",
@@ -930,9 +930,16 @@
      "omurga_adet": 0,
      "aralikta_aday": 2,
      "alinan": 2
+    },
+    {
+     "grup": "PM-157 md. 3: P1-4 sınav konu kartları (üst sınır +2)",
+     "sira": null,
+     "omurga_adet": 0,
+     "aralikta_aday": 2,
+     "alinan": 2
     }
    ],
-   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123).  PM-148 md. 3 (DENETİM-A1 P1-3): 2 tabela ve anons kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı.",
+   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123).  PM-148 md. 3 (DENETİM-A1 P1-3): 2 tabela ve anons kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı. PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): 2 sınav konu kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır yalnız bu kartlar için +2 aşıldı (PM-157 md. 3 izni, en çok +2).",
    "kartlar": [
     "lx:Bratwurst",
     "lx:Dialekt",
@@ -1018,7 +1025,9 @@
     "lx:Mama",
     "lx:gefallen",
     "lx:Gleis",
-    "lx:Linie"
+    "lx:Linie",
+    "lx:Kino",
+    "lx:Bank"
    ],
    "cerceve": [
     "lx:beim",
@@ -1032,15 +1041,15 @@
     36,
     42
    ],
-   "adet": 60,
+   "adet": 62,
    "cerceve_adet": 0,
    "onceki_adet": 60,
    "planlanan_yeni": 60,
-   "fark": 0,
-   "birikimli": 628,
+   "fark": 2,
+   "birikimli": 632,
    "omurga_birikimli": 600,
-   "birikimli_fark": 28,
-   "kart_birikimli": 530,
+   "birikimli_fark": 32,
+   "kart_birikimli": 534,
    "gruplar": [
     {
      "grup": "senaryo",
@@ -1081,9 +1090,16 @@
      "omurga_adet": 4,
      "aralikta_aday": 4,
      "alinan": 4
+    },
+    {
+     "grup": "PM-157 md. 3: P1-4 sınav konu kartları (üst sınır +2)",
+     "sira": null,
+     "omurga_adet": 0,
+     "aralikta_aday": 2,
+     "alinan": 2
     }
    ],
-   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123). ",
+   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123).  PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): 2 sınav konu kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır yalnız bu kartlar için +2 aşıldı (PM-157 md. 3 izni, en çok +2).",
    "kartlar": [
     "lx:Film",
     "lx:Versichertenkarte",
@@ -1144,7 +1160,9 @@
     "lx:Onkel",
     "lx:super",
     "lx:lustig",
-    "lx:Haar"
+    "lx:Haar",
+    "lx:Reise",
+    "lx:Flughafen"
    ],
    "cerceve": [],
    "sozlukte_yok": []
@@ -1155,15 +1173,15 @@
     43,
     49
    ],
-   "adet": 80,
+   "adet": 81,
    "cerceve_adet": 2,
    "onceki_adet": 82,
    "planlanan_yeni": 80,
-   "fark": 0,
-   "birikimli": 710,
+   "fark": 1,
+   "birikimli": 715,
    "omurga_birikimli": 680,
-   "birikimli_fark": 30,
-   "kart_birikimli": 610,
+   "birikimli_fark": 35,
+   "kart_birikimli": 615,
    "gruplar": [
     {
      "grup": "ihtiyac:arzt",
@@ -1211,9 +1229,16 @@
      "omurga_adet": 0,
      "aralikta_aday": 2,
      "alinan": 2
+    },
+    {
+     "grup": "PM-157 md. 3: P1-4 sınav konu kartları (üst sınır +2)",
+     "sira": null,
+     "omurga_adet": 0,
+     "aralikta_aday": 1,
+     "alinan": 1
     }
    ],
-   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123).  PM-148 md. 3 (DENETİM-A1 P1-3): 2 tabela ve anons kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı.",
+   "neden_tr": "Sayılar kartMi ölçüsüyle (PM 7088230583 md. 1): adet yalnız kartlar; cerceve ayrı sayılır. planlanan_yeni üst sınırdır, hedef değil; boşalan yer doldurulmadı, ileri haftadan kart çekilmedi. onceki_adet ve gruplar[].alinan: çerçeve sözcükleri dahil üretim sayısı. birikimli ve birikimli_fark omurga gibi çerçeve dahildir (1. haftadan 164); kart_birikimli yalnız kartlardır (1. haftadan 123).  PM-148 md. 3 (DENETİM-A1 P1-3): 2 tabela ve anons kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır aşılmadı. PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): 1 sınav konu kartı A2 tablosundan öne alındı (duzeltmeler); üst sınır yalnız bu kartlar için +1 aşıldı (PM-157 md. 3 izni, en çok +2).",
    "kartlar": [
     "lx:weh",
     "lx:lieber",
@@ -1294,7 +1319,8 @@
     "lx:Zug",
     "lx:Bier",
     "lx:Fahrgast",
-    "lx:halten"
+    "lx:halten",
+    "lx:Licht"
    ],
    "cerceve": [
     "lx:gegenüber",
@@ -1313,10 +1339,10 @@
    "onceki_adet": 15,
    "planlanan_yeni": 15,
    "fark": 0,
-   "birikimli": 725,
+   "birikimli": 730,
    "omurga_birikimli": 695,
-   "birikimli_fark": 30,
-   "kart_birikimli": 625,
+   "birikimli_fark": 35,
+   "kart_birikimli": 630,
    "gruplar": [
     {
      "grup": "v1-A2",
@@ -2156,7 +2182,7 @@
    "dersler": [
     "gr:a1-06:t3"
    ],
-   "adet": 13,
+   "adet": 14,
    "omurga_adet": 14,
    "derse_ait": 0,
    "kartlar": [
@@ -2172,7 +2198,8 @@
     "lx:nett",
     "lx:Baby",
     "lx:Dank",
-    "lx:egal"
+    "lx:egal",
+    "lx:Kino"
    ],
    "cerceve_adet": 1,
    "cerceve": [
@@ -2221,7 +2248,7 @@
     "gr:a1-11:t4",
     "gr:a1-11:t5"
    ],
-   "adet": 10,
+   "adet": 11,
    "omurga_adet": 10,
    "derse_ait": 5,
    "kartlar": [
@@ -2234,7 +2261,8 @@
     "lx:Polizei",
     "lx:Tochter",
     "lx:Arm",
-    "lx:Bett"
+    "lx:Bett",
+    "lx:Bank"
    ],
    "cerceve_adet": 0,
    "cerceve": [],
@@ -2266,7 +2294,7 @@
    "dersler": [
     "gr:a1-07:t2"
    ],
-   "adet": 13,
+   "adet": 14,
    "omurga_adet": 13,
    "derse_ait": 1,
    "kartlar": [
@@ -2282,7 +2310,8 @@
     "lx:fremd",
     "lx:Fahrkarte",
     "lx:abbiegen",
-    "lx:Foto"
+    "lx:Foto",
+    "lx:Reise"
    ],
    "cerceve_adet": 0,
    "cerceve": [],
@@ -2326,7 +2355,7 @@
     "gr:a2-01:t1",
     "dn:kaydet-dinle"
    ],
-   "adet": 10,
+   "adet": 11,
    "omurga_adet": 10,
    "derse_ait": 0,
    "kartlar": [
@@ -2339,7 +2368,8 @@
     "lx:manchmal",
     "lx:Schule",
     "lx:Hund",
-    "lx:Wiedersehen"
+    "lx:Wiedersehen",
+    "lx:Flughafen"
    ],
    "cerceve_adet": 0,
    "cerceve": [],
@@ -2609,7 +2639,7 @@
     "gr:a1-14:t2",
     "gr:a1-10:t3"
    ],
-   "adet": 10,
+   "adet": 11,
    "omurga_adet": 10,
    "derse_ait": 0,
    "kartlar": [
@@ -2622,7 +2652,8 @@
     "lx:deutsch",
     "lx:kennenlernen",
     "lx:Tasche",
-    "lx:Fenster"
+    "lx:Fenster",
+    "lx:Licht"
    ],
    "cerceve_adet": 0,
    "cerceve": [],
@@ -3022,6 +3053,36 @@
    "onceki_gun": null,
    "yeni_gun": 19,
    "neden_tr": "PM-148 md. 3 (DENETİM-A1 P1-4, 2. paket dilim 3): sınav konu sözcüğü (boş zaman; \"Er sieht Fußball.\"); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. Sözlüğe batch-019 ile girdi (A2 tablosunda yok)."
+  },
+  {
+   "kart": "lx:Kino",
+   "onceki_gun": null,
+   "yeni_gun": 32,
+   "neden_tr": "PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): sınav konu sözcüğü (sinema; \"Gehst du gern ins Kino?\"); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosundan çıktı (kural 8, a1e_tasinan)."
+  },
+  {
+   "kart": "lx:Bank",
+   "onceki_gun": null,
+   "yeni_gun": 34,
+   "neden_tr": "PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): sınav konu sözcüğü (banka; \"Wo ist die Bank?\"); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosundan çıktı (kural 8, a1e_tasinan)."
+  },
+  {
+   "kart": "lx:Reise",
+   "onceki_gun": null,
+   "yeni_gun": 36,
+   "neden_tr": "PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): sınav konu sözcüğü (yolculuk; \"Wie war die Reise?\"); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosundan çıktı (kural 8, a1e_tasinan)."
+  },
+  {
+   "kart": "lx:Flughafen",
+   "onceki_gun": null,
+   "yeni_gun": 38,
+   "neden_tr": "PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): sınav konu sözcüğü (havaalanı; \"Wie komme ich zum Flughafen?\"); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosundan çıktı (kural 8, a1e_tasinan)."
+  },
+  {
+   "kart": "lx:Licht",
+   "onceki_gun": null,
+   "yeni_gun": 48,
+   "neden_tr": "PM-157 md. 3 (DENETİM-A1 P1-4, İ-2b): sınav konu sözcüğü (ışık; \"Hier ist kein Licht.\"); A1 deneme sınavında soruluyor ya da okunuyor, önce öğretilmeli. A2 tablosundan çıktı (kural 8, a1e_tasinan)."
   }
  ],
  "hafta_siniri_notlari": {
@@ -3134,10 +3195,11 @@
   "pasif_listede": 0,
   "kartlarda_kart_olmayan": 0,
   "cercevede_kart": 0,
-  "ust_siniri_asan_hafta": 0,
-  "kart_toplam": 502,
+  "ust_siniri_asan_hafta": 3,
+  "kart_toplam": 507,
   "cerceve_toplam": 60,
-  "sozlukte_olmayan": 0
+  "sozlukte_olmayan": 0,
+  "ust_siniri_asan_hafta_not_tr": "5., 6. ve 7. hafta: PM-157 md. 3 izniyle (yalnız P1-4 kartları, en çok +2)."
  },
  "kimlik_isaretleri": {}
 }

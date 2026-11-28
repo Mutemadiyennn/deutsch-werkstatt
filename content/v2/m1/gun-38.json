@@ -49,7 +49,8 @@
   "lx:umsteigen",
   "lx:abbiegen",
   "lx:Straße",
-  "lx:fremd"
+  "lx:fremd",
+  "lx:Flughafen"
  ],
  "halkalar": [
   {
@@ -59,7 +60,8 @@
     "lx:Eltern",
     "lx:Papa",
     "lx:Onkel",
-    "lx:Hund"
+    "lx:Hund",
+    "lx:Flughafen"
    ],
    "kaliplar": [
     {
@@ -73,6 +75,10 @@
     {
      "de": "mein Papa – mein Onkel – unser Hund",
      "tr": "babam – amcam – köpeğimiz"
+    },
+    {
+     "de": "zum Flughafen fahren – am Flughafen",
+     "tr": "havaalanına gitmek – havaalanında"
     }
    ],
    "dersten_sonra": true,
@@ -155,6 +161,26 @@
       "Der Hund ist auch zum Bahnhof gekommen.",
       "Auch der Hund ist zum Bahnhof gekommen.",
       "Der Hund ist auch mit zum Bahnhof gekommen."
+     ]
+    },
+    {
+     "kart": "lx:Flughafen",
+     "de": "Ich bin mit dem Bus zum Flughafen gefahren.",
+     "tr": "Havaalanına otobüsle gittim.",
+     "accepted": [
+      "Ich bin mit dem Bus zum Flughafen gefahren.",
+      "Zum Flughafen bin ich mit dem Bus gefahren.",
+      "Mit dem Bus bin ich zum Flughafen gefahren."
+     ]
+    },
+    {
+     "kart": "lx:Flughafen",
+     "de": "Wie komme ich zum Flughafen?",
+     "tr": "Havaalanına nasıl giderim?",
+     "accepted": [
+      "Wie komme ich zum Flughafen?",
+      "Entschuldigung, wie komme ich zum Flughafen?",
+      "Wie komme ich bitte zum Flughafen?"
      ]
     }
    ],
