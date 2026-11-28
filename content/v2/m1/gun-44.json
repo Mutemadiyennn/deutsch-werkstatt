@@ -365,9 +365,9 @@
         "accepted": ["Nein, Sie müssen keine Nummer nehmen.", "Nein, man muss keine Nummer nehmen.", "Nein. Frau Huber sagt Ihren Namen.", "Nein, Sie müssen keine Nummer nehmen. Frau Huber sagt Ihren Namen.", "Nein, das müssen Sie nicht."],
         "why_tr": "**müssen nicht / keine** = gerek yok; yasak değil." },
       { "id": "m1:44:o7", "k": "guided_response", "situation_tr": "Aynı kişi su içip içemeyeceğini soruyor. Tabelaya göre cevap ver.", "prompt_de": "Darf ich hier Wasser trinken?",
-        "accepted": ["Ja, Wasser trinken dürfen Sie.", "Ja, Wasser dürfen Sie trinken.", "Ja, das dürfen Sie. Aber essen darf man hier nicht.", "Ja, Wasser ist okay. Aber essen darf man hier nicht.", "Ja, Sie dürfen Wasser trinken."] },
+        "accepted": ["Ja, Wasser trinken dürfen Sie.", "Ja, Wasser dürfen Sie trinken.", "Ja, das dürfen Sie. Aber essen darf man hier nicht.", "Ja, Wasser ist okay. Aber essen darf man hier nicht.", "Ja, Sie dürfen Wasser trinken.", "Ja, das dürfen Sie.", "Ja, Wasser trinken dürfen Sie hier."] },
       { "id": "m1:44:o8", "k": "guided_response", "situation_tr": "Bekleme odasındaki kişi ateşi olduğunu söylüyor. Tabelaya göre ne yapması gerektiğini söyle.", "prompt_de": "Ich habe Fieber. Was soll ich machen?",
-        "accepted": ["Bitte sagen Sie es sofort an der Anmeldung.", "Sagen Sie es bitte an der Anmeldung.", "Sagen Sie es sofort an der Anmeldung.", "Bitte gehen Sie zur Anmeldung.", "Sagen Sie es bitte Frau Huber."] }
+        "accepted": ["Bitte sagen Sie es sofort an der Anmeldung.", "Sagen Sie es bitte an der Anmeldung.", "Sagen Sie es sofort an der Anmeldung.", "Bitte gehen Sie zur Anmeldung.", "Sagen Sie es bitte Frau Huber.", "Sagen Sie es bitte sofort an der Anmeldung.", "Bitte sagen Sie es an der Anmeldung."] }
     ]
   },
   "gun_sinavi": {
@@ -402,7 +402,7 @@
   "serbest_konus": [
     {
       "id": "m1:44:k1",
-      "durum_tr": "Yeni iş yerinde ilk günün. Şefin sana mutfağı gösteriyor ve 'Bir sorun var mı?' diye soruyor.",
+      "durum_tr": "İş yerinde Tobi sana yeni mutfağı gösteriyor ve her şeyin tamam olup olmadığını soruyor.",
       "gorev_tr": "Kibarca izin iste: burada telefon edip edemeyeceğini sor. Sonra bir şeyi yapman gerekip gerekmediğini sor ve teşekkür et.",
       "soru_de": "So, das ist die Küche. Alles klar?",
       "konusan": "ch:lechner",

@@ -351,9 +351,9 @@
       { "id": "m1:45:o1", "kind": "detail", "q_tr": "Brandl Hanım damlayı günde kaç kez almalı?", "opts": ["Üç kez", "İki kez", "Bir kez"], "ans": 0, "kanit": [1] },
       { "id": "m1:45:o2", "kind": "detail", "q_tr": "Damladan sonra ne yapmamalı?", "opts": ["Bir saat araba kullanmamalı", "Yemek yememeli", "Dışarı çıkmamalı"], "ans": 0, "kanit": [2] },
       { "id": "m1:45:o3", "k": "guided_response", "situation_tr": "Brandl Hanım seni arıyor ve damlayı soruyor. Notuna bakarak cevap ver.", "prompt_de": "Wie oft soll ich die Tropfen nehmen?",
-        "accepted": ["Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Dreimal am Tag zwei Tropfen.", "Dreimal am Tag, am Morgen, am Mittag und am Abend.", "Sie sollen die Tropfen dreimal am Tag nehmen.", "Am Morgen, am Mittag und am Abend zwei Tropfen."] },
+        "accepted": ["Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Dreimal am Tag zwei Tropfen.", "Dreimal am Tag, am Morgen, am Mittag und am Abend.", "Sie sollen die Tropfen dreimal am Tag nehmen.", "Am Morgen, am Mittag und am Abend zwei Tropfen.", "Dreimal am Tag.", "Zwei Tropfen, dreimal am Tag.", "Dreimal am Tag zwei Tropfen, am Morgen, am Mittag und am Abend."] },
       { "id": "m1:45:o4", "k": "guided_response", "situation_tr": "Brandl Hanım bir şey daha soruyor. Notuna bakarak cevap ver.", "prompt_de": "Darf ich dann Auto fahren?",
-        "accepted": ["Nein, eine Stunde nicht Auto fahren.", "Nein, Sie dürfen eine Stunde nicht Auto fahren.", "Nach den Tropfen dürfen Sie eine Stunde nicht Auto fahren.", "Eine Stunde nicht, Frau Brandl.", "Nein, eine Stunde kein Auto."] }
+        "accepted": ["Nein, eine Stunde nicht Auto fahren.", "Nein, Sie dürfen eine Stunde nicht Auto fahren.", "Nach den Tropfen dürfen Sie eine Stunde nicht Auto fahren.", "Eine Stunde nicht, Frau Brandl.", "Nein, eine Stunde kein Auto.", "Nein, eine Stunde nicht.", "Nein, nach den Tropfen eine Stunde nicht Auto fahren.", "Nein, Sie dürfen eine Stunde nicht fahren."] }
     ],
     "yazma": {
       "gorev_tr": "Brandl Hanım eczane etiketini okuyamıyor. Ona kısa bir not yaz. Damlayı günde kaç kez ve ne zaman alacak? Sonra neyi yapmamalı? Notu **Liebe Frau Brandl,** ile başlat, **Viele Grüße** ile bitir.",
@@ -395,7 +395,7 @@
   "serbest_konus": [
     {
       "id": "m1:45:k1",
-      "durum_tr": "Eczaneden çıktın. Frau Brandl'ı arayıp eczacının ilacı hakkında söylediklerini ona anlatıyorsun.",
+      "durum_tr": "Eczaneden çıktın. Brandl Hanım'ı arayıp eczacının ilacı hakkında söylediklerini ona anlatıyorsun.",
       "gorev_tr": "İlacı günde kaç kez alması gerektiğini söyle. Ne zaman tekrar doktora gitmesi gerektiğini de söyle.",
       "soru_de": "Und? Was sagt die Apotheke?",
       "konusan": "ch:brandl",
@@ -404,8 +404,8 @@
         {"id": "h1", "tr": "ilacı kaç kez alacağını söyle", "kaliplar": ["Sie sollen ___ nehmen.", "Sie sollen ___ am Tag ___ nehmen.", "Sie müssen ___ nehmen."]},
         {"id": "h2", "tr": "doktora ne zaman gideceğini söyle", "kaliplar": ["Sie sollen am ___ kommen.", "Sie sollen ___ zum Arzt gehen.", "Sie sollen ___ kommen."]}
       ],
-      "ornek_de": "Sie sollen zweimal am Tag zwei Tropfen nehmen. Sie sollen am Montag kommen.",
-      "ornek_tr": "Günde iki kez iki damla almanız gerekiyor. Pazartesi gelmeniz gerekiyor."
+      "ornek_de": "Sie sollen dreimal am Tag zwei Tropfen nehmen. Sie sollen am Montag zum Arzt gehen.",
+      "ornek_tr": "Günde üç kez iki damla almanız gerekiyor. Pazartesi doktora gitmeniz gerekiyor."
     },
     {
       "id": "m1:45:k2",

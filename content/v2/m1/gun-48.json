@@ -341,10 +341,10 @@
     "sorular": [
       { "id": "m1:48:o1", "kind": "detail", "q_tr": "Tobi ne soruyor?", "opts": ["Ne yapması gerektiğini", "Antrenmanın saatini", "Doktorun adresini"], "ans": 0, "kanit": [4] },
       { "id": "m1:48:o2", "k": "guided_response", "situation_tr": "Tobi seni arıyor ve ne yapması gerektiğini soruyor. Ona bir öğüt ver.", "prompt_de": "Was soll ich machen?",
-        "accepted": ["Geh zum Arzt!", "Trink viel Wasser!", "Bleib im Bett!", "Nimm die Tabletten!", "Schlaf viel!", "Geh bitte zum Arzt!", "Bleib zu Hause!"],
+        "accepted": ["Geh zum Arzt!", "Trink viel Wasser!", "Bleib im Bett!", "Nimm die Tabletten!", "Schlaf viel!", "Geh bitte zum Arzt!", "Bleib zu Hause!", "Bleib im Bett und trink viel Wasser!", "Geh zum Arzt, denn du hast Fieber!"],
         "why_tr": "Arkadaşa öğüt: fiil başta, **du** yok: **Geh! Trink! Bleib!**" },
       { "id": "m1:48:o3", "k": "guided_response", "situation_tr": "Antrenör Tobi'nin cumartesi gelip gelmeyeceğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Kommt Tobi am Samstag zum Training?",
-        "accepted": ["Nein, Tobi ist krank.", "Nein, er ist krank.", "Nein, er hat Fieber und Husten.", "Nein, Tobi hat Fieber.", "Nein, er kommt nicht. Er ist krank."] }
+        "accepted": ["Nein, Tobi ist krank.", "Nein, er ist krank.", "Nein, er hat Fieber und Husten.", "Nein, Tobi hat Fieber.", "Nein, er kommt nicht. Er ist krank.", "Nein, er ist krank. Er hat Fieber.", "Nein, Tobi kommt nicht. Er ist krank."] }
     ],
     "yazma": {
       "gorev_tr": "Tobi'ye kısa bir cevap yaz. **Lieber Tobi,** ile başla. Geçmiş olsun de ve iki öğüt ver. Bir öğüdün nedenini **denn** ile söyle. Onun için ne yapacağını da yaz. **Viele Grüße** ile bitir.",
