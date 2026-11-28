@@ -332,5 +332,36 @@
     ],
     "sesli": ["m1:54:s9", "m1:54:s10"],
     "dikte": ["m1:54:s1", "m1:54:s2", "m1:54:s3", "m1:54:s4"]
-  }
+  },
+  "serbest_konus": [
+    {
+      "id": "m1:54:k1",
+      "durum_tr": "Kendin için eczanedesin. Başın ağrıyor ve iyi değilsin.",
+      "gorev_tr": "Neyin olduğunu söyle. Sonra bir ilaç iste ve ne zaman alman gerektiğini sor.",
+      "soru_de": "Guten Tag! Was kann ich für Sie tun?",
+      "konusan": "ch:weber",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "neyin olduğunu söyle", "kaliplar": ["Ich habe ___.", "Mir geht es nicht gut.", "Mein Kopf tut weh."]},
+        {"id": "h2", "tr": "bir ilaç iste", "kaliplar": ["Ich brauche ___.", "Haben Sie ___?", "Ich möchte ___."]},
+        {"id": "h3", "tr": "ne zaman alman gerektiğini sor", "kaliplar": ["Wann muss ich ___ nehmen?", "Wann muss ich das nehmen?", "Wann nehme ich ___?"]}
+      ],
+      "ornek_de": "Ich habe Kopfschmerzen. Ich brauche Tabletten. Wann muss ich die Tabletten nehmen?",
+      "ornek_tr": "Başım ağrıyor. Tablet lazım. Tabletleri ne zaman almam gerekiyor?"
+    },
+    {
+      "id": "m1:54:k2",
+      "durum_tr": "Sabah hastasın. Muayenehaneyi arıyorsun ve bugün doktora gitmek istiyorsun.",
+      "gorev_tr": "Kim olduğunu ve neyin olduğunu söyle. Sonra bugün için randevu iste.",
+      "soru_de": "Praxis Dr. Weber, guten Morgen!",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kim olduğunu söyle", "kaliplar": ["Hier ist ___.", "Guten Morgen, hier ist ___.", "___ hier.", "Mein Name ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "neyin olduğunu söyle", "kaliplar": ["Ich habe ___.", "Mir geht es nicht gut.", "Ich bin krank."]},
+        {"id": "h3", "tr": "bugün için randevu iste", "kaliplar": ["Ich brauche einen Termin.", "Haben Sie heute einen Termin?", "Kann ich heute kommen?", "Geht es heute?"]}
+      ],
+      "ornek_de": "Guten Morgen, hier ist {name}. Ich bin krank. Ich habe Fieber. Kann ich heute kommen?",
+      "ornek_tr": "Günaydın, ben …. Hastayım. Ateşim var. Bugün gelebilir miyim?"
+    }
+  ]
 }
