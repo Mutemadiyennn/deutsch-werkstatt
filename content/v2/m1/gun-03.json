@@ -2212,5 +2212,36 @@
    "m1:03:s3",
    "m1:03:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:03:k1",
+      "durum_tr": "Muayenehanede Frau Huber hızlıca bir oda ve bir saat söylüyor. Tam duyamadın.",
+      "gorev_tr": "Anlamadığını belirt. Sonra duyduğun oda numarasını ve saati soru gibi tekrar et.",
+      "soru_de": "Bitte in Zimmer elf, um acht.",
+      "konusan": "ch:huber",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "anlamadığını belirt", "kaliplar": ["Wie bitte?", "Wie bitte, Frau Huber?", "Wie bitte, ___?"]},
+        {"id": "h2", "tr": "oda numarasını sorarak tekrar et", "kaliplar": ["Zimmer ___?", "In Zimmer ___?", "Nummer ___?"]},
+        {"id": "h3", "tr": "saati sorarak tekrar et", "kaliplar": ["Um ___?", "Nicht um ___?", "Um ___, ja?"]}
+      ],
+      "ornek_de": "Wie bitte? In Zimmer elf? Um acht?",
+      "ornek_tr": "Efendim? On bir numaralı odada mı? Saat sekizde mi?"
+    },
+    {
+      "id": "m1:03:k2",
+      "durum_tr": "Apartman görevlisi Herr Pichler seni yanlış dairede sanıyor.",
+      "gorev_tr": "Hayır de ve hangi numarada oturduğunu söyle. Sonra ona teşekkür et.",
+      "soru_de": "Wohnen Sie in Nummer drei?",
+      "konusan": "ch:pichler",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "doğru numarayı söyle", "kaliplar": ["Nein, in Nummer ___.", "Ich wohne in Nummer ___.", "Nein, ich wohne in Nummer ___.", "Nicht drei, sondern ___."]},
+        {"id": "h2", "tr": "teşekkür et", "kaliplar": ["Danke!", "Danke, Herr Pichler!", "Danke, ___!", "Vielen Dank!"]}
+      ],
+      "ornek_de": "Nein, ich wohne in Nummer sieben. Danke, Herr Pichler!",
+      "ornek_tr": "Hayır, yedi numarada oturuyorum. Teşekkürler Herr Pichler!"
+    }
+  ]
 }

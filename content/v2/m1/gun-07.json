@@ -3843,5 +3843,37 @@
    "m1:07:s3",
    "m1:07:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:07:k1",
+      "durum_tr": "Muayenehaneyi arıyorsun. Frau Huber telefonu açıyor.",
+      "gorev_tr": "Kendini tanıt. Bir randevuya ihtiyacın olduğunu söyle. Hangi gün gelebileceğini söyle.",
+      "soru_de": "Praxis Dr. Weber, guten Tag!",
+      "konusan": "ch:huber",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kendini tanıt", "kaliplar": ["Ich heiße ___.", "Hier ist ___.", "Ich bin ___.", "Mein Name ist ___."], "yuva": "name"},
+        {"id": "h2", "tr": "randevu iste", "kaliplar": ["Ich brauche einen Termin.", "Ich brauche einen Termin, bitte.", "Ich möchte einen Termin.", "Ich möchte einen Termin, bitte."]},
+        {"id": "h3", "tr": "hangi gün gelebileceğini söyle", "kaliplar": ["Ich kann am ___ kommen.", "Kann ich am ___ kommen?", "Ich kann ___ kommen.", "Kann ich ___ kommen?"]}
+      ],
+      "ornek_de": "Ich heiße {name}. Ich brauche einen Termin, bitte. Kann ich am Montag kommen?",
+      "ornek_tr": "Adım … Bir randevuya ihtiyacım var lütfen. Pazartesi gelebilir miyim? (Kendi adını söyle.)"
+    },
+    {
+      "id": "m1:07:k2",
+      "durum_tr": "Frau Huber telefonda çok hızlı bir tarih ve saat söylüyor. Hiçbir şey anlamadın.",
+      "gorev_tr": "Anlamadığını söyle. Tekrar etmesini rica et. Yavaş konuşmasını da rica et.",
+      "soru_de": "Am Donnerstag um Viertel nach neun, geht das?",
+      "konusan": "ch:huber",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "anlamadığını söyle", "kaliplar": ["Ich verstehe nicht.", "Ich verstehe das nicht.", "Wie bitte? Ich verstehe nicht."]},
+        {"id": "h2", "tr": "tekrar etmesini rica et", "kaliplar": ["Können Sie das wiederholen?", "Können Sie das bitte wiederholen?", "Können Sie ___ wiederholen?"]},
+        {"id": "h3", "tr": "yavaş konuşmasını rica et", "kaliplar": ["Sprechen Sie bitte langsam!", "Bitte langsam!", "Sprechen Sie bitte langsam."]}
+      ],
+      "ornek_de": "Ich verstehe nicht. Können Sie das bitte wiederholen? Sprechen Sie bitte langsam!",
+      "ornek_tr": "Anlamıyorum. Lütfen tekrar edebilir misiniz? Lütfen yavaş konuşun!"
+    }
+  ]
 }

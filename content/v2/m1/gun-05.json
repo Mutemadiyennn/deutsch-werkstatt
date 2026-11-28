@@ -2455,5 +2455,35 @@
    "m1:05:s3",
    "m1:05:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:05:k1",
+      "durum_tr": "Muayenehaneden Frau Huber arıyor ve sana bir randevu saati öneriyor. O saat sana uymuyor.",
+      "gorev_tr": "Uymadığını kibarca söyle. Başka bir gün ve saat öner.",
+      "soru_de": "Passt Ihnen Montag um acht?",
+      "konusan": "ch:huber",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "uymadığını kibarca söyle", "kaliplar": ["___ passt mir leider nicht.", "___ passt leider nicht.", "Leider nicht.", "Nein, leider nicht."]},
+        {"id": "h2", "tr": "başka bir gün ve saat öner", "kaliplar": ["Passt ___?", "Passt Ihnen ___?", "Geht ___?", "___ passt mir."]}
+      ],
+      "ornek_de": "Montag um acht passt mir leider nicht. Passt Dienstag um halb zehn?",
+      "ornek_tr": "Pazartesi saat sekiz bana maalesef uymuyor. Salı dokuz buçuk uyar mı?"
+    },
+    {
+      "id": "m1:05:k2",
+      "durum_tr": "Akşamüstü merdivende Frau Brandl'a rastlıyorsun. Yarın doktora gideceğini biliyor.",
+      "gorev_tr": "Randevunun hangi gün ve saatte olduğunu söyle. Sonra bu saatin sana göre erken mi geç mi olduğunu söyle.",
+      "soru_de": "Wann ist Ihr Termin?",
+      "konusan": "ch:brandl",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "gününü ve saatini söyle", "kaliplar": ["Mein Termin ist am ___.", "Mein Termin ist morgen um ___.", "Am ___ um ___.", "Morgen um ___."]},
+        {"id": "h2", "tr": "erken mi geç mi olduğunu söyle", "kaliplar": ["Das ist zu früh.", "Das ist zu spät.", "Das passt mir.", "Das ist sehr früh."]}
+      ],
+      "ornek_de": "Mein Termin ist morgen um Viertel nach acht. Das ist zu früh.",
+      "ornek_tr": "Randevum yarın sekizi çeyrek geçe. Bu çok erken."
+    }
+  ]
 }
