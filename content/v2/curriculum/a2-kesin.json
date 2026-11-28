@@ -3,7 +3,7 @@
  "review": {
   "status": "draft"
  },
- "note_tr": "A2 kesin kelime tablosu (PM-094, İÇ-P): 9.–24. hafta (57.–168. gün) için hafta → kesin kart kimlikleri. Bağlayıcı olan HAFTADIR (PM 7087835391 md. 2): haftanın kümesi haftalar[].kartlar; gunler[] yalnız öneridir, hat kartları haftası içinde konuya göre günlere dağıtabilir (günlük adet omurgadaki gunler[].kelime.adet ±2, haftalık toplam sabit). Haftalar arası taşıma yasak: [İÇ-BEKLİYOR] tablo: … ile PM'e. Tablo omurgadan (haftalar[].kelime), k1.json sırasından ve sözlük kayıtlarından betikle üretilir, elle kart seçilmez; yalnız kimliksiz bekleyen yuvalar lex hattında konuya göre seçilen kartlarla doldurulur (kural 7, lex_doldurma). K(t) = A1 tablosu (ogretilmis_sayilan + a1-kesin gunler) + bu tablodaki önceki haftalar + aynı haftanın o adıma kadar dosyalarda tanıtılanlar. k1_disi_bekleyen: omurganın K1 dışı yuvası için sözlükte henüz kart yok (lex işi); kart yazılınca yalnız o yuva doldurulur, haftanın sayısı değişmez. PM-143 (27.11): A2 artık 20 ünitelik Kurs izlencesidir (curriculum/a2-kurs.json; ünite N = hafta 8+N). Yazılan ünitenin haftası bu tabloda yeniden kurulur ve `bagimsiz: true` taşır; öbür haftaların satırları eski izlencedir, ünite yazılınca değişir.",
+ "note_tr": "A2 kesin kelime tablosu (PM-094, İÇ-P): 9.–24. hafta (57.–168. gün) için hafta → kesin kart kimlikleri. Bağlayıcı olan HAFTADIR (PM 7087835391 md. 2): haftanın kümesi haftalar[].kartlar; gunler[] yalnız öneridir, hat kartları haftası içinde konuya göre günlere dağıtabilir (günlük adet omurgadaki gunler[].kelime.adet ±2, haftalık toplam sabit (kural 8 hariç)). Haftalar arası taşıma yasak: [İÇ-BEKLİYOR] tablo: … ile PM'e. Tablo omurgadan (haftalar[].kelime), k1.json sırasından ve sözlük kayıtlarından betikle üretilir, elle kart seçilmez; yalnız kimliksiz bekleyen yuvalar lex hattında konuya göre seçilen kartlarla doldurulur (kural 7, lex_doldurma). K(t) = A1 tablosu (ogretilmis_sayilan + a1-kesin gunler) + bu tablodaki önceki haftalar + aynı haftanın o adıma kadar dosyalarda tanıtılanlar. k1_disi_bekleyen: omurganın K1 dışı yuvası için sözlükte henüz kart yok (lex işi); kart yazılınca yalnız o yuva doldurulur, haftanın sayısı değişmez (kural 8 hariç). PM-143 (27.11): A2 artık 20 ünitelik Kurs izlencesidir (curriculum/a2-kurs.json; ünite N = hafta 8+N). Yazılan ünitenin haftası bu tabloda yeniden kurulur ve `bagimsiz: true` taşır; öbür haftaların satırları eski izlencedir, ünite yazılınca değişir.",
  "kaynak": {
   "omurga": "content/v2/curriculum/omurga.json",
   "k1": "content/v2/curriculum/k1.json",
@@ -4223,6 +4223,7 @@
   "sozlukte_yok_isaretli": 32,
   "cerceve_toplam": 31,
   "haftalik_toplam_farki": 6,
+  "haftalik_toplam_farki_not_tr": "fark < 0 olan hafta sayısı (Σ fark = −8; kural 8, A1'e taşınan K1 kartlarının boş yuvaları).",
   "gun_toplami_hafta_toplamina_esit_olmayan_hafta": 0,
   "takvim_kolu_karti": 0,
   "pasif_kart": 0,
@@ -4269,7 +4270,7 @@
   "kalan_bekleyen": 101
  },
  "lex_doldurma": {
-  "not_tr": "Bekleyen (kimliksiz) yuvalar lex hattıyla dolduruldu (PM-095 md. 4, İÇ-K2): sözcük günün konusuna göre seçildi, kart yazıldı, dilbilimci + okur turundan geçti. Gün ataması öneridir (hafta bağlayıcı).",
+  "not_tr": "Bekleyen (kimliksiz) yuvalar lex hattıyla dolduruldu (PM-095 md. 4, İÇ-K2): sözcük günün konusuna göre seçildi, kart yazıldı, dilbilimci + okur turundan geçti. Gün ataması öneridir (hafta bağlayıcı). Partilerdeki 13 kart (128–146. günler) sonra A1'e taşındı (kural 8, a1e_tasinan); o günlerin yuvası yeniden bekleyen. Parti kayıtları tarihçedir.",
   "partiler": [
    {
     "batch": "a2-01",
@@ -4583,7 +4584,7 @@
     }
    }
   ],
-  "kalan_bekleyen": 88,
+  "kalan_bekleyen": 101,
   "gun_sirasi_notu_tr": "İnceleme #210 P2: hafta içi ileri göndermeyi azaltmak için gün takası (öneri): bayerisch↔typisch, Akzent↔Ausdruck#2 (114/118), aussprechen↔deutlich (113/117), freundlich↔Café (120/122), witzig↔praktisch (121/122), Möbel↔Oma (122/123). lx:gewöhnen (B1'deki v1 kartıyla aynı sözcük) çıktı, yerine lx:Süden. İnceleme #246 P1: lx:Raute, lx:Stern, lx:Menü öğretilmemiş drücken'e dayanıyordu; lx:drücken (öneri kartı, A1) 139. güne Menü'den önce girdi, lx:Werktag 139'dan 21. haftanın 146. gününe (kargo bildirimi) geçti."
  },
  "a1e_tasinan": {
