@@ -25,12 +25,11 @@ m1:22:k1–k2 … m1:28:k1–k2 (36 hedef)
 
 Düzeltmelerden sonra `npm run content:validate` 0 hata, uyarılar değişmedi. Değerlendirici sınamasında 14 örneğin 14'ü iki biçimde de bütün hedefleri karşılıyor.
 
-## Açık (P1, yazarın kararı gerekiyor)
-- **P1 · m1:23:k2, ad ve meslek çakışması:** Planlayıcı yüzünden meslek hedefi "Ich bin ___." ile kuruldu. Bu yüzden kendini tanıtırken çok doğal olan "Ich bin Ali. Ich bin Koch." cevabında iki "Ich bin" de meslek hedefine gidiyor ve ad hedefi eksik kalıyor. Değerlendiricide sınandı: `h2:false`. "Ich heiße …" ya da "Mein Name ist …" diyen öğrenci geçiyor. Ad hedefine "Ich bin ___." eklemek çözüm değil, çünkü iki hedef aynı yeri eşit ağırlıkla tutar. Önerilerim:
-  - (a) Planlayıcı "arbeite als" biçimini bilince meslek hedefini "Ich arbeite als ___." ve "Ich bin ___ von Beruf." ile kurmak, "Ich bin ___."ı çıkarmak.
-  - (b) Görevde adı "adını söyle" yerine ayrı bir cümle olarak istemek değil de, ad hedefini görevden çıkarmak (komşu zaten adını sormadı).
-
-  Bu karar yapısal olduğu için düzeltmedim.
+## P1 · m1:23:k2 ad ve meslek çakışması: PM kararıyla kapandı
+- Sorun: meslek hedefi "Ich bin ___." ile kurulmuştu. Bu yüzden "Ich bin Ali. Ich bin Koch." cevabında ad hedefi karşılanmıyordu.
+- PM kararı (2026-11-28): ad hedefi bu maddeden çıkarıldı. Ad 2., 6. ve 7. günde zaten isteniyor.
+- Görev "Tanıştığına memnun olduğunu söyle. Ne iş yaptığını söyle. Sonra ona ne iş yaptığını sor." oldu. `en_az_cumle` 4'ten 3'e indi, hedefler h1–h3 olarak yeniden numaralandı. `ornek_de` artık "Freut mich! Ich bin {meslek}. Und was arbeiten Sie?".
+- Değerlendiricide sınandı, dört cevabın dördü de 3/3 hedefi karşılıyor: örnek cevap noktalamalı, örnek cevap noktalamasız, "Ich bin Ali. Ich bin Koch." ve "Ich heiße Ali. Ich arbeite als Koch.".
 
 ## 23. gün: planlayıcı yüzünden değişen kalıplar
 - Meslek için "Ich bin {meslek}." Almancada doğal ve FORMAT'taki değer biçimine uyuyor. Sorun dilde değil, ad hedefiyle çakışmasında (yukarıda).
@@ -48,5 +47,5 @@ Düzeltmelerden sonra `npm run content:validate` 0 hata, uyarılar değişmedi. 
 - Profil yuvaları (`{hobi}`, `{name}`, `{meslek}`) yalnız `ornek_de`'de. Sabit ad yok, kurs ya da kitap adı yok.
 - Almanca doğru: "Danke für die Einladung!", "Ich muss leider absagen.", "Vergiss den Ausweis nicht!", "Die Apotheke ist neben dem Supermarkt.", "Welche sind billiger?", "Wann machen Sie zu?"
 
-## Sonuç: AÇIK
-7 hata / 14 madde (P0 0, P1 2, P2 5). 6'sı düzeltildi. 1 P1 (23. gün ad ve meslek çakışması) yazarın kararını bekliyor.
+## Sonuç: KAPANDI
+7 hata / 14 madde (P0 0, P1 2, P2 5). Hepsi düzeltildi; 23. gündeki çakışma PM kararıyla kapandı.

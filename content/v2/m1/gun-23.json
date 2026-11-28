@@ -1843,17 +1843,16 @@
     {
       "id": "m1:23:k2",
       "durum_tr": "Merdivende yeni taşınan bir komşu kendini tanıtıyor.",
-      "gorev_tr": "Tanıştığına memnun olduğunu söyle. Adını ve ne iş yaptığını söyle. Sonra ona ne iş yaptığını sor.",
+      "gorev_tr": "Tanıştığına memnun olduğunu söyle. Ne iş yaptığını söyle. Sonra ona ne iş yaptığını sor.",
       "soru_de": "Guten Tag! Ich bin neu hier.",
-      "en_az_cumle": 4,
+      "en_az_cumle": 3,
       "hedefler": [
         {"id": "h1", "tr": "memnun olduğunu söyle", "kaliplar": ["Freut mich!", "Freut mich sehr!", "Guten Tag, freut mich!"]},
-        {"id": "h2", "tr": "adını söyle", "kaliplar": ["Ich heiße ___.", "Mein Name ist ___.", "Mein Vorname ist ___."], "yuva": "name"},
-        {"id": "h3", "tr": "mesleğini söyle", "kaliplar": ["Ich bin ___.", "Ich bin ___ von Beruf.", "Ich arbeite als ___."], "yuva": "meslek"},
-        {"id": "h4", "tr": "onun mesleğini sor", "kaliplar": ["Und was arbeiten Sie?", "Was arbeiten Sie?", "Und Sie?"]}
+        {"id": "h2", "tr": "mesleğini söyle", "kaliplar": ["Ich bin ___.", "Ich bin ___ von Beruf.", "Ich arbeite als ___."], "yuva": "meslek"},
+        {"id": "h3", "tr": "onun mesleğini sor", "kaliplar": ["Und was arbeiten Sie?", "Was arbeiten Sie?", "Und Sie?"]}
       ],
-      "ornek_de": "Freut mich! Ich heiße {name}. Ich bin {meslek}. Und was arbeiten Sie?",
-      "ornek_tr": "Memnun oldum! Adım …. Mesleğim …. Siz ne iş yapıyorsunuz?"
+      "ornek_de": "Freut mich! Ich bin {meslek}. Und was arbeiten Sie?",
+      "ornek_tr": "Memnun oldum! Mesleğim …. Siz ne iş yapıyorsunuz?"
     }
   ]
 }
