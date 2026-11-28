@@ -1306,7 +1306,13 @@
      "Ich danke dir! Die Party war sehr schön."
     ],
     "why_tr": "Teşekkür et, sonra **war** ile partiyi anlat: **Die Party war schön.**"
-   }
+   },
+   { "id": "m1:36:o5", "k": "guided_response", "situation_tr": "Partiye gelemeyen bir iş arkadaşın partinin nasıl geçtiğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Wie war die Party?",
+     "accepted": ["Die Party hat viel Spaß gemacht.", "Sie war toll!", "Super! Wir haben bis zwölf Uhr gefeiert.", "Die Party war toll.", "Sie hat viel Spaß gemacht.", "Die Party war super.", "Sie war super!", "Es hat viel Spaß gemacht."] },
+   { "id": "m1:36:o6", "k": "guided_response", "situation_tr": "Aynı arkadaş yarın işte ne olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was gibt es morgen in der Firma?",
+     "accepted": ["Morgen gibt es Kuchen.", "Es gibt Kuchen!", "Morgen gibt es Kuchen in der Firma.", "Es gibt morgen Kuchen.", "Kuchen! Es ist noch viel Kuchen da."] },
+   { "id": "m1:36:o7", "k": "guided_response", "situation_tr": "Arkadaşın partinin kaça kadar sürdüğünü soruyor. Mesaja göre cevap ver.", "prompt_de": "Wie lange habt ihr gefeiert?",
+     "accepted": ["Bis zwölf Uhr.", "Wir haben bis zwölf Uhr gefeiert.", "Bis zwölf.", "Bis um zwölf Uhr.", "Wir haben bis zwölf gefeiert."] }
   ],
   "yazma": {
    "gorev_tr": "Tobi soruyor: hafta sonu ne yaptın? İki kısa cümleyle cevap yaz.",
@@ -1490,5 +1496,35 @@
    "m1:36:s3",
    "m1:36:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:36:k1",
+      "durum_tr": "Kursta öğretmen herkese dün akşam ne yaptığını soruyor. Sıra sende.",
+      "gorev_tr": "Dün akşam ne yaptığını söyle. Nasıl olduğunu da söyle.",
+      "soru_de": "Und Sie? Was haben Sie gestern Abend gemacht?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "dün akşam ne yaptığını söyle", "kaliplar": ["Gestern Abend habe ich ___.", "Am Abend habe ich ___.", "Ich habe ___ gesehen.", "Ich habe ___ gemacht."]},
+        {"id": "h2", "tr": "nasıl olduğunu söyle", "kaliplar": ["Es war ___.", "Das war ___.", "Der Film war ___."]}
+      ],
+      "ornek_de": "Gestern Abend habe ich einen Film gesehen. Der Film war gut.",
+      "ornek_tr": "Dün akşam bir film izledim. Film iyiydi."
+    },
+    {
+      "id": "m1:36:k2",
+      "durum_tr": "Pazartesi sabahı merdivende Pichler Bey'le karşılaşıyorsun. Hafta sonunu soruyor.",
+      "gorev_tr": "Cumartesi ve pazar ne yaptığını söyle. Sonra ona da sor.",
+      "soru_de": "Guten Morgen! Wie war das Wochenende?",
+      "konusan": "ch:pichler",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "cumartesi ne yaptığını söyle", "kaliplar": ["Am Samstag habe ich ___.", "Am Samstag war ich ___.", "Samstag habe ich ___."]},
+        {"id": "h2", "tr": "pazar ne yaptığını söyle", "kaliplar": ["Am Sonntag habe ich ___.", "Am Sonntag war ich ___.", "Sonntag habe ich ___."]},
+        {"id": "h3", "tr": "ona da sor", "kaliplar": ["Und Sie?", "Was haben Sie gemacht?", "Und was haben Sie gemacht?"]}
+      ],
+      "ornek_de": "Am Samstag habe ich einen Film gesehen. Am Sonntag habe ich Deutsch gelernt. Und was haben Sie gemacht?",
+      "ornek_tr": "Cumartesi bir film izledim. Pazar Almanca çalıştım. Siz ne yaptınız?"
+    }
+  ]
 }

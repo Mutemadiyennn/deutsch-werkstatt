@@ -1315,7 +1315,11 @@
      "Nein. Am Montag um zehn kommt ein Techniker."
     ],
     "why_tr": "Nottaki cümleyi kullan: **Am Montag kommt ein Techniker.**"
-   }
+   },
+   { "id": "m1:39:o5", "k": "guided_response", "situation_tr": "Bir komşun panodaki notu okumadı ve sana soruyor.", "prompt_de": "Funktioniert die Heizung wieder?",
+     "accepted": ["Ja, sie funktioniert wieder.", "Ja, die Heizung funktioniert wieder.", "Ja, jetzt funktioniert sie wieder.", "Ja. Aber die Waschmaschine ist noch kaputt.", "Ja, die Heizung ist okay.", "Ja, sie funktioniert jetzt wieder.", "Ja, jetzt wieder."] },
+   { "id": "m1:39:o6", "k": "guided_response", "situation_tr": "Komşun teknisyenin ne zaman geleceğini soruyor.", "prompt_de": "Wann kommt der Techniker?",
+     "accepted": ["Am Montag um zehn Uhr.", "Er kommt am Montag um zehn.", "Am Montag um zehn.", "Der Techniker kommt am Montag um zehn Uhr.", "Montag, zehn Uhr.", "Er kommt am Montag um zehn Uhr."] }
   ],
   "yazma": {
    "gorev_tr": "Komşuna kısa bir mesaj yaz: hafta sonu ne bozuktu, neyin yoktu?",
@@ -1498,5 +1502,35 @@
    "m1:39:s3",
    "m1:39:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:39:k1",
+      "durum_tr": "Pazartesi molası. Bir iş arkadaşın hafta sonunun nasıl geçtiğini soruyor. Hafta sonu senin evinde su yoktu ve kalorifer bozuktu.",
+      "gorev_tr": "Hafta sonunun nasıl geçtiğini söyle. Sonra evinde suyun olmadığını söyle. En sonda kaloriferin bozuk olduğunu söyle.",
+      "soru_de": "Na, wie war dein Wochenende?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Das Wochenende war ___.", "Es war ___.", "Nicht so gut."]},
+        {"id": "h2", "tr": "neyin olmadığını söyle", "kaliplar": ["Ich hatte kein ___.", "Ich hatte keine ___.", "Ich hatte ___."]},
+        {"id": "h3", "tr": "neyin bozuk olduğunu söyle", "kaliplar": ["Die ___ war kaputt.", "Der ___ war kaputt.", "___ war kaputt."]}
+      ],
+      "ornek_de": "Das Wochenende war nicht so gut. Ich hatte kein Wasser. Die Heizung war kaputt.",
+      "ornek_tr": "Hafta sonu pek iyi değildi. Suyum yoktu. Kalorifer bozuktu."
+    },
+    {
+      "id": "m1:39:k2",
+      "durum_tr": "Kursta yeni biriyle tanışıyorsun. Boş zamanında ne yaptığını soruyor.",
+      "gorev_tr": "Hobini söyle ve ne zaman vaktin olduğunu söyle. Sonra ona da sor.",
+      "soru_de": "Was machst du gern in der Freizeit?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "hobini söyle", "kaliplar": ["Mein Hobby ist ___.", "Meine Hobbys sind ___.", "Ich ___ gern.", "In der Freizeit ___ ich gern.", "In der Freizeit mag ich ___."], "yuva": "hobi"},
+        {"id": "h2", "tr": "ne zaman vaktin olduğunu söyle", "kaliplar": ["Am Wochenende habe ich Zeit.", "Ich habe am Wochenende Zeit.", "Ich habe am ___ Zeit.", "Am ___ habe ich Zeit."]},
+        {"id": "h3", "tr": "ona da sor", "kaliplar": ["Und du?", "Was ist dein Hobby?", "Und was machst du gern?"]}
+      ],
+      "ornek_de": "Mein Hobby ist {hobi}. Am Wochenende habe ich Zeit. Und du?",
+      "ornek_tr": "Hobim …. Hafta sonu vaktim var. Ya sen? (Kendi hobini söyle.)"
+    }
+  ]
 }

@@ -1215,7 +1215,11 @@
      "Nein. Er hat eine Krankschreibung für drei Tage."
     ],
     "why_tr": "Mesajdaki gün: **am Donnerstag**."
-   }
+   },
+   { "id": "m1:41:o5", "k": "guided_response", "situation_tr": "Şef Wimmer Bey Tobi'yi soruyor. Derya'nın mesajına göre cevap ver.", "prompt_de": "Wo ist Tobi?",
+     "accepted": ["Tobi ist krank.", "Er ist seit Freitag krank.", "Er ist krank. Er war beim Doktor.", "Tobi ist seit Freitag krank.", "Er ist zu Hause. Er ist krank."] },
+   { "id": "m1:41:o6", "k": "guided_response", "situation_tr": "Şef Tobi'nin ne zaman döneceğini soruyor.", "prompt_de": "Wann kommt er wieder?",
+     "accepted": ["Am Donnerstag.", "Er kommt am Donnerstag wieder.", "Am Donnerstag kommt er wieder.", "Tobi kommt am Donnerstag.", "Er kommt am Donnerstag."] }
   ],
   "yazma": {
    "gorev_tr": "Ioana Tobi'yi soruyor. Tobi'nin hikâyesini üç kısa cümleyle yaz: kim, ne oldu, sonra ne oldu?",
@@ -1397,5 +1401,37 @@
    "m1:41:s3",
    "m1:41:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:41:k1",
+      "durum_tr": "Tobi'nin sesli mesajını dinledin. Tobi hasta ve şefe haber vermeni istedi. Sabah şef Wimmer Bey seni görüyor.",
+      "gorev_tr": "Tobi'nin hasta olduğunu söyle. Cuma doktorda olduğunu söyle. Ne zamana kadar raporlu olduğunu da söyle.",
+      "soru_de": "Guten Morgen! Wo ist Tobi heute?",
+      "konusan": "ch:wimmer",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "Tobi'nin hasta olduğunu söyle", "kaliplar": ["Tobi ist krank.", "Er ist krank.", "Er ist leider krank.", "Er hat Fieber."]},
+        {"id": "h2", "tr": "cuma doktorda olduğunu söyle", "kaliplar": ["Er war am Freitag beim Hausarzt.", "Er war am Freitag beim Arzt.", "Er war beim ___.", "Am Freitag war er beim ___."]},
+        {"id": "h3", "tr": "ne zamana kadar raporlu olduğunu söyle", "kaliplar": ["Er hat eine Krankschreibung bis ___.", "Er ist bis ___ krank.", "Er kommt bis ___ nicht.", "Bis ___."]}
+      ],
+      "ornek_de": "Tobi ist krank. Er war am Freitag beim Hausarzt. Er hat eine Krankschreibung bis Mittwoch.",
+      "ornek_tr": "Tobi hasta. Cuma aile hekimindeydi. Çarşambaya kadar raporlu."
+    },
+    {
+      "id": "m1:41:k2",
+      "durum_tr": "Ioana bugün kursa gelemedi. Akşam seni arıyor ve kursu soruyor.",
+      "gorev_tr": "Bugün kursta ne yaptığınızı söyle. Kursun nasıl geçtiğini söyle. Bir sonraki kursun ne zaman olduğunu da söyle.",
+      "soru_de": "Hallo! Wie war der Kurs heute?",
+      "konusan": "ch:popescu",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "kursta ne yaptığınızı söyle", "kaliplar": ["Wir haben ___ gelernt.", "Wir haben ___ gemacht.", "Heute haben wir ___."]},
+        {"id": "h2", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Der Kurs war ___.", "Es war ___.", "Das war ___."]},
+        {"id": "h3", "tr": "bir sonraki kursun ne zaman olduğunu söyle", "kaliplar": ["Am ___ ist der Kurs wieder.", "Der Kurs ist am ___.", "Am ___ ist wieder Kurs."]}
+      ],
+      "ornek_de": "Heute haben wir viel gelernt. Der Kurs war gut. Am Montag ist der Kurs wieder.",
+      "ornek_tr": "Bugün çok şey öğrendik. Kurs iyiydi. Pazartesi yine kurs var."
+    }
+  ]
 }
