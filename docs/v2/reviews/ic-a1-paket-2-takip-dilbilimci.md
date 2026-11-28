@@ -34,7 +34,7 @@ Yeni eklenen bütün biçimler `ruleVerdict` ile sınandı: hepsi `correct`.
 ## Gerekçeyle bırakılanlar
 - **51 c4 "Wir machen in fünfzehn Minuten zu."**: Market hoparlöründe en sık duyulan biçim "Unser Markt schließt in …". Ama `schließen` ve `Kasse` 51. günde öğretilmedi, dikte ve gölge de c4'e bağlı. "Wir machen … zu" gündelik dilde gerçekten kullanılıyor. Öğrenci "schließt" derse artık kabul ediliyor (no 2).
 - **51 c2, c5, c6**: c2 artık "im Angebot" ile doğal. c5 "Wir bitten Sie, jetzt zur Kasse zu kommen." ve c6 "Vielen Dank und einen schönen Abend!" gerçek anonsa yakın, dilbilgisi doğru. Bilinmeyen sözcükler (Hähnchen, Region, Fleischtheke, Kasse, bitten) hiçbir sorunun cevabı değil.
-- **31 c2 "Der Zug fällt heute leider aus."**: DB'nin gerçek kalıbı. Zug 49. günde, ausfallen 53. günde öğretiliyor; cümle yalnız dinlemede. Ana fikir öğretilmiş Zugausfall ve c3 (otobüs) üzerinden çıkarılabiliyor. Dikte ve gölge bilinen c1, c3, c4 cümlelerinde. "Wir bitten um Entschuldigung." da gerçek DB kalıbı.
+- **31 c2 "Der Zug fällt heute leider aus."**: DB'nin gerçek kalıbı. Zug 49. günde, ausfallen 53. günde öğretiliyor; cümle yalnız dinlemede. Ana fikir c4 (dokuzdaki kalkış) ve c3 (otobüs) üzerinden çıkarılabiliyor; ana_fikir kanıtı `["c1","c2","c4"]` oldu. Dikte ve gölge bilinen c1, c3, c4 cümlelerinde. "Wir bitten um Entschuldigung." da gerçek DB kalıbı.
 - **Gleis = "peron"**: Sözlükle tutarlı (lx:Gleis "peron, tren hattı"). "Hat" sözcüğü aynı günde Linie için kullanılıyor; Gleis'ı "hat" diye çevirmek çakışma yaratır. Pratikte Almanya'da Türkçe konuşanlar da "2. peron" der. Türkçe değiştirilmedi, yerine çapraz kabul eklendi (no 15).
 - **15 h5 "Die Information ist auch im Internet."**: Dilbilgisi doğru, biraz kitap gibi. Doğal biçim "steht auch im Internet" ya da "finden Sie auch im Internet" olurdu, ama stehen 20. günde, finden 18. günde öğretiliyor. Muayenehane randevusunun internette görünmesi gerçekçi.
 - **10 h3, 12 h1, 15 h2, 16 h2**: eklenen kart satırları doğru ve doğal. `{name}` kuralı 16 h2'de doğru. WORLD ile çelişki yok: Tobi'nin futbolu, Huber'in muayenehane selamı, Brandl'a "Sie".
@@ -50,6 +50,12 @@ Yeni eklenen bütün biçimler `ruleVerdict` ile sınandı: hepsi `correct`.
 - `dikis-kos.ts`: İhlal 0
 - `hafta-kapisi-kos.ts --hepsi`: 8 haftanın hepsinde öğretilmeden istenen 0 (kesin 0, sınırda 0)
 - `vitest run content`: 243/243 · `vitest run web/src/core`: 496/496
+
+## İnceleme #296 1. tur, uygulananlar
+- P1-1 m1:13:s12 situation_tr → "Ioana'yla Stadtplatz'taki kafedesiniz. Yan sandalyede sahibi belli olmayan bir bavul duruyor, masada da bir kalem var. Ioana bavulu soruyor. Bavulun senin olmadığını söyle. Kalemin senin olduğunu da söyle." (en uzun cümle 13 kelime, OD-9 içinde)
+- P2-1 m1:31:a2 ana_fikir kanit `["c1","c2"]` → `["c1","c2","c4"]`; yukarıdaki gerekçe cümlesi düzeltildi.
+- P2-2 m1:51:a3 ortam_tr → "Geziden sonraki pazartesi akşamı, iş çıkışı Tobi ve Ioana ile süpermarkettesin. Hafta için alışveriş yapıyorsunuz. Hoparlörden bir anons geliyor." Önerilen metne "pazartesi" eklendi: gezi pazar günü, "geziden sonraki akşam" pazar akşamı diye okunabilir, Bavyera'da marketler pazar kapalı. Eylem q_tr ("Alışverişin daha bitmedi.") yeni metinle tutarlı.
+- P2-3 m1:12:h1 1. satır: konuşan `ch:lechner` → `die Kellnerin`, "Was hätten Sie gern? Noch ein Glas Wasser?" / "Başka ne istersiniz? Bir bardak su daha mı?". Öğrencinin "Wir hätten gern die Rechnung." cevabı artık garsona; Tobi 3. satırda "Gut. Und morgen?" ile devam ediyor.
 
 ## Sonuç: KAPANDI
 Hata oranı: 17 bulgu / 15 madde (3 P1, 14 P2; 16 ve 17 okur gözlemleri); 17'si de düzeltildi. Okurdan sonra araçlar yeniden koşuldu: validate 0 hata / 338 uyarı · dikiş İhlal 0 · hafta kapısı 8 haftada öğretilmeden istenen 0.
