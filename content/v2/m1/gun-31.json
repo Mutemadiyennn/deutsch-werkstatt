@@ -1455,7 +1455,7 @@
        "Von Beruf bin ich {meslek}.",
        "Ich arbeite als {meslek}."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. **Ich bin … von Beruf** ile gerçek mesleğini söyledin."
      },
@@ -1468,7 +1468,7 @@
        "Als {meslek}, mit Tobi und Derya.",
        "Ich bin {meslek}, ich arbeite mit Tobi und Derya."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **als** ile mesleğini, **mit** ile kimlerle çalıştığını söyledin."
      },
@@ -1484,6 +1484,101 @@
       "sonraki": "n4",
       "uygun": false,
       "geri_bildirim_tr": "Cümle eksik kaldı. Mesleğin araya gelir: **Ich bin … von Beruf.**"
+     }
+    ]
+   },
+   {
+    "id": "n4a",
+    "de": "Und wo arbeitest du?",
+    "tr": "Peki nerede çalışıyorsun?",
+    "secenekler": [
+     {
+      "de": "Ich arbeite in einer Firma hier in Wendlfing.",
+      "tr": "Burada, Wendlfing'de bir firmada çalışıyorum.",
+      "accepted": [
+       "Ich arbeite in einer Firma hier in Wendlfing.",
+       "Ich arbeite in einer Firma.",
+       "In einer Firma hier in Wendlfing.",
+       "Ich arbeite hier in Wendlfing."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Güzel. **in einer Firma** bir firmada demek.",
+      "sonraki": "n4b"
+     },
+     {
+      "de": "Ich bin in einer Firma von Beruf.",
+      "tr": "Mesleğim bir firmada.",
+      "accepted": [
+       "Ich bin in einer Firma von Beruf.",
+       "Ich bin Firma."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Çalıştığın yeri **Ich arbeite in einer Firma** diye söylersin.",
+      "sonraki": "n4a"
+     }
+    ]
+   },
+   {
+    "id": "n4b",
+    "de": "Arbeitest du am Wochenende?",
+    "tr": "Hafta sonu çalışıyor musun?",
+    "secenekler": [
+     {
+      "de": "Nein, am Wochenende habe ich frei.",
+      "tr": "Hayır, hafta sonu izinliyim.",
+      "accepted": [
+       "Nein, am Wochenende habe ich frei.",
+       "Nein, am Wochenende arbeite ich nicht.",
+       "Nein, ich habe am Wochenende frei.",
+       "Am Wochenende habe ich frei."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Doğru. **Am Wochenende habe ich frei.**",
+      "sonraki": "n4c"
+     },
+     {
+      "de": "Ja, am Samstag arbeite ich.",
+      "tr": "Evet, cumartesi çalışıyorum.",
+      "accepted": [
+       "Ja, am Samstag arbeite ich.",
+       "Ja, ich arbeite am Samstag.",
+       "Am Samstag arbeite ich."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Olur. Günle başladın: **Am Samstag arbeite ich.**",
+      "sonraki": "n4c"
+     }
+    ]
+   },
+   {
+    "id": "n4c",
+    "de": "Und wann fängt die Arbeit an?",
+    "tr": "İş kaçta başlıyor?",
+    "secenekler": [
+     {
+      "de": "Ich arbeite von sechs bis vierzehn Uhr.",
+      "tr": "Altıdan on dörde kadar çalışıyorum.",
+      "accepted": [
+       "Ich arbeite von sechs bis vierzehn Uhr.",
+       "Von sechs bis vierzehn Uhr.",
+       "Um sechs Uhr.",
+       "Um sechs.",
+       "Die Arbeit fängt um sechs Uhr an."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Çok iyi. **von sechs bis vierzehn** altıdan on dörde kadar demek.",
+      "sonraki": "n5"
+     },
+     {
+      "de": "Am sechs Uhr.",
+      "tr": "Saat altıda (yanlış edat).",
+      "accepted": [
+       "Am sechs Uhr.",
+       "Am sechs."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Saati söylerken **um** dersin: **um sechs Uhr**.",
+      "sonraki": "n4c"
      }
     ]
    },
@@ -1572,7 +1667,17 @@
      "Ab Mittwoch haben wir auch einen Koch."
     ],
     "why_tr": "Duyuruda **Ab Mittwoch** yazıyor: çarşambadan itibaren."
-   }
+   },
+   { "id": "m1:31:o6", "k": "guided_response", "situation_tr": "Tobi panoda ne yazdığını soruyor. Duyuruya göre cevap ver.", "prompt_de": "Wer ist neu in der Firma?",
+     "accepted": ["Eine Technikerin.", "Ab Montag arbeitet eine Technikerin bei uns.", "Eine Technikerin aus München.", "Eine Technikerin und ein Koch.", "Eine Technikerin. Und ab Mittwoch ein Koch."] },
+   { "id": "m1:31:o7", "k": "guided_response", "situation_tr": "Tobi teknisyenin nereli olduğunu soruyor.", "prompt_de": "Woher kommt sie?",
+     "accepted": ["Aus München.", "Sie kommt aus München.", "Die Technikerin kommt aus München.", "Sie ist aus München.", "Sie kommt aus München, Tobi."] },
+   { "id": "m1:31:o8", "k": "guided_response", "situation_tr": "Tobi vardiya planının nerede olduğunu soruyor.", "prompt_de": "Wo ist der Schichtplan?",
+     "accepted": ["Im Büro.", "Der Schichtplan ist im Büro.", "Er ist im Büro.", "Im Büro, Tobi.", "Der ist im Büro."] },
+   { "id": "m1:31:o9", "k": "guided_response", "situation_tr": "Tobi aşçının ne zaman geldiğini soruyor. Duyuruya göre cevap ver.", "prompt_de": "Und wann kommt der Koch?",
+     "accepted": ["Ab Mittwoch.", "Der Koch kommt ab Mittwoch.", "Ab Mittwoch haben wir einen Koch.", "Am Mittwoch.", "Er kommt ab Mittwoch."] },
+   { "id": "m1:31:o10", "k": "guided_response", "situation_tr": "Tobi teknisyenin ne zamandan itibaren çalışacağını soruyor.", "prompt_de": "Ab wann arbeitet die Technikerin bei uns?",
+     "accepted": ["Ab Montag.", "Sie arbeitet ab Montag bei uns.", "Ab Montag arbeitet sie hier.", "Am Montag.", "Ab Montag, Tobi."] }
   ]
  },
  "gun_sinavi": {
@@ -1729,5 +1834,35 @@
    "m1:31:s3",
    "m1:31:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:31:k1",
+      "durum_tr": "Bir partide yeni biriyle tanışıyorsun. Ne iş yaptığını soruyor.",
+      "gorev_tr": "Mesleğini ve nerede çalıştığını söyle. Sonra ona da mesleğini sor.",
+      "soru_de": "Und was machen Sie beruflich?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "mesleğini söyle", "kaliplar": ["Ich arbeite als ___.", "Ich bin ___ von Beruf.", "Mein Beruf ist ___."], "yuva": "meslek"},
+        {"id": "h2", "tr": "nerede çalıştığını söyle", "kaliplar": ["Ich arbeite in ___.", "Ich arbeite bei ___.", "Ich arbeite hier in ___."]},
+        {"id": "h3", "tr": "ona mesleğini sor", "kaliplar": ["Und was sind Sie von Beruf?", "Was sind Sie von Beruf?", "Und Sie?"]}
+      ],
+      "ornek_de": "Ich arbeite als {meslek}. Ich arbeite in einer Firma. Und was sind Sie von Beruf?",
+      "ornek_tr": "… olarak çalışıyorum. Bir firmada çalışıyorum. Siz ne iş yapıyorsunuz? (Kendi mesleğini söyle.)"
+    },
+    {
+      "id": "m1:31:k2",
+      "durum_tr": "Muayenehanede Huber Hanım formu dolduruyor. Mesleğini ve çalışma saatlerini soruyor.",
+      "gorev_tr": "Mesleğini söyle. Kaçtan kaça çalıştığını da söyle.",
+      "soru_de": "Was sind Sie von Beruf? Und wann arbeiten Sie?",
+      "konusan": "ch:huber",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "mesleğini söyle", "kaliplar": ["Ich bin ___ von Beruf.", "Ich arbeite als ___.", "Mein Beruf ist ___."], "yuva": "meslek"},
+        {"id": "h2", "tr": "kaçtan kaça çalıştığını söyle", "kaliplar": ["Ich arbeite von ___ bis ___.", "Von ___ bis ___.", "Ich arbeite ab ___."]}
+      ],
+      "ornek_de": "Ich bin {meslek} von Beruf. Ich arbeite von sechs bis vierzehn Uhr.",
+      "ornek_tr": "Mesleğim …. Altıdan on dörde kadar çalışıyorum. (Kendi mesleğini söyle.)"
+    }
+  ]
 }

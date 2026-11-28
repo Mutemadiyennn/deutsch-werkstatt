@@ -1537,7 +1537,7 @@
        "Ich stehe morgen um halb fünf auf.",
        "Um halb fünf stehe ich auf."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **auf** cümlenin en sonunda."
      },
@@ -1550,7 +1550,7 @@
        "Um fünf! Und du, Tobi?",
        "Ich stehe um fünf auf. Und du?"
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Kısa cevap da olur. Soruyu Tobi'ye geri sordun."
      },
@@ -1566,6 +1566,69 @@
       "sonraki": "n3",
       "uygun": false,
       "geri_bildirim_tr": "İş altıda başlıyor. Yedide kalkarsan geç kalırsın."
+     }
+    ]
+   },
+   {
+    "id": "n3a",
+    "de": "Und wie fährst du zur Arbeit? Mit dem Bus?",
+    "tr": "İşe nasıl gidiyorsun? Otobüsle mi?",
+    "secenekler": [
+     {
+      "de": "Ja, mit dem Bus um halb sechs.",
+      "tr": "Evet, beş buçuk otobüsüyle.",
+      "accepted": [
+       "Ja, mit dem Bus um halb sechs.",
+       "Ja, ich fahre mit dem Bus.",
+       "Ja, mit dem Bus.",
+       "Ich fahre um halb sechs mit dem Bus."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Güzel. **um halb sechs** beş buçukta demek.",
+      "sonraki": "n3b"
+     },
+     {
+      "de": "Nein, ich fahre mit dem Fahrrad.",
+      "tr": "Hayır, bisikletle gidiyorum.",
+      "accepted": [
+       "Nein, ich fahre mit dem Fahrrad.",
+       "Nein, mit dem Fahrrad.",
+       "Mit dem Fahrrad."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Olur. **mit dem Fahrrad** bisikletle demek.",
+      "sonraki": "n3b"
+     }
+    ]
+   },
+   {
+    "id": "n3b",
+    "de": "Und bis wann arbeitest du morgen?",
+    "tr": "Yarın kaça kadar çalışıyorsun?",
+    "secenekler": [
+     {
+      "de": "Ich arbeite bis vierzehn Uhr.",
+      "tr": "On dörde kadar çalışıyorum.",
+      "accepted": [
+       "Ich arbeite bis vierzehn Uhr.",
+       "Bis vierzehn Uhr.",
+       "Bis zwei Uhr.",
+       "Ich arbeite von sechs bis vierzehn Uhr."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Doğru. **bis vierzehn Uhr** on dörde kadar demek.",
+      "sonraki": "n4"
+     },
+     {
+      "de": "Ich arbeite um vierzehn Uhr.",
+      "tr": "Saat on dörtte çalışıyorum.",
+      "accepted": [
+       "Ich arbeite um vierzehn Uhr.",
+       "Um vierzehn Uhr."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Tobi bitiş saatini soruyor: **bis vierzehn Uhr**.",
+      "sonraki": "n3b"
      }
     ]
    },
@@ -1702,7 +1765,15 @@
      "Okay, Tobi. Ich bin heute Abend zu Hause."
     ],
     "why_tr": "Bu akşam derken **heute Abend** dersin."
-   }
+   },
+   { "id": "m1:29:o6", "k": "guided_response", "situation_tr": "Şef Tobi'yi soruyor. Tobi'nin mesajına göre cevap ver.", "prompt_de": "Wo ist Tobi heute?",
+     "accepted": ["Tobi ist krank.", "Er ist krank.", "Er ist krank. Er geht in die Sprechstunde.", "Er ist krank. Sein Hals tut weh.", "Tobi ist krank. Er hat Schnupfen.", "Er ist beim Arzt.", "Er ist krank. Er ist beim Arzt.", "Tobi ist krank. Er ist beim Arzt."] },
+   { "id": "m1:29:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin yarın gelip gelmeyeceğini soruyor.", "prompt_de": "Kommt er morgen?",
+     "accepted": ["Vielleicht.", "Morgen kommt er vielleicht wieder.", "Er kommt morgen vielleicht wieder.", "Vielleicht morgen.", "Vielleicht kommt er morgen wieder.", "Ja, vielleicht.", "Er kommt vielleicht morgen."] },
+   { "id": "m1:29:o8", "k": "guided_response", "situation_tr": "Derya, Tobi'nin bu sabah nereye gittiğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Wohin geht Tobi um acht?",
+     "accepted": ["In die Sprechstunde.", "Um acht geht er in die Sprechstunde.", "Er geht in die Sprechstunde.", "Zum Arzt, in die Sprechstunde.", "Tobi geht um acht in die Sprechstunde.", "Zum Arzt.", "Er geht zum Arzt."] },
+   { "id": "m1:29:o9", "k": "guided_response", "situation_tr": "Derya Tobi'nin neyi olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Tobi?",
+     "accepted": ["Er hat Schnupfen und sein Hals tut weh.", "Er hat Schnupfen.", "Schnupfen. Und sein Hals tut weh.", "Tobi hat Schnupfen.", "Er ist krank. Er hat Schnupfen.", "Er hat Schnupfen. Sein Hals tut weh.", "Er hat Schnupfen und Halsschmerzen."] }
   ]
  },
  "gun_sinavi": {
@@ -1868,5 +1939,34 @@
    "m1:29:s3",
    "m1:29:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:29:k1",
+      "durum_tr": "Molada yeni bir iş arkadaşın sabah rutinini soruyor.",
+      "gorev_tr": "Sabah kaçta kalktığını ve kaçta çalışmaya başladığını söyle.",
+      "soru_de": "Und am Montag? Wann stehst du auf?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "kaçta kalktığını söyle", "kaliplar": ["Am Montag stehe ich um ___ auf.", "Um ___ stehe ich auf.", "Ich stehe um ___ auf."]},
+        {"id": "h2", "tr": "işin kaçta başladığını söyle", "kaliplar": ["Am Montag arbeite ich um ___.", "Um ___ arbeite ich.", "Die Arbeit fängt um ___ an.", "Ich fange um ___ an.", "Ich arbeite ab ___."]}
+      ],
+      "ornek_de": "Um fünf stehe ich auf. Um sechs arbeite ich.",
+      "ornek_tr": "Beşte kalkıyorum. Altıda işteyim."
+    },
+    {
+      "id": "m1:29:k2",
+      "durum_tr": "Akşam kursta Ioana hafta sonu kaçta kalktığını soruyor.",
+      "gorev_tr": "Cumartesi kaçta kalktığını söyle. Hafta içi kaçta kalktığını da söyle.",
+      "soru_de": "Und am Wochenende? Wann stehst du da auf?",
+      "konusan": "ch:popescu",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "cumartesi kaçta kalktığını söyle", "kaliplar": ["Am Samstag stehe ich um ___ auf.", "Am Wochenende stehe ich ___ auf.", "Am Samstag stehe ich ___ auf."]},
+        {"id": "h2", "tr": "hafta içi kaçta kalktığını söyle", "kaliplar": ["Am Montag stehe ich um ___ auf.", "Sonst stehe ich um ___ auf.", "Am ___ stehe ich um ___ auf."]}
+      ],
+      "ornek_de": "Am Samstag stehe ich um neun auf. Am Montag stehe ich um fünf auf.",
+      "ornek_tr": "Cumartesi dokuzda kalkıyorum. Pazartesi beşte kalkıyorum."
+    }
+  ]
 }

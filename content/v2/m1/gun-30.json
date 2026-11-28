@@ -1403,7 +1403,7 @@
        "Ich fahre am Donnerstag mit dem Bus.",
        "Am Donnerstag fahre ich mit dem Bus, Herr Wimmer."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. Perşembe otopark kapalı."
      },
@@ -1416,7 +1416,7 @@
        "Mit dem Bus, natürlich.",
        "Ich komme mit dem Bus, Herr Wimmer."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve açık bir cevap."
      },
@@ -1432,6 +1432,100 @@
       "sonraki": "n4",
       "uygun": false,
       "geri_bildirim_tr": "Perşembe iş günü. İşe nasıl geleceğini söyle."
+     }
+    ]
+   },
+   {
+    "id": "n4a",
+    "de": "Und am Freitag? Arbeiten Sie da auch?",
+    "tr": "Ya cuma? O gün de çalışıyor musunuz?",
+    "secenekler": [
+     {
+      "de": "Ja, am Freitag arbeite ich bis zwölf Uhr.",
+      "tr": "Evet, cuma saat on ikiye kadar çalışıyorum.",
+      "accepted": [
+       "Ja, am Freitag arbeite ich bis zwölf Uhr.",
+       "Ja, am Freitag arbeite ich bis zwölf.",
+       "Am Freitag arbeite ich bis zwölf Uhr.",
+       "Ja, bis zwölf Uhr."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Güzel. Günle başladın, **arbeite** hemen arkasından geldi.",
+      "sonraki": "n4b"
+     },
+     {
+      "de": "Ja, am Freitag ich arbeite bis zwölf Uhr.",
+      "tr": "Evet, cuma ben çalışıyorum on ikiye kadar.",
+      "accepted": [
+       "Ja, am Freitag ich arbeite bis zwölf Uhr.",
+       "Am Freitag ich arbeite bis zwölf.",
+       "Am Freitag ich arbeite."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Günle başlarsan **arbeite** hemen arkasından gelir: **Am Freitag arbeite ich.**",
+      "sonraki": "n4a"
+     }
+    ]
+   },
+   {
+    "id": "n4b",
+    "de": "Und am Samstag?",
+    "tr": "Ya cumartesi?",
+    "secenekler": [
+     {
+      "de": "Am Samstag habe ich frei.",
+      "tr": "Cumartesi izinliyim.",
+      "accepted": [
+       "Am Samstag habe ich frei.",
+       "Samstag habe ich frei.",
+       "Am Samstag arbeite ich nicht.",
+       "Am Samstag habe ich frei, Herr Wimmer."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Doğru. **Am Samstag habe ich frei.**",
+      "sonraki": "n4c"
+     },
+     {
+      "de": "Am Samstag ich habe frei.",
+      "tr": "Cumartesi ben izinliyim.",
+      "accepted": [
+       "Am Samstag ich habe frei.",
+       "Am Samstag ich arbeite nicht."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Doğru sıra şöyle: **Am Samstag habe ich frei.**",
+      "sonraki": "n4b"
+     }
+    ]
+   },
+   {
+    "id": "n4c",
+    "de": "Gut. Und am Mittwoch? Ab wann arbeiten Sie?",
+    "tr": "Güzel. Ya çarşamba? Kaçtan itibaren çalışıyorsunuz?",
+    "secenekler": [
+     {
+      "de": "Am Mittwoch arbeite ich ab sieben Uhr.",
+      "tr": "Çarşamba yediden itibaren çalışıyorum.",
+      "accepted": [
+       "Am Mittwoch arbeite ich ab sieben Uhr.",
+       "Am Mittwoch arbeite ich ab sieben.",
+       "Ab sieben Uhr.",
+       "Ich arbeite am Mittwoch ab sieben Uhr."
+      ],
+      "uygun": true,
+      "geri_bildirim_tr": "Çok iyi. **ab sieben** yediden itibaren demek.",
+      "sonraki": "n5"
+     },
+     {
+      "de": "Am Mittwoch habe ich frei.",
+      "tr": "Çarşamba izinliyim.",
+      "accepted": [
+       "Am Mittwoch habe ich frei.",
+       "Mittwoch habe ich frei."
+      ],
+      "uygun": false,
+      "geri_bildirim_tr": "Çarşamba çalışıyorsun. Saatini söyle.",
+      "sonraki": "n4c"
      }
     ]
    },
@@ -1549,7 +1643,15 @@
     "kanit": [
      8
     ]
-   }
+   },
+   { "id": "m1:30:o8", "k": "guided_response", "situation_tr": "Tobi Derya'nın doktor randevusunu soruyor. Derya'nın planına göre cevap ver.", "prompt_de": "Wann ist Derya bei Dr. Weber?",
+     "accepted": ["Am Dienstag um zehn Uhr.", "Am Dienstag um zehn.", "Dienstag, zehn Uhr.", "Sie hat am Dienstag um zehn Uhr einen Termin.", "Am Dienstag.", "Sie hat am Dienstag einen Termin.", "Am Dienstag um zehn hat sie einen Termin."] },
+   { "id": "m1:30:o9", "k": "guided_response", "situation_tr": "Biri marketin cumartesi kaça kadar açık olduğunu soruyor. Tabelaya göre cevap ver.", "prompt_de": "Und am Samstag? Bis wann?",
+     "accepted": ["Bis vierzehn Uhr.", "Am Samstag bis vierzehn Uhr.", "Von sieben bis vierzehn Uhr.", "Bis zwei Uhr.", "Am Samstag von sieben bis vierzehn Uhr."] },
+   { "id": "m1:30:o10", "k": "guided_response", "situation_tr": "Markette biri içeceklerin nerede olduğunu soruyor. Tabelaya göre cevap ver.", "prompt_de": "Wo sind die Getränke?",
+     "accepted": ["Gang vier, hinten links.", "Hinten links.", "In Gang vier.", "Die Getränke sind hinten links.", "In Gang vier, hinten links."] },
+   { "id": "m1:30:o11", "k": "guided_response", "situation_tr": "Tobi, Derya'nın perşembe işe nasıl geldiğini soruyor. Plana göre cevap ver.", "prompt_de": "Wie kommt Derya am Donnerstag zur Arbeit?",
+     "accepted": ["Mit dem Bus.", "Sie fährt mit dem Bus.", "Am Donnerstag fährt sie mit dem Bus.", "Mit dem Bus. Der Parkplatz ist geschlossen.", "Sie kommt mit dem Bus."] }
   ],
   "yazma": {
    "gorev_tr": "Kendi haftanı üç kısa cümleyle yaz. Her cümleye bir günle başla.",
@@ -1731,5 +1833,34 @@
    "m1:30:s3",
    "m1:30:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:30:k1",
+      "durum_tr": "Şefin telefonda gelecek hafta hangi günler çalışabileceğini soruyor.",
+      "gorev_tr": "Önce çalışabileceğin bir günü söyle. Sonra randevun olan günü söyle. En sonda çalışabileceğin bir gün daha söyle.",
+      "soru_de": "Wann können Sie nächste Woche arbeiten?",
+      "konusan": "ch:wimmer",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "hangi gün çalışabildiğini söyle", "kaliplar": ["Am ___ arbeite ich.", "Am ___ kann ich arbeiten.", "Am Montag arbeite ich."]},
+        {"id": "h2", "tr": "hangi gün olmadığını söyle", "kaliplar": ["Am ___ habe ich einen Termin.", "Am ___ kann ich nicht.", "Am ___ habe ich keine Zeit."]}
+      ],
+      "ornek_de": "Am Montag arbeite ich. Am Dienstag habe ich einen Termin. Am Mittwoch kann ich arbeiten.",
+      "ornek_tr": "Pazartesi çalışıyorum. Salı randevum var. Çarşamba çalışabilirim."
+    },
+    {
+      "id": "m1:30:k2",
+      "durum_tr": "Kursta öğretmen hafta sonu planını soruyor.",
+      "gorev_tr": "Cumartesi ve pazar ne yapacağını söyle.",
+      "soru_de": "Was machen Sie am Wochenende?",
+      "en_az_cumle": 2,
+      "hedefler": [
+        {"id": "h1", "tr": "cumartesi ne yapacağını söyle", "kaliplar": ["Am Samstag ___ ich ___.", "Am Samstag fahre ich ___.", "Am Samstag gehe ich ___."]},
+        {"id": "h2", "tr": "pazar ne yapacağını söyle", "kaliplar": ["Am Sonntag ___ ich ___.", "Am Sonntag fahre ich ___.", "Am Sonntag gehe ich ___."]}
+      ],
+      "ornek_de": "Am Samstag arbeite ich bis zwölf Uhr. Am Sonntag fahre ich zu Ioana.",
+      "ornek_tr": "Cumartesi saat on ikiye kadar çalışıyorum. Pazar Ioana'ya gidiyorum."
+    }
+  ]
 }

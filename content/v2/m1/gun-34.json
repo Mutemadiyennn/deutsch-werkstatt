@@ -1321,7 +1321,13 @@
      "Nein, nur ein paar Minuten zu Fuß."
     ],
     "why_tr": "Uzak değil derken **Nein, das ist nah.** dersin."
-   }
+   },
+   { "id": "m1:34:o5", "k": "guided_response", "situation_tr": "Bir arkadaşın da Derya'ya gidecek. Derya'nın evinin gardan uzak olup olmadığını soruyor. Derya'nın yol tarifine göre cevap ver.", "prompt_de": "Ist es weit vom Bahnhof?",
+     "accepted": ["Nein, das ist nah.", "Nein, es ist nah. Du gehst zu Fuß.", "Nein, zu Fuß.", "Nein, es ist nicht weit.", "Das ist nah, zu Fuß.", "Nein, das ist nicht weit.", "Nein. Du gehst zu Fuß."] },
+   { "id": "m1:34:o6", "k": "guided_response", "situation_tr": "Arkadaşın ilk ışıkta nereye döneceğini soruyor.", "prompt_de": "Und an der Ampel?",
+     "accepted": ["An der ersten Ampel links.", "Links.", "An der ersten Ampel gehst du links.", "Du gehst links.", "An der Ampel links."] },
+   { "id": "m1:34:o7", "k": "guided_response", "situation_tr": "Arkadaşın kavşaktan sonra ne yapacağını soruyor.", "prompt_de": "Und nach der Kreuzung?",
+     "accepted": ["Die dritte Straße rechts.", "Dann die dritte Straße rechts.", "Die dritte Straße rechts. Das Haus ist gleich links.", "Dritte Straße rechts.", "Dann rechts, die dritte Straße."] }
   ],
   "yazma": {
    "gorev_tr": "Tobi'ye Derya'nın evine giden yolu kısaca yaz.",
@@ -1508,5 +1514,34 @@
    "m1:34:s3",
    "m1:34:s4"
   ]
- }
+ },
+  "serbest_konus": [
+    {
+      "id": "m1:34:k1",
+      "durum_tr": "Şehirdesin ve belediye binasını arıyorsun. Bir adama soruyorsun.",
+      "gorev_tr": "Kibarca seslen ve oraya nasıl gidildiğini sor. Uzak olup olmadığını da sor, sonra teşekkür et.",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "nasıl gidildiğini sor", "kaliplar": ["Entschuldigung, wie komme ich zum ___?", "Wie komme ich zum ___?", "Wie komme ich zur ___?", "Wo ist ___?"]},
+        {"id": "h2", "tr": "uzak olup olmadığını sor", "kaliplar": ["Ist es weit?", "Ist das weit?", "Ist es nah?"]},
+        {"id": "h3", "tr": "teşekkür et", "kaliplar": ["Vielen Dank!", "Danke schön!", "Danke!"]}
+      ],
+      "ornek_de": "Entschuldigung, wie komme ich zum Rathaus? Ist es weit? Vielen Dank!",
+      "ornek_tr": "Affedersiniz, belediye binasına nasıl giderim? Uzak mı? Çok teşekkürler!"
+    },
+    {
+      "id": "m1:34:k2",
+      "durum_tr": "Durakta bir kadın sana garın yolunu soruyor. Gar yakın: düz git, sonra ikinci sokaktan sağa.",
+      "gorev_tr": "Ona basit bir yol tarifi ver. Uzak olup olmadığını da söyle.",
+      "soru_de": "Entschuldigung, wie komme ich zum Bahnhof?",
+      "en_az_cumle": 3,
+      "hedefler": [
+        {"id": "h1", "tr": "düz gitmesini söyle", "kaliplar": ["Geradeaus bis zur ___.", "Immer geradeaus.", "Gehen Sie geradeaus.", "Geradeaus."]},
+        {"id": "h2", "tr": "nereden döneceğini söyle", "kaliplar": ["Dann die ___ Straße rechts.", "Dann die ___ Straße links.", "Dann links.", "Dann rechts."]},
+        {"id": "h3", "tr": "uzak olup olmadığını söyle", "kaliplar": ["Das ist nah.", "Es ist nicht weit.", "Es ist nah."]}
+      ],
+      "ornek_de": "Geradeaus bis zur Kreuzung. Dann die zweite Straße rechts. Das ist nah.",
+      "ornek_tr": "Kavşağa kadar düz. Sonra ikinci sokaktan sağa. Yakın."
+    }
+  ]
 }
