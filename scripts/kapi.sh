@@ -2,7 +2,7 @@
 # kapi.sh — Actions'sız sınama kapısı (PM 7046691693 "Actionssız düzen", kesin hâli PM 7047288255; PM-079 md. 4–5).
 #
 # Ne yapar: ci-v2.yml'in koştuğunu AYNI SIRAYLA koşar (adımlar ci-v2.yml'den okunur; scripts/kapi_adimlar.py):
-#   npm ci → tip → birim → içerik kapısı → (raf testleri, anahtar taraması) → derleme + e2e derlemesi + bütçe
+#   npm ci → tip → birim → içerik kapısı → (raf testleri, anahtar taraması) → derleme + e2e derlemesi + paket raporu (D-130)
 #   → Worker paketleme → WebKit uçtan uca (iPhone 15, iPhone 15 Pro Max, iPhone 16 Pro Max) → yerleşim bekçisi.
 # Yol süzgeci (PM-079 md. 5) içeride: değişen dosyalara göre
 #   docs    (yalnız docs/, kökteki *.md, PR şablonu, ajan tanımları) → tip + içerik kapısı
@@ -147,7 +147,7 @@ fi
 N=0; DUSEN=0; ENGEL=0; SALLANTI=(); DUZEN=""
 SATIRLAR=()      # "ad|süre|sonuç|not"
 kos() {          # kos <ad> <komut> [cihaz]
-  local ad="$1" komut="$2" cihaz="${3:-}" log bas sure sonuc not=""
+  local ad="$1" komut="$2" cihaz="${3:-}" log bas sure sonuc not="" m
   N=$((N+1)); log="$OUT/gunluk/$(printf %02d $N)-$(echo "$ad${cihaz:+-$cihaz}" | tr -cs 'A-Za-z0-9' '-' | cut -c1-60).log"
   bas=$(date +%s)
   printf '▶ %s%s\n' "$ad" "${cihaz:+ [$cihaz]}"
@@ -155,6 +155,10 @@ kos() {          # kos <ad> <komut> [cihaz]
        if [ -n "$cihaz" ]; then export E2E_BROWSER=webkit E2E_DEVICE="$cihaz"; fi
        bash --noprofile --norc -eo pipefail -c "$komut" ) </dev/null >"$log" 2>&1; then
     sonuc="geçti"
+    # D-130: paket boyutu rapordur; scripts/paket-olc.sh'in "paket: toplam …" boyut satırı geçen adımın notuna (→ [KAPI] yorumu) girer
+    not=$(grep -m1 -E '^paket: toplam ' "$log" || true)  # yalnız boyut satırı; gerekçe "paket-notu: …" (inceleme #348 P2-5)
+    # medya boyutu da (içerik derlemesinin ilk satırı = yayın paketi; inceleme #348 öneri 7)
+    m=$(grep -m1 -E '^paket medyası: ' "$log" || true); [ -n "$m" ] && not="${not:+$not · }$m"
   else
     sonuc="DÜŞTÜ"; DUSEN=$((DUSEN+1))
     # düşen testlerin adları (vitest FAIL satırları, Python e2e iddia/hata satırları); en çok 6

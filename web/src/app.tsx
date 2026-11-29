@@ -31,7 +31,7 @@ import { setLearning, startFocus, updateFocusConfig } from "./services/focusRunt
 import { setBaslangicHizi, setKarakterler, setOgrenciHitap, setYavasOran, yerelSesleriYukle } from "./services/speech.ts";
 import { efektAyar, sesKilidiAc, ustUsteSifirla } from "./services/efekt.ts";
 import { kullanimIzle } from "./services/kullanim.ts";
-import { TabBar, Loading, ErrorPanel, sekme } from "./ui/components.tsx";
+import { TabBar, Loading, KabukYukleniyor, ErrorPanel, sekme } from "./ui/components.tsx";
 import { ErrorBoundary, recordError } from "./ui/ErrorBoundary.tsx";
 import { ensurePersist } from "./services/storage.ts";
 import { tekrarOnarimiUygula } from "./services/tekrarOnarim.ts";
@@ -238,9 +238,9 @@ export function App() {
 
   if (!authReady) return <main class="app notabs">{authSlow
     ? <ErrorPanel message="Giriş bilgisi şu an doğrulanamadı. İnternet bağlantını kontrol edip tekrar dene." onRetry={() => location.reload()} />
-    : <Loading />}</main>;
+    : <KabukYukleniyor />}</main>;
   if (!user) return <Login />;
-  if (!profile) return <main class="app notabs">{profileErr ? <ErrorPanel message={`${profileErr} Verin silinmedi; tekrar dene.`} onRetry={() => location.reload()} /> : <Loading text="Profil yükleniyor…" />}</main>;
+  if (!profile) return <main class="app notabs">{profileErr ? <ErrorPanel message={`${profileErr} Verin silinmedi; tekrar dene.`} onRetry={() => location.reload()} /> : <KabukYukleniyor text="Profil yükleniyor…" />}</main>;
 
   const ctx: AppCtx = {
     user, profile, index, indexError, placement, api, route, toast, sonuc,
