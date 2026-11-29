@@ -252,7 +252,7 @@ function Speak({ it, onAnswer }: { it: Extract<AssessItem, { skill: "speaking" }
 
   return (
     <div class="stack">
-      <div class="card"><div class="kicker">Almanca söyle</div><div style={{ fontSize: "1.2rem", fontWeight: 600 }}>{it.tr}</div></div>
+      <div class="card"><div class="kicker">{canTalk ? "Almanca söyle" : "Almanca yaz"}</div><div style={{ fontSize: "1.2rem", fontWeight: 600 }}>{it.tr}</div></div>
       {canTalk && <button class="btn primary block" onClick={talk} disabled={state !== "idle"} data-test="mic"><Icon name="mic" /> {state === "listening" ? "Dinliyorum…" : "Konuş"}</button>}
       {state === "checking" && <p class="small muted" aria-live="polite">Öğretmen kontrol ediyor…</p>}
       {note && <div class="fb warn small">{note}</div>}

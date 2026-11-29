@@ -46,10 +46,12 @@ export function useGrader() {
   const { api, profile } = useApp();
   const persona = { name: profile.displayName, address: profile.address };
   // D-061: ad girilmemişse {name} yuvası cevaptan doldurulur
-  return (accepted0: string[], answer: string, prompt_tr: string) => { const accepted = accepted0.map((a) => fillName(a, answer)); return verdict(accepted, answer, prompt_tr, aiState(api).available ? async (exp, ans, p) => ai(api, "equiv_check", { prompt_tr: p.slice(0, 300), expected: exp.slice(0, 6).map((x) => redact(x, persona, { profil: true })), answer: redact(ans, persona, { profil: true }).slice(0, 300) }) : undefined); };
+  // `kapali`: taşlarla kurulan cevap; eşdeğer/yapay zekâ yolu yok (PM P0-6)
+  return (accepted0: string[], answer: string, prompt_tr: string, kapali = false) => { const accepted = accepted0.map((a) => fillName(a, answer)); return verdict(accepted, answer, prompt_tr, aiState(api).available ? async (exp, ans, p) => ai(api, "equiv_check", { prompt_tr: p.slice(0, 300), expected: exp.slice(0, 6).map((x) => redact(x, persona, { profil: true })), answer: redact(ans, persona, { profil: true }).slice(0, 300) }) : undefined, kapali); };
 }
 
-export function VerdictView({ v, answer, onNext, onClaim, itemId, scenarioId, prompt, accepted, nextLabel = "Devam" }: { v: Verdict; answer: string; onNext: () => void; onClaim?: () => void; itemId: string; scenarioId?: string; prompt: string; accepted: string[]; nextLabel?: string }) {
+/** `kapali`: kapalı uçlu görev (sıraya koy, boşluk, dikte): itiraz düğmesi hiç çizilmez (PM-185 P0-6). İtiraz hiçbir yerde doğru kanıtı yazmaz. */
+export function VerdictView({ v, answer, onNext, onClaim, itemId, scenarioId, prompt, accepted, nextLabel = "Devam", kapali = false }: { v: Verdict; answer: string; onNext: () => void; onClaim?: () => void; itemId: string; scenarioId?: string; prompt: string; accepted: string[]; nextLabel?: string; kapali?: boolean }) {
   const [claimed, setClaimed] = useState(false);
   // itiraz kaydı yedeğe girer (exportAll): profil değeri yuvaya geri döner (inceleme #286 P1-6)
   const claim = async () => { await addClaim({ at: new Date().toISOString(), scenarioId, itemId, prompt: profilGeriAl(prompt), answer: profilGeriAl(answer), expected: accepted.map((x) => profilGeriAl(x)) }); setClaimed(true); onClaim?.(); };
@@ -64,8 +66,8 @@ export function VerdictView({ v, answer, onNext, onClaim, itemId, scenarioId, pr
         <button class="btn block" onClick={claim} data-test="claim">Evet, aynı anlamda</button>
         <button class="btn primary block" onClick={onNext} autoFocus data-test="next">Hayır, doğrusunu öğrendim</button>
       </> : <>
-        {v.kind === "wrong" && !claimed && <button class="btn ghost sm" onClick={claim} data-test="claim">Benim cevabım da doğru</button>}
-        {claimed && <div class="small muted">Kaydedildi: doğru sayıldı ve içerik ekibinin inceleme listesine eklendi.</div>}
+        {v.kind === "wrong" && !claimed && !kapali && onClaim && <button class="btn ghost sm" onClick={claim} data-test="claim">Benim cevabım da doğru</button>}
+        {claimed && <div class="small muted" data-test="claim-kaydedildi">İnceleme listesine eklendi. Bu madde puana sayılmadı; yakında yeniden sorulacak.</div>}
         <button class="btn primary block" onClick={onNext} autoFocus data-test="next">{nextLabel}</button>
       </>}
     </div>

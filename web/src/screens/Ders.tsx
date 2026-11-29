@@ -90,7 +90,7 @@ export function DersEkrani({ id }: { id: string }) {
         : <Hatirla key={p.k} t={g} grup={(p.k - 1) / 2} onDone={(dogru, toplam, xpli) => ileri({ dogru, toplam }, xpli)} />)}
       {adim === "tablo" && t.table && <Tablo t={t} onNext={() => ileri()} />}
       {(adim === "anlama" || adim === "kurma" || adim === "konusma") && (
-        <DrillView key={`${adim}${p.k}`} d={maddeler(t, adim)[p.k]!} sira={`${p.k + 1}/${n}`} onDone={(s) => ileri(s !== "wrong", s === "correct" ? 1 : 0)} />
+        <DrillView key={`${adim}${p.k}`} d={maddeler(t, adim)[p.k]!} sira={`${p.k + 1}/${n}`} onDone={(s) => ileri(s === "claimed" ? undefined : s === "correct", s === "correct" ? 1 : 0)} />
       )}
       {adim === "diyalog" && t.dialogue && <Diyalog d={t.dialogue} onNext={() => ileri()} />}
       {adim === "dinleme" && <Dinleme key={p.k} l={t.listening[p.k]!} onNext={(s) => ileri(s)} />}
@@ -146,7 +146,9 @@ function Hatirla({ t, grup, onDone }: { t: DersGorunum; grup: number; onDone: (d
   const [xpli, setXpli] = useState(0);
   if (!cur) return null;
   const sayi = `${q + 1}/${sorular.length}`;
-  const bitir = (r: string) => { const d = dogru + (r !== "wrong" ? 1 : 0), x = xpli + (r === "correct" ? 1 : 0); if (q + 1 >= sorular.length) onDone(d, sorular.length, x); else { setDogru(d); setXpli(x); setQ(q + 1); } };
+  // itiraz ("Benimki de aynı anlamda") doğru sayılmaz ve paydadan düşer (PM-185 P0-6)
+  const [haric, setHaric] = useState(0);
+  const bitir = (r: string) => { const d = dogru + (r === "correct" ? 1 : 0), x = xpli + (r === "correct" ? 1 : 0), h = haric + (r === "claimed" ? 1 : 0); if (q + 1 >= sorular.length) onDone(d, sorular.length - h, x); else { setDogru(d); setXpli(x); setHaric(h); setQ(q + 1); } };
   if (cur.tur === "anlam") {
     const sec = hatirlaSecenek(t, grup, cur.x, cur.i);
     const d = { id: `hat:${cur.x.id}`, k: "pick" as const, q_tr: "Dinle: ne demek?", opts: sec, ans: sec.indexOf(cur.x.tr) };
