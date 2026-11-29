@@ -1214,7 +1214,7 @@
  "prova": {
   "id": "m1:30:p1",
   "title_tr": "Herr Wimmer haftanı soruyor",
-  "durum_tr": "Herr Wimmer gelecek haftanın planını yapıyor. Pazartesi çalışıyorsun, salı kayıt için resmî daireye gidiyorsun. Perşembe otopark kapalı. Çarşamba saat yediden on altıya kadar çalışıyorsun, cuma işten sonra benzinciye gidiyorsun. Kayıt formunu bugün dolduracaksın.",
+  "durum_tr": "Herr Wimmer gelecek haftanın planını yapıyor. Pazartesi çalışıyorsun, salı kayıt için resmî daireye gidiyorsun. Perşembe otopark kapalı. Çarşamba saat yediden on altıya kadar çalışıyorsun. Kayıt formunu bugün dolduracaksın.",
   "karsi": "ch:wimmer",
   "baslangic": "n1",
   "dugumler": [
@@ -1518,7 +1518,7 @@
       ],
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **ab sieben** yediden itibaren demek.",
-      "sonraki": "n4d"
+      "sonraki": "n4f"
      },
      {
       "de": "Am Mittwoch habe ich frei.",
@@ -1530,76 +1530,6 @@
       "uygun": false,
       "geri_bildirim_tr": "Çarşamba çalışıyorsun. Saatini söyle.",
       "sonraki": "n4c"
-     }
-    ]
-   },
-   {
-    "id": "n4d",
-    "de": "Und wann haben Sie am Mittwoch Feierabend?",
-    "tr": "Peki çarşamba kaçta paydos ediyorsunuz?",
-    "secenekler": [
-     {
-      "de": "Am Mittwoch habe ich um sechzehn Uhr Feierabend.",
-      "tr": "Çarşamba saat on altıda paydos ediyorum.",
-      "accepted": [
-       "Am Mittwoch habe ich um sechzehn Uhr Feierabend.",
-       "Um sechzehn Uhr.",
-       "Ich habe am Mittwoch um sechzehn Uhr Feierabend.",
-       "Am Mittwoch um sechzehn Uhr.",
-       "Um vier.",
-       "Um vier Uhr.",
-       "Um sechzehn Uhr habe ich Feierabend.",
-       "Am Mittwoch habe ich um vier Feierabend."
-      ],
-      "sonraki": "n4e",
-      "uygun": true,
-      "geri_bildirim_tr": "Günle başladın, **habe** hemen arkasından geldi."
-     },
-     {
-      "de": "Am Mittwoch ich habe um sechzehn Uhr Feierabend.",
-      "tr": "Çarşamba saat on altıda paydos ediyorum.",
-      "accepted": [
-       "Am Mittwoch ich habe um sechzehn Uhr Feierabend.",
-       "Am Mittwoch ich habe Feierabend."
-      ],
-      "sonraki": "n4d",
-      "uygun": false,
-      "geri_bildirim_tr": "Günle başlarsan **habe** hemen arkasından gelir."
-     }
-    ]
-   },
-   {
-    "id": "n4e",
-    "de": "Und am Freitag nach der Arbeit?",
-    "tr": "Ya cuma işten sonra?",
-    "secenekler": [
-     {
-      "de": "Am Freitag fahre ich zur Tankstelle.",
-      "tr": "Cuma benzinciye gidiyorum.",
-      "accepted": [
-       "Am Freitag fahre ich zur Tankstelle.",
-       "Nach der Arbeit fahre ich zur Tankstelle.",
-       "Ich fahre am Freitag zur Tankstelle.",
-       "Dann fahre ich zur Tankstelle.",
-       "Zur Tankstelle.",
-       "Ich fahre zur Tankstelle.",
-       "Am Freitag fahre ich nach der Arbeit zur Tankstelle.",
-       "Nach der Arbeit fahre ich zur Tankstelle, Herr Wimmer."
-      ],
-      "sonraki": "n4f",
-      "uygun": true,
-      "geri_bildirim_tr": "Planı kendi cümlenle söyledin."
-     },
-     {
-      "de": "Am Freitag ich fahre zur Tankstelle.",
-      "tr": "Cuma benzinciye gidiyorum.",
-      "accepted": [
-       "Am Freitag ich fahre zur Tankstelle.",
-       "Nach der Arbeit ich fahre zur Tankstelle."
-      ],
-      "sonraki": "n4e",
-      "uygun": false,
-      "geri_bildirim_tr": "Günle başlarsan **fahre** hemen arkasından gelir."
      }
     ]
    },
@@ -1622,7 +1552,7 @@
        "Nein, ich fülle das Formular heute aus.",
        "Nein, ich fülle es heute aus."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4g",
       "uygun": true,
       "geri_bildirim_tr": "**fülle** ikinci yerde, **aus** en sonda."
      },
@@ -1636,6 +1566,59 @@
       "sonraki": "n4f",
       "uygun": false,
       "geri_bildirim_tr": "**aus** cümlenin en sonuna gider: **Ich fülle es heute aus.**"
+     }
+    ]
+   },
+   {
+    "id": "n4g",
+    "de": "Gut. Haben Sie noch eine Frage?",
+    "tr": "Güzel. Başka sorunuz var mı?",
+    "secenekler": [
+     {
+      "de": "Ja. Wann fängt die Arbeit am Donnerstag an?",
+      "tr": "Evet. Perşembe iş kaçta başlıyor?",
+      "accepted": [
+       "Ja. Wann fängt die Arbeit am Donnerstag an?",
+       "Ja, wann fängt die Arbeit am Donnerstag an?",
+       "Wann fängt die Arbeit am Donnerstag an?",
+       "Ja. Um wie viel Uhr fängt die Arbeit am Donnerstag an?",
+       "Ja, bitte. Wann fängt die Arbeit am Donnerstag an?"
+      ],
+      "sonraki": "n4h",
+      "uygun": true,
+      "geri_bildirim_tr": "İyi bir soru: perşembe saatini bilmiyordun."
+     },
+     {
+      "de": "Ja. Wann die Arbeit fängt am Donnerstag an?",
+      "tr": "Evet. Perşembe iş kaçta başlıyor?",
+      "accepted": [
+       "Ja. Wann die Arbeit fängt am Donnerstag an?",
+       "Wann die Arbeit fängt am Donnerstag an?"
+      ],
+      "sonraki": "n4g",
+      "uygun": false,
+      "geri_bildirim_tr": "**Wann** ile başlayan soruda **fängt** hemen arkasından gelir: **Wann fängt die Arbeit an?**"
+     }
+    ]
+   },
+   {
+    "id": "n4h",
+    "de": "Um sieben Uhr, wie immer.",
+    "tr": "Saat yedide, her zamanki gibi.",
+    "secenekler": [
+     {
+      "de": "Gut, danke! Dann bis Montag.",
+      "tr": "Tamam, teşekkürler! O zaman pazartesi görüşürüz.",
+      "accepted": [
+       "Gut, danke! Dann bis Montag.",
+       "Gut, danke!",
+       "Alles klar, danke!",
+       "Okay, um sieben. Danke, Herr Wimmer!",
+       "Danke schön, Herr Wimmer."
+      ],
+      "sonraki": "n5",
+      "uygun": true,
+      "geri_bildirim_tr": "Cevabı aldın ve teşekkür ettin."
      }
     ]
    },

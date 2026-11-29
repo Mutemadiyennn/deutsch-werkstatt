@@ -1301,7 +1301,7 @@
       ],
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. Daveti teşekkürle kapattın.",
-      "sonraki": "n2c"
+      "sonraki": "n2d"
      },
      {
       "de": "Ja, ich habe Geburtstag.",
@@ -1362,39 +1362,6 @@
     ]
    },
    {
-    "id": "n2c",
-    "de": "Und am Sonntag? Hast du da auch Zeit?",
-    "tr": "Ya pazar? O gün de vaktin var mı?",
-    "secenekler": [
-     {
-      "de": "Nein, am Sonntag habe ich keine Zeit.",
-      "tr": "Hayır, pazar vaktim yok.",
-      "accepted": [
-       "Nein, am Sonntag habe ich keine Zeit.",
-       "Nein, am Sonntag muss ich arbeiten.",
-       "Nein, leider nicht.",
-       "Ja, am Sonntag habe ich auch Zeit.",
-       "Nein, am Sonntag kann ich nicht.",
-       "Ja, am Sonntag habe ich Zeit."
-      ],
-      "sonraki": "n2d",
-      "uygun": true,
-      "geri_bildirim_tr": "Günle başladın, **habe** hemen arkasından geldi."
-     },
-     {
-      "de": "Nein, am Sonntag ich habe keine Zeit.",
-      "tr": "Hayır, pazar vaktim yok.",
-      "accepted": [
-       "Nein, am Sonntag ich habe keine Zeit.",
-       "Am Sonntag ich habe keine Zeit."
-      ],
-      "sonraki": "n2c",
-      "uygun": false,
-      "geri_bildirim_tr": "Günle başlarsan **habe** hemen arkasından gelir."
-     }
-    ]
-   },
-   {
     "id": "n2d",
     "de": "Kommst du allein?",
     "tr": "Yalnız mı geliyorsun?",
@@ -1413,17 +1380,6 @@
       "sonraki": "n4",
       "uygun": true,
       "geri_bildirim_tr": "Açık bir cevap."
-     },
-     {
-      "de": "Ja, ich allein komme.",
-      "tr": "Evet, yalnız geliyorum.",
-      "accepted": [
-       "Ja, ich allein komme.",
-       "Ich allein komme."
-      ],
-      "sonraki": "n2d",
-      "uygun": false,
-      "geri_bildirim_tr": "**komme** ikinci yerde kalır: **Ich komme allein.**"
      }
     ]
    },
@@ -1559,10 +1515,7 @@
         "accepted": ["Ja, ich komme auch. Ich esse gern Kuchen.", "Ja, klar! Ich esse gern Kuchen.", "Ja, ich komme. Es gibt Kuchen, und ich esse gern Kuchen.", "Ja, ich komme auch. Ich esse sehr gern Kuchen.", "Ja, gern! Ich esse gern Kuchen.", "Ja, ich komme gern. Ich esse gern Kuchen.", "Ja, ich komme. Ich esse gern Kuchen.", "Ja, klar. Ich esse gern Kuchen.", "Ja! Ich esse sehr gern Kuchen."],
         "why_tr": "Kendi cevabını verdin: **Ich esse gern Kuchen.**" },
    { "id": "m1:33:o7", "k": "guided_response", "situation_tr": "Derya mesajına sesli cevap bekliyor. Daveti kabul et ya da kibarca reddet.", "prompt_de": "Habt ihr Lust und Zeit?",
-     "accepted": ["Ja, gern! Ich komme gern.", "Ja, ich komme gern.", "Danke! Aber am Samstag kann ich leider nicht.", "Leider nicht. Aber danke!", "Ja, gern. Bis Samstag!"] },
-   { "id": "m1:33:o8", "k": "guided_response", "situation_tr": "Tobi de kutlamaya geliyor ve içeride, Derya'nın evinde mi oturacağınızı soruyor. Hayır de ve nerede oturacağınızı söyle.", "prompt_de": "Sitzen wir in der Wohnung?",
-        "accepted": ["Nein, wir sitzen draußen.", "Nein, wir sitzen ab drei Uhr draußen.", "Nein, nicht in der Wohnung. Wir sitzen draußen.", "Nein, Derya sagt, wir sitzen draußen.", "Nein, wir sitzen draußen. Ab drei Uhr.", "Nein, wir sitzen draußen, ab drei.", "Nein, wir sitzen ab drei draußen."],
-        "why_tr": "Olumsuzu kurup doğrusunu söyledin." }
+     "accepted": ["Ja, gern! Ich komme gern.", "Ja, ich komme gern.", "Danke! Aber am Samstag kann ich leider nicht.", "Leider nicht. Aber danke!", "Ja, gern. Bis Samstag!"] }
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir cevap yaz. Önce teşekkür et, sonra gelip gelemeyeceğini söyle.",

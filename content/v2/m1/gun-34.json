@@ -1290,7 +1290,7 @@
        "Wo ist die Bank?",
        "Nein, das ist alles. Danke."
       ],
-      "sonraki": "n4b",
+      "sonraki": "n4c",
       "uygun": true,
       "geri_bildirim_tr": "Kibar ve açık bir soru."
      },
@@ -1304,40 +1304,6 @@
       "sonraki": "n4a",
       "uygun": false,
       "geri_bildirim_tr": "**die Bank** dişil: **eine Bank**."
-     }
-    ]
-   },
-   {
-    "id": "n4b",
-    "de": "Die Bank? An der Ampel links.",
-    "tr": "Banka mı? Işıktan sola.",
-    "secenekler": [
-     {
-      "de": "An der Ampel links? Vielen Dank!",
-      "tr": "Işıktan sola mı? Çok teşekkürler!",
-      "accepted": [
-       "An der Ampel links? Vielen Dank!",
-       "Also an der Ampel links. Danke!",
-       "An der Ampel links. Danke schön!",
-       "Links an der Ampel? Danke!",
-       "Links an der Ampel. Vielen Dank!",
-       "Danke!",
-       "Vielen Dank!"
-      ],
-      "sonraki": "n4c",
-      "uygun": true,
-      "geri_bildirim_tr": "Duyduğunu tekrar ederek doğruladın."
-     },
-     {
-      "de": "An der Ampel rechts? Danke!",
-      "tr": "Işıktan sağa mı? Teşekkürler!",
-      "accepted": [
-       "An der Ampel rechts? Danke!",
-       "Also rechts. Danke!"
-      ],
-      "sonraki": "n4b",
-      "uygun": false,
-      "geri_bildirim_tr": "Kadın **links** dedi: sola."
      }
     ]
    },

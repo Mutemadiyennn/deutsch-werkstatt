@@ -1425,7 +1425,7 @@
        "Nein, danke, sehr nett!",
        "Nein, danke. Sehr nett von dir!"
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Teşekkür ettin ve nazik olduğunu söyledin. Tam yerinde."
      },
@@ -1438,7 +1438,7 @@
        "Vielen Dank, Tobi!",
        "Danke schön, Tobi!"
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve sıcak."
      },
@@ -1453,109 +1453,6 @@
       "sonraki": "n4",
       "uygun": false,
       "geri_bildirim_tr": "Tek kelime emir gibi duyulur. **Senf, bitte.** ya da **Nein, danke.** de."
-     }
-    ]
-   },
-   {
-    "id": "n4a",
-    "de": "Und was isst du lieber, Bratwurst oder Fisch?",
-    "tr": "Peki neyi daha çok seversin, sosis mi balık mı?",
-    "secenekler": [
-     {
-      "de": "Ich esse lieber Fisch.",
-      "tr": "Balığı daha çok severim.",
-      "accepted": [
-       "Ich esse lieber Fisch.",
-       "Ich esse lieber Bratwurst.",
-       "Lieber Fisch.",
-       "Lieber Bratwurst.",
-       "Fisch.",
-       "Bratwurst!",
-       "Lieber Fisch!",
-       "Lieber Bratwurst!"
-      ],
-      "sonraki": "n4b",
-      "uygun": true,
-      "geri_bildirim_tr": "Tercihini **lieber** ile söyledin."
-     },
-     {
-      "de": "Ich lieber esse Fisch.",
-      "tr": "Balığı daha çok severim.",
-      "accepted": [
-       "Ich lieber esse Fisch.",
-       "Ich lieber esse Bratwurst."
-      ],
-      "sonraki": "n4a",
-      "uygun": false,
-      "geri_bildirim_tr": "**esse** ikinci yerde kalır, **lieber** ondan sonra gelir: **Ich esse lieber Fisch.**"
-     }
-    ]
-   },
-   {
-    "id": "n4b",
-    "de": "Gehst du gern ins Kino?",
-    "tr": "Sinemaya gitmeyi sever misin?",
-    "secenekler": [
-     {
-      "de": "Ja, ich gehe gern ins Kino.",
-      "tr": "Evet, sinemaya gitmeyi severim.",
-      "accepted": [
-       "Ja, ich gehe gern ins Kino.",
-       "Ja, sehr gern.",
-       "Nein, nicht so gern.",
-       "Nein, ich gehe nicht so gern ins Kino.",
-       "Ja, gern.",
-       "Ja, sehr gern!",
-       "Nein, ich gehe nicht gern ins Kino."
-      ],
-      "sonraki": "n4c",
-      "uygun": true,
-      "geri_bildirim_tr": "**gern** **gehe**den sonra geldi."
-     },
-     {
-      "de": "Ja, ich gern gehe ins Kino.",
-      "tr": "Evet, sinemaya gitmeyi severim.",
-      "accepted": [
-       "Ja, ich gern gehe ins Kino.",
-       "Ich gern gehe ins Kino."
-      ],
-      "sonraki": "n4b",
-      "uygun": false,
-      "geri_bildirim_tr": "**gehe** ikinci yerde kalır, **gern** ondan sonra gelir: **Ich gehe gern ins Kino.**"
-     }
-    ]
-   },
-   {
-    "id": "n4c",
-    "de": "Isst du lieber allein oder mit mir?",
-    "tr": "Yalnız yemeyi mi daha çok seversin, benimle mi?",
-    "secenekler": [
-     {
-      "de": "Lieber mit dir, Tobi!",
-      "tr": "Seninle tabii, Tobi!",
-      "accepted": [
-       "Lieber mit dir, Tobi!",
-       "Ich esse lieber mit dir.",
-       "Lieber mit dir!",
-       "Ich esse lieber allein.",
-       "Mit dir!",
-       "Mit dir, Tobi.",
-       "Lieber allein."
-      ],
-      "sonraki": "n5",
-      "uygun": true,
-      "geri_bildirim_tr": "Kısa ve sıcak bir cevap."
-     },
-     {
-      "de": "Ich lieber esse mit dir.",
-      "tr": "Seninle yemeyi tercih ederim.",
-      "accepted": [
-       "Ich lieber esse mit dir.",
-       "Ich lieber esse allein."
-      ],
-      "sonraki": "n4c",
-      "uygun": false,
-      "geri_bildirim_tr": "**esse** ikinci yerde kalır: **Ich esse lieber mit dir.**"
      }
     ]
    },

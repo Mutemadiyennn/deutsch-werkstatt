@@ -969,13 +969,10 @@
     "tr": "Ya pazar?",
     "secenekler": [
      {
-      "de": "Am Sonntag stehe ich spät auf. Dann rufe ich Mama an.",
-      "tr": "Pazar geç kalkıyorum. Sonra annemi arıyorum.",
+      "de": "Am Sonntag stehe ich spät auf.",
+      "tr": "Pazar geç kalkıyorum.",
       "accepted": [
-       "Am Sonntag stehe ich spät auf. Dann rufe ich Mama an.",
        "Am Sonntag stehe ich spät auf.",
-       "Am Sonntag rufe ich Mama an.",
-       "Am Sonntag stehe ich spät auf und rufe Mama an.",
        "Am Sonntag schlafe ich lange.",
        "Am Sonntag bin ich zu Hause.",
        "Am Sonntag mache ich nichts.",
@@ -984,7 +981,7 @@
       ],
       "sonraki": "n2b",
       "uygun": true,
-      "geri_bildirim_tr": "**auf** ve **an** en sonda."
+      "geri_bildirim_tr": "**stehe** ikinci yerde, **auf** en sonda."
      },
      {
       "de": "Am Sonntag ich stehe spät auf.",
@@ -1020,17 +1017,6 @@
       "sonraki": "n3",
       "uygun": true,
       "geri_bildirim_tr": "Zamanla başladın, **gehe** hemen arkasından geldi."
-     },
-     {
-      "de": "Um zwölf ich gehe ins Bett.",
-      "tr": "On ikide yatıyorum.",
-      "accepted": [
-       "Um zwölf ich gehe ins Bett.",
-       "Am Samstag ich gehe ins Bett."
-      ],
-      "sonraki": "n2b",
-      "uygun": false,
-      "geri_bildirim_tr": "Saatle başlarsan **gehe** hemen arkasından gelir."
      }
     ]
    },

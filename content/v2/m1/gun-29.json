@@ -1389,7 +1389,7 @@
  "prova": {
   "id": "m1:29:p1",
   "title_tr": "Tobi akşam arıyor",
-  "durum_tr": "Akşam. Hasta olan Tobi seni arıyor. Yarın iş altıda başlıyor ve on dörtte bitiyor, Tobi bunu bilmiyor. Cumartesi dokuzda kalkıyorsun; yarın işten saat on beşte dönüyorsun.",
+  "durum_tr": "Akşam. Hasta olan Tobi seni arıyor. Yarın iş altıda başlıyor ve on dörtte bitiyor, Tobi bunu bilmiyor. Cumartesi dokuzda kalkıyorsun.",
   "karsi": "ch:lechner",
   "baslangic": "n1",
   "dugumler": [
@@ -1671,36 +1671,34 @@
    },
    {
     "id": "n3d",
-    "de": "Und wann kommst du morgen nach Hause?",
-    "tr": "Peki yarın eve kaçta geliyorsun?",
+    "de": "Ich war heute in der Sprechstunde.",
+    "tr": "Bugün muayeneye gittim.",
     "secenekler": [
      {
-      "de": "Um fünfzehn Uhr komme ich nach Hause.",
-      "tr": "Saat on beşte eve geliyorum.",
+      "de": "Und was sagt der Arzt?",
+      "tr": "Peki doktor ne diyor?",
       "accepted": [
-       "Um fünfzehn Uhr komme ich nach Hause.",
-       "Ich komme um fünfzehn Uhr nach Hause.",
-       "Um fünfzehn Uhr.",
-       "Um drei komme ich nach Hause.",
-       "Um drei.",
-       "Um drei Uhr.",
-       "Ich komme um drei nach Hause.",
-       "Um drei Uhr komme ich nach Hause."
+       "Und was sagt der Arzt?",
+       "Was sagt der Arzt?",
+       "Und? Was sagt der Arzt?",
+       "Und was sagt der Doktor?",
+       "Brauchst du eine Krankschreibung?",
+       "Hast du eine Krankschreibung?"
       ],
       "sonraki": "n3e",
       "uygun": true,
-      "geri_bildirim_tr": "Saatle başladın, **komme** hemen arkasından geldi."
+      "geri_bildirim_tr": "Sen de soru sordun. Sohbet böyle sürer."
      },
      {
-      "de": "Um fünfzehn Uhr ich komme nach Hause.",
-      "tr": "Saat on beşte eve geliyorum.",
+      "de": "Und was der Arzt sagt?",
+      "tr": "Peki doktor ne diyor?",
       "accepted": [
-       "Um fünfzehn Uhr ich komme nach Hause.",
-       "Um drei ich komme nach Hause."
+       "Und was der Arzt sagt?",
+       "Was der Arzt sagt?"
       ],
       "sonraki": "n3d",
       "uygun": false,
-      "geri_bildirim_tr": "Saatle başlarsan **komme** hemen arkasından gelir."
+      "geri_bildirim_tr": "Soru **Was** ile başlarsa **sagt** hemen arkasından gelir: **Was sagt der Arzt?**"
      }
     ]
    },
