@@ -36,3 +36,28 @@ Tarih: 2026-11-29 · inceleyen: dilbilimci-ajan · taban main `6c51283` · incel
 - **P2 · değerlendirici (ANA).** `drillVerdict` olumsuzluğa ve kişiye bakmıyor. "Hayır de" diyen soruda "Ja, Mittwoch geht." ve tam o günün tuzağı olan "Ich bin vierunddreißig Jahre alt." (7:o1) "kontrol edemedim" çıkıyor, yani öğrenci "Doğru söyledim" diyebiliyor. Provadaki `ayniTutum` denetimine benzer bir denetim okuma sorularında da gerekir.
 
 **Sonuç: AÇIK.** Dil hataları kapandı. Yapısal P1 (4/5 okunarak) yazara döner. Hata oranı 5/6 madde (P0 0, P1 1 düzeltildi + 1 yapısal, P2 4 düzeltildi + 1 yapısal).
+
+---
+
+# 2. tur (dilbilimci-ajan, 2026-11-29) · incelenen baş `4ef83e9`
+Yalnız 1. tur bulgularının kapanışı ve düzeltmenin getirdiği kusur (PM-079 md. 3).
+
+**Üretim sayımı (kalan 2 soru):** 5:o4 gerçek (Türkçe durumdan soru kurulur; "Geht Freitag um drei?" metinde yok) · 7:o5 gerçek (en küçük hâli). **Gerçek 2 · okunarak 0 · belirsiz 0.**
+
+**1. tur bulguları**
+- P1 "4/5 okunarak": kapandı. 1:o3, 3:o3, 7:o1 main'deki tanıma hâline birebir döndü (gun-01, gun-03 main ile aynı; 7:o1 yalnız tek satıra sıkıştırılmış, içerik aynı). 5:o4 öğrencinin kendi randevusunu sorduğu soru oldu.
+- 1. tur kabulleri: silinen yalnız geri dönen üç soruya ve yeniden yazılan 5:o4'e ait olanlar. 7:o5 ve 5. gün n3 eklemeleri yerinde.
+- P2 değerlendirici (ANA): açık, bu PR'ın işi değil.
+
+**Düzeltmenin getirdiği kusurlar (düzeltildi)**
+| öncelik | madde | önce | sonra | gerekçe |
+|---|---|---|---|---|
+| P2 | 5:o4 kabul | "Hallo, geht Freitag um fünfzehn Uhr?", "Geht Freitag um 15 Uhr?", "… hier ist {name}. Geht Freitag um drei Uhr?" kontrol edemedim | + "Geht Freitag um fünfzehn Uhr?", "Geht Freitag um drei Uhr?", "Guten Tag, hier ist {name}. Geht Freitag um drei Uhr?" (sona) | doğal biçimler |
+| P2 | 5:o4 durum | "Muayenehane açıyor." | "Muayenehaneyi arıyorsun, telefonu açıyorlar." | "açıyor" muayenehanenin açılması gibi okunuyordu |
+| P2 | 7:o5 kabul | "Gerne!", "Ja, sehr gern!" kontrol edemedim | sona eklendi | doğal biçimler |
+
+**Sınama:** 5:o4 ve 7:o5, 17 cevapla `drillVerdict(typed=false)`. Yanlışlar yanlış çıkıyor ("Geht Donnerstag um drei?", "Geht Freitag um zwölf?", "Nein, danke."). validate 0 hata (uyarılar değişmedi) · dikiş 0 · `--hafta 1` çıktısı düzeltme öncesiyle aynı.
+
+**Kalan şüphe (P2, engel değil):** 5:o4'te öğrenci metne göre olmayacak bir saati soruyor; why_tr bunu "Cevap hayır olacak" diye bağlıyor, karşı tarafın cevabı duyulmuyor.
+
+**Sonuç: KAPANDI.** Hata oranı 3/2 madde (P0 0, P1 0, P2 3 düzeltildi).
