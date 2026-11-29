@@ -238,7 +238,7 @@ export function App() {
     case "ders": screen = <DersEkrani key={route.id} id={route.id} />; break;
     case "prova": screen = <GunKapisi key={location.hash} day={route.day}><ProvaEkrani key={route.day} day={route.day} /></GunKapisi>; break;
     case "okuma": screen = <GunKapisi key={location.hash} day={route.day}><OkumaEkrani key={route.day} day={route.day} /></GunKapisi>; break;
-    case "sozluk": screen = <SozlukEkrani q={route.q} id={route.id} />; break;
+    case "sozluk": screen = <SozlukEkrani q={route.q} id={route.id} harita={route.harita} />; break;
     case "ses": screen = <SesDeneme />; break;
     case "kalip": screen = <KalipEkrani key={route.id ?? "-"} id={route.id} />; break;
     case "m1day": screen = <GunKapisi key={location.hash} day={route.day}><M1Gun day={route.day} /></GunKapisi>; break;
