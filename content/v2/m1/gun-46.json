@@ -404,7 +404,7 @@
         "tr": "Brandl Hanım'ın pazartesi Dr. Weber'de randevusu var. Ona haber verir misiniz?",
         "secenekler": [
           { "de": "Ja, ich sage Frau Brandl Bescheid.", "tr": "Evet, Brandl Hanım'a haber veririm.",
-            "accepted": ["Ja, ich sage Frau Brandl Bescheid.", "Ja, natürlich. Ich sage Frau Brandl Bescheid.", "Ja, ich sage ihr Bescheid.", "Ja, klar. Ich sage es Frau Brandl."],
+            "accepted": ["Ja, ich sage Frau Brandl Bescheid.", "Ja, natürlich. Ich sage Frau Brandl Bescheid.", "Ja, ich sage ihr Bescheid.", "Ja, klar. Ich sage es Frau Brandl.", "Ja, klar.", "Ja, mache ich.", "Ja, klar. Ich sage ihr Bescheid."],
             "sonraki": "n8d", "uygun": true, "geri_bildirim_tr": "**Bescheid sagen** haber vermek." },
           { "de": "Ja, ich Frau Brandl Bescheid sage.", "tr": "Evet, Brandl Hanım'a haber veririm.",
             "accepted": ["Ja, ich Frau Brandl Bescheid sage.", "Ich Frau Brandl Bescheid sage."],
@@ -417,7 +417,7 @@
         "tr": "Saat kaçta gelebilir? Dokuzda mı, on birde mi?",
         "secenekler": [
           { "de": "Am Montag um elf Uhr, bitte.", "tr": "Pazartesi saat on birde, lütfen.",
-            "accepted": ["Am Montag um elf Uhr, bitte.", "Um elf Uhr, bitte.", "Um elf, bitte.", "Um neun Uhr, bitte.", "Am Montag um neun, bitte."],
+            "accepted": ["Am Montag um elf Uhr, bitte.", "Um elf Uhr, bitte.", "Um elf, bitte.", "Um neun Uhr, bitte.", "Am Montag um neun, bitte.", "Um neun.", "Um elf.", "Um neun, bitte."],
             "sonraki": "n8e", "uygun": true, "geri_bildirim_tr": "Saati **um** ile söyledin." },
           { "de": "Am elf Uhr, bitte.", "tr": "Saat on birde, lütfen.",
             "accepted": ["Am elf Uhr, bitte.", "Am elf, bitte.", "Am neun Uhr."],
@@ -430,7 +430,7 @@
         "tr": "Güzel. Ya siz? Yarın formla saat kaçta burada olursunuz?",
         "secenekler": [
           { "de": "Morgen bin ich um acht Uhr hier.", "tr": "Yarın saat sekizde buradayım.",
-            "accepted": ["Morgen bin ich um acht Uhr hier.", "Ich bin morgen um acht Uhr hier.", "Morgen um acht.", "Ich komme morgen um acht.", "Morgen bin ich um acht hier."],
+            "accepted": ["Morgen bin ich um acht Uhr hier.", "Ich bin morgen um acht Uhr hier.", "Morgen um acht.", "Ich komme morgen um acht.", "Morgen bin ich um acht hier.", "Um acht.", "Um neun.", "Um zehn.", "Ich bin um acht Uhr hier.", "Ich bin um neun Uhr hier.", "Ich bin um zehn Uhr hier.", "Morgen bin ich um neun hier.", "Morgen bin ich um zehn hier.", "Morgen um neun.", "Morgen um zehn."],
             "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "**Morgen** başta, **bin** ikinci yerde." },
           { "de": "Morgen ich bin um acht hier.", "tr": "Yarın saat sekizde buradayım.",
             "accepted": ["Morgen ich bin um acht hier.", "Morgen ich bin um acht Uhr hier."],
@@ -450,10 +450,10 @@
       { "id": "m1:46:o1", "kind": "detail", "q_tr": "Pichler Bey nerede doğdu?", "opts": ["Wendlfing'de", "Münih'te", "Yazmıyor"], "ans": 0, "kanit": [2] },
       { "id": "m1:46:o2", "kind": "detail", "q_tr": "Pichler Bey'in mesleği ne?", "opts": ["Apartman görevlisi", "Doktor", "Fırıncı"], "ans": 0, "kanit": [3] },
       { "id": "m1:46:o3", "k": "guided_response", "situation_tr": "Kayıt masasında Huber Hanım Pichler Bey'in mesleğini ve nerede büyüdüğünü soruyor. Pichler Bey mesajda kendinden söz ediyor; sen onu anlat ve iki bilgiyi birlikte söyle.", "prompt_de": "Was ist Herr Pichler von Beruf? Und woher kommt er?",
-        "accepted": ["Er ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister und kommt aus Wendlfing.", "Herr Pichler ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister. Er ist in Wendlfing aufgewachsen.", "Er ist Hausmeister von Beruf. Er kommt aus Wendlfing.", "Er arbeitet als Hausmeister. Er kommt aus Wendlfing."],
+        "accepted": ["Er ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister und kommt aus Wendlfing.", "Herr Pichler ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister. Er ist in Wendlfing aufgewachsen.", "Er ist Hausmeister von Beruf. Er kommt aus Wendlfing.", "Er arbeitet als Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister und er kommt aus Wendlfing.", "Er ist Hausmeister. Er ist in Wendlfing geboren.", "Er ist Hausmeister und er ist in Wendlfing geboren."],
         "why_tr": "Pichler Bey **Ich bin in Wendlfing geboren** yazıyor. Başkası için **er ist** ve **er kommt aus** dersin." },
       { "id": "m1:46:o4", "k": "guided_response", "situation_tr": "Huber Hanım şimdi Pichler Bey'in adresini soruyor. Mesajdaki **Meine Adresse** yerine onun için tam cümle kur.", "prompt_de": "Und wo wohnt er?",
-        "accepted": ["Er wohnt in der Brunnengasse sieben.", "Seine Adresse ist Brunnengasse sieben.", "Herr Pichler wohnt in der Brunnengasse sieben.", "Er wohnt in der Brunnengasse Nummer sieben.", "Seine Adresse ist die Brunnengasse sieben.", "Er wohnt Brunnengasse sieben."],
+        "accepted": ["Er wohnt in der Brunnengasse sieben.", "Seine Adresse ist Brunnengasse sieben.", "Herr Pichler wohnt in der Brunnengasse sieben.", "Er wohnt in der Brunnengasse Nummer sieben.", "Seine Adresse ist die Brunnengasse sieben.", "Er wohnt Brunnengasse sieben.", "Er wohnt auch in der Brunnengasse sieben.", "Er wohnt wie ich in der Brunnengasse sieben."],
         "why_tr": "Kendisi **meine Adresse** diyor; sen onun için **seine Adresse** ya da **er wohnt in der Brunnengasse** dersin." }
     ],
     "yazma": {

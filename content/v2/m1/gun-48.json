@@ -311,7 +311,7 @@
         "tr": "Kahve içebilir miyim?",
         "secenekler": [
           { "de": "Nein, trink lieber Tee!", "tr": "Hayır, en iyisi çay iç!",
-            "accepted": ["Nein, trink lieber Tee!", "Trink lieber Tee!", "Nein, trink lieber Wasser!", "Nein, trink lieber Tee oder Wasser!", "Lieber nicht. Trink Tee!"],
+            "accepted": ["Nein, trink lieber Tee!", "Trink lieber Tee!", "Nein, trink lieber Wasser!", "Nein, trink lieber Tee oder Wasser!", "Lieber nicht. Trink Tee!", "Nein, trink Tee!", "Nein, lieber Tee."],
             "sonraki": "n3b", "uygun": true, "geri_bildirim_tr": "Öğüdü **Trink lieber Tee!** diye verdin." },
           { "de": "Nein, trinkst du Tee!", "tr": "Hayır, çay iç!",
             "accepted": ["Nein, trinkst du Tee!", "Trinkst du lieber Tee!"],
@@ -337,7 +337,7 @@
         "tr": "Derya'ya haber verebilir misin?",
         "secenekler": [
           { "de": "Ja, ich sage Derya Bescheid.", "tr": "Evet, Derya'ya haber veririm.",
-            "accepted": ["Ja, ich sage Derya Bescheid.", "Klar, ich sage Derya Bescheid.", "Ja, natürlich. Ich sage Derya Bescheid.", "Ja, ich sage ihr Bescheid."],
+            "accepted": ["Ja, ich sage Derya Bescheid.", "Klar, ich sage Derya Bescheid.", "Ja, natürlich. Ich sage Derya Bescheid.", "Ja, ich sage ihr Bescheid.", "Ja, klar.", "Ja, mache ich."],
             "sonraki": "n3d", "uygun": true, "geri_bildirim_tr": "**Bescheid sagen** haber vermek." },
           { "de": "Ja, ich Derya Bescheid sage.", "tr": "Evet, Derya'ya haber veririm.",
             "accepted": ["Ja, ich Derya Bescheid sage.", "Ich Derya Bescheid sage."],
@@ -350,7 +350,7 @@
         "tr": "Çok üşüyorum.",
         "secenekler": [
           { "de": "Dann trink einen Tee und bleib im Bett!", "tr": "O zaman bir çay iç ve yatakta kal!",
-            "accepted": ["Dann trink einen Tee und bleib im Bett!", "Bleib im Bett!", "Dann bleib im Bett!", "Trink einen Tee und bleib im Bett!", "Geh ins Bett!"],
+            "accepted": ["Dann trink einen Tee und bleib im Bett!", "Bleib im Bett!", "Dann bleib im Bett!", "Trink einen Tee und bleib im Bett!", "Geh ins Bett!", "Trink einen Tee!", "Dann trink einen Tee!"],
             "sonraki": "n3e", "uygun": true, "geri_bildirim_tr": "İki öğüdü **und** ile bağladın." },
           { "de": "Dann bleibst im Bett!", "tr": "O zaman yatakta kal!",
             "accepted": ["Dann bleibst im Bett!", "Bleibst im Bett!", "Du bleibst im Bett!"],
@@ -363,7 +363,7 @@
         "tr": "Bir de banyoda ışık yok. Işık bozuk.",
         "secenekler": [
           { "de": "Frag deinen Hausmeister!", "tr": "Apartman görevlisine sor!",
-            "accepted": ["Frag deinen Hausmeister!", "Frag doch deinen Hausmeister!", "Frag den Hausmeister!", "Ohne Licht geht das nicht. Frag deinen Hausmeister!"],
+            "accepted": ["Frag deinen Hausmeister!", "Frag doch deinen Hausmeister!", "Frag den Hausmeister!", "Ohne Licht geht das nicht. Frag deinen Hausmeister!", "Ruf den Hausmeister an!", "Ruf deinen Hausmeister an!"],
             "sonraki": "n3f", "uygun": true, "geri_bildirim_tr": "Öğüdü **Frag deinen Hausmeister!** diye verdin." },
           { "de": "Fragst du deinen Hausmeister!", "tr": "Apartman görevlisine sor!",
             "accepted": ["Fragst du deinen Hausmeister!", "Du fragst den Hausmeister!"],
@@ -376,7 +376,7 @@
         "tr": "İyi yemek yapabilir misin?",
         "secenekler": [
           { "de": "Ja, ich kann gut kochen.", "tr": "Evet, iyi yemek yapabilirim.",
-            "accepted": ["Ja, ich kann gut kochen.", "Ja, ich koche gern.", "Ja, ich kann gut kochen. Ich koche gern.", "Nein, ich kann nicht so gut kochen."],
+            "accepted": ["Ja, ich kann gut kochen.", "Ja, ich koche gern.", "Ja, ich kann gut kochen. Ich koche gern.", "Nein, ich kann nicht so gut kochen.", "Nein, nicht so gut.", "Nein, ich kann nicht gut kochen."],
             "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "**kochen** en sonda: **Ich kann gut kochen.**" },
           { "de": "Ja, ich kann kochen gut.", "tr": "Evet, iyi yemek yapabilirim.",
             "accepted": ["Ja, ich kann kochen gut.", "Ich kann kochen gut."],
@@ -385,8 +385,8 @@
       },
       {
         "id": "n4",
-        "de": "Aber ich habe nichts zu essen.",
-        "tr": "Ama yiyecek hiçbir şeyim yok.",
+        "de": "Ich habe nichts zu essen.",
+        "tr": "Evde yiyecek hiçbir şeyim yok.",
         "secenekler": [
           { "de": "Kein Problem. Ich koche heute für dich.", "tr": "Sorun değil. Bugün senin için yemek yapıyorum.",
             "accepted": ["Kein Problem. Ich koche heute für dich.", "Kein Problem, ich koche für dich.", "Ich koche heute Abend für dich.", "Ich koche heute für dich.", "Ich koche für dich.", "Kein Problem. Ich koche heute Abend für dich.", "Kein Problem, Tobi. Ich koche heute für dich.", "Kein Problem. Heute koche ich für dich.", "Kein Problem. Ich koche etwas für dich.", "Ich koche etwas für dich.", "Ich koche heute etwas für dich."],

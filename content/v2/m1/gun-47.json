@@ -323,7 +323,7 @@
         "tr": "Ya pencereler? Büyükler, değil mi?",
         "secenekler": [
           { "de": "Ja, die Fenster gefallen mir sehr.", "tr": "Evet, pencereleri çok beğendim.",
-            "accepted": ["Ja, die Fenster gefallen mir sehr.", "Ja, die Fenster gefallen mir.", "Die Fenster gefallen mir gut.", "Ja, sie gefallen mir sehr gut."],
+            "accepted": ["Ja, die Fenster gefallen mir sehr.", "Ja, die Fenster gefallen mir.", "Die Fenster gefallen mir gut.", "Ja, sie gefallen mir sehr gut.", "Ja, sie gefallen mir.", "Ja, sie gefallen mir sehr.", "Ja, die Fenster sind groß."],
             "sonraki": "n3c", "uygun": true, "geri_bildirim_tr": "Birden çok şey için **gefallen** dedin." },
           { "de": "Ja, die Fenster gefällt mir.", "tr": "Evet, pencereleri beğendim.",
             "accepted": ["Ja, die Fenster gefällt mir.", "Die Fenster gefällt mir."],
@@ -349,7 +349,7 @@
         "tr": "Ya senin dairen? Nasıl?",
         "secenekler": [
           { "de": "Meine Wohnung ist auch klein.", "tr": "Benim dairem de küçük.",
-            "accepted": ["Meine Wohnung ist auch klein.", "Meine Wohnung ist klein.", "Meine Wohnung ist groß.", "Meine Wohnung ist hell.", "Meine Wohnung ist klein, aber hell.", "Meine Wohnung ist nicht so hell."],
+            "accepted": ["Meine Wohnung ist auch klein.", "Meine Wohnung ist klein.", "Meine Wohnung ist groß.", "Meine Wohnung ist hell.", "Meine Wohnung ist klein, aber hell.", "Meine Wohnung ist nicht so hell.", "Sie ist klein, aber schön.", "Meine Wohnung ist schön.", "Meine Wohnung ist alt."],
             "sonraki": "n3e", "uygun": true, "geri_bildirim_tr": "**die Wohnung**: **meine** Wohnung." },
           { "de": "Mein Wohnung ist klein.", "tr": "Benim dairem küçük.",
             "accepted": ["Mein Wohnung ist klein.", "Mein Wohnung ist groß.", "Mein Wohnung ist auch klein."],
@@ -362,7 +362,7 @@
         "tr": "Bak, ayakkabılarım! Nasıl buldun?",
         "secenekler": [
           { "de": "Die Schuhe gefallen mir gut!", "tr": "Ayakkabıları çok beğendim!",
-            "accepted": ["Die Schuhe gefallen mir gut!", "Sie gefallen mir gut!", "Sie gefallen mir sehr gut.", "Die Schuhe gefallen mir."],
+            "accepted": ["Die Schuhe gefallen mir gut!", "Sie gefallen mir gut!", "Sie gefallen mir sehr gut.", "Die Schuhe gefallen mir.", "Die Schuhe gefallen mir nicht.", "Sie gefallen mir nicht so."],
             "sonraki": "n3f", "uygun": true, "geri_bildirim_tr": "Çoğul için **gefallen** dedin." },
           { "de": "Die Schuhe gefällt mir.", "tr": "Ayakkabıları beğendim.",
             "accepted": ["Die Schuhe gefällt mir.", "Sie gefällt mir gut."],
@@ -375,7 +375,7 @@
         "tr": "Peki? Bana yakışıyor mu?",
         "secenekler": [
           { "de": "Ja, sie stehen dir gut!", "tr": "Evet, sana çok yakışıyor!",
-            "accepted": ["Ja, sie stehen dir gut!", "Ja, sie stehen dir sehr gut.", "Die Schuhe stehen dir gut!", "Ja, toll! Sie stehen dir gut."],
+            "accepted": ["Ja, sie stehen dir gut!", "Ja, sie stehen dir sehr gut.", "Die Schuhe stehen dir gut!", "Ja, toll! Sie stehen dir gut.", "Ja, sie stehen dir.", "Ja, sie stehen dir sehr gut!"],
             "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Yakışmayı **stehen dir** ile söyledin." },
           { "de": "Ja, sie stehen dich gut!", "tr": "Evet, sana çok yakışıyor!",
             "accepted": ["Ja, sie stehen dich gut!", "Sie stehen dich gut."],
@@ -426,13 +426,13 @@
         "accepted": ["Ja, Samstag um drei passt mir!", "Ja, ich komme am Samstag um drei.", "Ja, um drei passt mir gut.", "Klar, ich komme!", "Ja, das passt mir.", "Ja, Samstag um drei passt.", "Ja, am Samstag um drei passt es mir.", "Ja, ich komme.", "Ja, ich komme am Samstag.", "Ja, ich komme um drei.", "Ja, das passt.", "Ja, das passt mir gut.", "Ja, Samstag um drei passt mir gut."],
         "why_tr": "Uyduğunu **passt mir** ile söylersin: **Samstag um drei passt mir**." },
       { "id": "m1:47:o6", "k": "guided_response", "situation_tr": "Cumartesi Ioana'dasın. Kırmızı kanepeyi soruyor. Kanepeyi beğendiğini söyle, sonra ona mutfağı beğenip beğenmediğini sor.", "prompt_de": "Wie gefällt dir das Sofa?",
-        "accepted": ["Das Sofa gefällt mir. Gefällt dir die Küche?", "Das Sofa gefällt mir gut. Und gefällt dir die Küche?", "Mir gefällt das Sofa. Gefällt dir die Küche?", "Es gefällt mir. Und wie gefällt dir die Küche?", "Das Sofa gefällt mir. Und die Küche? Gefällt sie dir?", "Das Sofa gefällt mir sehr gut. Wie gefällt dir die Küche?"],
+        "accepted": ["Das Sofa gefällt mir. Gefällt dir die Küche?", "Das Sofa gefällt mir gut. Und gefällt dir die Küche?", "Mir gefällt das Sofa. Gefällt dir die Küche?", "Es gefällt mir. Und wie gefällt dir die Küche?", "Das Sofa gefällt mir. Und die Küche? Gefällt sie dir?", "Das Sofa gefällt mir sehr gut. Wie gefällt dir die Küche?", "Das Sofa gefällt mir. Und wie gefällt dir die Küche?", "Es gefällt mir gut. Gefällt dir die Küche?", "Das Sofa gefällt mir gut. Gefällt dir die Küche?", "Das Sofa gefällt mir. Und dir? Gefällt dir die Küche?"],
         "why_tr": "Kendin için **gefällt mir**, ona sorarken **gefällt dir**." },
       { "id": "m1:47:o7", "k": "guided_response", "situation_tr": "Bir arkadaşın Ioana'nın artık nerede oturduğunu soruyor. Ioana mesajda kendinden söz ediyor; sen onu anlat.", "prompt_de": "Wo wohnt Ioana jetzt?",
         "accepted": ["Sie wohnt jetzt beim Bahnhof.", "Ioana wohnt jetzt beim Bahnhof.", "Jetzt wohnt sie beim Bahnhof.", "Sie wohnt beim Bahnhof.", "Sie wohnt jetzt am Bahnhof.", "Ioana wohnt jetzt am Bahnhof."],
         "why_tr": "Ioana **Ich wohne** yazıyor; sen onun için **sie wohnt** dersin." },
       { "id": "m1:47:o8", "k": "guided_response", "situation_tr": "Arkadaşın Ioana'nın kırmızı kanepeyi beğenip beğenmediğini soruyor. Ioana mesajda kendinden söz ediyor; sen onu anlat.", "prompt_de": "Und das Sofa? Gefällt es Ioana?",
-        "accepted": ["Nein, das Sofa gefällt ihr nicht so.", "Nein, es gefällt ihr nicht so.", "Das Sofa gefällt ihr nicht so.", "Nein, das Sofa gefällt ihr nicht.", "Nein, es gefällt ihr nicht.", "Nicht so. Das Sofa gefällt ihr nicht so."],
+        "accepted": ["Nein, das Sofa gefällt ihr nicht so.", "Nein, es gefällt ihr nicht so.", "Das Sofa gefällt ihr nicht so.", "Nein, das Sofa gefällt ihr nicht.", "Nein, es gefällt ihr nicht.", "Nicht so. Das Sofa gefällt ihr nicht so.", "Das Sofa gefällt ihr nicht so gut.", "Nein, es gefällt ihr nicht so gut.", "Nein, das Sofa gefällt ihr nicht so gut."],
         "why_tr": "Ioana **gefällt mir nicht so** yazıyor. Onun için **mir** yerine **ihr** dersin: **Das Sofa gefällt ihr nicht so.**" }
     ]
   },
