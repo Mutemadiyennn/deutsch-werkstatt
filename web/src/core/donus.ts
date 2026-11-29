@@ -1,7 +1,8 @@
 /**
  * Gezinme kuralı (PM-133; tek kaynak, TASARIM §Gezinme). Salt mantık: hangi ekrandan nereye girildiğini tutar, X / geri
  * okunun ve "Sıradaki adım"ın hedefini giriş noktasından hesaplar.
- *  1. Dört kök (Bugün · Yol · Köy · Ben); alt sekme o kökün son konumunu açar (`sonKonum`).
+ *  1. Dört kök (Bugün · Yol · Köy · Ben); alt sekme her zaman o sekmenin kökünü açar (PM P0-5). `sonKonum` yalnız sekme
+ *     değiştiren bağlantıda o sekmenin yığınını geri getirmek için tutulur.
  *  2. Geri oku aynı sekme içinde bir üst düzeye çıkar; başka sekmeye atlamaz (sekme değiştiren bağlantıda giriş tutulmaz).
  *  3. X (dersi/görevi kapat) öğrenciyi girdiği ekrana bırakır: hedef ekranın sabit "üst"ünden değil giriş noktasından.
  *  4. Tam ekran akışın (ders, sınav, tespit …) kendi içindeki üst adresi (ör. sınav bölümü → sınav günü) aynı ailede kalır.

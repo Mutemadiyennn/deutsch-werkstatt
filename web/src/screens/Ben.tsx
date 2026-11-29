@@ -94,7 +94,7 @@ export function BenEkrani() {
           Ayarlar'daki Medya rafı kartına iner (#208 PM finali takip d) */}
       {rafYok && <a class="ben-raf" href="#/ben/ayarlar/raf" data-test="raf-bagla">Fotoğraf rafı bağlı değil → bağla</a>}
       <div class="ben-satirlar">
-        <a class="ben-satir" href="#/sozluk" data-test="kelime-haritam">
+        <a class="ben-satir" href="#/harita" data-test="kelime-haritam">
           <span class="ben-ic" style={{ background: "var(--m-bahce)" }} aria-hidden="true"><Icon name="harita" size={22} /></span>
           <span class="grow"><b>Kelime haritam</b><span>{kelime > 0 ? `${kelime} kelime` : "Tanıdığın kelimeler burada"}</span></span>
           <span aria-hidden="true">›</span>
