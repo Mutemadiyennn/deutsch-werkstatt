@@ -7,7 +7,7 @@
  * `policy.akis.gunler` bayrağı ve Yol/Bugün bağlaması, kart kayıtları `srs.review` (source "drill", session "akis@…"),
  * halka sonu ekranı (TARGET3b 6), mini sahne (Ders `Diyalog`), seans halkası (K9).
  */
-import { cerceveIpuclari } from "../core/ipucu.ts";
+import { cerceveIpucu, cerceveSozluk } from "../core/ipucu.ts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Rich } from "../ui/rich.tsx";
 import { hucreDili, sikTablo, tabloBol } from "../core/tablo.ts";
@@ -67,7 +67,7 @@ export interface DurakHedef { href: string; /** hepsi bitince durak biter (ses d
 /** Dil noktası durağının gövdesi (grammar.json / dn-HH.json biçimi; PM-092 md. 1) */
 export interface DilNoktasiVeri { h_tr: string; tr: string; table?: { head: string[]; rows: string[][] }; ex: { de: string; tr: string }[] }
 
-export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undefined; gorev: (dersId: string) => string | undefined; hatirlatma: (dersId: string, adimId: string) => { de: string; tr: string }[]; adGerekli: (a: Adim) => boolean; tablo: (dersId: string) => { baslik_tr: string; sutunlar: string[]; satirlar: string[][] } | undefined; kalipOrnek: (kalip: string, d: Durak, adimId: string) => CumleBilgi[]; yakin: (adimId: string, d: Durak) => Yakinlik; teach: (dersId: string, oge: string) => { de: string; tr: string; ipucu?: string } | undefined; hedef: (d: Durak) => DurakHedef | null; cumle: (de: string) => CumleBilgi; sahne: (satirlar: string[]) => SahneVeri | undefined; isaretli: (de: string, adimId: string) => { sozcuk: string; tr?: string }[]; vurgu: (kart: string) => string[]; drill: (dersId: string, oge: string) => Drill | undefined; kalipTr: (de: string) => string; ipucu: (sozcuk: string) => string | undefined; gordu: (sozcukler: string[]) => void;
+export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undefined; gorev: (dersId: string) => string | undefined; hatirlatma: (dersId: string, adimId: string) => { de: string; tr: string }[]; adGerekli: (a: Adim) => boolean; tablo: (dersId: string) => { baslik_tr: string; sutunlar: string[]; satirlar: string[][] } | undefined; kalipOrnek: (kalip: string, d: Durak, adimId: string) => CumleBilgi[]; yakin: (adimId: string, d: Durak) => Yakinlik; teach: (dersId: string, oge: string) => { de: string; tr: string; ipucu?: string } | undefined; hedef: (d: Durak) => DurakHedef | null; cumle: (de: string) => CumleBilgi; sahne: (satirlar: string[]) => SahneVeri | undefined; isaretli: (de: string, adimId: string) => { sozcuk: string; tr?: string }[]; vurgu: (kart: string) => string[]; drill: (dersId: string, oge: string) => Drill | undefined; kalipTr: (de: string) => string; ipucu: (sozcuk: string, cumle?: { de: string; tr: string }, basta?: boolean) => string | undefined; gordu: (sozcukler: string[]) => void;
   /** PM-148 serbest konuşma: günün maddesi, profil yuvaları (yalnız cihazda) ve konuşma kaydı (karar 4) */
   serbest: (oge: string) => SerbestKonus | undefined; profil: ProfilDegerleri; konustu: (adimId: string, sesli: boolean) => void; profilKaydet: (v: Hakkimda) => Promise<void>;
   /** kartın cihazdaki kaydı (tekrar adımının soru türü vadesi gelen yoldan; D-1 P0-1) */
@@ -304,8 +304,9 @@ export function AkisEkrani({ day }: { day: number }) {
         for (const t of temel) for (const x of t.teach) kaliplar.set(x.de, x.tr);
         for (const h of gun.halkalar) for (const k of h.kaliplar ?? []) { const de = k.de.split(/\s[–—]\s/), tr = k.tr.split(/\s[–—]\s/); de.forEach((d, i) => kaliplar.set(d, tr[i] ?? k.tr)); kaliplar.set(k.de, k.tr); }
         // K10: kartsız küçük sözcüğün Türkçesi yapbozda ilk iki görüşte (sayaç cihazda)
-        // eş yazılışlı çerçeve sözcüğü (als, denn, sie) bütün anlamlarıyla; son anlam öncekini ezmez (D-2b P1-2)
-        const cerceve = cerceveIpuclari(lexemes);
+        // eş yazılışlı çerçeve sözcüğü (als, denn, sie): harita büyük/küçük harfe duyarlı, anlam cümleye göre (D-2b P1-2, #332)
+        const cerceveS = cerceveSozluk(lexemes);
+        const cerceve = cerceveS.kucuk;
         const k10 = (await getMeta<Record<string, number>>("akis:k10")) ?? {};
         const kisi = { name: profile.displayName, address: profile.address };
         const hk = await hakkimdaYukle();
@@ -444,7 +445,7 @@ export function AkisEkrani({ day }: { day: number }) {
             return bilinmeyenler(dizin, de, { kart, biten: bitenOnce(adimId), kaliplar: kaliplarK }).map((u) => ({ sozcuk: u.sozcuk, tr: u.adaylar?.map((x) => lex.get(x)?.tr).find(Boolean) }));
           },
           // K10 ipucu tek ve kısa anlam: "veya, ya da, değil mi" → "veya" (PM 7055715440 md. 8)
-          ipucu: (w) => { const k = w.toLowerCase(); const tr = cerceve.get(k); return tr && (k10[k] ?? 0) < 2 ? tr : undefined; },
+          ipucu: (w, cumle, basta) => { const k = w.toLowerCase(); return (k10[k] ?? 0) < 2 ? cerceveIpucu(cerceveS, w, cumle, basta) : undefined; },
           gordu: (ws) => { for (const w of ws) { const k = w.replace(/[.,!?;:]/g, "").toLowerCase(); if (cerceve.has(k)) k10[k] = (k10[k] ?? 0) + 1; } void setMeta("akis:k10", k10); },
           serbest: (oge) => gun.serbest_konus?.find((x) => x.id === oge),
           profil: { name: kisi.name, ...hk },

@@ -102,7 +102,7 @@ export function BoslukAdimi({ bilgi, bosluk, formlar = [], onBitti }: { bilgi: C
  * O-1b md. 2 (D-1 P1-3): profil boşken yuva ("(ülken)") taş olmaz. Cihazda değer varsa yerleşir; yoksa bayrak açıkken (PM-148 karar 2)
  * alan o an isteğe bağlı sorulur; sorulmazsa ya da geçilirse yuva "…" kalır, taş ve karşılaştırma dışında.
  */
-export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: CumleBilgi; tohum: string; ipucu: (sozcuk: string) => string | undefined; onBitti: (dogru: boolean) => void }) {
+export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: CumleBilgi; tohum: string; ipucu: (sozcuk: string, cumle?: { de: string; tr: string }, basta?: boolean) => string | undefined; onBitti: (dogru: boolean) => void }) {
   const yuvalar = useMemo(() => yapbozYuvalari(ham.de).filter((y): y is ProfilYuvasi => y !== "name"), [ham.de]);
   const [ek, setEk] = useState<Hakkimda>({});
   const [taslakP, setTaslakP] = useState<Hakkimda>({});
@@ -150,7 +150,7 @@ export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: Cuml
         {bosYer >= 0 && secilen.length === bosYer && sabit}
       </div>
       <div class="row" style={{ gap: 8, flexWrap: "wrap", justifyContent: "center" }} data-test="yapboz-taslar">
-        {taslar.map((x, k) => { const tr = ipucu(x.t); return (
+        {taslar.map((x, k) => { const tr = ipucu(x.t, bilgi, x.i === 0); return (
           <button type="button" class={`wchip${secilen.includes(k) ? " used" : ""}`} disabled={secilen.includes(k) || v !== null} data-test="yapboz-tas"
             style={{ flexDirection: "column", lineHeight: 1.1 }} onClick={() => { setSecilen([...secilen, k]); void speak(x.t, "de", "normal" as Speed); }}>
             <span lang="de">{x.t}</span>{tr && <span class="tiny muted" style={{ fontWeight: 600 }}>{tr}</span>}
