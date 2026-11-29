@@ -1923,7 +1923,7 @@
        "Ja, gut.",
        "Ist gut.",
        "Ja, das ist gut.",
-       "Ja, danke."
+       "Ja, danke.", "Ja, passt gut.", "Passt gut.", "Ja, das passt sehr gut.", "Ja, gern."
       ],
       "sonraki": "n5",
       "uygun": true,
@@ -2146,20 +2146,7 @@
      1
     ]
    },
-   {
-    "id": "m1:05:o4",
-    "kind": "detail",
-    "q_tr": "Cuma saat on beşte gidebilir misin?",
-    "opts": [
-     "Hayır, cuma on ikiye kadar açık",
-     "Evet, akşama kadar açık",
-     "Evet, on sekize kadar açık"
-    ],
-    "ans": 0,
-    "kanit": [
-     3
-    ]
-   },
+   {"id": "m1:05:o4", "k": "guided_response", "situation_tr": "Cuma öğleden sonra muayenehane kapalı. Muayenehaneyi arıyorsun, telefonu açıyorlar. Öğleden sonra açık bir gün için saat üçü kibarca sor.", "prompt_de": "Praxis Dr. Weber, guten Tag.", "accepted": ["Guten Tag, geht Donnerstag um drei?", "Geht Donnerstag um drei?", "Guten Tag! Geht es am Donnerstag um drei?", "Geht es am Dienstag um drei Uhr?", "Hallo, hier ist {name}. Geht Donnerstag um drei?", "Guten Tag, hier ist {name}. Geht Dienstag um fünfzehn Uhr?", "Geht Donnerstag um fünfzehn Uhr?", "Geht Dienstag um drei Uhr?", "Guten Tag, hier ist {name}. Geht Donnerstag um drei Uhr?", "Geht Dienstag um drei?", "Guten Tag, geht Dienstag um drei?", "Geht es am Donnerstag um drei?", "Geht es am Dienstag um drei?", "Geht Donnerstag um drei Uhr?", "Geht Dienstag um fünfzehn Uhr?", "Geht es am Donnerstag um fünfzehn Uhr?", "Geht es am Dienstag um fünfzehn Uhr?"], "accepted_adsiz": ["Guten Tag, geht Donnerstag um drei?", "Geht Donnerstag um drei?", "Guten Tag! Geht es am Donnerstag um drei?", "Geht es am Dienstag um drei Uhr?", "Geht Donnerstag um fünfzehn Uhr?", "Geht Dienstag um drei Uhr?", "Geht Dienstag um drei?", "Guten Tag, geht Dienstag um drei?", "Geht es am Donnerstag um drei?", "Geht es am Dienstag um drei?", "Geht Donnerstag um drei Uhr?", "Geht Dienstag um fünfzehn Uhr?", "Geht es am Donnerstag um fünfzehn Uhr?", "Geht es am Dienstag um fünfzehn Uhr?"], "why_tr": "Soruda **geht** başa gelir: **Geht Donnerstag um drei?** Salı ve perşembe öğleden sonra açık, cuma değil."},
    {
     "id": "m1:05:o5",
     "kind": "detail",
