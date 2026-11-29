@@ -20,7 +20,7 @@ import { dersBitti, oncekiBilinen } from "../services/onceki.ts";
 import { addClaim, getMeta, itemsMap, setMeta } from "../data/db.ts";
 import { plain, Rich } from "../ui/rich.tsx";
 import { ADIM_TR, BASLANGIC, dikteSuz, adimlar, turaGore, ikinciTurVar, aralik, bolumCumleleri, dikteDegerlendir, eksikZorunlu, hedefSira, ileri, sikSirasi, soruTohumu, gecerliKonum, ilerlemeAnahtari, type MedyaIlerleme } from "../core/medya.ts";
-import { drillVerdict } from "../ui/drill.tsx";
+import { drillVerdict, girisKipi } from "../ui/drill.tsx";
 import { scoreHeard } from "../core/grading.ts";
 import { baslangicYavas, konusanKimi, konusansiz, sahneHazirla, speak, stopSpeaking, sttAvailable } from "../services/speech.ts";
 import type { Atama } from "../core/sesSec.ts";
@@ -475,7 +475,7 @@ function CevaplaAdimi({ d, onNext }: { d: NonNullable<Bolum["cevapla"]>; onNext:
       {durum && <p><Rich text={durum} /></p>}
       {prompt && <div class="row"><button class="btn sm" onClick={() => void speak(prompt, "de", "normal")}><Icon name="play" /> Dinle</button>{d.k === "guided_response" && <span class="de" lang="de">„{prompt}“</span>}</div>}
       {/* ortak karar (drillVerdict): kapalı uçlu madde (dikte) panele düşmez, serbest üretimde önce kaba denetim (inceleme #334 P2-3, P1-4) */}
-      {!v && <ActionBar><AnswerField submitLabel="Söyle" onSubmit={(a, m) => { const r = drillVerdict(d as Drill, a, m === "typed"); setV({ kind: r.kind, a, best: r.best || d.accepted[0]!, ...(r.note ? { note: r.note } : {}) }); haptic(r.kind === "correct" ? "success" : "error"); }} /></ActionBar>}
+      {!v && <ActionBar><AnswerField submitLabel="Söyle" voice={girisKipi(d as Drill) === "ikisi"} onSubmit={(a, m) => { const r = drillVerdict(d as Drill, a, m === "typed"); setV({ kind: r.kind, a, best: r.best || d.accepted[0]!, ...(r.note ? { note: r.note } : {}) }); haptic(r.kind === "correct" ? "success" : "error"); }} /></ActionBar>}
       {v && <ActionBar>
         {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><span lang="de">{v.a}</span></FeedbackBand>
           : v.kind === "unchecked" ? <FeedbackBand kind="info" title="Uygulama bu cevabı denetleyemedi.">

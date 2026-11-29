@@ -332,6 +332,8 @@ html { scroll-padding-top: calc(var(--safe-top) + 96px); }
 /* klavye açıkken eylem çubuğu akışa döner: iOS odaklanan alanı kendisi görünür kaydırır, alan ve düğme klavyenin üstünde kalır */
 body.kb .actionbar { position: static; padding: 8px 0 0; background: none; }
 body.kb .app.hasbar { --actionbar-h: 0px !important; }
+/* P0-9 md. 4: klavye açıkken formu görünür alana kaydırmak için altta yer (Safari / resize yok yolu) */
+body.kb .app { padding-bottom: 60vh; }
 
 /* ---------- v1 görünüm dili: renkli kahraman kartlar, istatistik kutuları, renk tonlu bölüm kartları ---------- */
 .chiprow { display: flex; gap: 8px; flex-wrap: wrap; }

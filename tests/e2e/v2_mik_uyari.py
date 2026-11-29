@@ -46,11 +46,31 @@ def main():
         pg.click("[data-test=mic]"); pg.wait_for_selector("[data-test=mic].on")
         pg.fill("[data-test=answer]", "Ich"); pg.wait_for_timeout(200)
         check(pg.locator("[data-test=mic].on").count() == 0 and pg.locator("[data-test=mic-hata]").count() == 0, "dinlerken yazmaya başlamak: dinleme iptal, uyarı yok")
-        # klavye açık görünüm (visualViewport küçük): kutu ve Kontrol et görünür
-        pg.set_viewport_size({"width": 390, "height": 420})
-        pg.focus("[data-test=answer]"); pg.wait_for_timeout(200)
-        gor = pg.evaluate("() => ['[data-test=answer]', '[data-test=submit]'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })")
-        check(all(gor), f"küçük görünümde kutu ve 'Kontrol et' görünür ({gor})")
+        # klavye açık görünüm: visualViewport taklit edilir (Safari / klavye eklentisi "resize: none" yolu; innerHeight aynı kalır),
+        # resize olayıyla useKeyboardSafe devreye girer (body.kb) ve formun tamamı (kutu + Kontrol et) görünür alana kaydırılır
+        VV = """(h) => { const vv = window.visualViewport; const ger = { height: h, width: innerWidth, offsetTop: 0, offsetLeft: 0, pageTop: 0, scale: 1 };
+          for (const k of Object.keys(ger)) Object.defineProperty(vv, k, { configurable: true, get: () => ger[k] });
+          vv.dispatchEvent(new Event('resize')); }"""
+        pg.focus("[data-test=answer]"); pg.evaluate(VV, 420); pg.wait_for_timeout(300)
+        kb = pg.evaluate("""() => { const f = document.querySelector('[data-test=answer]').closest('form').getBoundingClientRect();
+          return { kb: document.body.classList.contains('kb'), ust: f.top, alt: f.bottom, vv: visualViewport.height }; }""")
+        check(kb["kb"] and kb["ust"] >= 0 and kb["alt"] <= kb["vv"] + 1, f"klavye açık (visualViewport 420): kutu ve 'Kontrol et' görünür alanda ({kb})")
+        # aynı görünümde uyarı: kesişme yok
+        pg.click("[data-test=mic]"); pg.wait_for_selector("[data-test=mic-hata]")
+        k = pg.evaluate(KESISIM)
+        check(k and not k["kesisen"], f"klavye açık görünümde uyarı kutu ve düğmeyle kesişmiyor ({k})")
+        # Dinle ve cevap ver ailesi (DrillView, Ders): kesişme denetimi
+        from v2_ders import step
+        pg.goto(base + "#/koy/kutuphane"); pg.wait_for_selector("[data-test=temel-liste]")
+        pg.locator("[data-test=temel-ders]").first.click(); pg.wait_for_selector("[data-test=ders]")
+        n = 0
+        while not pg.locator("[data-test^=drill-] [data-test=mic]").count() and n < 120 and not pg.locator("[data-test=ders-bitti]").count():
+            step(pg); n += 1
+        if pg.locator("[data-test^=drill-] [data-test=mic]").count():
+            pg.click("[data-test^=drill-] [data-test=mic]"); pg.wait_for_selector("[data-test=mic-hata]")
+            k = pg.evaluate(KESISIM)
+            check(k and not k["kesisen"] and k["konum"] == "static", f"Ders (DrillView) cevap maddesinde uyarı akışta, kesişme yok ({k})")
+        else: check(False, "Ders'te mikrofonlu cevap maddesi bulunamadı")
         b.close()
     srv.shutdown()
     finish()
