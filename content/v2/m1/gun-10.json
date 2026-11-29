@@ -1513,7 +1513,7 @@
        "Dienstag um acht ist gut.",
        "Ja, das passt.", "Ja, passt gut.", "Passt gut.", "Ja, das geht."
       ],
-      "sonraki": "n3a",
+      "sonraki": "n4",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Kabul ettin."
      },
@@ -1526,7 +1526,7 @@
        "Dann bitte Dienstag um acht.",
        "Gut, dann Dienstag um acht."
       ],
-      "sonraki": "n3a",
+      "sonraki": "n4",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **kein Termin** ile duyduğunu tekrar ettin."
      },
@@ -1543,7 +1543,6 @@
      }
     ]
    },
-   {"id": "n3a", "de": "Dienstag um acht. Haben Sie eine Karte?", "tr": "Salı saat sekiz. Kartınız var mı?", "secenekler": [{"de": "Nein, ich habe keine Karte.", "tr": "Hayır, kartım yok.", "accepted": ["Nein, ich habe keine Karte.", "Nein, keine Karte.", "Ja, ich habe eine Karte.", "Ja, ich habe eine."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. Yoksa **keine Karte**."}, {"de": "Nein, ich habe nicht Karte.", "tr": "Hayır, kartım yok.", "accepted": ["Nein, ich habe nicht Karte.", "Ich habe nicht Karte."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Bir şey yoksa **kein** kullanırsın: **keine Karte**."}]},
    {
     "id": "n4",
     "de": "Gut, Dienstag um acht. Bis Dienstag!",
@@ -1631,7 +1630,6 @@
     ],
     "why_tr": "Vaktin yoksa **keine Zeit** dersin. Önce **Danke** de."
    },
-   {"id": "m1:10:o6", "k": "guided_response", "situation_tr": "Ioana soruyor: Wimmer Bey de geliyor mu? Hayır de, nedenini söyle.", "prompt_de": "Kommt Herr Wimmer?", "accepted": ["Nein, er hat keine Zeit.", "Nein, Herr Wimmer hat keine Zeit.", "Nein, er kommt nicht. Er hat keine Zeit.", "Nein, Herr Wimmer kommt nicht. Er hat keine Zeit.", "Nein, er hat leider keine Zeit.", "Nein, er kommt nicht."], "why_tr": "Wimmer Bey için **er hat keine Zeit**."},
    {"id": "m1:10:o7", "k": "guided_response", "situation_tr": "Tobi'ye söyle: saat beşte vaktin yok, altıda var.", "prompt_de": "Um fünf? Geht das?", "accepted": ["Um fünf habe ich keine Zeit. Um sechs, ja.", "Nein, um fünf kann ich nicht. Um sechs?", "Um fünf leider nicht. Um sechs geht.", "Nein, um fünf habe ich keine Zeit.", "Nein, um fünf habe ich keine Zeit. Um sechs habe ich Zeit.", "Um fünf geht es nicht. Um sechs geht es."], "why_tr": "Yok derken **keine Zeit**."}
   ]
  },
