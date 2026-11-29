@@ -176,6 +176,14 @@ describe("komut satırı", () => {
     expect(r.stdout).toContain("denetlenecek hafta yok");
     expect(r.status).toBe(0);
   }, 30000);
+  it("--hepsi atladığı haftayı ve nedenini çıktının sonunda yüksek sesle yazar; atlanan haftanın kendi sonucu çıkış koduna girmez (PM-166)", () => {
+    const r = cli("--hepsi", "--tablo", join(ROOT, "content/tools/fixtures/dikis-tablo.json"), "--m1", hafta1);
+    const son = r.stdout.trimEnd().split("\n").slice(-3).join("\n");
+    expect(son).toMatch(/ATLANAN HAFTA: 1 \(1\. hafta, 7 gün dosyası\)/);
+    expect(son).toMatch(/neden: .*eski biçim/);
+    expect(son).toMatch(/--hafta 1 ayrı koşuda: (GEÇTİ|KALDI) · öğretilmeden istenen \d+ \(kesin \d+, sınırda \d+\)/);
+    expect(r.status).toBe(0);
+  }, 60000);
   it("konuşma payı (PM-148 karar 3): 1. hafta da ölçülür; bayrak kapalıyken eşik altı uyarı (çıkış 0), --konusma-zorunlu ile KALDI (çıkış 1)", () => {
     const t = join(ROOT, "content/tools/fixtures/dikis-tablo.json");
     const r = cli("--hepsi", "--tablo", t, "--m1", hafta1);
