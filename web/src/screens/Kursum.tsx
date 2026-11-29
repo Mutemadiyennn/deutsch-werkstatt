@@ -9,12 +9,12 @@ import { hatSecimiYaz, kursAyarYaz, useKursAyar } from "../services/kurs.ts";
 import { Loading, TopBar } from "../ui/components.tsx";
 
 export function KursumEkrani() {
-  const { index, toast } = useApp();
+  const { index, sonuc } = useApp();
   const a = useKursAyar();
   if (!index || !a) return <Loading />;
   const kurs = index.kurs;
   const secili = seciliUnite(a, kurs);
-  const yaz = (x: KursAyar) => void kursAyarYaz(x).catch(() => toast("Kaydedilemedi. Tekrar dene."));
+  const yaz = (x: KursAyar): void => void kursAyarYaz(x).catch(() => sonuc("Kaydedilemedi.", { hata: true, tekrar: () => yaz(x) }));
   const gunDegis = (g: number) => yaz({ ...a, gunler: a.gunler.includes(g) ? a.gunler.filter((x) => x !== g) : [...a.gunler, g] });
   return (
     <div class="stack kursum" data-test="kursum">

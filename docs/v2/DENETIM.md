@@ -38,6 +38,8 @@
    - Hiçbir yükleme göstergesi 10 saniyeden uzun kalmaz. Kalırsa kullanıcıya bir hata mesajı ve "Tekrar dene" düğmesi gösterilir.
    - İlk açılış ≤ 2 saniye.
    - Ekran geçişi ≤ 300 ms.
+   - Boş ekran yok (D-130): kabuk açılırken 300 ms'den (`policy.paket.yukleme_ekrani_ms`) uzun süren her yüklemede yükleme ekranı (iskelet + "Yükleniyor…") görünür; JS ve içerik yavaş inerken hiçbir örnekte ekran boş değildir (`yukleme.py` 4. bölüm).
+   - Paket boyutu (JS toplam ve ilk açılış, medya) yalnız raporlanır, engel değildir (D-130): `scripts/paket-olc.sh` satırı KAPI yorumunda. Medyada yalnız dış sınırlar (barındırma, iOS kotası) geçerli; yaklaşılınca isteğe bağlı indirme paketleri.
 5. **Uçak modu:** Ağ tamamen kapalıyken tam bir gün yürünür (BY-12.1a). İnternetsiz, mikrofonsuz ve yapay zekâsız her durum ayrı ayrı test edilir.
 6. **Görsel kurallar** (TS-4): emoji 0, ekran başına ≤ 1 gösterge, saniye sayacı yok, ana eylem ≥ 56 px, %130 yazı boyutunda taşma yok.
 7. **İçerik politikası testi** (DN-4): örnek akış verisiyle filtrelerin doğru içeriği geçirip yanlışı attığı kontrol edilir.

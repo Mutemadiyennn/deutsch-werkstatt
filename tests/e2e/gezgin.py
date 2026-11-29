@@ -98,17 +98,18 @@ def donus_savlari(pg, base):
     git(pg, "#/koy"); git(pg, "#/koy/radyo"); git(pg, f"#/m1/{gunler[0]}")
     kayit = pg.locator("main a[href^='#/m1/']").first; kayit.wait_for(timeout=8000); kh = kayit.get_attribute("href"); kayit.click()
     pg.wait_for_function("(h) => location.hash === h", arg=kh); pg.wait_for_timeout(400)
-    zincir = [cikis(pg), cikis(pg), cikis(pg)]
-    check(zincir == [f"#/m1/{gunler[0]}", "#/koy/radyo", "#/koy"], f"dönüş: Köy → Radyo → gün → kayıt; geri geri geri ({zincir})")
+    zincir = [cikis(pg), cikis(pg)]
+    # PM P0-5: geri SABİT üst düzeye (günün kayıtlarının üstü Köy); giriş noktasına değil
+    check(zincir == [f"#/m1/{gunler[0]}", "#/koy"], f"dönüş: Köy → Radyo → gün → kayıt; geri geri ({zincir})")
     # 4) Rehber Yol'dan: geri Yol; sekme değiştiren bağlantı (Ben → Sözlük): geri Köy'ün içinde kalır (md. 2)
     git(pg, "#/yol"); git(pg, f"#/rehber/{gunler[0]}"); varis = cikis(pg); check(varis == "#/yol", f"dönüş: Yol → Rehber → geri → Yol ({varis})")
     git(pg, "#/ben"); git(pg, "#/sozluk"); varis = cikis(pg); check(varis == "#/koy/kutuphane", f"dönüş: Ben → Sözlük → geri Köy'ün içinde ({varis})")
-    # 5) alt sekme o kökün son konumunu açar; etkin sekmeye ikinci dokunuş köke
+    # 5) PM P0-5: alt sekme her zaman o sekmenin kökünü açar (alt sayfadayken de)
     git(pg, "#/koy"); git(pg, "#/koy/radyo"); git(pg, "#/ben")
     pg.click("[data-tab=koy]"); pg.wait_for_timeout(350)
-    check(pg.evaluate("location.hash") == "#/koy/radyo", f"sekme: Köy son konumunu açtı ({pg.evaluate('location.hash')})")
-    pg.click("[data-tab=koy]"); pg.wait_for_timeout(350)
-    check(pg.evaluate("location.hash") == "#/koy", f"sekme: etkin Köy'e ikinci dokunuş köke ({pg.evaluate('location.hash')})")
+    check(pg.evaluate("location.hash") == "#/koy", f"sekme: Köy kökünü açtı ({pg.evaluate('location.hash')})")
+    git(pg, "#/koy/radyo"); pg.click("[data-tab=koy]"); pg.wait_for_timeout(350)
+    check(pg.evaluate("location.hash") == "#/koy", f"sekme: alt sayfadayken Köy'e dokunuş köke ({pg.evaluate('location.hash')})")
 
 def main():
     out = arg("--out", "/tmp/shots/gezgin.json"); prev = arg("--prev", BASELINE)

@@ -2,6 +2,7 @@
  * PM-148 karar 2: "Kendim hakkında" (isteğe bağlı: ülke, şehir, yaş, diller, meslek, hobi, aile durumu). Yalnız bu cihazda:
  * `meta` tablosunda durur; `exportAll` yedeği ve sunucu `meta`yı almaz, Worker'a gitmez. Persona bellekte güncellenir (core/persona.ts).
  */
+import { e2eKayitHatasi } from "./e2eHata.ts";
 import { PROFIL_YUVALARI } from "@dw/shared";
 import { getMeta, setMeta } from "../data/db.ts";
 import { hakkimdaAyarla, type Hakkimda } from "../core/persona.ts";
@@ -20,6 +21,7 @@ export async function hakkimdaYukle(): Promise<Hakkimda> {
   return v;
 }
 export async function hakkimdaKaydet(v: Hakkimda): Promise<Hakkimda> {
+  e2eKayitHatasi();
   const t = hakkimdaTemiz(v);
   await setMeta(ANAHTAR, t);
   hakkimdaAyarla(t);
