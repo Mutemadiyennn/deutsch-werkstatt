@@ -41,3 +41,10 @@ describe("sekme adresleri", () => {
     for (const r of ["ben", "profile", "ses"] as const) expect(sekme(r)).toBe("ben");
   });
 });
+
+describe("Kursum adresi (K-02)", () => {
+  it("#/ben/kurs Kursum ekranını açar ve Ben sekmesinde kalır", () => {
+    expect(parseHash("#/ben/kurs")).toEqual({ name: "benKurs" });
+    expect(sekme("benKurs")).toBe("ben");
+  });
+});

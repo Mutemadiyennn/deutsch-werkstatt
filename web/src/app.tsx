@@ -42,6 +42,7 @@ import { BreakOverlay, OdakEkrani } from "./screens/Today.tsx";
 import { AssessRun, AssessResult } from "./screens/Assess.tsx";
 import { Progress } from "./screens/Progress.tsx";
 import { BenEkrani } from "./screens/Ben.tsx";
+import { KursumEkrani } from "./screens/Kursum.tsx";
 import { HakkimdaEkrani } from "./screens/Hakkimda.tsx";
 import { hakkimdaYukle } from "./services/hakkimda.ts";
 import { serbestKonusAcik } from "./services/konusma.ts";
@@ -225,6 +226,7 @@ export function App() {
     // Ben (PM-084 md. 5); eski İlerlemem "Çalışma düzenim" olarak #/ben/duzen'de
     case "ben": screen = <BenEkrani />; break;
     case "benDuzen": screen = <Progress />; break;
+    case "benKurs": screen = <KursumEkrani />; break;
     // PM-135 ek 14: serbest konuşma bayrağıyla birlikte açılır (inceleme #286 P1-7)
     case "benHakkimda": screen = serbestKonusAcik() ? <HakkimdaEkrani /> : <BenEkrani />; break;
     case "profile": screen = <ProfileView />; break;

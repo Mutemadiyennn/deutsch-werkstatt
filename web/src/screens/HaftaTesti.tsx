@@ -18,6 +18,8 @@ import { loadHaftaTesti, loadM1Gun, type HaftaTesti } from "../services/content.
 import { gunBitisleri, haftaSonOku, haftaSonucYaz, type HaftaSon } from "../services/ilerleme.ts";
 import { gecilenGunler } from "../services/seviye.ts";
 import { tespitBekliyor } from "../services/tespit.ts";
+import { kursAyarOku } from "../services/kurs.ts";
+import { kursGunuAcik } from "../core/kurs.ts";
 import { SEVIYE } from "../core/seviye.ts";
 import { DrillView, type DrillSonuc } from "../ui/drill.tsx";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
@@ -114,8 +116,9 @@ export function GunKapisi({ day, children }: { day: number; children: ComponentC
     // PM-114 B: başlangıçtan önceki atlanan günler geçilmiş sayılır (A2'den başlayan öğrencide 57. gün açık, atlanan gün de açık)
     const days = index.m1.map((g) => g.day);
     // PM-115 md. 1: ilk kurulumdan gelen öğrencide tespit bitmeden (ya da "Baştan başla" seçilmeden) gün açılmaz
-    void Promise.all([gecilenGunler(days), index.files.tespit ? tespitBekliyor() : false])
-      .then(([{ gecilen }, t]) => !iptal && setKilit(t ? "tespit" : gunKilitli(day, days, gecilen))).catch(() => !iptal && setKilit(false));
+    // K-02: Ben → Kursum'da seçilen ünitenin günleri A1 sırasından ve tespit beklemesinden bağımsız açık (PM-144 md. 2)
+    void Promise.all([gecilenGunler(days), index.files.tespit ? tespitBekliyor() : false, kursAyarOku().catch(() => null)])
+      .then(([{ gecilen }, t, k]) => !iptal && setKilit(k && kursGunuAcik(day, k, index.kurs) ? false : t ? "tespit" : gunKilitli(day, days, gecilen))).catch(() => !iptal && setKilit(false));
     return () => { iptal = true; };
   }, [index?.version, day]);
   if (kilit === null) return <Loading />;

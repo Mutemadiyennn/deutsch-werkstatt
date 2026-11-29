@@ -390,6 +390,9 @@ export const ContentIndex = z.object({
     /** günün yeni kartlarından Bahçe'ye kart olarak girenler (Bugün'deki "N yeni kelime"; plan sözlüğü yüklemez) */
     kartlar: z.array(z.string()).default([]),
     medya: z.array(z.object({ id: z.string(), kind: z.enum(["video", "sahne", "ses"]), title_tr: z.string() })) })).default([]),
+  /** Kurs kipi (K-02, PM-144 md. 2, PM-145 md. 2): A2 kurs izlencesinin (`curriculum/a2-kurs.json`) bütün günleri pakette olan
+   *  üniteleri; Ben → Kursum'da seçilen ünite o haftayı A1 sırasından bağımsız açar */
+  kurs: z.array(z.object({ unite: z.number().int(), hafta: z.number().int(), ilk: z.number().int(), son: z.number().int(), konu_tr: z.string() })).default([]),
   /** R0 temel dersler (#58 A5, Seans 2): sıra, başlık, inceleme durumu */
   temel: z.array(z.object({ id: z.string(), order: z.number().int(), title_tr: z.string(), title_de: z.string(), review: z.string() })).default([]),
   counts: z.object({ lexemes: z.number(), grammar: z.number(), assess: z.number(), scenarios: z.number() }),
