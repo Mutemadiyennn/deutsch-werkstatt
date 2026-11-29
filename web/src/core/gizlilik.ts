@@ -21,17 +21,23 @@ const kume = (s: string) => new Set(s.split(/\s+/).filter(Boolean).map(sade));
 const DUR = kume(`ich du er sie es wir ihr ihnen mich mir dich dir uns und aber oder denn weil dass wenn als seit im am um mit in bei von zu nach aus auf fuer
   habe hab hast hat haben bin bist ist sind war waren wohne wohnt wohnen komme kommt kommen arbeite arbeitet arbeiten spreche spricht lebe lebt leben
   heisse heisst moechte mag gehe geht mache macht kann muss will mein meine meinen meiner meinem dein deine ihre ihr sein seine
-  jetzt hier heute auch schon noch nicht gern gerne sehr so ja nein danke bitte wo woher wie was wann wer geboren kein keine keinen`);
+  jetzt hier heute auch schon noch nicht gern gerne sehr so ja nein danke bitte wo woher wie was wann wer geboren kein keine keinen
+  man jemand niemand alle alles nichts etwas welche welcher welches warum wieso bleibe bleibst bleibt bleiben warte wartet sitze sitzt stehe steht`);
+/** "<Ad> hier" / "<Ad> am Apparat" yuvasının önünde olabilecek selam (cümle başı ve virgül de olur; "Ist Herr Wimmer hier?" olmaz) */
+const SELAM = kume("hallo hi hey servus moin guten gruess gruss tag morgen abend gott gruezi griass griasdi ja");
 /** zaman sözcükleri: yer/ad yuvasına girmez ("in Rosenheim am Montag", "im Mai") */
 const ZAMAN = kume(`montag dienstag mittwoch donnerstag freitag samstag sonntag wochenende januar februar maerz april mai juni juli august september oktober
   november dezember morgen abend nacht mittag vormittag nachmittag uhr jahr jahren jahre woche wochen monat monaten tag tagen zeit moment
   minute minuten stunde stunden sekunden mal euro cent prozent kilo meter`);
 /** yuvanın içinde geçilir, maskelenmez */
 const GEC = kume("der die das dem den des ein eine einer einem einen herr frau");
+/** telefon tanıtımında yalnız hitap geçilir; artikel yuvayı bitirir */
+const HITAP = kume("herr frau");
+const ARTIKEL = kume("der die das dem den des ein eine einer einem einen dieser diese diesen diesem dieses jener jene jenen welcher welche welchen");
 /** sözlük yüklenmeden de kişisel sayılmayan sık adlar/sıfatlar (inceleme #309 P2-1) */
 const GENEL_SABIT = kume(`anfaenger anfaengerin kunde kundin lerner lernerin deutsch-lerner deutsch-lernerin schueler schuelerin neu fertig muede krank
   buero arbeit urlaub haus hause wohnung stock naehe kueche teilzeit vollzeit schicht kurs deutschkurs schule praxis stadt zentrum innenstadt firma
-  supermarkt mitte ecke erdgeschoss dachgeschoss keller garten erste ersten zweite zweiten dritte dritten vierte vierten`);
+  supermarkt salon mitte ecke erdgeschoss dachgeschoss keller garten erste ersten zweite zweiten dritte dritten vierte vierten`);
 let genel: ReadonlySet<string> = new Set();
 /** Sözlük kelimeleri (yüklenince `services/content.loadLexicon` bildirir): içerik sözcüğü kişisel bilgi sayılmaz */
 export function genelSozcukAyarla(kelimeler: Iterable<string>) {
@@ -61,7 +67,9 @@ const SAYI_SOZ = /^(null|eins?|zwei|zwo|drei|vier|fuenf|sechs|sieben|acht|neun|z
 const sayiMi = (n: string) => /^\d+$/.test(n) || SAYI_SOZ.test(n);
 
 interface Cerceve { k: string[]; /** yuvanın en çok sözcüğü */ max: number; /** ilk sözcük büyük harfle (özel ad; dökümün tamamı küçük harfse aranmaz) */ buyuk?: boolean;
-  gec?: Set<string>; /** sözlük/genel sözcük maskelenmez */ genelGec?: boolean; /** ad çerçevesi: `koru` yok sayılır (öğrencinin adı bir karakterinkiyle aynı olabilir) */ ad?: boolean; /** virgül ve "und" ile liste sürer */ liste?: boolean; /** yalnız sayı */ sayi?: boolean }
+  gec?: Set<string>; /** sözlük/genel sözcük maskelenmez */ genelGec?: boolean; /** ad çerçevesi: `koru` yok sayılır (öğrencinin adı bir karakterinkiyle aynı olabilir) */ ad?: boolean; /** virgül ve "und" ile liste sürer */ liste?: boolean; /** yalnız sayı */ sayi?: boolean;
+  /** yuva cümle başında, sınırdan ya da selamdan sonra başlar ("Grüß Gott, Mehmet hier"; "Ist Herr Wimmer hier?" değil) */ bas?: boolean;
+  /** çerçeveden sonra sınır, metin sonu ya da "ich" gelir ("Mehmet hier, ich …"; "Gibt's hier 'ne Apotheke?" değil) */ sonSinir?: boolean }
 const c = (s: string, max = 3, o: Partial<Cerceve> = {}): Cerceve => ({ k: s.split(" "), max, ...o });
 /**
  * `___` yuva; `~` 0–3 ara sözcük (durdurucu olamaz); `a|b` seçenek. Yuvadan sonra sabit sözcük gelirse yuva o sözcüğe kadar sürer.
@@ -72,6 +80,11 @@ const CERCEVELER: Cerceve[] = [
   // ad çerçevelerinde `koru` geçmez: öğrencinin adı sorudaki karakterle aynı olabilir ("Derya"; inceleme #309 P2 takibi)
   c("ich heisse|heisse|heissen ___", 3, { ad: true }), c("mein name ist ___", 3, { ad: true }), c("mein vorname|nachname|familienname ist ___", 3, { ad: true }),
   c("man nennt mich ___", 3, { ad: true }), c("nennen sie mich ___", 3, { ad: true }), c("ich bin ___", 3, { buyuk: true, genelGec: true, ad: true }),
+  // telefon tanıtımı (inceleme #314 3. tur P1): "Grüß Gott, Mehmet hier", "hier ist|spricht Mehmet Kaya", "Kaya am Apparat"
+  // "Ich bin hier", "Das ist hier", "Hier ist die Apotheke", "Hier spricht man Deutsch": zamir/artikel/sözlük sözcüğü ad değildir
+  // artikel ad değildir ("Die Schuhe hier sind billig"); "hier ist" de cümle başında/selamdan sonra ("die hose hier ist länger" değil)
+  c("___ hier", 3, { buyuk: true, genelGec: true, ad: true, bas: true, sonSinir: true, gec: HITAP }), c("hier ist|spricht ___", 3, { buyuk: true, genelGec: true, ad: true, bas: true }),
+  c("___ am apparat", 3, { buyuk: true, genelGec: true, ad: true, bas: true, sonSinir: true, gec: HITAP }),
   c(`mein|meine ${AKRABA} heisst|heissen ___`), c(`mein|meine ${AKRABA} ist ___`, 3, { buyuk: true, genelGec: true }), c("er|sie heisst ___", 3, { genelGec: true }),
   // ülke (yer taraması da yakalar; "aus ___ komme" ters sıra), adres, telefon
   c("meine heimat ist ___"), c("mein heimatland ist ___"), c("aus ___ komme|komm"),
@@ -124,8 +137,11 @@ function esle(ts: Tok[], i: number, f: Cerceve, koru: ReadonlySet<string>, kucuk
   const gec = f.gec ?? GEC;
   const sinirli = (x: number) => x < ts.length && x > i && ts[x]!.sinir;
   const uyar = (x: number, p: string) => x < ts.length && !ts[x]!.maske && p.split("|").includes(ts[x]!.n);
+  if (f.bas && i > 0 && !ts[i]!.sinir && (ts[i - 1]!.maske || !SELAM.has(ts[i - 1]!.n))) return null;
+  // ad yuvasında sözlük sözcüğü ancak ardından ad gibi bir sözcük gelirse sürer ("Ayşe Nur Demir"; "Mehmet nur kurz" değil)
+  const adGibi = (x: number) => { const t = ts[x]; return !!t && !t.maske && !sinirli(x) && !DUR.has(t.n) && !ZAMAN.has(t.n) && !GEC.has(t.n) && !genelMi(t.n) && !sayiMi(t.n) && (kucuk || /^\p{Lu}/u.test(t.ham)) && !f.k.includes(t.n); };
   const git = (j: number, p: number, mask: number[]): number[] | null => {
-    if (p === f.k.length) return mask.length ? mask : null;
+    if (p === f.k.length) return mask.length && (!f.sonSinir || j >= ts.length || ts[j]!.sinir || ts[j]!.n === "ich") ? mask : null;
     const parca = f.k[p]!;
     if (parca === "~") {
       for (let n = 0; n <= 3; n++) {
@@ -141,18 +157,22 @@ function esle(ts: Tok[], i: number, f: Cerceve, koru: ReadonlySet<string>, kucuk
       let x = j;
       for (let say = 0; x < ts.length && say < f.max + 6; x++, say++) {
         const t = ts[x]!;
+        // ad çerçevesinde profildeki ad "[Name]" olmuşsa ardındaki soyad da yuvada ("Hier spricht [Name] Kaya")
+        if (t.maske && f.ad && t.ham.startsWith("[") && !sinirli(x)) continue;
         if (t.maske) break;
         if (sinirli(x) && !(f.liste && yuva.length && !t.son_)) break;
         if (sonraki !== undefined && sonraki.split("|").includes(t.n)) break;
         if (f.liste && t.n === "und" && yuva.length) continue;
         if (f.ad && t.n === "auch" && !yuva.length) continue;   // "Mein Name ist auch Derya"
         if (DUR.has(t.n) || ZAMAN.has(t.n)) break;
+        if (f.bas && (ARTIKEL.has(t.n) || SELAM.has(t.n))) break;
         if (gec.has(t.n) || (!f.ad && koru.has(t.n))) continue;
-        if (f.genelGec && genelMi(t.n)) { if (!yuva.length) return null; break; }
+        if (f.genelGec && genelMi(t.n)) { if (!yuva.length) return null; if (f.ad && yuva.length < f.max - 1 && adGibi(x + 1)) { yuva.push(x); continue; } break; }
         if (f.sayi && !sayiMi(t.n)) break;
         // özel ad yuvası sayı almaz (yaş ayrı kuralda, sonrası sınır şartıyla: "Ich bin 10 Minuten zu spät" yaş değil)
         if (f.buyuk && sayiMi(t.n)) break;
-        if (!yuva.length && f.buyuk && !kucuk && !/^\p{Lu}/u.test(t.ham)) break;
+        // özel ad büyük harfle; ad çerçevesinde soyad da ("Basti bleibt hier": fiil küçük harfle, yuva biter)
+        if ((!yuva.length || f.ad) && f.buyuk && !kucuk && !/^\p{Lu}/u.test(t.ham)) break;
         if (yuva.length >= f.max && !f.liste) break;
         yuva.push(x);
       }
@@ -230,11 +250,15 @@ export function cerceveGizle(metin: string, koru: Iterable<string> = []): string
   // Jahre'siz yaş: "Ich bin 35." / "er ist sieben" / "Mein Sohn ist sieben" (sayıdan sonra sınır, "und" ya da metin sonu)
   // sonrası zaman/ölçü sözcüğüyse yaş değil ("Ich bin 10 Minuten zu spät")
   const sonMu = (x: number) => x >= ts.length || ts[x]!.sinir || ts[x]!.n === "und";
+  const AKR = new Set(AKRABA.split("|"));
+  const akrabaOnce = (x: number) => { for (let q = x; q >= 0; q--) { if (AKR.has(ts[q]!.n)) return true; if (ts[q]!.son_) return false; } return false; };
   for (let i = 0; i + 2 < ts.length; i++) {
     const [a, b, s] = [ts[i]!, ts[i + 1]!, ts[i + 2]!];
     if (/^(ich|er|sie)$/.test(a.n) && /^(bin|ist|werde|wird)$/.test(b.n) && !s.maske && sayiMi(s.n) && sonMu(i + 3)) maske.add(i + 2);
     const d = ts[i + 3];
     if (d && /^(mein|meine)$/.test(a.n) && AKRABA.split("|").includes(b.n) && /^(ist|wird)$/.test(s.n) && sayiMi(d.n) && sonMu(i + 4)) maske.add(i + 3);
+    // "Meine Tochter heißt Elif und ist vier": aynı cümlede aile bireyi varsa "und ist|wird <sayı>" yaş
+    if (a.n === "und" && /^(ist|wird)$/.test(b.n) && !s.maske && sayiMi(s.n) && sonMu(i + 3) && akrabaOnce(i)) maske.add(i + 2);
   }
   yerTara(ts, ks, maske);
   if (!maske.size) return on;
@@ -280,6 +304,18 @@ export class MaskeEsit extends Error {
 }
 const esitMetin = (s: string) => s.toLocaleLowerCase("de").replace(/[.,!?;:„“"»«]/g, " ").replace(/\s+/g, " ").trim();
 
+const kacis = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** ham kabuldeki {name} yuvasına `fillName`'in koyduğu değerler (beklenen, ham kabulün doldurulmuş hâli; "(adın)" ad değildir) */
+function doldurulanAdlar(hamKabul: readonly string[], expected: readonly string[]): string[] {
+  const out = new Set<string>();
+  for (const h of hamKabul) {
+    if (!h.includes("{name}")) continue;
+    const re = new RegExp(`^${h.split(/(\{[^}]*\})/).map((x) => (x === "{name}" ? "(.+?)" : /^\{[^}]*\}$/.test(x) ? ".+?" : kacis(x))).join("")}$`, "su");
+    for (const e of expected) { const m = re.exec(e); if (m) for (const a of m.slice(1)) if (a && a.trim() && a.trim() !== "(adın)" && !/[{}\[\]]/.test(a)) out.add(a.trim()); }
+  }
+  return [...out];
+}
+
 /**
  * equiv_check isteği (Ders, Seviye tespiti, eski tespit ekranı). Kurallar YALNIZ öğrenci cevabına uygulanır; beklenenlerde yalnız ad ve
  * profil değerleri (iki tarafta aynı). `hamKabul`: içerikteki kabul listesi (`fillName`/`profilDoldur` ÖNCESİ) ve istem korunur:
@@ -290,9 +326,13 @@ const esitMetin = (s: string) => s.toLocaleLowerCase("de").replace(/[.,!?;:„�
 export function esdegerIstegi(v: { prompt_tr: string; expected: readonly string[]; answer: string }, p: { name?: string; profil?: Hakkimda }, hamKabul: readonly string[] = v.expected): { prompt_tr: string; expected: string[]; answer: string } {
   const koru = [v.prompt_tr, ...hamKabul];
   const ham = v.expected.slice(0, 6);
+  // D-061 (inceleme #314 3. tur P1): adsız profilde `fillName`'in cevaptan {name} yuvasına koyduğu değer, çerçeveye bağlı kalmadan
+  // iki tarafta da açıkça "[…]" (değerlendirme adın eşleşmesine değil cümlenin geri kalanına bakar)
+  const adlar = doldurulanAdlar(hamKabul, v.expected);
+  const adGizle = (t: string) => adlar.reduce((s, a) => redact(s, { name: a }).replace(/\[Name\]/g, "[…]"), t);
   // beklenen: ad + profil; cevaptan doldurulmuş ad/yer (ham kabulde olmayan) kurallarla gizlenir
-  const expected = ham.map((x) => cerceveGizle(redact(x, { name: p.name, profil: p.profil }, { profil: true }), koru));
-  const answer = ogrenciMetniGizle(v.answer, p, koru).slice(0, 300);
+  const expected = ham.map((x) => cerceveGizle(redact(adGizle(x), { name: p.name, profil: p.profil }, { profil: true }), koru));
+  const answer = ogrenciMetniGizle(adGizle(v.answer), p, koru).slice(0, 300);
   if (ham.some((x, i) => esitMetin(expected[i]!) === esitMetin(answer) && esitMetin(x) !== esitMetin(v.answer))) throw new MaskeEsit();
   // cevapta gizli yer var ama beklenenlerin hiçbirinde gizli yer ya da yuva yok: karşılaştırılacak somut sözcük yapay zekâya yalnız bir
   // tarafta gider ("dreißig" ↔ "[…]"); yapay zekâ "gizli, aynı olabilir" diye doğru sayabilir → sorulmaz (inceleme #314 2. tur P1-1)

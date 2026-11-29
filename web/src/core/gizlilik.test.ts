@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { aiGecmisi, cerceveGizle, esdegerIstegi, genelSozcukAyarla, MaskeEsit, ogrenciMetniGizle } from "./gizlilik.ts";
+import { fillName } from "./persona.ts";
 
 /**
  * O-1b (KAPI kırmızı, #12 7247936103) + inceleme #309 (7250941155) P1-1/P2-1: öğrencinin kendiliğinden söylediği kişisel bilgi
@@ -186,6 +187,96 @@ describe("#314: rol oyunu ve equiv_check aynı kurallarla", () => {
     const w = esdegerIstegi({ prompt_tr: "x".repeat(400), expected: Array(8).fill("Ich bin Krankenpfleger."), answer: "Mila, Krankenpfleger, " + "a ".repeat(400) }, { name: "Mila", profil: { meslek: "Krankenpfleger" } });
     expect(w.prompt_tr.length).toBe(300); expect(w.expected).toHaveLength(6); expect(w.answer.length).toBeLessThanOrEqual(300);
     expect(JSON.stringify(w)).not.toMatch(/Mila|Krankenpfleger/);
+  });
+});
+
+describe("#314 3. tur P1: telefon tanıtımı ve soyadı (D-061: yapay zekâya ad gitmez)", () => {
+  const TEL_MASKE: [string, string][] = [
+    // "<Ad> hier": cümle başında, selamdan sonra
+    ["Grüß Gott, Mehmet hier.", "Grüß Gott, […] hier."],
+    ["Grüß Gott, Mehmet hier, ich brauche einen Termin.", "Grüß Gott, […] hier, ich brauche einen Termin."],
+    ["Mehmet hier. Ich brauche einen Termin.", "[…] hier. Ich brauche einen Termin."],
+    ["Hallo, Mehmet Kaya hier.", "Hallo, […] hier."],
+    ["Guten Tag, Frau Yılmaz hier.", "Guten Tag, Frau […] hier."],
+    ["Guten Tag Çağrı Öztürk hier", "Guten Tag […] hier"],
+    ["grüß gott mehmet hier ich brauche einen termin", "grüß gott […] hier ich brauche einen termin"],
+    ["hallo ayşe hier", "hallo […] hier"],
+    ["Servus, İbrahim hier!", "Servus, […] hier!"],
+    // "hier ist <Ad>"
+    ["Hier ist Mehmet.", "Hier ist […]."],
+    ["Guten Tag, hier ist Mehmet Kaya. Ich möchte einen Termin.", "Guten Tag, hier ist […]. Ich möchte einen Termin."],
+    ["hallo hier ist mehmet kaya ich hätte gern einen termin", "hallo hier ist […] ich hätte gern einen termin"],
+    ["Grüß Gott, hier ist Herr Öztürk.", "Grüß Gott, hier ist Herr […]."],
+    ["Hallo, hier ist Derya.", "Hallo, hier ist […]."],
+    // "hier spricht <Ad>"
+    ["Hier spricht Mehmet Kaya.", "Hier spricht […]."],
+    ["Guten Morgen, hier spricht Ayşe Demir, ich rufe wegen des Termins an.", "Guten Morgen, hier spricht […], ich rufe wegen des Termins an."],
+    ["hier spricht çağrı", "hier spricht […]"],
+    ["Hier spricht [Name] Kaya.", "Hier spricht [Name] […]."],
+    // "<Ad> am Apparat"
+    ["Kaya am Apparat.", "[…] am Apparat."],
+    ["Ja, Mehmet Kaya am Apparat.", "Ja, […] am Apparat."],
+    // soyad: mein Name ist / ich heiße / ich bin (iki–üç sözcük, Türkçe harf, küçük harf)
+    ["Mein Name ist Mehmet Kaya.", "Mein Name ist […]."],
+    ["Mein Name ist [Name] Kaya.", "Mein Name ist [Name] […]."],
+    ["mein name ist mehmet ali kaya", "mein name ist […]"],
+    ["Ich heiße Çağrı Öztürk.", "Ich heiße […]."],
+    ["ich heiße [Name] yılmaz", "ich heiße [Name] […]"],
+    ["Ich bin Mehmet Kaya.", "Ich bin […]."],
+    ["ich bin ayşe demir", "ich bin […]"],
+    ["Ich bin [Name] Kaya, ich habe einen Termin.", "Ich bin [Name] […], ich habe einen Termin."],
+    // çocuğun yaşı: "… und ist vier" (yazıyla, Jahre yok)
+    ["Meine Tochter heißt Elif und ist vier.", "Meine Tochter heißt […] und ist […]."],
+    ["Mein Sohn heißt Emre und wird sieben.", "Mein Sohn heißt […] und wird […]."]
+  ];
+  it.each(TEL_MASKE)("maskelenmeli: %s", (g, b) => { expect(cerceveGizle(g)).toBe(b); });
+  const TEL_ACIK = [
+    "Ich bin hier.", "Ist Herr Wimmer hier?", "Hier ist die Apotheke.", "Hier ist das Rathaus.", "Hier spricht man Deutsch.", "Das Buch ist hier.",
+    "Der Bus ist hier.", "Das ist hier.", "Wir sind hier.", "Ist Frau Huber hier?", "Hier ist mein Ausweis.", "Hier ist Ihr Rezept.",
+    "Hier ist meine Versichertenkarte.", "Hier ist alles gut.", "Ich bin neu hier.", "Ich wohne hier.", "Wohnst du hier?", "Ist hier noch frei?",
+    "Bitte unterschreiben Sie hier.", "Sind Sie neu hier?", "Hier ist es schön.", "Schön hier!", "Wer ist hier?", "Was ist hier los?",
+    "Ich bin zum ersten Mal hier.", "ich bin hier", "das ist hier", "Hier spricht niemand Türkisch.", "Hier ist noch Platz.", "Morgen bin ich hier.",
+    "Ich bin am Apparat.", "Das Zimmer ist hell und ist vier Meter breit.", "Der Bus kommt um sieben und ist voll."
+  ];
+  it.each(TEL_ACIK.map((s) => [s]))("maskelenmemeli: %s", (s) => { expect(cerceveGizle(s)).toBe(s); });
+  it("rol oyunu (aiGecmisi): adsız profilde ad, adlı profilde farklı ad ve soyad gitmez", () => {
+    const h = [{ r: "partner" as const, de: "Praxis Dr. Huber, guten Tag." }, { r: "learner" as const, de: "Grüß Gott, hier spricht Mehmet Kaya. Ich brauche einen Termin." }];
+    const adsiz = aiGecmisi(h, { profil: {} }).map((x) => x.de).join(" ");
+    expect(adsiz).not.toMatch(/Mehmet|Kaya/);
+    const adli = aiGecmisi([...h, { r: "learner", de: "Entschuldigung, Ali Yılmaz hier. Mein Name ist Mehmet Kaya." }], { name: "Mehmet", profil: {} }).map((x) => x.de).join(" ");
+    expect(adli).not.toMatch(/Mehmet|Kaya|Ali|Yılmaz/);
+    expect(adli).toContain("hier spricht [Name] […].");
+  });
+  it("Ders (esdegerIstegi): fillName'in koyduğu ad iki tarafta açıkça […]; cümlenin geri kalanı açık", () => {
+    const ham = ["Grüß Gott, {name} hier. Ich bräuchte mal 'nen Termin."];
+    const exp = ["Grüß Gott, Mehmet hier. Ich bräuchte mal 'nen Termin."];   // fillName(ham, cevap)
+    const v = esdegerIstegi({ prompt_tr: "Adınla tanıt.", expected: exp, answer: "Grüß Gott, Mehmet hier, ich brauche einen Termin." }, { profil: {} }, ham);
+    expect(JSON.stringify(v)).not.toContain("Mehmet");
+    expect(v.expected[0]).toBe("Grüß Gott, […] hier. Ich bräuchte mal 'nen Termin.");
+    expect(v.answer).toBe("Grüß Gott, […] hier, ich brauche einen Termin.");
+    // çerçevenin tanımadığı yerde de: fillName değeri açıkça maskelenir
+    const w = esdegerIstegi({ prompt_tr: "Söyle.", expected: ["Termin für Mehmet Kaya, bitte."], answer: "Termin für Mehmet Kaya bitte" }, { profil: {} }, ["Termin für {name}, bitte."]);
+    expect(JSON.stringify(w)).not.toMatch(/Mehmet|Kaya/);
+    expect(w.answer).toBe("Termin für […] bitte");
+  });
+});
+
+describe("#314 3. tur: içerik taraması — telefon tanıtım kalıbındaki ad üç yolda da gitmez", () => {
+  it("content/v2'deki her '{name} hier' / 'hier ist|spricht {name}' / '{name} am Apparat' dizgesi × 4 ad × büyük/küçük harf", () => {
+    const kok = join(__dirname, "../../../content/v2"), S = new Set<string>();
+    const topla = (v: unknown): void => { if (typeof v === "string") { if (/hier (ist|spricht) \{name\}|\{name\} hier|\{name\} am Apparat/i.test(v)) S.add(v.replace(/\{([^{}|]+)\|[^{}|]+\}/g, "$1")); } else if (Array.isArray(v)) v.forEach(topla); else if (v && typeof v === "object") Object.values(v).forEach(topla); };
+    const gez = (d: string): void => { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) gez(p); else if (f.name.endsWith(".json")) topla(JSON.parse(readFileSync(p, "utf8"))); } };
+    gez(kok);
+    expect(S.size).toBeGreaterThan(700);
+    const kacan: string[] = [];
+    for (const s of S) for (const n of ["Mehmet", "Mehmet Kaya", "Çağrı Öztürk", "Ayşe Nur Demir"]) for (const kucuk of [false, true]) {
+      let cevap = s.replace(/\{name\}/g, n); if (kucuk) cevap = cevap.toLocaleLowerCase("de");
+      const sizar = (t: string) => n.toLocaleLowerCase("de").split(" ").some((p) => t.toLocaleLowerCase("de").includes(p));
+      if (sizar(cerceveGizle(cevap))) kacan.push(cevap);
+      try { if (sizar(JSON.stringify(esdegerIstegi({ prompt_tr: "x", expected: [fillName(s, cevap)], answer: cevap }, { profil: {} }, [s])))) kacan.push("ders: " + cevap); } catch (e) { expect(e).toBeInstanceOf(MaskeEsit); }
+      if (sizar(aiGecmisi([{ r: "learner", de: cevap }], { name: "Ali", profil: {} })[0]!.de)) kacan.push("rol: " + cevap);
+    }
+    expect(kacan.slice(0, 5)).toEqual([]);
   });
 });
 
