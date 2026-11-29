@@ -3,8 +3,10 @@
  * Eşik yalnız `policy.akis.konusma_payi_min`'den okunur. Sınıflama DENETİM-A1 sayımıyla aynıdır (`docs/v2/qa/a1-denetim/sayim.ts`):
  *   konusma: halka "soyle", serbest_konus, dersin "gorev"i, gün sınavının `sesli` maddeleri, ses gölge/cevapla, prova düğümü, okuma guided_response
  *   yazma / kurma / tanima: öbür üretim ve tanıma adımları · gosterim: cevapsız (tanit, kalip, sahne, tablo, hatirlat, dil noktası) payda dışı
- * Süre: halka adımları `Adim.sn`; ses ve okuma durağı `tahmini_dk`, içindeki adım sayısına göre bölünür; provada öğrencinin her sırası
- *   bir `adim_sn.soyle`, kalanı dinleme. Gösterim ve video paydada yok.
+ * Süre: halka adımları `Adim.sn`; ses durağı `tahmini_dk`, içindeki adım sayısına göre bölünür. Okuma durağının sesli sorusu
+ *   bir `adim_sn.soyle` (O-1c, PM-163 md. 3: durağın sabit 7 dakikasının payı değil; kalan süre okuma ve öbür sorular). Provada
+ *   öğrencinin uygun dalla yürüdüğü yoldaki her sırası bir `adim_sn.soyle`, kalanı dinleme (O-1c, PM-167 md. 4: yan dallar ve
+ *   kendine dönen "Wie bitte?" dalı yürünmez). Gösterim ve video paydada yok.
  */
 import POLICY from "../policy.json" with { type: "json" };
 import type { Gun, TemelDers } from "@dw/shared";
@@ -53,11 +55,35 @@ function sesSay(g: Gun, tur: "ilk" | "ikinci" | "hepsi"): Sayim {
   }
   return s;
 }
-/** prova: öğrencinin sırası (cevaplı düğüm) başına bir "söyle" süresi konuşma; kalan süre karşı tarafı dinleme (tanıma; #K-00b inceleme P1-1) */
+/**
+ * Provada öğrencinin sıra sayısı: başlangıçtan uygun dalı izleyerek sona kadar yürünen cevaplı düğümler. Bütün cevaplı düğümleri
+ * saymak, öğrencinin uygun cevapla hiç görmediği yan dalları (uygunsuz cevabın düğümü) da konuşma sayardı (O-1c ölçümü: 61 günde
+ * 361 cevaplı düğüm, yol 313 sıra). Geçilmiş düğüme dönen uygun dal ("Wie bitte?") ileri götürmez, atlanır; ileri giden uygun dal
+ * yoksa yürüyüş biter.
+ */
+export function provaSiralari(pr: { baslangic?: string; dugumler: readonly { id: string; son?: boolean; secenekler?: readonly { uygun: boolean; sonraki: string }[] }[] } | undefined): number {
+  if (!pr) return 0;
+  const bul = (id: string | undefined) => pr.dugumler.find((d) => d.id === id);
+  const gecildi = new Set<string>();
+  let d = bul(pr.baslangic), sira = 0;
+  while (d && !d.son && (d.secenekler ?? []).length && !gecildi.has(d.id)) {
+    gecildi.add(d.id); sira++;
+    const ileri = (d.secenekler ?? []).find((x) => x.uygun && !gecildi.has(x.sonraki));
+    d = ileri ? bul(ileri.sonraki) : undefined;
+  }
+  return sira;
+}
+/** prova: öğrencinin yolundaki her sırası bir "söyle" süresi konuşma; kalan süre karşı tarafı dinleme (tanıma; #K-00b inceleme P1-1) */
 function prova(p: Pay, g: Gun, sn: number, pol: typeof POLICY.akis) {
-  const sira = (g.prova?.dugumler ?? []).filter((n) => (n.secenekler ?? []).length).length;
+  const sira = provaSiralari(g.prova);
   if (!sira) return;
   p.konusma_sn += Math.min(sn, sira * pol.adim_sn.soyle); p.aktif_sn += sn;
+}
+/** okuma durağı: sesli soru başına bir "söyle" süresi konuşma; durağın kalan süresi okuma, anlama ve yazma (konuşma değil) */
+function okuma(p: Pay, g: Gun, sn: number, pol: typeof POLICY.akis) {
+  const s = okumaSay(g);
+  if (!(s.konusma + s.yazma + s.kurma + s.tanima)) return;
+  p.konusma_sn += Math.min(sn, s.konusma * pol.adim_sn.soyle); p.aktif_sn += sn;
 }
 function okumaSay(g: Gun): Sayim {
   const s = bos();
@@ -80,13 +106,13 @@ export function gunPayi(g: Gun, plan: GunPlani | null, dersler: ReadonlyMap<stri
   if (!plan) {
     if (g.sesler?.length) bol(p, sesSay(g, "hepsi"), pol.sabit_dk.ses * 60);
     if (g.prova) prova(p, g, pol.sabit_dk.prova * 60, pol);
-    if (g.okuma_yazma) bol(p, okumaSay(g), pol.sabit_dk.okuma * 60);
+    if (g.okuma_yazma) okuma(p, g, pol.sabit_dk.okuma * 60, pol);
     return p;
   }
   for (const d of plan.duraklar) {
     if (d.tur === "ses") { bol(p, sesSay(g, d.ses_turu ?? "hepsi"), d.tahmini_dk * 60); continue; }
     if (d.tur === "prova") { prova(p, g, d.tahmini_dk * 60, pol); continue; }
-    if (d.tur === "okuma") { bol(p, okumaSay(g), d.tahmini_dk * 60); continue; }
+    if (d.tur === "okuma") { okuma(p, g, d.tahmini_dk * 60, pol); continue; }
     for (const a of d.adimlar) {
       const k = adimSinifi(a, g, dersler);
       if (k === "gosterim") continue;
