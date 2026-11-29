@@ -19,6 +19,12 @@ def sinav(pg, dogru):
     pg.wait_for_selector("[data-test=kisayol-sonuc]", timeout=15000)
     return pg.get_attribute("[data-test=kisayol-sonuc]", "data-gecti")
 
+META = """async (on) => { const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
+  const r = await new Promise((ok) => { const t = d.transaction('meta').objectStore('meta').getAll(); t.onsuccess = () => ok(t.result); });
+  d.close(); return Object.fromEntries(r.filter((x) => on.some((o) => String(x.key).startsWith(o))).map((x) => [x.key, x.value])); }"""
+# "ceza yok" kanıtı: gün ilerlemesi, XP/seri ve gerçek hafta sonu testi kaydı
+ILERLEME = ["m1:gun:", "m1:hafta", "xp", "m1:sinavla:"]
+
 def main():
     srv = serve(PORT); base = f"http://127.0.0.1:{PORT}/"
     with sync_playwright() as p:
@@ -27,10 +33,31 @@ def main():
         pg.wait_for_selector("[data-test=kisayol-simdi]", timeout=10000)
         check(pg.get_attribute("[data-test=kisayol-simdi] a", "href") == "#/hafta/1/bil", "Bugün'de 1. hafta için kısa yol bağlantısı")
         if shots: pg.evaluate("document.querySelector('[data-test=kisayol-simdi]').scrollIntoView({ block: 'center' })"); shot(pg, f"kisayol-bugun-{arg('--scheme') or 'light'}", full=False)
-        # iki başarısız deneme: ceza yok, gün ilerlemesi değişmez
-        for i in range(2):
-            pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]"); pg.goto(base + "#/hafta/1/bil")
-            check(sinav(pg, False) == "0", f"{i + 1}. deneme (yanlış cevaplarla): geçilmedi, ceza yok")
+        once = pg.evaluate(META, ILERLEME)
+        # hata yolu: sınav içeriği yüklenemezse açık hata + "Tekrar dene"; hak yenmez
+        bozuk = {"on": True}
+        pg.route("**/hafta/hafta-01*.json", lambda r: r.fulfill(status=500, body="x") if bozuk["on"] else r.continue_())
+        pg.goto(base + "#/hafta/1/bil"); pg.wait_for_selector("[role=alert]", timeout=15000)
+        check("Tekrar dene" in pg.inner_text("[role=alert]"), "sınav yüklenemeyince açık hata ve 'Tekrar dene'")
+        bozuk["on"] = False; pg.click("[role=alert] button"); pg.wait_for_selector("[data-test=hafta-testi][data-kisayol='1']", timeout=15000)
+        check(not pg.evaluate(META, ["kisayol:hafta:"]), "hata ve 'Tekrar dene' hak yemedi")
+        pg.unroute("**/hafta/hafta-01*.json")
+        # deneme ekran açılınca sayılmaz: aç, yeniden yükle, çık → hak yenmedi
+        pg.goto(base + "#/hafta/1/bil"); pg.wait_for_selector("[data-test=hafta-testi][data-kisayol='1']"); pg.reload(); pg.wait_for_selector("[data-test=hafta-testi]")
+        check(not pg.evaluate(META, ["kisayol:hafta:"]), "deneme ekran açılınca/yeniden yüklenince sayılmadı")
+        # ilk cevaptan sonra çıkış: deneme kullanılmış, kaldığı maddeden sürer
+        yanlis(pg); pg.wait_for_function("() => document.querySelector('[data-test=hafta-testi]')?.dataset.q === '1'", timeout=15000)
+        pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]"); pg.goto(base + "#/hafta/1/bil"); pg.wait_for_selector("[data-test=hafta-testi]")
+        sayac = pg.evaluate(META, ["kisayol:hafta:"]).get("kisayol:hafta:1", {}).get("n")
+        check(pg.get_attribute("[data-test=hafta-testi]", "data-q") == "1" and sayac == 1, f"ilk cevaptan sonra çıkış: deneme sayıldı ({sayac}), kaldığı maddeden sürdü")
+        # iki başarısız deneme: ceza yok
+        check(sinav(pg, False) == "0", "1. deneme (yanlış cevaplarla): geçilmedi, ceza yok")
+        pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]"); pg.goto(base + "#/hafta/1/bil")
+        check(sinav(pg, False) == "0", "2. deneme (yanlış cevaplarla): geçilmedi, ceza yok")
+        sonra = pg.evaluate(META, ILERLEME)
+        check(sonra == once, f"başarısız denemelerde gün ilerlemesi, XP/seri ve gerçek hafta sonu testi kaydı değişmedi ({sorted(sonra)[:4]})")
+        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol]", timeout=20000)
+        check("Hafta sonu ·" not in pg.inner_text("[data-test=yol]"), "Yol başlanmamış haftada hafta sonu puanı göstermiyor")
         pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]"); pg.goto(base + "#/hafta/1/bil"); pg.wait_for_timeout(800)
         check("Bugünlük deneme hakkın doldu" in pg.inner_text("body"), "günde en çok 2 deneme: 3. denemede hak yok")
         # ertesi gün: sayaç sıfırlanır (sayaç kaydı dünkü tarihe çekilir)
@@ -38,15 +65,21 @@ def main():
           await new Promise((ok) => { const t = d.transaction('meta', 'readwrite'); t.objectStore('meta').put({ key: 'kisayol:hafta:1', value: { gun: '2000-01-01', n: 2 } }); t.oncomplete = ok; }); d.close(); }""")
         pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]"); pg.goto(base + "#/hafta/1/bil")
         check(sinav(pg, True) == "1", "doğru cevaplarla eşik geçildi: hafta sınavla geçildi")
+        check(pg.locator("[data-test=kisayol-sonraki]").count() == 1, "sonuç sıradaki gerçek günü söylüyor")
         if shots: shot(pg, f"kisayol-gecti-{arg('--scheme') or 'light'}", full=False)
-        g = pg.evaluate("""async () => { const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
-          const k = await new Promise((ok) => { const t = d.transaction('meta').objectStore('meta').getAllKeys(); t.onsuccess = () => ok(t.result); });
-          d.close(); return k.filter((x) => String(x).startsWith('m1:sinavla:') || String(x).startsWith('m1:gun:')).sort(); }""")
-        check(any(k.startswith("m1:sinavla:") for k in g) and any(k.startswith("m1:gun:") for k in g), f"günler 'sınavla geçildi' ve bitmiş yazıldı ({g[:6]})")
+        g = pg.evaluate(META, ILERLEME)
+        check(any(k.startswith("m1:sinavla:") for k in g) and not any(k.startswith("m1:gun:") or k.startswith("m1:hafta") for k in g) and g.get("xp") == once.get("xp"),
+              f"günler 'sınavla geçildi' yazıldı; gerçek bitiş, hafta testi kaydı ve XP yazılmadı ({sorted(g)[:4]})")
         pg.click("[data-test=kisayol-bugun]"); pg.wait_for_selector("[data-tab=today]")
         pg.goto(base + "#/yol"); pg.reload(); pg.wait_for_selector("[data-test=yol]", timeout=20000)
         d1 = pg.get_attribute("[data-test=hafta-1]", "data-durum") if pg.locator("[data-test=hafta-1]").count() else None
-        check(d1 == "bitti", f"Yol'da 1. hafta tamam ({d1})")
+        s1 = pg.get_attribute("[data-test=hafta-1]", "data-sinavla") if d1 else None
+        check(d1 == "bitti" and s1 == "1" and pg.locator("[data-test=sinavla-1]").count() == 1, f"Yol'da 1. hafta geçilmiş ama ayrı işaretle: sınavla geçildi ({d1}, {s1})")
+        check(pg.locator("[data-test=hafta-testi-hazir]").count() == 0, "sınavla geçilen haftada 'Hafta sonu testi hazır' çıkmıyor (gerçek bitişte çıkar)")
+        pg.click("[data-test=hafta-1] .hafta-satir-btn"); pg.wait_for_selector("[data-test=hafta-1-gunler]")
+        check(pg.get_attribute("[data-test=hafta-1-gunler] [data-test=gun-1]", "data-durum") == "sinavla" and "SINAVLA GEÇİLDİ" in pg.inner_text("[data-test=hafta-1-gunler]"),
+              "gün satırında 'SINAVLA GEÇİLDİ' etiketi; günler girilebilir")
+        if shots: shot(pg, f"kisayol-yol-{arg('--scheme') or 'light'}", full=False)
         b.close()
     srv.shutdown()
     finish()

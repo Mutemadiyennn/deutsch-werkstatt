@@ -948,3 +948,5 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 /* PM "Bu haftayı biliyorum" kısa yolu: küçük ikincil bağlantı (birincil eylem BAŞLA kalır) */
 .kisayol-satir { margin: 0; text-align: center; }
 .kisayol-bag { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* #345 P1-1: sınavla geçilen hafta/gün — dolu tik değil, çerçeveli işaret (gerçek bitişten ayrı durum) */
+.sinavla-isaret { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 2px dashed var(--vurgu, var(--accent)); border-radius: 50%; color: var(--vurgu, var(--accent)); flex: none; }
