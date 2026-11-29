@@ -1655,7 +1655,7 @@
      }
     ]
    },
-   {"id": "n3a", "de": "Und die Apotheke? Wo ist sie?", "tr": "Ya eczane? Nerede?", "secenekler": [{"de": "Sie ist neben dem Supermarkt.", "tr": "Süpermarketin yanında.", "accepted": ["Sie ist neben dem Supermarkt.", "Neben dem Supermarkt.", "Sie ist neben dem Rathaus.", "Die ist neben dem Supermarkt."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. **Apotheke** için **sie**, **neben dem**."}]},
+   {"id": "n3a", "de": "Und die Apotheke? Wo ist sie?", "tr": "Ya eczane? Nerede?", "secenekler": [{"de": "Sie ist neben dem Supermarkt.", "tr": "Süpermarketin yanında.", "accepted": ["Sie ist neben dem Supermarkt.", "Neben dem Supermarkt.", "Sie ist neben dem Rathaus.", "Die ist neben dem Supermarkt.", "Die Apotheke ist neben dem Supermarkt."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. **Apotheke** için **sie**, **neben dem**."}]},
    {
     "id": "n4",
     "de": "Und Ihre Küche? Wie ist sie?",
@@ -1744,9 +1744,9 @@
      4
     ]
    },
-   {"id": "m1:27:o5", "k": "guided_response", "situation_tr": "Derya kaçıncı katta oturduğunu soruyor. Kendi katını söyle.", "prompt_de": "Und welcher Stock?", "accepted": ["Im zweiten Stock.", "Ich wohne im zweiten Stock.", "Im ersten Stock.", "Im dritten Stock.", "Im vierten Stock.", "Zweiter Stock.", "Im Erdgeschoss."], "why_tr": "**im** ve kat: **im zweiten Stock**."},
-   {"id": "m1:27:o6", "k": "guided_response", "situation_tr": "Derya süpermarketi soruyor. Eczanenin yanında olduğunu söyle.", "prompt_de": "Und wo ist der Supermarkt?", "accepted": ["Der Supermarkt ist neben der Apotheke.", "Er ist neben der Apotheke.", "Neben der Apotheke.", "Er ist direkt neben der Apotheke."], "why_tr": "**neben der Apotheke**: **die Apotheke** burada **der** olur."},
-   {"id": "m1:27:o7", "k": "guided_response", "situation_tr": "Derya'ya evinin yerini söyle: istasyonun arkasında, eczanenin yanında ya da başka bir yerde.", "prompt_de": "Wo ist dein Haus?", "accepted": ["Mein Haus ist hinter dem Bahnhof.", "Es ist neben dem Bahnhof.", "Es ist neben der Apotheke.", "Mein Haus ist neben dem Supermarkt.", "In der Brunnengasse sieben.", "Mein Haus ist in der Brunnengasse sieben.", "Es ist nicht weit vom Bahnhof.", "Es ist hinter dem Bahnhof."], "why_tr": "**hinter dem**, **neben dem**, **neben der** ile yerini söyle."},
+   {"id": "m1:27:o5", "k": "guided_response", "situation_tr": "Derya kaçıncı katta oturduğunu soruyor. Kendi katını söyle.", "prompt_de": "Und welcher Stock?", "accepted": ["Im zweiten Stock.", "Ich wohne im zweiten Stock.", "Im ersten Stock.", "Im dritten Stock.", "Im vierten Stock.", "Zweiter Stock.", "Im Erdgeschoss.", "Im fünften Stock.", "Ich wohne im fünften Stock."], "why_tr": "**im** ve kat: **im zweiten Stock**."},
+   {"id": "m1:27:o6", "k": "guided_response", "situation_tr": "Derya süpermarketi soruyor. Eczanenin yanında olduğunu söyle.", "prompt_de": "Und wo ist der Supermarkt?", "accepted": ["Der Supermarkt ist neben der Apotheke.", "Er ist neben der Apotheke.", "Neben der Apotheke.", "Er ist direkt neben der Apotheke.", "Gleich neben der Apotheke."], "why_tr": "**neben der Apotheke**: **die Apotheke** burada **der** olur."},
+   {"id": "m1:27:o7", "k": "guided_response", "situation_tr": "Derya'ya evinin yerini söyle: istasyonun arkasında, eczanenin yanında ya da başka bir yerde.", "prompt_de": "Wo ist dein Haus?", "accepted": ["Mein Haus ist hinter dem Bahnhof.", "Es ist neben dem Bahnhof.", "Es ist neben der Apotheke.", "Mein Haus ist neben dem Supermarkt.", "In der Brunnengasse sieben.", "Mein Haus ist in der Brunnengasse sieben.", "Es ist nicht weit vom Bahnhof.", "Es ist hinter dem Bahnhof.", "Ich wohne in der Brunnengasse sieben."], "why_tr": "**hinter dem**, **neben dem**, **neben der** ile yerini söyle."},
    {"id": "m1:27:o8", "k": "guided_response", "situation_tr": "Derya belediye binasını soruyor. İstasyonun yanında olduğunu söyle.", "prompt_de": "Wo ist das Rathaus?", "accepted": ["Es ist neben dem Bahnhof.", "Das Rathaus ist neben dem Bahnhof.", "Neben dem Bahnhof.", "Es ist gleich neben dem Bahnhof."], "why_tr": "**Rathaus** için **es**, **neben dem Bahnhof**."}
   ],
   "yazma": {
