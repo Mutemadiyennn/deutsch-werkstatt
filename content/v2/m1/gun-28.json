@@ -1214,7 +1214,7 @@
        "Im zweiten Stock. Und Sie?",
        "Ich wohne im zweiten Stock, rechts. Und Sie?"
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. Cevap verdin ve soruyu geri sordun."
      },
@@ -1226,7 +1226,7 @@
        "Hier, im zweiten Stock.",
        "Hier im Haus im zweiten Stock."
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. Kat için **im** dedin."
      },
@@ -1244,6 +1244,7 @@
      }
     ]
    },
+   {"id": "n2a", "de": "Und Ihre Wohnung? Ist sie groß?", "tr": "Ya eviniz? Büyük mü?", "secenekler": [{"de": "Nein, sie ist klein, aber schön.", "tr": "Hayır, küçük ama güzel.", "accepted": ["Nein, sie ist klein, aber schön.", "Nein, sie ist klein.", "Ja, sie ist ziemlich groß.", "Nein, sie ist nicht groß, aber schön."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. **Wohnung** için **sie**."}, {"de": "Nein, er ist klein.", "tr": "Hayır, küçük.", "accepted": ["Nein, er ist klein.", "Nein, es ist klein."], "sonraki": "n2a", "uygun": false, "geri_bildirim_tr": "**Wohnung** için **sie** dersin."}]},
    {
     "id": "n3",
     "de": "Ich wohne im ersten Stock, neben dem Hausmeister. Und wie ist Ihre Küche? Groß?",
@@ -1300,7 +1301,7 @@
        "Ich finde es sehr schön, und die Leute sind lieb.",
        "Sehr gut! Die Nachbarn sind lieb."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Sıcak bir cevap. Brandl Hanım çok sevindi."
      },
@@ -1312,7 +1313,7 @@
        "Schön, aber der Flur ist ziemlich lang.",
        "Es ist schön. Der Flur ist ziemlich lang."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Dürüst ve kibar. **ziemlich** ile yumuşattın."
      },
@@ -1330,6 +1331,7 @@
      }
     ]
    },
+   {"id": "n4a", "de": "Und der Flur? Wie finden Sie ihn?", "tr": "Ya koridor? Nasıl buluyorsunuz?", "secenekler": [{"de": "Er ist ziemlich lang, aber hell.", "tr": "Oldukça uzun ama aydınlık.", "accepted": ["Er ist ziemlich lang, aber hell.", "Er ist lang, aber hell.", "Ich finde ihn schön.", "Er ist sehr lang."], "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Doğru. **Flur** için **er**."}, {"de": "Sie ist lang, aber hell.", "tr": "Uzun ama aydınlık.", "accepted": ["Sie ist lang, aber hell.", "Es ist lang.", "Sie ist ziemlich lang."], "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "**Flur** için **er** dersin: **Er ist lang.**"}]},
    {
     "id": "n5",
     "de": "Und Ihr Fahrrad? Ist es im Flur?",
@@ -1343,7 +1345,7 @@
        "Nein, es ist in der Werkstatt. Es hat noch Garantie.",
        "Es ist in der Werkstatt, mit Garantie."
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **das Fahrrad** için **es** dedin."
      },
@@ -1355,7 +1357,7 @@
        "Nein, natürlich hinter dem Haus!",
        "Nein, es ist hinter dem Haus, natürlich."
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Pichler Bey'in kuralını biliyorsun."
      },
@@ -1373,6 +1375,7 @@
      }
     ]
    },
+   {"id": "n5a", "de": "Und Ihre Nachbarn? Wie finden Sie sie?", "tr": "Ya komşularınız? Onları nasıl buluyorsunuz?", "secenekler": [{"de": "Sie sind sehr lieb.", "tr": "Çok tatlılar.", "accepted": ["Sie sind sehr lieb.", "Ich finde sie sehr lieb.", "Sie sind lieb und jung.", "Sehr lieb!"], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok kişi için **sie sind**."}, {"de": "Er ist sehr lieb.", "tr": "Çok tatlı.", "accepted": ["Er ist sehr lieb.", "Sie ist sehr lieb."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "Komşular birden çok: **Sie sind sehr lieb.**"}]},
    {
     "id": "n6",
     "de": "Gut! Dann kommen Sie doch mal zum Kuchen!",
@@ -1384,7 +1387,7 @@
       "accepted": [
        "Gern! Danke, Frau Brandl!",
        "Gern, danke!",
-       "Sehr gern! Danke, Frau Brandl!"
+       "Sehr gern! Danke, Frau Brandl!", "Gern.", "Ja, gern.", "Ja, gern! Danke!"
       ],
       "sonraki": "n7",
       "uygun": true,
@@ -1474,7 +1477,12 @@
      "Nein! Die Fahrräder sind hinter dem Haus, nicht im Flur."
     ],
     "why_tr": "Notta **hinter dem Haus, nicht im Flur** yazıyor."
-   }
+   },
+   {"id": "m1:28:o5", "k": "guided_response", "situation_tr": "Ioana soruyor: çocuklar koridorda mı oynuyor? Hayır de, nerede oynadıklarını söyle.", "prompt_de": "Spielen die Kinder im Flur?", "accepted": ["Nein, sie spielen hinter dem Haus.", "Nein, nicht im Flur. Hinter dem Haus.", "Nein, hinter dem Haus.", "Nein, sie spielen nicht im Flur. Sie spielen hinter dem Haus."], "why_tr": "Çocuklar için **sie spielen**."},
+   {"id": "m1:28:o6", "k": "guided_response", "situation_tr": "Tobi akşam saat on birde müzik açmak istiyor. Ona kuralı söyle.", "prompt_de": "Ist Musik um elf Uhr okay?", "accepted": ["Nein, nach zehn Uhr bitte keine Musik.", "Nein, nach zehn Uhr keine Musik.", "Nein, das geht nicht. Nach zehn Uhr keine Musik.", "Nein, bitte keine Musik nach zehn Uhr."], "why_tr": "On birde değil: **nach zehn Uhr keine Musik**."},
+   {"id": "m1:28:o7", "k": "guided_response", "situation_tr": "Ioana soruyor: apartman görevlisi nerede oturuyor? Ondan bahset.", "prompt_de": "Wo wohnt der Hausmeister?", "accepted": ["Er wohnt im ersten Stock, neben Frau Brandl.", "Er wohnt im ersten Stock.", "Er wohnt neben Frau Brandl.", "Im ersten Stock, neben Frau Brandl."], "why_tr": "Görevli için **er wohnt**."},
+   {"id": "m1:28:o8", "k": "guided_response", "situation_tr": "Ioana soruyor: senin bisikletin nerede? Kendi durumunu söyle.", "prompt_de": "Und dein Fahrrad?", "accepted": ["Es ist hinter dem Haus.", "Mein Fahrrad ist hinter dem Haus.", "Es ist in der Werkstatt.", "Ich habe kein Fahrrad."], "why_tr": "**Fahrrad** için **es**."},
+   {"id": "m1:28:o9", "k": "guided_response", "situation_tr": "Ioana soruyor: Brandl Hanım hangi katta oturuyor? Nottan çıkar ve söyle.", "prompt_de": "Und Frau Brandl? Wo wohnt sie?", "accepted": ["Sie wohnt auch im ersten Stock.", "Im ersten Stock.", "Sie wohnt im ersten Stock, neben dem Hausmeister.", "Auch im ersten Stock."], "why_tr": "Görevli birinci katta, Brandl Hanım onun yanında: **auch im ersten Stock**."}
   ]
  },
  "gun_sinavi": {

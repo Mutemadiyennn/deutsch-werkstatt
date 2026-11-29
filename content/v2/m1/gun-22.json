@@ -1552,7 +1552,7 @@
        "Nein, in der Küche ist es nicht.",
        "Nein, da nicht."
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Reçete için yine **es** dedin."
      },
@@ -1570,6 +1570,7 @@
      }
     ]
    },
+   {"id": "n2a", "de": "Und im Schrank? Ist es da?", "tr": "Peki dolapta? Orada mı?", "secenekler": [{"de": "Nein, da ist es auch nicht.", "tr": "Hayır, orada da yok.", "accepted": ["Nein, da ist es auch nicht.", "Nein, im Schrank ist es auch nicht.", "Nein, es ist nicht im Schrank.", "Nein, da auch nicht."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. **Rezept** için yine **es**."}, {"de": "Nein, da ist sie auch nicht.", "tr": "Hayır, orada da yok.", "accepted": ["Nein, da ist sie auch nicht.", "Nein, sie ist nicht im Schrank.", "Nein, da ist er auch nicht."], "sonraki": "n2a", "uygun": false, "geri_bildirim_tr": "**Rezept** için **es** dersin: **Da ist es auch nicht.**"}]},
    {
     "id": "n3",
     "de": "Hier ist eine Karte. Ist das deine Einladung?",
@@ -1584,7 +1585,7 @@
        "Ja, die Einladung von der Firma.",
        "Ja, das ist die Einladung."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Evet. Kimden geldiğini de söyledin."
      },
@@ -1596,7 +1597,7 @@
        "Ja, sie ist von der Firma, für Freitag.",
        "Ja, die ist von der Firma."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **die Einladung** için **sie** dedin."
      },
@@ -1614,6 +1615,7 @@
      }
     ]
    },
+   {"id": "n3a", "de": "Und die Tasse hier? Ist sie von dir?", "tr": "Ya buradaki fincan? Senin mi?", "secenekler": [{"de": "Nein, sie ist von Frau Brandl.", "tr": "Hayır, Brandl Hanım'ın.", "accepted": ["Nein, sie ist von Frau Brandl.", "Nein, die Tasse ist von Frau Brandl.", "Nein, die ist von Frau Brandl.", "Nein, von Frau Brandl."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. **Tasse** için **sie**."}, {"de": "Nein, er ist von Frau Brandl.", "tr": "Hayır, Brandl Hanım'ın.", "accepted": ["Nein, er ist von Frau Brandl.", "Nein, es ist von Frau Brandl."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "**Tasse** için **sie** dersin: **Sie ist von Frau Brandl.**"}]},
    {
     "id": "n4",
     "de": "Und hier, in der Jacke! Ist das das Rezept?",
@@ -1629,7 +1631,7 @@
        "Ja, das ist es! Danke!",
        "Da ist es! Danke, Ioana!"
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Harika. Reçeteyi buldun ve **es** dedin."
      },
@@ -1647,6 +1649,7 @@
      }
     ]
    },
+   {"id": "n4a", "de": "Und die Einladung? Wo ist sie jetzt?", "tr": "Ya davetiye? Şimdi nerede?", "secenekler": [{"de": "Sie ist in der Küche.", "tr": "Mutfakta.", "accepted": ["Sie ist in der Küche.", "Sie ist hier.", "Die ist in der Küche.", "Sie ist im Schrank."], "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Doğru. **Einladung** için **sie**."}, {"de": "Es ist in der Küche.", "tr": "Mutfakta.", "accepted": ["Es ist in der Küche.", "Er ist in der Küche.", "Es ist hier."], "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "**Einladung** için **sie** dersin."}]},
    {
     "id": "n5",
     "de": "Gut! Und der Kuchen? Wo ist er?",
@@ -1662,7 +1665,7 @@
        "Der Kuchen ist in der Küche, im Schrank.",
        "Er ist in der Küche im Schrank."
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **der Kuchen** için **er** dedin."
      },
@@ -1680,6 +1683,7 @@
      }
     ]
    },
+   {"id": "n5a", "de": "Und die Tabletten? Wo sind sie?", "tr": "Ya tabletler? Nerede?", "secenekler": [{"de": "Sie sind im Schrank.", "tr": "Dolapta.", "accepted": ["Sie sind im Schrank.", "Die sind im Schrank.", "Sie sind im Schrank, in der Küche.", "Im Schrank."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok şey için **sie sind**."}, {"de": "Er ist im Schrank.", "tr": "Dolapta.", "accepted": ["Er ist im Schrank.", "Sie ist im Schrank.", "Es ist im Schrank."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "**Tabletten** birden çok: **Sie sind im Schrank.**"}]},
    {
     "id": "n6",
     "de": "Danke! Dann essen wir jetzt Kuchen!",
@@ -1736,7 +1740,14 @@
     "kanit": [
      4
     ]
-   }
+   },
+   {"id": "m1:22:o4", "k": "guided_response", "situation_tr": "Ioana yarın soruyor: fincan nerede? Fincanın adını tekrar etme, kısa söyle.", "prompt_de": "Wo ist die Tasse von Frau Brandl?", "accepted": ["Sie ist in der Küche.", "Sie ist hier in der Küche.", "Die ist in der Küche.", "Sie ist in der Küche, Ioana."], "why_tr": "**Tasse** için **sie** dersin: **Sie ist in der Küche.**"},
+   {"id": "m1:22:o5", "k": "guided_response", "situation_tr": "Ioana fincanı yarın geri verip vermeyeceğini soruyor. Evet de.", "prompt_de": "Gibst du sie morgen zurück?", "accepted": ["Ja, ich gebe sie morgen zurück.", "Ja, ich gebe sie zurück.", "Ja, morgen gebe ich sie zurück.", "Ja, klar. Ich gebe sie morgen zurück."], "why_tr": "Soru sana soruluyor. Sen kendin için **ich gebe sie zurück** dersin."},
+   {"id": "m1:22:o6", "k": "guided_response", "situation_tr": "Tobi reçeteni soruyor. Reçetenin adını tekrar etme.", "prompt_de": "Wo ist dein Rezept?", "accepted": ["Es ist im Schrank.", "Es ist im Schrank, bei den Tabletten.", "Es ist im Schrank bei den Tabletten.", "Das ist im Schrank."], "why_tr": "**Rezept** için **es** dersin: **Es ist im Schrank.**"},
+   {"id": "m1:22:o7", "k": "guided_response", "situation_tr": "Ioana soruyor: fincan dolapta mı? Hayır de ve yerini söyle.", "prompt_de": "Ist die Tasse im Schrank?", "accepted": ["Nein, sie ist in der Küche.", "Nein, sie ist nicht im Schrank. Sie ist in der Küche.", "Nein, die ist in der Küche.", "Nein, in der Küche."], "why_tr": "Önce **nein**, sonra doğru yer: **Nein, sie ist in der Küche.**"},
+   {"id": "m1:22:o8", "k": "guided_response", "situation_tr": "Derya iki eşyayı soruyor. İkisinin yerini tek cümlede söyle.", "prompt_de": "Wo sind die Tasse und das Rezept?", "accepted": ["Die Tasse ist in der Küche und das Rezept ist im Schrank.", "Die Tasse ist in der Küche, das Rezept ist im Schrank.", "Die Tasse ist in der Küche und das Rezept im Schrank.", "Sie ist in der Küche und es ist im Schrank."], "why_tr": "İki bilgiyi **und** ile bağla."},
+   {"id": "m1:22:o9", "k": "guided_response", "situation_tr": "Ioana soruyor: tabletler nerede? Tabletlerin adını tekrar etme.", "prompt_de": "Und die Tabletten?", "accepted": ["Sie sind im Schrank.", "Sie sind im Schrank, beim Rezept.", "Die sind im Schrank.", "Sie sind auch im Schrank."], "why_tr": "Birden çok şey için **sie sind** dersin."},
+   {"id": "m1:22:o10", "k": "guided_response", "situation_tr": "Ioana soruyor: senin ceketin nerede? Ceketin adını tekrar etme.", "prompt_de": "Und deine Jacke?", "accepted": ["Sie ist im Schrank.", "Sie ist hier.", "Sie ist in der Küche.", "Die ist im Schrank."], "why_tr": "**Jacke** için **sie** dersin."}
   ],
   "yazma": {
    "gorev_tr": "Ioana'ya kısa bir not yaz. Ehliyet dolapta, davetiye fincanın yanında, haplar ceketin içinde. **er** ve **sie** kullan. Sonunda **Viele Grüße** ve adını yaz.",

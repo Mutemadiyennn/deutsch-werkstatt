@@ -1438,7 +1438,7 @@
        "Sie ist groß, hell und neu.",
        "Meine Jacke ist groß und hell."
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **sie** ile başladın, **groß** ve **hell** aynı kaldı."
      },
@@ -1451,7 +1451,7 @@
        "Neu und sehr schön.",
        "Meine Jacke ist neu und sehr schön."
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Olur. Ama büyüklüğünü de söylersen Pichler Bey daha kolay bulur."
      },
@@ -1469,6 +1469,7 @@
      }
     ]
    },
+   {"id": "n2a", "de": "Ist sie alt?", "tr": "Eski mi?", "secenekler": [{"de": "Nein, sie ist neu.", "tr": "Hayır, yeni.", "accepted": ["Nein, sie ist neu.", "Nein, sie ist nicht alt. Sie ist neu.", "Nein, die ist neu.", "Nein, sie ist ganz neu."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. **Jacke** için **sie**."}, {"de": "Nein, er ist neu.", "tr": "Hayır, yeni.", "accepted": ["Nein, er ist neu.", "Nein, es ist neu."], "sonraki": "n2a", "uygun": false, "geri_bildirim_tr": "**Jacke** için **sie** dersin: **Sie ist neu.**"}]},
    {
     "id": "n3",
     "de": "Hier ist eine Jacke. Sie ist alt und klein. Ist das Ihre?",
@@ -1483,7 +1484,7 @@
        "Nein, meine Jacke ist groß und neu.",
        "Nein. Meine Jacke ist neu und groß."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Farkı **neu** ve **groß** ile açıkça söyledin."
      },
@@ -1495,7 +1496,7 @@
        "Nein, sie ist nicht von mir.",
        "Nein, das ist nicht meine Jacke."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. Kısa ve kibar bir hayır."
      },
@@ -1513,6 +1514,7 @@
      }
     ]
    },
+   {"id": "n3a", "de": "Ist Ihre Jacke weiß?", "tr": "Ceketiniz beyaz mı?", "secenekler": [{"de": "Ja, sie ist weiß.", "tr": "Evet, beyaz.", "accepted": ["Ja, sie ist weiß.", "Ja, weiß.", "Ja, sie ist weiß und neu.", "Ja, die ist weiß."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. **Jacke** için **sie**."}, {"de": "Ja, er ist weiß.", "tr": "Evet, beyaz.", "accepted": ["Ja, er ist weiß.", "Ja, es ist weiß."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "**Jacke** için **sie** dersin: **Sie ist weiß.**"}]},
    {
     "id": "n4",
     "de": "Und hier, die Jacke auf dem Sofa?",
@@ -1527,7 +1529,7 @@
        "Ja! Das ist meine Jacke! Danke, Herr Pichler!",
        "Da ist sie! Danke, Herr Pichler!"
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Harika. Ceketi buldun ve teşekkür ettin."
      },
@@ -1545,6 +1547,7 @@
      }
     ]
    },
+   {"id": "n4a", "de": "Ist die Jacke teuer?", "tr": "Ceket pahalı mı?", "secenekler": [{"de": "Nein, sie ist nicht teuer.", "tr": "Hayır, pahalı değil.", "accepted": ["Nein, sie ist nicht teuer.", "Nein, nicht teuer.", "Ja, sie ist teuer.", "Ja, sie ist sehr teuer."], "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Doğru. **Jacke** için **sie**."}, {"de": "Nein, er ist nicht teuer.", "tr": "Hayır, pahalı değil.", "accepted": ["Nein, er ist nicht teuer.", "Nein, es ist nicht teuer."], "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "**Jacke** için **sie** dersin."}]},
    {
     "id": "n5",
     "de": "Bitte. Wie finden Sie den Flur? Er ist jetzt sehr hell.",
@@ -1559,7 +1562,7 @@
        "Er ist sehr schön und hell!",
        "Sehr schön!"
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **der Flur** için **er** dedin."
      },
@@ -1571,7 +1574,7 @@
        "Ja, schön und hell!",
        "Hell und schön!"
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve doğal bir cevap."
      },
@@ -1589,6 +1592,7 @@
      }
     ]
    },
+   {"id": "n5a", "de": "Und Ihre Wohnung? Ist sie groß?", "tr": "Ya sizin eviniz? Büyük mü?", "secenekler": [{"de": "Nein, sie ist klein, aber hell.", "tr": "Hayır, küçük ama aydınlık.", "accepted": ["Nein, sie ist klein, aber hell.", "Nein, sie ist klein.", "Nein, sie ist nicht groß, aber schön.", "Nein, klein, aber schön."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. **Wohnung** için **sie**."}, {"de": "Ja, sie ist groß und hell.", "tr": "Evet, büyük ve aydınlık.", "accepted": ["Ja, sie ist groß und hell.", "Ja, sie ist groß.", "Ja, sie ist sehr groß.", "Ja, groß und schön."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. **Wohnung** için **sie**."}, {"de": "Nein, er ist klein.", "tr": "Hayır, küçük.", "accepted": ["Nein, er ist klein.", "Nein, es ist klein.", "Ja, er ist groß."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "**Wohnung** için **sie** dersin: **Sie ist klein.**"}]},
    {
     "id": "n6",
     "de": "Gut. Dann bis morgen!",
@@ -1660,7 +1664,13 @@
      "Ja, gern. Ich komme am Samstag um vier."
     ],
     "why_tr": "Önce evet de, sonra saati tekrar et."
-   }
+   },
+   {"id": "m1:23:o5", "k": "guided_response", "situation_tr": "Tobi soruyor: Derya'nın kanepesi nasıl? Kanepenin adını tekrar etme.", "prompt_de": "Wie ist das Sofa von Derya?", "accepted": ["Es ist neu, groß und hell.", "Es ist neu und groß und hell.", "Es ist groß und hell.", "Es ist neu, groß und sehr hell."], "why_tr": "**Sofa** için **es** dersin: **Es ist neu.**"},
+   {"id": "m1:23:o6", "k": "guided_response", "situation_tr": "Tobi soruyor: Derya'nın cumartesi vakti var mı? Derya'dan bahset.", "prompt_de": "Hat Derya am Samstag Zeit?", "accepted": ["Ja, am Samstag hat sie Freizeit.", "Ja, sie hat am Samstag Zeit.", "Ja, am Samstag hat sie Zeit.", "Ja, sie hat am Samstag Freizeit."], "why_tr": "Derya için **sie hat** dersin, **ich habe** değil."},
+   {"id": "m1:23:o7", "k": "guided_response", "situation_tr": "Derya'nın kanepesi eski değil. Tobi eski mi diye soruyor. Hayır de, nasıl olduğunu söyle.", "prompt_de": "Ist das Sofa alt?", "accepted": ["Nein, es ist neu.", "Nein, es ist nicht alt. Es ist neu.", "Nein, das Sofa ist neu.", "Nein, es ist neu und groß."], "why_tr": "**nicht alt** ya da kısaca **neu**."},
+   {"id": "m1:23:o8", "k": "guided_response", "situation_tr": "Derya cumartesi için seni soruyor. Kendi durumunu söyle: boş musun, değil misin?", "prompt_de": "Hast du am Samstag Freizeit?", "accepted": ["Ja, am Samstag habe ich Freizeit.", "Ja, ich habe am Samstag Zeit.", "Nein, am Samstag arbeite ich.", "Ja, am Samstag habe ich Zeit."], "why_tr": "Gün başta olursa **habe ich** sırasıyla söylenir."},
+   {"id": "m1:23:o9", "k": "guided_response", "situation_tr": "Tobi soruyor: cumartesi ne ucuz? Ucuz olanları ve fiyatın nasıl olduğunu tek cümlede söyle.", "prompt_de": "Was ist am Samstag billig?", "accepted": ["Am Samstag sind Tomaten und Bananen billig.", "Tomaten und Bananen sind am Samstag billig.", "Tomaten und Bananen sind billig.", "Am Samstag sind die Tomaten und die Bananen billig."], "why_tr": "Birden çok şey için **sind**."},
+   {"id": "m1:23:o10", "k": "guided_response", "situation_tr": "Derya senin evini soruyor. Büyük mü küçük mü, aydınlık mı, söyle.", "prompt_de": "Wie ist deine Wohnung?", "accepted": ["Sie ist klein, aber hell.", "Sie ist groß und hell.", "Meine Wohnung ist klein und schön.", "Sie ist nicht groß, aber schön."], "why_tr": "**Wohnung** için **sie**."}
   ]
  },
  "gun_sinavi": {
