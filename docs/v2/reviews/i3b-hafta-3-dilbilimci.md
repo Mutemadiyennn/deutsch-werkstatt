@@ -59,3 +59,59 @@ Tarih: 2026-11-29 · inceleyen: dilbilimci-ajan · taban main `6c51283` · incel
 - **ANA:** okuma sorularında "Hayır de" maddesinde "Ja, …" cevabı (19:o8 "Ja, er fährt mit dem Bus.", 20:o6 "Ja, ich esse.") ve şefe **du** (15:o8 "Hast du am Freitag Zeit?") "kontrol edemedim" çıkıyor, öğrenci beyanla geçebilir.
 
 **Sonuç: AÇIK.** Dil, kabul ve OD-9 hataları kapandı. Sıralarla ilgili P1'ler yapısal, yazara döner: 11/12 yankı, öğrencinin sorduğu sıra yok, kapalı soru zincirleri (15, 16, 19, 21), 19'da tuzak yığılması, 21:n3a çelişkisi. Hata oranı 33/50 madde (P0 0, P1 5 düzeltildi + 4 yapısal, P2 24 düzeltildi).
+
+---
+
+# 2. tur (dilbilimci-ajan, 2026-11-29) · incelenen baş `2625a14`
+Yalnız 1. tur bulgularının kapanışı ve düzeltmenin getirdiği kusur (PM-079 md. 3).
+
+**Üretim sayımı**
+| adım | sınıf |
+|---|---|
+| 15:o6 | gerçek (duyduğu cümleden soru kurar, Wimmer → Tobi, **kommt** başa) |
+| 15:o8 | gerçek (Türkçeden **Sie** ile soru) |
+| 16:o7 | gerçek (hesap) |
+| 16:o8 | gerçek (paltonun fiyatı metinde yok, soru kurulur) |
+| 16:o9 | gerçek (kendi seçimi, **den**) |
+| 17:o7 | gerçek (kibar rica, metinde yok) |
+| 18:o5 | gerçek (kendi randevusu, provadan) |
+| 19:o7 | gerçek (kendi durumu, **ich fahre**) |
+| 20:o7 | gerçek (**Ihr Termin** → **Ist mein Termin …?**) |
+| 21:o7 | gerçek (**Sie können anrufen** → **ich rufe an**) |
+| 21:o8 | gerçek (Türkçeden soru) |
+| 15:n3 yeni seçenek | gerçek (öğrenci fiyatı soruyor) |
+| 15:n3q | belirsiz (tutarı tekrar + danke; ikinci dal "Das ist viel." küçük) |
+| 21:n3 yeni seçenek | gerçek (öğrenci ne zaman gelebileceğini soruyor) |
+| 21:n3q | gerçek (saati soran dal var) |
+| 17:n5a | gerçek |
+
+**Okuma 11/0/0 · prova 4/0/1 · toplam gerçek 15 · okunarak 0 · belirsiz 1.**
+
+**1. tur bulguları**
+- Öğrencinin sorduğu sıra: kapandı. 15'te öğrenci n3'te soruyor, Wimmer n3q'da cevap veriyor. 21'de öğrenci n3'te soruyor, Huber n3q'da cevap veriyor; tarih ve saat n5'te geliyor, n7 ile tutarlı.
+- Kapalı soru zincirleri: 15, 16, 21 kapandı. 19 main'deki hâline döndü (dört evet/hayır, hepsi eski).
+- 19'daki harfi değişen fiil tuzağı: 6 → 4. Dördü de main'de vardı; yeni tuzak yok.
+- 21:n3a ↔ n7 çelişkisi: n3a çıktı. Babası yeni hasta, n7'de kartını getirmesi isteniyor; tutarlı.
+- 17:k2: "Für den Termin brauchen Sie den Ausweis." tutarlı. Öğrenci tekrar istiyor, sonra **Brauche ich den Ausweis?** diye doğruluyor. Provadaki n4 ("Bringen Sie bitte den Ausweis mit.") ile uyumlu.
+- PM kuralı: yeni sıra günde en çok 1 (15, 17, 21). İkisinde öğrenci soruyor.
+- 1. tur kabulleri ve OD-9 düzeltmeleri: kalan maddelerde hiçbiri silinmemiş (madde madde karşılaştırıldı).
+
+**Düzeltmenin getirdiği kusurlar (düzeltildi)**
+| öncelik | madde | önce | sonra | gerekçe |
+|---|---|---|---|---|
+| P1 | 15:o8 | "Kutlamada Wimmer Bey'le konuşuyorsun. Ona kibarca sor: cuma vakti var mı?" | "Wimmer Bey'le perşembe kısa bir şey konuşmak istiyorsun. Ona kibarca sor: perşembe vakti var mı?" Kabul: "Haben Sie am Donnerstag Zeit?" ve 4 biçim | Kutlama cuma günü. Kutlamada şefe "cuma vaktiniz var mı" diye sormak anlamsız. Wimmer zaten geliyor (Derya'nın mesajı) |
+| P1 | 15:n3 | "Nein. Was kostet das Geschenk?" **yanlış** çıkıyordu. "Noch nicht. Wie viel kostet das Geschenk?" ise cevapsız dala (n4) gidiyordu | n3q seçeneğinin kabul listesine eklendi | haksız ret. Öğrencinin sorusu cevapsız kalıyordu |
+| P1 | 21:n3 | "Nein. Wann kann er kommen?" ve "Nein, noch nicht. Wann kann mein Vater kommen?" n4'e gidiyordu (soru cevapsız) | n3q seçeneğine eklendi | yeni sıranın amacı öğrencinin sorusunun cevaplanması |
+| P1 | 20:o7 | "Ist mein Termin am Dienstag, dem fünfzehnten Dezember?" **yanlış** | sona eklendi (2 biçim) | haksız ret. Tarih metinde aynen bu |
+| P2 | 20:o7 durum | "Muayenehane açıyor." | "Muayenehaneyi arıyorsun, telefonu açıyorlar." | muayenehanenin açılması gibi okunuyordu |
+| P2 | 16:o7, 16:o8, 16:o9, 17:o7, 17:n5a, 18:o5, 19:o7, 21:n3q, 21:o7 | doğal biçimler kontrol edemedim | kabul sonuna eklendi | ör. "Das sind dreißig Euro.", "Ich nehme einen Stuhl.", "Wie bitte? Könnten Sie das wiederholen?", "Nein, das ist alles.", "Mittwoch? Um wie viel Uhr?" |
+
+**Sınama:** 16 adım, 100 cevap, `drillVerdict`/`eslestir` (typed=false). Yanlışlar yanlış çıkıyor ("Haben Sie am Freitag Zeit?", "Zwanzig Euro, gut.", "Fünfundzwanzig Euro.", "Ist mein Termin am Montag?", "Nein, ich brauche nicht." uygunsuz dala). validate 0 hata · dikiş 0 · `--hafta 3` öğretilmeden 0.
+
+**Kalan şüpheler (P2, engel değil)**
+- 15:n3q: öğrencinin cevabı çoğunlukla tutarın tekrarı + teşekkür (belirsiz). Kabuldeki "Okay, zehn Euro für Derya." para toplama gibi okunuyor, metin ise herkesin on avroluk hediye getirmesi.
+- 21:n3q "Aber jetzt bitte den Namen." Öğrenci adı vermeden "Gut, danke" diyor, n4 yine adı soruyor. Akış kopmuyor ama "den Namen" iki kez isteniyor.
+- Okumadaki yeni maddelerin dördü evet/hayır sorusu kurmayı istiyor (15:o6, 15:o8, 20:o7, 21:o8). Bunlar tuzak değil, ama aynı beceri.
+- ANA: "Ich fährt mit dem Bus." (19:o7), "Ich anrufe." (21:o7), "Kann ich mit mein Vater kommen?" (21:o8), "Hast du am Donnerstag Zeit?" (15:o8, şefe du) kontrol edemedim çıkıyor.
+
+**Sonuç: KAPANDI.** Hata oranı 5/16 (P0 0, P1 4 düzeltildi, P2 1 + kabul eklemeleri).

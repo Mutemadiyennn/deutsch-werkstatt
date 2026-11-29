@@ -1778,7 +1778,7 @@
     "de": "Gut! Haben Sie schon ein Geschenk?",
     "tr": "Güzel! Hediyeniz hazır mı?",
     "secenekler": [
-     {"de": "Nein, noch nicht. Was kostet das Geschenk?", "tr": "Hayır, henüz değil. Hediye ne kadar?", "accepted": ["Nein, noch nicht. Was kostet das Geschenk?", "Was kostet das Geschenk?", "Nein. Wie viel kostet das Geschenk?", "Noch nicht. Was kostet das Geschenk?", "Nein, noch nicht. Wie viel kostet das?"], "sonraki": "n3q", "uygun": true, "geri_bildirim_tr": "Güzel. Bilmediğini sordun."}, {
+     {"de": "Nein, noch nicht. Was kostet das Geschenk?", "tr": "Hayır, henüz değil. Hediye ne kadar?", "accepted": ["Nein, noch nicht. Was kostet das Geschenk?", "Was kostet das Geschenk?", "Nein. Wie viel kostet das Geschenk?", "Noch nicht. Was kostet das Geschenk?", "Nein, noch nicht. Wie viel kostet das?", "Nein. Was kostet das Geschenk?", "Noch nicht. Wie viel kostet das Geschenk?", "Nein, noch nicht. Was kostet das?"], "sonraki": "n3q", "uygun": true, "geri_bildirim_tr": "Güzel. Bilmediğini sordun."}, {
       "de": "Nein, noch nicht.",
       "tr": "Hayır, daha değil.",
       "accepted": [
@@ -1992,7 +1992,7 @@
     "why_tr": "Soruda **Kommst** başta. Cevapta **ich komme** dersin."
    },
    {"id": "m1:15:o6", "k": "guided_response", "situation_tr": "Derya Wimmer Bey'in de geldiğini yazdı. Derya'ya kısa bir soru sor: Tobi de geliyor mu?", "prompt_de": "Herr Wimmer kommt auch.", "accepted": ["Kommt Tobi auch?", "Und Tobi? Kommt Tobi auch?", "Kommt Tobi auch mit?", "Und kommt Tobi auch?"], "why_tr": "Evet ya da hayır sorusunda **kommt** başa gelir: **Kommt Tobi auch?**"},
-   {"id": "m1:15:o8", "k": "guided_response", "situation_tr": "Kutlamada Wimmer Bey'le konuşuyorsun. Ona kibarca sor: cuma vakti var mı?", "prompt_de": "Ja, bitte?", "accepted": ["Haben Sie am Freitag Zeit?", "Herr Wimmer, haben Sie am Freitag Zeit?", "Haben Sie am Freitag um vier Zeit?", "Haben Sie am Freitag um vier Uhr Zeit?"], "why_tr": "Şefine **Sie** ile sorarsın: **Haben Sie Zeit?**"}
+   {"id": "m1:15:o8", "k": "guided_response", "situation_tr": "Wimmer Bey'le perşembe kısa bir şey konuşmak istiyorsun. Ona kibarca sor: perşembe vakti var mı?", "prompt_de": "Ja, bitte?", "accepted": ["Haben Sie am Donnerstag Zeit?", "Herr Wimmer, haben Sie am Donnerstag Zeit?", "Haben Sie am Donnerstag kurz Zeit?", "Herr Wimmer, haben Sie am Donnerstag kurz Zeit?", "Entschuldigung, haben Sie am Donnerstag Zeit?"], "why_tr": "Şefine **Sie** ile sorarsın: **Haben Sie Zeit?**"}
   ]
  },
  "gun_sinavi": {

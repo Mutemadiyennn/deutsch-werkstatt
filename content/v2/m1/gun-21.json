@@ -1178,7 +1178,7 @@
     "de": "Ist Ihr Vater schon Patient bei uns?",
     "tr": "Babanız zaten bizim hastamız mı?",
     "secenekler": [
-     {"de": "Nein, er ist neu hier. Wann kann er kommen?", "tr": "Hayır, burada yeni. Ne zaman gelebilir?", "accepted": ["Nein, er ist neu hier. Wann kann er kommen?", "Nein. Wann kann mein Vater kommen?", "Wann kann er kommen?", "Nein, er ist neu. Wann kann er kommen?", "Nein, noch nicht. Wann kann er kommen?"], "sonraki": "n3q", "uygun": true, "geri_bildirim_tr": "Güzel. Hem cevap verdin hem randevuyu sordun."}, {
+     {"de": "Nein, er ist neu hier. Wann kann er kommen?", "tr": "Hayır, burada yeni. Ne zaman gelebilir?", "accepted": ["Nein, er ist neu hier. Wann kann er kommen?", "Nein. Wann kann mein Vater kommen?", "Wann kann er kommen?", "Nein, er ist neu. Wann kann er kommen?", "Nein, noch nicht. Wann kann er kommen?", "Nein. Wann kann er kommen?", "Nein, noch nicht. Wann kann mein Vater kommen?"], "sonraki": "n3q", "uygun": true, "geri_bildirim_tr": "Güzel. Hem cevap verdin hem randevuyu sordun."}, {
       "de": "Nein, er ist neu hier.",
       "tr": "Hayır, burada yeni.",
       "accepted": [
@@ -1193,7 +1193,7 @@
      }
     ]
    },
-   {"id": "n3q", "de": "Am Mittwoch geht es. Aber jetzt bitte den Namen.", "tr": "Çarşamba olur. Ama şimdi adı, lütfen.", "secenekler": [{"de": "Gut, am Mittwoch. Danke!", "tr": "Tamam, çarşamba. Teşekkürler!", "accepted": ["Gut, am Mittwoch. Danke!", "Gut, danke.", "Am Mittwoch, gut.", "Mittwoch geht gut. Danke!", "Okay, danke."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Günü tekrar ederek onayladın."}, {"de": "Am Mittwoch? Um wie viel Uhr?", "tr": "Çarşamba mı? Saat kaçta?", "accepted": ["Am Mittwoch? Um wie viel Uhr?", "Um wie viel Uhr?", "Mittwoch? Wann genau?", "Und um wie viel Uhr?"], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Saati de sordun. Huber Hanım birazdan söyleyecek."}]},
+   {"id": "n3q", "de": "Am Mittwoch geht es. Aber jetzt bitte den Namen.", "tr": "Çarşamba olur. Ama şimdi adı, lütfen.", "secenekler": [{"de": "Gut, am Mittwoch. Danke!", "tr": "Tamam, çarşamba. Teşekkürler!", "accepted": ["Gut, am Mittwoch. Danke!", "Gut, danke.", "Am Mittwoch, gut.", "Mittwoch geht gut. Danke!", "Okay, danke."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Günü tekrar ederek onayladın."}, {"de": "Am Mittwoch? Um wie viel Uhr?", "tr": "Çarşamba mı? Saat kaçta?", "accepted": ["Am Mittwoch? Um wie viel Uhr?", "Um wie viel Uhr?", "Mittwoch? Wann genau?", "Und um wie viel Uhr?", "Mittwoch? Um wie viel Uhr?"], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Saati de sordun. Huber Hanım birazdan söyleyecek."}]},
    {
     "id": "n4",
     "de": "Gut. Wie schreibt man den Namen? Können Sie das buchstabieren?",
@@ -1427,7 +1427,7 @@
     ],
     "why_tr": "Günde **am**, saatte **um** dersin."
    },
-   {"id": "m1:21:o7", "k": "guided_response", "situation_tr": "Derya soruyor: randevu olmazsa ne yaparsın? Karta göre söyle.", "prompt_de": "Der Termin geht nicht. Was machst du?", "accepted": ["Dann rufe ich an.", "Ich rufe an.", "Dann rufe ich die Praxis an.", "Ich rufe in der Praxis an.", "Dann rufe ich in der Praxis an.", "Ich rufe die Praxis an.", "Dann kann ich anrufen."], "why_tr": "Kendin için **ich rufe an**."},
+   {"id": "m1:21:o7", "k": "guided_response", "situation_tr": "Derya soruyor: randevu olmazsa ne yaparsın? Karta göre söyle.", "prompt_de": "Der Termin geht nicht. Was machst du?", "accepted": ["Dann rufe ich an.", "Ich rufe an.", "Dann rufe ich die Praxis an.", "Ich rufe in der Praxis an.", "Dann rufe ich in der Praxis an.", "Ich rufe die Praxis an.", "Dann kann ich anrufen.", "Dann rufe ich an und sage Bescheid."], "why_tr": "Kendin için **ich rufe an**."},
    {"id": "m1:21:o8", "k": "guided_response", "situation_tr": "Muayenehaneyi arıyorsun. Kibarca sor: babanla birlikte gelebilir misin?", "prompt_de": "Praxis Dr. Weber, grüß Gott.", "accepted": ["Kann ich mitkommen?", "Grüß Gott, kann ich mitkommen?", "Kann ich mit meinem Vater kommen?", "Kann ich auch mitkommen?", "Grüß Gott, hier ist {name}. Kann ich mit meinem Vater kommen?", "Grüß Gott, hier ist {name}. Kann ich mitkommen?"], "why_tr": "Evet ya da hayır sorusunda **kann** başta."}
   ]
  },
