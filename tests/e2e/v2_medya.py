@@ -25,6 +25,12 @@ def install_media():
 
 YILDIZ = []  # öğrenci günlüğü N4, inceleme #188 P1-1: medya ekranlarının hiçbirinde ham ** yok (her adımda bakılır)
 
+SIRA = []  # D-1 P1-2: doğru şıkkın ekrandaki konumu (içerikte çoğunlukla ilk sırada; gösterimde karışır)
+
+def dogru_konum(pg):
+    i = pg.evaluate("() => [...document.querySelectorAll('button.opt')].findIndex((b) => b.dataset.right === '1')")
+    if i >= 0: SIRA.append(i)
+
 def yildiz(pg, ne):
     t = pg.inner_text("main") if pg.locator("main").count() else ""
     if "**" in t and ne not in YILDIZ: YILDIZ.append(ne)
@@ -46,8 +52,10 @@ def answer_step(pg, wrong=False):
     """Ekrandaki adımı tamamlar (e2e derlemesinde doğru cevap data-right / data-cevap ile işaretli)"""
     before = state(pg)
     if pg.locator("[data-test=adim-soru]").count():
+        dogru_konum(pg)
         pg.locator("button.opt:not([data-right])" if wrong else "button.opt[data-right]").first.click()
     elif pg.locator("[data-test=dikte-kolay]").count():
+        dogru_konum(pg)
         pg.locator("button.opt[data-right]").first.click()
     elif pg.locator("[data-test=dikte-zor]").count():
         cev = pg.get_attribute("[data-test=dikte-zor]", "data-cevap")
@@ -222,6 +230,7 @@ def main():
         no_overflow(pg, "%130 yazı medya")
         b.close()
     srv.shutdown()
+    check(len(SIRA) >= 4 and any(i != 0 for i in SIRA), f"seçmeli şıklar karışık: doğru şık her soruda ilk sırada değil (konumlar: {SIRA})")
     check(not YILDIZ, f"medya ekranlarında ham ** yok (sorunlu: {YILDIZ})")
     finish()
 
