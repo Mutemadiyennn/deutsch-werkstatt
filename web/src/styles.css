@@ -801,8 +801,10 @@ html:has(.actionbar) .toast { bottom: calc(var(--tabbar-h) + var(--safe-bottom) 
 .sonuc-satir.tamam { background: var(--ok-soft); color: var(--ok); animation: sonucSol var(--sonuc-ms, 3000ms) ease-in forwards; }
 .sonuc-satir.hata { background: var(--bad-soft); color: var(--bad); }
 .sonuc-satir.yer-ab { margin-bottom: 10px; }
-.sonuc-satir.yer-bas { margin: 8px 0 4px; }
-.pbar .sonuc-satir.yer-bas { margin: 8px 0 0; }
+/* tetikleyen denetim yoksa: yapışkan başlığın altına sabitlenir, sayfa kaydırılmaz (PM 7259230716) */
+.sonuc-satir.yer-bas, .sonuc-satir.yer-kok { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 14; margin: 8px 0 4px; }
+.pbar .sonuc-satir.yer-bas { position: static; margin: 8px 0 0; }
+.sonuc-kap { margin: 8px 0; }
 .sonuc-isaret { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: .8rem; font-weight: 800; }
 .sonuc-satir.tamam .sonuc-isaret { background: var(--ok); }
 .sonuc-satir.hata .sonuc-isaret { background: var(--bad); }

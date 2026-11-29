@@ -56,7 +56,7 @@ def once(pg):
 
 def serit(pg, ad, yer):
     """işlem sonucu şeridi: istenen yerde, görünür alanda, kendi düğmesi dışında hiçbir şeyle kesişmez"""
-    pg.wait_for_selector(S, timeout=5000)
+    pg.wait_for_selector(S, timeout=5000); pg.wait_for_timeout(250)  # çubuk büyümesinin kaydırma karşılığı bir karede oturur
     check(pg.get_attribute(S, "data-yer") == yer, f"{ad}: sonuç '{yer}' yerinde ({pg.get_attribute(S, 'data-yer')})")
     r = pg.evaluate("""() => { const t = document.querySelector('[data-test=sonuc]'); const a = t.getBoundingClientRect();
       const bas = (b) => b.width > 0 && b.height > 0 && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
@@ -67,7 +67,7 @@ def serit(pg, ad, yer):
       const gorunur = a.top >= 0 && a.bottom <= innerHeight;
       const ab = t.closest('.actionbar'); const dugme = ab && [...ab.querySelectorAll('button')].find((b) => !t.contains(b));
       const ustte = !ab || !dugme || a.bottom <= dugme.getBoundingClientRect().top;
-      const h = document.querySelector('header'); const altta = t.dataset.yer !== 'bas' || !h || h.contains(t) || a.top >= h.getBoundingClientRect().bottom - 1;
+      const h = document.querySelector('header'); const altta = t.dataset.yer !== 'bas' || !h || h.contains(t) || a.top >= h.getBoundingClientRect().bottom - 1 || getComputedStyle(t).position === 'sticky';
       return { kes, gorunur, ustte, altta }; }""")
     check(not r["kes"], f"{ad}: sonuç hiçbir başlık/ilerleme/düğme/giriş/çubukla kesişmiyor ({r['kes']})")
     check(r["gorunur"], f"{ad}: sonuç görünür alanın içinde")
@@ -127,10 +127,24 @@ def main():
         pg.evaluate("() => sessionStorage.removeItem('e2e-kayit-hata')")
         pg.click("[data-test=sonuc-tekrar]"); pg.wait_for_selector(f"{S}[data-tur=sonuc]", timeout=5000)
         check("Kaydedildi" in pg.inner_text(S), "Hakkımda: Tekrar dene kaydetti")
-        # 5) eylem çubuğu olmayan ekran (Ayarlar: hesap kimliği kopyala, sayfa aşağıdayken): başlığın altında akışta, görünür alana gelir
+        # 5) eylem çubuğu olmayan uzun sayfa (Ayarlar): sonuç tetikleyen denetimin hemen altında, satır içi; sayfa asla sıçramaz (PM 7259230716)
         pg.goto(base + "#/ben/ayarlar"); pg.wait_for_selector("[data-test=uid-kopyala]")
-        pg.click("[data-test=uid-kopyala]")
-        serit(pg, "Ayarlar (eylem çubuğu yok)", "bas")
+        for ad, sec, eylem in (("hesap kimliği kopyala", "[data-test=uid-kopyala]", "click"), ("son seçim kutusu", "main select:not(#ts) >> nth=-1", "select")):
+            pg.locator(sec).evaluate("(e) => e.scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(200)
+            ust = "(sec) => Math.round((sec.includes('>>') ? [...document.querySelectorAll('main select:not(#ts)')].pop() : document.querySelector(sec)).getBoundingClientRect().top)"
+            y0 = pg.evaluate(ust, sec)
+            if eylem == "click": pg.click(sec)
+            else:
+                el = pg.locator(sec); v = el.evaluate("(e) => [...e.options].map((o) => o.value).find((x) => x !== e.value)"); el.select_option(v)
+            pg.wait_for_selector(S, timeout=5000); pg.wait_for_timeout(250)
+            y1 = pg.evaluate(ust, sec)
+            check(abs(y1 - y0) <= 2, f"Ayarlar ({ad}): sayfa sıçramadı, tetikleyen denetim ekranda yerinde ({y0} → {y1})")
+            serit(pg, f"Ayarlar ({ad})", "satir")
+            alt = pg.evaluate("""(sec) => { const t = document.querySelector('[data-test=sonuc]').getBoundingClientRect();
+              const d = (sec.includes('>>') ? [...document.querySelectorAll('main select:not(#ts)')].pop() : document.querySelector(sec)).getBoundingClientRect();
+              return t.top >= d.bottom - 1 && t.top - d.bottom < 120; }""", sec)
+            check(alt, f"Ayarlar ({ad}): sonuç tetikleyen denetimin hemen altında")
+            check(pg.get_attribute(S, "aria-live") in ("polite", "assertive"), f"Ayarlar ({ad}): ekran okuyucu duyurur (aria-live)")
         # 6) işlem sonucu başka ekrana taşınmaz; ders/senaryo ekranında bildirim yok
         pg.goto(base + "#/scenario/sc:telefon:01-arzttermin/drills"); pg.wait_for_selector(".pbar h1")
         check(pg.locator(T).count() == 0 and pg.locator(S).count() == 0, "senaryo/ders ekranında (rota değişti) bildirim ve sonuç yok")
