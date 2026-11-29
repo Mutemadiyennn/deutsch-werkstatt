@@ -978,7 +978,7 @@
   "dugumler": [
    {
     "id": "n1",
-    "de": "Grüß Gott! Was darf's sein?",
+    "de": "Grüß Gott! Was möchten Sie?",
     "tr": "İyi günler! Ne alırsınız?",
     "secenekler": [
      {
@@ -988,7 +988,11 @@
        "Guten Tag! Ich hätte gern zwei Semmeln und ein Brot.",
        "Guten Tag! Ich hätte gerne zwei Semmeln und ein Brot.",
        "Guten Tag, ich hätte gern zwei Semmeln und ein Brot.",
-       "Guten Tag! Zwei Semmeln und ein Brot, bitte."
+       "Guten Tag! Zwei Semmeln und ein Brot, bitte.",
+       "Grüß Gott! Ich hätte gern zwei Semmeln und ein Brot.",
+       "Grüß Gott, ich hätte gern zwei Semmeln und ein Brot.",
+       "Grüß Gott! Zwei Semmeln und ein Brot, bitte.",
+       "Guten Morgen! Ich hätte gern zwei Semmeln und ein Brot."
       ],
       "sonraki": "n2",
       "uygun": true,
@@ -1298,7 +1302,8 @@
     "kanit": [
      5
     ]
-   }
+   },
+   {"id": "m1:14:o6", "k": "guided_response", "situation_tr": "Tobi iki küçük ekmek ve bir ekmek istiyor. Fırının kapısındaki fiyatlara bak ve toplamı söyle.", "prompt_de": "Zwei Semmeln und ein Brot: Was macht das?", "accepted": ["Fünf Euro zehn.", "Das macht fünf Euro zehn.", "Das sind fünf Euro zehn.", "Das kostet fünf Euro zehn.", "Fünf Euro und zehn Cent.", "Das sind fünf Euro und zehn Cent.", "Fünf zehn."], "why_tr": "İki kere altmış sent ve üç doksan: **fünf Euro zehn**."}
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir mesaj yaz. Fırından on küçük ekmek aldın. Toplam altı avro tuttu.",
