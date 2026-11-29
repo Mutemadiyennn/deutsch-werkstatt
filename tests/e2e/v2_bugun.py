@@ -35,6 +35,13 @@ def main():
         pg.clock.install(time=datetime.datetime.combine(datetime.date.today() + datetime.timedelta(days=1), datetime.time(10, 0)))
         login_onboard(pg, PORT); pg.wait_for_selector("[data-tab=today]")
         pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=next-activity][data-m1]")
+        # PM P0-2/P0-3 (inceleme #333 P1-5): her hazır düğüm dokunulur (tamamlanan dahil), merkezinde vuruş düğümün kendisi; etiket daireye binmez
+        dg = pg.evaluate("""() => [...document.querySelectorAll('[data-test=adim]')].map((li) => { const d = li.querySelector('.dugum'); d.scrollIntoView({ block: 'center' });
+          const q = d.getBoundingClientRect(), e = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2), ad = li.querySelector('.dugum-ad').getBoundingClientRect();
+          return { id: li.dataset.id, a: d.tagName === 'A', vurus: !!e && (e === d || d.contains(e)), ara: Math.round(ad.top - (q.bottom + 7)) }; })""")
+        check(dg and all(x["a"] and x["vurus"] for x in dg), f"Bugün: her düğüm bağlantı ve merkezde dokunulan kendisi ({[x['id'] for x in dg if not (x['a'] and x['vurus'])]})")
+        check(all(x["ara"] >= 9 for x in dg), f"Bugün: etiket dairenin 3B gölgesinin ≥ 10 px altında ({[(x['id'], x['ara']) for x in dg if x['ara'] < 9]})")
+        check(pg.evaluate("getComputedStyle(document.querySelector('.basla-balon')).pointerEvents") == "none", "BAŞLA balonu dokunuşu yutmaz (pointer-events: none)")
         check(pg.locator("[data-test=gun-halkasi], [data-test=seans-durum]").count() == 0, "Bugün = yol: süre kartı Bugün'de yok (PM 7015070303-E)")
         pg.click("[data-test=durum-dk]"); pg.wait_for_selector("[data-test=odak]")
         check(pg.locator("[data-test=gun-halkasi] svg.ring").count() == 1, "Odak: 100 dakika halkası (durum çubuğundaki dakikadan)")

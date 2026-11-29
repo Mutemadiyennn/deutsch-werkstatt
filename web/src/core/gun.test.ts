@@ -127,9 +127,19 @@ describe("akış gününde ses düğümünün ✓'i bugünkü turdan (PM P0-1, g
   const ozet = { durak: 0, biten: [] as string[], duraklar: [{ id: "m1:1:ses", tur: "ses", title_tr: "Sesler", tahmini_dk: 4, ses_turu: "ilk" as const }, { id: "m1:01:h1", tur: "halka", title_tr: "x", tahmini_dk: 6 }] };
   const ilr = (medya: string[]) => ({ ...bos(), medyaBitti: new Set(medya), akisBasladi: new Set([1]), akisOzet: new Map([[1, ozet]]) });
   it("kaydın eski (eksiz) bitişi var, bugünkü ilk tur yarım: düğüm bitmiş görünmez, BAŞLA onda", () => {
-    const d = gunAdimlari(g, ilr([s1]), basliklar, [1]);
+    const d = gunAdimlari(g, { ...ilr([s1]), medyaYarim: new Set([`${s1}:1`]) }, basliklar, [1]);
     const x = d.adimlar.find((a) => a.id === s1)!;
     expect(x.bitti).toBe(false); expect(!!x.akisTamam).toBe(false);
+  });
+  it("inceleme #333 P1-1: bugünkü tur bitince bitti de true (Köy 'Telefonun' kartı bitmiş sesi beklemez)", () => {
+    const d = gunAdimlari(g, ilr([`${s1}:1`, s1]), basliklar, [1]);
+    const x = d.adimlar.find((a) => a.id === s1)!;
+    expect(x.bitti).toBe(true);
+  });
+  it("inceleme #333 P2-1/P2-2: eksiz bitiş, bugünkü tur hiç başlamadıysa ✓ (eski kayıt, Köy/Yol'dan doğrudan); yarım başladıysa ✓ yok", () => {
+    expect(gunAdimlari(g, ilr([s1]), basliklar, [1]).adimlar.find((a) => a.id === s1)!.bitti).toBe(true);
+    const yarim = { ...ilr([s1]), medyaYarim: new Set([`${s1}:1`]) };
+    expect(gunAdimlari(g, yarim, basliklar, [1]).adimlar.find((a) => a.id === s1)!.bitti).toBe(false);
   });
   it("bugünkü ilk tur bitince düğüm ✓ (akışta tamam)", () => {
     const d = gunAdimlari(g, ilr([`${s1}:1`]), basliklar, [1]);
