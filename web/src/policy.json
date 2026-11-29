@@ -158,6 +158,12 @@
   "prova": {
     "aciklama": "#346 PM kararı (prova esnekliği): senaryo dışı ama Almancası doğru cevapta aynı düğümde en çok yonlendirme_en_cok yönlendirme; sonra ipucu (beklenen cevabın ilk ipucu_kelime kelimesi) + 'Doğrusunu söyleyip geç'.",
     "yonlendirme_en_cok": 2,
-    "ipucu_kelime": 2
+    "ipucu_kelime": 2,
+    "tutum": {
+      "aciklama": "#346 3. tur P1-5 (PM kararı): YZ'nin 'aynı anlam' kararında cevabın olumsuzluğu seçilen dalın kabul biçimlerinden en az birininkiyle aynı olmalı (her düğümde). olumlu_ifade: olumsuzluk sözcüğü taşıyan ama olumlu kalıplar (olumsuz sayılmaz). kisa_olumlu / kisa_olumsuz: kısa onay/ret kalıpları; tutumu taşır, içerik bağı ve tanınan kelime şartından muaf (büyük-küçük harf ve noktalama yok sayılır).",
+      "olumlu_ifade": ["kein Problem", "nicht schlecht"],
+      "kisa_olumlu": ["Ja, klar.", "Gerne.", "Ja, kein Problem.", "Super.", "Perfekt.", "Passt.", "In Ordnung."],
+      "kisa_olumsuz": ["Nein, danke.", "Leider nicht."]
+    }
   }
 }

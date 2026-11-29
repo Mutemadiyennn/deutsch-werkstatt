@@ -222,8 +222,22 @@ const YABANCI_EVET_HAYIR = new Set(["yes", "no", "yeah", "yep", "nope", "ok", "o
 /** İşlev kelimeleri: içerik bağı için tek başına sayılmaz */
 const ISLEV_KELIME = new Set(["ja", "nein", "nee", "doch", "genau", "und", "oder", "aber", "auch", "ich", "du", "er", "sie", "es", "wir", "ihr", "mir", "mich", "dir",
   "das", "der", "die", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "bitte", "danke", "so"]);
-/** Olumsuz tutum işareti (nein, nee, nicht, kein-, leider …) */
-const OLUMSUZ_TUTUM = /\b(nein|nee|nicht|nichts|nie|niemals|kein|keine|keinen|keinem|keiner|keines|leider)\b/i;
+/** Olumsuz tutum sözcükleri (nein, nee, nicht, kein-, nie, leider …): tutum işareti; içerik bağında sayılmaz (P1-5) */
+const TUTUM_SOZ = new Set(["nein", "nee", "nicht", "nichts", "nie", "niemals", "kein", "keine", "keinen", "keinem", "keiner", "keines", "leider"]);
+const sade2 = (s: string) => kelimeler(s).join(" ");
+const TUTUM_POL = POLICY.prova.tutum;
+/** olumsuzluk sözcüğü taşıyan olumlu kalıplar ("kein Problem", "nicht schlecht"): olumsuz sayılmaz */
+const OLUMLU_IFADE = TUTUM_POL.olumlu_ifade.map(sade2);
+/** kısa onay/ret kalıbı → olumsuz mu (kapalı liste, `policy.prova.tutum`) */
+const KISA_KALIP = new Map<string, boolean>([...TUTUM_POL.kisa_olumlu.map((x) => [sade2(x), false] as const), ...TUTUM_POL.kisa_olumsuz.map((x) => [sade2(x), true] as const)]);
+/** Cevabın olumsuzluk durumu: olumlu kalıplar çıkarıldıktan sonra bir tutum sözcüğü var mı */
+export function olumsuzDurum(s: string): boolean {
+  let t = ` ${sade2(s)} `;
+  for (const f of OLUMLU_IFADE) while (t.includes(` ${f} `)) t = t.replace(` ${f} `, " ");
+  return t.split(" ").some((w) => TUTUM_SOZ.has(w));
+}
+/** Kısa onay/ret kalıbıysa tutumu (true: olumsuz), değilse undefined */
+export const kisaKalip = (s: string): boolean | undefined => KISA_KALIP.get(sade2(s));
 const kabulBicimleri = (s: Dugum["secenekler"][number]) => (s.accepted.length ? s.accepted : [s.de]);
 /** Düğümün bütün metni (söz + seçeneklerin Almancası ve kabul biçimleri): cevabın "tanınan" kelimesi bunlarda ya da izinli kümede aranır */
 const dugumKelimeleri = (d: Dugum) => new Set([d.de, ...d.secenekler.flatMap((s) => [s.de, ...s.accepted])].flatMap((x) => kelimeler(x)));
@@ -241,25 +255,30 @@ export function asgariBicim(cevap: string, taninan: ReadonlySet<string>): boolea
 }
 
 /**
- * YZ'nin "aynı anlam" (`match`) kararının cihaz içi denetimi (PM P1-4): dördü de tutmalı.
- *  1. Tutum: düğüm evet/hayır düğümüyse (uygun seçeneklerin olumsuzluğu farklı) cevabın olumsuzluğu seçilen dalınkiyle aynı
+ * YZ'nin "aynı anlam" (`match`) kararının cihaz içi denetimi (PM P1-4, #346 3. tur P1-5):
+ *  0. Cevap dalın kendi kabul biçimiyse geçer. Kısa onay/ret kalıbı (`policy.prova.tutum`, kapalı liste): yalnız tutum — seçilen dalın kabul biçimlerinden en az biri aynı tutumda
+ *  1. Tutum (HER düğümde): cevabın olumsuzluk durumu seçilen dalın kabul biçimlerinden en az birininkiyle aynı
  *  2+4. `asgariBicim`
- *  3. İçerik bağı: cevapta dalın kabul biçimlerinden ya da izinli kümeden en az bir içerik kelimesi (işlev kelimesi sayılmaz);
- *     dalın kabul biçimi tek kelimeyse ya da evet/hayır düğümünde cevap yalnız "Ja."/"Nein." (+ işlev kelimeleri) ise tutum yeter.
+ *  3. İçerik bağı: cevapta dalın kabul biçimlerinden ya da izinli kümeden en az bir içerik kelimesi (işlev ve tutum sözcükleri sayılmaz);
+ *     dalın kabul biçimi tek kelimeyse ya da evet/hayır düğümünde cevap yalnız "Ja."/"Nein." (+ işlev/tutum sözcükleri) ise tutum yeter.
  */
 export function esdegerTutar(d: Dugum, i: number, cevap: string, izinli: ReadonlySet<string>): boolean {
   const s = d.secenekler[i];
   if (!s) return false;
-  if (!asgariBicim(cevap, new Set([...izinli, ...dugumKelimeleri(d)]))) return false;
   const kabul = kabulBicimleri(s);
-  const kutup = new Set(d.secenekler.filter((x, j) => x.uygun && !telafiMi(d, j)).flatMap((x) => kabulBicimleri(x).map((k) => OLUMSUZ_TUTUM.test(k))));
-  const evetHayir = kutup.size > 1;
-  if (evetHayir && OLUMSUZ_TUTUM.test(cevap) !== OLUMSUZ_TUTUM.test(enYakin(cevap, kabul))) return false;
+  // dalın kendi kabul biçimi (büyük-küçük harf ve noktalama dışında aynı): saat ("15:30?") ve yalnız işlev kelimeli kabul ("Und du?") da geçer
+  if (kabul.some((x) => sade2(x) === sade2(cevap))) return true;
+  const kisa = kisaKalip(cevap);
+  if (kisa !== undefined) return kabul.some((x) => olumsuzDurum(x) === kisa);
+  if (!asgariBicim(cevap, new Set([...izinli, ...dugumKelimeleri(d)]))) return false;
+  const neg = olumsuzDurum(cevap);
+  if (!kabul.some((x) => olumsuzDurum(x) === neg)) return false;
   const k = kelimeler(cevap);
   if (kabul.some((x) => kelimeler(x).length === 1)) return true;
-  if (evetHayir && k.every((w) => ISLEV_KELIME.has(w)) && k.some((w) => w === "ja" || w === "nein" || w === "nee" || w === "genau")) return true;
+  const kutup = new Set(d.secenekler.filter((x, j) => x.uygun && !telafiMi(d, j)).flatMap((x) => kabulBicimleri(x).map(olumsuzDurum)));
+  if (kutup.size > 1 && k.every((w) => ISLEV_KELIME.has(w) || TUTUM_SOZ.has(w)) && k.some((w) => w === "ja" || w === "nein" || w === "nee" || w === "genau")) return true;
   const kaynak = new Set([...izinli, ...kabul.flatMap((x) => kelimeler(x))]);
-  return k.some((w) => !ISLEV_KELIME.has(w) && /\p{L}{2,}/u.test(w) && kaynak.has(w));
+  return k.some((w) => !ISLEV_KELIME.has(w) && !TUTUM_SOZ.has(w) && /\p{L}{2,}/u.test(w) && kaynak.has(w));
 }
 
 /** `denetim`: cihaz içi denetimde kullanılan cevap (öğrencinin kendi adı çıkarılmış: "Ayşe" Türkçe harfi yüzünden düşmesin); varsayılan cevabın kendisi */
