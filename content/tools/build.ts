@@ -51,9 +51,11 @@ if (process.env.DW_E2E_FIXTURES === "1") {
     const r = z.array(Halka).safeParse(JSON.parse(readFileSync(f, "utf8")).halkalar);
     if (r.success) d.data = { ...d.data, halkalar: r.data }; else { console.error(`${f}: ${r.error.message}`); process.exit(1); }
   }
-  // PM-148 serbest konuşma: içeriği gelmemiş günlere e2e maddesi (fixtures/serbest-konus-e2e.json, gün → maddeler) — yayın paketine girmez
+  // PM-148 serbest konuşma: e2e maddesi (fixtures/serbest-konus-e2e.json, gün → maddeler) günün gerçek maddelerinin YERİNE geçer
+  // (O-1b: 2. güne içerik gelince fikstür düşmüş, v2_serbest.py içerikle kırılmıştı; örnek gün ilkesiyle aynı, inceleme #60 P1-8).
+  // Fikstürün şehir hedefi bilerek yuvasız: e2e'de "ich wohne in …"nun gizlenmesi genel çerçeveyle (core/gizlilik.ts) sınanır — yayın paketine girmez
   const sk = z.record(z.string(), z.array(SerbestKonus)).parse(JSON.parse(readFileSync(join(ROOT, "content/tools/fixtures/serbest-konus-e2e.json"), "utf8")));
-  for (const d of days) { const m = sk[String(d.data.day)]; if (m && !d.data.serbest_konus?.length) d.data = { ...d.data, serbest_konus: m }; }
+  for (const d of days) { const m = sk[String(d.data.day)]; if (m) d.data = { ...d.data, serbest_konus: m }; }
   if (c.errors.length) { console.error(c.errors.join("\n")); process.exit(1); }
 }
 // sınav günü (PM-110): incelenmiş düzey denemeleri pakete girer (taslak deneme öğrenciye gitmez; sınav günü "hazırlanıyor" der).

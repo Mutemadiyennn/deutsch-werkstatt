@@ -6,6 +6,7 @@
 import { PROFIL_YUVALARI, type ProfilYuvasi, type SerbestKonus } from "@dw/shared";
 import { cumleler, kalipEslesmeleri, kalipSabitSayisi } from "./okuma.ts";
 import { redact } from "./persona.ts";
+import { cerceveGizle } from "./gizlilik.ts";
 
 export interface HedefSonuc { id: string; tr: string; tamam: boolean }
 export interface KonusSonuc { hedefler: HedefSonuc[]; cumle: number; /** en az cümle sayısına ulaştı mı */ yeter: boolean; tamam: number }
@@ -62,6 +63,7 @@ const sade = (s: string) => s.toLowerCase().replace(/ß/g, "ss").replace(/ä/g, 
 /**
  * Yapay zekâya giden döküm (karar 2, D-061): ad ve profil değerleri "[…]" olur; `yuva` taşıyan hedefin `___`ine düşen sözcükler de
  * (profil boşken söylenen ad, ülke, şehir). Eşleştirme `persona.redact` ile: ä/ae, ß/ss, İ/I, ş/s yazım farkları ve ad parçaları.
+ * Son olarak maddeden bağımsız genel çerçeveler (`gizlilik.cerceveGizle`; O-1b): yuvasız maddede kendiliğinden söylenen şehir de gitmez.
  */
 export function gizle(metin: string, p: ProfilDegerleri, k?: SerbestKonus): string {
   let out = metin;
@@ -73,7 +75,7 @@ export function gizle(metin: string, p: ProfilDegerleri, k?: SerbestKonus): stri
     for (const h of k.hedefler) if (h.yuva) for (const kp of h.kaliplar) for (const m of kalipEslesmeleri(metin, kp))
       for (const y of m.yuva) for (const w of y.split(/\s+/)) { if (ARTIKEL.has(w)) continue; if (sabit.has(w)) break; if (w.length >= 2 && !/^\d+$/.test(w)) maske(w); }
   }
-  return out.replace(/\[Name\]/g, "[…]");
+  return cerceveGizle(out).replace(/\[Name\]/g, "[…]");
 }
 /** Yapay zekânın cevabındaki maske ekranda çıplak görünmez */
 export const maskesiz = (s: string) => s.replace(/\s*\[…\]/g, " …").replace(/\[Name\]/g, "…");
