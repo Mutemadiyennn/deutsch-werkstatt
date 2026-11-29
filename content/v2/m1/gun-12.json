@@ -1187,7 +1187,7 @@
        "Ja, gern. Aber bitte nicht zu heiß.",
        "Ja, gern, aber nicht zu heiß.",
        "Ja, gerne. Aber bitte nicht zu heiß.",
-       "Ja, bitte. Aber nicht zu heiß."
+       "Ja, bitte. Aber nicht zu heiß.", "Ja, gern."
       ],
       "sonraki": "n3",
       "uygun": true,
@@ -1403,7 +1403,9 @@
      "Ja, gerne! Aber zehn Uhr ist zu früh. Geht es um elf?"
     ],
     "why_tr": "Önce **Ja, gern** de. Sonra **zu früh** ile sebebi söyle."
-   }
+   },
+   {"id": "m1:12:o6", "k": "guided_response", "situation_tr": "Ioana soruyor: Tobi ve Derya yarın ne yapıyor? Onlardan bahset.", "prompt_de": "Was machen Tobi und Derya morgen?", "accepted": ["Sie gehen morgen um zehn schwimmen.", "Sie gehen schwimmen.", "Morgen um zehn gehen sie schwimmen.", "Sie gehen um zehn schwimmen."], "why_tr": "İkisi için **sie gehen**."},
+   {"id": "m1:12:o7", "k": "guided_response", "situation_tr": "Kafede garsona kibarca söyle: iki kek istiyorsunuz.", "prompt_de": "Was hätten Sie gern?", "accepted": ["Wir hätten gern zwei Kuchen.", "Wir hätten gern zwei Kuchen, bitte.", "Ich hätte gern zwei Kuchen.", "Zwei Kuchen, bitte."], "why_tr": "Kibar istek: **Wir hätten gern**."}
   ]
  },
  "gun_sinavi": {

@@ -978,7 +978,7 @@
   "dugumler": [
    {
     "id": "n1",
-    "de": "Grüß Gott! Was darf's sein?",
+    "de": "Grüß Gott! Was möchten Sie?",
     "tr": "İyi günler! Ne alırsınız?",
     "secenekler": [
      {
@@ -1083,7 +1083,7 @@
        "Das ist zu teuer. Ich hätte gerne den Kuchen für vier Euro.",
        "Zwölf Euro fünfzig? Zu teuer! Den Kuchen für vier Euro, bitte."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. Belli bir pastayı isterken **den Kuchen** dersin."
      },
@@ -1096,7 +1096,7 @@
        "Ich denke, der Kuchen für vier Euro ist gut, danke.",
        "Ich denke, vier Euro ist gut."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Olur. **Ich denke** ile kendi fikrini söyledin."
      },
@@ -1115,6 +1115,7 @@
      }
     ]
    },
+   {"id": "n3a", "de": "Möchten Sie eine Tüte für den Kuchen?", "tr": "Pasta için poşet ister misiniz?", "secenekler": [{"de": "Ja, bitte, eine Tüte.", "tr": "Evet, lütfen, bir poşet.", "accepted": ["Ja, bitte, eine Tüte.", "Ja, eine Tüte, bitte.", "Ja, bitte.", "Nein, danke."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru."}, {"de": "Ja, ein Tüte, bitte.", "tr": "Evet, bir poşet, lütfen.", "accepted": ["Ja, ein Tüte, bitte.", "Ein Tüte, bitte."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "**die Tüte**: **eine Tüte**."}]},
    {
     "id": "n4",
     "de": "Das macht neun Euro zehn. Bar oder mit Karte?",
@@ -1298,7 +1299,9 @@
     "kanit": [
      5
     ]
-   }
+   },
+   {"id": "m1:14:o5", "k": "guided_response", "situation_tr": "Tobi saat on buçukta pasta almak istiyor. Nota göre söyle: olmaz.", "prompt_de": "Ich komme um halb elf. Gibt es noch Kuchen?", "accepted": ["Nein, Kuchen gibt es nur bis zehn Uhr.", "Nein, nur bis zehn.", "Leider nein. Nur bis zehn Uhr.", "Nein, Kuchen gibt es nur bis zehn."], "why_tr": "Pasta saat ona kadar: **nur bis zehn**."},
+   {"id": "m1:14:o6", "k": "guided_response", "situation_tr": "Tobi iki küçük ekmek ve bir ekmek istiyor. Nota göre hesapla: kaç tutar?", "prompt_de": "Zwei Semmeln und ein Brot: Was macht das?", "accepted": ["Fünf Euro zehn.", "Das macht fünf Euro zehn.", "Das sind fünf Euro zehn.", "Fünf Euro und zehn Cent."], "why_tr": "İki kere altmış sent ve üç doksan: **fünf Euro zehn**."}
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir mesaj yaz. Fırından on küçük ekmek aldın. Toplam altı avro tuttu.",
