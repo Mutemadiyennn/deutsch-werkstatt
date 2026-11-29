@@ -6,6 +6,7 @@ import { halkaDenetle } from "./halka.ts";
 import { tespitYukle } from "./tespit.ts";
 import { haftaBecerileri, haftaTestleri } from "./haftaTesti.ts";
 import { kesinPaketi } from "./kesin.ts";
+import { kabulTekilDenetle } from "./kabulTekil.ts";
 import { genelAdlarAyikla, kumeDizini } from "../../packages/shared/src/index.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,6 +36,8 @@ if (bos.length) {
 // PM-115 md. 5: A1 seviye tespiti havuzu (dosya yoksa sessiz; biçim content/v2/assess/TESPIT_FORMAT.md)
 const tespit = tespitYukle(c.dir ?? join(ROOT, "content/v2"));
 if (tespit) { c.errors.push(...tespit.hata); c.warnings.push(...tespit.uyari); }
+// PM (sıraya koy kabul taraması md. c): normalize edilince aynı kabuller tek sayılır — önce uyarı
+c.warnings.push(...kabulTekilDenetle(join(ROOT, "content/v2")).uyarilar);
 for (const w of c.warnings) console.log("  uyarı:", w);
 for (const e of c.errors) console.log("  HATA:", e);
 console.log(
