@@ -1185,7 +1185,7 @@
       ],
       "sonraki": "n2b",
       "uygun": true,
-      "geri_bildirim_tr": "**habe … gekauft** doğru."
+      "geri_bildirim_tr": "**Ich habe gekauft** doğru."
      },
      {
       "de": "Ich habe ihn in der Stadt gekaufen.",
@@ -1247,7 +1247,7 @@
       ],
       "sonraki": "n2d",
       "uygun": true,
-      "geri_bildirim_tr": "**-ieren** ile biten fiilde **ge** yok: **anprobiert**."
+      "geri_bildirim_tr": "**-ieren** ile biten sözcükte **ge** yok: **anprobiert**."
      },
      {
       "de": "Ja, ich habe ihn angeprobiert.",
@@ -1258,7 +1258,7 @@
       ],
       "sonraki": "n2c",
       "uygun": false,
-      "geri_bildirim_tr": "**-ieren** ile biten fiilde **ge** yok: **anprobiert**."
+      "geri_bildirim_tr": "**-ieren** ile biten sözcükte **ge** yok: **anprobiert**."
      }
     ]
    },
@@ -1278,7 +1278,7 @@
       ],
       "sonraki": "n2e",
       "uygun": true,
-      "geri_bildirim_tr": "**bezahlt**: **be** ile başlayan fiilde **ge** yok."
+      "geri_bildirim_tr": "**bezahlt**: **be** ile başlayan sözcükte **ge** yok."
      },
      {
       "de": "Ich habe mit Karte gebezahlt.",
@@ -1289,7 +1289,7 @@
       ],
       "sonraki": "n2d",
       "uygun": false,
-      "geri_bildirim_tr": "**be** ile başlayan fiilde **ge** yok: **bezahlt**."
+      "geri_bildirim_tr": "**be** ile başlayan sözcükte **ge** yok: **bezahlt**."
      }
     ]
    },
@@ -1474,7 +1474,7 @@
      "accepted": ["Sie hat einen Pullover gekauft.", "Einen Pullover.", "Sie hat einen schwarzen Pullover gekauft.", "Einen schwarzen Pullover für eine Freundin.", "Derya hat einen Pullover gekauft.", "Einen schwarzen Pullover.", "Sie hat einen Pullover für eine Freundin gekauft."] },
    { "id": "m1:37:o6", "k": "guided_response", "situation_tr": "Ioana bugün o dükkâna birlikte gidip gidemeyeceğinizi soruyor. Senin işin yedide bitiyor. Dükkânın kaça kadar açık olduğunu söyle ve saat yedide gidebileceğinizi söyle.", "prompt_de": "Können wir heute noch in den Laden gehen?",
         "accepted": ["Ja, der Laden ist bis acht Uhr geöffnet. Wir können um sieben gehen.", "Ja, er ist bis acht Uhr geöffnet. Wir können um sieben Uhr gehen.", "Ja, bis acht Uhr. Wir können um sieben gehen.", "Ja, der Laden ist bis acht geöffnet. Um sieben können wir gehen.", "Ja, bis acht. Um sieben Uhr können wir gehen.", "Wir können um sieben gehen. Der Laden ist bis acht Uhr geöffnet."],
-        "why_tr": "Bilgiyi verdin, sonra planı **Wir können …** ile kendin kurdun." },
+        "why_tr": "Bilgiyi verdin, sonra planı **Wir können um sieben gehen** diye kendin kurdun." },
    { "id": "m1:37:o7", "k": "guided_response", "situation_tr": "Ioana siyah kazağı soruyor. Kazağın nasıl olduğunu söyle ve senin de bir kazak almak istediğini söyle.", "prompt_de": "Wie ist der schwarze Pullover?",
         "accepted": ["Er ist schön und billig. Ich möchte auch einen Pullover kaufen.", "Er ist schön und billig. Ich möchte auch einen kaufen.", "Schön und billig! Ich möchte auch einen Pullover kaufen.", "Der Pullover ist schön und billig. Ich möchte auch einen kaufen.", "Er ist schön und billig. Ich kaufe auch einen.", "Er ist schön und nicht teuer. Ich möchte auch einen Pullover kaufen."],
         "why_tr": "Bilgiye kendi isteğini ekledin: **Ich möchte auch einen kaufen.**" }

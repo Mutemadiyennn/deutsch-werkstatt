@@ -1234,7 +1234,7 @@
       ],
       "sonraki": "n2b",
       "uygun": true,
-      "geri_bildirim_tr": "Geçmişi **haben … gespielt** ile kurdun."
+      "geri_bildirim_tr": "Geçmişi **Wir haben gespielt** ile kurdun."
      },
      {
       "de": "Wir haben Karten spielen.",
@@ -1245,7 +1245,7 @@
       ],
       "sonraki": "n2a",
       "uygun": false,
-      "geri_bildirim_tr": "Geçmişte fiil **ge…t** olur: **Wir haben Karten gespielt.**"
+      "geri_bildirim_tr": "Geçmişte **spielen**, **gespielt** olur: **Wir haben Karten gespielt.**"
      }
     ]
    },
@@ -1265,7 +1265,7 @@
       ],
       "sonraki": "n2c",
       "uygun": true,
-      "geri_bildirim_tr": "Başkası için **hat … gemacht**."
+      "geri_bildirim_tr": "Başkası için: **Derya hat den Kuchen gemacht.**"
      },
      {
       "de": "Derya hat den Kuchen machen.",
@@ -1296,7 +1296,7 @@
       ],
       "sonraki": "n2d",
       "uygun": true,
-      "geri_bildirim_tr": "**habe … gefeiert** doğru."
+      "geri_bildirim_tr": "**Ich habe gefeiert** doğru."
      },
      {
       "de": "Ich bin bis elf Uhr gefeiert.",
@@ -1327,7 +1327,7 @@
       ],
       "sonraki": "n2e",
       "uygun": true,
-      "geri_bildirim_tr": "**hat … gegessen** doğru."
+      "geri_bildirim_tr": "**Er hat gegessen** doğru."
      },
      {
       "de": "Ja, er hat drei Stück gegesst.",
@@ -1521,13 +1521,13 @@
    },
    { "id": "m1:36:o5", "k": "guided_response", "situation_tr": "Partiye gelemeyen bir iş arkadaşın partinin nasıl geçtiğini soruyor. Sen de oradaydın. Partinin nasıl olduğunu ve orada ne yediğini kendi cümlenle söyle.", "prompt_de": "Wie war die Party?",
         "accepted": ["Die Party war toll. Ich habe Kuchen gegessen.", "Die Party war super. Ich habe viel Kuchen gegessen.", "Sie war toll! Ich habe Kuchen gegessen.", "Die Party war schön. Ich habe zwei Stück Kuchen gegessen.", "Super! Ich habe viel Kuchen gegessen.", "Die Party war toll. Ich habe drei Stück Kuchen gegessen."],
-        "why_tr": "Kendi geçmişini **Ich habe … gegessen** ile anlatırsın." },
+        "why_tr": "Kendi geçmişini **Ich habe Kuchen gegessen** diye anlatırsın." },
    { "id": "m1:36:o6", "k": "guided_response", "situation_tr": "Tobi partiye gelemedi ve pasta kalıp kalmadığını soruyor. Mesajdaki bilgiyi söyle, sonra onu yarın pastaya çağır: yarın o da geliyor mu?", "prompt_de": "Ist noch Kuchen da?",
         "accepted": ["Ja, es ist noch viel Kuchen da. Kommst du morgen auch?", "Ja, noch viel Kuchen. Kommst du morgen?", "Ja, morgen gibt es Kuchen in der Firma. Kommst du auch?", "Ja! Morgen gibt es Kuchen. Kommst du auch?", "Ja, es ist noch viel Kuchen da. Kommst du morgen in die Firma?", "Ja, morgen gibt es Kuchen in der Firma. Kommst du morgen auch?"],
-        "why_tr": "Bilgiyi verdin, sonra soruyu **Kommst du …?** ile kendin kurdun." },
+        "why_tr": "Bilgiyi verdin, sonra soruyu **Kommst du morgen auch?** diye kendin kurdun." },
    { "id": "m1:36:o7", "k": "guided_response", "situation_tr": "Arkadaşın partinin kaça kadar sürdüğünü soruyor. Derya ve Tobi on ikiye kadar kaldı, sen saat on birde gittin. İkisini birlikte söyle.", "prompt_de": "Wie lange habt ihr gefeiert?",
         "accepted": ["Derya und Tobi haben bis zwölf Uhr gefeiert. Ich war nur bis elf Uhr da.", "Derya und Tobi haben bis zwölf gefeiert. Ich war nur bis elf da.", "Derya und Tobi haben bis zwölf Uhr gefeiert, aber ich nur bis elf.", "Ich war nur bis elf Uhr da. Derya und Tobi haben bis zwölf Uhr gefeiert.", "Ich habe bis elf Uhr gefeiert. Derya und Tobi haben bis zwölf gefeiert.", "Derya und Tobi haben bis zwölf Uhr gefeiert. Ich habe nur bis elf Uhr gefeiert."],
-        "why_tr": "İki kişiyi **haben … gefeiert**, kendini **ich war** ya da **ich habe** ile anlatırsın." }
+        "why_tr": "İki kişiyi **Derya und Tobi haben gefeiert** diye, kendini **ich war** ya da **ich habe** ile anlatırsın." }
   ],
   "yazma": {
    "gorev_tr": "Tobi soruyor: hafta sonu ne yaptın? İki kısa cümleyle cevap yaz.",
