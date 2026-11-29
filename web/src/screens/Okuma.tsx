@@ -13,7 +13,7 @@ import { adimXpVer, soruXpAlindi, soruXpVer } from "../services/ilerleme.ts";
 import { XP } from "../core/gun.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { cumleler, yazmaKontrol, type OkumaYazmaT, type YazmaSonuc } from "../core/okuma.ts";
-import { getMeta, setMeta } from "../data/db.ts";
+import { delMeta, getMeta, setMeta } from "../data/db.ts";
 import { stopSpeaking } from "../services/speech.ts";
 import { DrillView } from "../ui/drill.tsx";
 import { ActionBar, CevapXp, FeedbackBand, ListenButton, ProgressHeader } from "../ui/kit.tsx";
@@ -26,6 +26,9 @@ export const okumaAnahtari = (day: number) => `m1:okuma:${day}`;
 const soruKimligi = (o: OkumaYazmaT, i: number) => { const q = o.sorular[i]!; return "k" in q ? q.id : q.id ?? `${o.title_tr}:${i}`; };
 type Asama = { a: "metin" } | { a: "soru"; i: number } | { a: "yaz" } | { a: "ornek" } | { a: "kontrol" } | { a: "bitti" };
 
+/** Kaldığı yerden devam (PM-185, md. 5): okuma durağının adımı (metin/soru i/yaz/örnek/kontrol), doğru sayısı ve yazılan metin */
+export const okumaKonumAnahtari = (day: number) => `konum:okuma:${day}`;
+interface OkumaKonum { as: Asama; dogru: number; yazi: string }
 export function OkumaEkrani({ day }: { day: number }) {
   const gunIzi = useGunIzi();
   const { profile } = useApp();
@@ -50,12 +53,21 @@ export function OkumaEkrani({ day }: { day: number }) {
     (async () => {
       const g = personalizeDeep(await loadM1Gun(day), { name: profile.displayName, address: profile.address });
       if (!g.okuma_yazma) throw new Error("Bu günün okuma/yazma bölümü henüz hazır değil.");
+      // X, yeniden yükleme ya da uygulama kapanmasından sonra aynı adımdan (soru düzeyinde) sürer
+      const k = await getMeta<OkumaKonum>(okumaKonumAnahtari(day));
+      if (k && k.as.a !== "bitti" && (k.as.a !== "soru" || k.as.i < g.okuma_yazma.sorular.length)) { setAs(k.as); setDogru(k.dogru); setYazi(k.yazi); }
       setO(g.okuma_yazma);
       setOnce(!!(await getMeta<{ bitti?: string }>(okumaAnahtari(day)))?.bitti);
       setLex((await loadLexicon()).lexemes);
     })().catch((e) => setErr(String(e?.message || e)));
     return () => stopSpeaking();
   }, [day]);
+  // her adım geçişinde konum yazılır; bitince silinir
+  useEffect(() => {
+    if (!o) return;
+    if (as.a === "bitti") void delMeta(okumaKonumAnahtari(day));
+    else if (as.a !== "metin" || dogru || yazi) void setMeta(okumaKonumAnahtari(day), { as, dogru, yazi } satisfies OkumaKonum);
+  }, [o, as, dogru, yazi]);
   if (err) return <div class="stack"><ProgressHeader title="Okuma ve yazma" back="#/today" /><ErrorPanel message={err} onRetry={() => location.reload()} /></div>;
   if (!o) return <Loading />;
 
