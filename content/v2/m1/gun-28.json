@@ -1244,7 +1244,7 @@
      }
     ]
    },
-   {"id": "n2a", "de": "Und Ihre Wohnung? Ist sie groß?", "tr": "Ya eviniz? Büyük mü?", "secenekler": [{"de": "Nein, sie ist klein, aber schön.", "tr": "Hayır, küçük ama güzel.", "accepted": ["Nein, sie ist klein, aber schön.", "Nein, sie ist klein.", "Ja, sie ist ziemlich groß.", "Nein, sie ist nicht groß, aber schön."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. **Wohnung** için **sie**."}]},
+   {"id": "n2a", "de": "Und Ihre Wohnung? Ist sie groß?", "tr": "Ya eviniz? Büyük mü?", "secenekler": [{"de": "Nein, sie ist klein, aber schön.", "tr": "Hayır, küçük ama güzel.", "accepted": ["Nein, sie ist klein, aber schön.", "Nein, sie ist klein.", "Ja, sie ist ziemlich groß.", "Nein, sie ist nicht groß, aber schön.", "Sie ist klein, aber hell.", "Nein, nicht so groß."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. **Wohnung** için **sie**."}]},
    {
     "id": "n3",
     "de": "Ich wohne im ersten Stock, neben dem Hausmeister. Und wie ist Ihre Küche? Groß?",
@@ -1479,9 +1479,9 @@
    },
    {"id": "m1:28:o5", "k": "guided_response", "situation_tr": "Ioana soruyor: çocuklar koridorda mı oynuyor? Hayır de, nerede oynadıklarını söyle.", "prompt_de": "Spielen die Kinder im Flur?", "accepted": ["Nein, sie spielen hinter dem Haus.", "Nein, nicht im Flur. Hinter dem Haus.", "Nein, hinter dem Haus.", "Nein, sie spielen nicht im Flur. Sie spielen hinter dem Haus."], "why_tr": "Çocuklar için **sie spielen**."},
    {"id": "m1:28:o6", "k": "guided_response", "situation_tr": "Tobi akşam saat on birde müzik açmak istiyor. Ona kuralı söyle.", "prompt_de": "Ist Musik um elf Uhr okay?", "accepted": ["Nein, nach zehn Uhr bitte keine Musik.", "Nein, nach zehn Uhr keine Musik.", "Nein, das geht nicht. Nach zehn Uhr keine Musik.", "Nein, bitte keine Musik nach zehn Uhr."], "why_tr": "On birde değil: **nach zehn Uhr keine Musik**."},
-   {"id": "m1:28:o7", "k": "guided_response", "situation_tr": "Ioana soruyor: apartman görevlisi nerede oturuyor? Ondan bahset.", "prompt_de": "Wo wohnt der Hausmeister?", "accepted": ["Er wohnt im ersten Stock, neben Frau Brandl.", "Er wohnt im ersten Stock.", "Er wohnt neben Frau Brandl.", "Im ersten Stock, neben Frau Brandl."], "why_tr": "Görevli için **er wohnt**."},
-   {"id": "m1:28:o8", "k": "guided_response", "situation_tr": "Ioana soruyor: senin bisikletin nerede? Kendi durumunu söyle.", "prompt_de": "Und dein Fahrrad?", "accepted": ["Es ist hinter dem Haus.", "Mein Fahrrad ist hinter dem Haus.", "Es ist in der Werkstatt.", "Ich habe kein Fahrrad."], "why_tr": "**Fahrrad** için **es**."},
-   {"id": "m1:28:o9", "k": "guided_response", "situation_tr": "Ioana soruyor: Brandl Hanım hangi katta oturuyor? Nottan çıkar ve söyle.", "prompt_de": "Und Frau Brandl? Wo wohnt sie?", "accepted": ["Sie wohnt auch im ersten Stock.", "Im ersten Stock.", "Sie wohnt im ersten Stock, neben dem Hausmeister.", "Auch im ersten Stock."], "why_tr": "Görevli birinci katta, Brandl Hanım onun yanında: **auch im ersten Stock**."}
+   {"id": "m1:28:o7", "k": "guided_response", "situation_tr": "Ioana soruyor: apartman görevlisi nerede oturuyor? Ondan bahset.", "prompt_de": "Wo wohnt der Hausmeister?", "accepted": ["Er wohnt im ersten Stock, neben Frau Brandl.", "Er wohnt im ersten Stock.", "Er wohnt neben Frau Brandl.", "Im ersten Stock, neben Frau Brandl.", "Im ersten Stock."], "why_tr": "Görevli için **er wohnt**."},
+   {"id": "m1:28:o8", "k": "guided_response", "situation_tr": "Ioana soruyor: senin bisikletin nerede? Kendi durumunu söyle.", "prompt_de": "Und dein Fahrrad?", "accepted": ["Es ist hinter dem Haus.", "Mein Fahrrad ist hinter dem Haus.", "Es ist in der Werkstatt.", "Ich habe kein Fahrrad.", "Hinter dem Haus.", "In der Werkstatt.", "Mein Fahrrad ist in der Werkstatt."], "why_tr": "**Fahrrad** için **es**."},
+   {"id": "m1:28:o9", "k": "guided_response", "situation_tr": "Ioana soruyor: Brandl Hanım hangi katta oturuyor? Nottan çıkar ve söyle.", "prompt_de": "Und Frau Brandl? Wo wohnt sie?", "accepted": ["Sie wohnt auch im ersten Stock.", "Im ersten Stock.", "Sie wohnt im ersten Stock, neben dem Hausmeister.", "Auch im ersten Stock.", "Sie wohnt im ersten Stock."], "why_tr": "Görevli birinci katta, Brandl Hanım onun yanında: **auch im ersten Stock**."}
   ]
  },
  "gun_sinavi": {
