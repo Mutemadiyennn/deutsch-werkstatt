@@ -188,9 +188,18 @@ function kuralKarar(accepted: string[], answer: string): Verdict {
 
 export interface AiChecker { (expected: string[], answer: string, prompt_tr: string): Promise<{ ok: boolean; reason_tr: string }> }
 
-export async function verdict(accepted: string[], answer: string, prompt_tr: string, ai?: AiChecker): Promise<Verdict> {
+/**
+ * PM P0-6 (gerçek telefon): kapalı uçlu görevde (taşlarla sıraya koy, boşluk, dikte) eşdeğer/yapay zekâ yolu yok: kurallar tanımazsa
+ * yanlış; aynı sözcükler başka sıradaysa "sıra yanlış" notuyla. "Denetleyemedi" yalnız serbest üretimde.
+ */
+export function kapaliYanlis(accepted: string[], answer: string, best: string): Verdict {
+  const bagEsit = accepted.some((a) => bag(a) === bag(answer));
+  return { kind: "wrong", best, words: judge(accepted, [answer]).words, note: bagEsit ? "Sözcükler doğru, sıra yanlış." : undefined };
+}
+export async function verdict(accepted: string[], answer: string, prompt_tr: string, ai?: AiChecker, kapali = false): Promise<Verdict> {
   const v = ruleVerdict(accepted, answer);
   if (v.kind !== "ask_ai") return v;
+  if (kapali) return kapaliYanlis(accepted, answer, v.best);
   if (!ai) {
     // yapay zekâsız: kurallarımın tanımadığı yakın cevap yanlış sayılmaz (doğru cevabın reddi 0, PM-032)
     return { kind: "unchecked", best: v.best, note: "Bu cevabı kendi kurallarım tanımadı. Doğrusu yanda; seninki de doğruysa bildir." };

@@ -198,17 +198,18 @@ function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed,
   // PM-045 §4.2 / #58 A11: sayı maddesinde rakam kabul edilmez (norm() rakamı yazıya çevirdiği için kurallardan önce)
   // yalnızca yazılan cevapta: konuşma tanıma sayıyı rakamla döker (inceleme #59 P1-3)
   const numHint = (acc: string[], a: string, typed: boolean) => (typed && strictNumbers && acc.every((x) => !/\d/.test(x)) ? numberWordHint(a) : null);
-  const grade = async (acc: string[], a: string, p: string, typed = true): Promise<Verdict> =>
+  const grade = async (acc: string[], a: string, p: string, typed = true, kapali = false): Promise<Verdict> =>
     numHint(acc, a, typed) ? { kind: "wrong", best: acc[0] || "", note: numHint(acc, a, typed)! }
     : isSameAsGiven(given, a) ? { kind: "wrong", best: acc[0] || "", note: "Verilen cümleyi tekrarladın; istenen biçimde söyle." }
-      : grade0(register ? acc : expandTaught(acc, ctx.s.chunks), a, p);
+      : grade0(register ? acc : expandTaught(acc, ctx.s.chunks), a, p, kapali);
   const [v, setV] = useState<{ v: Verdict; a: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"type" | "chips">(chips ? "chips" : "type");
   const promptTxt = typeof prompt === "string" ? prompt : accepted[0]!;
   const submit = async (a: string, typed = true) => {
     setBusy(true);
-    const res = await grade(accepted, a, promptTxt, typed);
+    // taşlarla kurulan cümle kapalı uçludur (PM P0-6)
+    const res = await grade(accepted, a, promptTxt, typed, mode === "chips");
     setBusy(false); setV({ v: res, a }); setClaimed(false);
   };
   const [claimed, setClaimed] = useState(false);

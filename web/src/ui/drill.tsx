@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from "preact/hooks";
 import type { Drill } from "@dw/shared";
-import { countsAsCorrect, isSameAsGiven, ruleVerdict } from "../core/answer.ts";
+import { countsAsCorrect, isSameAsGiven, kapaliYanlis, ruleVerdict } from "../core/answer.ts";
 import { esEsit, esNorm, saat12, yazimNotu } from "../core/esdeger.ts";
 import { judgeWord, norm, numberWordHint } from "../core/grading.ts";
 import { dinleBasligi } from "../core/dinle.ts";
@@ -37,6 +37,8 @@ const anahtarlar = (s: string) => [...new Set(saat12(esNorm(s)).split(" ").filte
  *    cevabında sayı kelimesi ve rakam yoksa kendiliğinden) — yalnızca yazıda
  *  - sayı/gün/ay kelimesi farklıysa "kontrol edemedim" değil yanlış
  */
+/** Kapalı uçlu madde: cevap verilen parçalardan kurulur ya da duyulanın aynısıdır (sıraya koy, boşluk, dikte) */
+export const kapaliMi = (d: Drill): boolean => d.k === "order" || d.k === "gap" || d.k === "pick" || (d.k === "listen_and_respond" && d.accepted.some((a) => norm(a) === norm(d.audio_de)));
 export function drillVerdict(d: Drill, answer: string, typed = true, artikel?: { de: string; art: string }): { kind: "correct" | "wrong" | "unchecked"; best: string; note?: string } {
   if (d.k === "pick") return { kind: "wrong", best: d.opts[d.ans] ?? "" };
   const acc = d.accepted.map((a) => fillName(a, answer));
@@ -55,6 +57,8 @@ export function drillVerdict(d: Drill, answer: string, typed = true, artikel?: {
   const v = ruleVerdict(list, answer);
   if (v.kind === "correct") return { kind: "correct", best, note: v.note };
   if (v.kind === "wrong" && v.note) return { kind: "wrong", best: v.best, note: v.note };
+  // PM P0-6: kapalı uçlu madde (sıraya koy, boşluk, dikte) "denetleyemedi"ye düşmez: kurallar tanımadıysa yanlış
+  if (v.kind === "ask_ai" && kapaliMi(d)) { const y = kapaliYanlis(list, answer, best); return { kind: "wrong", best, ...(y.kind === "wrong" && y.note ? { note: y.note } : {}) }; }
   if (v.kind === "ask_ai") {
     // anahtar kelime (sayı, gün, ay) kümesi hiçbir kabul biçimininkiyle aynı değilse açık bir yanlıştır
     const k = anahtarlar(answer);
