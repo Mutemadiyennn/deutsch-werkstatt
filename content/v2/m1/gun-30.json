@@ -1609,13 +1609,13 @@
     "tr": "Saat yedide, her zamanki gibi.",
     "secenekler": [
      {
-      "de": "Gut, danke, Herr Wimmer!",
-      "tr": "Tamam, teşekkürler Wimmer Bey!",
+      "de": "Okay, um sieben. Danke, Herr Wimmer!",
+      "tr": "Tamam, saat yedide. Teşekkürler Wimmer Bey!",
       "accepted": [
+       "Okay, um sieben. Danke, Herr Wimmer!",
        "Gut, danke, Herr Wimmer!",
        "Gut, danke!",
        "Alles klar, danke!",
-       "Okay, um sieben. Danke, Herr Wimmer!",
        "Danke schön, Herr Wimmer.",
        "Okay, danke.",
        "Alles klar. Danke, Herr Wimmer!",
@@ -1744,15 +1744,15 @@
    },
    { "id": "m1:30:o8", "k": "guided_response", "situation_tr": "Tobi Derya'nın doktor randevusunu soruyor. Derya'nın planına göre cevap ver.", "prompt_de": "Wann ist Derya bei Dr. Weber?",
      "accepted": ["Am Dienstag um zehn Uhr.", "Am Dienstag um zehn.", "Dienstag, zehn Uhr.", "Sie hat am Dienstag um zehn Uhr einen Termin.", "Am Dienstag.", "Sie hat am Dienstag einen Termin.", "Am Dienstag um zehn hat sie einen Termin."] },
-   { "id": "m1:30:o9", "k": "guided_response", "situation_tr": "Tobi cumartesi sabah onda Derya ile markete gitmek istiyor ve sana soruyor. Derya'nın planına bak: Derya cumartesi ne yapıyor? Olmayacağını ve nedenini söyle.", "prompt_de": "Geht Derya am Samstag um zehn mit mir in den Supermarkt?",
+   { "id": "m1:30:o9", "k": "guided_response", "situation_tr": "Tobi cumartesi sabah onda Derya ile markete gitmek istiyor. Derya'nın planına bak. Tobi'ye olmayacağını söyle. Nedenini de ekle.", "prompt_de": "Geht Derya am Samstag um zehn mit mir in den Supermarkt?",
         "accepted": ["Nein, am Samstag schläft sie lange.", "Nein, leider nicht. Am Samstag schläft sie lange.", "Nein, sie schläft am Samstag lange.", "Nein, um zehn nicht. Am Samstag schläft sie lange.", "Leider nicht. Am Samstag schläft Derya lange.", "Nein. Derya schläft am Samstag lange.", "Nein, am Samstag möchte sie lange schlafen."],
-        "why_tr": "Planda yalnız **lange schlafen** yazıyor. Derya için **sie schläft** dersin; günle başlarsan fiil hemen arkasından gelir: **Am Samstag schläft sie lange.**" },
+        "why_tr": "Planda **lange schlafen** yazıyor. Derya için **sie schläft** dersin. **Am Samstag** ile başlarsan **schläft** hemen arkasından gelir: **Am Samstag schläft sie lange.**" },
    { "id": "m1:30:o10", "k": "guided_response", "situation_tr": "Tobi cumartesi markete gitmek istiyor. Ona cumartesi kaça kadar açık olduğunu söyle, sonra onun cumartesi gidip gitmediğini sor.", "prompt_de": "Ist der Supermarkt am Samstag offen?",
         "accepted": ["Ja, am Samstag bis vierzehn Uhr. Gehst du am Samstag?", "Ja, bis vierzehn Uhr. Gehst du am Samstag?", "Am Samstag bis vierzehn Uhr. Gehst du am Samstag?", "Ja, von sieben bis vierzehn Uhr. Gehst du am Samstag?", "Ja, bis vierzehn. Gehst du am Samstag?", "Ja, am Samstag bis vierzehn Uhr. Und gehst du am Samstag?", "Ja, am Samstag bis vierzehn Uhr. Gehst du am Samstag einkaufen?", "Ja, bis zwei Uhr. Gehst du am Samstag?", "Ja, von sieben bis vierzehn Uhr. Und du, gehst du am Samstag?"],
         "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Gehst du am Samstag?**" },
-   { "id": "m1:30:o11", "k": "guided_response", "situation_tr": "Tobi, Derya'nın perşembe işe nasıl geldiğini soruyor. Plandan söyle; nedenini de ekle.", "prompt_de": "Wie kommt Derya am Donnerstag zur Arbeit?",
+   { "id": "m1:30:o11", "k": "guided_response", "situation_tr": "Tobi, Derya perşembe işe nasıl geliyor diye soruyor. Plana bakıp söyle. Nedenini de ekle.", "prompt_de": "Wie kommt Derya am Donnerstag zur Arbeit?",
         "accepted": ["Am Donnerstag fährt sie mit dem Bus. Der Parkplatz ist geschlossen.", "Sie fährt mit dem Bus. Der Parkplatz ist geschlossen.", "Sie fährt am Donnerstag mit dem Bus, der Parkplatz ist geschlossen.", "Mit dem Bus. Der Parkplatz ist am Donnerstag geschlossen.", "Derya fährt am Donnerstag mit dem Bus. Der Parkplatz ist geschlossen.", "Der Parkplatz ist geschlossen. Sie fährt mit dem Bus.", "Mit dem Bus, der Parkplatz ist geschlossen.", "Am Donnerstag fährt sie mit dem Bus, denn der Parkplatz ist geschlossen.", "Sie fährt mit dem Bus, denn der Parkplatz ist geschlossen."],
-        "why_tr": "Planda **mit dem Bus fahren** yazıyor; Derya için **sie fährt** dersin." }
+        "why_tr": "Planda **mit dem Bus fahren** yazıyor. Derya için **sie fährt** dersin." }
   ],
   "yazma": {
    "gorev_tr": "Kendi haftanı üç kısa cümleyle yaz. Her cümleye bir günle başla.",

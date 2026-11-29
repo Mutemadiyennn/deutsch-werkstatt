@@ -1508,9 +1508,9 @@
     ],
     "why_tr": "Önce teşekkür et. Sonra **leider** ile kısa bir sebep söyle."
    },
-   { "id": "m1:33:o5", "k": "guided_response", "situation_tr": "Tobi, Derya'nın ne zaman kutlama yaptığını soruyor. Günü ve saati tek cümlede söyle; Derya kendinden söz ediyor, sen onu anlat.", "prompt_de": "Wann feiert Derya?",
+   { "id": "m1:33:o5", "k": "guided_response", "situation_tr": "Tobi, Derya ne zaman kutlama yapıyor diye soruyor. Derya'nın yazdığını Tobi'ye anlat. Günü ve saati tek cümlede söyle.", "prompt_de": "Wann feiert Derya?",
         "accepted": ["Sie feiert am Samstag ab drei Uhr.", "Am Samstag feiert sie ab drei Uhr.", "Derya feiert am Samstag ab drei Uhr.", "Sie feiert am Samstag ab drei.", "Am Samstag ab drei Uhr feiert sie.", "Derya feiert am Samstag ab drei."],
-        "why_tr": "Derya **feiere** yazıyor; sen onun için **sie feiert** dersin ve iki bilgiyi birleştirirsin." },
+        "why_tr": "Derya **feiere** yazıyor. Sen onun için **sie feiert** dersin. Günü ve saati aynı cümleye koyarsın." },
    { "id": "m1:33:o6", "k": "guided_response", "situation_tr": "Tobi senin de kutlamaya gelip gelmediğini soruyor. Geldiğini söyle ve pastayı sevdiğini ekle.", "prompt_de": "Kommst du auch zu Derya?",
         "accepted": ["Ja, ich komme auch. Ich esse gern Kuchen.", "Ja, klar! Ich esse gern Kuchen.", "Ja, ich komme. Es gibt Kuchen, und ich esse gern Kuchen.", "Ja, ich komme auch. Ich esse sehr gern Kuchen.", "Ja, gern! Ich esse gern Kuchen.", "Ja, ich komme gern. Ich esse gern Kuchen.", "Ja, ich komme. Ich esse gern Kuchen.", "Ja, klar. Ich esse gern Kuchen.", "Ja! Ich esse sehr gern Kuchen."],
         "why_tr": "Kendi cevabını verdin: **Ich esse gern Kuchen.**" },

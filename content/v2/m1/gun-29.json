@@ -1875,12 +1875,12 @@
    },
    { "id": "m1:29:o6", "k": "guided_response", "situation_tr": "Şef Tobi'yi soruyor. Tobi'nin mesajına göre cevap ver.", "prompt_de": "Wo ist Tobi heute?",
      "accepted": ["Tobi ist krank.", "Er ist krank.", "Er ist krank. Er geht in die Sprechstunde.", "Er ist krank. Sein Hals tut weh.", "Tobi ist krank. Er hat Schnupfen.", "Er ist beim Arzt.", "Er ist krank. Er ist beim Arzt.", "Tobi ist krank. Er ist beim Arzt."] },
-   { "id": "m1:29:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin yarın gelip gelmeyeceğini soruyor. Tobi kendinden söz ediyor; sen onu şefe anlat. Bugün hasta olduğunu da söyle.", "prompt_de": "Kommt er morgen?",
+   { "id": "m1:29:o7", "k": "guided_response", "situation_tr": "Şef, Tobi yarın geliyor mu diye soruyor. Tobi'nin yazdığını şefe anlat. Bugün hasta olduğunu da söyle.", "prompt_de": "Kommt er morgen?",
         "accepted": ["Er kommt morgen vielleicht wieder. Heute ist er krank.", "Vielleicht kommt er morgen wieder. Heute ist er krank.", "Morgen kommt er vielleicht wieder. Heute ist er krank.", "Heute ist er krank. Morgen kommt er vielleicht wieder.", "Tobi ist heute krank. Er kommt morgen vielleicht wieder.", "Er ist heute krank. Vielleicht kommt er morgen wieder.", "Er ist heute krank. Er kommt vielleicht morgen.", "Heute ist er krank, aber morgen kommt er vielleicht wieder.", "Er ist heute krank. Morgen kommt er vielleicht."],
-        "why_tr": "Tobi **Morgen komme ich** diyor; sen onun için **er kommt** dersin." },
-   { "id": "m1:29:o8", "k": "guided_response", "situation_tr": "Derya, Tobi'nin bu sabah nereye gittiğini soruyor. Tobi kendinden söz ediyor; sen onu anlat ve saati de söyle.", "prompt_de": "Wohin geht Tobi heute?",
+        "why_tr": "Tobi **Morgen komme ich** diyor. Sen onun için **er kommt** dersin." },
+   { "id": "m1:29:o8", "k": "guided_response", "situation_tr": "Derya, Tobi bu sabah nereye gidiyor diye soruyor. Tobi'nin yazdığını Derya'ya anlat. Saati de söyle.", "prompt_de": "Wohin geht Tobi heute?",
         "accepted": ["Er geht um acht in die Sprechstunde.", "Um acht geht er in die Sprechstunde.", "Tobi geht um acht Uhr in die Sprechstunde.", "Er geht um acht Uhr in die Sprechstunde.", "Um acht Uhr geht Tobi in die Sprechstunde.", "Er geht heute um acht in die Sprechstunde.", "Er geht um acht zum Arzt.", "Um acht geht er zum Arzt."],
-        "why_tr": "Tobi **gehe** yazıyor; sen onun için **er geht** dersin." },
+        "why_tr": "Tobi **gehe** yazıyor. Sen onun için **er geht** dersin." },
    { "id": "m1:29:o9", "k": "guided_response", "situation_tr": "Derya Tobi'nin neyi olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Tobi?",
      "accepted": ["Er hat Schnupfen und sein Hals tut weh.", "Er hat Schnupfen.", "Schnupfen. Und sein Hals tut weh.", "Tobi hat Schnupfen.", "Er ist krank. Er hat Schnupfen.", "Er hat Schnupfen. Sein Hals tut weh.", "Er hat Schnupfen und Halsschmerzen."] }
   ]
