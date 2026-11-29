@@ -12,11 +12,11 @@ import { useApp } from "../state.ts";
 import type { Hakkimda } from "../core/persona.ts";
 
 export function HakkimdaEkrani() {
-  const { toast } = useApp();
+  const { sonuc } = useApp();
   const [v, setV] = useState<Hakkimda | null>(null);
   useEffect(() => { void hakkimdaYukle().then(setV); }, []);
   if (!v) return null;
-  const kaydet = async () => { try { setV(await hakkimdaKaydet(v)); toast("Kaydedildi. Yalnız bu telefonda."); } catch { toast("Kaydedilemedi; tekrar dene."); } };
+  const kaydet = async () => { try { setV(await hakkimdaKaydet(v)); sonuc("Kaydedildi. Yalnız bu telefonda."); } catch { sonuc("Kaydedilemedi.", { hata: true, tekrar: () => void kaydet() }); } };
   return (
     <section class="stack" data-test="hakkimda">
       <TopBar title="Kendim hakkında" back="#/ben" />

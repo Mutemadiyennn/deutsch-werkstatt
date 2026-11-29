@@ -125,9 +125,13 @@ export interface AppCtx {
   placement: Assessment | undefined;
   refreshPlacement: () => Promise<void>;
   api: Api;
+  /** BİLGİ: yalnız sekme sayfalarında, kısa süre (PM-186 K2) */
   toast: (msg: string) => void;
+  /** İŞLEM SONUCU: çağrıldığı ekranda (tam ekran dahil); hata kendiliğinden kapanmaz, "Tekrar dene" taşır (#343) */
+  sonuc: (msg: string, o?: SonucSecenek) => void;
   route: Route;
 }
+export type SonucSecenek = { hata?: boolean; tekrar?: () => void };
 export const Ctx = createContext<AppCtx | null>(null);
 export function useApp(): AppCtx {
   const c = useContext(Ctx);

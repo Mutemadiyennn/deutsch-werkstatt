@@ -21,7 +21,7 @@ export function ProfileView() {
   useEffect(() => { void persistState().then(setPersist).catch(() => {}); }, []);
   const [, tick] = useState(0);
   useEffect(() => onAiState(() => tick((n) => n + 1)), []); // sağlayıcı yoklaması sonrası yeniden çiz
-  const { profile, setProfile, index, api, toast, user, route } = useApp();
+  const { profile, setProfile, index, api, sonuc, user, route } = useApp();
   // Ben'deki "Fotoğraf rafı bağlı değil → bağla" satırı (`#/ben/ayarlar/raf`) uzun sayfanın başına değil, doğrudan
   // Medya rafı kartına iner (#208 PM finali takip d). Üstteki kartlar (Kullanımım) sonradan dolar; iOS WebKit'te kaydırma
   // çapası olmadığından kart aşağı itilir (inceleme #224 P1-1): sayfa boyu değiştikçe 2 sn boyunca yeniden hizalanır,
@@ -55,10 +55,12 @@ export function ProfileView() {
   const adKaydet = (v: string) => { adBekleyen.current = null; const ad = v.trim() || undefined; if (ad !== son.current.displayName) void save((p) => { p.displayName = ad; }, true); };
   // ekrandan bekleme dolmadan çıkılırsa yazılan ad yine kaydedilir
   useEffect(() => () => { clearTimeout(adZaman.current); if (adBekleyen.current !== null) adKaydet(adBekleyen.current); }, []);
+  const uidKopyala = (uid: string): void => void (navigator.clipboard ? navigator.clipboard.writeText(uid) : Promise.reject(new Error("pano yok")))
+    .then(() => sonuc("Hesap kimliği kopyalandı."), () => sonuc("Kopyalanamadı; kimliği seçip de kopyalayabilirsin.", { hata: true, tekrar: () => uidKopyala(uid) }));
   const save = (f: (p: Profile) => void, sessiz = false) => {
     const is = sira.current.then(async () => {
       const n = structuredClone(son.current); f(n);
-      try { await setProfile(n); son.current = n; if (!sessiz) toast("Kaydedildi"); } catch { toast("Geçersiz değer; kaydedilmedi."); }
+      try { await setProfile(n); son.current = n; if (!sessiz) sonuc("Kaydedildi"); } catch { sonuc("Geçersiz değer; kaydedilmedi.", { hata: true, tekrar: () => save(f, sessiz) }); }
     });
     sira.current = is.catch(() => {});
     return is;
@@ -188,7 +190,7 @@ export function ProfileView() {
         {/* Hesap kimliği (UID): sunucu izin listesine (ALLOWED_UIDS) proje sahibi ekler; ekran görüntüsü testlerinde maskelenir */}
         {user && <div class="row" style={{ flexWrap: "nowrap", marginBottom: 8 }}>
           <span class="small grow" style={{ minWidth: 0, overflowWrap: "anywhere" }}>Hesap kimliği: <code data-test="uid" class="selectable" style={{ userSelect: "text", WebkitUserSelect: "text" }}>{user.uid}</code></span>
-          <button class="btn sm" data-test="uid-kopyala" onClick={() => (navigator.clipboard ? navigator.clipboard.writeText(user.uid) : Promise.reject()).then(() => toast("Hesap kimliği kopyalandı."), () => toast("Kopyalanamadı; kimliği seçip kopyala."))}>Kopyala</button>
+          <button class="btn sm" data-test="uid-kopyala" onClick={() => uidKopyala(user.uid)}>Kopyala</button>
         </div>}
         <div class="row">
           <a class="btn sm" href="#/onboarding">Kurulumu yeniden yap</a>

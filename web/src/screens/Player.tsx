@@ -391,8 +391,8 @@ function ListeningItem({ li, progress, onDone }: { li: Scenario["listening"][num
 }
 /** Kelimeye dokun → kişisel listeye (pasif eksik, puan düşmez) */
 function TapLine({ de }: { de: string }) {
-  const { toast } = useApp();
-  return <div class="de-lg" lang="de">{de.split(/(\s+)/).map((w) => /\s/.test(w) ? w : <span role="button" tabIndex={0} style={{ cursor: "pointer" }} onClick={async () => { const clean = w.replace(/[.,!?;:„“"]/g, ""); await addPersonal({ id: `tap:${clean}`, de: clean, at: new Date().toISOString(), source: "tap" }); haptic("selection"); toast(`„${clean}“ listene eklendi`); }}>{w}</span>)}</div>;
+  const { sonuc } = useApp();
+  return <div class="de-lg" lang="de">{de.split(/(\s+)/).map((w) => /\s/.test(w) ? w : <span role="button" tabIndex={0} style={{ cursor: "pointer" }} onClick={async () => { const clean = w.replace(/[.,!?;:„“"]/g, ""); await addPersonal({ id: `tap:${clean}`, de: clean, at: new Date().toISOString(), source: "tap" }); haptic("selection"); sonuc(`„${clean}“ listene eklendi`); }}>{w}</span>)}</div>;
 }
 /** Shadowing: dinle → söyle → kelime kelime karşılaştır */
 function ShadowBtn({ de, label }: { de: string; label?: boolean }) {

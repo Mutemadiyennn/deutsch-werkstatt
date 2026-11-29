@@ -244,14 +244,20 @@ export function ActionBar({ children }: { children: ComponentChildren }) {
     app.classList.add("hasbar");
     // içerik eylem çubuğunun altında kalmasın: yükseklik ölçülür (cevap alanı + harf şeridi gibi yüksek çubuklar için)
     // aynı ölçü yeniden yazılmaz (gözlemci içinden gereksiz düzen değişikliği yok; KAPI-İŞ 7118350740)
-    let son = "";
-    const ro = typeof ResizeObserver !== "undefined" && ref.current ? new ResizeObserver(() => {
+    // bildirim (.app'in kardeşi) eylem çubuğunun tam yüksekliğini kökten okur: --bildirim-ab (#343 P1-2; .app'teki değişken ona miras gelmez)
+    const kok = document.documentElement;
+    let son = "", sonKok = "";
+    const olc = () => {
       if (!ref.current) return;
-      const h = `${Math.ceil(ref.current.getBoundingClientRect().height) - 12}px`;
+      const tam = Math.ceil(ref.current.getBoundingClientRect().height);
+      const h = `${tam - 12}px`, k = `${tam}px`;
       if (h !== son) { son = h; app.style.setProperty("--actionbar-h", h); }
-    }) : null;
+      if (k !== sonKok) { sonKok = k; kok.style.setProperty("--bildirim-ab", k); }
+    };
+    olc();
+    const ro = typeof ResizeObserver !== "undefined" && ref.current ? new ResizeObserver(olc) : null;
     if (ro && ref.current) ro.observe(ref.current);
-    return () => { ro?.disconnect(); app.classList.remove("hasbar"); app.style.removeProperty("--actionbar-h"); };
+    return () => { ro?.disconnect(); app.classList.remove("hasbar"); app.style.removeProperty("--actionbar-h"); kok.style.removeProperty("--bildirim-ab"); };
   }, []);
   return <div class="actionbar" ref={ref}><div>{children}</div></div>;
 }
