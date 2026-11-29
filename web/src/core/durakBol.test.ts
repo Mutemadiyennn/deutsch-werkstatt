@@ -9,9 +9,10 @@ import { join } from "node:path";
 import { genelAdlarAyikla, kumeDizini } from "@dw/shared";
 import { loadContent, ROOT } from "../../../content/tools/load.ts";
 import { planGun, politikaHatalari, POLITIKA, type Adim, type Durak, type GunPlani } from "./akis.ts";
-import { baglar, BOLME, bolmeNoktalari, durakParcalari, kayitBol, parcaPayi, planBol } from "./durakBol.ts";
+import { baglar, BOLME, bolmeNoktalari, durakParcalari, kayitBol, kayitGoc, parcaPayi, planBol } from "./durakBol.ts";
 import { halkaOzeti, ilerle, simdiki, yeniKayit, type AkisKaydi } from "./akisKayit.ts";
-import { gunSonuDurumu, XP, type Ilerleme } from "./gun.ts";
+import { gunSonuDurumu, seri, XP, XP_BOS, xpEkle, xpGocEkle, yerelGun, type Ilerleme } from "./gun.ts";
+import { akisOzeti } from "../services/akisOzet.ts";
 import { akisDersBitti } from "./onceki.ts";
 
 const c = loadContent();
@@ -199,5 +200,97 @@ describe("PM-192 göç: cihazdaki eski kayıt", () => {
       ?? p.duraklar.find((d) => d.tur === "halka" && d.bolum?.no === 2)!;
     const o = halkaOzeti(yeniKayit(p), ikinci);
     expect(o.length).toBeGreaterThan(0);
+  });
+});
+
+describe("PM-192 göç sağlamlığı (PM P2-a): hiçbir kayıtta istisna yok, kanıt silinmez", () => {
+  const p2 = eskiPlan.get(2)!;
+  const i = p2.duraklar.findIndex((d) => d.tur === "halka" && d.adimlar.length > 30);
+  const tam: AkisKaydi = { ...yeniKayit(p2), durak: i, adim: 15, biten: p2.duraklar.slice(0, i).map((d) => d.id), sonuclar: [{ adim: "x", kart: "k", dogru: true }], geri: { [p2.duraklar[i]!.id]: ["k1"] } };
+  const oynanir = (k: AkisKaydi | null) => { expect(k).not.toBeNull(); expect(() => { simdiki(k!); akisOzeti(k!); halkaOzeti(k!, k!.plan.duraklar[Math.min(k!.durak, k!.plan.duraklar.length - 1)]!); ilerle(k!, []); }).not.toThrow(); expect(simdiki(k!)).not.toBeNull(); };
+  const sil = (alan: keyof AkisKaydi) => { const k = { ...tam } as Record<string, unknown>; delete k[alan]; return k; };
+
+  it("eksik alan (biten, geri, sonuclar, adim, durak) boş sayılır; göç olağan sürer ve yazılır", () => {
+    for (const alan of ["biten", "geri", "sonuclar", "adim", "durak"] as const) {
+      const g = kayitGoc(sil(alan));
+      expect(g.durum, alan).toBe("bolundu"); expect(g.yaz).toBe(true); expect(g.yedek).toBe(false);
+      oynanir(g.kayit);
+    }
+    const g = kayitGoc(sil("biten"));
+    expect(g.kayit!.biten.length).toBeGreaterThan(0);  // yarım durağın önceki parçaları
+    expect(g.kayit!.sonuclar).toEqual(tam.sonuclar);
+    // geri yoksa: aynı madde
+    expect(simdiki(kayitGoc(sil("geri")).kayit!)!.adim.id).toBe(simdiki(kayitBol({ ...tam, geri: {} }).kayit)!.adim.id);
+  });
+  it("yanlış türde alan: göç YAZMAZ, yedek ister; durak bölünmemiş konumdan düştüğü parçanın başından açılır", () => {
+    const parcaBasi = (() => { const y = kayitBol(tam).kayit; return { durak: y.durak, ilk: y.plan.duraklar[y.durak]!.adimlar[0]!.id }; })();
+    const ornek: Record<string, unknown>[] = [
+      { ...tam, biten: "dil:x" }, { ...tam, biten: [1, null] }, { ...tam, geri: ["k1"] }, { ...tam, geri: { h: "k1" } },
+      { ...tam, sonuclar: { 0: 1 } }, { ...tam, sonuclar: [...tam.sonuclar, null] }, { ...tam, adim: "15" }, { ...tam, adim: NaN }, { ...tam, adim: -3 }, { ...tam, adim: 9999 },
+      { ...tam, durak: "3" }, { ...tam, durak: 999 }, { ...tam, durak: 1.5 }
+    ];
+    for (const h of ornek) {
+      const g = kayitGoc(h);
+      expect(g.durum, JSON.stringify(h, (k, v) => (k === "plan" ? "…" : v))).toBe("bozuk");
+      expect(g.yaz).toBe(false); expect(g.yedek).toBe(true);
+      oynanir(g.kayit);
+      expect(g.kayit!.adim).toBe(0);
+    }
+    // adım bozuk, durak sağlam: yarım durağın ilk parçası; adım sağlam, başka alan bozuk: düştüğü parçanın başı
+    expect(kayitGoc({ ...tam, adim: "15" }).kayit!.durak).toBe(i);
+    const g = kayitGoc({ ...tam, geri: ["k1"] });
+    expect(g.kayit!.durak).toBe(parcaBasi.durak); expect(simdiki(g.kayit!)!.adim.id).toBe(parcaBasi.ilk);
+    // geçerli sonuçlar korunur (yedek ayrıca hepsini saklar)
+    expect(kayitGoc({ ...tam, sonuclar: [...tam.sonuclar, null] }).kayit!.sonuclar).toEqual(tam.sonuclar);
+    // durak bozuksa biten olmayan ilk durak
+    expect(kayitGoc({ ...tam, durak: "x" }).kayit!.plan.duraklar[kayitGoc({ ...tam, durak: "x" }).kayit!.durak]!.bolum?.kaynak ?? "").toBe(p2.duraklar[i]!.id);
+  });
+  it("boş nesne, gelecekteki sürüm, yarım yazılmış plan, çöp: kayıt kullanılmaz (yeni plan), yedeklenir; istisna yok", () => {
+    const yarim = { ...tam, plan: { ...p2, duraklar: [...p2.duraklar.slice(0, 2), { id: "h9", tur: "halka" }] } };
+    const yarim2 = { ...tam, plan: { ...p2, duraklar: p2.duraklar.map((d, n) => (n === i ? { ...d, adimlar: [...d.adimlar.slice(0, 3), { id: "a" }] } : d)) } };
+    for (const h of [{}, { ...tam, surum: 2 }, { surum: 1 }, { surum: 1, plan: null }, { surum: 1, plan: { gun: 2, duraklar: [] } }, yarim, yarim2, "çöp", 42, [], [tam]] as unknown[]) {
+      let g!: ReturnType<typeof kayitGoc>;
+      expect(() => { g = kayitGoc(h); }).not.toThrow();
+      expect(g.durum).toBe("yabanci"); expect(g.kayit).toBeNull(); expect(g.yedek).toBe(true); expect(g.yaz).toBe(false);
+    }
+    expect(kayitGoc(null)).toMatchObject({ durum: "yok", yedek: false });
+    expect(kayitGoc(undefined)).toMatchObject({ durum: "yok", yedek: false });
+  });
+  it("zaten parçalı (ya da daha yeni bölme sürümü) kayda göç dokunmaz; alanı eksikse boş, bozuksa parça başı", () => {
+    const y = kayitBol(tam).kayit;
+    expect(kayitGoc(y)).toMatchObject({ durum: "bolunmus", yaz: false, yedek: false, tamamlanan: [] });
+    expect(kayitGoc(y).kayit!.adim).toBe(y.adim);
+    const ileri = { ...y, plan: { ...y.plan, bolum: 2 } };
+    expect(kayitGoc(ileri)).toMatchObject({ durum: "bolunmus", yaz: false });
+    oynanir(kayitGoc(ileri).kayit);
+    const b = kayitGoc({ ...y, biten: 7 });
+    expect(b).toMatchObject({ durum: "bozuk", yaz: false, yedek: true }); oynanir(b.kayit); expect(b.kayit!.adim).toBe(0);
+  });
+  it("Bugün/Yol özeti (akisOzetleri) göçlü kayıttan: Akış'ın yazacağı kayıtla aynı parça ve 'durak k/N'", () => {
+    const o = akisOzeti(kayitGoc(tam).kayit!), a = akisOzeti(kayitBol(tam).kayit);
+    expect(o).toEqual(a);
+    expect(o.duraklar.length).toBeGreaterThan(p2.duraklar.length);
+    expect(o.duraklar[o.durak]!.title_tr).toMatch(/ \d+\/\d+$/);
+  });
+  it("göç bozuk kayıtta da puan payını en çok bir kez önerir (tamamlanan yalnız yarım durağın önceki parçaları)", () => {
+    const g = kayitGoc({ ...tam, geri: ["k1"] });
+    const d = g.kayit!.plan.duraklar[g.kayit!.durak]!;
+    expect(g.tamamlanan.map((x) => x.bolum!.no)).toEqual(Array.from({ length: d.bolum!.no - 1 }, (_, n) => n + 1));
+  });
+});
+
+describe("PM-192 göç puanı (PM P2-b): tarihsiz; seri ve bugünkü puan değişmez, toplam tutarlı", () => {
+  it("göç payı yalnız toplama: gunler, seri ve dondurulan aynı; durak bitince toplam 10", () => {
+    const bugun = new Date("2026-12-02T10:00:00"), dun = new Date("2026-12-01T10:00:00");
+    const once = { ...xpEkle(XP_BOS, 20, dun), dondurulan: ["2026-11-30"] };
+    const sonra = xpGocEkle(once, 4);
+    expect(sonra.gunler).toEqual(once.gunler); expect(sonra.dondurulan).toEqual(once.dondurulan);
+    expect(sonra.gunler[yerelGun(bugun)] ?? 0).toBe(0);
+    expect(seri(sonra, bugun)).toBe(seri(once, bugun));
+    expect(sonra.toplam).toBe(once.toplam + 4);
+    // durağın kalan parçaları sonra gerçekten yapılınca: 4 (göç) + 3 + 3 = 10
+    const d = { bolum: { kaynak: "h", no: 1, toplam: 3 } };
+    const son = xpEkle(xpEkle(sonra, parcaPayi({ bolum: { ...d.bolum, no: 2 } }, XP.adim), bugun), parcaPayi({ bolum: { ...d.bolum, no: 3 } }, XP.adim), bugun);
+    expect(son.toplam - once.toplam).toBe(XP.adim);
   });
 });

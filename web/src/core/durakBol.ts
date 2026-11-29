@@ -146,6 +146,70 @@ export function kayitBol(k: AkisKaydi, pol: BolmePolitikasi = BOLME): { kayit: A
   return { kayit: { ...k, plan, durak, adim, biten, geri }, tamamlanan, degisti: true };
 }
 
+/**
+ * Cihazdan okunan akış kaydının güvenli göçü (PM-192 yayın öncesi, PM P2-a/c). Hiçbir girdide istisna fırlatmaz; saf ve belirlenimci
+ * (Bugün/Yol özeti ve Akış aynı sonucu görür).
+ *  - `yok`: kayıt yok. `yabanci`: tanınmayan sürüm ya da oynanamaz plan (yarım yazılmış); kayıt kullanılmaz, çağıran ESKİSİNİ yedekler
+ *    (`gocYedekAnahtar`) ve yeni plan kurar: kanıt silinmez.
+ *  - Eksik alan (`biten`, `geri`, `sonuclar`, `adim` yok) boş sayılır (`durak` yoksa biten olmayan ilk durak); göç olağan sürer.
+ *  - Yanlış türde alan (`bozuk`): göç kaydı YAZMAZ (`yaz: false`, çağıran yedekler); bellekteki kayıt güvenli açılır: konum bölünmemiş
+ *    konumdan düştüğü parçanın başına (konum da bozuksa biten olmayan ilk durağın ilk parçası). Sonuçlardan yalnız geçerli olanlar.
+ *  - Puan kararı burada değil: `tamamlanan`ın payını çağıran tarihsiz yazar (`gocXpVer`).
+ */
+export type GocDurumu = "yok" | "yabanci" | "bolunmus" | "bolundu" | "bozuk";
+export interface Goc { durum: GocDurumu; kayit: AkisKaydi | null; tamamlanan: Durak[]; /** göçün sonucu cihaza yazılsın mı */ yaz: boolean; /** eski kayıt yedeklensin mi */ yedek: boolean }
+export const gocYedekAnahtar = (gun: number) => `goc:akis:${gun}`;
+
+const nesne = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const dizi = (x: unknown): x is unknown[] => Array.isArray(x);
+const sayi = (x: unknown) => typeof x === "number" && Number.isInteger(x) && x >= 0;
+const metin = (x: unknown): x is string => typeof x === "string";
+function adimGecerli(a: unknown): boolean { return nesne(a) && metin(a.id) && metin(a.tur) && dizi(a.kartlar) && typeof a.sn === "number" && Number.isFinite(a.sn); }
+function durakGecerli(d: unknown): boolean { return nesne(d) && metin(d.id) && metin(d.tur) && metin(d.title_tr) && dizi(d.adimlar) && d.adimlar.every(adimGecerli); }
+/** Plan oynanabilir mi: her durak ve adım okunabilir (yarım yazılmış kayıt değil) */
+export function planGecerli(p: unknown): p is GunPlani { return nesne(p) && typeof p.gun === "number" && dizi(p.duraklar) && p.duraklar.length > 0 && p.duraklar.every(durakGecerli); }
+
+export function kayitGoc(ham: unknown, pol: BolmePolitikasi = BOLME): Goc {
+  const yok: Goc = { durum: "yok", kayit: null, tamamlanan: [], yaz: false, yedek: false };
+  if (ham === null || ham === undefined) return yok;
+  const yabanci: Goc = { ...yok, durum: "yabanci", yedek: true };
+  try {
+    if (!nesne(ham) || ham.surum !== 1 || !planGecerli(ham.plan)) return yabanci;
+    const plan = ham.plan;
+    let bozuk = false;
+    // alanlar: yoksa boş; yanlış türdeyse bozuk (geçerli kısmı alınır)
+    const biten = ham.biten === undefined ? [] : dizi(ham.biten) ? ham.biten.filter(metin) : [];
+    if (ham.biten !== undefined && (!dizi(ham.biten) || biten.length !== ham.biten.length)) bozuk = true;
+    const geri: Record<string, string[]> = {};
+    if (ham.geri !== undefined) {
+      if (!nesne(ham.geri)) bozuk = true;
+      else for (const [id, v] of Object.entries(ham.geri)) { if (dizi(v) && v.every(metin)) geri[id] = v as string[]; else bozuk = true; }
+    }
+    const sonucGecerli = (r: unknown) => nesne(r) && metin(r.adim) && metin(r.kart) && typeof r.dogru === "boolean";
+    const sonuclar = (ham.sonuclar === undefined ? [] : dizi(ham.sonuclar) ? ham.sonuclar.filter(sonucGecerli) : []) as AkisKaydi["sonuclar"];
+    if (ham.sonuclar !== undefined && (!dizi(ham.sonuclar) || sonuclar.length !== ham.sonuclar.length)) bozuk = true;
+    // konum: durak plan boyunu aşamaz (= boy: gün bitti); adım durağın adımlarını (+ "bir kez daha") aşamaz
+    const n = plan.duraklar.length;
+    const ilkAcik = () => { const i = plan.duraklar.findIndex((d) => !biten.includes(d.id)); return i < 0 ? n : i; };
+    let durak = ham.durak === undefined ? ilkAcik() : sayi(ham.durak) && (ham.durak as number) <= n ? (ham.durak as number) : -1;
+    if (durak < 0) { bozuk = true; durak = ilkAcik(); }
+    const d0 = plan.duraklar[durak];
+    const sinir = d0 ? d0.adimlar.length + (geri[d0.id]?.length ?? 0) : 0;
+    let adim = ham.adim === undefined ? 0 : sayi(ham.adim) && (ham.adim as number) <= Math.max(sinir, 0) ? (ham.adim as number) : -1;
+    if (adim < 0) { bozuk = true; adim = 0; }
+    const k: AkisKaydi = { ...(ham as unknown as AkisKaydi), plan, durak, adim, biten, geri, sonuclar };
+    if (plan.bolum) {
+      // zaten parçalı (ya da daha yeni bir bölme sürümü): göç dokunmaz; bozuksa konum parça başına
+      return { durum: bozuk ? "bozuk" : "bolunmus", kayit: bozuk ? { ...k, adim: 0 } : k, tamamlanan: [], yaz: false, yedek: bozuk };
+    }
+    const g = kayitBol(k, pol);
+    if (!bozuk) return { durum: "bolundu", kayit: g.kayit, tamamlanan: g.tamamlanan, yaz: true, yedek: false };
+    return { durum: "bozuk", kayit: { ...g.kayit, adim: 0 }, tamamlanan: g.tamamlanan, yaz: false, yedek: true };
+  } catch {
+    return yabanci;
+  }
+}
+
 /** Parçanın puan payı: durağın puanı parçalara bölünür (toplam aynı; 10 → 4+3+3) */
 export function parcaPayi(d: Pick<Durak, "bolum">, toplam: number): number {
   if (!d.bolum || d.bolum.toplam < 2) return toplam;

@@ -6,7 +6,7 @@
  */
 import type { LearnerItem } from "@dw/shared";
 import { getMeta } from "../data/db.ts";
-import type { AkisKaydi } from "../core/akisKayit.ts";
+import { kayitGoc } from "../core/durakBol.ts";
 import { akisAnahtar } from "../core/akisKayit.ts";
 import { akisDersBitti, oncekiKume, type OncekiKume } from "../core/onceki.ts";
 import { loadIndex, loadKesin, loadM1Gun } from "./content.ts";
@@ -29,7 +29,7 @@ export async function oncekiBilinen(day: number, items: ReadonlyMap<string, Lear
     if (atlanan.has(g.day)) continue;
     try {
       const d = await loadM1Gun(g.day);
-      const akis = await getMeta<AkisKaydi>(akisAnahtar(g.day));
+      const akis = kayitGoc(await getMeta<unknown>(akisAnahtar(g.day))).kayit;   // PM-192: göçlü ve güvenli (bozuk kayıt patlatmaz)
       for (const id of d.dersler) if (hepsi || (await dersBitti(id)) || (akis && akisDersBitti(akis, id))) biten.push(id);
     } catch { /* gün yüklenemedi: dersleri bilinmez sayılır */ }
   }

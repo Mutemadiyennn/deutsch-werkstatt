@@ -4,6 +4,9 @@ Cihazda BÖLÜNMEMİŞ (eski biçim) akış kaydı varken yeni kod açılır:
   - akış, kaldığı maddenin düştüğü parçadan sürer (aynı madde; parça kimliği `<halka>/<n>`); önceki parçalar biter
   - kayıt bir kez çevrilir (plan.bolum = 1); hiçbir sonuç silinmez; puan yalnız göçle biten parçaların payı kadar artar, ikinci açılışta artmaz
   - Bugün: kaldığın yer parçanın adıyla ("Ad 2/3"), durak sayacı parçalı plandan; 1. gün kapalı kalır
+  - PM P2-c: Akış'a GİRMEDEN Bugün aynı parçayı ve doğru "durak k/N"yi gösterir (özet saf göçle; Bugün kaydı yazmaz)
+  - PM P2-b: göç seriyi, bugünkü puanı, bugünkü dakikayı ve bugünkü adım kaydını değiştirmez (pay tarihsiz, yalnız toplamda)
+  - PM P2-a: bozuk / eksik / tanınmayan kayıtla da akış açılır (hata ekranı yok); bozuk kayıt yazılmadan önce yedeklenir
   python3 tests/e2e/v2_durak_goc.py [--browser webkit] [--device "iPhone 15"] [--scheme dark] [--shots DIR]
 """
 import re
@@ -32,8 +35,48 @@ ESKI = """(k) => {
   const adim = p1.adimlar.length + 2;
   return { eski: { surum: 1, plan, durak: i, adim, sonuclar: [{ adim: plan.duraklar[i].adimlar[0].id, kart: 'lx:test', dogru: true }], geri: {}, biten: plan.duraklar.slice(0, i).map((d) => d.id) },
     hedefAdim: plan.duraklar[i].adimlar[adim].id, hedefDurak: plan.duraklar[i].id + '/2', ilkParca: p1.id, kaynak: plan.duraklar[i].id,
-    pay: Math.floor(10 / p1.bolum.toplam) + (1 <= 10 % p1.bolum.toplam ? 1 : 0), toplam: k.plan.duraklar.length, baslik: p1.title_tr.replace(/ 1\\/(\\d+)$/, ' 2/$1') };
+    pay: Math.floor(10 / p1.bolum.toplam) + (1 <= 10 % p1.bolum.toplam ? 1 : 0), toplam: k.plan.duraklar.length, sira: k.plan.duraklar.findIndex((p) => p.id === plan.duraklar[i].id + '/2') + 1, baslik: p1.title_tr.replace(/ 1\\/(\\d+)$/, ' 2/$1') };
 }"""
+
+SAYAC = """async () => { const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
+  const al = (k) => new Promise((ok) => { const t = d.transaction('meta').objectStore('meta').get(k); t.onsuccess = () => ok(t.result && t.result.value); });
+  const n = new Date(), g = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+  const xp = (await al('xp')) || { gunler: {} }, ku = (await al('kullanim:' + g)) || { olaylar: [] }; d.close();
+  return { gunler: JSON.stringify(xp.gunler || {}), bugun_xp: (xp.gunler || {})[g] || 0, bugun_bitti: (ku.olaylar || []).filter((o) => o.t === 'bitti').length };
+}"""
+
+def sayaclar(pg):
+    """seri ve bugünkü dakika durum çubuğundan (öğrencinin gördüğü), bugünkü puan ve adım kaydı cihazdan"""
+    pg.wait_for_selector("[data-test=durum-seri]", timeout=20000)
+    x = pg.evaluate(SAYAC)
+    x["seri"] = pg.get_attribute("[data-test=durum-seri]", "aria-label")
+    x["dk"] = pg.get_attribute("[data-test=durum-dk]", "aria-label")
+    return x
+
+def bozuklar(pg, base, s):
+    """PM P2-a: eksik, yanlış türde, boş, gelecekteki sürüm ve yarım yazılmış kayıtla akış açılır; bozuk kayıt yedeklenir"""
+    e = s["eski"]
+    yarim = {**e, "plan": {**e["plan"], "duraklar": e["plan"]["duraklar"][:2] + [{"id": "h9", "tur": "halka"}]}}
+    durumlar = [
+        ("biten eksik", {k: v for k, v in e.items() if k != "biten"}, False),
+        ("geri eksik", {k: v for k, v in e.items() if k != "geri"}, False),
+        ("geri yanlış türde", {**e, "geri": ["lx:test"]}, True),
+        ("adim yanlış türde", {**e, "adim": "7"}, True),
+        ("boş nesne", {}, True),
+        ("gelecekteki sürüm", {**e, "surum": 2}, True),
+        ("yarım yazılmış plan", yarim, True),
+    ]
+    for ad, kayit, yedek in durumlar:
+        pg.evaluate(YAZ, ["goc:akis:2", None])
+        pg.evaluate(YAZ, ["akis:2", kayit])
+        pg.goto(base + "#/today"); pg.reload(); pg.wait_for_selector("[data-tab=today]", timeout=20000)
+        pg.goto(base + "#/akis/2")
+        try: pg.wait_for_selector("[data-test=akis]", timeout=20000); acildi = True
+        except Exception: acildi = False
+        check(acildi and pg.get_attribute("[data-test=akis]", "data-adim"), f"{ad}: akış açıldı ve bir maddede ({pg.get_attribute('[data-test=akis]', 'data-adim') if acildi else 'açılmadı'})")
+        if yedek:
+            y = pg.evaluate(OKU, "goc:akis:2")
+            check(y == kayit, f"{ad}: eski kayıt değişmeden yedeklendi (goc:akis:2)")
 
 def main():
     srv = serve(PORT); base = f"http://127.0.0.1:{PORT}/"
@@ -53,8 +96,12 @@ def main():
         if not s: b.close(); srv.shutdown(); finish(); return
         pg.evaluate(YAZ, ["akis:2", s["eski"]])
         xp0 = (pg.evaluate(OKU, "xp") or {}).get("toplam", 0)
-        # eski kayıtla yeni kod açılır
-        pg.goto(base + "#/today"); pg.reload(); pg.wait_for_selector("[data-tab=today]", timeout=20000)
+        # eski kayıtla yeni kod açılır; önce Bugün (Akış'a girmeden): göçlü sayım, kayıt yazılmaz
+        pg.goto(base + "#/today"); pg.reload(); pg.wait_for_selector("[data-test=akis-konum]", timeout=20000)
+        konum0 = pg.inner_text("[data-test=akis-konum]")
+        check(s["baslik"] in konum0 and f"durak {s['sira']}/{s['toplam']}" in konum0, f"Akış'a girmeden Bugün: aynı parça ve 'durak {s['sira']}/{s['toplam']}' ({konum0!r})")
+        check("bolum" not in (pg.evaluate(OKU, "akis:2") or {}).get("plan", {}), "Bugün kaydı yazmaz (göç Akış'ta bir kez)")
+        once = sayaclar(pg)
         pg.goto(base + "#/akis/2"); pg.wait_for_selector("[data-test=akis]", timeout=20000)
         dr, ad = pg.get_attribute("[data-test=akis]", "data-durak"), pg.get_attribute("[data-test=akis]", "data-adim")
         check(dr == s["hedefDurak"] and ad == s["hedefAdim"], f"göç: kaldığı maddeden, o maddenin parçasında sürer ({dr} · {ad}; beklenen {s['hedefDurak']} · {s['hedefAdim']})")
@@ -73,10 +120,15 @@ def main():
         pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=akis-konum]", timeout=20000)
         konum = pg.inner_text("[data-test=akis-konum]")
         check(s["baslik"] in konum and re.search(rf"durak \d+/{s['toplam']}", konum) is not None, f"Bugün: kaldığın yer parçanın adıyla, sayaç parçalı plandan ({konum!r})")
+        check(konum == konum0, f"Bugün göçten önce ve sonra aynı yeri gösterir ({konum0!r} → {konum!r})")
+        sonra = sayaclar(pg)
+        for ad in ("seri", "dk", "bugun_xp", "gunler", "bugun_bitti"):
+            check(once[ad] == sonra[ad], f"göç {ad} değiştirmedi ({once[ad]!r} → {sonra[ad]!r})")
         no_overflow(pg, "Bugün (parçalı gün)")
         shot(pg, f"bugun-parcali-{sema}", full=False)
         pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol]", timeout=20000)
         check(pg.get_attribute("[data-test=gun-1]", "data-durum") == "bitti", "1. gün kapalı kaldı")
+        bozuklar(pg, base, s)
         b.close()
     srv.shutdown()
     finish()

@@ -6,7 +6,7 @@
  */
 import { adimBittiKaydet } from "./kullanim.ts";
 import { getMeta, itemsMap, metaPrefix, setMeta } from "../data/db.ts";
-import { XP, XP_BOS, bahceAnahtari, xpEkle, type Ilerleme, type XpKayit } from "../core/gun.ts";
+import { XP, XP_BOS, bahceAnahtari, xpEkle, xpGocEkle, type Ilerleme, type XpKayit } from "../core/gun.ts";
 
 export async function ilerlemeOku(kartlar: string[] = []): Promise<Ilerleme> {
   type B = { bitti?: unknown; ilkBitti?: unknown };
@@ -44,6 +44,20 @@ export function adimXpVer(id: string, n: number = XP.adim): Promise<void> {
     if (await getMeta(`xp:adim:${id}`)) return;
     await setMeta(`xp:adim:${id}`, new Date().toISOString());
     const x = (await getMeta<XpKayit>("xp")) ?? XP_BOS; await setMeta("xp", xpEkle(x, n)); xpOlay(n);
+  });
+  kuyruk = p.catch(() => {});
+  return p;
+}
+/**
+ * Göç payı (PM-192, PM P2-b): göçle biten parçanın puanı adım başına bir kez, TARİHSİZ: yalnız toplama eklenir; günlük puan
+ * (`gunler`), seri, bugünkü süre/adım sayacı (kullanım kaydı) ve "+N" uçuşu değişmez. Asıl çalışma eski bir günde yapıldı; kayıtta
+ * tarihi yok, bu yüzden hiçbir güne yazılmaz. İşaretin değeri kaynağı söyler (`goc`).
+ */
+export function gocXpVer(id: string, n: number): Promise<void> {
+  const p = kuyruk.then(async () => {
+    if (await getMeta(`xp:adim:${id}`)) return;
+    await setMeta(`xp:adim:${id}`, "goc");
+    const x = (await getMeta<XpKayit>("xp")) ?? XP_BOS; await setMeta("xp", xpGocEkle(x, n));
   });
   kuyruk = p.catch(() => {});
   return p;

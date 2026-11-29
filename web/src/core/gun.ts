@@ -294,6 +294,8 @@ export function xpEkle(x: XpKayit, n: number, now = new Date()): XpKayit {
   const g = yerelGun(now);
   return { toplam: x.toplam + n, gunler: { ...x.gunler, [g]: (x.gunler[g] ?? 0) + n } };
 }
+/** Göç payı (PM-192): tarihsiz — yalnız toplam; günlük puan ve seri değişmez (bkz. `gocXpVer`) */
+export const xpGocEkle = (x: XpKayit, n: number): XpKayit => ({ ...x, toplam: x.toplam + n });
 /** Seri: bugünden (bugün henüz çalışılmadıysa dünden) geriye kesintisiz çalışılan gün sayısı */
 export function seri(x: XpKayit, now = new Date()): number {
   const aktif = (g: string) => (x.gunler[g] ?? 0) > 0 || !!x.dondurulan?.includes(g);
