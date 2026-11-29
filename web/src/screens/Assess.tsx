@@ -10,6 +10,7 @@ import { applyAssessment, itemIdFromAssess } from "../core/learner.ts";
 import { judge, judgeWord } from "../core/grading.ts";
 import { speak, sttAvailable, listenOnce } from "../services/speech.ts";
 import { ai, aiState } from "../services/ai.ts";
+import { esdegerIstegi } from "../core/gizlilik.ts";
 import { ErrorPanel, FocusChip, Loading, SpeakBtn, TopBar } from "../ui/components.tsx";
 
 type Fb = { ok: boolean; skipped?: boolean; unchecked?: boolean; right: string; tr?: string; note?: string };
@@ -204,7 +205,7 @@ function Build({ it, onAnswer }: { it: Extract<AssessItem, { skill: "building" }
 const KONTROL_YOK = "Bu soru sonuca sayılmıyor; senin cevabın da doğru olabilir.";
 
 function Speak({ it, onAnswer }: { it: Extract<AssessItem, { skill: "speaking" }>; onAnswer: OnAnswer }) {
-  const { api } = useApp();
+  const { api, profile } = useApp();
   const [typed, setTyped] = useState("");
   const [state, setState] = useState<"idle" | "listening" | "checking">("idle");
   const [heard, setHeard] = useState<string | null>(null);
@@ -224,7 +225,8 @@ function Speak({ it, onAnswer }: { it: Extract<AssessItem, { skill: "speaking" }
     if (st.available && j.heard) {
       setState("checking");
       try {
-        const r = await ai(api, "equiv_check", { prompt_tr: it.tr, expected: variants, answer: j.heard });
+        // O-1b: cevap (ses tanıma) daha önce hiç maskelenmeden gidiyordu; ad, profil ve kişisel bilgi çerçeveleri gizlenir
+        const r = await ai(api, "equiv_check", esdegerIstegi({ prompt_tr: it.tr, expected: variants, answer: j.heard }, { name: profile.displayName, address: profile.address }));
         setState("idle");
         return onAnswer({ ...base(it), correct: r.ok, given: j.heard, mode, aiAccepted: r.ok }, { ok: r.ok, right: it.de, tr: it.tr, note: r.reason_tr });
       } catch {

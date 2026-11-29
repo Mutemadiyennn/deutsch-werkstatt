@@ -9,7 +9,7 @@
  * İngilizce söylenen bilgi, ses tanımanın bozduğu çerçeve sözcükleri. Çıplak cevap için maddenin `yuva`sı (serbestKonus.gizle) ve
  * profil değerleri (`redact`) ayrıca çalışır.
  */
-import { redact, type Hakkimda } from "./persona.ts";
+import { redact, type Hakkimda, type Persona } from "./persona.ts";
 
 /** karşılaştırma biçimi: küçük harf, ß/ss, ä/ae, aksan yok (ses tanıma "heisse", klavye "Tuerkei" yazabilir) */
 const sade = (w: string) => w.toLocaleLowerCase("de").replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").normalize("NFD").replace(/\p{M}/gu, "");
@@ -35,16 +35,17 @@ const c = (s: string, max = 3, o: Partial<Cerceve> = {}): Cerceve => ({ k: s.spl
  */
 const CERCEVELER: Cerceve[] = [
   // ad
-  c("ich heisse ___"), c("mein name ist ___"), c("mein vorname ist ___"), c("mein nachname ist ___"), c("mein familienname ist ___"),
+  c("ich heisse ___"), c("ich heissen ___"), c("mein name ist ___"), c("mein vorname ist ___"), c("mein nachname ist ___"), c("mein familienname ist ___"),
   c("man nennt mich ___"), c("nennen sie mich ___"), c("ich bin ___", 3, { buyuk: true }), c("heisst ___", 3, { buyuk: true }),
   // ülke
-  c("ich komme ~ aus ___"), c("ich bin ~ aus ___"), c("ich stamme ~ aus ___"), c("aus ___ komme"), c("meine heimat ist ___"), c("mein heimatland ist ___"),
+  c("ich komme ~ aus ___"), c("ich kommen ~ aus ___"), c("und komme ~ aus ___"), c("ich bin ~ aus ___"), c("ich stamme ~ aus ___"), c("aus ___ komme"), c("meine heimat ist ___"), c("mein heimatland ist ___"),
   // şehir, adres
-  c("ich wohne ~ in ___", 4), c("ich lebe ~ in ___", 4), c("ich wohne ~ im ___", 4), c("in ___ wohne"), c("in ___ lebe"), c("meine adresse ist ___", 5),
+  // özne düşebilir ("… und wohne in X"), öğrenci çekimi şaşırabilir ("ich wohnen in X")
+  c("wohne ~ in ___", 4), c("wohnen ~ in ___", 4), c("lebe ~ in ___", 4), c("leben ~ in ___", 4), c("wohne ~ im ___", 4), c("in ___ wohne"), c("in ___ lebe"), c("meine adresse ist ___", 5),
   // yaş
   c("ich bin ___ jahre", 1), c("ich werde ___ jahre", 1),
   // meslek, iş yeri
-  c("ich arbeite ~ als ___"), c("ich arbeite ~ bei ___"), c("ich arbeite ~ in ___"), c("ich bin ___ von beruf"), c("mein beruf ist ___"),
+  c("arbeite ~ als ___"), c("arbeite ~ bei ___"), c("arbeite ~ in ___"), c("ich arbeiten ~ als ___"), c("ich bin ___ von beruf"), c("mein beruf ist ___"),
   c("von beruf bin ich ___"), c("ich mache ~ ausbildung als ___"),
   // diller
   c("ich spreche ___", 4, { gec: DIL_GEC }), c("meine muttersprache ist ___", 3, { gec: DIL_GEC }), c("meine sprachen sind ___", 4, { gec: DIL_GEC }),
@@ -67,7 +68,7 @@ function sozcukler(t: string): Tok[] {
 }
 
 /** i'den başlayan eşleşme: maskelenecek sözcük sıraları (yoksa null) */
-function esle(ts: Tok[], i: number, f: Cerceve): number[] | null {
+function esle(ts: Tok[], i: number, f: Cerceve, koru: ReadonlySet<string>): number[] | null {
   const gec = f.gec ?? GEC;
   const git = (j: number, p: number, mask: number[]): number[] | null => {
     if (p === f.k.length) return mask.length ? mask : null;
@@ -90,7 +91,7 @@ function esle(ts: Tok[], i: number, f: Cerceve): number[] | null {
         if (t.maske || sinirli(x)) break;
         if (sonraki !== undefined && t.n === sonraki) break;
         if (DUR.has(t.n)) break;
-        if (gec.has(t.n)) continue;
+        if (gec.has(t.n) || koru.has(t.n)) continue;
         if (!yuva.length && f.buyuk && !/^\p{Lu}/u.test(t.ham)) break;
         if (yuva.length >= f.max) break;
         yuva.push(x);
@@ -106,12 +107,18 @@ function esle(ts: Tok[], i: number, f: Cerceve): number[] | null {
   return git(i, 0, []);
 }
 
-/** Maddeden bağımsız çerçeveler: yuvaya düşen sözcükler (bitişikse tek) "[…]" olur; geri kalan metin aynen kalır */
-export function cerceveGizle(metin: string): string {
+/**
+ * Maddeden bağımsız çerçeveler: yuvaya düşen sözcükler (bitişikse tek) "[…]" olur; geri kalan metin aynen kalır.
+ * `koru`: karşı tarafın ya da sahnenin zaten söylediği metinler; oradaki sözcükler öğrencinin kişisel bilgisi sayılmaz
+ * (rol oyununda kurgu şehir "Oberwiesing"). Profil değerleri bundan etkilenmez (onlar `redact` ile her zaman gizlenir).
+ */
+export function cerceveGizle(metin: string, koru: Iterable<string> = []): string {
+  const ks = new Set<string>();
+  for (const k of koru) for (const t of sozcukler(k)) if (!t.maske) ks.add(t.n);
   const ts = sozcukler(metin), maske = new Set<number>();
   for (let i = 0; i < ts.length; i++) {
     if (AILE.has(ts[i]!.n)) maske.add(i);
-    for (const f of CERCEVELER) for (const x of esle(ts, i, f) ?? []) maske.add(x);
+    for (const f of CERCEVELER) for (const x of esle(ts, i, f, ks) ?? []) maske.add(x);
   }
   if (!maske.size) return metin;
   let out = "", konum = 0;
@@ -129,6 +136,27 @@ export function cerceveGizle(metin: string): string {
  * Yapay zekâya giden öğrenci satırı için tek işlev: ad "[Name]" (rol oyununda `unredact` geri koyar), profildeki bütün alanlar
  * (ülke, şehir, yaş, diller, meslek, hobi, aile) "[…]", sonra genel çerçeveler. Karşı tarafın ve içeriğin satırlarına uygulanmaz.
  */
-export function ogrenciMetniGizle(metin: string, p: { name?: string; profil?: Hakkimda }): string {
-  return cerceveGizle(redact(metin, { name: p.name, profil: p.profil }, { profil: true }));
+export function ogrenciMetniGizle(metin: string, p: { name?: string; profil?: Hakkimda }, koru: Iterable<string> = []): string {
+  return cerceveGizle(redact(metin, { name: p.name, profil: p.profil }, { profil: true }), koru);
+}
+
+/**
+ * Rol oyunu (roleplay_turn, feedback_tr): karşı tarafın satırında yalnız ad (unredact geri koyar); öğrenci satırında ad + profil +
+ * çerçeveler, karşı tarafın o ana kadar söylediği sözcükler korunur. `p.profil` verilmezse cihazdaki "Kendim hakkında" değerleri.
+ */
+export function aiGecmisi<T extends { r: "partner" | "learner"; de: string }>(h: readonly T[], p: Persona): { r: T["r"]; de: string }[] {
+  const karsi = h.filter((x) => x.r === "partner").map((x) => x.de);
+  return h.map((x) => ({ r: x.r, de: x.r === "learner" ? ogrenciMetniGizle(x.de, p, karsi) : redact(x.de, p) }));
+}
+
+/**
+ * equiv_check isteği (Ders, Seviye tespiti, eski tespit ekranı): istem adla, beklenenler ve cevap AYNI maskeyle gider: karşılaştırma
+ * tutarlı kalır ("Ich wohnen in […]" ↔ "Ich wohne in […]"), `fillName`in cevaptan doldurduğu ad beklenenin içinde de gitmez.
+ */
+export function esdegerIstegi(v: { prompt_tr: string; expected: readonly string[]; answer: string }, p: Persona): { prompt_tr: string; expected: string[]; answer: string } {
+  return {
+    prompt_tr: redact(v.prompt_tr, p).slice(0, 300),
+    expected: v.expected.slice(0, 6).map((x) => ogrenciMetniGizle(x, p)),
+    answer: ogrenciMetniGizle(v.answer, p).slice(0, 300)
+  };
 }

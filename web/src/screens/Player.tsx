@@ -21,7 +21,8 @@ import { norm, numberWordHint, scoreHeard } from "../core/grading.ts";
 import type { Verdict } from "../core/answer.ts";
 import type { LocalEntry } from "../core/sayit.ts";
 import { ai, aiState, denemeSaglayici, onAiState, SOFT_WAIT_MS } from "../services/ai.ts";
-import { personalizeDeep, redact, unredact, type Persona } from "../core/persona.ts";
+import { personalizeDeep, unredact, type Persona } from "../core/persona.ts";
+import { aiGecmisi } from "../core/gizlilik.ts";
 import { ApiError } from "../services/api.ts";
 import { baslangicYavas, konusanAta, speak, speakDizi, stopSpeaking } from "../services/speech.ts";
 import { haptic } from "../services/haptics.ts";
@@ -547,7 +548,7 @@ function RoleplaySection({ ctx, finish, back, setRight }: SP) {
     setBusy(true); setErr(null); setSlow(null); setWaiting(false);
     const timer = window.setTimeout(() => { if (pendingRef.current === turn) setSlow("turn"); }, SOFT_WAIT_MS);
     try {
-      const o = await ai(api, "roleplay_turn", { partner_de: s.roleplay.partner_de, scene_tr: s.roleplay.scene_tr, goals_de: s.roleplay.goals.map((g) => g.de), level, style_de: lv?.style_de, surprise_de: surprise, history: hist.slice(-30).map((h) => ({ r: h.r, de: redact(h.de, persona) })), stuck: st, address_de: profile.address });
+      const o = await ai(api, "roleplay_turn", { partner_de: s.roleplay.partner_de, scene_tr: s.roleplay.scene_tr, goals_de: s.roleplay.goals.map((g) => g.de), level, style_de: lv?.style_de, surprise_de: surprise, history: aiGecmisi(hist.slice(-30), persona), stuck: st, address_de: profile.address });
       if (pendingRef.current !== turn || (modeRef.current as string) === "offline" || phaseRef.current !== "talk") return; // eski tur ya da öğrenci yapay zekâsız devam etti
       pendingRef.current = null; setSlow(null); setWaiting(false);
       const reply = unredact(o.reply_de, persona);
@@ -576,7 +577,7 @@ function RoleplaySection({ ctx, finish, back, setRight }: SP) {
       setBusy(true); setErr(null); setSlow(null); setWaiting(false);
       const timer = window.setTimeout(() => setSlow("report"), SOFT_WAIT_MS);
       try {
-        const f = await ai(api, "feedback_tr", { scene_tr: s.roleplay.scene_tr, goals: s.roleplay.goals.map((g) => ({ id: g.id, de: g.de })), transcript: t.slice(-60).map((h) => ({ r: h.r, de: redact(h.de, persona) })) });
+        const f = await ai(api, "feedback_tr", { scene_tr: s.roleplay.scene_tr, goals: s.roleplay.goals.map((g) => ({ id: g.id, de: g.de })), transcript: aiGecmisi(t.slice(-60), persona) });
         if (reportDoneRef.current || (modeRef.current as string) === "offline") return;   // "Tekrar dene" ile iki istek: önce gelen kullanılır; öğrenci kendisi değerlendirmeye geçtiyse geç rapor yok sayılır
         reportDoneRef.current = true;
         // önce ekran: hata ve yavaş kartı kalkar (yarış: Tekrar dene'nin hatası önce, ilk istek sonra gelebilir; inceleme #218 P1-1)

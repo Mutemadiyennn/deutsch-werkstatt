@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cerceveGizle, ogrenciMetniGizle } from "./gizlilik.ts";
+import { aiGecmisi, cerceveGizle, esdegerIstegi, ogrenciMetniGizle } from "./gizlilik.ts";
 
 /**
  * O-1b (KAPI kırmızı, #12 7247936103): öğrencinin kendiliğinden söylediği kişisel bilgi, maddenin yuvasından bağımsız olarak
@@ -60,5 +60,33 @@ describe("ogrenciMetniGizle: ad + bütün profil değerleri + çerçeveler (yapa
   });
   it("profil boşken de çerçeveler çalışır", () => {
     expect(ogrenciMetniGizle("Ich wohne in Rosenheim.", { profil: {} })).toBe("Ich wohne in […].");
+  });
+});
+
+describe("öbür yapay zekâ yolları (rol oyunu, equiv_check) aynı işlevle", () => {
+  it("koru: karşı tarafın/sahnenin söylediği kurgu yer adı gizlenmez, öğrencinin gerçek şehri gizlenir", () => {
+    const koru = ["Willkommen in Oberwiesing! Wo wohnen Sie?"];
+    expect(cerceveGizle("Ich wohne auch in Oberwiesing.", koru)).toBe("Ich wohne auch in Oberwiesing.");
+    expect(cerceveGizle("Ich wohne in Rosenheim.", koru)).toBe("Ich wohne in […].");
+  });
+  it("aiGecmisi: yalnız öğrenci satırı çerçeveyle gizlenir; ad iki tarafta da [Name]", () => {
+    const g = aiGecmisi([
+      { r: "partner", de: "Guten Tag! Ich bin Frau Brandl aus Oberwiesing. Woher kommen Sie?" },
+      { r: "learner", de: "Ich heiße Mila. Ich komme aus Polen und wohne in Rosenheim." }
+    ], { name: "Mila", profil: {} });
+    expect(g[0]!.de).toBe("Guten Tag! Ich bin Frau Brandl aus Oberwiesing. Woher kommen Sie?");
+    expect(g[1]!.de).toBe("Ich heiße [Name]. Ich komme aus […] und wohne in […].");
+  });
+  it("esdegerIstegi: cevap ve beklenen aynı maskeyle (tutarlı karşılaştırma); cevaptan doldurulmuş ad beklenen içinde de gitmez", () => {
+    const v = esdegerIstegi({ prompt_tr: "Nerede oturduğunu söyle.", expected: ["Ich wohne in Ali.", "Ich heiße Ali."], answer: "Ich wohnen in Rosenheim" }, { profil: {} });
+    expect(v.answer).toBe("Ich wohnen in […]");
+    expect(v.expected).toEqual(["Ich wohne in […].", "Ich heiße […]."]);
+    expect(JSON.stringify(v)).not.toMatch(/Rosenheim|Ali/);
+  });
+  it("esdegerIstegi: profildeki ad ve değerler her alanda gizlenir; uzunluk sınırları korunur", () => {
+    const v = esdegerIstegi({ prompt_tr: "x".repeat(400), expected: Array(8).fill("Ich bin Krankenpfleger."), answer: "Mila, Krankenpfleger. " + "a ".repeat(400) },
+      { name: "Mila", profil: { meslek: "Krankenpfleger" } });
+    expect(v.prompt_tr.length).toBe(300); expect(v.expected).toHaveLength(6); expect(v.answer.length).toBeLessThanOrEqual(300);
+    expect(JSON.stringify(v)).not.toMatch(/Mila|Krankenpfleger/);
   });
 });
