@@ -237,6 +237,20 @@ export function kelimeGruplari(t: string, enCok = 3): string[] {
   return out;
 }
 export const GRUP_ARA_MS = 350;
+/** Kabuk yolunda tek çağrının en uzun metni (harf); normal hızda ≈ 14 sn */
+export const PARCA_EN_COK = 200;
+/** Cümle sınırlarında (. ! ?) böler; sınırı aşan uzun cümle virgüllerden, o da yetmezse sözcük sınırından bölünür */
+export function cumleParcalari(t: string, enCok = PARCA_EN_COK): string[] {
+  const out: string[] = []; let c: string[] = [];
+  const bitir = () => { if (c.length) out.push(c.join(" ")); c = []; };
+  for (const k of t.split(/\s+/).filter(Boolean)) {
+    c.push(k);
+    const uzun = c.join(" ").length;
+    if ((/[!?]$/.test(k) || (k.endsWith(".") && !NOKTA_SINIR_DEGIL.test(k))) || (uzun >= enCok * 0.6 && /[,;:]$/.test(k)) || uzun >= enCok) bitir();
+  }
+  bitir();
+  return out;
+}
 /**
  * PM 7061304527, 7061337043: kabukta (AVSpeechSynthesizer; eklenti rate × 0,5 gönderir) yerel hız 0,30'un altında premium
  * seslerde doyuyor; üç kademe cihazda ayırt edilmiyordu. Kabuk yolunda kademeyi duraklar ayırır: Biraz yavaş yalnız noktalamada,
@@ -351,7 +365,8 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
       if (y) v = y; else gruplu = true;
     }
     // kabuk yolunda yavaş her zaman kademenin planıyla (YAVAS_PLAN): aynı ses, duraklar
-    const plan = yt && de && speed === "slow" ? yavasOkuma(seg.text, yr) : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
+    // kabukta yavaş olmayan hızda da uzun metin cümle cümle (inceleme #335 3. tur): hiçbir tek çağrı ~20 sn'yi geçmez, her parça bitişi ilerleme olayıdır
+    const plan = yt && de && speed === "slow" ? yavasOkuma(seg.text, yr) : yt ? { parcalar: cumleParcalari(seg.text), araMs: 0 } : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
     const parcalar = plan.parcalar;
     for (let i = 0; i < parcalar.length; i++) {
       if (iptalNo !== konusmaNo) return;
@@ -374,7 +389,8 @@ async function soyleYerel(yt: YerelTts, text: string, lang: string, v: SpeechSyn
   const sira = (v as unknown as { sira?: number } | undefined)?.sira;
   const isaret = Symbol("tts"); yerelAktif.add(isaret);
   // eklenti bitişi bildirmezse de akış kilitlenmez: web yoluyla aynı güvenlik zaman aşımı (inceleme #164 P2)
-  const sure = Math.min(30000, 1500 + (text.length * 120) / Math.min(1, rate));
+  // tek kural (inceleme #335 3. tur): her yerel çağrının sınırı da beklenen süre × 2 + 4 sn (metin uzunluğu ve hızdan)
+  const sure = 2 * ((text.length * MS_HARF) / Math.min(1, rate)) + 4000;
   try {
     const konus = yt.speak({ text, lang, rate, pitch: pitch ?? 1, volume: 1, ...(sira !== undefined ? { voice: sira } : {}), category: "playback", queueStrategy: 0 }).then(() => true, () => false);
     return await Promise.race([konus, new Promise<boolean>((r) => setTimeout(() => r(false), sure))]);
