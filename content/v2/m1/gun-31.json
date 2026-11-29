@@ -1298,7 +1298,7 @@
  "prova": {
   "id": "m1:31:p1",
   "title_tr": "Kursta meslek oyunu",
-  "durum_tr": "Akşam kursu. Ioana'yla meslek oyunu oynuyorsunuz. Ioana bugün polis, sen bugün doktorsun. Önce sen soruyorsun.",
+  "durum_tr": "Akşam kursu. Ioana'yla meslek oyunu oynuyorsunuz. Ioana bugün polis, sen bugün doktorsun. Önce sen soruyorsun. Geçen hafta Ioana'ya firmana yeni bir iş arkadaşı geleceğini söylemiştin: pazartesiden itibaren çalışıyor.",
   "karsi": "ch:popescu",
   "baslangic": "n1",
   "dugumler": [
@@ -1513,7 +1513,7 @@
        "Ich bin Firma."
       ],
       "uygun": false,
-      "geri_bildirim_tr": "Çalıştığın yeri **Ich arbeite in einer Firma** diye söylersin.",
+      "geri_bildirim_tr": "**von Beruf** yalnız meslekle söylenir. Çalıştığın yeri **arbeiten** ile söylersin: **Ich arbeite in einer Firma.**",
       "sonraki": "n4a"
      }
     ]
@@ -1567,7 +1567,7 @@
       ],
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **von sechs bis vierzehn** altıdan on dörde kadar demek.",
-      "sonraki": "n5"
+      "sonraki": "n4d"
      },
      {
       "de": "Am sechs Uhr.",
@@ -1579,6 +1579,73 @@
       "uygun": false,
       "geri_bildirim_tr": "Saati söylerken **um** dersin: **um sechs Uhr**.",
       "sonraki": "n4c"
+     }
+    ]
+   },
+   {
+    "id": "n4d",
+    "de": "Und die neue Kollegin? Ab wann arbeitet sie in der Firma?",
+    "tr": "Ya yeni iş arkadaşın? Ne zamandan itibaren firmada çalışıyor?",
+    "secenekler": [
+     {
+      "de": "Sie arbeitet ab Montag bei uns.",
+      "tr": "Pazartesiden itibaren bizde çalışıyor.",
+      "accepted": [
+       "Sie arbeitet ab Montag bei uns.",
+       "Ab Montag arbeitet sie bei uns.",
+       "Ab Montag.",
+       "Sie arbeitet ab Montag in der Firma.",
+       "Ab Montag arbeitet sie in der Firma.",
+       "Sie arbeitet ab Montag hier."
+      ],
+      "sonraki": "n4e",
+      "uygun": true,
+      "geri_bildirim_tr": "**ab Montag** pazartesiden itibaren."
+     },
+     {
+      "de": "Sie arbeitet am Montag bei uns.",
+      "tr": "Pazartesi bizde çalışıyor.",
+      "accepted": [
+       "Sie arbeitet am Montag bei uns.",
+       "Am Montag."
+      ],
+      "sonraki": "n4d",
+      "uygun": false,
+      "geri_bildirim_tr": "**am Montag** yalnız o pazartesi demek. Pazartesiden başlayarak her gün için **ab Montag** dersin."
+     }
+    ]
+   },
+   {
+    "id": "n4e",
+    "de": "Arbeitest du auch in der Nacht?",
+    "tr": "Gece de çalışıyor musun?",
+    "secenekler": [
+     {
+      "de": "Nein, in der Nacht arbeite ich nicht.",
+      "tr": "Hayır, gece çalışmıyorum.",
+      "accepted": [
+       "Nein, in der Nacht arbeite ich nicht.",
+       "Nein, ich arbeite nicht in der Nacht.",
+       "Nein, nicht in der Nacht.",
+       "Ja, manchmal arbeite ich in der Nacht.",
+       "Nein, ich arbeite am Tag.",
+       "Nein, nur am Tag.",
+       "Nein, ich arbeite nur am Tag."
+      ],
+      "sonraki": "n5",
+      "uygun": true,
+      "geri_bildirim_tr": "**in der Nacht** başta, **arbeite** hemen arkasından."
+     },
+     {
+      "de": "Nein, in der Nacht ich arbeite nicht.",
+      "tr": "Hayır, gece çalışmıyorum.",
+      "accepted": [
+       "Nein, in der Nacht ich arbeite nicht.",
+       "In der Nacht ich arbeite nicht."
+      ],
+      "sonraki": "n4e",
+      "uygun": false,
+      "geri_bildirim_tr": "**in der Nacht** ile başlarsan **arbeite** hemen arkasından gelir."
      }
     ]
    },
@@ -1654,30 +1721,21 @@
      4
     ]
    },
-   {
-    "id": "m1:31:o5",
-    "k": "guided_response",
-    "situation_tr": "Tobi soruyor. Duyuruya göre aşçı çarşambadan itibaren var.",
-    "prompt_de": "Ab wann haben wir einen Koch?",
-    "accepted": [
-     "Ab Mittwoch.",
-     "Ab Mittwoch haben wir einen Koch.",
-     "Am Mittwoch.",
-     "Ab Mittwoch, Tobi.",
-     "Ab Mittwoch haben wir auch einen Koch."
-    ],
-    "why_tr": "Duyuruda **Ab Mittwoch** yazıyor: çarşambadan itibaren."
-   },
-   { "id": "m1:31:o6", "k": "guided_response", "situation_tr": "Tobi panoda ne yazdığını soruyor. Duyuruya göre cevap ver.", "prompt_de": "Wer ist neu in der Firma?",
-     "accepted": ["Eine Technikerin.", "Ab Montag arbeitet eine Technikerin bei uns.", "Eine Technikerin aus München.", "Eine Technikerin und ein Koch.", "Eine Technikerin. Und ab Mittwoch ein Koch."] },
-   { "id": "m1:31:o7", "k": "guided_response", "situation_tr": "Tobi teknisyenin nereli olduğunu soruyor.", "prompt_de": "Woher kommt sie?",
-     "accepted": ["Aus München.", "Sie kommt aus München.", "Die Technikerin kommt aus München.", "Sie ist aus München.", "Sie kommt aus München, Tobi."] },
-   { "id": "m1:31:o8", "k": "guided_response", "situation_tr": "Tobi vardiya planının nerede olduğunu soruyor.", "prompt_de": "Wo ist der Schichtplan?",
-     "accepted": ["Im Büro.", "Der Schichtplan ist im Büro.", "Er ist im Büro.", "Im Büro, Tobi.", "Der ist im Büro."] },
-   { "id": "m1:31:o9", "k": "guided_response", "situation_tr": "Tobi aşçının ne zaman geldiğini soruyor. Duyuruya göre cevap ver.", "prompt_de": "Und wann kommt der Koch?",
-     "accepted": ["Ab Mittwoch.", "Der Koch kommt ab Mittwoch.", "Ab Mittwoch haben wir einen Koch.", "Am Mittwoch.", "Er kommt ab Mittwoch."] },
-   { "id": "m1:31:o10", "k": "guided_response", "situation_tr": "Tobi teknisyenin ne zamandan itibaren çalışacağını soruyor.", "prompt_de": "Ab wann arbeitet die Technikerin bei uns?",
-     "accepted": ["Ab Montag.", "Sie arbeitet ab Montag bei uns.", "Ab Montag arbeitet sie hier.", "Am Montag.", "Ab Montag, Tobi."] }
+   { "id": "m1:31:o6", "k": "guided_response", "situation_tr": "Pazartesi yeni teknisyen kendini tanıtıyor. Ona adını ve nereli olduğunu **Sie** ile sor.", "prompt_de": "Guten Tag! Ich bin die neue Technikerin.",
+        "accepted": ["Guten Tag! Wie heißen Sie? Woher kommen Sie?", "Wie heißen Sie? Und woher kommen Sie?", "Guten Tag! Wie heißen Sie? Und woher kommen Sie?", "Hallo! Wie heißen Sie? Woher kommen Sie?", "Woher kommen Sie? Wie heißen Sie?", "Willkommen! Wie heißen Sie? Woher kommen Sie?", "Herzlich willkommen! Wie heißen Sie? Woher kommen Sie?", "Guten Tag! Wie ist Ihr Name? Woher kommen Sie?", "Guten Tag! Wie ist Ihr Name? Und woher kommen Sie?"],
+        "why_tr": "Soruyu **Sie** ile kurdun: **Woher kommen Sie?**" },
+   { "id": "m1:31:o7", "k": "guided_response", "situation_tr": "Tobi teknisyeni soruyor. Münih'ten geldiğini ama artık burada çalıştığını tek seferde söyle.", "prompt_de": "Woher kommt sie?",
+        "accepted": ["Sie kommt aus München, aber jetzt arbeitet sie hier.", "Sie kommt aus München. Jetzt arbeitet sie hier.", "Aus München, aber jetzt arbeitet sie bei uns.", "Sie kommt aus München. Jetzt arbeitet sie bei uns.", "Sie kommt aus München, aber jetzt arbeitet sie bei uns.", "Aus München. Aber jetzt arbeitet sie hier.", "Sie kommt aus München, aber sie arbeitet jetzt hier.", "Sie kommt aus München, aber sie arbeitet jetzt bei uns."],
+        "why_tr": "**jetzt** başta olunca **arbeitet** hemen arkasından gelir." },
+   { "id": "m1:31:o8", "k": "guided_response", "situation_tr": "Tobi vardiya planını arıyor. Planın ofiste olduğunu söyle, sonra ona pazartesi kaçta çalıştığını sor.", "prompt_de": "Wo ist der Schichtplan?",
+        "accepted": ["Der Schichtplan ist im Büro. Wann arbeitest du am Montag?", "Er ist im Büro. Wann arbeitest du am Montag?", "Im Büro. Und wann arbeitest du am Montag?", "Er ist im Büro. Und du? Wann arbeitest du am Montag?", "Der Schichtplan ist im Büro. Und wann arbeitest du am Montag?", "Im Büro. Wann arbeitest du am Montag?"],
+        "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Wann arbeitest du?**" },
+   { "id": "m1:31:o9", "k": "guided_response", "situation_tr": "Pazartesi Tobi kantinde aşçıyı soruyor. Bugün aşçı olmadığını söyle. Çarşambadan itibaren geleceğini **ab** ile söyle.", "prompt_de": "Haben wir heute einen Koch?",
+        "accepted": ["Nein, heute nicht. Ab Mittwoch haben wir einen Koch.", "Nein, noch nicht. Ab Mittwoch haben wir einen Koch.", "Nein, heute nicht. Der Koch kommt ab Mittwoch.", "Nein. Ab Mittwoch haben wir einen Koch.", "Nein, heute haben wir keinen Koch. Ab Mittwoch.", "Nein, heute nicht. Er kommt ab Mittwoch.", "Nein, heute nicht. Ab Mittwoch.", "Nein. Der Koch kommt ab Mittwoch.", "Nein, heute haben wir keinen Koch. Ab Mittwoch haben wir einen Koch."],
+        "why_tr": "Çarşambadan başlayıp her gün sürecekse **ab Mittwoch** dersin. **am Mittwoch** yalnız o çarşamba demek." },
+   { "id": "m1:31:o10", "k": "guided_response", "situation_tr": "Cuma günü Tobi yeni teknisyenin gelip gelmediğini soruyor. Henüz gelmediğini ve pazartesiden itibaren burada çalıştığını **ab** ile söyle.", "prompt_de": "Ist die Technikerin schon da?",
+        "accepted": ["Nein, noch nicht. Sie arbeitet ab Montag hier.", "Nein, noch nicht. Ab Montag arbeitet sie hier.", "Nein, sie kommt ab Montag.", "Nein, noch nicht. Sie arbeitet ab Montag bei uns.", "Nein, noch nicht. Ab Montag arbeitet sie bei uns.", "Nein. Sie kommt erst ab Montag.", "Nein, noch nicht. Sie kommt ab Montag.", "Nein, sie arbeitet ab Montag hier."],
+        "why_tr": "**noch nicht** henüz değil demek. **ab Montag** pazartesiden itibaren demek." }
   ]
  },
  "gun_sinavi": {

@@ -1301,7 +1301,7 @@
       ],
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. Daveti teşekkürle kapattın.",
-      "sonraki": "n4"
+      "sonraki": "n2d"
      },
      {
       "de": "Ja, ich habe Geburtstag.",
@@ -1358,6 +1358,28 @@
       "sonraki": "n3",
       "uygun": false,
       "geri_bildirim_tr": "Tek kelime soğuk duyulur. **Nein, leider nicht.** de ve kısa bir sebep söyle."
+     }
+    ]
+   },
+   {
+    "id": "n2d",
+    "de": "Kommst du allein?",
+    "tr": "Yalnız mı geliyorsun?",
+    "secenekler": [
+     {
+      "de": "Nein, ich komme mit Ioana.",
+      "tr": "Hayır, Ioana ile geliyorum.",
+      "accepted": [
+       "Nein, ich komme mit Ioana.",
+       "Ja, ich komme allein.",
+       "Nein, mit Ioana.",
+       "Ja, allein.",
+       "Nein, mit Tobi.",
+       "Nein, ich komme mit Tobi."
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "Açık bir cevap."
      }
     ]
    },
@@ -1486,14 +1508,14 @@
     ],
     "why_tr": "Önce teşekkür et. Sonra **leider** ile kısa bir sebep söyle."
    },
-   { "id": "m1:33:o5", "k": "guided_response", "situation_tr": "Tobi, Derya'nın ne zaman kutlama yaptığını soruyor. Mesaja göre cevap ver.", "prompt_de": "Wann feiert Derya?",
-     "accepted": ["Am Samstag.", "Am Samstag ab drei Uhr.", "Sie feiert am Samstag.", "Am Samstag, ab drei.", "Derya feiert am Samstag ab drei Uhr."] },
-   { "id": "m1:33:o6", "k": "guided_response", "situation_tr": "Tobi kutlamada ne olduğunu soruyor.", "prompt_de": "Was gibt es da?",
-     "accepted": ["Kuchen.", "Es gibt Kuchen.", "Es gibt Kuchen. Wir sitzen draußen.", "Kuchen! Und wir sitzen draußen.", "Es gibt Kuchen, ab drei Uhr."] },
+   { "id": "m1:33:o5", "k": "guided_response", "situation_tr": "Tobi, Derya ne zaman kutlama yapıyor diye soruyor. Derya'nın yazdığını Tobi'ye anlat. Günü ve saati tek cümlede söyle.", "prompt_de": "Wann feiert Derya?",
+        "accepted": ["Sie feiert am Samstag ab drei Uhr.", "Am Samstag feiert sie ab drei Uhr.", "Derya feiert am Samstag ab drei Uhr.", "Sie feiert am Samstag ab drei.", "Am Samstag ab drei Uhr feiert sie.", "Derya feiert am Samstag ab drei."],
+        "why_tr": "Derya **feiere** yazıyor. Sen onun için **sie feiert** dersin. Günü ve saati aynı cümleye koyarsın." },
+   { "id": "m1:33:o6", "k": "guided_response", "situation_tr": "Tobi senin de kutlamaya gelip gelmediğini soruyor. Geldiğini söyle ve pastayı sevdiğini ekle.", "prompt_de": "Kommst du auch zu Derya?",
+        "accepted": ["Ja, ich komme auch. Ich esse gern Kuchen.", "Ja, klar! Ich esse gern Kuchen.", "Ja, ich komme. Es gibt Kuchen, und ich esse gern Kuchen.", "Ja, ich komme auch. Ich esse sehr gern Kuchen.", "Ja, gern! Ich esse gern Kuchen.", "Ja, ich komme gern. Ich esse gern Kuchen.", "Ja, ich komme. Ich esse gern Kuchen.", "Ja, klar. Ich esse gern Kuchen.", "Ja! Ich esse sehr gern Kuchen."],
+        "why_tr": "Kendi cevabını verdin: **Ich esse gern Kuchen.**" },
    { "id": "m1:33:o7", "k": "guided_response", "situation_tr": "Derya mesajına sesli cevap bekliyor. Daveti kabul et ya da kibarca reddet.", "prompt_de": "Habt ihr Lust und Zeit?",
-     "accepted": ["Ja, gern! Ich komme gern.", "Ja, ich komme gern.", "Danke! Aber am Samstag kann ich leider nicht.", "Leider nicht. Aber danke!", "Ja, gern. Bis Samstag!"] },
-   { "id": "m1:33:o8", "k": "guided_response", "situation_tr": "Tobi de Derya'nın kutlamasına gidiyor. Kutlamada nerede oturacağınızı sana soruyor. Derya'nın mesajına göre cevap ver.", "prompt_de": "Wo sitzen wir?",
-     "accepted": ["Draußen.", "Wir sitzen draußen.", "Wir sitzen draußen, ab drei Uhr.", "Draußen, ab drei.", "Draußen. Es gibt Kuchen."] }
+     "accepted": ["Ja, gern! Ich komme gern.", "Ja, ich komme gern.", "Danke! Aber am Samstag kann ich leider nicht.", "Leider nicht. Aber danke!", "Ja, gern. Bis Samstag!"] }
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir cevap yaz. Önce teşekkür et, sonra gelip gelemeyeceğini söyle.",
