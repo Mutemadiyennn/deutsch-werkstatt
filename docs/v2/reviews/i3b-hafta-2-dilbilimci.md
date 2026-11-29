@@ -55,3 +55,39 @@ Tarih: 2026-11-29 · inceleyen: dilbilimci-ajan · taban main `6c51283` · incel
 - **ANA:** "Guten Morgen" değerlendiricide "morgen" anahtarına takılıyor. Kabulde Guten Morgen olmayan her maddede bu selamla başlayan cevap **yanlış** çıkıyor. Ayrıca okuma sorularında "Ja …" cevabı "Hayır de" maddesinde ve "Ein Brot und zwei Semmel." gibi tam tuzak cevap "kontrol edemedim" çıkıyor (öğrenci beyanla geçer).
 
 **Sonuç: AÇIK.** Dil ve kabul hataları kapandı. 13:n2a (P1) yapısal, yazara döner. Hata oranı 14/20 madde (P0 0, P1 3 düzeltildi + 1 yapısal, P2 10 düzeltildi).
+
+---
+
+# 2. tur (dilbilimci-ajan, 2026-11-29) · incelenen baş `b35b638`
+Yalnız 1. tur bulgularının kapanışı ve düzeltmenin getirdiği kusur (PM-079 md. 3).
+
+**Üretim sayımı (kalan 6 adım):**
+| madde | sınıf |
+|---|---|
+| 9:o4 | gerçek (fiyat Türkçe verilir, Almanca söylenir) |
+| 10:o7 | gerçek (**keine Zeit** + iki saat) |
+| 11:o3 | gerçek (Türkçeden sipariş, çoğul **Semmeln**) |
+| 12:o7 | gerçek (**Wir hätten gern** metinde yok) |
+| 14:o6 | gerçek (hesap) |
+| 11:n3x (sıra) | gerçek (küçük: çoğul **Tüten** ya da kendi seçimi) |
+
+**Gerçek 6 · okunarak 0 · belirsiz 0.**
+
+**1. tur bulguları**
+- P1 13:n2a: kapandı. gun-13 main ile aynı. n2'de öğrenci "Am Mittwoch um acht?" diye soruyor, n3 "Ja, um acht." diye cevap veriyor; akış düzgün.
+- Okunarak geçilen 5 ve yankı 3: hepsi gitti (8:o6, 10:o6, 12:o6, 13:o5, 14:o5, 13:o6, 10:n3a, 13:n2a). 11:o4 tekrarı da gitti.
+- PM kuralı: haftada 1 yeni sıra (11. gün). Öğrenci kendi seçimini veriyor. Tuzak (çoğul) 1 kez. n3x'ten sonra n4 "Danke schön! Schönen Abend!" tutarlı.
+- 1. tur kabulleri: silinen yalnız silinen maddelere ait olanlar. Kalan maddelerde ve 8, 10, 12, 14. gün eklemelerinde kayıp yok.
+- P2 değerlendirici (ANA): açık.
+
+**Düzeltmenin getirdiği kusur:** yok. Kalan maddelerde 42 cevapla `drillVerdict`/`eslestir` sınaması yapıldı. Doğal biçimler kabulün sonuna eklendi (P2):
+- 9:o4: "Er kostet zwei fünfzig.", "Der kostet zwei fünfzig."
+- 10:o7: "Um fünf habe ich keine Zeit. Um sechs habe ich Zeit." ve 3 biçim daha. Önceden olumlu ve olumsuz bütün cevaplar kontrol edemedim çıkıyordu.
+- 11:o3: "Zwei Semmeln und ein Brot.", "Ich hätte gern ein Brot und zwei Semmeln."
+- 12:o7: "Wir möchten gern zwei Kuchen."
+- 14:o6: "Das sind fünf Euro und zehn Cent.", "Fünf zehn."
+Yanlışlar yanlış çıkıyor: "Drei Euro fünfzig.", "Ein Brot und drei Semmeln", "Vier Euro zehn.", "Zwei Tüte" (uygunsuz dal). "Ja, um fünf geht." ve "Wir hätten gern zwei Kaffee." kontrol edemedim çıkıyor; bu ANA'nın işi.
+
+validate 0 hata · dikiş 0 · `--hafta 2` öğretilmeden 0.
+
+**Sonuç: KAPANDI.** Hata oranı 0/6 (P2 kabul eklemeleri kusur sayılmadı).
