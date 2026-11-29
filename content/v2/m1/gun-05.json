@@ -2146,7 +2146,7 @@
      1
     ]
    },
-   {"id": "m1:05:o4", "k": "guided_response", "situation_tr": "Ioana soruyor: cuma saat on beşte muayenehane açık mı? Hayır de, kaça kadar açık olduğunu söyle.", "prompt_de": "Ist die Praxis am Freitag um fünfzehn Uhr offen?", "accepted": ["Nein, am Freitag nur bis zwölf Uhr.", "Nein, nur bis zwölf.", "Nein, am Freitag ist sie nur bis zwölf Uhr offen.", "Nein, am Freitag nur bis zwölf.", "Nein, nur bis zwölf Uhr.", "Nein, sie ist nur bis zwölf offen.", "Nein, am Freitag ist die Praxis nur bis zwölf Uhr offen.", "Leider nein, nur bis zwölf."], "why_tr": "Cuma yalnız on ikiye kadar: **nur bis zwölf**."},
+   {"id": "m1:05:o4", "k": "guided_response", "situation_tr": "Cuma saat üçte randevu istiyorsun. Muayenehane açıyor. Kibarca sor: cuma saat üç olur mu?", "prompt_de": "Praxis Dr. Weber, guten Tag.", "accepted": ["Guten Tag, geht Freitag um drei?", "Geht Freitag um drei?", "Guten Tag! Geht es am Freitag um drei?", "Geht es am Freitag um drei Uhr?", "Hallo, hier ist {name}. Geht Freitag um drei?", "Guten Tag, hier ist {name}. Geht Freitag um fünfzehn Uhr?"], "why_tr": "Soruda **geht** başa gelir: **Geht Freitag um drei?** Cevap hayır olacak: cuma muayenehane on ikiye kadar açık."},
    {
     "id": "m1:05:o5",
     "kind": "detail",

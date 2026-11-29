@@ -1954,7 +1954,20 @@
      5
     ]
    },
-   {"id": "m1:03:o3", "k": "guided_response", "situation_tr": "Frau Brandl soruyor: büro cumartesi açık mı? Hayır de.", "prompt_de": "Ist das Büro am Samstag offen?", "accepted": ["Nein, am Samstag ist das Büro geschlossen.", "Nein, am Samstag geschlossen.", "Nein, geschlossen.", "Nein, das Büro ist am Samstag geschlossen.", "Nein, das Büro ist geschlossen.", "Nein, es ist geschlossen.", "Nein, am Samstag ist es geschlossen."], "why_tr": "Açık değilse **geschlossen**."},
+   {
+    "id": "m1:03:o3",
+    "kind": "detail",
+    "q_tr": "Apartman bürosu hangi gün kapalı?",
+    "opts": [
+     "cumartesi",
+     "cuma",
+     "pazartesi"
+    ],
+    "ans": 0,
+    "kanit": [
+     3
+    ]
+   },
    {
     "id": "m1:03:o4",
     "kind": "detail",
