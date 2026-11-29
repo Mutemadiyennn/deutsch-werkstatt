@@ -8,6 +8,7 @@ import type { Drill } from "@dw/shared";
 import { countsAsCorrect, isSameAsGiven, ruleVerdict } from "../core/answer.ts";
 import { esEsit, esNorm, saat12, yazimNotu } from "../core/esdeger.ts";
 import { judgeWord, norm, numberWordHint } from "../core/grading.ts";
+import { dinleBasligi } from "../core/dinle.ts";
 import { fillName } from "../core/persona.ts";
 import { addClaim } from "../data/db.ts";
 import { haptic } from "../services/haptics.ts";
@@ -67,6 +68,8 @@ export const KICKER: Record<Drill["k"], string> = {
   pick: "Seç", gap: "Boşluğu doldur", order: "Sıraya koy", transform: "Dönüştür", guided_response: "Cevap ver",
   listen_and_respond: "Dinle ve cevap ver", tr_de: "Almanca söyle"
 };
+/** Maddenin başlığı: dinle maddesinde dikte mi cevap mı, maddenin kendisinden (D-2a P1-1) */
+export const drillBasligi = (d: Drill): string => (d.k === "listen_and_respond" ? dinleBasligi(d) : KICKER[d.k]);
 
 /** Maddenin istemi (seçmeli hariç): DrillView ve seviye tespiti ortak */
 export function DrillIstem({ d }: { d: Exclude<Drill, { k: "pick" }> }) {
@@ -82,7 +85,7 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
   const [v, setV] = useState<{ kind: "correct" | "wrong" | "unchecked"; best: string; note?: string; a: string } | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   // mikrofon yoksa "söyle" denmez: cevap yazarak verilir (PM 7055715440 md. 10)
-  const kicker = `${d.k === "tr_de" && !sttAvailable() ? "Almanca yaz" : KICKER[d.k]}${sira ? ` · ${sira}` : ""}`;
+  const kicker = `${d.k === "tr_de" && !sttAvailable() ? "Almanca yaz" : drillBasligi(d)}${sira ? ` · ${sira}` : ""}`;
   const done = (s: DrillSonuc) => { setV(null); setPicked(null); onDone(s); };
 
   if (d.k === "pick") return (

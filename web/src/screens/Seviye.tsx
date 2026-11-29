@@ -26,7 +26,7 @@ import { A2_ASKIDA, a2AskidaSatir } from "../core/a1Tamam.ts";
 import { ai, aiState } from "../services/ai.ts";
 import { sttAvailable } from "../services/speech.ts";
 import { setLearning } from "../services/focusRuntime.ts";
-import { DrillIstem, drillVerdict, KICKER, OrderChips } from "../ui/drill.tsx";
+import { DrillIstem, drillBasligi, drillVerdict, OrderChips } from "../ui/drill.tsx";
 import { MaddeView } from "../ui/denemeMadde.tsx";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
 import { ActionBar, AnswerField, ListenButton, MicButton, ProgressHeader } from "../ui/kit.tsx";
@@ -197,7 +197,7 @@ function DrillKarti({ d, konusma, onCevap }: { d: Drill; konusma: boolean; onCev
   const [yazarak, setYazarak] = useState(!mikrofon);
   const istem = d.k === "pick" ? d.q_tr : d.k === "transform" ? d.instr_tr : d.k === "guided_response" ? d.situation_tr : d.k === "listen_and_respond" ? d.situation_tr ?? "" : d.tr;
   const gonder = async (cevap: string, typed: boolean) => { if (bekle) return; setBekle(true); onCevap(await degerlendir(d, cevap, typed, istem)); };
-  const kicker = konusma ? "Konuş" : KICKER[d.k];
+  const kicker = konusma ? "Konuş" : drillBasligi(d);
   return (
     <section class="card stack fade tespit-kart" data-test={`tespit-drill-${d.k}`} {...(E2E && d.k !== "pick" ? { "data-cevap": d.accepted[0] } : {})} {...(E2E && d.k === "pick" ? { "data-dogru": d.ans } : {})}>
       <div class="kicker">{kicker}</div>
