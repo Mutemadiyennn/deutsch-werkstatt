@@ -1165,7 +1165,7 @@
       ],
       "sonraki": "n3",
       "uygun": false,
-      "geri_bildirim_tr": "Cumartesi geçti. **Ich habe bis drei gearbeitet** de."
+      "geri_bildirim_tr": "Dün geçti. **Ich habe bis drei gearbeitet** de."
      }
     ]
    },
@@ -1215,7 +1215,9 @@
        "Oh! Was hast du gekauft?",
        "Toll! Was hast du gekauft?",
        "Und was hast du gekauft?",
-       "Was hast du denn gekauft?"
+       "Was hast du denn gekauft?",
+       "Oh, was denn?",
+       "Zeig mal! Was hast du gekauft?"
       ],
       "sonraki": "n2h",
       "uygun": true,
@@ -1247,7 +1249,9 @@
        "Toll!",
        "Schön!",
        "Der Rock ist schön!",
-       "Super! Wo hast du ihn gekauft?"
+       "Super! Wo hast du ihn gekauft?",
+       "Wie viel hat er gekostet?",
+       "Super!"
       ],
       "sonraki": "n4",
       "uygun": true,
@@ -1258,11 +1262,11 @@
    {
     "id": "n4",
     "de": "Nur Deutsch, ja? Was hast du am Abend gemacht?",
-    "tr": "Sadece Almanca, tamam mı? Akşam günü ne yaptın?",
+    "tr": "Sadece Almanca, tamam mı? Akşam ne yaptın?",
     "secenekler": [
      {
       "de": "Am Abend habe ich Derya angerufen.",
-      "tr": "Akşam günü Derya'yı aradım.",
+      "tr": "Akşam Derya'yı aradım.",
       "accepted": [
        "Am Abend habe ich Derya angerufen.",
        "Ich habe am Abend Derya angerufen.",
@@ -1274,7 +1278,7 @@
      },
      {
       "de": "Am Abend habe ich Deutsch gelernt.",
-      "tr": "Akşam günü Almanca çalıştım.",
+      "tr": "Akşam Almanca çalıştım.",
       "accepted": [
        "Am Abend habe ich Deutsch gelernt.",
        "Ich habe am Abend Deutsch gelernt.",
@@ -1286,7 +1290,7 @@
      },
      {
       "de": "Am Abend lese ich ein Buch.",
-      "tr": "Akşam günü bir kitap okuyorum.",
+      "tr": "Akşam bir kitap okuyorum.",
       "accepted": [
        "Am Abend lese ich ein Buch.",
        "Ich lese am Abend ein Buch.",
@@ -1294,7 +1298,7 @@
       ],
       "sonraki": "n4",
       "uygun": false,
-      "geri_bildirim_tr": "Pazar geçti. **Ich habe ein Buch gelesen** de."
+      "geri_bildirim_tr": "Akşam geçti. **Ich habe ein Buch gelesen** de."
      }
     ]
    },
