@@ -115,3 +115,7 @@ export function Art({ art, de }: { art?: string; de: string }) {
 export function Loading({ text = "Yükleniyor…" }: { text?: string }) {
   return <p class="muted" aria-live="polite" aria-busy="true" data-loading>{text}</p>;
 }
+/** Kabuk açılışı (D-130): index.html'deki iskeletle aynı görünüm; giriş ve profil beklenirken ekran boş kalmaz */
+export function KabukYukleniyor({ text }: { text?: string }) {
+  return <div class="stack"><div class="card stack" aria-busy="true" aria-label="Yükleniyor">{[90, 75, 60].map((w) => <div class="skeleton" style={{ width: `${w}%` }} />)}</div><Loading text={text} /></div>;
+}

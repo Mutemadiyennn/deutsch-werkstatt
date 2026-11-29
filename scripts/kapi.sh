@@ -2,7 +2,7 @@
 # kapi.sh — Actions'sız sınama kapısı (PM 7046691693 "Actionssız düzen", kesin hâli PM 7047288255; PM-079 md. 4–5).
 #
 # Ne yapar: ci-v2.yml'in koştuğunu AYNI SIRAYLA koşar (adımlar ci-v2.yml'den okunur; scripts/kapi_adimlar.py):
-#   npm ci → tip → birim → içerik kapısı → (raf testleri, anahtar taraması) → derleme + e2e derlemesi + bütçe
+#   npm ci → tip → birim → içerik kapısı → (raf testleri, anahtar taraması) → derleme + e2e derlemesi + paket raporu (D-130)
 #   → Worker paketleme → WebKit uçtan uca (iPhone 15, iPhone 15 Pro Max, iPhone 16 Pro Max) → yerleşim bekçisi.
 # Yol süzgeci (PM-079 md. 5) içeride: değişen dosyalara göre
 #   docs    (yalnız docs/, kökteki *.md, PR şablonu, ajan tanımları) → tip + içerik kapısı
@@ -155,6 +155,8 @@ kos() {          # kos <ad> <komut> [cihaz]
        if [ -n "$cihaz" ]; then export E2E_BROWSER=webkit E2E_DEVICE="$cihaz"; fi
        bash --noprofile --norc -eo pipefail -c "$komut" ) </dev/null >"$log" 2>&1; then
     sonuc="geçti"
+    # D-130: paket boyutu rapordur; scripts/paket-olc.sh'in "paket: …" satırı geçen adımın notuna (→ [KAPI] yorumu) girer
+    not=$(grep -m1 -E '^paket: ' "$log" || true)
   else
     sonuc="DÜŞTÜ"; DUSEN=$((DUSEN+1))
     # düşen testlerin adları (vitest FAIL satırları, Python e2e iddia/hata satırları); en çok 6

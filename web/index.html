@@ -9,7 +9,8 @@
     <title>Deutsch Werkstatt</title>
   </head>
   <body>
-    <div id="app"></div>
+    <!-- D-130: kabuk iskeleti. JS inip çizene kadar ekran boş kalmaz; main.tsx ilk çizimde yerine uygulamayı koyar (KabukYukleniyor ile aynı) -->
+    <div id="app"><main class="app notabs" data-kabuk-iskelet><div class="stack"><div class="card stack" aria-busy="true" aria-label="Yükleniyor"><div class="skeleton" style="width:90%"></div><div class="skeleton" style="width:75%"></div><div class="skeleton" style="width:60%"></div></div><p class="muted" aria-live="polite" aria-busy="true" data-loading>Yükleniyor…</p></div></main></div>
     <noscript>Bu uygulama JavaScript gerektirir.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

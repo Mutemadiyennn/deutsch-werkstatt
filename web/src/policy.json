@@ -154,5 +154,11 @@
       "P1-4": { "tr": "sınavda sık çıkan sözcükler", "indi": false },
       "P1-5": { "tr": "denemedeki metinlerin sözcükleri", "indi": false }
     }
+  },
+  "paket": {
+    "aciklama": "D-130: boyut bütçeleri rapor düzeyindedir, engel değildir (sahip kararı, 29 Kas). JS (toplam, ilk açılış) ve medya ölçülüp raporlanır; uygulama içi boyut sınırı yok. Dış sınırlar: barındırma (GitHub Pages yayını barindirma_site_mb) ve iOS depolama kotası; barindirma_uyari_orani'na varınca medya isteğe bağlı indirme paketlerine bölünür. yukleme_ekrani_ms: kabuk açılırken bundan uzun süren yüklemede yükleme ekranı görünür, ekran boş kalmaz (tests/e2e/yukleme.py).",
+    "yukleme_ekrani_ms": 300,
+    "barindirma_site_mb": 1024,
+    "barindirma_uyari_orani": 0.8
   }
 }
