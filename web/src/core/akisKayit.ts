@@ -30,6 +30,8 @@ export const yeniKayit = (plan: GunPlani): AkisKaydi => ({ surum: 1, plan, durak
 /** Durağın oynanacak adımları: planlananlar + bu halkada yanlış yapılan kartların bir kez daha gelişi */
 export function durakAdimlari(k: AkisKaydi, d: Durak): Adim[] {
   // adımsız durak (ses, video, prova, okuma, dil): var olan ekrana giden tek geçiş adımı (`:git`); bağlama 4b'de
+  // PM-191 md. 1 kararı: boş gün sonu durağı kalmaz — o günün 5 maddelik kısa karışık tekrarı (o gün yanlış yapılanlar önce)
+  if (!d.adimlar.length && d.tur === "gunsonu") { const t = gunSonuTekrari(k); if (t.length) return t; }
   if (!d.adimlar.length) return [{ id: `${d.id}:git`, tur: "hatirlat", kip: "gor", kartlar: [], kaynak: "halka", sn: 0, neden: d.neden }];
   const geri = k.geri[d.id] ?? [];
   if (d.tur !== "halka" || !geri.length) return d.adimlar;
@@ -93,4 +95,15 @@ export function halkaOzeti(k: AkisKaydi, d: Durak): { kart: string; kip: Record<
     for (const r of k.sonuclar) { const a = adimlar.get(r.adim); if (a && r.kart === kart && r.dogru) kip[a.kip] = true; }
     return { kart, kip };
   });
+}
+
+/** Gün sonu tekrarı: günün halkalarında tanıtılan kartlardan en çok 5; o gün yanlış yapılanlar önce, sonra kalanlar plan sırasıyla */
+export const GUN_SONU_TEKRAR = 5;
+export function gunSonuTekrari(k: AkisKaydi): Adim[] {
+  const d = k.plan.duraklar.find((x) => x.tur === "gunsonu");
+  if (!d) return [];
+  const gun = [...new Set(k.plan.duraklar.filter((x) => x.tur === "halka").flatMap((x) => x.adimlar.filter((a) => a.tur === "tanit").flatMap((a) => a.kartlar)))];
+  const yanlis = [...new Set(k.sonuclar.filter((r) => !r.dogru && gun.includes(r.kart) && !r.adim.startsWith(`${d.id}:`)).map((r) => r.kart))];   // gün sonunun kendi cevapları sırayı değiştirmez
+  const sira = [...yanlis, ...gun.filter((x) => !yanlis.includes(x))].slice(0, GUN_SONU_TEKRAR);
+  return sira.map((kart, i): Adim => ({ id: `${d.id}:tekrar${i}`, tur: "listen_meaning", kip: "duy", kartlar: [kart], kaynak: "halka", sn: 12, neden: yanlis.includes(kart) ? "bugün bu kartta yanlış yaptın; bir kez daha" : "günün kısa tekrarı" }));
 }
