@@ -191,6 +191,12 @@ const toplamMedya = medyaBul.reduce((n, m) => n + statSync(m.yol).size, 0);
 const medyaMb = Math.round(toplamMedya / 1048576), { barindirma_site_mb: siteMb, barindirma_uyari_orani: oran } = POLICY.paket;
 console.log(`paket medyası: ${medyaMb} MB (barındırma sınırı ${siteMb} MB)`);
 if (medyaMb > siteMb * oran) console.warn(`::warning::paketteki medya ${medyaMb} MB, barındırma sınırının (${siteMb} MB) %${Math.round(oran * 100)}'ini geçti: medyayı isteğe bağlı indirme paketlerine böl (D-130)`);
+// tek dosya sınırı (GitHub: 100 MB'tan büyük dosya itilemez; policy.paket.barindirma_dosya_mb): oranı geçen her dosya uyarılır (inceleme #348 öneri 5)
+const dosyaMb = POLICY.paket.barindirma_dosya_mb;
+for (const m of medyaBul) {
+  const mb = statSync(m.yol).size / 1048576;
+  if (mb > dosyaMb * oran) console.warn(`::warning::medya dosyası ${m.src} ${mb.toFixed(1)} MB, tek dosya barındırma sınırının (${dosyaMb} MB) %${Math.round(oran * 100)}'ini geçti: böl ya da yeniden kodla (D-130)`);
+}
 // acik.json da sürüme katılır: yalnız atıf düzeltmesi de yeni sürümle önbelleğe girer (inceleme #187 P2-2)
 // resim.json (kart → emoji, ayri) da sürüme girer: harita değişince kurulu cihaz yeni dosyayı alır
 const version = createHash("sha1").update(JSON.stringify([c.domains, payload, medyaBul.map((m) => [m.src, m.ozet]), acik, [...resimKart], [...resimAyri]])).digest("hex").slice(0, 12);

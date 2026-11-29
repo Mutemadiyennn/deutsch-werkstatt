@@ -48,6 +48,7 @@ jobs:
           ! grep -q "$A" web/dist-e2e-gercek/assets/*.js || { echo "::error::e2e paketine gerçek Worker adresi sızdı"; exit 1; }
           # D-130 (sahip kararı, 29 Kas; D-126'nın sınırlarını kaldırır): boyut rapor düzeyindedir, engel değildir. Toplam ve ilk açılış
           # (index.html'in bağladığı giriş parçası + modulepreload) gzip -9 ile ölçülür, yayındaki v2'yle farkı yazılır; KAPI satırı ozet'e alır.
+          bash scripts/paket-olc_test.sh   # sahte gh-pages ile: "önceki" ölçülemezse düşmez, derleme çıktısı eksikse düşer (#348 P1-1)
           bash scripts/paket-olc.sh web/dist
       - name: Worker paketlenebilir mi
         run: (cd worker && npx wrangler deploy --dry-run --outdir /tmp/wb)

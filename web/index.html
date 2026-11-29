@@ -7,10 +7,14 @@
     <meta name="theme-color" content="#1B1A18" media="(prefers-color-scheme: dark)" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https:; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'" />
     <title>Deutsch Werkstatt</title>
+    <!-- D-130 + inceleme #348 P2-1: JS hiç inemezse iskelet sonsuza dek kalmasın (DN-2 §4: gösterge ≤ 10 sn). Betiksiz: uyarı 8 sn
+         görünmez kalır (visibility: ekran okuyucu da okumaz), sonra belirir; boş href sayfayı JS olmadan yeniden yükler. main.tsx ilk
+         çizimde iskeletle birlikte kaldırır. Satır içi stil: CSP style-src 'unsafe-inline'; ana CSS inmese de çalışır. -->
+    <style>.kabuk-uyari{visibility:hidden;animation:kabuk-uyari 0s 8s forwards;margin:16px 0 0;text-align:center}@keyframes kabuk-uyari{to{visibility:visible}}.kabuk-uyari a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 10px;font-weight:600;color:inherit;text-decoration:underline}</style>
   </head>
   <body>
-    <!-- D-130: kabuk iskeleti. JS inip çizene kadar ekran boş kalmaz; main.tsx ilk çizimde yerine uygulamayı koyar (KabukYukleniyor ile aynı) -->
-    <div id="app"><main class="app notabs" data-kabuk-iskelet><div class="stack"><div class="card stack" aria-busy="true" aria-label="Yükleniyor"><div class="skeleton" style="width:90%"></div><div class="skeleton" style="width:75%"></div><div class="skeleton" style="width:60%"></div></div><p class="muted" aria-live="polite" aria-busy="true" data-loading>Yükleniyor…</p></div></main></div>
+    <!-- D-130: kabuk iskeleti. JS inip çizene kadar ekran boş kalmaz; main.tsx ilk çizimde yerine uygulamayı koyar (KabukYukleniyor ile aynı; .kabuk giriş animasyonu almaz, devirde titremez) -->
+    <div id="app"><main class="app notabs" data-kabuk-iskelet><div class="stack kabuk" role="status" aria-live="polite"><div class="card stack" aria-busy="true"><div class="skeleton" aria-hidden="true" style="width:90%"></div><div class="skeleton" aria-hidden="true" style="width:75%"></div><div class="skeleton" aria-hidden="true" style="width:60%"></div></div><p class="muted" data-loading>Yükleniyor…</p></div><p class="kabuk-uyari" role="alert" data-kabuk-uyari>Bağlantı yavaş ya da kesik. <a href="">Tekrar dene</a></p></main></div>
     <noscript>Bu uygulama JavaScript gerektirir.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

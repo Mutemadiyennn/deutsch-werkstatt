@@ -115,7 +115,9 @@ export function Art({ art, de }: { art?: string; de: string }) {
 export function Loading({ text = "Yükleniyor…" }: { text?: string }) {
   return <p class="muted" aria-live="polite" aria-busy="true" data-loading>{text}</p>;
 }
-/** Kabuk açılışı (D-130): index.html'deki iskeletle aynı görünüm; giriş ve profil beklenirken ekran boş kalmaz */
+/** Kabuk açılışı (D-130): index.html'deki iskeletle aynı görünüm (uyarı satırı yok: burada JS inmiş, giriş yavaşsa authSlow paneli); giriş ve profil beklenirken ekran boş kalmaz */
 export function KabukYukleniyor({ text }: { text?: string }) {
-  return <div class="stack"><div class="card stack" aria-busy="true" aria-label="Yükleniyor">{[90, 75, 60].map((w) => <div class="skeleton" style={{ width: `${w}%` }} />)}</div><Loading text={text} /></div>;
+  // .kabuk: giriş animasyonu yok (index.html iskeletinden devirde aynı görüntü yeniden solup belirmesin; inceleme #348 P2-2).
+  // role=status dış kapta (VoiceOver rolsüz kaptaki aria-label'ı okumaz; görünür metin okunur), iskelet çizgileri gizli
+  return <div class="stack kabuk" role="status" aria-live="polite"><div class="card stack" aria-busy="true">{[90, 75, 60].map((w) => <div class="skeleton" aria-hidden="true" style={{ width: `${w}%` }} />)}</div><p class="muted" data-loading>{text ?? "Yükleniyor…"}</p></div>;
 }
