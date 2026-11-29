@@ -487,7 +487,8 @@ def akis_adim(pg):
         tikla(pg, ".akis-soru [data-test=next]"); return r
     if var(pg, "[data-test=akis-yer-tutucu]"):
         r = kaydet("diger", "akis-yer-tutucu", cevap="iskelet", **ek); tikla(pg, "[data-test=akis-devam]"); return r
-    # tanınmayan gövde: tek birincil düğme
+    # tanınmayan gövde: tek birincil düğme (ekrandaki Almanca öğretim sayılır; ör. dil noktasının tablosu, D-2b)
+    yakala(pg, "ogretim")
     r = kaydet("diger", "BILINMEYEN", cevap="?", metin=metin(pg, "[data-test=akis]")[:200], **ek)
     b = pg.locator("[data-test=akis] .actionbar .btn.primary").first
     if b.count() and b.is_enabled(): b.click()
@@ -541,11 +542,20 @@ def medya_adim(pg):
         yakala(pg, "ogretim"); r = kaydet("m-golge", "adim-golge", cevap="tekrarladı", cumle=metin(pg, "[data-test=adim-golge] .de-lg"), **ek); tikla(pg, "[data-test=adim-golge] [data-test=next]"); return r
     if adim == "dikte":
         dk = (bol.get("dikte") or [{}])[k_i]; sev = dk.get("seviye")
+        # uygulama basamağı uyarlayabilir (ör. içerikte "zor", ekranda "usta"): basamak ekrandan okunur (D-1 araç notu, D-2b)
+        ekr = (pg.get_attribute("[data-test^=dikte-]", "data-test") or "").replace("dikte-", "")
+        if ekr and ekr != sev and ekr in ("kolay", "orta", "zor", "usta", "gercek"):
+            cev = pg.get_attribute(f"[data-test=dikte-{ekr}]", "data-cevap") or ""
+            dk = {**dk, "seviye": ekr, "uyarlandi": sev}
+            # uyarlanan basamağın beklenen cevabı ekrandaki data-cevap'tır (içeriğin cevabı başka basamağa ait)
+            if ekr in ("orta", "zor", "usta"): dk["accepted"] = [cev]
+            if ekr == "gercek": dk["ornek_de"] = cev; dk.setdefault("zorunlu", [])
+            sev = ekr
         kap = f"[data-test=dikte-{sev}]"
         onceki = set(BILINEN); yakala(pg, "gorunum")
         c = cs.get(dk.get("cumle"), {}); ornek_yeni = None
         if sev == "kolay":
-            dogru = dk["opts"][dk["ans"]]; gerekli = toks(dogru)
+            dogru = dk["opts"][dk["ans"]] if dk.get("opts") else (pg.get_attribute(kap, "data-cevap") or ""); gerekli = toks(dogru)
             kes, sin = [], []
             for t in gerekli:
                 if t in ADLAR or t in onceki: continue
@@ -568,6 +578,7 @@ def medya_adim(pg):
                 (sin if any(len(os.path.commonprefix([t, q])) >= 4 for q in onceki) else kes).append(t)
             kes, sin = sorted(set(kes)), sorted(set(sin))
             bil = not kes and not sin
+            if sev == "zor" and not pg.locator(f"{kap} [data-test=banka]").count() and pg.locator(f"{kap} [data-test=answer]").count(): sev = "usta"
             if sev == "zor":
                 if bil:
                     for w in toks(alt):
@@ -576,7 +587,8 @@ def medya_adim(pg):
                             if (bk.nth(i).get_attribute("data-chip") or "").lower() == w: hit = i; break
                         if hit is None: break
                         bk.nth(hit).click()
-                else:
+                    if not pg.locator(f"{kap} [data-test=kurulan] button").count(): bil = False
+                if not bil:
                     while var(pg, f"{kap} [data-test=banka]:not([disabled])"): pg.locator(f"{kap} [data-test=banka]:not([disabled])").first.click()
                 tikla(pg, f"{kap} [data-test=submit]")
             else:
@@ -630,9 +642,10 @@ def prova_adim(pg):
         bekle(pg, lambda: var(pg, "[data-test=prova-konusma] [data-test=answer]"), 5)
         onceki = set(BILINEN); yakala(pg, "gorunum")
         son = pg.locator("[data-test=prova-chat] [data-kim=karsi]").last.inner_text().strip()
-        st = set(toks(son.split("\n")[0]))
+        # baloncuğun ilk satırı konuşmacının adı olabilir (D-2b): düğüm, baloncuğun bütün satırlarındaki (ad dışı) sözcüklerle eşleşir
+        st = set(toks(son)) - ADLAR
         dug = max(P["dugumler"], key=lambda x: len(st & set(toks(x["de"]))) - 0.01 * len(set(toks(x["de"])) - st))
-        anla = toks(son.split("\n")[0]); anla_eksik = [t for t in anla if t not in onceki and t not in ADLAR]
+        anla = [t for t in toks(son) if t not in ADLAR]; anla_eksik = [t for t in anla if t not in onceki and t not in ADLAR]
         best = None
         for s in (dug or {}).get("secenekler", []):
             if not s.get("uygun"): continue
@@ -679,8 +692,11 @@ def okuma_adim(pg):
         kes, sin = eksik_bul(toks(ornek)); bil = not kes and not sin
         pg.fill("[data-test=yazi]", ornek.replace("(adın)", AD) if bil else "Hallo.")
         tikla(pg, "[data-test=yazi-kontrol-et]")
-        r = kaydet("o-yaz", "okuma-yaz", cevap="dogru" if bil else "bilmiyorum", gerekli=toks(ornek), kesin=kes, sinirda=sin, notlar=notlar)
+        pg.wait_for_timeout(300)
+        kontrol = metin(pg, "[data-test=yazi-kontrol]")[:200]
+        r = kaydet("o-yaz", "okuma-yaz", cevap="dogru" if bil else "bilmiyorum", gerekli=toks(ornek), kesin=kes, sinirda=sin, kontrol=kontrol, notlar=notlar)
         if var(pg, "[data-test=next]"): tikla(pg, "[data-test=next]")
+        elif var(pg, "[data-test=yine-de]"): tikla(pg, "[data-test=yine-de]")  # zorunlu kelime eksik: öğrencinin çıkışı (D-2b)
         return r
     if var(pg, "[data-test=okuma-ornek]"):
         yakala(pg); r = kaydet("o-soru", "okuma-ornek", cevap="okudu", notlar=notlar); tikla(pg, "[data-test=next]"); return r
