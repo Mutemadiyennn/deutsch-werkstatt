@@ -334,6 +334,8 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
   if (lang === "de" && !kesin) speed = ilkHiz(text, speed);
   const yt = sesYolu() === "yerel" ? yerelTts() : undefined;
   if (!yt) speechSynthesis.cancel();
+  // açık kalmış tanıma oturumu seslendirmeyi susturur (PM P0-8)
+  else if (sttYolu() === "yerel" && !listening) await tanimaKapat();
   const iptalNo = ++konusmaNo;
   // yavaşın gerçek hızı: düğmenin istediği oran (dugmeHizi) ya da seçili kademe
   const yr = speed === "slow" ? (oran ?? RATE.slow) : RATE[speed];
@@ -433,6 +435,11 @@ export const STT_HATA_TR: Record<SttHata, string> = {
 /** Öğrenciye görünen metin; "diger"de ham metin de yazılır (ekran görüntüsüyle iletilebilsin; PM-137 md. 1) */
 export const sttHataMetni = (e: unknown) => { const t = sttHataTuru(e); return t === "diger" ? `${STT_HATA_TR.diger} (Kod: ${hamHata(e).slice(0, 100)})` : STT_HATA_TR[t]; };
 
+/** Kabukta açık kalmış konuşma tanımayı kapatır (seslendirmeden önce ve tanıma bitince; PM P0-8). Eski eklentide sessizce geçer. */
+async function tanimaKapat(N: any = NATIVE_SR()): Promise<void> {
+  if (!N?.stop) return;
+  try { const d = await N.isListening?.(); if (d && d.listening === false) return; await N.stop(); } catch { /* eklenti yok ya da eski */ }
+}
 /** Almanca konuşma tanıma: olası metinleri döndürür (en iyi ilk). Desteklenmiyorsa hata fırlatır; arayüz yazarak cevaba geçer. */
 export function listenOnce(lang = "de-DE", maxMs = 9000): { result: Promise<string[]>; stop: () => void } {
   if (sttYolu() === "yerel") {
@@ -459,7 +466,12 @@ export function listenOnce(lang = "de-DE", maxMs = 9000): { result: Promise<stri
         try {
           const r: any = await Promise.race([bas, sure]);
           return ((r && r.matches) || []) as string[];
-        } finally { clearTimeout(zaman); }
+        } finally {
+          clearTimeout(zaman);
+          // PM P0-8: eklenti ilk sonuçta çözülür ama ses motoru ve playAndRecord oturumu açık kalır; açık kalınca sonraki seslendirme
+          // duyulmuyordu. Sonuç ya da hata gelir gelmez tanıma durdurulur ve bitişi beklenir.
+          await tanimaKapat(N);
+        }
       } catch (e) { taniYaz("hata", `${new Date().toISOString().slice(5, 16)} UTC yerel: ${hamHata(e)}`); throw e; } finally { listening = false; }
     })();
     return { result, stop: () => { try { N.stop?.(); } catch {} } };
