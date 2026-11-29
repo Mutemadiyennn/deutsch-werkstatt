@@ -1676,7 +1676,7 @@
        "Ja, mit zwei N.",
        "Ja, zwei N."
       ],
-      "sonraki": "n5a",
+      "sonraki": "n8",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **Brunnen** kelimesinde iki **N** var."
      },
@@ -1694,7 +1694,6 @@
      }
     ]
    },
-   {"id": "n5a", "de": "Und die Nummer? Sieben oder siebzehn?", "tr": "Ya numara? Yedi mi, on yedi mi?", "secenekler": [{"de": "Sieben. Nicht siebzehn.", "tr": "Yedi. On yedi değil.", "accepted": ["Sieben. Nicht siebzehn.", "Sieben.", "Sieben, bitte.", "Brunnengasse sieben."], "sonraki": "n8", "uygun": true, "geri_bildirim_tr": "Doğru. Açıkça söyledin."}, {"de": "Siebzehn.", "tr": "On yedi.", "accepted": ["Siebzehn.", "Brunnengasse siebzehn."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "Adresin Brunnengasse 7: **sieben**."}]},
    {
     "id": "n8",
     "de": "Gut. Und was arbeiten Sie?",
@@ -1709,7 +1708,7 @@
        "Als {meslek}.",
        "Ich bin {meslek}."
       ],
-      "sonraki": "n8a",
+      "sonraki": "n6",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. Mesleğini **als** ile söyledin."
      },
@@ -1721,7 +1720,7 @@
        "Ich bin {meslek}, Frau Huber.",
        "Ich arbeite als {meslek}."
       ],
-      "sonraki": "n8a",
+      "sonraki": "n6",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve doğru. **Ich bin** ve hemen arkasından meslek."
      },
@@ -1739,7 +1738,6 @@
      }
     ]
    },
-   {"id": "n8a", "de": "Haben Sie auch eine E-Mail?", "tr": "E-postanız da var mı?", "secenekler": [{"de": "Ja, ich habe eine E-Mail.", "tr": "Evet, e-postam var.", "accepted": ["Ja, ich habe eine E-Mail.", "Ja, ich habe eine.", "Nein, ich habe keine E-Mail.", "Ja, klar."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru."}, {"de": "Ja, ich hat eine E-Mail.", "tr": "Evet, e-postam var.", "accepted": ["Ja, ich hat eine E-Mail.", "Ich hat eine."], "sonraki": "n8a", "uygun": false, "geri_bildirim_tr": "Kendin için **ich habe**."}]},
    {
     "id": "n6",
     "de": "Danke, {Herr|Frau} {name}. Auf Wiederhören!",
@@ -1861,9 +1859,7 @@
    },
    {"id": "m1:16:o7", "k": "guided_response", "situation_tr": "Tobi dolabı ve iki sandalyeyi istiyor. Hepsi kaç avro? Hesapla ve söyle.", "prompt_de": "Der Schrank und zwei Stühle: Wie viel ist das?", "accepted": ["Dreißig Euro.", "Das ist dreißig Euro.", "Das kostet dreißig Euro.", "Das macht dreißig Euro.", "Das kostet zusammen dreißig Euro.", "Zusammen dreißig Euro."], "why_tr": "Yirmi ve iki kere beş: **dreißig Euro**."},
    {"id": "m1:16:o8", "k": "guided_response", "situation_tr": "Brandl Hanım'a kapıda sor: palto ne kadar?", "prompt_de": "Ja, bitte?", "accepted": ["Wie viel kostet der Mantel?", "Was kostet der Mantel?", "Frau Brandl, wie viel kostet der Mantel?", "Und der Mantel? Wie viel kostet er?"], "why_tr": "Fiyatı **Wie viel kostet der Mantel?** diye sorarsın."},
-   {"id": "m1:16:o9", "k": "guided_response", "situation_tr": "Tobi soruyor: sen hangisini alıyorsun? Kendin için bir eşya seç.", "prompt_de": "Und du? Was möchtest du?", "accepted": ["Ich möchte den Schrank.", "Ich möchte einen Stuhl.", "Ich möchte den Mantel.", "Ich möchte zwei Stühle.", "Ich möchte die Stühle.", "Ich nehme den Mantel.", "Den Mantel, bitte."], "why_tr": "**der Schrank** burada **den Schrank** olur."},
-   {"id": "m1:16:o10", "k": "guided_response", "situation_tr": "Brandl Hanım'ı arıyorsun. Sandalyelerin hâlâ durup durmadığını sor.", "prompt_de": "Brandl, hallo?", "accepted": ["Haben Sie die Stühle noch?", "Hallo, Frau Brandl, haben Sie die Stühle noch?", "Frau Brandl, haben Sie die Stühle noch?", "Haben Sie noch die Stühle?", "Hallo, Frau Brandl, hier ist {name}. Haben Sie die Stühle noch?", "Guten Tag, Frau Brandl, hier ist {name}. Haben Sie die Stühle noch?", "Guten Tag, hier ist {name}. Haben Sie die Stühle noch?"], "why_tr": "Evet ya da hayır sorusunda **haben** başa gelir: **Haben Sie die Stühle noch?**"},
-   {"id": "m1:16:o11", "k": "guided_response", "situation_tr": "Tobi soruyor: Brandl Hanım pazar günü evde mi? Hayır de, doğru günü söyle.", "prompt_de": "Ist Frau Brandl am Sonntag da?", "accepted": ["Nein, am Samstag.", "Nein, sie ist am Samstag da.", "Nein, nicht am Sonntag. Am Samstag.", "Nein, am Samstag ist sie da."], "why_tr": "Önce **nein**, sonra doğru gün."}
+   {"id": "m1:16:o9", "k": "guided_response", "situation_tr": "Tobi soruyor: sen hangisini alıyorsun? Kendin için bir eşya seç.", "prompt_de": "Und du? Was möchtest du?", "accepted": ["Ich möchte den Schrank.", "Ich möchte einen Stuhl.", "Ich möchte den Mantel.", "Ich möchte zwei Stühle.", "Ich möchte die Stühle.", "Ich nehme den Mantel.", "Den Mantel, bitte."], "why_tr": "**der Schrank** burada **den Schrank** olur."}
   ],
   "yazma": {
    "gorev_tr": "Brandl Hanım'a kısa bir mesaj yaz. Kendini tanıt, dolabı sor ve ne zaman geleceğini yaz.",

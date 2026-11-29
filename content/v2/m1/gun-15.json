@@ -1778,7 +1778,7 @@
     "de": "Gut! Haben Sie schon ein Geschenk?",
     "tr": "Güzel! Hediyeniz hazır mı?",
     "secenekler": [
-     {
+     {"de": "Nein, noch nicht. Was kostet das Geschenk?", "tr": "Hayır, henüz değil. Hediye ne kadar?", "accepted": ["Nein, noch nicht. Was kostet das Geschenk?", "Was kostet das Geschenk?", "Nein. Wie viel kostet das Geschenk?", "Noch nicht. Was kostet das Geschenk?", "Nein, noch nicht. Wie viel kostet das?"], "sonraki": "n3q", "uygun": true, "geri_bildirim_tr": "Güzel. Bilmediğini sordun."}, {
       "de": "Nein, noch nicht.",
       "tr": "Hayır, daha değil.",
       "accepted": [
@@ -1787,7 +1787,7 @@
        "Noch nicht.",
        "Nein, leider noch nicht."
       ],
-      "sonraki": "n3a",
+      "sonraki": "n4",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **noch nicht** henüz değil demektir."
      },
@@ -1800,7 +1800,7 @@
        "Ja, schon.",
        "Ja, ich habe schon eins."
       ],
-      "sonraki": "n3a",
+      "sonraki": "n4",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Soruyu tam cümleyle cevapladın."
      },
@@ -1818,7 +1818,7 @@
      }
     ]
    },
-   {"id": "n3a", "de": "Das Geschenk ist für zehn Euro. Geht das?", "tr": "Hediye on avroluk. Olur mu?", "secenekler": [{"de": "Ja, zehn Euro, das geht.", "tr": "Evet, on avro olur.", "accepted": ["Ja, zehn Euro, das geht.", "Zehn Euro geht.", "Ja, zehn Euro ist gut.", "Ja, das geht."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. Kısa ve açık."}, {"de": "Ja, geht das.", "tr": "Evet, olur.", "accepted": ["Ja, geht das.", "Geht das."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Cevapta önce **das**, sonra **geht** gelir: **Ja, das geht.**"}]},
+   {"id": "n3q", "de": "Zehn Euro. Derya hat schon ein Geschenk.", "tr": "On avro. Derya'nın hediyesi zaten hazır.", "secenekler": [{"de": "Gut, zehn Euro. Danke!", "tr": "Tamam, on avro. Teşekkürler!", "accepted": ["Gut, zehn Euro. Danke!", "Gut, danke.", "Zehn Euro, gut.", "Alles klar, danke!", "Okay, zehn Euro für Derya."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Tutarı tekrar ederek onayladın."}, {"de": "Zehn Euro? Das ist viel.", "tr": "On avro mu? Bu çok.", "accepted": ["Zehn Euro? Das ist viel.", "Das ist viel.", "Zehn Euro? Echt?", "Oh, das ist viel."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Olur. Ama kibar kal."}]},
    {
     "id": "n3b",
     "de": "Am Freitag nicht? Können Sie mir morgen Bescheid sagen?",
@@ -1897,13 +1897,12 @@
        "Danke, Herr Wimmer!",
        "Ah, gut. Danke!"
       ],
-      "sonraki": "n5a",
+      "sonraki": "n6",
       "uygun": true,
       "geri_bildirim_tr": "Cevabı duydun ve teşekkür ettin."
      }
     ]
    },
-   {"id": "n5a", "de": "Und Sie? Sind Sie am Montag im Büro?", "tr": "Ya siz? Pazartesi bürodasınız?", "secenekler": [{"de": "Ja, am Montag bin ich im Büro.", "tr": "Evet, pazartesi bürodayım.", "accepted": ["Ja, am Montag bin ich im Büro.", "Ja, ich bin am Montag im Büro.", "Ja, am Montag bin ich da.", "Ja, klar.", "Nein, am Montag bin ich nicht im Büro.", "Nein, am Montag nicht."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. **Am Montag bin ich** sırası."}, {"de": "Ja, am Montag ich bin im Büro.", "tr": "Evet, pazartesi bürodayım.", "accepted": ["Ja, am Montag ich bin im Büro.", "Am Montag ich bin da."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "Gün başta olursa **ich bin** yer değiştirir: **Am Montag bin ich im Büro.**"}]},
    {
     "id": "n6",
     "de": "Gern. Bis dann!",
@@ -1993,9 +1992,7 @@
     "why_tr": "Soruda **Kommst** başta. Cevapta **ich komme** dersin."
    },
    {"id": "m1:15:o6", "k": "guided_response", "situation_tr": "Derya Wimmer Bey'in de geldiğini yazdı. Derya'ya kısa bir soru sor: Tobi de geliyor mu?", "prompt_de": "Herr Wimmer kommt auch.", "accepted": ["Kommt Tobi auch?", "Und Tobi? Kommt Tobi auch?", "Kommt Tobi auch mit?", "Und kommt Tobi auch?"], "why_tr": "Evet ya da hayır sorusunda **kommt** başa gelir: **Kommt Tobi auch?**"},
-   {"id": "m1:15:o8", "k": "guided_response", "situation_tr": "Wimmer Bey'i de davet ediyorsun. Ona kibarca sor: cuma vakti var mı?", "prompt_de": "Ja, bitte?", "accepted": ["Haben Sie am Freitag Zeit?", "Herr Wimmer, haben Sie am Freitag Zeit?", "Haben Sie am Freitag um vier Zeit?", "Haben Sie am Freitag um vier Uhr Zeit?"], "why_tr": "Şefine **Sie** ile sorarsın: **Haben Sie Zeit?**"},
-   {"id": "m1:15:o10", "k": "guided_response", "situation_tr": "Tobi'ye söyle: cuma saat dörtte büroda kutlama var. Gün ve saati tek cümlede söyle.", "prompt_de": "Was ist am Freitag?", "accepted": ["Am Freitag um vier feiern wir im Büro.", "Wir feiern am Freitag um vier im Büro.", "Wir feiern am Freitag um vier Uhr im Büro.", "Am Freitag um vier Uhr feiern wir im Büro.", "Am Freitag feiern wir im Büro, um vier Uhr."], "why_tr": "Gün ve saat başta olursa **wir feiern** yer değiştirir: **Am Freitag um vier feiern wir im Büro.**"},
-   {"id": "m1:15:o11", "k": "guided_response", "situation_tr": "Tobi soruyor: kutlama pazartesi mi? Hayır de, doğru günü söyle.", "prompt_de": "Feiern wir am Montag?", "accepted": ["Nein, am Freitag.", "Nein, wir feiern am Freitag.", "Nein, nicht am Montag. Am Freitag.", "Nein, am Freitag um vier."], "why_tr": "Önce **nein**, sonra doğru gün."}
+   {"id": "m1:15:o8", "k": "guided_response", "situation_tr": "Kutlamada Wimmer Bey'le konuşuyorsun. Ona kibarca sor: cuma vakti var mı?", "prompt_de": "Ja, bitte?", "accepted": ["Haben Sie am Freitag Zeit?", "Herr Wimmer, haben Sie am Freitag Zeit?", "Haben Sie am Freitag um vier Zeit?", "Haben Sie am Freitag um vier Uhr Zeit?"], "why_tr": "Şefine **Sie** ile sorarsın: **Haben Sie Zeit?**"}
   ]
  },
  "gun_sinavi": {

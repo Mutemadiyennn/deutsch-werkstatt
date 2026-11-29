@@ -1389,7 +1389,7 @@
        "Nein, noch nicht. Ich bleibe hier. Und du?",
        "Nein, ich bleibe noch. Und du?"
       ],
-      "sonraki": "n1a",
+      "sonraki": "n2",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Cevap verdin ve soruyu geri sordun."
      },
@@ -1403,7 +1403,7 @@
        "Ja, ich fahre jetzt mit dem Bus. Und du?",
        "Ja, ich fahre mit dem Bus."
       ],
-      "sonraki": "n1a",
+      "sonraki": "n2",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **ich** ile **fahre** dedin."
      },
@@ -1421,7 +1421,6 @@
      }
     ]
    },
-   {"id": "n1a", "de": "Fährt dein Bus um acht?", "tr": "Otobüsün sekizde mi kalkıyor?", "secenekler": [{"de": "Ja, der Bus fährt um acht.", "tr": "Evet, otobüs sekizde.", "accepted": ["Ja, der Bus fährt um acht.", "Ja, um acht.", "Nein, um halb neun.", "Nein, der Bus fährt um halb neun."], "sonraki": "n2", "uygun": true, "geri_bildirim_tr": "Doğru. Otobüs için **fährt**."}, {"de": "Ja, der Bus fahrt um acht.", "tr": "Evet, otobüs sekizde.", "accepted": ["Ja, der Bus fahrt um acht.", "Der Bus fahren um acht."], "sonraki": "n1a", "uygun": false, "geri_bildirim_tr": "Otobüs için **fährt**: **a** harfi **ä** olur."}]},
    {
     "id": "n2",
     "de": "Ich fahre mit dem Fahrrad. Basti fährt auch mit dem Fahrrad. Und Basti? Sprichst du mit Basti Deutsch?",
@@ -1484,7 +1483,7 @@
        "Nein, ich spreche nie Englisch. Nur Deutsch!",
        "Nein, nur Deutsch!"
       ],
-      "sonraki": "n3a",
+      "sonraki": "n4",
       "uygun": true,
       "geri_bildirim_tr": "Harika. Anlaşmanızı hatırladın."
      },
@@ -1498,7 +1497,7 @@
        "Nein, mit Tobi rede ich nur Deutsch.",
        "Englisch? Nein, nur Deutsch."
       ],
-      "sonraki": "n3a",
+      "sonraki": "n4",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **ich spreche** dedin, harf değişmedi."
      },
@@ -1516,7 +1515,6 @@
      }
     ]
    },
-   {"id": "n3a", "de": "Und Derya? Spricht sie gut Deutsch?", "tr": "Ya Derya? İyi Almanca konuşuyor mu?", "secenekler": [{"de": "Ja, sie spricht sehr gut Deutsch.", "tr": "Evet, çok iyi Almanca konuşuyor.", "accepted": ["Ja, sie spricht sehr gut Deutsch.", "Ja, sie spricht gut Deutsch.", "Ja, sehr gut.", "Ja, Derya spricht sehr gut Deutsch."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. Derya için **sie spricht**."}, {"de": "Ja, sie sprecht sehr gut Deutsch.", "tr": "Evet, çok iyi Almanca konuşuyor.", "accepted": ["Ja, sie sprecht sehr gut Deutsch.", "Sie sprecht gut Deutsch."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Derya için **spricht**: **e** harfi **i** olur."}]},
    {
     "id": "n4",
     "de": "Gut so! Ich esse jetzt noch einen Kuchen. Möchtest du auch einen?",
@@ -1728,11 +1726,7 @@
     ],
     "why_tr": "Önce evet de. Sonra **ich fahre** ile nasıl geldiğini söyle."
    },
-   {"id": "m1:19:o5", "k": "guided_response", "situation_tr": "Tobi soruyor: Ioana cuma nasıl gidiyor? Ioana'dan bahset.", "prompt_de": "Wie fährt Ioana am Freitag?", "accepted": ["Sie fährt mit dem Fahrrad.", "Am Freitag fährt sie mit dem Fahrrad.", "Sie fährt nicht mit dem Bus, sie fährt mit dem Fahrrad.", "Mit dem Fahrrad."], "why_tr": "Ioana için **sie fährt**: **a** harfi **ä** olur."},
-   {"id": "m1:19:o6", "k": "guided_response", "situation_tr": "Ioana'ya kısa bir soru sor: Basti de bizimle yiyor mu?", "prompt_de": "Isst du mit uns?", "accepted": ["Ja, gern. Isst Basti auch mit uns?", "Isst Basti auch mit uns?", "Und Basti? Isst er auch mit uns?", "Isst Basti auch mit?"], "why_tr": "Basti için **isst**: **Isst Basti auch mit uns?**"},
-   {"id": "m1:19:o7", "k": "guided_response", "situation_tr": "Ioana soruyor: sen cuma nasıl gidiyorsun? Kendi durumunu söyle.", "prompt_de": "Und du? Wie fährst du am Freitag?", "accepted": ["Ich fahre mit dem Bus.", "Ich fahre mit dem Fahrrad.", "Mit dem Bus.", "Mit dem Fahrrad.", "Ich gehe zu Fuß.", "Ich fahre mit dem Auto."], "why_tr": "Kendin için **ich fahre**."},
-   {"id": "m1:19:o8", "k": "guided_response", "situation_tr": "Tobi soruyor: Basti cuma otobüsle mi gidiyor? Hayır de, nasıl gittiğini söyle.", "prompt_de": "Fährt Basti am Freitag mit dem Bus?", "accepted": ["Nein, er fährt mit dem Fahrrad.", "Nein, er fährt auch mit dem Fahrrad.", "Nein, er fährt nicht mit dem Bus.", "Nein, mit dem Fahrrad."], "why_tr": "Basti için **er fährt**."},
-   {"id": "m1:19:o9", "k": "guided_response", "situation_tr": "Tobi soruyor: Ioana ve Basti kurstan sonra ne yapıyor? Onlardan bahset.", "prompt_de": "Was machen Ioana und Basti nach dem Kurs?", "accepted": ["Sie essen noch etwas.", "Nach dem Kurs essen sie noch etwas.", "Sie essen etwas.", "Sie essen nach dem Kurs noch etwas.", "Wir essen noch etwas.", "Nach dem Kurs essen wir noch etwas."], "why_tr": "İkisi için **sie essen**. Sen de gidiyorsan **wir essen**."}
+   {"id": "m1:19:o7", "k": "guided_response", "situation_tr": "Ioana soruyor: sen cuma nasıl gidiyorsun? Kendi durumunu söyle.", "prompt_de": "Und du? Wie fährst du am Freitag?", "accepted": ["Ich fahre mit dem Bus.", "Ich fahre mit dem Fahrrad.", "Mit dem Bus.", "Mit dem Fahrrad.", "Ich gehe zu Fuß.", "Ich fahre mit dem Auto."], "why_tr": "Kendin için **ich fahre**."}
   ]
  },
  "gun_sinavi": {

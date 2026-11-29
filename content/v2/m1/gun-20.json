@@ -1574,7 +1574,7 @@
        "Okay, am fünfzehnten um halb neun, und ich esse nichts.",
        "Gut, also am fünfzehnten um halb neun und nichts essen."
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Harika. Tarihi, saati ve isteği tekrar ettin."
      },
@@ -1587,7 +1587,7 @@
        "Kein Ei? Okay, danke!",
        "Nichts essen? Gut, danke!"
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Olur. Önemli isteği tekrar ederek kontrol ettin."
      },
@@ -1605,7 +1605,6 @@
      }
     ]
    },
-   {"id": "n4a", "de": "Ja, so ist es. Haben Sie Ihre Karte?", "tr": "Evet, öyle. Kartınız yanınızda mı?", "secenekler": [{"de": "Ja, ich habe meine Karte.", "tr": "Evet, kartım yanımda.", "accepted": ["Ja, ich habe meine Karte.", "Ja, ich habe die Karte.", "Ja, klar.", "Ja, die Karte habe ich."], "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Doğru. **meine Karte**."}, {"de": "Ja, ich habe mein Karte.", "tr": "Evet, kartım yanımda.", "accepted": ["Ja, ich habe mein Karte.", "Ich habe mein Karte."], "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "**Karte** için **meine Karte**."}]},
    {
     "id": "n5",
     "de": "Gut. Auf Wiederhören, {Herr|Frau} {name}!",
@@ -1713,10 +1712,7 @@
     ],
     "why_tr": "Tarih için **am fünfzehnten** dersin. Günü de eklersen daha açık olur."
    },
-   {"id": "m1:20:o5", "k": "guided_response", "situation_tr": "Ioana soruyor: 24 Aralık'ta muayenehane açık mı? Hayır de, tarihle başla.", "prompt_de": "Und am vierundzwanzigsten Dezember?", "accepted": ["Am vierundzwanzigsten ist die Praxis geschlossen.", "Da ist die Praxis geschlossen.", "Am vierundzwanzigsten Dezember ist sie geschlossen.", "Die Praxis ist geschlossen.", "Geschlossen.", "Nein, am vierundzwanzigsten ist die Praxis geschlossen.", "Nein, am vierundzwanzigsten Dezember ist sie geschlossen.", "Nein, da ist sie geschlossen.", "Nein, geschlossen."], "why_tr": "Tarih başta olursa **die Praxis ist** yer değiştirir: **Am vierundzwanzigsten ist die Praxis geschlossen.**"},
-   {"id": "m1:20:o6", "k": "guided_response", "situation_tr": "Ioana soruyor: randevudan önce yemek yiyebilir misin? Hayır de.", "prompt_de": "Kannst du vor dem Termin essen?", "accepted": ["Nein, ich esse nichts.", "Nein, vor dem Termin esse ich nichts.", "Nein, ich kann nichts essen.", "Nein, nichts essen.", "Nein, nichts."], "why_tr": "Kendin için **ich esse nichts**."},
-   {"id": "m1:20:o7", "k": "guided_response", "situation_tr": "Muayenehane açıyor. Kibarca sor: randevun salı mı?", "prompt_de": "Praxis Dr. Weber, guten Tag.", "accepted": ["Guten Tag, ist mein Termin am Dienstag?", "Ist mein Termin am Dienstag?", "Ist der Termin am Dienstag?", "Guten Tag, hier ist {name}. Ist mein Termin am Dienstag?", "Guten Tag, hier ist {name}. Ist mein Termin am Dienstag, dem fünfzehnten?", "Ist mein Termin am Dienstag, dem fünfzehnten?", "Guten Tag, ist mein Termin am Dienstag, dem fünfzehnten?"], "why_tr": "Evet ya da hayır sorusunda **ist** başa gelir: **Ist mein Termin am Dienstag?**"},
-   {"id": "m1:20:o8", "k": "guided_response", "situation_tr": "Ioana soruyor: randevu saat dokuzda mı? Hayır de, doğru saati söyle.", "prompt_de": "Ist der Termin um neun?", "accepted": ["Nein, um halb neun.", "Nein, der Termin ist um halb neun.", "Nein, nicht um neun. Um halb neun.", "Nein, er ist um halb neun."], "why_tr": "**halb neun** sekiz buçuk demek."}
+   {"id": "m1:20:o7", "k": "guided_response", "situation_tr": "Muayenehane açıyor. Kibarca sor: randevun salı mı?", "prompt_de": "Praxis Dr. Weber, guten Tag.", "accepted": ["Guten Tag, ist mein Termin am Dienstag?", "Ist mein Termin am Dienstag?", "Ist der Termin am Dienstag?", "Guten Tag, hier ist {name}. Ist mein Termin am Dienstag?", "Guten Tag, hier ist {name}. Ist mein Termin am Dienstag, dem fünfzehnten?", "Ist mein Termin am Dienstag, dem fünfzehnten?", "Guten Tag, ist mein Termin am Dienstag, dem fünfzehnten?"], "why_tr": "Evet ya da hayır sorusunda **ist** başa gelir: **Ist mein Termin am Dienstag?**"}
   ]
  },
  "gun_sinavi": {
