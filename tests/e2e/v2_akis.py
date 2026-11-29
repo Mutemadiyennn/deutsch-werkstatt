@@ -9,7 +9,7 @@ python3 tests/e2e/v2_akis.py [--browser webkit] [--device "iPhone 15"] [--scheme
   --gun 1 (bayrak PR'ı, PM 7059008858 md. 4): 1. günün gerçek içeriği; e2e paketi fikstürsüz derlenir
   (`npm run content:build && (cd web && npx vite build --mode e2e --outDir dist-e2e)`), çünkü fikstür 1. günün yerine geçer
 """
-import os, sys
+import os, re, sys
 from playwright.sync_api import sync_playwright
 from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow
 
@@ -73,6 +73,7 @@ def adim_gec(pg, yanlis=False):
 
 TABLO = []  # görülen tabloların seçici düğme sayısı
 RESIM = []  # resimden seç görüldü mü
+YUVA_TAS = []  # yapboz ekranları (taş sayısı)
 
 def ekran_denetle(pg, kalip_ornek):
     """her akış ekranında: çıplak yer tutucu, iskelet, <3 şık, ilerleme türü, kalıp örneği sayısı, durak girişi (inceleme #186)"""
@@ -233,6 +234,11 @@ def main():
                     check(dn["baslik"] and dn["aciklama"] > 20 and dn["tablo"] and dn["ornek"] >= 1 and dn["dinle"] >= dn["ornek"] and dn["birincil"] == 1 and dn["soru"] == 0,
                           f"dil noktası durağı: başlık, açıklama, tablo, sesli örnekler, tek 'Anladım', soru yok ({dn})")
                     no_overflow(pg, "dil noktası durağı"); shot(pg, f"akis-dil-noktasi-{sema}", full=True)
+                if pg.locator("[data-test=yapboz-tas]").count():
+                    # O-1b md. 2 (D-1 P1-3): profil boşken yuva gösterimi ("(ülken)", "(adın)") ya da "…" taş olmaz
+                    yt = pg.locator("[data-test=yapboz-tas] [lang=de]").all_inner_texts()
+                    if any(re.search(r"[()…]", x) for x in yt): check(False, f"yapbozda boş yuva taşı: {yt}")
+                    YUVA_TAS.append(len(yt))
                 for g in ("akis-dil-noktasi", "akis-gorev", "akis-hatirlatma", "akis-tablo", "akis-tr-de", "akis-dikte", "akis-soyle", "akis-bosluk", "akis-yapboz", "akis-kalip", "akis-tanit", "akis-dil-oge", "akis-sahne", "akis-durak-gecis", "eslestir"):
                     if pg.locator(f"[data-test={g}]").count(): govdeler.add(g)
                 ic = ("tablo", "hatirlat", "ders_madde", "soyle", "tr_de", "gap", "order", "dikte", "listen_meaning", "resimden_sec", "eslestir", "kalip", "tanit", "colloc", "article", "sahne", "tekrar")
