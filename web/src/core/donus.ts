@@ -77,12 +77,15 @@ export function donusHedefi(d: Gezinme, simdiH: string, varsayilan: string, sini
   const simdi = normal(simdiH);
   const c = d.yigin[d.yigin.length - 1];
   if (!c || c.ekran !== simdi || !c.giris) return varsayilan;
-  const aile = sinif(simdi).aile;
-  if (aile && sinif(normal(varsayilan)).aile === aile) return varsayilan;
+  const s = sinif(simdi);
+  if (s.aile && sinif(normal(varsayilan)).aile === s.aile) return varsayilan;
+  // PM P0-5 (gerçek telefon: alt sayfalar arasında geri döngüsü): sekme içi sayfanın geri oku SABİT üst adresine gider; giriş
+  // noktası yalnız tam ekran akıştan (gün akışı, test, sınav …) ya da her akışa dönen ekrandan (Rehber) açılmışsa kullanılır
+  if (!s.aile && !ACIK.has(s.ad ?? "") && !sinif(c.giris).aile) return varsayilan;
   return c.giris;
 }
 
-/** Alt sekmenin açacağı adres: etkin sekme kendi köküne, öbürü son konumuna (kural 1) */
-export function sekmeAdresi(d: Gezinme, sekme: string, kok: string, etkin: boolean): string {
-  return etkin ? kok : d.sonKonum[sekme]?.hash ?? kok;
+/** Alt sekmenin açacağı adres: her zaman o sekmenin kökü (PM P0-5; eskiden öbür sekme son konumunu açıyordu, alt sayfada döngü kuruyordu) */
+export function sekmeAdresi(_d: Gezinme, _sekme: string, kok: string, _etkin: boolean): string {
+  return kok;
 }
