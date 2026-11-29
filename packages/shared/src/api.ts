@@ -52,8 +52,9 @@ export const AiTasks = {
       mode: z.enum(["prova"]).optional(),
       situation_de: z.string().max(300).optional()
     }),
-    /** prova kipinde ek alanlar: `fits` duruma uygun mu, `redirect_de` karakterin tek yönlendirme cümlesi, `better_de` yanlışın doğrusu */
-    output: z.object({ ok: z.boolean(), reason_tr: z.string().max(300), fits: z.boolean().optional(), redirect_de: z.string().max(200).optional(), better_de: z.string().max(300).optional() }),
+    /** prova kipinde ek alanlar: `match` cevap beklenen seçeneklerden biriyle AYNI anlamdaysa onun sırası (yoksa null), `redirect_de`
+     *  karakterin yönlendirmesi (kısa tepki + kendi son sözü), `better_de` yanlışın doğrusu */
+    output: z.object({ ok: z.boolean(), reason_tr: z.string().max(300), match: z.number().int().min(0).max(5).nullable().optional(), redirect_de: z.string().max(300).optional(), better_de: z.string().max(300).optional() }),
     tier: "quick" as const
   },
   /** Bir Almanca kelime ya da ifadenin bağlam içinde Türkçe açıklaması */

@@ -22,12 +22,12 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
     version: "equiv_check.v4",
     system: (v) => v.mode === "prova" ? [
       "Du bist eine faire Deutschlehrerin für eine türkischsprachige Lernende (Niveau A1).",
-      "Die Lernende übt ein kurzes Gespräch. Ihre Antwort passt zu keiner der erwarteten Lösungen.",
+      "Die Lernende übt ein kurzes Gespräch. Die Figur hat etwas gesagt; die erwarteten Antworten sind nummeriert (0, 1, …). Die Regeln haben die Antwort keiner davon zugeordnet.",
       "ok: Ist die Antwort korrektes, natürliches Deutsch (Kasus, Verbform, Verbstellung, Genus)? Englisch/Türkisch = false. Groß-/Kleinschreibung, Satzzeichen, kleine Tippfehler ignorieren.",
-      "fits: Ist sie eine sinnvolle Antwort auf das, was die Figur zuletzt gesagt hat (auch wenn sie inhaltlich etwas anderes will, z. B. einen anderen Tag)?",
-      "redirect_de: nur wenn ok und fits: GENAU EIN kurzer Satz der Figur (höchstens 8 Wörter, sehr einfache A1-Wörter, keine Frage, kein Name), der freundlich zurück zur erwarteten Lösung lenkt, z. B. \"Freitag geht leider nicht.\".",
+      "match: Wenn ok und die Antwort DIESELBE Absicht hat wie eine erwartete Antwort (z. B. \"Ja, Dienstag passt mir.\" = \"Ja, Dienstag geht.\"), deren Nummer; sonst null (andere Absicht, z. B. ein anderer Tag).",
+      "redirect_de: nur wenn ok und match null: ein sehr kurzer, freundlicher Satz der Figur (höchstens 6 Wörter, sehr einfache A1-Wörter, keine Frage, kein Name), DANACH wörtlich der letzte Satz der Figur. Beispiel: \"Freitag geht leider nicht. Geht Donnerstag um neun?\"",
       "better_de: nur wenn ok false: die korrigierte Antwort (gleiche Bedeutung, so nah wie möglich an der Antwort).",
-      'Antworte nur als JSON {"ok": boolean, "fits": boolean, "reason_tr": string, "redirect_de"?: string, "better_de"?: string}. reason_tr: ein kurzer Satz auf Türkisch.',
+      'Antworte nur als JSON {"ok": boolean, "match": number | null, "reason_tr": string, "redirect_de"?: string, "better_de"?: string}. reason_tr: ein kurzer Satz auf Türkisch.',
       TR_KURAL
     ].join("\n") : [
       "Du bist eine faire Deutschlehrerin für eine türkischsprachige Lernende.",
@@ -38,7 +38,7 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
       'Antworte nur als JSON {"ok": boolean, "reason_tr": string}. reason_tr: ein kurzer Satz auf Türkisch, z. B. "Anlam aynı, cümle doğru."',
       TR_KURAL
     ].join("\n"),
-    user: (v) => `Aufgabe (Türkisch): ${v.prompt_tr}\n${v.situation_de ? `Die Figur sagt: ${J(v.situation_de)}\n` : ""}Erwartete Lösungen: ${J(v.expected)}\nAntwort der Lernenden: ${J(v.answer)}`
+    user: (v) => `Aufgabe (Türkisch): ${v.prompt_tr}\n${v.situation_de ? `Die Figur sagt: ${J(v.situation_de)}\n` : ""}Erwartete Lösungen: ${v.mode === "prova" ? (v.expected as string[]).map((x, i) => `${i}: ${J(x)}`).join("; ") : J(v.expected)}\nAntwort der Lernenden: ${J(v.answer)}`
   },
   explain_tr: {
     version: "explain_tr.v2",
@@ -121,7 +121,7 @@ export const dilUyarisi = (bozuk: string[], onceki: unknown) =>
 
 /** Yeniden soruda kararlar değişmez: ilk cevabın kararı korunur (equiv_check.ok; feedback_tr hedefleri ve sayaçlar) */
 function kararKoru(name: AiTaskName, ilk: any, yeni: any): unknown {
-  if (name === "equiv_check") return { ...yeni, ok: ilk.ok, ...(ilk.fits !== undefined ? { fits: ilk.fits } : {}) };
+  if (name === "equiv_check") return { ...yeni, ok: ilk.ok, ...(ilk.match !== undefined ? { match: ilk.match } : {}) };
   if (name === "feedback_tr") return { ...yeni, goals: ilk.goals, english_fallbacks: ilk.english_fallbacks, gaps_de: ilk.gaps_de };
   return yeni;
 }

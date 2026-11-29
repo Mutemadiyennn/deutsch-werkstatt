@@ -155,14 +155,16 @@ describe("istem sıkılaştı (PM-112 A.1)", () => {
     expect(TEMPLATES.feedback_tr.system(v)).toContain("İsteğini açıkça söyledin.");
     expect(TEMPLATES.feedback_tr.version).toBe("feedback_tr.v2");
   });
-  it("equiv_check prova kipi (prova esnekliği): dilbilgisi + duruma uygunluk + tek yönlendirme cümlesi; karşı tarafın sözü istemde", () => {
+  it("equiv_check prova kipi (prova esnekliği): dilbilgisi + aynı niyet (match) + yönlendirme; karşı tarafın sözü ve numaralı seçenekler istemde", () => {
     const v = { mode: "prova", prompt_tr: "Randevu", situation_de: "Geht Donnerstag um neun?", expected: ["Ja, das geht."], answer: "Geht auch Freitag?" };
     const sys = TEMPLATES.equiv_check.system(v);
-    expect(sys).toContain("fits:"); expect(sys).toContain("redirect_de:"); expect(sys).toContain("auf _tr endet, ist auf TÜRKISCH");
+    expect(sys).toContain("match:"); expect(sys).toContain("redirect_de:"); expect(sys).toContain("auf _tr endet, ist auf TÜRKISCH");
     expect(TEMPLATES.equiv_check.user(v)).toContain('Die Figur sagt: "Geht Donnerstag um neun?"');
+    expect(TEMPLATES.equiv_check.user(v)).toContain('0: "Ja, das geht."');
     expect(TEMPLATES.equiv_check.system({ ...v, mode: undefined })).not.toContain("redirect_de");
     expect(AiTasks.equiv_check.input.safeParse(v).success).toBe(true);
-    expect(AiTasks.equiv_check.output.safeParse({ ok: true, fits: true, reason_tr: "Doğru.", redirect_de: "Freitag geht leider nicht." }).success).toBe(true);
+    expect(AiTasks.equiv_check.output.safeParse({ ok: true, match: null, reason_tr: "Doğru.", redirect_de: "Freitag geht leider nicht. Geht Donnerstag um neun?" }).success).toBe(true);
+    expect(AiTasks.equiv_check.output.safeParse({ ok: true, match: 0, reason_tr: "Doğru." }).success).toBe(true);
   });
 });
 

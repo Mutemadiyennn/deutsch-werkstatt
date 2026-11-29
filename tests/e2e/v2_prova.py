@@ -17,8 +17,10 @@ YZ = {"kip": "varsayilan"}
 def yz(task, v):
     if task == "equiv_check" and v.get("mode") == "prova":
         k = YZ["kip"]
-        if k == "izinsiz": return 200, {"ok": True, "fits": True, "reason_tr": "Doğru.", "redirect_de": "Wir telefonieren übermorgen nochmal."}
-        if k == "izinli": return 200, {"ok": True, "fits": True, "reason_tr": "Doğru.", "redirect_de": "Guten Tag."}
+        sz = v.get("situation_de", "")
+        if k == "izinsiz": return 200, {"ok": True, "match": None, "reason_tr": "Doğru.", "redirect_de": f"Wir telefonieren übermorgen. {sz}"}
+        if k == "izinli": return 200, {"ok": True, "match": None, "reason_tr": "Doğru.", "redirect_de": f"Hallo. {sz}"}
+        if k == "esdeger": return 200, {"ok": True, "match": 0, "reason_tr": "Doğru."}
         if k == "kopuk": return "abort", {}
         if k == "yanitsiz": return "hang", {}
     return default_ai(task, v)
@@ -69,6 +71,7 @@ def main():
         # balon sayılır (balondaki konuşan adı da data-kim taşır)
         karsi = lambda: pg.locator("[data-test=prova-chat] .bubble[data-kim=karsi]").count()
         sen = lambda: pg.locator("[data-test=prova-chat] .bubble[data-kim=sen]").count()
+        pg.wait_for_selector("[data-test=prova-chat] .bubble[data-kim=karsi]")
         check(karsi() == 1, "karşı taraf ilk sözü söyledi")
         ilk = pg.locator("[data-test=prova-chat] .bubble[data-kim=karsi]").first.inner_text()
 
@@ -78,33 +81,51 @@ def main():
             pg.wait_for_function("() => !document.querySelector('[data-test=denetleniyor]')", timeout=20_000)
             return pg.inner_text("[data-test=feedback]")
 
-        # (a) senaryo dışı, Almancası doğru ve uygun; YZ'nin cümlesinde öğretilmemiş kelime → hazır kalıp + düğüm yeniden
+        # (ii) Almancası doğru, niyet farklı; YZ'nin tepkisinde öğretilmemiş kelime → güvenli yol: Türkçe not + karakter kendi sözünü yeniden
         YZ["kip"] = "izinsiz"; API_CALLS.clear()
         fb = gonder("Guten Morgen, ich möchte einen Termin.")
-        check("Almancan doğru" in fb, f"senaryo dışı doğru cevap 'yanlış' sayılmadı ({fb[:70]!r})")
+        check("Cümlen doğru. Burada senaryo başka bir şey bekliyor." in fb, f"senaryo dışı doğru cevap 'yanlış' sayılmadı ({fb[:70]!r})")
         istek = [json.loads(c["body"] or "{}") for c in API_CALLS if c["url"].endswith("/v1/ai/run")]
         check(any(r.get("vars", {}).get("mode") == "prova" and r["vars"].get("situation_de") for r in istek), "yapay zekâya prova kipinde, karşı tarafın sözüyle soruldu")
         pg.click("[data-test=next]")
         balon = pg.locator("[data-test=prova-chat] .bubble[data-kim=karsi]")
-        check(karsi() == 3 and "Das geht leider nicht." in balon.nth(1).inner_text() and balon.nth(2).inner_text() == ilk,
-              f"izinsiz kelimeli yönlendirme yerine hazır kalıp, ardından aynı düğüm yeniden soruldu ({[balon.nth(i).inner_text() for i in range(karsi())]!r})")
+        metinler = lambda: [balon.nth(i).inner_text() for i in range(karsi())]
+        check(karsi() == 2 and balon.nth(1).inner_text() == ilk and "leider" not in " ".join(metinler()),
+              f"izinsiz tepki kullanılmadı, sabit kalıp yok: karakter kendi sözünü yeniden söyledi ({metinler()!r})")
         check(sen() == 1, "öğrencinin kendi cümlesi balonda")
-        if shots: shot(pg, "p02a-yonlendirme", full=False)
+        if shots: pg.wait_for_timeout(3500); shot(pg, "p02a-yonlendirme", full=False)
 
-        # (b) izinli yönlendirme cümlesi olduğu gibi söylenir (başka cümle: YZ yanıtı cevaba göre önbellekte)
+        # (ii) izinli tepki + düğümün sözü olduğu gibi söylenir (başka cümle: YZ yanıtı cevaba göre önbellekte)
         YZ["kip"] = "izinli"
         gonder("Guten Morgen, ich brauche einen Termin."); pg.click("[data-test=next]")
-        check(karsi() == 5 and "Guten Tag." in balon.nth(3).inner_text(), "izinli yönlendirme cümlesini karakter söyledi")
+        check(karsi() == 3 and balon.nth(2).inner_text().split("\n")[-1].startswith("Hallo.") and ilk.split("\n")[-1] in balon.nth(2).inner_text(),
+              f"izinli tepki + kendi sözü tek balonda ({metinler()[-1:]!r})")
 
-        # (c) yapay zekâ ulaşılamıyor → nötr, kanıt yok, "Devam et" ile ilerler
+        # P1-3: aynı düğümde üçüncü yönlendirme yok: ipucu + "Doğrusunu söyleyip geç"
+        fb = gonder("Ich rufe wegen morgen an.")
+        check(pg.locator("[data-test=yon-ipucu]").count() == 1 and pg.locator("[data-test=dogrusuyla-gec]").count() == 1 and pg.locator("[data-test=next]").count() == 0,
+              f"2 yönlendirmeden sonra ipucu + 'Doğrusunu söyleyip geç' ({fb[:90]!r})")
+        if shots: shot(pg, "p02c-yonlendirme-sinir", full=False)
+        pg.click("[data-test=tekrar]")
+
+        # (i) beklenenle aynı anlam → düğüm doğru, konuşma ilerler
+        YZ["kip"] = "esdeger"
+        fb = gonder("Servus, Ayşe spricht hier.")
+        check(pg.get_attribute("[data-test=next]", "data-sapma") == "esdeger" and "Anlaşıldı" in fb, f"aynı anlam: düğüm doğru sayıldı ({fb[:60]!r})")
+        pg.click("[data-test=next]")
+        pg.wait_for_function("(n) => document.querySelectorAll('[data-test=prova-chat] .bubble[data-kim=karsi]').length > n", arg=3)
+        check(balon.last.inner_text() != ilk, "aynı anlamda cevapla konuşma sonraki düğüme geçti")
+        n2 = balon.last.inner_text()
+
+        # (c) yapay zekâ ulaşılamıyor → nötr, kanıt yok; "Benimki de doğru" (D-097) ile ilerler
         YZ["kip"] = "kopuk"
         fb = gonder("Ich habe morgen leider keine Zeit.")
         check("Bunu denetleyemedim" in fb and "senaryoda beklenen" in fb, f"YZ yokken nötr hüküm ({fb[:70]!r})")
-        check(pg.locator("[data-test=notr-devam]").count() == 1, "nötrde 'Devam et' var (ilerlemeye izin)")
+        check(pg.locator("[data-test=dogru-soyledim]").count() == 1, "nötrde 'Benimki de doğru' var (ilerlemeye izin, kanıt yok)")
         if shots: shot(pg, "p02b-notr", full=False)
-        pg.click("[data-test=notr-devam]")
-        pg.wait_for_function("(n) => document.querySelectorAll('[data-test=prova-chat] .bubble[data-kim=karsi]').length > n", arg=5)
-        check(balon.last.inner_text() != ilk, "nötr 'Devam et' konuşmayı sonraki düğüme götürdü")
+        pg.click("[data-test=dogru-soyledim]")
+        pg.wait_for_function("(t) => { const b = document.querySelectorAll('[data-test=prova-chat] .bubble[data-kim=karsi]'); return b[b.length - 1].innerText !== t; }", arg=n2)
+        check(True, "nötr 'Benimki de doğru' konuşmayı sonraki düğüme götürdü")
 
         # (d) 12 sn kuralı: yanıt gelmezse nötr (istek beklenir, sayfa donmaz)
         YZ["kip"] = "yanitsiz"; t0 = time.time()
@@ -128,7 +149,7 @@ def main():
 
         tur = converse(pg)
         pg.wait_for_selector("[data-test=prova-rapor]")
-        check(tur >= 2, f"dallanan konuşma sonuna kadar gitti ({tur} cevap)")
+        check(tur >= 1, f"dallanan konuşma sonuna kadar gitti (esneklik adımlarından sonra {tur} cevap)")
         r = pg.inner_text("[data-test=prova-rapor]")
         check("İyi yaptığın" in r, "sonda Türkçe geri bildirim: 1 iyi şey")
         nd = pg.locator("[data-test=duzeltme]").count()

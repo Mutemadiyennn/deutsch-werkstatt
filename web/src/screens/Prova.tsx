@@ -11,7 +11,7 @@ import { loadKesin, loadLexicon, loadM1Gun } from "../services/content.ts";
 import { ai, aiState } from "../services/ai.ts";
 import { adimXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep, profilGeriAl, redact } from "../core/persona.ts";
-import { beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, ogretilmisKelimeler, provaKelimeleri, rapor, sapmaKarari, sonMu, sonrakiDugum, telafiMi, type Eslesme, type Kayit, type ProvaT, type Sapma, type YzKarari } from "../core/prova.ts";
+import { YONLENDIRME_EN_COK, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, ipucuBasi, ogretilmisKelimeler, provaKelimeleri, rapor, sapmaKarari, sonMu, sonrakiDugum, yzSecenekleri, type Eslesme, type Kayit, type ProvaT, type Sapma, type YzKarari } from "../core/prova.ts";
 import { addClaimTekil, delMeta, getMeta, setMeta } from "../data/db.ts";
 import { konusanAta, speak, stopSpeaking } from "../services/speech.ts";
 import { ActionBar, AnswerField, FeedbackBand, KonusanAd, ListenButton, ProgressHeader } from "../ui/kit.tsx";
@@ -111,6 +111,8 @@ function Konusma({ p, izinli, onBitti }: { p: ProvaT; izinli: ReadonlySet<string
   const [ipucu, setIpucu] = useState(false);
   const [ceviri, setCeviri] = useState(false);
   const ziyaret = useRef(new Map<string, number>());
+  /** düğüm başına yönlendirme sayısı (P1-3) */
+  const yonSay = useRef(new Map<string, number>());
   const once = useRef<string | null>(null);
   const dugum = dugumBul(p, id);
   // T-0 (PM-153 md. 1 satır 2): "doğrusunu söyleyip geç"te okunan cümle öğrencinin; karşıdakinden farklı ses (aynı sahne eşlemesi)
@@ -150,15 +152,16 @@ function Konusma({ p, izinli, onBitti }: { p: ProvaT; izinli: ReadonlySet<string
   };
   const uygunI = () => (dugum ? dogruSecenek(dugum) : null) ?? 0;
   const beyanI = cevap && dugum ? beyanSecenegi(dugum, cevap.e, cevap.a, cevap.mode === "voice") : null;
-  /** Senaryo dışı cevap (prova esnekliği): yapay zekâya "Almancası doğru mu, bu söze uygun mu" sorulur; YZ yoksa, 12 sn'de yanıt
-   *  yoksa ya da hata: null (nötr). Öğrencinin adı ve profil değerleri gitmez (D-061, redact). */
+  /** Senaryo dışı cevap (prova esnekliği): yapay zekâya üçlü soru (beklenenle aynı mı / Almancası doğru mu / yönlendirme); YZ yoksa,
+   *  12 sn'de yanıt yoksa ya da hata: null (nötr). Öğrencinin adı ve profil değerleri gitmez (D-061, redact). */
   const yzSor = async (d: NonNullable<typeof dugum>, a: string): Promise<YzKarari> => {
     if (!aiState(api).available) return null;
-    const uygunlar = d.secenekler.filter((s, i) => s.uygun && !telafiMi(d, i));
-    const kabul = uygunlar.flatMap((s) => (s.accepted.length ? s.accepted : [s.de])).slice(0, 6).map((x) => redact(x, persona, { profil: true }).slice(0, 300));
+    const secenekler = yzSecenekleri(d);
+    const kabul = secenekler.map((x) => redact(x.de, persona, { profil: true }).slice(0, 300));
     if (!kabul.length) return null;
+    const ilk = d.secenekler[secenekler[0]!.i]!;
     try {
-      return await ai(api, "equiv_check", { mode: "prova", prompt_tr: redact(`${p.durum_tr} ${uygunlar[0]!.tr}`, persona, { profil: true }).slice(0, 300),
+      return await ai(api, "equiv_check", { mode: "prova", prompt_tr: redact(`${p.durum_tr} ${ilk.tr}`, persona, { profil: true }).slice(0, 300),
         situation_de: redact(d.de, persona, { profil: true }).slice(0, 300), expected: kabul, answer: redact(a, persona, { profil: true }).slice(0, 300) });
     } catch { return null; }
   };
@@ -169,19 +172,25 @@ function Konusma({ p, izinli, onBitti }: { p: ProvaT; izinli: ReadonlySet<string
     const n = ++istek.current;
     if (e.kind !== "wrong") { setCevap({ a, mode, e, deneme }); return; }
     setCevap({ a, mode, e, deneme, sapma: "bekliyor" });
-    void yzSor(dugum!, a).then((yz) => { if (istek.current === n) setCevap((c) => (c ? { ...c, sapma: sapmaKarari(e, yz, izinli) } : c)); });
+    void yzSor(dugum!, a).then((yz) => { if (istek.current === n) setCevap((c) => (c ? { ...c, sapma: sapmaKarari(dugum!, e, a, yz, izinli) } : c)); });
   };
-  /** Almancası doğru ve uygun senaryo dışı cevap: kanıt olumlu; karakter tek cümleyle yönlendirir, aynı düğüm yeniden sorulur */
-  const yonlendir = (c: Cevap, cumle: string) => {
+  /**
+   * Almancası doğru, niyeti farklı senaryo dışı cevap (P1-1): kanıt genel "doğru cümle" (düğümün hedef kalıbı için değil); karakter
+   * YZ'nin doğrulanmış yönlendirmesini (tepki + kendi sözü) ya da yalnız kendi sözünü yeniden söyler. Ziyaret sayacı artmaz (dal sınırı
+   * yalnız gerçek dönüşlerde); düğüm başına yönlendirme sayılır (P1-3).
+   */
+  const yonlendir = (c: Cevap, cumle: string | null) => {
     setKayitlar((k) => [...k, { dugum: id, cevap: c.a, secenek: null, uygun: true, yz: true }]);
     void cumleKaydet(c.a, "prova");
-    ziyaret.current.set(id, (ziyaret.current.get(id) ?? 0) + 1);
-    setSatirlar((x) => [...x, { kim: "sen", de: c.a }, { kim: "karsi", de: cumle }, { kim: "karsi", de: dugum!.de, tr: dugum!.tr }]);
+    yonSay.current.set(id, (yonSay.current.get(id) ?? 0) + 1);
+    setSatirlar((x) => [...x, { kim: "sen", de: c.a }, cumle ? { kim: "karsi", de: cumle } : { kim: "karsi", de: dugum!.de, tr: dugum!.tr }]);
     setCevap(null);
-    void (async () => { await speak(cumle, "de", "normal", false, p.karsi); await speak(dugum!.de, "de", "normal", false, p.karsi); })();
+    void speak(cumle ?? dugum!.de, "de", "normal", false, p.karsi);
   };
   const sapma = cevap?.sapma;
   const notr = sapma !== undefined && sapma !== "bekliyor" && sapma.kind === "notr";
+  /** P1-3: bu düğümde yönlendirme sınırı doldu: yönlendirme yerine ipucu + "Doğrusunu söyleyip geç" */
+  const yonSinir = sapma !== undefined && sapma !== "bekliyor" && sapma.kind === "yonlendir" && (yonSay.current.get(id) ?? 0) >= YONLENDIRME_EN_COK;
 
   return (
     <>
@@ -202,29 +211,30 @@ function Konusma({ p, izinli, onBitti }: { p: ProvaT; izinli: ReadonlySet<string
         <ActionBar><button class="btn primary block" data-test="prova-bitir" onClick={() => onBitti(kayitlar)}>Konuşmayı bitir</button></ActionBar>
       ) : cevap ? (
         <ActionBar>
-          <Sonuc d={dugum!} c={cevap} />
-          {sapma === "bekliyor" ? null : sapma?.kind === "yonlendir" ? (
+          <Sonuc d={dugum!} c={cevap} sinir={yonSinir} />
+          {sapma === "bekliyor" ? null : sapma?.kind === "yonlendir" && !yonSinir ? (
             <button class="btn primary block" data-test="next" data-sapma="yonlendir" onClick={() => yonlendir(cevap, sapma.yonlendirme)}>Devam</button>
+          ) : sapma?.kind === "esdeger" ? (
+            // P1-2 (i): beklenenle aynı anlam ve doğru: düğüm doğru sayılır, o seçeneğin dalına
+            <button class="btn primary block" data-test="next" data-sapma="esdeger" onClick={() => ilerle(sapma.i, { dugum: id, cevap: cevap.a, secenek: sapma.i, uygun: dugum!.secenekler[sapma.i]!.uygun })}>Devam</button>
           ) : cevap.e.kind === "correct" && cevap.e.i !== null ? (
             <button class="btn primary block" data-test="next" onClick={() => ilerle(cevap.e.i!, { dugum: id, cevap: cevap.a, secenek: cevap.e.i, uygun: dugum!.secenekler[cevap.e.i!]!.uygun })}>Devam</button>
           ) : (
             <div class="stack" style={{ gap: 8 }}>
               <button class="btn primary block" data-test="tekrar" onClick={() => {
                 // tanınmayan deneme sondaki düzeltmelere girer (konuşma ilerlemez); denetlenemeyen (nötr) cevap kanıt yazmaz
-                if (cevap.e.kind === "wrong" && !notr) setKayitlar((k) => [...k, { dugum: id, cevap: cevap.a, secenek: null, uygun: false, dogrusu: cevap.e.best }]);
+                // (b) yolunda düzeltme YZ'nin doğrulanmış düzeltmesi; yönlendirme sınırında düzeltme yok (cümle doğruydu)
+                if (cevap.e.kind === "wrong" && !notr && !yonSinir) setKayitlar((k) => [...k, { dugum: id, cevap: cevap.a, secenek: null, uygun: false, dogrusu: typeof sapma === "object" && sapma.kind === "yanlis" ? sapma.dogrusu : cevap.e.best }]);
                 setCevap(null);
               }}>{cevap.mode === "voice" ? "Tekrar söyle" : "Tekrar yaz"}</button>
               {/* konuşma tanıma yanlış duyabilir ya da kurallar cevabı tanımaz: karar öğrencinin (PM-054.3, D-097); olumsuz cevap
                   olumlu dala beyanla gidemez (beyanSecenegi) */}
-              {notr && <button class="btn block" data-test="notr-devam" onClick={() => {
-                const i = uygunI();
-                ilerle(i, { dugum: id, cevap: cevap.a, secenek: i, uygun: true, denetlenmedi: true });
-              }}>Devam et</button>}
-              {beyanI !== null && !notr && <button class="btn block" data-test="dogru-soyledim" onClick={() => {
-                const i = beyanI;
+              {/* YZ yokken (nötr) beyan geri gelir (D-097, #334: kanıt yazmaz, ilerlemeye izin verir); yönlendirme sınırında yok */}
+              {(notr || (beyanI !== null && !yonSinir)) && <button class="btn block" data-test="dogru-soyledim" onClick={() => {
+                const i = beyanI ?? uygunI();
                 const s = dugum!.secenekler[i]!;
                 void addClaimTekil({ at: new Date().toISOString(), scenarioId: "m1:prova", itemId: `${p.id}:${id}`, prompt: profilGeriAl(dugum!.de), answer: profilGeriAl(cevap.a), expected: (s.accepted.length ? s.accepted : [s.de]).map((x) => profilGeriAl(x)) });
-                ilerle(i, { dugum: id, cevap: cevap.a, secenek: i, uygun: s.uygun, beyan: true });
+                ilerle(i, { dugum: id, cevap: cevap.a, secenek: i, uygun: s.uygun, beyan: true, ...(notr ? { denetlenmedi: true } : {}) });
               }}>{cevap.mode === "voice" ? "Doğru söyledim" : "Benimki de doğru"}</button>}
               {dogrusuylaGecAcik(cevap.e, cevap.deneme) && <button class="btn block ghost" data-test="dogrusuyla-gec" onClick={() => {
                 const i = uygunI();
@@ -248,15 +258,16 @@ function Konusma({ p, izinli, onBitti }: { p: ProvaT; izinli: ReadonlySet<string
   );
 }
 
-function Sonuc({ d, c }: { d: NonNullable<ReturnType<typeof dugumBul>>; c: Cevap }) {
+function Sonuc({ d, c, sinir = false }: { d: NonNullable<ReturnType<typeof dugumBul>>; c: Cevap; sinir?: boolean }) {
   const bas = c.mode === "voice" ? `Duyduğum: ${c.a}` : `Yazdığın: ${c.a}`;
   const s = c.sapma;
   if (s === "bekliyor") return <FeedbackBand kind="info" title={bas}><span data-test="denetleniyor">Cevabını denetliyorum…</span></FeedbackBand>;
-  if (s?.kind === "yonlendir") return <FeedbackBand kind="ok" title={bas}>Almancan doğru. Bu konuşmada başka bir cevap bekleniyor; karşındaki seni yönlendirecek.</FeedbackBand>;
+  if (s?.kind === "yonlendir") return <FeedbackBand kind="ok" title={bas}>Cümlen doğru. Burada senaryo başka bir şey bekliyor.
+    {sinir && <><br /><span data-test="yon-ipucu">İpucu: <b lang="de">{ipucuBasi(d)}</b></span></>}</FeedbackBand>;
+  if (s?.kind === "esdeger") { const o = d.secenekler[s.i]!; return <FeedbackBand kind="ok" title="Anlaşıldı."><Rich text={o.geri_bildirim_tr} /></FeedbackBand>; }
   if (s?.kind === "notr") return <FeedbackBand kind="info" title={bas}>Bunu denetleyemedim; senaryoda beklenen: <b lang="de">{c.e.best}</b></FeedbackBand>;
   if (s?.kind === "yanlis") return <FeedbackBand kind="bad" title={bas}>{s.neden && <>{s.neden} </>}Doğrusu: <b lang="de">{s.dogrusu}</b>
     {s.dogrusu !== c.e.best && <><br />Bu konuşmada şöyle diyebilirsin: <b lang="de">{c.e.best}</b></>}</FeedbackBand>;
-  if (s?.kind === "uymuyor") return <FeedbackBand kind="bad" title={bas}>Almancan doğru ama bu söze cevap olmuyor. Şöyle diyebilirsin: <b lang="de">{c.e.best}</b></FeedbackBand>;
   if (c.e.kind === "correct" && c.e.i !== null) {
     const s = d.secenekler[c.e.i]!;
     return <FeedbackBand kind={s.uygun ? "ok" : "warn"} title={s.uygun ? "Anlaşıldı." : "Karşı taraf şaşırdı."}><Rich text={s.geri_bildirim_tr} /></FeedbackBand>;

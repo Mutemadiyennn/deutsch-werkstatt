@@ -2,8 +2,9 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Gun } from "@dw/shared";
-import { EN_COK_TEKRAR, HAZIR_YONLENDIRME, izinliMi, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
+import { EN_COK_TEKRAR, YONLENDIRME_EN_COK, duzeltmeDogrula, ipucuBasi, kelimeler, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, yonlendirmeDogrula, yzSecenekleri, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
 import { bilinenKelimeler, personalizeDeep } from "./persona.ts";
+import { kesinPaketi } from "../../../content/tools/kesin.ts";
 
 const dir = join(import.meta.dirname, "../../../content/v2/m1");
 const gunler = readdirSync(dir).filter((f) => /^gun-\d+\.json$/.test(f)).map((f) => Gun.parse(JSON.parse(readFileSync(join(dir, f), "utf8"))));
@@ -200,50 +201,83 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
   });
 });
 
-describe("Prova esnekliği: senaryo dışı cevap (PM kararı, #12 7258436510)", () => {
+describe("Prova esnekliği: senaryo dışı cevap (PM kararı 7258436510 + #346 inceleme kararları)", () => {
   // kanıt örneği: evet/hayır düğümü; dört cevap da Almancası doğru ama senaryo dışı
   const d = { id: "n3", de: "Geht Donnerstag um neun?", tr: "Perşembe dokuzda olur mu?", secenekler: [
     { de: "Ja, Donnerstag um neun geht.", tr: "Evet, perşembe dokuzda olur.", uygun: true, sonraki: "n4", accepted: ["Ja, Donnerstag um neun geht.", "Ja, das geht.", "Donnerstag um neun geht."], geri_bildirim_tr: "Güzel." },
-    { de: "Nein, Donnerstag geht nicht.", tr: "Hayır, perşembe olmaz.", uygun: true, sonraki: "n5", accepted: ["Nein, Donnerstag geht nicht.", "Nein, das geht nicht.", "Donnerstag geht nicht."], geri_bildirim_tr: "Güzel." }
+    { de: "Nein, Donnerstag geht nicht.", tr: "Hayır, perşembe olmaz.", uygun: true, sonraki: "n5", accepted: ["Nein, Donnerstag geht nicht.", "Nein, das geht nicht.", "Donnerstag geht nicht."], geri_bildirim_tr: "Güzel." },
+    { de: "Hallo!", tr: "Merhaba!", uygun: false, sonraki: "n3", accepted: ["Hallo!"], geri_bildirim_tr: "Şaşırdı." }
   ] } as unknown as Parameters<typeof eslestir>[0];
   const p = { id: "t", title_tr: "", durum_tr: "", karsi: "ch:x", baslangic: "n3", kapanis_tr: "", dugumler: [d] } as unknown as ProvaT;
   const ornekler = ["Donnerstag nicht, lieber Freitag.", "Geht auch Freitag?", "Am Freitag passt es mir besser.", "Ich möchte lieber am Freitag kommen."];
-  const izinli = new Set([...provaKelimeleri(p), "freitag", "leider"]);
+  // gerçek küme: kesin tablo (kart + çerçeve) + sözlük + provanın kendi metni (elle eklenmiş kelime yok)
+  const kesin = new Map(Object.entries(kesinPaketi(join(import.meta.dirname, "../../../content/v2/curriculum"))).map(([g, v]) => [Number(g), v]));
+  const lex = readdirSync(lexDir).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(join(lexDir, f), "utf8")).items as { id: string; de: string }[]);
+  const gercekKume = (day: number, pr: ProvaT) => new Set([...provaKelimeleri(pr), ...ogretilmisKelimeler(kesin, lex, day)]);
+  const izinli = new Set([...provaKelimeleri(p), ...ogretilmisKelimeler(kesin, lex, 5)]);
 
   it("dört örnek kurallarla hiçbir seçenekle eşleşmiyor (yapay zekâya gider)", () => {
     for (const a of ornekler) expect(eslestir(d, a).kind, a).toBe("wrong");
   });
-  it("YZ 'doğru ve uygun' → yönlendirme, kanıt olumlu; izinli cümle olduğu gibi", () => {
+  it("YZ'ye konuşmayı ilerleten uygun seçenekler gider; telafi ve uygun olmayan gitmez", () => {
+    expect(yzSecenekleri(d).map((x) => x.i)).toEqual([0, 1]);
+  });
+  it("(i) aynı anlam ve doğru → düğüm doğru sayılır, o seçeneğin dalı", () => {
+    expect(sapmaKarari(d, eslestir(d, "Ja, Donnerstag um neun passt mir."), "Ja, Donnerstag um neun passt mir.", { ok: true, match: 0 }, izinli)).toEqual({ kind: "esdeger", i: 0 });
+    expect(sapmaKarari(d, eslestir(d, "Nee, Donnerstag klappt nicht."), "Nee, Donnerstag klappt nicht.", { ok: true, match: 1 }, izinli)).toEqual({ kind: "esdeger", i: 1 });
+  });
+  it("(ii) doğru ama niyet farklı → yönlendirme: YZ cümlesi yalnız izinli tepki + düğümün sözüyle; değilse güvenli yol (null: karakter kendi sözünü söyler)", () => {
     for (const a of ornekler) {
-      const s = sapmaKarari(eslestir(d, a), { ok: true, fits: true, reason_tr: "Doğru.", redirect_de: "Freitag geht leider nicht." }, izinli);
-      expect(s, a).toEqual({ kind: "yonlendir", yonlendirme: "Freitag geht leider nicht." });
+      const e = eslestir(d, a);
+      expect(sapmaKarari(d, e, a, { ok: true, match: null, redirect_de: "Freitag geht leider nicht. Geht Donnerstag um neun?" }, izinli), a)
+        .toEqual({ kind: "yonlendir", yonlendirme: "Freitag geht leider nicht. Geht Donnerstag um neun?" });
+      expect(sapmaKarari(d, e, a, { ok: true, match: null }, izinli)).toEqual({ kind: "yonlendir", yonlendirme: null });
     }
-  });
-  it("yönlendirme izinli kelime denetiminden geçmezse hazır kalıp", () => {
     const e = eslestir(d, ornekler[2]!);
-    for (const r of ["Am Freitag ist die Praxis geschlossen.", "Freitag geht nicht. Geht Donnerstag?", "Hallo [Name], Freitag geht nicht.", ""])
-      expect(sapmaKarari(e, { ok: true, fits: true, redirect_de: r }, izinli), r).toEqual({ kind: "yonlendir", yonlendirme: HAZIR_YONLENDIRME });
-    expect(izinliMi("Donnerstag um 9 geht.", izinli)).toBe(true);
+    for (const r of ["Freitag geht leider nicht.", "Am Freitag ist die Praxis zu. Geht Donnerstag um neun?", "Geht Freitag? Geht Donnerstag um neun?",
+      "Hallo [Name]. Geht Donnerstag um neun?", "Nein. Nein. Geht Donnerstag um neun?", "Geht Donnerstag um neun?"])
+      expect(sapmaKarari(d, e, ornekler[2]!, { ok: true, match: null, redirect_de: r }, izinli), r).toEqual({ kind: "yonlendir", yonlendirme: null });
   });
-  it("YZ 'Almancası yanlış' → yanlış + doğrusu; YZ 'uygun değil' → beklenen", () => {
-    const e = eslestir(d, "Ich möchte lieber am Freitag kommt.");
-    expect(sapmaKarari(e, { ok: false, reason_tr: "Fiil biçimi yanlış.", better_de: "Ich möchte lieber am Freitag kommen." }, izinli))
+  it("sabit Almanca kalıp yok; 1. ve 3. gün gerçek kümesinde 'leider' öğretilmemiş, YZ'nin 'leider'li tepkisi güvenli yola düşer", () => {
+    for (const day of [1, 3]) {
+      const pr = provalar.find((x) => x.day === day)!.ham as ProvaT;
+      const k = gercekKume(day, pr);
+      expect(k.has("leider"), `gün ${day}`).toBe(false);
+      for (const n of pr.dugumler.filter((x) => x.secenekler.length)) {
+        expect(yonlendirmeDogrula(`Das geht leider nicht. ${n.de}`, n.de, k), `gün ${day} ${n.id}`).toBeNull();
+        // düğümün kendi sözüyle kurulan tepki (izinli kelimeler) kabul
+        const w = [...kelimeler(n.de)].slice(0, 2).join(" ");
+        // yer tutuculu söz (ad) YZ'ye "[Name]" olarak gider; o düğümde YZ cümlesi hiç kullanılmaz (güvenli yol)
+        if (w && !/[{[]/.test(n.de)) expect(yonlendirmeDogrula(`${w}. ${n.de}`, n.de, k), `gün ${day} ${n.id}`).not.toBeNull();
+      }
+    }
+    expect(gercekKume(5, provalar.find((x) => x.day === 5)?.ham as ProvaT ?? p).has("leider")).toBe(true);
+  });
+  it("(iii) YZ 'yanlış' → doğrusu: YZ düzeltmesi doğrulanırsa o, değilse senaryodaki doğru", () => {
+    const a = "Ich möchte lieber am Freitag kommt.", e = eslestir(d, a);
+    expect(sapmaKarari(d, e, a, { ok: false, reason_tr: "Fiil biçimi yanlış.", better_de: "Ich möchte lieber am Freitag kommen." }, izinli))
       .toEqual({ kind: "yanlis", dogrusu: "Ich möchte lieber am Freitag kommen.", neden: "Fiil biçimi yanlış." });
-    expect(sapmaKarari(e, { ok: false, reason_tr: "" }, izinli)).toEqual({ kind: "yanlis", dogrusu: e.best });
-    expect(sapmaKarari(eslestir(d, "Ich heiße Ali."), { ok: true, fits: false, reason_tr: "Soruya cevap değil." }, izinli).kind).toBe("uymuyor");
+    expect(sapmaKarari(d, e, a, { ok: false, reason_tr: "" }, izinli)).toEqual({ kind: "yanlis", dogrusu: e.best });
+    for (const b of ["Ich heiße [Name].", "Perşembe olmaz.", "Ich möchte am Freitag zum Zahnarzt fahren."])
+      expect(duzeltmeDogrula(b, a, izinli), b).toBeNull();
   });
   it("YZ yok / 12 sn'de yanıt yok / çevrimdışı → nötr (kanıt yazılmaz)", () => {
-    expect(sapmaKarari(eslestir(d, ornekler[0]!), null, izinli)).toEqual({ kind: "notr" });
+    expect(sapmaKarari(d, eslestir(d, ornekler[0]!), ornekler[0]!, null, izinli)).toEqual({ kind: "notr" });
+  });
+  it("P1-3: düğümde en çok 2 yönlendirme; ipucu beklenen cevabın başlangıcı", () => {
+    expect(YONLENDIRME_EN_COK).toBe(2);
+    expect(ipucuBasi(d)).toBe("Ja, Donnerstag …");
   });
   it("rapor: YZ'nin onayladığı senaryo dışı cümle iyi şey; denetlenmeyen geçiş övülmez", () => {
     expect(rapor(p, [{ dugum: "n3", cevap: ornekler[1]!, secenek: null, uygun: true, yz: true }]).iyi).toContain(ornekler[1]!);
-    const r = rapor(p, [{ dugum: "n3", cevap: ornekler[1]!, secenek: 0, uygun: true, denetlenmedi: true }]);
+    const r = rapor(p, [{ dugum: "n3", cevap: ornekler[1]!, secenek: 0, uygun: true, beyan: true, denetlenmedi: true }]);
     expect(r.iyi).not.toBe("Güzel."); expect(r.duzeltmeler).toEqual([]);
   });
-  it("öğretilmiş kelimeler: kesin tablodan o güne kadar (sonraki gün sayılmaz)", () => {
-    const k = new Map([[1, { kartlar: ["lx:Freitag"] }], [3, { kartlar: ["lx:kommen"] }]]);
-    const lex = [{ id: "lx:Freitag", de: "Freitag" }, { id: "lx:kommen", de: "kommen", verb: { praesens3: "kommt" } }];
-    expect([...ogretilmisKelimeler(k, lex, 1)]).toEqual(["freitag"]);
-    expect(ogretilmisKelimeler(k, lex, 3).has("kommt")).toBe(true);
+  it("öğretilmiş kelimeler: kesin tablodan o güne kadar, çerçeve sözcükleri dahil (sonraki gün sayılmaz)", () => {
+    const k = new Map([[1, { kartlar: ["lx:Freitag"] }], [3, { kartlar: ["lx:kommen"], cerceve: ["lx:das"] }]]);
+    const lx = [{ id: "lx:Freitag", de: "Freitag" }, { id: "lx:kommen", de: "kommen", verb: { praesens3: "kommt" } }];
+    expect([...ogretilmisKelimeler(k, lx, 1)]).toEqual(["freitag"]);
+    expect(ogretilmisKelimeler(k, lx, 3).has("kommt")).toBe(true);
+    expect(ogretilmisKelimeler(k, lx, 3).has("das")).toBe(true);
   });
 });

@@ -9,6 +9,7 @@
  */
 import type { Drill, Gun } from "@dw/shared";
 import { drillVerdict } from "../ui/drill.tsx";
+import POLICY from "../policy.json" with { type: "json" };
 
 export type ProvaT = NonNullable<Gun["prova"]>;
 export type Dugum = ProvaT["dugumler"][number];
@@ -125,66 +126,111 @@ export const dogrusuylaGecAcik = (e: Eslesme, deneme: number) => e.kind === "wro
 /** aynı düğümde bu kadar tanınmayan cevaptan sonra "Doğrusuyla geç" yakın cevapta da sunulur */
 export const TANINMAYAN_SINIR = 2;
 
-/* ---------- Senaryo dışı cevap (prova esnekliği, PM kararı #12 7258436510) ---------- */
-
-/** Yapay zekânın prova kipindeki kararı (equiv_check, mode "prova"); null = denetlenemedi (YZ yok, 12 sn'de yanıt yok, çevrimdışı) */
-export type YzKarari = { ok: boolean; fits?: boolean; reason_tr?: string; redirect_de?: string; better_de?: string } | null;
+/* ---------- Senaryo dışı cevap (prova esnekliği, PM kararı #12 7258436510; #346 inceleme kararları) ---------- */
 
 /**
- * Kuralların hiçbir seçenekle eşleştiremediği cevabın sonucu:
- *  - yonlendir: Almancası doğru ve duruma uygun → karakter tek cümleyle yönlendirir, kanıt olumlu, düğüm yeniden sorulur
- *  - yanlis: Almancası yanlış → yanlış + doğrusu
- *  - uymuyor: Almancası doğru ama bu söze cevap değil → senaryoda beklenen gösterilir
- *  - notr: denetlenemedi → kanıt yazılmaz, ilerlemeye izin
+ * Yapay zekânın prova kipindeki kararı (equiv_check, mode "prova"); null = denetlenemedi (YZ yok, 12 sn'de yanıt yok, çevrimdışı).
+ * `match`: cevap, gönderilen beklenen seçeneklerden birinin AYNI anlamı ve doğruysa onun sırası (`yzSecenekleri` ile eşlenir).
+ */
+export type YzKarari = { ok: boolean; match?: number | null; reason_tr?: string; redirect_de?: string; better_de?: string } | null;
+
+/**
+ * Kuralların hiçbir seçenekle eşleştiremediği cevabın sonucu (PM üçlü karar):
+ *  - esdeger: beklenenle aynı anlam ve doğru → düğüm DOĞRU sayılır, o seçeneğin dalına gidilir (kanıt düğümün hedefi için olumlu)
+ *  - yonlendir: Almancası doğru, niyet farklı → Türkçe kısa not + karakter düğümün sözünü yeniden söyler (YZ'nin yönlendirmesi
+ *    yalnız izinli kelimelerle ve düğümün sözünü içeriyorsa); kanıt genel "doğru cümle", düğümün hedef kalıbı için DEĞİL
+ *  - yanlis: Almancası yanlış → yanlış + doğrusu (YZ düzeltmesi doğrulanırsa o, değilse senaryodaki doğru)
+ *  - notr: denetlenemedi → kanıt yazılmaz; "Benimki de doğru" (D-097; kanıt yazmaz) ya da "Doğrusunu söyleyip geç" ile ilerlenir
  */
 export type Sapma =
-  | { kind: "yonlendir"; yonlendirme: string }
+  | { kind: "esdeger"; i: number }
+  | { kind: "yonlendir"; yonlendirme: string | null }
   | { kind: "yanlis"; dogrusu: string; neden?: string }
-  | { kind: "uymuyor"; neden?: string }
   | { kind: "notr" };
-
-/** YZ'nin yönlendirme cümlesi izinli kelime denetiminden geçmezse karakterin hazır cümlesi (ardından düğüm yeniden sorulur) */
-export const HAZIR_YONLENDIRME = "Das geht leider nicht.";
 
 /** Cümlenin kelimeleri (küçük harf; rakam grupları dahil) */
 export const kelimeler = (s: string) => s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, " ").split(/[\s-]+/).filter(Boolean);
+const sade = (s: string) => kelimeler(s).join(" ");
+/** Almanca olmayan (Türkçeye özgü harf) ya da yer tutucu/köşeli parantez taşıyan YZ metni ekrana çıkmaz */
+const guvensiz = (s: string) => /[[\]{}]/.test(s) || /[ğıİşŞĞ]/.test(s);
 
-/** Yönlendirme cümlesi yalnız izinli (o güne kadar öğretilmiş ya da bu provada geçen) kelimelerden mi; ad/yuva ve uzun cümle geçmez */
-export function izinliMi(cumle: string, izinli: ReadonlySet<string>): boolean {
+/** Metin yalnız izinli (o güne kadar öğretilmiş ya da bu provada geçen) kelimelerden mi; en çok `enCok` kelime */
+export function izinliMi(cumle: string, izinli: ReadonlySet<string>, enCok = 10): boolean {
   const t = cumle.trim();
-  if (!t || /[[\]{}]/.test(t) || t.length > 120) return false;
-  // tek cümle: içte cümle sonu yok
-  if (/[.!?]\s+\S/.test(t)) return false;
+  if (!t || guvensiz(t) || t.length > 160) return false;
   const k = kelimeler(t);
-  return k.length > 0 && k.length <= 10 && k.every((w) => /^\d+$/.test(w) || izinli.has(w));
+  return k.length > 0 && k.length <= enCok && k.every((w) => /^\d+$/.test(w) || izinli.has(w));
 }
 
-/** Provanın kendi Almancası (düğümler, seçenekler, kabuller): yönlendirme cümlesi bunlarla ve öğretilmiş kelimelerle kurulabilir */
+/**
+ * YZ'nin yönlendirmesi (P1-1): "kısa tepki + düğümün sözü" biçiminde olmalı. Tepki tek cümle, soru değil, en çok
+ * `tepkiEnCok` kelime ve izinli; düğümün sözü aynen (noktalama/büyük harf serbest) sonda. Değilse null → güvenli yol
+ * (Türkçe not + karakter kendi sözünü yeniden söyler).
+ */
+export function yonlendirmeDogrula(r: string | undefined, dugumDe: string, izinli: ReadonlySet<string>, tepkiEnCok = 8): string | null {
+  const t = (r ?? "").trim();
+  if (!t || guvensiz(t)) return null;
+  const hedef = sade(dugumDe), tum = sade(t);
+  if (!hedef || !tum.endsWith(hedef) || tum === hedef) return null;
+  const tepki = tum.slice(0, tum.length - hedef.length).trim();
+  // tepkinin özgün metni: düğümün sözünden önceki kısım (soru işareti ya da iç cümle sonu yok)
+  const ham = t.slice(0, Math.max(0, t.length - dugumDe.trim().length)).trim();
+  if (/\?/.test(ham) || /[.!]\s+\S/.test(ham)) return null;
+  return izinliMi(tepki, izinli, tepkiEnCok) ? t : null;
+}
+
+/** YZ'nin düzeltmesi (P2): gösterilmeden doğrulanır (yer tutucu yok, Almanca, kelimeleri izinli ya da öğrencinin kendi cevabında); değilse null */
+export function duzeltmeDogrula(b: string | undefined, cevap: string, izinli: ReadonlySet<string>): string | null {
+  const t = (b ?? "").trim();
+  if (!t) return null;
+  const k = new Set([...izinli, ...kelimeler(cevap)]);
+  return izinliMi(t, k, 20) ? t : null;
+}
+
+/** YZ'ye gönderilen beklenen seçenekler: konuşmayı ilerleten uygun seçeneklerin Almancası (en çok 6); `match` bu sırayla eşlenir */
+export function yzSecenekleri(d: Dugum): { i: number; de: string }[] {
+  return d.secenekler.map((s, i) => ({ i, s })).filter(({ s, i }) => s.uygun && !telafiMi(d, i)).slice(0, 6).map(({ s, i }) => ({ i, de: s.accepted[0] ?? s.de }));
+}
+
+/**
+ * Provanın öğrenciye gösterilen replikleri: karşı tarafın sözleri ve hazırlıkta dinletilen uygun cevaplar (`hazirlikCumleleri`).
+ * Kabul varyantları sayılmaz (gösterilmez; ör. 1. günde "leider" yalnız kabulde). Yönlendirme bunlarla ve öğretilmişlerle kurulur.
+ */
 export function provaKelimeleri(p: ProvaT): Set<string> {
   const s = new Set<string>();
-  for (const d of p.dugumler) {
-    for (const w of kelimeler(d.de)) s.add(w);
-    for (const o of d.secenekler) for (const a of [o.de, ...o.accepted]) for (const w of kelimeler(a)) s.add(w);
-  }
+  for (const d of p.dugumler) for (const w of kelimeler(d.de)) s.add(w);
+  for (const c of hazirlikCumleleri(p)) for (const w of kelimeler(c.de)) s.add(w);
   return s;
 }
 
-/** O güne kadar (bu gün dahil) kesin tablodaki kartların kelimeleri: biçim, çoğul, 3. tekil */
-export function ogretilmisKelimeler(kesin: ReadonlyMap<number, { kartlar: string[] }>, lexemes: readonly { id: string; de: string; pl?: string; verb?: { praesens3?: string } }[], day: number): Set<string> {
+/** O güne kadar (bu gün dahil) kesin tablodaki kartların ve çerçeve sözcüklerinin kelimeleri: biçim, çoğul, 3. tekil */
+export function ogretilmisKelimeler(kesin: ReadonlyMap<number, { kartlar: string[]; cerceve?: string[] }>, lexemes: readonly { id: string; de: string; pl?: string; verb?: { praesens3?: string } }[], day: number): Set<string> {
   const ids = new Set<string>();
-  for (const [g, v] of kesin) if (g <= day) for (const k of v.kartlar) ids.add(k);
+  for (const [g, v] of kesin) if (g <= day) for (const k of [...v.kartlar, ...(v.cerceve ?? [])]) ids.add(k);
   const s = new Set<string>();
   for (const l of lexemes) if (ids.has(l.id)) for (const t of [l.de, l.pl ?? "", l.verb?.praesens3 ?? ""]) for (const w of kelimeler(t)) s.add(w);
+  // kimliği sözlükte olmayan çerçeve sözcüğü: kimlikteki sözcük (lx:das → das)
+  for (const id of ids) { const w = /^lx:([^#]+)/.exec(id)?.[1]; if (w) for (const x of kelimeler(w)) s.add(x); }
   return s;
 }
 
-export function sapmaKarari(e: Eslesme, yz: YzKarari, izinli: ReadonlySet<string>): Sapma {
+export function sapmaKarari(d: Dugum, e: Eslesme, cevap: string, yz: YzKarari, izinli: ReadonlySet<string>): Sapma {
   if (!yz) return { kind: "notr" };
   const neden = yz.reason_tr?.trim() || undefined;
-  if (!yz.ok) return { kind: "yanlis", dogrusu: yz.better_de?.trim() || e.best, ...(neden ? { neden } : {}) };
-  if (yz.fits === false) return { kind: "uymuyor", ...(neden ? { neden } : {}) };
-  const r = yz.redirect_de?.trim() ?? "";
-  return { kind: "yonlendir", yonlendirme: r && izinliMi(r, izinli) ? r : HAZIR_YONLENDIRME };
+  if (!yz.ok) return { kind: "yanlis", dogrusu: duzeltmeDogrula(yz.better_de, cevap, izinli) ?? e.best, ...(neden ? { neden } : {}) };
+  const m = typeof yz.match === "number" ? yzSecenekleri(d)[yz.match] : undefined;
+  if (m) return { kind: "esdeger", i: m.i };
+  return { kind: "yonlendir", yonlendirme: yonlendirmeDogrula(yz.redirect_de, d.de, izinli) };
+}
+
+/** Aynı düğümde en çok bu kadar yönlendirme (P1-3); sonra ipucu + "Doğrusunu söyleyip geç" */
+export const YONLENDIRME_EN_COK = POLICY.prova.yonlendirme_en_cok;
+/** İpucu: beklenen cevabın başlangıcı ("Ja, Dienstag …") */
+export function ipucuBasi(d: Dugum, n = POLICY.prova.ipucu_kelime): string {
+  const i = dogruSecenek(d);
+  const s = i === null ? undefined : d.secenekler[i];
+  const t = (s?.accepted[0] ?? s?.de ?? "").trim().split(/\s+/);
+  return t.length <= n ? t.join(" ") : `${t.slice(0, n).join(" ")} …`;
 }
 
 /** Provada olan bir adım: karşı tarafın düğümü, öğrencinin cevabı, sonuç. `yz`: senaryo dışı, YZ "doğru ve uygun" dedi (kanıt olumlu);
