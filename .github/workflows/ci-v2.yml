@@ -197,6 +197,8 @@ jobs:
         run: cd tests/e2e && python v2_akis_hepsi.py
       - name: "Akışın tekrar adımı (D-1 P0-1): vadesi gelen kart gerçek soru, kanıt öğrencinin cevabından; iskelet kart kanıt yazmaz"
         run: cd tests/e2e && python v2_akis_tekrar.py
+      - name: "Durak bölme göçü (PM-192): bölünmemiş eski kayıtla açılış kaldığı maddenin parçasından sürer; puan bir kez, sonuçlar aynen"
+        run: cd tests/e2e && python v2_durak_goc.py
       - name: "İki parçalı fiil boşluğu (PM-148 [ANA-T] md. 1, DENETİM-A1 P1-1): iki boşluk, iki parça sırayla; eski plan da doğru"
         run: cd tests/e2e && python v2_bosluk_iki.py
       - name: "Akış sürekliliği (PM-148 [ANA-T] md. 2; DENETİM-1 P1-4/5/7/13): BAŞLA akıştaki yerde, düğüm ✓, günün çubuğu, eski derse gidilmez"
