@@ -3,6 +3,8 @@
  *  - Hazırlık: provada gereken uygun cevaplar önce dinlenir (bölüm kilidi: hepsi dinlenmeden prova açılmaz)
  *  - Dallanan diyalog: öğrencinin cevabı düğümün seçeneklerinden biriyle eşleşir, karşı taraf o seçeneğin dalına göre tepki verir
  *  - Kuralların tanımadığı cevapta karar öğrencinin (D-097): "Duyduğum: …" + "Tekrar söyle" + "Doğru söyledim"
+ *  - Hiçbir seçenekle eşleşmeyen (senaryo dışı) cevap: yapay zekâ varsa doğru+uygun → yönlendirme, yanlış → doğrusu;
+ *    yoksa nötr (`sapmaKarari`; prova esnekliği)
  *  - Sonda Türkçe geri bildirim: 1 iyi şey, en fazla 3 düzeltme
  */
 import type { Drill, Gun } from "@dw/shared";
@@ -123,8 +125,71 @@ export const dogrusuylaGecAcik = (e: Eslesme, deneme: number) => e.kind === "wro
 /** aynı düğümde bu kadar tanınmayan cevaptan sonra "Doğrusuyla geç" yakın cevapta da sunulur */
 export const TANINMAYAN_SINIR = 2;
 
-/** Provada olan bir adım: karşı tarafın düğümü, öğrencinin cevabı, sonuç */
-export interface Kayit { dugum: string; cevap: string; secenek: number | null; uygun: boolean; beyan?: boolean; dogrusu?: string }
+/* ---------- Senaryo dışı cevap (prova esnekliği, PM kararı #12 7258436510) ---------- */
+
+/** Yapay zekânın prova kipindeki kararı (equiv_check, mode "prova"); null = denetlenemedi (YZ yok, 12 sn'de yanıt yok, çevrimdışı) */
+export type YzKarari = { ok: boolean; fits?: boolean; reason_tr?: string; redirect_de?: string; better_de?: string } | null;
+
+/**
+ * Kuralların hiçbir seçenekle eşleştiremediği cevabın sonucu:
+ *  - yonlendir: Almancası doğru ve duruma uygun → karakter tek cümleyle yönlendirir, kanıt olumlu, düğüm yeniden sorulur
+ *  - yanlis: Almancası yanlış → yanlış + doğrusu
+ *  - uymuyor: Almancası doğru ama bu söze cevap değil → senaryoda beklenen gösterilir
+ *  - notr: denetlenemedi → kanıt yazılmaz, ilerlemeye izin
+ */
+export type Sapma =
+  | { kind: "yonlendir"; yonlendirme: string }
+  | { kind: "yanlis"; dogrusu: string; neden?: string }
+  | { kind: "uymuyor"; neden?: string }
+  | { kind: "notr" };
+
+/** YZ'nin yönlendirme cümlesi izinli kelime denetiminden geçmezse karakterin hazır cümlesi (ardından düğüm yeniden sorulur) */
+export const HAZIR_YONLENDIRME = "Das geht leider nicht.";
+
+/** Cümlenin kelimeleri (küçük harf; rakam grupları dahil) */
+export const kelimeler = (s: string) => s.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, " ").split(/[\s-]+/).filter(Boolean);
+
+/** Yönlendirme cümlesi yalnız izinli (o güne kadar öğretilmiş ya da bu provada geçen) kelimelerden mi; ad/yuva ve uzun cümle geçmez */
+export function izinliMi(cumle: string, izinli: ReadonlySet<string>): boolean {
+  const t = cumle.trim();
+  if (!t || /[[\]{}]/.test(t) || t.length > 120) return false;
+  // tek cümle: içte cümle sonu yok
+  if (/[.!?]\s+\S/.test(t)) return false;
+  const k = kelimeler(t);
+  return k.length > 0 && k.length <= 10 && k.every((w) => /^\d+$/.test(w) || izinli.has(w));
+}
+
+/** Provanın kendi Almancası (düğümler, seçenekler, kabuller): yönlendirme cümlesi bunlarla ve öğretilmiş kelimelerle kurulabilir */
+export function provaKelimeleri(p: ProvaT): Set<string> {
+  const s = new Set<string>();
+  for (const d of p.dugumler) {
+    for (const w of kelimeler(d.de)) s.add(w);
+    for (const o of d.secenekler) for (const a of [o.de, ...o.accepted]) for (const w of kelimeler(a)) s.add(w);
+  }
+  return s;
+}
+
+/** O güne kadar (bu gün dahil) kesin tablodaki kartların kelimeleri: biçim, çoğul, 3. tekil */
+export function ogretilmisKelimeler(kesin: ReadonlyMap<number, { kartlar: string[] }>, lexemes: readonly { id: string; de: string; pl?: string; verb?: { praesens3?: string } }[], day: number): Set<string> {
+  const ids = new Set<string>();
+  for (const [g, v] of kesin) if (g <= day) for (const k of v.kartlar) ids.add(k);
+  const s = new Set<string>();
+  for (const l of lexemes) if (ids.has(l.id)) for (const t of [l.de, l.pl ?? "", l.verb?.praesens3 ?? ""]) for (const w of kelimeler(t)) s.add(w);
+  return s;
+}
+
+export function sapmaKarari(e: Eslesme, yz: YzKarari, izinli: ReadonlySet<string>): Sapma {
+  if (!yz) return { kind: "notr" };
+  const neden = yz.reason_tr?.trim() || undefined;
+  if (!yz.ok) return { kind: "yanlis", dogrusu: yz.better_de?.trim() || e.best, ...(neden ? { neden } : {}) };
+  if (yz.fits === false) return { kind: "uymuyor", ...(neden ? { neden } : {}) };
+  const r = yz.redirect_de?.trim() ?? "";
+  return { kind: "yonlendir", yonlendirme: r && izinliMi(r, izinli) ? r : HAZIR_YONLENDIRME };
+}
+
+/** Provada olan bir adım: karşı tarafın düğümü, öğrencinin cevabı, sonuç. `yz`: senaryo dışı, YZ "doğru ve uygun" dedi (kanıt olumlu);
+ *  `denetlenmedi`: senaryo dışı, denetlenemedi (kanıt yazılmaz) */
+export interface Kayit { dugum: string; cevap: string; secenek: number | null; uygun: boolean; beyan?: boolean; dogrusu?: string; yz?: boolean; denetlenmedi?: boolean }
 
 /**
  * Sondaki Türkçe geri bildirim (#58 A7): bir iyi şey + en fazla 3 düzeltme.
@@ -133,8 +198,10 @@ export interface Kayit { dugum: string; cevap: string; secenek: number | null; u
  */
 export function rapor(p: ProvaT, kayitlar: Kayit[]): { iyi: string; duzeltmeler: string[] } {
   const fb = (k: Kayit) => (k.secenek === null ? undefined : dugumBul(p, k.dugum)?.secenekler[k.secenek]?.geri_bildirim_tr);
-  const iyiK = kayitlar.find((k) => k.uygun && !k.beyan && fb(k));
-  const iyi = iyiK ? fb(iyiK)! : kayitlar.some((k) => k.uygun) ? "Konuşmayı sonuna kadar götürdün." : "Konuşmayı denedin; bir daha yaparsan daha kolay gelecek.";
+  const iyiK = kayitlar.find((k) => k.uygun && !k.beyan && !k.denetlenmedi && fb(k));
+  const yzK = kayitlar.find((k) => k.yz && k.cevap);
+  const iyi = iyiK ? fb(iyiK)! : yzK ? `Konuşmada beklenmeyen ama doğru bir cümle kurdun: **${yzK.cevap}**`
+    : kayitlar.some((k) => k.uygun) ? "Konuşmayı sonuna kadar götürdün." : "Konuşmayı denedin; bir daha yaparsan daha kolay gelecek.";
   const d: string[] = [];
   for (const k of kayitlar) {
     if (k.secenek !== null && !k.uygun) { const t = fb(k); if (t && !d.includes(t)) d.push(t); }

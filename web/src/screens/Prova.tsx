@@ -7,10 +7,11 @@ import { akisaDonus } from "../services/gezinme.ts";
 import { cumleKaydet } from "../services/kullanim.ts";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { useApp } from "../state.ts";
-import { loadLexicon, loadM1Gun } from "../services/content.ts";
+import { loadKesin, loadLexicon, loadM1Gun } from "../services/content.ts";
+import { ai, aiState } from "../services/ai.ts";
 import { adimXpVer } from "../services/ilerleme.ts";
-import { personalizeDeep, profilGeriAl } from "../core/persona.ts";
-import { beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rapor, sonMu, sonrakiDugum, type Eslesme, type Kayit, type ProvaT } from "../core/prova.ts";
+import { personalizeDeep, profilGeriAl, redact } from "../core/persona.ts";
+import { beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, ogretilmisKelimeler, provaKelimeleri, rapor, sapmaKarari, sonMu, sonrakiDugum, telafiMi, type Eslesme, type Kayit, type ProvaT, type Sapma, type YzKarari } from "../core/prova.ts";
 import { addClaimTekil, delMeta, getMeta, setMeta } from "../data/db.ts";
 import { konusanAta, speak, stopSpeaking } from "../services/speech.ts";
 import { ActionBar, AnswerField, FeedbackBand, KonusanAd, ListenButton, ProgressHeader } from "../ui/kit.tsx";
@@ -31,15 +32,18 @@ export function ProvaEkrani({ day }: { day: number }) {
   const [err, setErr] = useState<string | null>(null);
   const [asama, setAsama] = useState<"hazirlik" | "konusma" | "bitti">("hazirlik");
   const [kayitlar, setKayitlar] = useState<Kayit[]>([]);
+  /** yönlendirme cümlesinin izinli kelimeleri: provanın kendi Almancası + o güne kadar öğretilmiş kartlar (prova esnekliği) */
+  const [izinli, setIzinli] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
     (async () => {
       // sözlük: adsız profilde bilinen kelime ad sayılmasın (persona.fillName)
-      const [gun] = await Promise.all([loadM1Gun(day), loadLexicon().catch(() => null)]);
+      const [gun, lex, kesin] = await Promise.all([loadM1Gun(day), loadLexicon().catch(() => null), loadKesin().catch(() => new Map<number, { kartlar: string[]; dersler: string[] }>())]);
       const g = personalizeDeep(gun, { name: profile.displayName, address: profile.address });
       if (!g.prova) throw new Error("Bu günün konuşma provası henüz hazır değil.");
       // devam kaydı yalnız "konusma" olabilir; başka bir değer bozuktur: sessizce silinir, prova baştan (inceleme #341)
       const k = await getMeta<unknown>(provaKonumAnahtari(day)).catch(() => undefined);
       if (k === "konusma") setAsama("konusma"); else if (k !== undefined) await delMeta(provaKonumAnahtari(day)).catch(() => undefined);
+      setIzinli(new Set([...provaKelimeleri(g.prova), ...ogretilmisKelimeler(kesin, lex?.lexemes ?? [], day)]));
       setP(g.prova);
     })().catch((e) => setErr(String(e?.message || e)));
     return () => stopSpeaking();
@@ -52,7 +56,7 @@ export function ProvaEkrani({ day }: { day: number }) {
     <div class="stack" data-test="prova" data-asama={asama}>
       <ProgressHeader title={p.title_tr} back="#/today" right={<FocusChip />} sub={sub} ilerleme={{ n: sira, toplam: 3 }} gunIzi={gunIzi} />
       {asama === "hazirlik" && <Hazirlik p={p} onBasla={() => { setAsama("konusma"); void setMeta(provaKonumAnahtari(day), "konusma"); }} />}
-      {asama === "konusma" && <Konusma p={p} onBitti={(k) => {
+      {asama === "konusma" && <Konusma p={p} izinli={izinli} onBitti={(k) => {
         setKayitlar(k); setAsama("bitti"); void delMeta(provaKonumAnahtari(day));
         void setMeta(provaAnahtari(day), { bitti: new Date().toISOString() }).then(() => adimXpVer(`prova:${day}`));
       }} />}
@@ -90,12 +94,18 @@ function Hazirlik({ p, onBasla }: { p: ProvaT; onBasla: () => void }) {
 }
 
 type Satir = { kim: "karsi" | "sen"; de: string; tr?: string };
+/** gönderilen cevap; `sapma`: hiçbir seçenekle eşleşmeyen cevapta yapay zekânın kararı ("bekliyor": soruluyor) */
+type Cevap = { a: string; mode: "typed" | "voice"; e: Eslesme; deneme: number; sapma?: Sapma | "bekliyor" };
 
-function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
+function Konusma({ p, izinli, onBitti }: { p: ProvaT; izinli: ReadonlySet<string>; onBitti: (k: Kayit[]) => void }) {
+  const { api, profile } = useApp();
+  const persona = { name: profile.displayName, address: profile.address };
   const [id, setId] = useState(p.baslangic);
   const [satirlar, setSatirlar] = useState<Satir[]>([]);
   const [kayitlar, setKayitlar] = useState<Kayit[]>([]);
-  const [cevap, setCevap] = useState<{ a: string; mode: "typed" | "voice"; e: Eslesme; deneme: number } | null>(null);
+  const [cevap, setCevap] = useState<Cevap | null>(null);
+  /** son yapay zekâ isteğinin sırası: geç gelen eski yanıt yeni cevabın üstüne yazılmaz */
+  const istek = useRef(0);
   /** düğüm başına tanınmayan cevap sayısı ("Doğrusuyla geç" ikinci denemeden sonra; D-1 P1-1) */
   const taninmayan = useRef(new Map<string, number>());
   const [ipucu, setIpucu] = useState(false);
@@ -122,8 +132,8 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
     const s = dugum!.secenekler[i]!;
     const yeni = [...kayitlar, k];
     setKayitlar(yeni);
-    // #58 B3: anlaşılan kendi cümlesi gün sonu özetine (doğrusu gösterilip geçilen ya da beyanla geçilen değil)
-    if (k.uygun && !k.beyan && !k.dogrusu && k.cevap) void cumleKaydet(k.cevap, "prova");
+    // #58 B3: anlaşılan kendi cümlesi gün sonu özetine (doğrusu gösterilip geçilen, beyanla ya da denetlenmeden geçilen değil)
+    if (k.uygun && !k.beyan && !k.denetlenmedi && !k.dogrusu && k.cevap) void cumleKaydet(k.cevap, "prova");
     // "Doğrusunu söyleyip geç": balonda doğru cümle görünür ve okunur
     setSatirlar((x) => [...x, { kim: "sen", de: k.dogrusu ?? (k.cevap || s.de) }]);
     if (k.dogrusu) once.current = k.dogrusu;
@@ -140,12 +150,38 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
   };
   const uygunI = () => (dugum ? dogruSecenek(dugum) : null) ?? 0;
   const beyanI = cevap && dugum ? beyanSecenegi(dugum, cevap.e, cevap.a, cevap.mode === "voice") : null;
+  /** Senaryo dışı cevap (prova esnekliği): yapay zekâya "Almancası doğru mu, bu söze uygun mu" sorulur; YZ yoksa, 12 sn'de yanıt
+   *  yoksa ya da hata: null (nötr). Öğrencinin adı ve profil değerleri gitmez (D-061, redact). */
+  const yzSor = async (d: NonNullable<typeof dugum>, a: string): Promise<YzKarari> => {
+    if (!aiState(api).available) return null;
+    const uygunlar = d.secenekler.filter((s, i) => s.uygun && !telafiMi(d, i));
+    const kabul = uygunlar.flatMap((s) => (s.accepted.length ? s.accepted : [s.de])).slice(0, 6).map((x) => redact(x, persona, { profil: true }).slice(0, 300));
+    if (!kabul.length) return null;
+    try {
+      return await ai(api, "equiv_check", { mode: "prova", prompt_tr: redact(`${p.durum_tr} ${uygunlar[0]!.tr}`, persona, { profil: true }).slice(0, 300),
+        situation_de: redact(d.de, persona, { profil: true }).slice(0, 300), expected: kabul, answer: redact(a, persona, { profil: true }).slice(0, 300) });
+    } catch { return null; }
+  };
   const gonder = (a: string, mode: "typed" | "voice") => {
     const e = eslestir(dugum!, a, mode === "typed", p.durum_tr);
     const deneme = e.kind === "correct" ? 0 : (taninmayan.current.get(id) ?? 0) + 1;
     if (e.kind !== "correct") taninmayan.current.set(id, deneme);
-    setCevap({ a, mode, e, deneme });
+    const n = ++istek.current;
+    if (e.kind !== "wrong") { setCevap({ a, mode, e, deneme }); return; }
+    setCevap({ a, mode, e, deneme, sapma: "bekliyor" });
+    void yzSor(dugum!, a).then((yz) => { if (istek.current === n) setCevap((c) => (c ? { ...c, sapma: sapmaKarari(e, yz, izinli) } : c)); });
   };
+  /** Almancası doğru ve uygun senaryo dışı cevap: kanıt olumlu; karakter tek cümleyle yönlendirir, aynı düğüm yeniden sorulur */
+  const yonlendir = (c: Cevap, cumle: string) => {
+    setKayitlar((k) => [...k, { dugum: id, cevap: c.a, secenek: null, uygun: true, yz: true }]);
+    void cumleKaydet(c.a, "prova");
+    ziyaret.current.set(id, (ziyaret.current.get(id) ?? 0) + 1);
+    setSatirlar((x) => [...x, { kim: "sen", de: c.a }, { kim: "karsi", de: cumle }, { kim: "karsi", de: dugum!.de, tr: dugum!.tr }]);
+    setCevap(null);
+    void (async () => { await speak(cumle, "de", "normal", false, p.karsi); await speak(dugum!.de, "de", "normal", false, p.karsi); })();
+  };
+  const sapma = cevap?.sapma;
+  const notr = sapma !== undefined && sapma !== "bekliyor" && sapma.kind === "notr";
 
   return (
     <>
@@ -167,18 +203,24 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
       ) : cevap ? (
         <ActionBar>
           <Sonuc d={dugum!} c={cevap} />
-          {cevap.e.kind === "correct" && cevap.e.i !== null ? (
+          {sapma === "bekliyor" ? null : sapma?.kind === "yonlendir" ? (
+            <button class="btn primary block" data-test="next" data-sapma="yonlendir" onClick={() => yonlendir(cevap, sapma.yonlendirme)}>Devam</button>
+          ) : cevap.e.kind === "correct" && cevap.e.i !== null ? (
             <button class="btn primary block" data-test="next" onClick={() => ilerle(cevap.e.i!, { dugum: id, cevap: cevap.a, secenek: cevap.e.i, uygun: dugum!.secenekler[cevap.e.i!]!.uygun })}>Devam</button>
           ) : (
             <div class="stack" style={{ gap: 8 }}>
               <button class="btn primary block" data-test="tekrar" onClick={() => {
-                // tanınmayan deneme sondaki düzeltmelere girer (konuşma ilerlemez)
-                if (cevap.e.kind === "wrong") setKayitlar((k) => [...k, { dugum: id, cevap: cevap.a, secenek: null, uygun: false, dogrusu: cevap.e.best }]);
+                // tanınmayan deneme sondaki düzeltmelere girer (konuşma ilerlemez); denetlenemeyen (nötr) cevap kanıt yazmaz
+                if (cevap.e.kind === "wrong" && !notr) setKayitlar((k) => [...k, { dugum: id, cevap: cevap.a, secenek: null, uygun: false, dogrusu: cevap.e.best }]);
                 setCevap(null);
               }}>{cevap.mode === "voice" ? "Tekrar söyle" : "Tekrar yaz"}</button>
               {/* konuşma tanıma yanlış duyabilir ya da kurallar cevabı tanımaz: karar öğrencinin (PM-054.3, D-097); olumsuz cevap
                   olumlu dala beyanla gidemez (beyanSecenegi) */}
-              {beyanI !== null && <button class="btn block" data-test="dogru-soyledim" onClick={() => {
+              {notr && <button class="btn block" data-test="notr-devam" onClick={() => {
+                const i = uygunI();
+                ilerle(i, { dugum: id, cevap: cevap.a, secenek: i, uygun: true, denetlenmedi: true });
+              }}>Devam et</button>}
+              {beyanI !== null && !notr && <button class="btn block" data-test="dogru-soyledim" onClick={() => {
                 const i = beyanI;
                 const s = dugum!.secenekler[i]!;
                 void addClaimTekil({ at: new Date().toISOString(), scenarioId: "m1:prova", itemId: `${p.id}:${id}`, prompt: profilGeriAl(dugum!.de), answer: profilGeriAl(cevap.a), expected: (s.accepted.length ? s.accepted : [s.de]).map((x) => profilGeriAl(x)) });
@@ -206,8 +248,15 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
   );
 }
 
-function Sonuc({ d, c }: { d: NonNullable<ReturnType<typeof dugumBul>>; c: { a: string; mode: "typed" | "voice"; e: Eslesme; deneme: number } }) {
+function Sonuc({ d, c }: { d: NonNullable<ReturnType<typeof dugumBul>>; c: Cevap }) {
   const bas = c.mode === "voice" ? `Duyduğum: ${c.a}` : `Yazdığın: ${c.a}`;
+  const s = c.sapma;
+  if (s === "bekliyor") return <FeedbackBand kind="info" title={bas}><span data-test="denetleniyor">Cevabını denetliyorum…</span></FeedbackBand>;
+  if (s?.kind === "yonlendir") return <FeedbackBand kind="ok" title={bas}>Almancan doğru. Bu konuşmada başka bir cevap bekleniyor; karşındaki seni yönlendirecek.</FeedbackBand>;
+  if (s?.kind === "notr") return <FeedbackBand kind="info" title={bas}>Bunu denetleyemedim; senaryoda beklenen: <b lang="de">{c.e.best}</b></FeedbackBand>;
+  if (s?.kind === "yanlis") return <FeedbackBand kind="bad" title={bas}>{s.neden && <>{s.neden} </>}Doğrusu: <b lang="de">{s.dogrusu}</b>
+    {s.dogrusu !== c.e.best && <><br />Bu konuşmada şöyle diyebilirsin: <b lang="de">{c.e.best}</b></>}</FeedbackBand>;
+  if (s?.kind === "uymuyor") return <FeedbackBand kind="bad" title={bas}>Almancan doğru ama bu söze cevap olmuyor. Şöyle diyebilirsin: <b lang="de">{c.e.best}</b></FeedbackBand>;
   if (c.e.kind === "correct" && c.e.i !== null) {
     const s = d.secenekler[c.e.i]!;
     return <FeedbackBand kind={s.uygun ? "ok" : "warn"} title={s.uygun ? "Anlaşıldı." : "Karşı taraf şaşırdı."}><Rich text={s.geri_bildirim_tr} /></FeedbackBand>;

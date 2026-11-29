@@ -155,6 +155,15 @@ describe("istem sıkılaştı (PM-112 A.1)", () => {
     expect(TEMPLATES.feedback_tr.system(v)).toContain("İsteğini açıkça söyledin.");
     expect(TEMPLATES.feedback_tr.version).toBe("feedback_tr.v2");
   });
+  it("equiv_check prova kipi (prova esnekliği): dilbilgisi + duruma uygunluk + tek yönlendirme cümlesi; karşı tarafın sözü istemde", () => {
+    const v = { mode: "prova", prompt_tr: "Randevu", situation_de: "Geht Donnerstag um neun?", expected: ["Ja, das geht."], answer: "Geht auch Freitag?" };
+    const sys = TEMPLATES.equiv_check.system(v);
+    expect(sys).toContain("fits:"); expect(sys).toContain("redirect_de:"); expect(sys).toContain("auf _tr endet, ist auf TÜRKISCH");
+    expect(TEMPLATES.equiv_check.user(v)).toContain('Die Figur sagt: "Geht Donnerstag um neun?"');
+    expect(TEMPLATES.equiv_check.system({ ...v, mode: undefined })).not.toContain("redirect_de");
+    expect(AiTasks.equiv_check.input.safeParse(v).success).toBe(true);
+    expect(AiTasks.equiv_check.output.safeParse({ ok: true, fits: true, reason_tr: "Doğru.", redirect_de: "Freitag geht leider nicht." }).success).toBe(true);
+  });
 });
 
 const IYI_DIGER: Record<string, unknown> = {
