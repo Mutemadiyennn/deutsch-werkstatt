@@ -422,10 +422,15 @@ export function gozcuyleCal(text: string, speed: Speed = "normal", kim?: string 
     let ilerledi = false, bitti = false, t: ReturnType<typeof setTimeout> | undefined;
     const kapat = (x: GozcuSonuc) => { if (bitti) return; bitti = true; clearTimeout(t); ilerlemeDinle.delete(f); res(x); };
     const kur = () => { clearTimeout(t); t = setTimeout(() => { if (konusmaNo !== no) return kapat("durdu"); stopSpeaking(); kapat(ilerledi ? "sifirlandi" : "calinamadi"); }, sn); };
-    const f = () => { if (konusmaNo !== no) return; ilerledi = true; kur(); };
+    // KAPI toplu t: WebKit konuşma olaylarını eşzamanlı yayar (cancel → süren sözün end'i, speak → yeni sözün start'ı), yani f
+    // speak() dönmeden çağrılabilir. `no` o an henüz yok (eskiden const: TDZ, "Cannot access before initialization"); speak'in
+    // kimliği öncekinin bir fazlasıdır: arttırmadan önceki olay (eski sözün iptali) sayılmaz, sonraki (yeni sözün başlangıcı) sayılır.
+    const once = konusmaNo;
+    let no: number | undefined;
+    const f = () => { if (konusmaNo !== (no ?? once + 1)) return; ilerledi = true; kur(); };
     ilerlemeDinle.add(f);
     const p = speak(text, "de", speed, kesin, kim, undefined, oran);
-    const no = konusmaNo;   // speak kimliğini ilk await'ten önce alır
+    no = konusmaNo;   // speak kimliğini ilk await'ten önce alır
     kur();
     // parça güvenliği (soyleYerel) asılı parçayı bırakınca speak biter: hiçbir parça çalmadıysa yine "calinamadi"
     void p.then(() => kapat(konusmaNo !== no ? "durdu" : ilerledi ? "bitti" : "calinamadi"), () => kapat("calinamadi"));
