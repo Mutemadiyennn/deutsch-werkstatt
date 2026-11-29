@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from "preact/hooks";
 import type { Drill } from "@dw/shared";
-import { countsAsCorrect, isSameAsGiven, kapaliYanlis, ruleVerdict } from "../core/answer.ts";
+import { isSameAsGiven, kabaDenetim, kapaliYanlis, ruleVerdict } from "../core/answer.ts";
 import { esEsit, esNorm, saat12, yazimNotu } from "../core/esdeger.ts";
 import { judgeWord, norm, numberWordHint } from "../core/grading.ts";
 import { dinleBasligi } from "../core/dinle.ts";
@@ -17,6 +17,7 @@ import { ActionBar, AnswerField, FeedbackBand, ListenButton, YanlisIci } from ".
 import { Rich } from "./rich.tsx";
 
 const E2E = import.meta.env.MODE === "e2e";
+/** "claimed": öğrenci "Benimki de aynı anlamda" dedi — madde sayılmaz (ne doğru ne yanlış), kanıt yazılmaz, kart yakın tekrara girer (PM-185 P0-6) */
 export type DrillSonuc = "correct" | "wrong" | "claimed";
 
 /**
@@ -60,6 +61,9 @@ export function drillVerdict(d: Drill, answer: string, typed = true, artikel?: {
   // PM P0-6: kapalı uçlu madde (sıraya koy, boşluk, dikte) "denetleyemedi"ye düşmez: kurallar tanımadıysa yanlış
   if (v.kind === "ask_ai" && kapaliMi(d)) { const y = kapaliYanlis(list, answer, best); return { kind: "wrong", best, ...(y.kind === "wrong" && y.note ? { note: y.note } : {}) }; }
   if (v.kind === "ask_ai") {
+    // PM-185 P0-6: serbest üretimde önce cihaz içi kaba denetim (aynı sözcükler başka sıra, eksik ya da fazla sözcük)
+    const kaba = kabaDenetim(list, answer, best);
+    if (kaba?.kind === "wrong") return { kind: "wrong", best: kaba.best, ...(kaba.note ? { note: kaba.note } : {}) };
     // anahtar kelime (sayı, gün, ay) kümesi hiçbir kabul biçimininkiyle aynı değilse açık bir yanlıştır
     const k = anahtarlar(answer);
     if (!list.some((x) => anahtarlar(x) === k)) return { kind: "wrong", best, note: undefined };
@@ -121,7 +125,7 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
               {v.note && <div class="small">{v.note}</div>}{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
         {v.kind === "unchecked"
           ? <><button class="btn primary block" data-test="next" onClick={() => done("wrong")}>Örneği öğrendim, devam</button>
-              <button class="btn block" data-test="claim" onClick={() => { void addClaim({ at: new Date().toISOString(), scenarioId: "temel", itemId: d.id, prompt: d.k === "tr_de" ? d.tr : d.k === "transform" ? d.instr_tr : d.k === "gap" || d.k === "order" ? d.tr : d.situation_tr ?? "", answer: v.a, expected: d.accepted }); done(countsAsCorrect("unchecked", true) ? "claimed" : "wrong"); }}>Benimki de aynı anlamda</button></>
+              <button class="btn block" data-test="claim" onClick={() => { void addClaim({ at: new Date().toISOString(), scenarioId: "temel", itemId: d.id, prompt: d.k === "tr_de" ? d.tr : d.k === "transform" ? d.instr_tr : d.k === "gap" || d.k === "order" ? d.tr : d.situation_tr ?? "", answer: v.a, expected: d.accepted }); done("claimed"); }}>Benimki de aynı anlamda</button></>
           : <button class="btn primary block" data-test="next" onClick={() => done(v.kind === "correct" ? "correct" : "wrong")}>Devam</button>}
       </ActionBar>}
     </section>

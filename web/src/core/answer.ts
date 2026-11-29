@@ -196,10 +196,47 @@ export function kapaliYanlis(accepted: string[], answer: string, best: string): 
   const bagEsit = accepted.some((a) => bag(a) === bag(answer));
   return { kind: "wrong", best, words: judge(accepted, [answer]).words, note: bagEsit ? "Sözcükler doğru, sıra yanlış." : undefined };
 }
+/**
+ * PM-185 P0-6 (inceleme #334 P1-4): serbest üretimde yapay zekâdan ya da "denetleyemedi"den ÖNCE cihaz içi kaba denetim.
+ * Yalnız kuralların tanımadığı (ask_ai) cevaba uygulanır; kabul listesindeki sıralar ve öğretilmiş eşdeğerler zaten kurallarda.
+ *  - aynı sözcük çantası, ama hiçbir kabul biçiminin sırası değil → yanlış, "Sözcükler doğru, sıra yanlış." (çekimli fiil ikinci
+ *    yerde kalan bildirme cümlesi hariç: geçerli V2 sırası olabilir, karar öğrencide)
+ *  - cevap bir kabul biçiminin eksiği (alt kümesi) ya da fazlası (bütün sözcükleri + fazladan içerik sözcüğü) → yanlış; iki biçimin
+ *    arasında kalıyorsa (birinin fazlası, ötekinin eksiği) karar öğrencide. Dolgu sözcükleri (ja, bitte, gern, auch…) içerik sayılmaz.
+ * Başka durumda null: karar yapay zekâda ya da öğrencide kalır.
+ */
+const DOLGU = new Set(["ja", "nein", "bitte", "danke", "gern", "gerne", "auch", "doch", "mal", "denn", "also", "halt", "eben", "ok", "okay", "oh", "ah", "na", "naja", "hallo", "so", "und", "aber", "jetzt"]);
+const sozcukler = (s: string) => norm(s).split(" ").filter(Boolean);
+/** Bildirme cümlesinde ikinci sözcük çekimli fiil gibi mi (küçük harfle yazılmış; soru değil) — V2 sırası korunuyorsa sıra değişimi geçerli olabilir */
+const ikinciFiil = (a: string) => { const w = a.trim().split(/\s+/).map((x) => x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "")).filter(Boolean); return !/\?\s*$/.test(a) && w.length >= 3 && /^\p{Ll}/u.test(w[1]!) ? norm(w[1]!) : null; };
+export function kabaDenetim(accepted: string[], answer: string, best: string): Verdict | null {
+  const aw = sozcukler(answer);
+  if (!aw.length) return null;
+  const words = judge(accepted, [answer]).words;
+  const ayniCanta = accepted.filter((a) => bag(a) === bag(answer));
+  // aynı sözcükler başka sırada: fiil ikinci yerde kalıyorsa (Donnerstag ist heute. ↔ Heute ist Donnerstag.) karar öğrencide (inceleme #65 2. tur);
+  // fiilsiz öbek (von Montag bis Freitag), soru ya da fiilin yeri değişmişse yanlış
+  if (ayniCanta.length) return ayniCanta.some((a) => { const f = ikinciFiil(a); return f !== null && aw[1] === f; }) ? null : { kind: "wrong", best, words, note: "Sözcükler doğru, sıra yanlış." };
+  const A = new Set(aw);
+  let eksikBicim: string | undefined, fazlaBicim: string | undefined;
+  for (const a of accepted) {
+    const kw = sozcukler(a), K = new Set(kw);
+    const eksik = kw.filter((w) => !A.has(w) && !DOLGU.has(w));
+    const fazla = aw.filter((w) => !K.has(w) && !DOLGU.has(w));
+    if (eksik.length && !fazla.length) eksikBicim ??= a;
+    if (!eksik.length && fazla.length) fazlaBicim ??= a;
+  }
+  // iki kabul biçiminin arasında kalan cevap (Heute Donnerstag. : "Donnerstag." ile "Heute ist Donnerstag." arası) öğrencide kalır
+  if (eksikBicim && !fazlaBicim) return { kind: "wrong", best: eksikBicim, words, note: "Cümlede eksik sözcük var." };
+  if (fazlaBicim && !eksikBicim) return { kind: "wrong", best: fazlaBicim, words, note: "Cümlede fazladan sözcük var." };
+  return null;
+}
 export async function verdict(accepted: string[], answer: string, prompt_tr: string, ai?: AiChecker, kapali = false): Promise<Verdict> {
   const v = ruleVerdict(accepted, answer);
   if (v.kind !== "ask_ai") return v;
   if (kapali) return kapaliYanlis(accepted, answer, v.best);
+  const kaba = kabaDenetim(accepted, answer, v.best);
+  if (kaba) return kaba;
   if (!ai) {
     // yapay zekâsız: kurallarımın tanımadığı yakın cevap yanlış sayılmaz (doğru cevabın reddi 0, PM-032)
     return { kind: "unchecked", best: v.best, note: "Bu cevabı kendi kurallarım tanımadı. Doğrusu yanda; seninki de doğruysa bildir." };
@@ -212,6 +249,7 @@ export async function verdict(accepted: string[], answer: string, prompt_tr: str
   }
 }
 
-/** D-097: puan ve öğrenci modeli için doğru sayılma — yalnızca kural "doğru" dediyse ya da öğrenci "aynı anlamda" dediyse.
- *  "Kontrol edilemedi" kendiliğinden başarı değildir (inceleme #43 P0-2). */
-export const countsAsCorrect = (kind: Verdict["kind"], claimed: boolean) => kind === "correct" || claimed;
+/** D-097 + PM-185 P0-6: puan ve öğrenci modeli için doğru sayılma — yalnızca kural/öğretmen "doğru" dediyse. "Benimki de aynı anlamda" /
+ *  "Benim cevabım da doğru" beyanı doğru kanıtı ya da puan YAZMAZ: madde sayılmaz, kart yakın tekrara girer, itiraz içerik kuyruğuna gider.
+ *  "Kontrol edilemedi" kendiliğinden başarı değildir (inceleme #43 P0-2). `claimed` parametresi eski çağrılar için; etkisi yok. */
+export const countsAsCorrect = (kind: Verdict["kind"], _claimed = false) => kind === "correct";

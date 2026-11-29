@@ -16,7 +16,8 @@ import { ustBaslik } from "../core/baslik.ts";
 import { loadLexicon, loadScenario } from "../services/content.ts";
 import { getItem, getScenarioProgress, putItem, saveScenarioProgress, addPersonal } from "../data/db.ts";
 import { focus, setLearning } from "../services/focusRuntime.ts";
-import { review, sessionKey, type Outcome } from "../core/srs.ts";
+import { review, sessionKey, yakinTekrar, type Outcome } from "../core/srs.ts";
+import { kapaliMi } from "../ui/drill.tsx";
 import { norm, numberWordHint, scoreHeard } from "../core/grading.ts";
 import { dinleBasligi } from "../core/dinle.ts";
 import type { Verdict } from "../core/answer.ts";
@@ -67,7 +68,9 @@ function useScenario(id: string) {
 }
 
 /** Öğrenci modeline kayıt (FSRS çift yol) */
-export async function rec(itemId: string, kind: "lexeme" | "chunk" | "pattern", path: "passive" | "active", outcome: Outcome, source: "drill" | "tap" | "convo" = "drill") {
+/** `"itiraz"`: "Benim cevabım da doğru" — kanıt yazılmaz, kart yakın tekrara girer (PM-185 P0-6) */
+export async function rec(itemId: string, kind: "lexeme" | "chunk" | "pattern", path: "passive" | "active", outcome: Outcome | "itiraz", source: "drill" | "tap" | "convo" = "drill") {
+  if (outcome === "itiraz") { await putItem(yakinTekrar(await getItem(itemId), { itemId, kind, path })); return; }
   const e = focus(); const s = e?.current;
   const session = s ? sessionKey(s.id, Date.parse(s.startedAt)) : sessionKey("free", Math.floor(Date.now() / 3600_000) * 3600_000);
   await putItem(review(await getItem(itemId), { itemId, kind, path, outcome, session, source }));
@@ -77,7 +80,7 @@ function chunkFor(s: Scenario, text: string): Chunk | undefined {
   const t = norm(text);
   return s.chunks.find((c) => s.essentials.chunks.includes(c.id) && [c.layers.hd, c.layers.alltag].some((x) => x && norm(x.replace(/…/g, "")).length > 3 && t.includes(norm(x.replace(/…/g, "")))));
 }
-const outcomeOf = (v: Verdict, hinted = false): Outcome => (v.kind === "correct" ? (hinted ? "hinted" : "correct") : "wrong"); // "unchecked": öğrenci "aynı anlamda" demediyse yanlış sayılır (claim → correct)
+const outcomeOf = (v: Verdict, hinted = false): Outcome => (v.kind === "correct" ? (hinted ? "hinted" : "correct") : "wrong"); // "unchecked": öğrenci "aynı anlamda" demediyse yanlış sayılır (itiraz → kanıtsız yakın tekrar)
 
 /* ============================ Senaryo ana sayfası ============================ */
 export function PlayerHome({ id }: { id: string }) {
@@ -186,11 +189,14 @@ export function Done({ score, total, back, ctx, title, note, plain, production }
 function useRun<T>(items: T[]) {
   const [i, setI] = useState(0);
   const [score, setScore] = useState(0);
-  return { i, item: items[i], total: items.length, score, next: (ok: boolean) => { if (ok) setScore((x) => x + 1); setI((x) => x + 1); }, done: i >= items.length };
+  // itiraz edilen madde ("Benim cevabım da doğru") sayılmaz: payda düşer (PM-185 P0-6)
+  const [haric, setHaric] = useState(0);
+  return { i, item: items[i], total: items.length - haric, score, next: (ok: boolean, sayilmadi = false) => { if (ok) setScore((x) => x + 1); if (sayilmadi) setHaric((x) => x + 1); setI((x) => x + 1); }, done: i >= items.length };
 }
 
 /* ============================ Üretim maddesi (3–4–5 ortak) ============================ */
-function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed, chips, hint, given, strictNumbers }: { ctx: Ctx; prompt: preact.ComponentChildren; accepted: string[]; itemId: string; onDone: (ok: boolean) => void; audio?: string; audioSpeed?: Speed; chips?: boolean; hint?: string; given?: string; strictNumbers?: boolean }) {
+/** `kapali`: görev türü kapalı uçlu (sıraya koy, boşluk, dikte; `kapaliMi`) — giriş kipinden bağımsız; taşlarla kurulan cevap da kapalı (PM-185 P0-6) */
+function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed, chips, hint, given, strictNumbers, kapali = false }: { ctx: Ctx; prompt: preact.ComponentChildren; accepted: string[]; itemId: string; onDone: (ok: boolean, sayilmadi?: boolean) => void; audio?: string; audioSpeed?: Speed; chips?: boolean; hint?: string; given?: string; strictNumbers?: boolean; kapali?: boolean }) {
   const grade0 = useGrader();
   // PM-032 §4: bu senaryoda öğretilmiş eşdeğer biçimler (Hochdeutsch ↔ Alltag) otomatik kabul — ama yönerge belirli bir
   // biçim istiyorsa ya da madde bir dönüşümse genişletme yok; verilen cümlenin tekrarı doğru değil (inceleme #49 P1-1)
@@ -202,23 +208,24 @@ function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed,
     numHint(acc, a, typed) ? { kind: "wrong", best: acc[0] || "", note: numHint(acc, a, typed)! }
     : isSameAsGiven(given, a) ? { kind: "wrong", best: acc[0] || "", note: "Verilen cümleyi tekrarladın; istenen biçimde söyle." }
       : grade0(register ? acc : expandTaught(acc, ctx.s.chunks), a, p, kapali);
-  const [v, setV] = useState<{ v: Verdict; a: string } | null>(null);
+  const [v, setV] = useState<{ v: Verdict; a: string; kapali: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"type" | "chips">(chips ? "chips" : "type");
   const promptTxt = typeof prompt === "string" ? prompt : accepted[0]!;
   const submit = async (a: string, typed = true) => {
     setBusy(true);
-    // taşlarla kurulan cümle kapalı uçludur (PM P0-6)
-    const res = await grade(accepted, a, promptTxt, typed, mode === "chips");
-    setBusy(false); setV({ v: res, a }); setClaimed(false);
+    // kapalılık görev türünden; taşlarla kurulan cümle de kapalı uçludur (PM P0-6, inceleme #334 P1-1)
+    const k = kapali || mode === "chips";
+    const res = await grade(accepted, a, promptTxt, typed, k);
+    setBusy(false); setV({ v: res, a, kapali: k }); setClaimed(false);
   };
   const [claimed, setClaimed] = useState(false);
-  // "Benim cevabım da doğru": doğru sayılır (puan + öğrenci modeli); kayıt içerik kuyruğuna da gider
+  // "Benim cevabım da doğru": kanıt ve puan yazılmaz, madde sayılmaz, kart yakın tekrara girer; kayıt içerik kuyruğuna gider (PM-185 P0-6)
   const next = () => {
-    const ok = countsAsCorrect(v!.v.kind, claimed);
+    const ok = countsAsCorrect(v!.v.kind);
     const ch = chunkFor(ctx.s, accepted[0]!);
-    if (ch) void rec(ch.id, "chunk", "active", claimed ? "correct" : outcomeOf(v!.v));
-    setV(null); onDone(ok);
+    if (ch) void rec(ch.id, "chunk", "active", claimed ? "itiraz" : outcomeOf(v!.v));
+    setV(null); onDone(ok && !claimed, claimed);
   };
   return (
     <div class="stack fade">
@@ -230,7 +237,7 @@ function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed,
           {busy && <p class="small muted" aria-live="polite">Öğretmen kontrol ediyor…</p>}
         </>
       )}
-      {v && <VerdictView v={v.v} answer={v.a} itemId={itemId} scenarioId={ctx.s.id} prompt={promptTxt} accepted={accepted} onClaim={() => setClaimed(true)} onNext={next} />}
+      {v && <VerdictView v={v.v} answer={v.a} itemId={itemId} scenarioId={ctx.s.id} prompt={promptTxt} accepted={accepted} kapali={v.kapali} onClaim={() => setClaimed(true)} onNext={next} />}
     </div>
   );
 }
@@ -271,7 +278,7 @@ function BuildSection({ ctx, finish, back, setSub }: SP) {
       {kalipAcik !== false && p && <KalipKarti p={p} donus={kalipAcik} kapat={() => setKalipAcik(false)} />}
       <ProduceItem ctx={ctx} itemId={b.id} accepted={b.accepted} hint={b.prompt_tr} chips={r.i % 3 === 0 && !b.accepted[0]!.includes("{name}")}
         prompt={<><div class="kicker">Almanca kur · {r.i + 1}/{r.total}</div><div class="de-lg">{b.prompt_tr}</div>{p?.frame_tr && <div class="tiny muted">Kalıp: <button class="kalip-bag-btn" data-test="kalip-bag" onClick={(e) => setKalipAcik(e.currentTarget as HTMLElement)}><span><Rich text={ayracBagla(p.frame_tr)} /></span></button></div>}</>}
-        onDone={(ok) => { if (p) void rec(p.id, "pattern", "active", ok ? "correct" : "wrong"); r.next(ok); }} />
+        onDone={(ok, sayilmadi) => { if (p) void rec(p.id, "pattern", "active", sayilmadi ? "itiraz" : ok ? "correct" : "wrong"); r.next(ok, sayilmadi); }} />
     </div>
   );
 }
@@ -290,7 +297,7 @@ function DrillsSection({ ctx, finish, back, setSub }: SP) {
     </div>
   );
 }
-function DrillView({ ctx, d, n, total, onDone }: { ctx: Ctx; d: Drill; n: number; total: number; onDone: (ok: boolean) => void }) {
+function DrillView({ ctx, d, n, total, onDone }: { ctx: Ctx; d: Drill; n: number; total: number; onDone: (ok: boolean, sayilmadi?: boolean) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   const k = `${n}/${total}`;
   switch (d.k) {
@@ -303,15 +310,15 @@ function DrillView({ ctx, d, n, total, onDone }: { ctx: Ctx; d: Drill; n: number
         </div>
       );
     case "gap":
-      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted.map((a) => d.de.replace("___", a))} prompt={<><div class="kicker">Boşluğu doldur · {k}</div><div class="de-lg" lang="de">{d.de.split("___").map((part, j) => <>{j > 0 && <span class="gapblank" aria-label="boşluk" />}{part}</>)}</div><div class="tr2">{d.tr}</div><div class="tiny muted">Bütün cümleyi yaz.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
+      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted.map((a) => d.de.replace("___", a))} kapali prompt={<><div class="kicker">Boşluğu doldur · {k}</div><div class="de-lg" lang="de">{d.de.split("___").map((part, j) => <>{j > 0 && <span class="gapblank" aria-label="boşluk" />}{part}</>)}</div><div class="tr2">{d.tr}</div><div class="tiny muted">Bütün cümleyi yaz.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "order":
-      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted.length ? d.accepted : [d.de]} chips prompt={<><div class="kicker">Sıraya koy · {k}</div><div class="de-lg">{d.tr}</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
+      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted.length ? d.accepted : [d.de]} chips kapali prompt={<><div class="kicker">Sıraya koy · {k}</div><div class="de-lg">{d.tr}</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "transform":
       return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} given={d.from_de} hint={d.instr_tr} prompt={<><div class="kicker">Dönüştür · {k}</div><div class="small"><Rich text={d.instr_tr} /></div><div class="de-lg" lang="de">{d.from_de}</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "guided_response":
       return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.prompt_de} hint={d.situation_tr} prompt={<><div class="kicker">Cevap ver · {k}</div><div class="small"><Rich text={d.situation_tr} /></div><div class="de-lg" lang="de">„{d.prompt_de}“</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "listen_and_respond":
-      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.audio_de} audioSpeed={d.speed} hint={d.situation_tr} prompt={<><div class="kicker">{dinleBasligi(d)} · {k}</div>{d.situation_tr && <div class="small"><Rich text={d.situation_tr} /></div>}<div class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
+      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.audio_de} audioSpeed={d.speed} hint={d.situation_tr} kapali={kapaliMi(d)} prompt={<><div class="kicker">{dinleBasligi(d)} · {k}</div>{d.situation_tr && <div class="small"><Rich text={d.situation_tr} /></div>}<div class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "tr_de":
       return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} hint={d.tr} prompt={<><div class="kicker">Almanca söyle · {k}</div><div class="de-lg">{d.tr}</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
   }
@@ -462,8 +469,8 @@ function DialogueSection({ ctx, finish, back }: SP) {
         </section>
       )}
       {line.r === "B" && v && <VerdictView v={v.v} answer={v.a} itemId={`${d.id}:${li}`} scenarioId={s.id} prompt={line.tr} accepted={line.accepted?.length ? line.accepted : [line.de]}
-        onClaim={() => { if (!countsAsCorrect(v.v.kind, false)) setScore(score + 1); setClaimedD(true); }}
-        onNext={() => { const ch = chunkFor(s, line.de); if (ch) void rec(ch.id, "chunk", "active", claimedD ? "correct" : outcomeOf(v.v, support >= 2)); setClaimedD(false); setV(null); setLi(li + 1); }} nextLabel="Devam" />}
+        onClaim={() => { setTotal(total - 1); setClaimedD(true); }}
+        onNext={() => { const ch = chunkFor(s, line.de); if (ch) void rec(ch.id, "chunk", "active", claimedD ? "itiraz" : outcomeOf(v.v, support >= 2)); setClaimedD(false); setV(null); setLi(li + 1); }} nextLabel="Devam" />}
     </div>
   );
 }

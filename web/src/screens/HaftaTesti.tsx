@@ -136,6 +136,7 @@ export function HaftaTestiEkrani({ hafta }: { hafta: number }) {
   const [dogru, setDogru] = useState(0);
   const [bitti, setBitti] = useState(false);
   const [yanlis, setYanlis] = useState<Set<string>>(new Set());
+  const [haric, setHaric] = useState(0);
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!index) return;
@@ -152,13 +153,16 @@ export function HaftaTestiEkrani({ hafta }: { hafta: number }) {
   if (test === "kilitli") return <Kilitli ust={`${hafta}. hafta sonu testi`} baslik="Test henüz kilitli" metin={`Test, ${hafta}. haftanın bütün günleri bitince açılır.`} />;
   if (test === "yok") return <Kilitli ust={`${hafta}. hafta sonu testi`} baslik="Test hazırlanıyor" metin="Bu haftanın testi henüz hazır değil." />;
   const toplam = test.maddeler.length;
-  if (bitti) return <SonucKarti hafta={hafta} son={{ dogru, toplam, yanlis: [...yanlis], at: "" }} beceriler={test.beceriler} />;
+  if (bitti) return <SonucKarti hafta={hafta} son={{ dogru, toplam: toplam - haric, yanlis: [...yanlis], at: "" }} beceriler={test.beceriler} />;
   const d = test.maddeler[q]!;
+  // itiraz edilen madde ("Benimki de aynı anlamda") sayılmaz: ne doğru ne yanlış, payda düşer (PM-185 P0-6)
   const sonra = (r: DrillSonuc) => {
-    const yeni = dogru + (r === "wrong" ? 0 : 1);
+    const yeni = dogru + (r === "correct" ? 1 : 0);
+    const yeniHaric = haric + (r === "claimed" ? 1 : 0);
     if (r === "wrong") setYanlis((y) => new Set([...y, d.id]));
     const yeniYanlis = r === "wrong" ? [...yanlis, d.id] : [...yanlis];
-    if (q + 1 >= toplam) { setDogru(yeni); setBitti(true); void haftaSonucYaz(hafta, yeni, toplam, yeniYanlis); window.scrollTo(0, 0); }
+    setHaric(yeniHaric);
+    if (q + 1 >= toplam) { setDogru(yeni); setBitti(true); void haftaSonucYaz(hafta, yeni, toplam - yeniHaric, yeniYanlis); window.scrollTo(0, 0); }
     else { setDogru(yeni); setQ(q + 1); window.scrollTo(0, 0); }
   };
   return (
@@ -217,7 +221,7 @@ export function HaftaTekrarEkrani({ hafta, gunler, seviye = false }: { hafta: nu
   );
   const m = tur[q]!;
   const sonra = (r: DrillSonuc) => {
-    if (r !== "wrong") setDogru((x) => x + 1);
+    if (r === "correct") setDogru((x) => x + 1);
     if (q + 1 >= tur.length) setBitti(true); else setQ(q + 1);
     window.scrollTo(0, 0);
   };
