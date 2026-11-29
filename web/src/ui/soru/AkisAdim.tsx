@@ -14,6 +14,7 @@ import { ActionBar, AnswerField, FeedbackBand, KonusanAd, KonusanRozet, ListenBu
 import { Icon } from "../icons.tsx";
 import { YuvaAlani } from "../hakkimda.tsx";
 import { yapbozSozcukleri, yapbozYuvalari, yuvaCoz } from "../../core/yapbozYuva.ts";
+import { tasCumleBaslari } from "../../core/ipucu.ts";
 import type { Hakkimda } from "../../core/persona.ts";
 import type { ProfilYuvasi } from "@dw/shared";
 import { hakkimdaKaydet, hakkimdaYukle } from "../../services/hakkimda.ts";
@@ -102,7 +103,7 @@ export function BoslukAdimi({ bilgi, bosluk, formlar = [], onBitti }: { bilgi: C
  * O-1b md. 2 (D-1 P1-3): profil boşken yuva ("(ülken)") taş olmaz. Cihazda değer varsa yerleşir; yoksa bayrak açıkken (PM-148 karar 2)
  * alan o an isteğe bağlı sorulur; sorulmazsa ya da geçilirse yuva "…" kalır, taş ve karşılaştırma dışında.
  */
-export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: CumleBilgi; tohum: string; ipucu: (sozcuk: string, cumle?: { de: string; tr: string }, basta?: boolean) => string | undefined; onBitti: (dogru: boolean) => void }) {
+export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: CumleBilgi; tohum: string; ipucu: (sozcuk: string, cumle?: { de: string; tr: string }, basta?: boolean, konum?: number) => string | undefined; onBitti: (dogru: boolean) => void }) {
   const yuvalar = useMemo(() => yapbozYuvalari(ham.de).filter((y): y is ProfilYuvasi => y !== "name"), [ham.de]);
   const [ek, setEk] = useState<Hakkimda>({});
   const [taslakP, setTaslakP] = useState<Hakkimda>({});
@@ -121,6 +122,8 @@ export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: Cuml
     if (x.every((y, i) => y.i === i) && x.length > 1) x.push(x.shift()!);
     return x;
   }, [bilgi.de]);
+  // cümle başı taşlar: ilk taş ve . ? ! : sonrası (#342 inceleme P1-2: ikinci cümlenin "Sie"si de cümle başıdır)
+  const baslar = useMemo(() => tasCumleBaslari(bilgi.de), [bilgi.de]);
   const [secilen, setSecilen] = useState<number[]>([]);
   useEffect(() => { setSecilen([]); }, [bilgi.de]);
   const [v, setV] = useState<Verdict | "bilmiyorum" | null>(null);
@@ -150,7 +153,7 @@ export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: Cuml
         {bosYer >= 0 && secilen.length === bosYer && sabit}
       </div>
       <div class="row" style={{ gap: 8, flexWrap: "wrap", justifyContent: "center" }} data-test="yapboz-taslar">
-        {taslar.map((x, k) => { const tr = ipucu(x.t, bilgi, x.i === 0); return (
+        {taslar.map((x, k) => { const tr = ipucu(x.t, bilgi, baslar[x.i] ?? x.i === 0, x.i); return (
           <button type="button" class={`wchip${secilen.includes(k) ? " used" : ""}`} disabled={secilen.includes(k) || v !== null} data-test="yapboz-tas"
             style={{ flexDirection: "column", lineHeight: 1.1 }} onClick={() => { setSecilen([...secilen, k]); void speak(x.t, "de", "normal" as Speed); }}>
             <span lang="de">{x.t}</span>{tr && <span class="tiny muted" style={{ fontWeight: 600 }}>{tr}</span>}
