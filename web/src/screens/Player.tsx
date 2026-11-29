@@ -17,7 +17,7 @@ import { loadLexicon, loadScenario } from "../services/content.ts";
 import { getItem, getScenarioProgress, putItem, saveScenarioProgress, addPersonal } from "../data/db.ts";
 import { focus, setLearning } from "../services/focusRuntime.ts";
 import { review, sessionKey, yakinTekrar, type Outcome } from "../core/srs.ts";
-import { kapaliMi } from "../ui/drill.tsx";
+import { dikteMi, kapaliMi } from "../ui/drill.tsx";
 import { norm, numberWordHint, scoreHeard } from "../core/grading.ts";
 import { dinleBasligi } from "../core/dinle.ts";
 import type { Verdict } from "../core/answer.ts";
@@ -196,7 +196,7 @@ function useRun<T>(items: T[]) {
 
 /* ============================ Üretim maddesi (3–4–5 ortak) ============================ */
 /** `kapali`: görev türü kapalı uçlu (sıraya koy, boşluk, dikte; `kapaliMi`) — giriş kipinden bağımsız; taşlarla kurulan cevap da kapalı (PM-185 P0-6) */
-function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed, chips, hint, given, strictNumbers, kapali = false }: { ctx: Ctx; prompt: preact.ComponentChildren; accepted: string[]; itemId: string; onDone: (ok: boolean, sayilmadi?: boolean) => void; audio?: string; audioSpeed?: Speed; chips?: boolean; hint?: string; given?: string; strictNumbers?: boolean; kapali?: boolean }) {
+function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed, chips, hint, given, strictNumbers, kapali = false, sesli = true }: { ctx: Ctx; prompt: preact.ComponentChildren; accepted: string[]; itemId: string; onDone: (ok: boolean, sayilmadi?: boolean) => void; audio?: string; audioSpeed?: Speed; chips?: boolean; hint?: string; given?: string; strictNumbers?: boolean; kapali?: boolean; /** mikrofon izinli mi (dikte: hayır; P0-9 md. 5) */ sesli?: boolean }) {
   const grade0 = useGrader();
   // PM-032 §4: bu senaryoda öğretilmiş eşdeğer biçimler (Hochdeutsch ↔ Alltag) otomatik kabul — ama yönerge belirli bir
   // biçim istiyorsa ya da madde bir dönüşümse genişletme yok; verilen cümlenin tekrarı doğru değil (inceleme #49 P1-1)
@@ -233,7 +233,7 @@ function ProduceItem({ ctx, prompt, accepted, itemId, onDone, audio, audioSpeed,
       {!v && (
         <>
           {accepted[0]!.split(" ").length > 2 && <div class="seg" role="group" aria-label="Cevap biçimi"><button aria-pressed={mode === "type"} onClick={() => setMode("type")}>Yaz / söyle</button><button aria-pressed={mode === "chips"} onClick={() => setMode("chips")}>Kelimelerle kur</button></div>}
-          {mode === "type" ? <ActionBar><AnswerField onSubmit={(t, m) => void submit(t, m === "typed")} disabled={busy} /></ActionBar> : <ChipBuilder target={accepted[0]!} onSubmit={(t) => void submit(t)} />}
+          {mode === "type" ? <ActionBar><AnswerField onSubmit={(t, m) => void submit(t, m === "typed")} disabled={busy} voice={sesli} /></ActionBar> : <ChipBuilder target={accepted[0]!} onSubmit={(t) => void submit(t)} />}
           {busy && <p class="small muted" aria-live="polite">Öğretmen kontrol ediyor…</p>}
         </>
       )}
@@ -318,7 +318,7 @@ function DrillView({ ctx, d, n, total, onDone }: { ctx: Ctx; d: Drill; n: number
     case "guided_response":
       return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.prompt_de} hint={d.situation_tr} prompt={<><div class="kicker">Cevap ver · {k}</div><div class="small"><Rich text={d.situation_tr} /></div><div class="de-lg" lang="de">„{d.prompt_de}“</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "listen_and_respond":
-      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.audio_de} audioSpeed={d.speed} hint={d.situation_tr} kapali={kapaliMi(d)} prompt={<><div class="kicker">{dinleBasligi(d)} · {k}</div>{d.situation_tr && <div class="small"><Rich text={d.situation_tr} /></div>}<div class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
+      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.audio_de} audioSpeed={d.speed} hint={d.situation_tr} kapali={kapaliMi(d)} sesli={!dikteMi(d)} prompt={<><div class="kicker">{dinleBasligi(d)} · {k}</div>{d.situation_tr && <div class="small"><Rich text={d.situation_tr} /></div>}<div class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "tr_de":
       return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} hint={d.tr} prompt={<><div class="kicker">Almanca söyle · {k}</div><div class="de-lg">{d.tr}</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
   }
