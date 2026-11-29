@@ -18,6 +18,7 @@ import { getItem, getScenarioProgress, putItem, saveScenarioProgress, addPersona
 import { focus, setLearning } from "../services/focusRuntime.ts";
 import { review, sessionKey, type Outcome } from "../core/srs.ts";
 import { norm, numberWordHint, scoreHeard } from "../core/grading.ts";
+import { dinleBasligi } from "../core/dinle.ts";
 import type { Verdict } from "../core/answer.ts";
 import type { LocalEntry } from "../core/sayit.ts";
 import { ai, aiState, denemeSaglayici, onAiState, SOFT_WAIT_MS } from "../services/ai.ts";
@@ -309,7 +310,7 @@ function DrillView({ ctx, d, n, total, onDone }: { ctx: Ctx; d: Drill; n: number
     case "guided_response":
       return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.prompt_de} hint={d.situation_tr} prompt={<><div class="kicker">Cevap ver · {k}</div><div class="small"><Rich text={d.situation_tr} /></div><div class="de-lg" lang="de">„{d.prompt_de}“</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "listen_and_respond":
-      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.audio_de} audioSpeed={d.speed} hint={d.situation_tr} prompt={<><div class="kicker">Dinle ve cevap ver · {k}</div>{d.situation_tr && <div class="small"><Rich text={d.situation_tr} /></div>}<div class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
+      return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} audio={d.audio_de} audioSpeed={d.speed} hint={d.situation_tr} prompt={<><div class="kicker">{dinleBasligi(d)} · {k}</div>{d.situation_tr && <div class="small"><Rich text={d.situation_tr} /></div>}<div class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
     case "tr_de":
       return <ProduceItem ctx={ctx} itemId={d.id} accepted={d.accepted} hint={d.tr} prompt={<><div class="kicker">Almanca söyle · {k}</div><div class="de-lg">{d.tr}</div></>} strictNumbers={d.strictNumberWords} onDone={onDone} />;
   }
