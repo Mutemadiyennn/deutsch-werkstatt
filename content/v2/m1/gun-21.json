@@ -1156,7 +1156,7 @@
        "Er hat Fieber und Schmerzen.",
        "Er hat Fieber. Schlucken geht nicht gut."
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve açık. Huber Hanım ne olduğunu hemen anlar."
      },
@@ -1173,6 +1173,7 @@
      }
     ]
    },
+   {"id": "n2a", "de": "Hat er auch Schmerzen?", "tr": "Ağrısı da var mı?", "secenekler": [{"de": "Ja, er hat Schmerzen.", "tr": "Evet, ağrısı var.", "accepted": ["Ja, er hat Schmerzen.", "Ja, er hat auch Schmerzen.", "Nein, nur Fieber.", "Nein, er hat nur Fieber."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. Baban için **er hat**."}, {"de": "Ja, ich habe Schmerzen.", "tr": "Evet, ağrım var.", "accepted": ["Ja, ich habe Schmerzen.", "Ich habe Schmerzen."], "sonraki": "n2a", "uygun": false, "geri_bildirim_tr": "Hasta olan baban: **Er hat Schmerzen.**"}]},
    {
     "id": "n3",
     "de": "Ist Ihr Vater schon Patient bei uns?",
@@ -1187,12 +1188,13 @@
        "Nein, noch nicht.",
        "Nein, er ist nicht Patient bei Ihnen."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **neu** burada yeni demektir."
      }
     ]
    },
+   {"id": "n3a", "de": "Hat Ihr Vater schon eine Karte von uns?", "tr": "Babanızın bizden bir kartı var mı?", "secenekler": [{"de": "Nein, er hat noch keine Karte.", "tr": "Hayır, henüz kartı yok.", "accepted": ["Nein, er hat noch keine Karte.", "Nein, noch nicht.", "Nein, er hat keine Karte.", "Nein, er ist neu hier."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. Baban için **er hat**."}, {"de": "Nein, ich habe keine Karte.", "tr": "Hayır, kartım yok.", "accepted": ["Nein, ich habe keine Karte.", "Ich habe keine Karte."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Soru babanı soruyor: **Er hat noch keine Karte.**"}]},
    {
     "id": "n4",
     "de": "Gut. Wie schreibt man den Namen? Können Sie das buchstabieren?",
@@ -1205,7 +1207,7 @@
        "Ja, gern. Ich buchstabiere langsam.",
        "Gern, ich buchstabiere.",
        "Ja, ich buchstabiere.",
-       "Ja, gern. Ich buchstabiere."
+       "Ja, gern. Ich buchstabiere.", "Gern.", "Ja, gern."
       ],
       "sonraki": "n5",
       "uygun": true,
@@ -1425,7 +1427,11 @@
      "Am sechzehnten Dezember um Viertel nach zehn."
     ],
     "why_tr": "Günde **am**, saatte **um** dersin."
-   }
+   },
+   {"id": "m1:21:o5", "k": "guided_response", "situation_tr": "Derya randevunun tarihini soruyor. Gün ve ayla söyle.", "prompt_de": "Und das Datum?", "accepted": ["Am sechzehnten Dezember.", "Der sechzehnte Dezember.", "Am sechzehnten.", "Mittwoch, der sechzehnte Dezember."], "why_tr": "Tarih: **am sechzehnten Dezember**."},
+   {"id": "m1:21:o6", "k": "guided_response", "situation_tr": "Derya soruyor: randevu salı mı? Hayır de, doğru günü söyle.", "prompt_de": "Ist der Termin am Dienstag?", "accepted": ["Nein, am Mittwoch.", "Nein, der Termin ist am Mittwoch.", "Nein, er ist am Mittwoch.", "Nein, nicht am Dienstag. Am Mittwoch."], "why_tr": "Önce **nein**, sonra doğru gün."},
+   {"id": "m1:21:o7", "k": "guided_response", "situation_tr": "Derya soruyor: randevu olmazsa ne yaparsın? Karta göre söyle.", "prompt_de": "Der Termin geht nicht. Was machst du?", "accepted": ["Dann rufe ich an.", "Ich rufe an.", "Dann rufe ich die Praxis an.", "Ich rufe in der Praxis an."], "why_tr": "Kendin için **ich rufe an**."},
+   {"id": "m1:21:o8", "k": "guided_response", "situation_tr": "Muayenehaneyi arıyorsun. Kibarca sor: babanla birlikte gelebilir misin?", "prompt_de": "Praxis Dr. Weber, grüß Gott.", "accepted": ["Kann ich mitkommen?", "Grüß Gott, kann ich mitkommen?", "Kann ich mit meinem Vater kommen?", "Kann ich auch mitkommen?"], "why_tr": "Evet ya da hayır sorusunda **kann** başta."}
   ]
  },
  "gun_sinavi": {
