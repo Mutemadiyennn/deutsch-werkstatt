@@ -10,7 +10,7 @@ import { useGunIzi } from "../ui/gunIzi.tsx";
 import { parseHash, sekme } from "../state.ts";
 import { gorevSay } from "../services/gorev.ts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { Gun, bilinmeyenler, kumeDizini, medyalar, type AnlamaQ, type Bolum, type Dikte, type Lexeme, type Medya, type MedyaCumle } from "@dw/shared";
+import { Gun, bilinmeyenler, kumeDizini, medyalar, type AnlamaQ, type Bolum, type Dikte, type Drill, type Lexeme, type Medya, type MedyaCumle } from "@dw/shared";
 import { useApp } from "../state.ts";
 import { adimXpVer, xpVer } from "../services/ilerleme.ts";
 import { XP, bayrakli } from "../core/gun.ts";
@@ -20,7 +20,7 @@ import { dersBitti, oncekiBilinen } from "../services/onceki.ts";
 import { addClaim, getMeta, itemsMap, setMeta } from "../data/db.ts";
 import { plain, Rich } from "../ui/rich.tsx";
 import { ADIM_TR, BASLANGIC, dikteSuz, adimlar, turaGore, ikinciTurVar, aralik, bolumCumleleri, dikteDegerlendir, eksikZorunlu, hedefSira, ileri, sikSirasi, soruTohumu, gecerliKonum, ilerlemeAnahtari, type MedyaIlerleme } from "../core/medya.ts";
-import { ruleVerdict } from "../core/answer.ts";
+import { drillVerdict } from "../ui/drill.tsx";
 import { scoreHeard } from "../core/grading.ts";
 import { baslangicYavas, konusanKimi, konusansiz, sahneHazirla, speak, stopSpeaking, sttAvailable } from "../services/speech.ts";
 import type { Atama } from "../core/sesSec.ts";
@@ -240,7 +240,7 @@ function Akis({ veri, p, setP }: { veri: { gun: Gun; m: Medya; lex: Lexeme[]; ba
       {adim === "dikte" && <DikteAdimi key={`${p.b}k${p.k}`} d={b.dikte[p.k]!} tohum={soruTohumu(m, b, "dikte", b.dikte[p.k]!.id)} sira={`${p.k + 1}/${b.dikte.length}`} cs={cs} oy={oy} onNext={(ok) => sonraki(b.dikte.length, ok ?? undefined)} />}
       {adim === "transkript" && <TranskriptAdimi cs={cs} lex={lex} oy={oy} onNext={() => sonraki()} />}
       {adim === "golge" && <GolgeAdimi key={`${p.b}g${p.k}`} c={cs.find((c) => c.id === b.golge[p.k]) ?? cs[0]!} sira={`${p.k + 1}/${b.golge.length}`} oy={oy} onNext={(ok, xp) => sonraki(b.golge.length, ok, xp)} />}
-      {adim === "cevapla" && b.cevapla && <CevaplaAdimi key={`${p.b}c`} d={b.cevapla} onNext={(ok, beyan) => sonraki(1, ok, ok && !beyan)} />}
+      {adim === "cevapla" && b.cevapla && <CevaplaAdimi key={`${p.b}c`} d={b.cevapla} onNext={(ok) => sonraki(1, ok, ok === true)} />}
     </div>
   </CevapXp.Provider>);
 }
@@ -462,8 +462,9 @@ function GolgeAdimi({ c, sira, oy, onNext }: { c: MedyaCumle; sira: string; oy: 
 }
 
 /* (g) "Sen ne derdin?" — kurallarla; kuralların tanımadığı cevapta karar öğrencinin (D-097) */
-function CevaplaAdimi({ d, onNext }: { d: NonNullable<Bolum["cevapla"]>; onNext: (ok: boolean, beyan?: boolean) => void }) {
-  const [v, setV] = useState<{ kind: "correct" | "wrong" | "unchecked"; a: string; best: string } | null>(null);
+/** `onNext(undefined)`: öğrenci "Benimki de aynı anlamda" dedi — madde sayılmaz, puan yok (PM-185 P0-6) */
+function CevaplaAdimi({ d, onNext }: { d: NonNullable<Bolum["cevapla"]>; onNext: (ok: boolean | undefined) => void }) {
+  const [v, setV] = useState<{ kind: "correct" | "wrong" | "unchecked"; a: string; best: string; note?: string } | null>(null);
   // desteklenmeyen madde türü (doğrulayıcı da hata verir): öğrenci sıkışmaz (inceleme #60 P1-4)
   if (d.k !== "guided_response" && d.k !== "listen_and_respond" && d.k !== "tr_de") return <ActionBar><button class="btn primary block" data-test="next" onClick={() => onNext(true)}>Devam</button></ActionBar>;
   const prompt = d.k === "guided_response" ? d.prompt_de : d.k === "listen_and_respond" ? d.audio_de : undefined;
@@ -473,16 +474,17 @@ function CevaplaAdimi({ d, onNext }: { d: NonNullable<Bolum["cevapla"]>; onNext:
       <div class="kicker">Sen ne derdin? Söyle ya da yaz</div>
       {durum && <p><Rich text={durum} /></p>}
       {prompt && <div class="row"><button class="btn sm" onClick={() => void speak(prompt, "de", "normal")}><Icon name="play" /> Dinle</button>{d.k === "guided_response" && <span class="de" lang="de">„{prompt}“</span>}</div>}
-      {!v && <ActionBar><AnswerField submitLabel="Söyle" onSubmit={(a) => { const r = ruleVerdict(d.accepted, a); setV({ kind: r.kind === "correct" ? "correct" : r.kind === "ask_ai" ? "unchecked" : "wrong", a, best: r.best || d.accepted[0]! }); haptic(r.kind === "correct" ? "success" : "error"); }} /></ActionBar>}
+      {/* ortak karar (drillVerdict): kapalı uçlu madde (dikte) panele düşmez, serbest üretimde önce kaba denetim (inceleme #334 P2-3, P1-4) */}
+      {!v && <ActionBar><AnswerField submitLabel="Söyle" onSubmit={(a, m) => { const r = drillVerdict(d as Drill, a, m === "typed"); setV({ kind: r.kind, a, best: r.best || d.accepted[0]!, ...(r.note ? { note: r.note } : {}) }); haptic(r.kind === "correct" ? "success" : "error"); }} /></ActionBar>}
       {v && <ActionBar>
         {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><span lang="de">{v.a}</span></FeedbackBand>
           : v.kind === "unchecked" ? <FeedbackBand kind="info" title="Uygulama bu cevabı denetleyemedi.">
               <div class="small">Senin cümlen: <span lang="de">{v.a}</span></div>
               <div>Örnek cevap: <b lang="de">{v.best.replace(/\.+$/, ".")}</b></div>
               <div class="small">Senin cümlen ile örnek aynı şeyi söylüyor mu? Emin değilsen örneği öğren.</div></FeedbackBand>
-          : <FeedbackBand kind="bad" title="Doğrusu:"><YanlisIci dogrusu={v.best} cevap={v.a}>{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
+          : <FeedbackBand kind="bad" title="Doğrusu:"><YanlisIci dogrusu={v.best} cevap={v.a}>{v.note && <div class="small">{v.note}</div>}{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
         {v.kind === "unchecked" ? <><button class="btn primary block" data-test="next" onClick={() => onNext(false)}>Örneği öğrendim, devam</button>
-            <button class="btn block" data-test="claim" onClick={() => { void addClaim({ at: new Date().toISOString(), scenarioId: "m1", itemId: d.id, prompt: d.k === "tr_de" ? d.tr : d.situation_tr ?? "", answer: v.a, expected: d.accepted }); onNext(true, true); }}>Benimki de aynı anlamda</button></>
+            <button class="btn block" data-test="claim" onClick={() => { void addClaim({ at: new Date().toISOString(), scenarioId: "m1", itemId: d.id, prompt: d.k === "tr_de" ? d.tr : d.situation_tr ?? "", answer: v.a, expected: d.accepted }); onNext(undefined); }}>Benimki de aynı anlamda</button></>
           : <button class="btn primary block" data-test="next" onClick={() => onNext(v.kind === "correct")}>Devam</button>}
       </ActionBar>}
     </section>

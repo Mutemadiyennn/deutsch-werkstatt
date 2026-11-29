@@ -947,6 +947,23 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .hat-degis .grow > span { display: block; color: var(--muted); font-size: 0.85rem; }
 .bant-alti { margin: 10px 0 4px; }
 
+/* PM "Bu haftayı biliyorum" kısa yolu: küçük ikincil bağlantı (birincil eylem BAŞLA kalır) */
+.kisayol-satir { margin: 0; text-align: center; }
+.kisayol-bag { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* #345 P1-1: sınavla geçilen hafta/gün — dolu tik değil, çerçeveli işaret (gerçek bitişten ayrı durum) */
+.sinavla-isaret { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 2px dashed var(--vurgu, var(--accent)); border-radius: 50%; color: var(--vurgu, var(--accent)); flex: none; }
+/* #345 PM görünüm kararı: sınavla geçilen gün satırı — satırın tamamı dokunulur, Rehber küçük ikincil simge */
+.gun-sinavla { gap: 8px; flex-wrap: nowrap; }
+.gun-sinavla .gun-ac { display: flex; align-items: center; gap: 12px; min-height: 52px; min-width: 0; color: inherit; text-decoration: none; }
+.gun-sinavla .gun-metin { display: flex; flex-direction: column; min-width: 0; }
+.gun-sinavla .gun-baslik { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.rehber-ikon { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; color: var(--muted); }
+/* kısa yol sonucu: büyük başlık, tek cümle, simgeli iki satır */
+.kisayol-sonuc h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; }
+.kisayol-sonuc .kisayol-sayi { font-size: 1.25rem; margin: 8px 0 0; }
+.kisayol-satirlar { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kisayol-satirlar li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+
 /* ---------- Aşama A tasarım temeli (A0; PM-198, D-131; hedef docs/v2/design/TARGET4) ----------
    Yalnız ekleme: var olan değişkenlerin değeri değişmez. Yeni adlar kökte. Adı eskiyle aynı olup taslakta değeri değişen
    belirteçler (hafta 1–4, ok/bad/warn, zemin, çizgi, mavi yüzey) yalnız `.ds` kapsamında: yeni bileşenler (ui/tasarim/) kökünde

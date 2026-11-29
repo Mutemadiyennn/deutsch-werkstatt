@@ -58,6 +58,18 @@ export function review(prev: LearnerItem | undefined, r: Review, now = new Date(
 }
 
 /**
+ * PM-185 P0-6: "Benimki de aynı anlamda" beyanı. Kanıt yazılmaz (doğru da yanlış da değil: sayaç, güç, boşluk listesi değişmez);
+ * kart yalnız o yolda hemen tekrar sırasına alınır (yakın tekrar). Hiç değerlendirilmemiş kartta FSRS kaydı açılmaz (yeni kart zaten sırada).
+ */
+export function yakinTekrar(prev: LearnerItem | undefined, r: { itemId: string; kind?: LearnerItem["kind"]; path: "passive" | "active" }, now = new Date()): LearnerItem {
+  const it: LearnerItem = prev ? structuredClone(prev) : emptyItem(r.itemId, r.kind);
+  const st = r.path === "passive" ? it.passive : it.active;
+  if (st.fsrs) { st.fsrs = { ...st.fsrs, due: now.toISOString() }; st.due = st.fsrs.due; }
+  it.u = now.getTime();
+  return it;
+}
+
+/**
  * B16 "Biliyorum, sına beni" (PM-066 madde 1, 5): yeni kart üretimle (TR→DE, ipucusuz, isimde artikel) kanıtlanınca
  * tanıma basamağını atlar. Aktif yol bu doğru üretimle başlar; pasif yol yüksek başlangıç kararlılığıyla girer (ilk tanıma
  * tekrarı HIZLI_GUN gün sonra). Kart yine tekrar takvimindedir; ilk tekrarında yanlışsa FSRS normal karta düşürür.
