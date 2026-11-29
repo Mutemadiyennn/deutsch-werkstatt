@@ -4,6 +4,7 @@ import { fotoBirlestir } from "./kartFoto.ts";
 import { z } from "zod";
 import { bilinenKelimeler } from "../core/persona.ts";
 import { adsizTasi, AssessItem, TespitPaket, ContentIndex, Deneme, DilNoktasi, Drill, GrammarNote, Gun, Lexeme, Pattern, Scenario, TemelDers, World } from "@dw/shared";
+import { genelSozcukAyarla } from "../core/gizlilik.ts";
 
 const base = () => `${import.meta.env.BASE_URL}content/`;
 let idx: Promise<ContentIndex> | null = null;
@@ -80,9 +81,9 @@ export const loadResim = (): Promise<Record<string, FotoKayit>> => (resimSoz ??=
 export const loadWorld = () => within(file("world/world.json", World)).catch(() => null);
 export const loadAssessBank = () => within(file("assess.json", z.array(AssessItem)));
 let kayitli = false;
-/** Sözlük; ilk yüklemede kelimeler ad yuvası denetimine bildirilir (adsız profilde bilinen kelime ad sayılmaz) */
+/** Sözlük; ilk yüklemede kelimeler ad yuvası denetimine ve gizliliğe bildirilir (adsız profilde bilinen kelime ad sayılmaz; içerik sözcüğü kişisel bilgi sayılmaz, O-1b) */
 export const loadLexicon = () => within(file("lexemes.json", z.object({ lexemes: z.array(Lexeme), patterns: z.array(Pattern) }))).then((x) => {
-  if (!kayitli) { kayitli = true; bilinenKelimeler(x.lexemes.map((l) => l.de)); }
+  if (!kayitli) { kayitli = true; bilinenKelimeler(x.lexemes.map((l) => l.de)); genelSozcukAyarla(x.lexemes.map((l) => l.de)); }
   return x;
 });
 export const loadGrammar = () => within(file("grammar.json", z.array(GrammarNote)));

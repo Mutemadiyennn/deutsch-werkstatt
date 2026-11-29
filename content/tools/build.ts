@@ -51,9 +51,12 @@ if (process.env.DW_E2E_FIXTURES === "1") {
     const r = z.array(Halka).safeParse(JSON.parse(readFileSync(f, "utf8")).halkalar);
     if (r.success) d.data = { ...d.data, halkalar: r.data }; else { console.error(`${f}: ${r.error.message}`); process.exit(1); }
   }
-  // PM-148 serbest konuşma: içeriği gelmemiş günlere e2e maddesi (fixtures/serbest-konus-e2e.json, gün → maddeler) — yayın paketine girmez
+  // PM-148 serbest konuşma: e2e maddesi (fixtures/serbest-konus-e2e.json, gün → maddeler) günün gerçek maddelerinin ÖNÜNE eklenir (ayrı kimlik,
+  // m1:NN:k9): v2_serbest.py önce fikstürü, "Devam et" ile gerçek maddeyi koşar (inceleme #309 P2-2; içerik değişince test kırılmaz).
+  // Fikstürün şehir hedefi bilerek yuvasız: e2e'de "ich wohne in …"nun gizlenmesi genel kurallarla (core/gizlilik.ts) sınanır — yayın paketine girmez
   const sk = z.record(z.string(), z.array(SerbestKonus)).parse(JSON.parse(readFileSync(join(ROOT, "content/tools/fixtures/serbest-konus-e2e.json"), "utf8")));
-  for (const d of days) { const m = sk[String(d.data.day)]; if (m && !d.data.serbest_konus?.length) d.data = { ...d.data, serbest_konus: m }; }
+  // şema günde en çok 2 madde: fikstür + gerçek maddelerin sonuncusu(ları) (2. günde planın oynattığı k2)
+  for (const d of days) { const m = sk[String(d.data.day)]; if (m) { const g = (d.data.serbest_konus ?? []).filter((x) => !m.some((y) => y.id === x.id)); d.data = { ...d.data, serbest_konus: [...m, ...g.slice(Math.max(0, g.length - (2 - m.length)))] }; } }
   if (c.errors.length) { console.error(c.errors.join("\n")); process.exit(1); }
 }
 // sınav günü (PM-110): incelenmiş düzey denemeleri pakete girer (taslak deneme öğrenciye gitmez; sınav günü "hazırlanıyor" der).
