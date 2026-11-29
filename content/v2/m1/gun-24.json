@@ -1430,7 +1430,8 @@
      }
     ]
    },
-   {"id": "n3a", "de": "Die Küche ist auch sehr alt.", "tr": "Mutfak da çok eski.", "secenekler": [{"de": "Ist sie zu alt?", "tr": "Fazla mı eski?", "accepted": ["Ist sie zu alt?", "Ist sie zu alt für dich?", "Zu alt?", "Ist die Küche zu alt?"], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel bir soru. **zu alt** fazla eski demek."}, {"de": "Alt ist nicht so schlimm.", "tr": "Eski olması o kadar kötü değil.", "accepted": ["Alt ist nicht so schlimm.", "Alt ist nicht schlimm.", "Das ist nicht so schlimm.", "Alt ist nicht schlimm, Tobi."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Olur. Tobi'yi rahatlattın."}, {"de": "Sie ist zu neu.", "tr": "Fazla yeni.", "accepted": ["Sie ist zu neu.", "Die ist zu neu.", "Sie ist sehr neu."], "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Tobi mutfak eski diyor. **Ist sie zu alt?** diye sor."}]},
+   {"id": "n3a", "de": "Klein ist okay. Aber die Küche ist auch sehr alt.", "tr": "Küçük olması sorun değil. Ama mutfak çok da eski.", "secenekler": [{"de": "Ist sie zu alt?", "tr": "Fazla mı eski?", "accepted": ["Ist sie zu alt?", "Ist sie zu alt für dich?", "Zu alt?", "Ist die Küche zu alt?"], "sonraki": "n3b", "uygun": true, "geri_bildirim_tr": "Güzel bir soru. **zu alt** fazla eski demek."}, {"de": "Alt ist nicht so schlimm.", "tr": "Eski olması o kadar kötü değil.", "accepted": ["Alt ist nicht so schlimm.", "Alt ist nicht schlimm.", "Das ist nicht so schlimm.", "Alt ist nicht schlimm, Tobi."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Olur. Tobi'yi rahatlattın."}]},
+   {"id": "n3b", "de": "Nein, nicht zu alt. Sie ist alt, aber gut.", "tr": "Hayır, fazla eski değil. Eski ama iyi.", "secenekler": [{"de": "Dann ist das nicht so schlimm.", "tr": "O zaman o kadar kötü değil.", "accepted": ["Dann ist das nicht so schlimm.", "Dann ist es nicht so schlimm.", "Gut, dann ist das okay.", "Dann ist das nicht schlimm.", "Alt, aber gut. Das ist okay."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Tobi'nin cevabına göre konuştun."}, {"de": "Alt und gut? Das ist doch schön!", "tr": "Eski ama iyi mi? Bu güzel işte!", "accepted": ["Alt und gut? Das ist doch schön!", "Alt, aber gut. Das ist schön!", "Das ist schön!", "Das ist gut!"], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Tobi'yi rahatlattın."}]},
    {
     "id": "n4",
     "de": "Und die Leute im Haus sind jung. Wie findest du das?",
@@ -1445,7 +1446,7 @@
        "Das finde ich sehr gut!",
        "Ich finde das gut!"
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. İyi bir şey için **sehr gut** dersin."
      },
@@ -1457,7 +1458,7 @@
        "Schön, Tobi!",
        "Das ist sehr schön, Tobi!"
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve sıcak bir cevap."
      },
@@ -1475,7 +1476,6 @@
      }
     ]
    },
-   {"id": "n4a", "de": "Im Januar habe ich mehr Geld.", "tr": "Ocakta daha çok param var.", "secenekler": [{"de": "Dann ist es nicht so schlimm.", "tr": "O zaman o kadar kötü değil.", "accepted": ["Dann ist es nicht so schlimm.", "Dann ist es nicht schlimm.", "Gut! Dann ist es nicht zu teuer.", "Dann ist das nicht so schlimm."], "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Güzel. **nicht so schlimm** o kadar kötü değil demek."}, {"de": "Dann ist es zu billig.", "tr": "O zaman fazla ucuz.", "accepted": ["Dann ist es zu billig.", "Dann ist das zu billig.", "Es ist zu billig."], "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "800 avro ucuz değil. **Dann ist es nicht so schlimm** de."}]},
    {
     "id": "n5",
     "de": "Also: zu teuer, aber schön. Ja oder nein?",

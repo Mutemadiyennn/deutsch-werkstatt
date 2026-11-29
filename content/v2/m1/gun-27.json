@@ -1669,7 +1669,7 @@
        "Klein, aber hell.",
        "Sie ist klein, aber sehr hell."
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. **die Küche** için **sie** dedin."
      },
@@ -1681,7 +1681,7 @@
        "Sie ist schön, und der Balkon ist neben der Küche.",
        "Schön! Der Balkon ist neben der Küche."
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. Hem tarif ettin hem yer söyledin."
      },
@@ -1699,7 +1699,6 @@
      }
     ]
    },
-   {"id": "n4a", "de": "Und der Balkon? Wo ist er?", "tr": "Ya balkon? Nerede?", "secenekler": [{"de": "Er ist neben der Küche.", "tr": "Mutfağın yanında.", "accepted": ["Er ist neben der Küche.", "Neben der Küche.", "Der Balkon ist neben der Küche.", "Er ist hinter der Küche."], "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Doğru. **die Küche** burada **der Küche** olur."}, {"de": "Er ist neben die Küche.", "tr": "Mutfağın yanında.", "accepted": ["Er ist neben die Küche.", "Neben die Küche.", "Sie ist neben die Küche."], "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "Yerini söylerken **neben der Küche** dersin."}]},
    {
     "id": "n5",
     "de": "Schön! Dann bis morgen!",
@@ -1745,7 +1744,6 @@
      4
     ]
    },
-   {"id": "m1:27:o3", "k": "guided_response", "situation_tr": "Tobi soruyor: Derya ne zaman geliyor? Derya'dan bahset.", "prompt_de": "Wann kommt Derya?", "accepted": ["Sie kommt am Samstag.", "Am Samstag kommt sie.", "Derya kommt am Samstag.", "Sie kommt am Samstag zu mir.", "Am Samstag.", "Derya kommt am Samstag zu mir."], "why_tr": "Derya için **sie kommt** dersin, **ich komme** değil."},
    {"id": "m1:27:o5", "k": "guided_response", "situation_tr": "Derya kaçıncı katta oturduğunu soruyor. Kendi katını söyle.", "prompt_de": "Und welcher Stock?", "accepted": ["Im zweiten Stock.", "Ich wohne im zweiten Stock.", "Im ersten Stock.", "Im dritten Stock.", "Im vierten Stock.", "Zweiter Stock.", "Im Erdgeschoss."], "why_tr": "**im** ve kat: **im zweiten Stock**."},
    {"id": "m1:27:o6", "k": "guided_response", "situation_tr": "Derya süpermarketi soruyor. Eczanenin yanında olduğunu söyle.", "prompt_de": "Und wo ist der Supermarkt?", "accepted": ["Der Supermarkt ist neben der Apotheke.", "Er ist neben der Apotheke.", "Neben der Apotheke.", "Er ist direkt neben der Apotheke."], "why_tr": "**neben der Apotheke**: **die Apotheke** burada **der** olur."},
    {"id": "m1:27:o7", "k": "guided_response", "situation_tr": "Derya'ya evinin yerini söyle: istasyonun arkasında, eczanenin yanında ya da başka bir yerde.", "prompt_de": "Wo ist dein Haus?", "accepted": ["Mein Haus ist hinter dem Bahnhof.", "Es ist neben dem Bahnhof.", "Es ist neben der Apotheke.", "Mein Haus ist neben dem Supermarkt.", "In der Brunnengasse sieben.", "Mein Haus ist in der Brunnengasse sieben.", "Es ist nicht weit vom Bahnhof.", "Es ist hinter dem Bahnhof."], "why_tr": "**hinter dem**, **neben dem**, **neben der** ile yerini söyle."},

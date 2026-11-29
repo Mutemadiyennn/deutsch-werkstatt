@@ -1738,11 +1738,6 @@
      4
     ]
    },
-   {"id": "m1:22:o4", "k": "guided_response", "situation_tr": "Ioana yarın soruyor: fincan nerede? Fincanın adını tekrar etme, kısa söyle.", "prompt_de": "Wo ist die Tasse von Frau Brandl?", "accepted": ["Sie ist in der Küche.", "Sie ist hier in der Küche.", "Die ist in der Küche.", "Sie ist in der Küche, Ioana.", "In der Küche."], "why_tr": "**Tasse** için **sie** dersin: **Sie ist in der Küche.**"},
-   {"id": "m1:22:o6", "k": "guided_response", "situation_tr": "Tobi reçeteni soruyor. Reçetenin adını tekrar etme.", "prompt_de": "Wo ist dein Rezept?", "accepted": ["Es ist im Schrank.", "Es ist im Schrank, bei den Tabletten.", "Es ist im Schrank bei den Tabletten.", "Das ist im Schrank.", "Im Schrank."], "why_tr": "**Rezept** için **es** dersin: **Es ist im Schrank.**"},
-   {"id": "m1:22:o7", "k": "guided_response", "situation_tr": "Ioana soruyor: fincan dolapta mı? Hayır de ve yerini söyle.", "prompt_de": "Ist die Tasse im Schrank?", "accepted": ["Nein, sie ist in der Küche.", "Nein, sie ist nicht im Schrank. Sie ist in der Küche.", "Nein, die ist in der Küche.", "Nein, in der Küche."], "why_tr": "Önce **nein**, sonra doğru yer: **Nein, sie ist in der Küche.**"},
-   {"id": "m1:22:o8", "k": "guided_response", "situation_tr": "Derya iki eşyayı soruyor. İkisinin yerini tek cümlede söyle.", "prompt_de": "Wo sind die Tasse und das Rezept?", "accepted": ["Die Tasse ist in der Küche und das Rezept ist im Schrank.", "Die Tasse ist in der Küche, das Rezept ist im Schrank.", "Die Tasse ist in der Küche und das Rezept im Schrank.", "Sie ist in der Küche und es ist im Schrank."], "why_tr": "İki bilgiyi **und** ile bağla."},
-   {"id": "m1:22:o9", "k": "guided_response", "situation_tr": "Ioana soruyor: tabletler nerede? Tabletlerin adını tekrar etme.", "prompt_de": "Und die Tabletten?", "accepted": ["Sie sind im Schrank.", "Sie sind im Schrank, beim Rezept.", "Die sind im Schrank.", "Sie sind auch im Schrank.", "Im Schrank."], "why_tr": "Birden çok şey için **sie sind** dersin."},
    {"id": "m1:22:o10", "k": "guided_response", "situation_tr": "Ioana soruyor: senin ceketin nerede? Ceketin adını tekrar etme.", "prompt_de": "Und deine Jacke?", "accepted": ["Sie ist im Schrank.", "Sie ist hier.", "Sie ist in der Küche.", "Die ist im Schrank.", "Im Schrank."], "why_tr": "**Jacke** için **sie** dersin."}
   ],
   "yazma": {

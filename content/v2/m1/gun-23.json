@@ -1559,7 +1559,7 @@
        "Er ist sehr schön und hell!",
        "Sehr schön!"
       ],
-      "sonraki": "n5a",
+      "sonraki": "n6",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **der Flur** için **er** dedin."
      },
@@ -1571,7 +1571,7 @@
        "Ja, schön und hell!",
        "Hell und schön!"
       ],
-      "sonraki": "n5a",
+      "sonraki": "n6",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve doğal bir cevap."
      },
@@ -1589,7 +1589,6 @@
      }
     ]
    },
-   {"id": "n5a", "de": "Und Ihre Wohnung? Ist sie groß?", "tr": "Ya sizin eviniz? Büyük mü?", "secenekler": [{"de": "Nein, sie ist klein, aber hell.", "tr": "Hayır, küçük ama aydınlık.", "accepted": ["Nein, sie ist klein, aber hell.", "Nein, sie ist klein.", "Nein, sie ist nicht groß, aber schön.", "Nein, klein, aber schön."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. **Wohnung** için **sie**."}, {"de": "Ja, sie ist groß und hell.", "tr": "Evet, büyük ve aydınlık.", "accepted": ["Ja, sie ist groß und hell.", "Ja, sie ist groß.", "Ja, sie ist sehr groß.", "Ja, groß und schön."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. **Wohnung** için **sie**."}, {"de": "Nein, er ist klein.", "tr": "Hayır, küçük.", "accepted": ["Nein, er ist klein.", "Nein, es ist klein.", "Ja, er ist groß."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "**Wohnung** için **sie** dersin: **Sie ist klein.**"}]},
    {
     "id": "n6",
     "de": "Gut. Dann bis morgen!",
@@ -1662,9 +1661,6 @@
     ],
     "why_tr": "Önce evet de, sonra saati tekrar et."
    },
-   {"id": "m1:23:o5", "k": "guided_response", "situation_tr": "Tobi soruyor: Derya'nın kanepesi nasıl? Kanepenin adını tekrar etme.", "prompt_de": "Wie ist das Sofa von Derya?", "accepted": ["Es ist neu, groß und hell.", "Es ist neu und groß und hell.", "Es ist groß und hell.", "Es ist neu, groß und sehr hell.", "Neu, groß und hell."], "why_tr": "**Sofa** için **es** dersin: **Es ist neu.**"},
-   {"id": "m1:23:o7", "k": "guided_response", "situation_tr": "Derya'nın kanepesi eski değil. Tobi eski mi diye soruyor. Hayır de, nasıl olduğunu söyle.", "prompt_de": "Ist das Sofa alt?", "accepted": ["Nein, es ist neu.", "Nein, es ist nicht alt. Es ist neu.", "Nein, das Sofa ist neu.", "Nein, es ist neu und groß."], "why_tr": "**nicht alt** ya da kısaca **neu**."},
-   {"id": "m1:23:o9", "k": "guided_response", "situation_tr": "Tobi soruyor: cumartesi ne ucuz? Ucuz olanları ve neyin ucuz olduğunu tek cümlede söyle.", "prompt_de": "Was ist am Samstag billig?", "accepted": ["Am Samstag sind Tomaten und Bananen billig.", "Tomaten und Bananen sind am Samstag billig.", "Tomaten und Bananen sind billig.", "Am Samstag sind die Tomaten und die Bananen billig.", "Tomaten und Bananen."], "why_tr": "Birden çok şey için **sind**."},
    {"id": "m1:23:o10", "k": "guided_response", "situation_tr": "Derya senin evini soruyor. Büyük mü küçük mü, aydınlık mı, söyle.", "prompt_de": "Wie ist deine Wohnung?", "accepted": ["Sie ist klein, aber hell.", "Sie ist groß und hell.", "Meine Wohnung ist klein und schön.", "Sie ist nicht groß, aber schön.", "Sie ist klein.", "Sie ist groß.", "Sie ist klein und hell.", "Sie ist groß und schön.", "Meine Wohnung ist klein, aber hell."], "why_tr": "**Wohnung** için **sie**."}
   ]
  },
