@@ -51,6 +51,10 @@ def main():
         check(not pg.locator("[data-test=yapboz-profil]").count(), "bayrak kapalı: alan sorulmaz")
         if shots: shot(pg, f"yapboz-yuva-bos-{sema}", full=False)
         check(diz(pg, ["Ich", "komme", "aus", "aber", "ich", "wohne", "in", "Wendlfing"]) == "1", "yuvasız dizilim doğru sayılır")
+        sira = pg.locator("[data-test=yapboz-cumle] > *").all_inner_texts()
+        check(sira == ["Ich", "komme", "aus", "…", "aber", "ich", "wohne", "in", "Wendlfing"] and pg.locator("[data-test=yapboz-yuva-sabit]").count() == 1,
+              f"kurulan cümlede yuvanın yerinde sabit '…' çipi (inceleme #317 P2-1: {sira})")
+        if shots: shot(pg, f"yapboz-yuva-kurulu-{sema}", full=False)
         check("Ich komme aus …, aber ich wohne in Wendlfing." in pg.inner_text("[data-test=akis-sonuc]"), "sonuçta yuva '…' (gösterim yok)")
         no_overflow(pg, "yapboz (yuva boş)")
         b.close()
