@@ -28,7 +28,7 @@
         { "de": "Geh zum Arzt, denn du hast Fieber. – Bleib im Bett, denn du bist krank.", "tr": "Doktora git, çünkü ateşin var. – Yatakta kal, çünkü hastasın." },
         { "de": "Lieber … – Liebe … – Viele Grüße", "tr": "Sevgili … (erkeğe) – Sevgili … (kadına) – Sevgiler (mesajın sonu)" },
         { "de": "… gefällt mir. – Kannst du mir … leihen?", "tr": "…yı beğeniyorum. – Bana … ödünç verebilir misin?" },
-        { "de": "Hier ist kein Licht. – Das Licht ist kaputt.", "tr": "Burada ışık yok. – Işık bozuk." }
+        { "de": "Ohne Licht kann ich nicht lesen. – Das Licht ist kaputt.", "tr": "Işıksız okuyamam. – Işık bozuk." }
       ],
       "gorev_cumleleri": [
         { "kart": "lx:vermissen", "de": "Ich vermisse dich.", "tr": "Seni özlüyorum.",
@@ -57,8 +57,8 @@
           "accepted": ["Ohne Messer kann ich nicht kochen.", "Ich kann ohne Messer nicht kochen.", "Ohne ein Messer kann ich nicht kochen."] },
         { "kart": "lx:Messer", "de": "Das Messer gefällt mir.", "tr": "Bıçağı beğendim.",
           "accepted": ["Das Messer gefällt mir.", "Mir gefällt das Messer.", "Das Messer gefällt mir gut."] },
-        { "kart": "lx:Licht", "de": "Hier ist kein Licht.", "tr": "Burada ışık yok.",
-          "accepted": ["Hier ist kein Licht.", "Hier ist leider kein Licht.", "Hier ist kein Licht!"] },
+        { "kart": "lx:Licht", "de": "Ohne Licht kann ich nicht lesen.", "tr": "Işıksız okuyamam.",
+          "accepted": ["Ohne Licht kann ich nicht lesen.", "Ich kann ohne Licht nicht lesen.", "Ohne Licht kann ich nicht lesen!"] },
         { "kart": "lx:Licht", "de": "Das Licht ist kaputt.", "tr": "Işık bozuk.",
           "accepted": ["Das Licht ist kaputt.", "Das Licht ist leider kaputt.", "Das Licht ist schon wieder kaputt."] }
       ],
@@ -268,15 +268,66 @@
         "de": "Ja, hallo? Hier ist Tobi.",
         "tr": "Evet, alo? Ben Tobi.",
         "secenekler": [
-          { "de": "Hallo, Tobi! Wie geht es dir?", "tr": "Merhaba Tobi! Nasılsın?",
-            "accepted": ["Hallo, Tobi! Wie geht es dir?", "Hallo Tobi, wie geht's dir?", "Hallo Tobi! Wie geht es dir heute?", "Hallo! Wie geht es dir?", "Hallo Tobi! Wie geht's?", "Wie geht es dir?", "Hallo Tobi, hier ist {name}. Wie geht es dir?", "Hallo Tobi, hier ist {name}. Wie geht's dir?", "Hallo Tobi! Na, wie geht es dir?", "Hallo Tobi! Wie geht es dir denn?", "Hallo Tobi! Wie geht es dir jetzt?"],
-            "sonraki": "n2", "uygun": true, "geri_bildirim_tr": "Hasta arkadaşa ilk soru budur." },
-          { "de": "Hallo, Tobi! Bist du krank?", "tr": "Merhaba Tobi! Hasta mısın?",
-            "accepted": ["Hallo, Tobi! Bist du krank?", "Hallo Tobi! Bist du krank?", "Tobi, hallo! Bist du krank?", "Hallo! Bist du krank?", "Bist du krank?", "Hallo Tobi, hier ist {name}. Bist du krank?", "Hallo Tobi! Bist du noch krank?", "Hallo Tobi! Du bist krank?", "Hallo Tobi! Bist du sehr krank?", "Hallo, hier ist {name}. Bist du krank?", "Bist du krank, Tobi?"],
-            "sonraki": "n2", "uygun": true, "geri_bildirim_tr": "Doğrudan ve sıcak bir soru." },
-          { "de": "Warum bist du nicht im Büro?", "tr": "Neden ofiste değilsin?",
-            "accepted": ["Warum bist du nicht im Büro?", "Wo bist du denn?", "Warum bist du nicht da?", "Warum bist du nicht im Büro, Tobi?", "Hallo Tobi! Warum bist du nicht im Büro?", "Wo bist du?", "Hallo Tobi! Wo bist du denn?", "Warum kommst du nicht ins Büro?", "Warum bist du heute nicht im Büro?", "Hallo Tobi! Wo bist du?", "Warum bist du nicht hier?"],
-            "sonraki": "n1", "uygun": false, "geri_bildirim_tr": "Tobi hasta. Önce nasıl olduğunu sor." }
+          {
+            "de": "Hallo, Tobi! Wie geht es dir?",
+            "tr": "Merhaba Tobi! Nasılsın?",
+            "accepted": [
+              "Hallo, Tobi! Wie geht es dir?",
+              "Hallo Tobi, wie geht's dir?",
+              "Hallo Tobi! Wie geht es dir heute?",
+              "Hallo! Wie geht es dir?",
+              "Hallo Tobi! Wie geht's?",
+              "Wie geht es dir?",
+              "Hallo Tobi, hier ist {name}. Wie geht es dir?",
+              "Hallo Tobi, hier ist {name}. Wie geht's dir?",
+              "Hallo Tobi! Na, wie geht es dir?",
+              "Hallo Tobi! Wie geht es dir denn?",
+              "Hallo Tobi! Wie geht es dir jetzt?"
+            ],
+            "sonraki": "n2",
+            "uygun": true,
+            "geri_bildirim_tr": "Hasta arkadaşa ilk soru budur."
+          },
+          {
+            "de": "Hallo, Tobi! Bist du krank?",
+            "tr": "Merhaba Tobi! Hasta mısın?",
+            "accepted": [
+              "Hallo, Tobi! Bist du krank?",
+              "Hallo Tobi! Bist du krank?",
+              "Tobi, hallo! Bist du krank?",
+              "Hallo! Bist du krank?",
+              "Bist du krank?",
+              "Hallo Tobi, hier ist {name}. Bist du krank?",
+              "Hallo Tobi! Bist du noch krank?",
+              "Hallo Tobi! Du bist krank?",
+              "Hallo Tobi! Bist du sehr krank?",
+              "Hallo, hier ist {name}. Bist du krank?",
+              "Bist du krank, Tobi?"
+            ],
+            "sonraki": "n2",
+            "uygun": true,
+            "geri_bildirim_tr": "Doğrudan ve sıcak bir soru."
+          },
+          {
+            "de": "Warum bist du nicht im Büro?",
+            "tr": "Neden ofiste değilsin?",
+            "accepted": [
+              "Warum bist du nicht im Büro?",
+              "Wo bist du denn?",
+              "Warum bist du nicht da?",
+              "Warum bist du nicht im Büro, Tobi?",
+              "Hallo Tobi! Warum bist du nicht im Büro?",
+              "Wo bist du?",
+              "Hallo Tobi! Wo bist du denn?",
+              "Warum kommst du nicht ins Büro?",
+              "Warum bist du heute nicht im Büro?",
+              "Hallo Tobi! Wo bist du?",
+              "Warum bist du nicht hier?"
+            ],
+            "sonraki": "n1",
+            "uygun": false,
+            "geri_bildirim_tr": "Tobi hasta. Önce nasıl olduğunu sor."
+          }
         ]
       },
       {
@@ -284,12 +335,47 @@
         "de": "Nicht gut. Ich habe Fieber und mein Kopf tut weh.",
         "tr": "İyi değil. Ateşim var ve başım ağrıyor.",
         "secenekler": [
-          { "de": "Ach nein! Geh bitte zum Arzt!", "tr": "Eyvah! Lütfen doktora git!",
-            "accepted": ["Ach nein! Geh bitte zum Arzt!", "Ach nein! Geh zum Arzt!", "Geh bitte zum Arzt, Tobi!", "Geh zum Arzt!", "Geh bitte zum Arzt!", "Ach nein! Geh zum Arzt, Tobi!", "Geh zum Arzt, Tobi!", "Ach nein! Bitte geh zum Arzt!", "Ach nein, Tobi! Geh bitte zum Arzt!", "Ach nein! Geh doch zum Arzt!", "Geh doch zum Arzt!"],
-            "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Arkadaşa öğütte **du** söylenmez: **Geh zum Arzt!**" },
-          { "de": "Ach nein! Trink viel Wasser!", "tr": "Eyvah! Bol su iç!",
-            "accepted": ["Ach nein! Trink viel Wasser!", "Trink viel Wasser, Tobi!", "Ach nein! Trink bitte viel Wasser!", "Ach nein! Du musst viel Wasser trinken!", "Trink viel Wasser!", "Ach nein! Trink viel Wasser, Tobi!", "Trink bitte viel Wasser!", "Ach nein! Trink viel!", "Trink viel!", "Ach nein! Trink viel Wasser und schlaf viel!", "Trink viel Wasser und schlaf viel!", "Ach nein! Trink viel Wasser und bleib im Bett!"],
-            "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Kısa ve doğru bir öğüt." }
+          {
+            "de": "Ach nein! Geh bitte zum Arzt!",
+            "tr": "Eyvah! Lütfen doktora git!",
+            "accepted": [
+              "Ach nein! Geh bitte zum Arzt!",
+              "Ach nein! Geh zum Arzt!",
+              "Geh bitte zum Arzt, Tobi!",
+              "Geh zum Arzt!",
+              "Geh bitte zum Arzt!",
+              "Ach nein! Geh zum Arzt, Tobi!",
+              "Geh zum Arzt, Tobi!",
+              "Ach nein! Bitte geh zum Arzt!",
+              "Ach nein, Tobi! Geh bitte zum Arzt!",
+              "Ach nein! Geh doch zum Arzt!",
+              "Geh doch zum Arzt!"
+            ],
+            "sonraki": "n3",
+            "uygun": true,
+            "geri_bildirim_tr": "Arkadaşa öğütte **du** söylenmez: **Geh zum Arzt!**"
+          },
+          {
+            "de": "Ach nein! Trink viel Wasser!",
+            "tr": "Eyvah! Bol su iç!",
+            "accepted": [
+              "Ach nein! Trink viel Wasser!",
+              "Trink viel Wasser, Tobi!",
+              "Ach nein! Trink bitte viel Wasser!",
+              "Ach nein! Du musst viel Wasser trinken!",
+              "Trink viel Wasser!",
+              "Ach nein! Trink viel Wasser, Tobi!",
+              "Trink bitte viel Wasser!",
+              "Ach nein! Trink viel!",
+              "Trink viel!",
+              "Ach nein! Trink viel Wasser und schlaf viel!",
+              "Trink viel Wasser und schlaf viel!",
+              "Ach nein! Trink viel Wasser und bleib im Bett!"
+            ],
+            "sonraki": "n3",
+            "uygun": true,
+            "geri_bildirim_tr": "Kısa ve doğru bir öğüt."
+          }
         ]
       },
       {
@@ -297,28 +383,203 @@
         "de": "Ich war beim Arzt. Ich habe Tabletten.",
         "tr": "Doktora gittim. Tabletlerim var.",
         "secenekler": [
-          { "de": "Gut. Nimm die Tabletten und schlaf viel!", "tr": "Güzel. Tabletleri al ve bol uyu!",
-            "accepted": ["Gut. Nimm die Tabletten und schlaf viel!", "Gut! Nimm die Tabletten und schlaf viel.", "Nimm die Tabletten und schlaf viel!", "Gut. Du musst die Tabletten nehmen und viel schlafen.", "Gut. Nimm die Tabletten und bleib im Bett!", "Gut. Nimm die Tabletten und trink viel Wasser!", "Nimm die Tabletten und trink viel Wasser!", "Gut. Nimm die Tabletten und schlaf!", "Gut. Nimm die Tabletten und geh ins Bett!", "Nimm die Tabletten und bleib im Bett!", "Sehr gut. Nimm die Tabletten und schlaf viel!", "Gut. Nimm deine Tabletten und schlaf viel!"],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "İki öğüdü **und** ile bağladın." },
-          { "de": "Super. Bleib im Bett, Tobi!", "tr": "Süper. Yatakta kal, Tobi!",
-            "accepted": ["Super. Bleib im Bett, Tobi!", "Gut. Bleib im Bett!", "Super, bleib im Bett!", "Gut. Bleib im Bett, Tobi!", "Super. Bleib im Bett und schlaf viel!", "Gut. Bleib im Bett und schlaf viel!", "Sehr gut. Bleib im Bett!", "Super. Dann bleib im Bett!", "Gut. Dann bleib im Bett!", "Super. Bleib im Bett und trink viel Wasser!", "Gut. Bleib im Bett und trink viel Wasser!"],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "**Bleib im Bett** hasta arkadaşa en sık öğüttür." }
+          {
+            "de": "Gut. Nimm die Tabletten und schlaf viel!",
+            "tr": "Güzel. Tabletleri al ve bol uyu!",
+            "accepted": [
+              "Gut. Nimm die Tabletten und schlaf viel!",
+              "Gut! Nimm die Tabletten und schlaf viel.",
+              "Nimm die Tabletten und schlaf viel!",
+              "Gut. Du musst die Tabletten nehmen und viel schlafen.",
+              "Gut. Nimm die Tabletten und bleib im Bett!",
+              "Gut. Nimm die Tabletten und trink viel Wasser!",
+              "Nimm die Tabletten und trink viel Wasser!",
+              "Gut. Nimm die Tabletten und schlaf!",
+              "Gut. Nimm die Tabletten und geh ins Bett!",
+              "Nimm die Tabletten und bleib im Bett!",
+              "Sehr gut. Nimm die Tabletten und schlaf viel!",
+              "Gut. Nimm deine Tabletten und schlaf viel!"
+            ],
+            "sonraki": "n3a",
+            "uygun": true,
+            "geri_bildirim_tr": "İki öğüdü **und** ile bağladın."
+          },
+          {
+            "de": "Super. Bleib im Bett, Tobi!",
+            "tr": "Süper. Yatakta kal, Tobi!",
+            "accepted": [
+              "Super. Bleib im Bett, Tobi!",
+              "Gut. Bleib im Bett!",
+              "Super, bleib im Bett!",
+              "Gut. Bleib im Bett, Tobi!",
+              "Super. Bleib im Bett und schlaf viel!",
+              "Gut. Bleib im Bett und schlaf viel!",
+              "Sehr gut. Bleib im Bett!",
+              "Super. Dann bleib im Bett!",
+              "Gut. Dann bleib im Bett!",
+              "Super. Bleib im Bett und trink viel Wasser!",
+              "Gut. Bleib im Bett und trink viel Wasser!"
+            ],
+            "sonraki": "n3a",
+            "uygun": true,
+            "geri_bildirim_tr": "**Bleib im Bett** hasta arkadaşa en sık öğüttür."
+          }
+        ]
+      },
+      {
+        "id": "n3a",
+        "de": "Darf ich Kaffee trinken?",
+        "tr": "Kahve içebilir miyim?",
+        "secenekler": [
+          {
+            "de": "Nein, trink lieber Tee!",
+            "tr": "Hayır, en iyisi çay iç!",
+            "accepted": [
+              "Nein, trink lieber Tee!",
+              "Trink lieber Tee!",
+              "Nein, trink lieber Wasser!",
+              "Nein, trink lieber Tee oder Wasser!",
+              "Lieber nicht. Trink Tee!",
+              "Nein, trink Tee!",
+              "Nein, lieber Tee."
+            ],
+            "sonraki": "n3e",
+            "uygun": true,
+            "geri_bildirim_tr": "Öğüdü **Trink lieber Tee!** diye verdin."
+          },
+          {
+            "de": "Nein, trinkst du Tee!",
+            "tr": "Hayır, çay iç!",
+            "accepted": [
+              "Nein, trinkst du Tee!",
+              "Trinkst du lieber Tee!"
+            ],
+            "sonraki": "n3a",
+            "uygun": false,
+            "geri_bildirim_tr": "Öğüt verirken **du** söylenmez, **Trink** başa gelir: **Trink Tee!**"
+          }
+        ]
+      },
+      {
+        "id": "n3e",
+        "de": "Und im Bad ist kein Licht. Das Licht ist kaputt.",
+        "tr": "Bir de banyoda ışık yok. Işık bozuk.",
+        "secenekler": [
+          {
+            "de": "Frag deinen Hausmeister!",
+            "tr": "Apartman görevlisine sor!",
+            "accepted": [
+              "Frag deinen Hausmeister!",
+              "Frag doch deinen Hausmeister!",
+              "Frag den Hausmeister!",
+              "Ohne Licht geht das nicht. Frag deinen Hausmeister!",
+              "Ruf den Hausmeister an!",
+              "Ruf deinen Hausmeister an!"
+            ],
+            "sonraki": "n3g",
+            "uygun": true,
+            "geri_bildirim_tr": "Öğüdü **Frag deinen Hausmeister!** diye verdin."
+          },
+          {
+            "de": "Fragst du deinen Hausmeister!",
+            "tr": "Apartman görevlisine sor!",
+            "accepted": [
+              "Fragst du deinen Hausmeister!",
+              "Du fragst den Hausmeister!"
+            ],
+            "sonraki": "n3e",
+            "uygun": false,
+            "geri_bildirim_tr": "Öğüt verirken **Frag** başa gelir: **Frag deinen Hausmeister!**"
+          }
+        ]
+      },
+      {
+        "id": "n3g",
+        "de": "Ich bin so müde.",
+        "tr": "Çok yorgunum.",
+        "secenekler": [
+          {
+            "de": "Brauchst du etwas?",
+            "tr": "Bir şeye ihtiyacın var mı?",
+            "accepted": [
+              "Brauchst du etwas?",
+              "Brauchst du noch etwas?",
+              "Kann ich dir helfen?",
+              "Ach, Tobi. Brauchst du etwas?",
+              "Was brauchst du?"
+            ],
+            "sonraki": "n4",
+            "uygun": true,
+            "geri_bildirim_tr": "Yardım teklif eden bir soru sordun."
+          },
+          {"de": "Dann schlaf viel!", "tr": "O zaman bol bol uyu!", "accepted": ["Dann schlaf viel!", "Schlaf viel!", "Geh ins Bett!", "Dann geh ins Bett!", "Bleib im Bett!", "Dann bleib im Bett!"], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Öğüdü **Schlaf viel!** gibi kısa verdin."}
         ]
       },
       {
         "id": "n4",
-        "de": "Aber ich habe nichts zu essen.",
-        "tr": "Ama yiyecek hiçbir şeyim yok.",
+        "de": "Ich habe nichts zu essen.",
+        "tr": "Evde yiyecek hiçbir şeyim yok.",
         "secenekler": [
-          { "de": "Kein Problem. Ich koche heute für dich.", "tr": "Sorun değil. Bugün senin için yemek yapıyorum.",
-            "accepted": ["Kein Problem. Ich koche heute für dich.", "Kein Problem, ich koche für dich.", "Ich koche heute Abend für dich.", "Ich koche heute für dich.", "Ich koche für dich.", "Kein Problem. Ich koche heute Abend für dich.", "Kein Problem, Tobi. Ich koche heute für dich.", "Kein Problem. Heute koche ich für dich.", "Kein Problem. Ich koche etwas für dich.", "Ich koche etwas für dich.", "Ich koche heute etwas für dich."],
-            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "**für dich** ile yardım önerdin." },
-          { "de": "Ich kann dir heute Abend etwas bringen.", "tr": "Bu akşam sana bir şey getirebilirim.",
-            "accepted": ["Ich kann dir heute Abend etwas bringen.", "Ich kann dir heute etwas bringen.", "Heute Abend kann ich dir etwas bringen.", "Ich kann dir etwas bringen.", "Ich bringe dir heute Abend etwas.", "Ich bringe dir etwas.", "Ich bringe dir heute etwas.", "Kein Problem. Ich kann dir heute Abend etwas bringen.", "Kein Problem. Ich bringe dir etwas.", "Ich kann dir heute Abend etwas zu essen bringen.", "Ich kann dir etwas zu essen bringen."],
-            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Kibar bir öneri: **Ich kann dir … bringen**." },
-          { "de": "Geh doch in den Supermarkt!", "tr": "Süpermarkete gitsene!",
-            "accepted": ["Geh doch in den Supermarkt!", "Geh in den Supermarkt!", "Kauf doch etwas!", "Geh zum Supermarkt!", "Geh doch zum Supermarkt!", "Geh in den Supermarkt, Tobi!", "Kauf etwas!", "Geh doch einkaufen!", "Geh einkaufen!", "Geh in den Supermarkt und kauf etwas!", "Du musst in den Supermarkt gehen."],
-            "sonraki": "n4", "uygun": false, "geri_bildirim_tr": "Tobi'nin ateşi var, dışarı çıkamaz. Yardım öner." }
+          {
+            "de": "Kein Problem. Ich koche heute für dich.",
+            "tr": "Sorun değil. Bugün senin için yemek yapıyorum.",
+            "accepted": [
+              "Kein Problem. Ich koche heute für dich.",
+              "Kein Problem, ich koche für dich.",
+              "Ich koche heute Abend für dich.",
+              "Ich koche heute für dich.",
+              "Ich koche für dich.",
+              "Kein Problem. Ich koche heute Abend für dich.",
+              "Kein Problem, Tobi. Ich koche heute für dich.",
+              "Kein Problem. Heute koche ich für dich.",
+              "Kein Problem. Ich koche etwas für dich.",
+              "Ich koche etwas für dich.",
+              "Ich koche heute etwas für dich."
+            ],
+            "sonraki": "n5",
+            "uygun": true,
+            "geri_bildirim_tr": "**für dich** ile yardım önerdin."
+          },
+          {
+            "de": "Ich kann dir heute Abend etwas bringen.",
+            "tr": "Bu akşam sana bir şey getirebilirim.",
+            "accepted": [
+              "Ich kann dir heute Abend etwas bringen.",
+              "Ich kann dir heute etwas bringen.",
+              "Heute Abend kann ich dir etwas bringen.",
+              "Ich kann dir etwas bringen.",
+              "Ich bringe dir heute Abend etwas.",
+              "Ich bringe dir etwas.",
+              "Ich bringe dir heute etwas.",
+              "Kein Problem. Ich kann dir heute Abend etwas bringen.",
+              "Kein Problem. Ich bringe dir etwas.",
+              "Ich kann dir heute Abend etwas zu essen bringen.",
+              "Ich kann dir etwas zu essen bringen."
+            ],
+            "sonraki": "n5",
+            "uygun": true,
+            "geri_bildirim_tr": "Kibar bir öneri: **Ich kann dir … bringen**."
+          },
+          {
+            "de": "Geh doch in den Supermarkt!",
+            "tr": "Süpermarkete gitsene!",
+            "accepted": [
+              "Geh doch in den Supermarkt!",
+              "Geh in den Supermarkt!",
+              "Kauf doch etwas!",
+              "Geh zum Supermarkt!",
+              "Geh doch zum Supermarkt!",
+              "Geh in den Supermarkt, Tobi!",
+              "Kauf etwas!",
+              "Geh doch einkaufen!",
+              "Geh einkaufen!",
+              "Geh in den Supermarkt und kauf etwas!",
+              "Du musst in den Supermarkt gehen."
+            ],
+            "sonraki": "n4",
+            "uygun": false,
+            "geri_bildirim_tr": "Tobi'nin ateşi var, dışarı çıkamaz. Yardım öner."
+          }
         ]
       },
       {
@@ -326,15 +587,54 @@
         "de": "Echt? Danke! Ohne dich ist alles schwer.",
         "tr": "Gerçekten mi? Sağ ol! Sensiz her şey zor.",
         "secenekler": [
-          { "de": "Bitte! Gute Besserung, Tobi!", "tr": "Rica ederim! Geçmiş olsun, Tobi!",
-            "accepted": ["Bitte! Gute Besserung, Tobi!", "Gute Besserung, Tobi!", "Bitte, bitte! Gute Besserung!", "Bitte! Gute Besserung!", "Gute Besserung!", "Kein Problem! Gute Besserung, Tobi!", "Kein Problem. Gute Besserung!", "Bitte, Tobi! Gute Besserung!", "Gern, Tobi! Gute Besserung!", "Bitte! Und gute Besserung!", "Und gute Besserung, Tobi!"],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Hasta birine vedalaşırken **Gute Besserung!** denir." },
-          { "de": "Das ist doch klar. Bis heute Abend!", "tr": "Bu çok doğal. Akşam görüşürüz!",
-            "accepted": ["Das ist doch klar. Bis heute Abend!", "Klar! Bis heute Abend!", "Das ist doch klar! Bis heute Abend.", "Bis heute Abend!", "Das ist klar. Bis heute Abend!", "Das ist doch klar! Bis heute Abend, Tobi!", "Bis heute Abend, Tobi!", "Kein Problem. Bis heute Abend!", "Kein Problem! Bis heute Abend, Tobi!", "Das ist doch klar. Bis später!", "Klar! Bis später!"],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Arkadaşça bir kapanış." }
+          {
+            "de": "Bitte! Gute Besserung, Tobi!",
+            "tr": "Rica ederim! Geçmiş olsun, Tobi!",
+            "accepted": [
+              "Bitte! Gute Besserung, Tobi!",
+              "Gute Besserung, Tobi!",
+              "Bitte, bitte! Gute Besserung!",
+              "Bitte! Gute Besserung!",
+              "Gute Besserung!",
+              "Kein Problem! Gute Besserung, Tobi!",
+              "Kein Problem. Gute Besserung!",
+              "Bitte, Tobi! Gute Besserung!",
+              "Gern, Tobi! Gute Besserung!",
+              "Bitte! Und gute Besserung!",
+              "Und gute Besserung, Tobi!"
+            ],
+            "sonraki": "n9",
+            "uygun": true,
+            "geri_bildirim_tr": "Hasta birine vedalaşırken **Gute Besserung!** denir."
+          },
+          {
+            "de": "Das ist doch klar. Bis heute Abend!",
+            "tr": "Bu çok doğal. Akşam görüşürüz!",
+            "accepted": [
+              "Das ist doch klar. Bis heute Abend!",
+              "Klar! Bis heute Abend!",
+              "Das ist doch klar! Bis heute Abend.",
+              "Bis heute Abend!",
+              "Das ist klar. Bis heute Abend!",
+              "Das ist doch klar! Bis heute Abend, Tobi!",
+              "Bis heute Abend, Tobi!",
+              "Kein Problem. Bis heute Abend!",
+              "Kein Problem! Bis heute Abend, Tobi!",
+              "Das ist doch klar. Bis später!",
+              "Klar! Bis später!"
+            ],
+            "sonraki": "n9",
+            "uygun": true,
+            "geri_bildirim_tr": "Arkadaşça bir kapanış."
+          }
         ]
       },
-      { "id": "n9", "de": "Danke, du bist super!", "tr": "Sağ ol, harikasın!", "son": true }
+      {
+        "id": "n9",
+        "de": "Danke, du bist super!",
+        "tr": "Sağ ol, harikasın!",
+        "son": true
+      }
     ],
     "kapanis_tr": "Hasta arkadaşına nasıl olduğunu sordun, öğüt verdin, onun için yemek yapmayı önerdin."
   },

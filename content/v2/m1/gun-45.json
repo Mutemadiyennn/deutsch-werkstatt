@@ -268,15 +268,67 @@
         "de": "Hallo, bitte schön?",
         "tr": "Merhaba, buyurun?",
         "secenekler": [
-          { "de": "Guten Tag! Hier ist ein Rezept für Frau Brandl.", "tr": "İyi günler! Brandl Hanım için bir reçete.",
-            "accepted": ["Guten Tag! Hier ist ein Rezept für Frau Brandl.", "Guten Tag, hier ist das Rezept für Frau Brandl.", "Hallo! Ich habe hier ein Rezept für Frau Brandl.", "Grüß Gott! Hier ist ein Rezept für Frau Brandl.", "Guten Tag! Ich habe ein Rezept für Frau Brandl.", "Guten Tag! Ich habe hier ein Rezept für Frau Brandl.", "Hallo! Hier ist ein Rezept für Frau Brandl.", "Hallo! Ich habe ein Rezept für Frau Brandl.", "Guten Tag! Hier ist das Rezept von Frau Brandl.", "Hallo! Hier ist das Rezept für Frau Brandl.", "Guten Tag! Das ist ein Rezept für Frau Brandl.", "Hallo! Das ist ein Rezept für Frau Brandl."],
-            "sonraki": "n2", "uygun": true, "geri_bildirim_tr": "Selam verdin ve reçeteyi kimin için getirdiğini söyledin." },
-          { "de": "Ich möchte die Tropfen für Frau Brandl, bitte.", "tr": "Brandl Hanım'ın damlasını istiyorum, lütfen.",
-            "accepted": ["Ich möchte die Tropfen für Frau Brandl, bitte.", "Die Tropfen für Frau Brandl, bitte.", "Ich möchte bitte die Tropfen für Frau Brandl.", "Guten Tag! Ich möchte die Tropfen für Frau Brandl, bitte.", "Guten Tag! Ich möchte die Tropfen für Frau Brandl.", "Ich möchte die Tropfen für Frau Brandl.", "Guten Tag! Die Tropfen für Frau Brandl, bitte.", "Ich möchte Tropfen für Frau Brandl, bitte.", "Ich hätte gern die Tropfen für Frau Brandl.", "Guten Tag! Ich hätte gern die Tropfen für Frau Brandl.", "Ich möchte die Tropfen von Frau Brandl, bitte."],
-            "sonraki": "n2", "uygun": true, "geri_bildirim_tr": "Kibar bir istek. Reçeteyi eczacıya vermeyi de unutma." },
-          { "de": "Ich will Tropfen!", "tr": "Damla istiyorum!",
-            "accepted": ["Ich will Tropfen!", "Ich will die Tropfen!", "Tropfen, schnell!", "Ich will die Tropfen für Frau Brandl!", "Ich will Tropfen für Frau Brandl!", "Tropfen!", "Die Tropfen!", "Ich will die Tropfen, schnell!", "Die Tropfen, schnell!", "Ich will sofort die Tropfen!", "Ich will meine Tropfen!"],
-            "sonraki": "n1", "uygun": false, "geri_bildirim_tr": "**Ich will** burada sert duyulur. **Ich möchte …, bitte** de." }
+          {
+            "de": "Guten Tag! Hier ist ein Rezept für Frau Brandl.",
+            "tr": "İyi günler! Brandl Hanım için bir reçete.",
+            "accepted": [
+              "Guten Tag! Hier ist ein Rezept für Frau Brandl.",
+              "Guten Tag, hier ist das Rezept für Frau Brandl.",
+              "Hallo! Ich habe hier ein Rezept für Frau Brandl.",
+              "Grüß Gott! Hier ist ein Rezept für Frau Brandl.",
+              "Guten Tag! Ich habe ein Rezept für Frau Brandl.",
+              "Guten Tag! Ich habe hier ein Rezept für Frau Brandl.",
+              "Hallo! Hier ist ein Rezept für Frau Brandl.",
+              "Hallo! Ich habe ein Rezept für Frau Brandl.",
+              "Guten Tag! Hier ist das Rezept von Frau Brandl.",
+              "Hallo! Hier ist das Rezept für Frau Brandl.",
+              "Guten Tag! Das ist ein Rezept für Frau Brandl.",
+              "Hallo! Das ist ein Rezept für Frau Brandl."
+            ],
+            "sonraki": "n2",
+            "uygun": true,
+            "geri_bildirim_tr": "Selam verdin ve reçeteyi kimin için getirdiğini söyledin."
+          },
+          {
+            "de": "Ich möchte die Tropfen für Frau Brandl, bitte.",
+            "tr": "Brandl Hanım'ın damlasını istiyorum, lütfen.",
+            "accepted": [
+              "Ich möchte die Tropfen für Frau Brandl, bitte.",
+              "Die Tropfen für Frau Brandl, bitte.",
+              "Ich möchte bitte die Tropfen für Frau Brandl.",
+              "Guten Tag! Ich möchte die Tropfen für Frau Brandl, bitte.",
+              "Guten Tag! Ich möchte die Tropfen für Frau Brandl.",
+              "Ich möchte die Tropfen für Frau Brandl.",
+              "Guten Tag! Die Tropfen für Frau Brandl, bitte.",
+              "Ich möchte Tropfen für Frau Brandl, bitte.",
+              "Ich hätte gern die Tropfen für Frau Brandl.",
+              "Guten Tag! Ich hätte gern die Tropfen für Frau Brandl.",
+              "Ich möchte die Tropfen von Frau Brandl, bitte."
+            ],
+            "sonraki": "n2",
+            "uygun": true,
+            "geri_bildirim_tr": "Kibar bir istek. Reçeteyi eczacıya vermeyi de unutma."
+          },
+          {
+            "de": "Ich will Tropfen!",
+            "tr": "Damla istiyorum!",
+            "accepted": [
+              "Ich will Tropfen!",
+              "Ich will die Tropfen!",
+              "Tropfen, schnell!",
+              "Ich will die Tropfen für Frau Brandl!",
+              "Ich will Tropfen für Frau Brandl!",
+              "Tropfen!",
+              "Die Tropfen!",
+              "Ich will die Tropfen, schnell!",
+              "Die Tropfen, schnell!",
+              "Ich will sofort die Tropfen!",
+              "Ich will meine Tropfen!"
+            ],
+            "sonraki": "n1",
+            "uygun": false,
+            "geri_bildirim_tr": "**Ich will** burada sert duyulur. **Ich möchte …, bitte** de."
+          }
         ]
       },
       {
@@ -284,12 +336,44 @@
         "de": "Die Tropfen für die Augen? Hier, bitte.",
         "tr": "Göz damlası mı? Buyurun.",
         "secenekler": [
-          { "de": "Danke. Wie oft soll sie die Tropfen nehmen?", "tr": "Teşekkürler. Damlayı ne sıklıkla alması gerekiyor?",
-            "accepted": ["Danke. Wie oft soll sie die Tropfen nehmen?", "Wie oft soll Frau Brandl die Tropfen nehmen?", "Danke. Wie oft soll sie sie nehmen?", "Danke. Wann soll sie die Tropfen nehmen?", "Wie oft soll sie die Tropfen nehmen?", "Wie oft soll sie sie nehmen?", "Danke. Wie oft muss sie die Tropfen nehmen?", "Wie oft muss sie die Tropfen nehmen?", "Danke. Wie oft am Tag soll sie die Tropfen nehmen?", "Wie oft am Tag soll sie die Tropfen nehmen?", "Danke. Wie oft soll sie die nehmen?", "Danke. Und wie oft soll sie die Tropfen nehmen?"],
-            "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "İlacın kullanımını sormak çok önemli." },
-          { "de": "Danke, auf Wiedersehen!", "tr": "Teşekkürler, hoşça kalın!",
-            "accepted": ["Danke, auf Wiedersehen!", "Danke schön, auf Wiedersehen!", "Danke, tschüss!", "Danke!", "Vielen Dank, auf Wiedersehen!", "Danke schön!", "Vielen Dank!", "Danke schön. Tschüss!"],
-            "sonraki": "n2", "uygun": false, "geri_bildirim_tr": "Kullanımı bilmeden gitme. Brandl Hanım soracak. **Wie oft soll sie …?** diye sor." }
+          {
+            "de": "Danke. Wie oft soll sie die Tropfen nehmen?",
+            "tr": "Teşekkürler. Damlayı ne sıklıkla alması gerekiyor?",
+            "accepted": [
+              "Danke. Wie oft soll sie die Tropfen nehmen?",
+              "Wie oft soll Frau Brandl die Tropfen nehmen?",
+              "Danke. Wie oft soll sie sie nehmen?",
+              "Danke. Wann soll sie die Tropfen nehmen?",
+              "Wie oft soll sie die Tropfen nehmen?",
+              "Wie oft soll sie sie nehmen?",
+              "Danke. Wie oft muss sie die Tropfen nehmen?",
+              "Wie oft muss sie die Tropfen nehmen?",
+              "Danke. Wie oft am Tag soll sie die Tropfen nehmen?",
+              "Wie oft am Tag soll sie die Tropfen nehmen?",
+              "Danke. Wie oft soll sie die nehmen?",
+              "Danke. Und wie oft soll sie die Tropfen nehmen?"
+            ],
+            "sonraki": "n3",
+            "uygun": true,
+            "geri_bildirim_tr": "İlacın kullanımını sormak çok önemli."
+          },
+          {
+            "de": "Danke, auf Wiedersehen!",
+            "tr": "Teşekkürler, hoşça kalın!",
+            "accepted": [
+              "Danke, auf Wiedersehen!",
+              "Danke schön, auf Wiedersehen!",
+              "Danke, tschüss!",
+              "Danke!",
+              "Vielen Dank, auf Wiedersehen!",
+              "Danke schön!",
+              "Vielen Dank!",
+              "Danke schön. Tschüss!"
+            ],
+            "sonraki": "n2",
+            "uygun": false,
+            "geri_bildirim_tr": "Kullanımı bilmeden gitme. Brandl Hanım soracak. **Wie oft soll sie …?** diye sor."
+          }
         ]
       },
       {
@@ -297,12 +381,43 @@
         "de": "Dreimal am Tag zwei Tropfen. Am Morgen, am Mittag und am Abend.",
         "tr": "Günde üç kez iki damla. Sabah, öğlen ve akşam.",
         "secenekler": [
-          { "de": "Also: Sie soll dreimal am Tag zwei Tropfen nehmen?", "tr": "Yani günde üç kez iki damla alması gerekiyor?",
-            "accepted": ["Also: Sie soll dreimal am Tag zwei Tropfen nehmen?", "Sie soll dreimal am Tag zwei Tropfen nehmen, richtig?", "Dreimal am Tag zwei Tropfen, richtig?", "Sie soll am Morgen, am Mittag und am Abend zwei Tropfen nehmen?", "Also dreimal am Tag zwei Tropfen?", "Sie soll also dreimal am Tag zwei Tropfen nehmen?", "Sie soll zwei Tropfen dreimal am Tag nehmen?", "Sie soll dreimal am Tag zwei Tropfen nehmen: am Morgen, am Mittag und am Abend?", "Dreimal am Tag zwei Tropfen. Am Morgen, am Mittag und am Abend.", "Dreimal am Tag zwei Tropfen. Okay.", "Zwei Tropfen, dreimal am Tag?", "Sie soll dreimal am Tag zwei Tropfen nehmen, ja?"],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Talimatı **Sie soll …** ile tekrar ettin. Yanlış anlaşılma kalmadı." },
-          { "de": "Zweimal am Tag drei Tropfen?", "tr": "Günde iki kez üç damla mı?",
-            "accepted": ["Zweimal am Tag drei Tropfen?", "Zweimal am Tag, drei Tropfen?", "Also zweimal drei Tropfen?", "Zweimal am Tag drei Tropfen, richtig?", "Sie soll zweimal am Tag drei Tropfen nehmen?", "Drei Tropfen, zweimal am Tag?", "Sie soll zweimal am Tag drei Tropfen nehmen, richtig?"],
-            "sonraki": "n3b", "uygun": false, "geri_bildirim_tr": "Sayıları karıştırdın. Tekrar ederek sorman iyi oldu, eczacı düzeltiyor." }
+          {
+            "de": "Also: Sie soll dreimal am Tag zwei Tropfen nehmen?",
+            "tr": "Yani günde üç kez iki damla alması gerekiyor?",
+            "accepted": [
+              "Also: Sie soll dreimal am Tag zwei Tropfen nehmen?",
+              "Sie soll dreimal am Tag zwei Tropfen nehmen, richtig?",
+              "Dreimal am Tag zwei Tropfen, richtig?",
+              "Sie soll am Morgen, am Mittag und am Abend zwei Tropfen nehmen?",
+              "Also dreimal am Tag zwei Tropfen?",
+              "Sie soll also dreimal am Tag zwei Tropfen nehmen?",
+              "Sie soll zwei Tropfen dreimal am Tag nehmen?",
+              "Sie soll dreimal am Tag zwei Tropfen nehmen: am Morgen, am Mittag und am Abend?",
+              "Dreimal am Tag zwei Tropfen. Am Morgen, am Mittag und am Abend.",
+              "Dreimal am Tag zwei Tropfen. Okay.",
+              "Zwei Tropfen, dreimal am Tag?",
+              "Sie soll dreimal am Tag zwei Tropfen nehmen, ja?"
+            ],
+            "sonraki": "n4",
+            "uygun": true,
+            "geri_bildirim_tr": "Talimatı **Sie soll …** ile tekrar ettin. Yanlış anlaşılma kalmadı."
+          },
+          {
+            "de": "Zweimal am Tag drei Tropfen?",
+            "tr": "Günde iki kez üç damla mı?",
+            "accepted": [
+              "Zweimal am Tag drei Tropfen?",
+              "Zweimal am Tag, drei Tropfen?",
+              "Also zweimal drei Tropfen?",
+              "Zweimal am Tag drei Tropfen, richtig?",
+              "Sie soll zweimal am Tag drei Tropfen nehmen?",
+              "Drei Tropfen, zweimal am Tag?",
+              "Sie soll zweimal am Tag drei Tropfen nehmen, richtig?"
+            ],
+            "sonraki": "n3b",
+            "uygun": false,
+            "geri_bildirim_tr": "Sayıları karıştırdın. Tekrar ederek sorman iyi oldu, eczacı düzeltiyor."
+          }
         ]
       },
       {
@@ -310,9 +425,26 @@
         "de": "Nein: dreimal am Tag, zwei Tropfen.",
         "tr": "Hayır: günde üç kez, iki damla.",
         "secenekler": [
-          { "de": "Ach so. Dreimal am Tag zwei Tropfen. Danke!", "tr": "Anladım. Günde üç kez iki damla. Teşekkürler!",
-            "accepted": ["Ach so. Dreimal am Tag zwei Tropfen. Danke!", "Ach so, dreimal am Tag zwei Tropfen.", "Ach so. Am Morgen, am Mittag und am Abend zwei Tropfen.", "Ach so. Sie soll dreimal am Tag zwei Tropfen nehmen.", "Ach so! Dreimal zwei Tropfen. Danke!", "Ach so. Zwei Tropfen, dreimal am Tag.", "Ach so, Entschuldigung. Dreimal am Tag zwei Tropfen.", "Ach so, dreimal am Tag zwei Tropfen, richtig?", "Alles klar. Dreimal am Tag zwei Tropfen.", "Ach so. Dreimal am Tag zwei Tropfen. Am Morgen, am Mittag und am Abend.", "Ach so, dreimal am Tag. Danke!"],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Toparladın ve doğru sayıyı tekrar ettin." }
+          {
+            "de": "Ach so. Dreimal am Tag zwei Tropfen. Danke!",
+            "tr": "Anladım. Günde üç kez iki damla. Teşekkürler!",
+            "accepted": [
+              "Ach so. Dreimal am Tag zwei Tropfen. Danke!",
+              "Ach so, dreimal am Tag zwei Tropfen.",
+              "Ach so. Am Morgen, am Mittag und am Abend zwei Tropfen.",
+              "Ach so. Sie soll dreimal am Tag zwei Tropfen nehmen.",
+              "Ach so! Dreimal zwei Tropfen. Danke!",
+              "Ach so. Zwei Tropfen, dreimal am Tag.",
+              "Ach so, Entschuldigung. Dreimal am Tag zwei Tropfen.",
+              "Ach so, dreimal am Tag zwei Tropfen, richtig?",
+              "Alles klar. Dreimal am Tag zwei Tropfen.",
+              "Ach so. Dreimal am Tag zwei Tropfen. Am Morgen, am Mittag und am Abend.",
+              "Ach so, dreimal am Tag. Danke!"
+            ],
+            "sonraki": "n4",
+            "uygun": true,
+            "geri_bildirim_tr": "Toparladın ve doğru sayıyı tekrar ettin."
+          }
         ]
       },
       {
@@ -320,12 +452,46 @@
         "de": "Genau, so ist es richtig.",
         "tr": "Evet, böyle doğru.",
         "secenekler": [
-          { "de": "Gut. Und darf sie Auto fahren?", "tr": "Tamam. Araba kullanabilir mi?",
-            "accepted": ["Gut. Und darf sie Auto fahren?", "Darf sie Auto fahren?", "Und darf Frau Brandl Auto fahren?", "Und darf sie Auto fahren?", "Darf Frau Brandl Auto fahren?", "Gut. Und darf sie mit den Tropfen Auto fahren?", "Darf sie mit den Tropfen Auto fahren?", "Und darf sie mit den Tropfen Auto fahren?", "Gut. Und darf sie nach den Tropfen Auto fahren?", "Darf sie nach den Tropfen Auto fahren?", "Gut. Darf sie dann Auto fahren?"],
-            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Göz damlasında önemli bir soru. İzni **darf** ile sordun." },
-          { "de": "Alles klar. Danke schön!", "tr": "Anlaşıldı. Çok teşekkürler!",
-            "accepted": ["Alles klar. Danke schön!", "Alles klar, danke!", "Okay, danke schön!", "Danke!", "Vielen Dank!", "Gut. Danke schön!", "Alles klar.", "Alles klar. Danke, auf Wiedersehen!", "Danke schön. Auf Wiedersehen!", "Gut. Danke, auf Wiedersehen!", "Vielen Dank! Auf Wiedersehen."],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Kısa ve kibar." }
+          {
+            "de": "Gut. Und darf sie Auto fahren?",
+            "tr": "Tamam. Araba kullanabilir mi?",
+            "accepted": [
+              "Gut. Und darf sie Auto fahren?",
+              "Darf sie Auto fahren?",
+              "Und darf Frau Brandl Auto fahren?",
+              "Und darf sie Auto fahren?",
+              "Darf Frau Brandl Auto fahren?",
+              "Gut. Und darf sie mit den Tropfen Auto fahren?",
+              "Darf sie mit den Tropfen Auto fahren?",
+              "Und darf sie mit den Tropfen Auto fahren?",
+              "Gut. Und darf sie nach den Tropfen Auto fahren?",
+              "Darf sie nach den Tropfen Auto fahren?",
+              "Gut. Darf sie dann Auto fahren?"
+            ],
+            "sonraki": "n5",
+            "uygun": true,
+            "geri_bildirim_tr": "Göz damlasında önemli bir soru. İzni **darf** ile sordun."
+          },
+          {
+            "de": "Alles klar. Danke schön!",
+            "tr": "Anlaşıldı. Çok teşekkürler!",
+            "accepted": [
+              "Alles klar. Danke schön!",
+              "Alles klar, danke!",
+              "Okay, danke schön!",
+              "Danke!",
+              "Vielen Dank!",
+              "Gut. Danke schön!",
+              "Alles klar.",
+              "Alles klar. Danke, auf Wiedersehen!",
+              "Danke schön. Auf Wiedersehen!",
+              "Gut. Danke, auf Wiedersehen!",
+              "Vielen Dank! Auf Wiedersehen."
+            ],
+            "sonraki": "n9",
+            "uygun": true,
+            "geri_bildirim_tr": "Kısa ve kibar."
+          }
         ]
       },
       {
@@ -333,12 +499,138 @@
         "de": "Nach den Tropfen bitte eine Stunde nicht Auto fahren.",
         "tr": "Damladan sonra lütfen bir saat araba kullanmasın.",
         "secenekler": [
-          { "de": "Okay, eine Stunde kein Auto. Danke!", "tr": "Tamam, bir saat araba yok. Teşekkürler!",
-            "accepted": ["Okay, eine Stunde kein Auto. Danke!", "Eine Stunde nicht Auto fahren. Okay, danke!", "Alles klar, eine Stunde kein Auto.", "Okay, eine Stunde kein Auto.", "Okay. Eine Stunde nicht Auto fahren. Danke!", "Okay, eine Stunde nicht Auto fahren.", "Okay, sie soll eine Stunde nicht Auto fahren. Danke!", "Sie soll eine Stunde nicht Auto fahren.", "Okay. Sie darf eine Stunde nicht Auto fahren. Danke!", "Sie darf eine Stunde nicht Auto fahren.", "Alles klar. Eine Stunde nicht Auto fahren. Danke!"],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Talimatı kısaca tekrar ettin." }
+          {
+            "de": "Okay, eine Stunde kein Auto. Danke!",
+            "tr": "Tamam, bir saat araba yok. Teşekkürler!",
+            "accepted": [
+              "Okay, eine Stunde kein Auto. Danke!",
+              "Eine Stunde nicht Auto fahren. Okay, danke!",
+              "Alles klar, eine Stunde kein Auto.",
+              "Okay, eine Stunde kein Auto.",
+              "Okay. Eine Stunde nicht Auto fahren. Danke!",
+              "Okay, eine Stunde nicht Auto fahren.",
+              "Okay, sie soll eine Stunde nicht Auto fahren. Danke!",
+              "Sie soll eine Stunde nicht Auto fahren.",
+              "Okay. Sie darf eine Stunde nicht Auto fahren. Danke!",
+              "Sie darf eine Stunde nicht Auto fahren.",
+              "Alles klar. Eine Stunde nicht Auto fahren. Danke!"
+            ],
+            "sonraki": "n5a",
+            "uygun": true,
+            "geri_bildirim_tr": "Talimatı kısaca tekrar ettin."
+          }
         ]
       },
-      { "id": "n9", "de": "Bitte schön. Und Frau Brandl gute Besserung!", "tr": "Rica ederim. Brandl Hanım'a geçmiş olsun!", "son": true }
+      {
+        "id": "n5a",
+        "de": "Brauchen Sie für Frau Brandl auch eine Salbe?",
+        "tr": "Brandl Hanım için merhem de lazım mı?",
+        "secenekler": [
+          {
+            "de": "Nein, sie braucht keine Salbe.",
+            "tr": "Hayır, merheme ihtiyacı yok.",
+            "accepted": [
+              "Nein, sie braucht keine Salbe.",
+              "Nein, keine Salbe.",
+              "Nein, nur die Tropfen.",
+              "Nein, sie braucht nur die Tropfen.",
+              "Nein, danke.",
+              "Nein, danke. Nur die Tropfen."
+            ],
+            "sonraki": "n5b",
+            "uygun": true,
+            "geri_bildirim_tr": "İsimle olumsuz **keine** olur: **keine Salbe**."
+          },
+          {
+            "de": "Nein, sie braucht nicht Salbe.",
+            "tr": "Hayır, merheme ihtiyacı yok.",
+            "accepted": [
+              "Nein, sie braucht nicht Salbe.",
+              "Sie braucht nicht Salbe."
+            ],
+            "sonraki": "n5a",
+            "uygun": false,
+            "geri_bildirim_tr": "İsimle olumsuz **keine** olur: **Sie braucht keine Salbe.**"
+          }
+        ]
+      },
+      {
+        "id": "n5b",
+        "de": "Und wie geht es Frau Brandl?",
+        "tr": "Peki Brandl Hanım nasıl?",
+        "secenekler": [
+          {
+            "de": "Nicht so gut. Ihre Augen tun weh.",
+            "tr": "Pek iyi değil. Gözleri ağrıyor.",
+            "accepted": [
+              "Nicht so gut. Ihre Augen tun weh.",
+              "Nicht gut. Ihre Augen tun weh.",
+              "Ihre Augen tun weh.",
+              "Nicht so gut. Die Augen tun ihr weh.",
+              "Nicht so gut.",
+              "Es geht ihr nicht gut.",
+              "Es geht ihr nicht so gut.",
+              "Es geht ihr nicht so gut. Ihre Augen tun weh."
+            ],
+            "sonraki": "n5f",
+            "uygun": true,
+            "geri_bildirim_tr": "Doğru. **Ihre Augen** onun gözleri demek. **Augen** ile **tun weh** dersin."
+          },
+          {
+            "de": "Nicht so gut. Meine Augen tun weh.",
+            "tr": "Pek iyi değil. Benim gözlerim ağrıyor.",
+            "accepted": [
+              "Nicht so gut. Meine Augen tun weh.",
+              "Meine Augen tun weh."
+            ],
+            "sonraki": "n5b",
+            "uygun": false,
+            "geri_bildirim_tr": "**Meine Augen** benim gözlerim demek. Brandl Hanım'ın gözleri için **Ihre Augen** dersin: **Ihre Augen tun weh.**"
+          }
+        ]
+      },
+      {
+        "id": "n5f",
+        "de": "Wohnt Frau Brandl hier in der Nähe?",
+        "tr": "Brandl Hanım buralarda mı oturuyor?",
+        "secenekler": [
+          {
+            "de": "Ja, sie ist meine Nachbarin.",
+            "tr": "Evet, o benim komşum.",
+            "accepted": [
+              "Ja, sie ist meine Nachbarin.",
+              "Ja, sie wohnt hier in der Nähe.",
+              "Ja, sie ist meine Nachbarin. Sie wohnt in der Nähe.",
+              "Ja, in der Nähe. Sie ist meine Nachbarin.",
+              "Ja, sie wohnt in der Nähe.",
+              "Ja, sie wohnt neben mir.",
+              "Ja, sie ist meine Nachbarin. Sie wohnt neben mir.",
+              "Ja, sie wohnt in meinem Haus.",
+              "Ja, ganz nah."
+            ],
+            "sonraki": "n9",
+            "uygun": true,
+            "geri_bildirim_tr": "Doğru. **Nachbarin** için **meine** dersin: **meine Nachbarin**."
+          },
+          {
+            "de": "Ja, sie ist mein Nachbarin.",
+            "tr": "Evet, o benim komşum.",
+            "accepted": [
+              "Ja, sie ist mein Nachbarin.",
+              "Sie ist mein Nachbarin."
+            ],
+            "sonraki": "n5f",
+            "uygun": false,
+            "geri_bildirim_tr": "**Nachbarin** için **mein** değil, **meine** dersin: **Sie ist meine Nachbarin.**"
+          }
+        ]
+      },
+      {
+        "id": "n9",
+        "de": "Bitte schön. Und Frau Brandl gute Besserung!",
+        "tr": "Rica ederim. Brandl Hanım'a geçmiş olsun!",
+        "son": true
+      }
     ],
     "kapanis_tr": "Komşun için damlayı aldın ve ne sıklıkla kullanılacağını sordun. Talimatı **Sie soll …** ile tekrar ettin."
   },
@@ -350,8 +642,9 @@
     "sorular": [
       { "id": "m1:45:o1", "kind": "detail", "q_tr": "Brandl Hanım damlayı günde kaç kez almalı?", "opts": ["Üç kez", "İki kez", "Bir kez"], "ans": 0, "kanit": [1] },
       { "id": "m1:45:o2", "kind": "detail", "q_tr": "Damladan sonra ne yapmamalı?", "opts": ["Bir saat araba kullanmamalı", "Yemek yememeli", "Dışarı çıkmamalı"], "ans": 0, "kanit": [2] },
-      { "id": "m1:45:o3", "k": "guided_response", "situation_tr": "Brandl Hanım seni arıyor ve damlayı soruyor. Notuna bakarak cevap ver.", "prompt_de": "Wie oft soll ich die Tropfen nehmen?",
-        "accepted": ["Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Dreimal am Tag zwei Tropfen.", "Dreimal am Tag, am Morgen, am Mittag und am Abend.", "Sie sollen die Tropfen dreimal am Tag nehmen.", "Am Morgen, am Mittag und am Abend zwei Tropfen.", "Dreimal am Tag.", "Zwei Tropfen, dreimal am Tag.", "Dreimal am Tag zwei Tropfen, am Morgen, am Mittag und am Abend."] },
+      { "id": "m1:45:o3", "k": "guided_response", "situation_tr": "Brandl Hanım seni arıyor ve damlayı soruyor. Notu ona aktar: kaç kez ve kaç damla? **Sie sollen** ile başla.", "prompt_de": "Wie oft soll ich die Tropfen nehmen?",
+        "accepted": ["Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Sie sollen die Tropfen dreimal am Tag nehmen.", "Sie sollen dreimal am Tag zwei Tropfen nehmen, Frau Brandl.", "Frau Brandl, Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Sie sollen dreimal am Tag zwei Tropfen nehmen. Am Morgen, am Mittag und am Abend.", "Dreimal am Tag sollen Sie zwei Tropfen nehmen.", "Sie müssen dreimal am Tag zwei Tropfen nehmen.", "Sie sollen zwei Tropfen dreimal am Tag nehmen.", "Sie müssen die Tropfen dreimal am Tag nehmen."],
+        "why_tr": "Notta yalnız **dreimal am Tag zwei Tropfen** yazıyor. Brandl Hanım'a söylerken tam cümle kurarsın: **Sie sollen dreimal am Tag zwei Tropfen nehmen.**" },
       { "id": "m1:45:o4", "k": "guided_response", "situation_tr": "Brandl Hanım bir şey daha soruyor. Notuna bakarak cevap ver.", "prompt_de": "Darf ich dann Auto fahren?",
         "accepted": ["Nein, eine Stunde nicht Auto fahren.", "Nein, Sie dürfen eine Stunde nicht Auto fahren.", "Nach den Tropfen dürfen Sie eine Stunde nicht Auto fahren.", "Eine Stunde nicht, Frau Brandl.", "Nein, eine Stunde kein Auto.", "Nein, eine Stunde nicht.", "Nein, nach den Tropfen eine Stunde nicht Auto fahren.", "Nein, Sie dürfen eine Stunde nicht fahren."] }
     ],
