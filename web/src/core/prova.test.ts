@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Gun } from "@dw/shared";
-import { EN_COK_TEKRAR, YONLENDIRME_EN_COK, duzeltmeDogrula, ipucuBasi, kelimeler, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, yonlendirmeDogrula, yzSecenekleri, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
+import { EN_COK_TEKRAR, YONLENDIRME_EN_COK, asgariBicim, duzeltmeDogrula, esdegerTutar, ipucuBasi, kelimeler, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, yonlendirmeDogrula, yzSecenekleri, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
 import { bilinenKelimeler, personalizeDeep } from "./persona.ts";
 import { kesinPaketi } from "../../../content/tools/kesin.ts";
 
@@ -260,6 +260,43 @@ describe("Prova esnekliği: senaryo dışı cevap (PM kararı 7258436510 + #346 
     expect(sapmaKarari(d, e, a, { ok: false, reason_tr: "" }, izinli)).toEqual({ kind: "yanlis", dogrusu: e.best });
     for (const b of ["Ich heiße [Name].", "Perşembe olmaz.", "Ich möchte am Freitag zum Zahnarzt fahren."])
       expect(duzeltmeDogrula(b, a, izinli), b).toBeNull();
+  });
+  it("P1-4: YZ 'aynı anlam' dese de cihaz içi denetim tutmazsa nötr (Ja dalına gidilmez, kanıt yazılmaz)", () => {
+    // incelemenin örnekleri + simetrikleri: YZ taklidi yanılıyor
+    const ja = ["Nein danke", "evet olur", "yes", "asdf", "Hund Katze", "Ja, şimdi olur.", "Ja, [Name].", "ok", "123 !!", "Nein, leider nicht.", "Nein."];
+    const nein = ["Ja danke", "hayır", "no", "asdf", "Ja, gern.", "Ja.", "Das passt.", "nee yok"];
+    for (const a of ja) {
+      expect(sapmaKarari(d, eslestir(d, a), a, { ok: true, match: 0 }, izinli), `Ja: ${a}`).toEqual({ kind: "notr" });
+      expect(esdegerTutar(d, 0, a, izinli), `Ja: ${a}`).toBe(false);
+    }
+    for (const a of nein) expect(sapmaKarari(d, eslestir(d, a), a, { ok: true, match: 1 }, izinli), `Nein: ${a}`).toEqual({ kind: "notr" });
+  });
+  it("P1-4: meşru cevap YZ onayıyla geçer (olumlu ve olumsuz dal)", () => {
+    for (const a of ["Ja, Dienstag passt mir.", "Ja, gern.", "Das passt.", "Ja.", "Ja, Donnerstag passt mir.", "Genau, um neun."])
+      expect(sapmaKarari(d, eslestir(d, a), a, { ok: true, match: 0 }, izinli), `Ja: ${a}`).toEqual({ kind: "esdeger", i: 0 });
+    for (const a of ["Nein, leider nicht.", "Nein.", "Donnerstag passt mir leider nicht.", "Nee, Donnerstag klappt nicht."])
+      expect(sapmaKarari(d, eslestir(d, a), a, { ok: true, match: 1 }, izinli), `Nein: ${a}`).toEqual({ kind: "esdeger", i: 1 });
+  });
+  it("P1-4: evet/hayır içermeyen düğümde tutum denetimi atlanır; içerik bağı ve tek kelimelik kabul", () => {
+    const n = { id: "w", de: "Wie geht es Ihnen?", tr: "", secenekler: [
+      { de: "Gut, danke.", tr: "", uygun: true, sonraki: "x", accepted: ["Gut, danke.", "Sehr gut, danke."], geri_bildirim_tr: "" }] } as unknown as Parameters<typeof eslestir>[0];
+    expect(esdegerTutar(n, 0, "Nicht schlecht, danke.", new Set(["schlecht"]))).toBe(true);
+    expect(esdegerTutar(n, 0, "Danke, bitte.", izinli)).toBe(false);
+    const t = { id: "t", de: "Kommen Sie morgen?", tr: "", secenekler: [
+      { de: "Ja.", tr: "", uygun: true, sonraki: "x", accepted: ["Ja."], geri_bildirim_tr: "" },
+      { de: "Nein.", tr: "", uygun: true, sonraki: "y", accepted: ["Nein."], geri_bildirim_tr: "" }] } as unknown as Parameters<typeof eslestir>[0];
+    expect(esdegerTutar(t, 0, "Ja, sicher.", izinli)).toBe(true);
+    expect(esdegerTutar(t, 0, "Nein danke.", izinli)).toBe(false);
+  });
+  it("P1-4: yönlendirme yolunda da asgari denetim (dil + biçim): tutmazsa nötr, olumlu genel kanıt yazılmaz", () => {
+    for (const a of ["asdf", "yes", "evet olur", "Ja, [Name].", "Perşembe olmaz.", "!!!", "42"])
+      expect(sapmaKarari(d, eslestir(d, a), a, { ok: true, match: null, redirect_de: "Geht Donnerstag um neun?" }, izinli), a).toEqual({ kind: "notr" });
+    for (const a of ornekler) expect(asgariBicim(a, izinli), a).toBe(true);
+  });
+  it("P1-4: öğrencinin kendi adı (Türkçe harfli) denetimden önce çıkarılır; ad olmayan Türkçe harf yine nötr", () => {
+    const a = "Ja, Donnerstag passt mir, Ayşe.";
+    expect(sapmaKarari(d, eslestir(d, a), a, { ok: true, match: 0 }, izinli)).toEqual({ kind: "notr" });
+    expect(sapmaKarari(d, eslestir(d, a), a, { ok: true, match: 0 }, izinli, "Ja, Donnerstag passt mir,  .")).toEqual({ kind: "esdeger", i: 0 });
   });
   it("YZ yok / 12 sn'de yanıt yok / çevrimdışı → nötr (kanıt yazılmaz)", () => {
     expect(sapmaKarari(d, eslestir(d, ornekler[0]!), ornekler[0]!, null, izinli)).toEqual({ kind: "notr" });

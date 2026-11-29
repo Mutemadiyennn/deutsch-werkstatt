@@ -172,7 +172,7 @@ function Konusma({ p, izinli, onBitti }: { p: ProvaT; izinli: ReadonlySet<string
     const n = ++istek.current;
     if (e.kind !== "wrong") { setCevap({ a, mode, e, deneme }); return; }
     setCevap({ a, mode, e, deneme, sapma: "bekliyor" });
-    void yzSor(dugum!, a).then((yz) => { if (istek.current === n) setCevap((c) => (c ? { ...c, sapma: sapmaKarari(dugum!, e, a, yz, izinli) } : c)); });
+    void yzSor(dugum!, a).then((yz) => { if (istek.current === n) setCevap((c) => (c ? { ...c, sapma: sapmaKarari(dugum!, e, a, yz, izinli, redact(a, persona).replace(/\[Name\]/g, " ")) } : c)); });
   };
   /**
    * Almancası doğru, niyeti farklı senaryo dışı cevap (P1-1): kanıt genel "doğru cümle" (düğümün hedef kalıbı için değil); karakter

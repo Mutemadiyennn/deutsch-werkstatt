@@ -83,7 +83,7 @@ def main():
 
         # (ii) Almancası doğru, niyet farklı; YZ'nin tepkisinde öğretilmemiş kelime → güvenli yol: Türkçe not + karakter kendi sözünü yeniden
         YZ["kip"] = "izinsiz"; API_CALLS.clear()
-        fb = gonder("Guten Morgen, ich möchte einen Termin.")
+        fb = gonder("Ich möchte einen Termin, bitte.")
         check("Cümlen doğru. Burada senaryo başka bir şey bekliyor." in fb, f"senaryo dışı doğru cevap 'yanlış' sayılmadı ({fb[:70]!r})")
         istek = [json.loads(c["body"] or "{}") for c in API_CALLS if c["url"].endswith("/v1/ai/run")]
         check(any(r.get("vars", {}).get("mode") == "prova" and r["vars"].get("situation_de") for r in istek), "yapay zekâya prova kipinde, karşı tarafın sözüyle soruldu")
@@ -97,20 +97,24 @@ def main():
 
         # (ii) izinli tepki + düğümün sözü olduğu gibi söylenir (başka cümle: YZ yanıtı cevaba göre önbellekte)
         YZ["kip"] = "izinli"
-        gonder("Guten Morgen, ich brauche einen Termin."); pg.click("[data-test=next]")
+        gonder("Ich brauche einen Termin, bitte."); pg.click("[data-test=next]")
         check(karsi() == 3 and balon.nth(2).inner_text().split("\n")[-1].startswith("Hallo.") and ilk.split("\n")[-1] in balon.nth(2).inner_text(),
               f"izinli tepki + kendi sözü tek balonda ({metinler()[-1:]!r})")
 
         # P1-3: aynı düğümde üçüncü yönlendirme yok: ipucu + "Doğrusunu söyleyip geç"
-        fb = gonder("Ich rufe wegen morgen an.")
+        fb = gonder("Ich rufe wegen eines Termins an.")
         check(pg.locator("[data-test=yon-ipucu]").count() == 1 and pg.locator("[data-test=dogrusuyla-gec]").count() == 1 and pg.locator("[data-test=next]").count() == 0,
               f"2 yönlendirmeden sonra ipucu + 'Doğrusunu söyleyip geç' ({fb[:90]!r})")
         if shots: shot(pg, "p02c-yonlendirme-sinir", full=False)
         pg.click("[data-test=tekrar]")
 
-        # (i) beklenenle aynı anlam → düğüm doğru, konuşma ilerler
+        # P1-4: YZ "aynı anlam" dese de cihaz içi denetim tutmazsa nötr (Almanca değil): Ja dalına gidilmez, kanıt yok
         YZ["kip"] = "esdeger"
-        fb = gonder("Servus, Ayşe spricht hier.")
+        fb = gonder("evet olur")
+        check("Bunu denetleyemedim" in fb and pg.locator("[data-sapma=esdeger]").count() == 0, f"P1-4: YZ 'aynı anlam' dese de 'evet olur' nötr ({fb[:60]!r})")
+        pg.click("[data-test=tekrar]")
+        # (i) beklenenle aynı anlam → düğüm doğru, konuşma ilerler
+        fb = gonder("Lena hier, servus.")
         check(pg.get_attribute("[data-test=next]", "data-sapma") == "esdeger" and "Anlaşıldı" in fb, f"aynı anlam: düğüm doğru sayıldı ({fb[:60]!r})")
         pg.click("[data-test=next]")
         pg.wait_for_function("(n) => document.querySelectorAll('[data-test=prova-chat] .bubble[data-kim=karsi]').length > n", arg=3)
