@@ -796,12 +796,20 @@ summary.ac-baslik h2 { margin: 0; }
 /* PM-186 K2 + #343: bildirim her zaman alt çubukların hemen üstünde (başlığa ve ilerlemeye binmez, düğmeyle kesişmez).
    --bildirim-ab: eylem çubuğunun tam yüksekliği; ActionBar kök öğeye yazar (.app'teki --actionbar-h kardeş .toast'a miras gelmez) */
 html:has(.actionbar) .toast { bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--bildirim-ab, 84px) + 8px); }
-.toast.tam { bottom: calc(var(--safe-bottom) + 14px); }
-html:has(.actionbar) .toast.tam { bottom: calc(max(var(--bildirim-ab, 84px), var(--safe-bottom)) + 8px); }
-.toast.hata { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; cursor: default; width: max-content; padding: 8px 8px 8px 16px; }
-.toast-eylem { display: inline-flex; align-items: center; gap: 4px; }
-.toast.hata .btn.sm { min-height: 44px; background: var(--paper); color: var(--ink); border-color: transparent; }
-.toast-kapat { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--paper); font: inherit; font-size: 1.3rem; cursor: pointer; }
+/* #343 İŞLEM SONUCU şeridi (PM kararı): eylem çubuğunun içinde düğmenin üstünde ya da başlığın altında akışta; hiçbir şeyi örtmez */
+.sonuc-satir { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-weight: 700; line-height: 1.3; }
+.sonuc-satir.tamam { background: var(--ok-soft); color: var(--ok); animation: sonucSol var(--sonuc-ms, 3000ms) ease-in forwards; }
+.sonuc-satir.hata { background: var(--bad-soft); color: var(--bad); }
+.sonuc-satir.yer-ab { margin-bottom: 10px; }
+.sonuc-satir.yer-bas { margin: 8px 0 4px; }
+.pbar .sonuc-satir.yer-bas { margin: 8px 0 0; }
+.sonuc-isaret { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: .8rem; font-weight: 800; }
+.sonuc-satir.tamam .sonuc-isaret { background: var(--ok); }
+.sonuc-satir.hata .sonuc-isaret { background: var(--bad); }
+.sonuc-metin { flex: 1; min-width: 0; }
+.sonuc-tekrar { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--bad); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+@keyframes sonucSol { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sonuc-satir.tamam { animation: none; } }
 /* ikincil eylem bağlantısı (PM 7026866757-2): "Başka cümle", "Daha fazla" aynı üslupta — altı çizgisiz, aynı ağırlık, 44 pt */
 .ikincil-eylem { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 /* örnek cümle tam genişlikte, kelime ortasından bölünmez (PM 7026866757-1) */

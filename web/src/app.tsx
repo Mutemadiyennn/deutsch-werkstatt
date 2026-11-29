@@ -18,9 +18,9 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Assessment, ContentIndex, Profile } from "@dw/shared";
 import { Ctx, LEARNING_ROUTES, parseHash, tamEkran, yeniAdres, type AppCtx, type Route, type SonucSecenek } from "./state.ts";
 import POLICY from "./policy.json" with { type: "json" };
+import { SonucSatiri, sonucKur, sonucSil } from "./ui/sonuc.tsx";
 
 const BILDIRIM = POLICY.bildirim;
-type Bildirim = { m: string; tur: "bilgi" | "sonuc" | "hata"; rota: string; tekrar?: () => void };
 import { gezinmeGecis } from "./services/gezinme.ts";
 import { auth, type AuthUser } from "./services/auth.ts";
 import { createApi } from "./services/api.ts";
@@ -123,7 +123,7 @@ export function App() {
   const [indexError, setIndexError] = useState<string | null>(null);
   const [placement, setPlacement] = useState<Assessment | undefined>();
   const [route, setRoute] = useState<Route>(parseHash(location.hash));
-  const [bildirim, setBildirim] = useState<Bildirim | null>(null);
+  const [bildirim, setBildirim] = useState<string | null>(null);
   const [authSlow, setAuthSlow] = useState(false);
   const [profileErr, setProfileErr] = useState<string | null>(null);
   // #58 B7: Profil'deki dinleme başlangıç hızı ses servisine
@@ -205,19 +205,28 @@ export function App() {
 
   const api = useMemo(() => createApi({ base: API_BASE, token: (f) => auth.idToken(f) }), []);
   useEffect(() => { void probeProvider(api); }, [api]);
-  // PM-186 K2 + #343 2. tur (PM kararı): iki tür bildirim.
-  // BİLGİ (toast): yalnız sekme sayfalarında (Bugün/Yol/Köy/Ben) görünür, ders/akış ekranına taşınmaz; policy süresinde ya da dokununca kapanır.
-  // İŞLEM SONUCU (sonuc): çağrıldığı ekranda (tam ekran dahil) görünür, rota değişince silinir; hata kendiliğinden kapanmaz, "Tekrar dene" taşır.
-  // Yer: eylem çubuğunun ve sekme çubuğunun hemen üstü; başlık, ilerleme ve düğmeyle kesişmez (styles.css .toast)
+  // PM-186 K2 + #343 2. tur (PM kararları): iki tür bildirim.
+  // BİLGİ (toast): yüzen balon, yalnız sekme sayfalarında (Bugün/Yol/Köy/Ben); ders/akış ekranına taşınmaz; policy süresinde ya da dokununca kapanır.
+  // İŞLEM SONUCU (sonuc): yüzmez; eylem çubuğunun içinde ya da başlığın altında akışta şerit (ui/sonuc.tsx); doğduğu rotaya bağlı;
+  // başarı policy süresinde solar, hata kendiliğinden kapanmaz ve "Tekrar dene" taşır.
   const bildirimT = useRef<ReturnType<typeof setTimeout>>();
   const bildirimKapat = () => { clearTimeout(bildirimT.current); setBildirim(null); };
-  const goster = (b: Bildirim) => {
-    clearTimeout(bildirimT.current); setBildirim(b);
-    if (b.tur !== "hata") bildirimT.current = setTimeout(() => setBildirim(null), b.tur === "bilgi" ? BILDIRIM.bilgi_ms : BILDIRIM.sonuc_ms);
+  const toast = (m: string) => { clearTimeout(bildirimT.current); setBildirim(m); bildirimT.current = setTimeout(() => setBildirim(null), BILDIRIM.bilgi_ms); };
+  const sonucT = useRef<ReturnType<typeof setTimeout>>(); const sonucN = useRef(0);
+  const sonuc = (m: string, o?: SonucSecenek) => {
+    clearTimeout(sonucT.current); const n = ++sonucN.current;
+    sonucKur({ m, hata: !!o?.hata, rota: location.hash, tekrar: o?.tekrar, n });
+    if (!o?.hata) sonucT.current = setTimeout(() => sonucSil(n), BILDIRIM.sonuc_ms);
   };
-  const toast = (m: string) => goster({ m, tur: "bilgi", rota: "" });
-  const sonuc = (m: string, o?: SonucSecenek) => goster({ m, tur: o?.hata ? "hata" : "sonuc", rota: location.hash, tekrar: o?.tekrar });
-  // bildirim alt çubukların parçası gibi davranır: görünürken sayfanın alt boşluğu onun yüksekliği kadar büyür, hiçbir düğme/giriş altında kalıcı gizlenmez
+  // işlem sonucu doğduğu ekrana bağlı: başka rotaya geçilince silinir (geri dönünce eski mesaj belirmez).
+  // bilgi balonu ilk göründüğü sekme sayfasına bağlı: başka sayfaya geçilince silinir (Hakkımda'daki giriş alanının üstüne taşınmaz)
+  const bilgiRota = useRef<string | null>(null);
+  useEffect(() => {
+    sonucSil();
+    if (bilgiRota.current !== null && bilgiRota.current !== location.hash) bildirimKapat();
+  }, [route]);
+  useEffect(() => { bilgiRota.current = bildirim && profile?.onboardedAt && !tamEkran(route.name) ? bilgiRota.current ?? location.hash : null; });
+  // yüzen bilgi balonu görünürken sayfanın alt boşluğu onun yüksekliği kadar büyür
   useEffect(() => {
     const kok = document.documentElement; const t = document.querySelector<HTMLElement>("[data-test=bildirim]");
     if (!t) { kok.style.removeProperty("--bildirim-h"); return; }
@@ -226,8 +235,6 @@ export function App() {
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(olc) : null; ro?.observe(t);
     return () => ro?.disconnect();
   }, [bildirim, route]);
-  // işlem sonucu doğduğu ekrana bağlı: başka rotaya geçilince kalmaz (bağlamsız mesaj yok)
-  useEffect(() => { setBildirim((b) => b && b.tur !== "bilgi" && b.rota !== location.hash ? null : b); }, [route]);
 
   if (!authReady) return <main class="app notabs">{authSlow
     ? <ErrorPanel message="Giriş bilgisi şu an doğrulanamadı. İnternet bağlantını kontrol edip tekrar dene." onRetry={() => location.reload()} />
@@ -288,20 +295,12 @@ export function App() {
   const tabs = !!profile.onboardedAt && !(import.meta.env.MODE === "e2e" && (location.hash.startsWith("#/__halka-turleri") || location.hash.startsWith("#/__dil-noktasi/"))) && !tamEkran(route.name);
   return (
     <Ctx.Provider value={ctx}>
-      <main class={`app${tabs ? "" : " notabs"}`}>{tabs && (sekme(route.name) === "today" || sekme(route.name) === "yol") && <DurumCubugu />}<ErrorBoundary resetKey={location.hash}>{screen}</ErrorBoundary></main>
+      <main class={`app${tabs ? "" : " notabs"}`}>{tabs && (sekme(route.name) === "today" || sekme(route.name) === "yol") && <DurumCubugu />}<SonucSatiri yer="kok" /><ErrorBoundary resetKey={location.hash}>{screen}</ErrorBoundary></main>
       {tabs && <TabBar route={route} />}
       <LongPressExplain />
       {LEARNING_ROUTES.has(route.name) && <BreakOverlay />}
-      {bildirim && (bildirim.tur === "bilgi" ? tabs : bildirim.rota === location.hash) && (bildirim.tur === "hata"
-        ? <div class={`toast hata${tabs ? "" : " tam"}`} role="alert" data-test="bildirim" data-tur="hata">
-            <span>{bildirim.m}</span>
-            <span class="toast-eylem">
-              <button type="button" class="btn sm" data-test="bildirim-tekrar" onClick={() => { const t = bildirim.tekrar; bildirimKapat(); t?.(); }}>Tekrar dene</button>
-              <button type="button" class="toast-kapat" data-test="bildirim-kapat" aria-label="Kapat" onClick={bildirimKapat}>×</button>
-            </span>
-          </div>
-        : <div class={`toast${tabs ? "" : " tam"}`} role="status" data-test="bildirim" data-tur={bildirim.tur} tabIndex={0} onClick={bildirimKapat}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") bildirimKapat(); }}>{bildirim.m}</div>)}
+      {bildirim && tabs && <div class="toast" role="status" data-test="bildirim" data-tur="bilgi" tabIndex={0} onClick={bildirimKapat}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " " || e.key === "Escape") bildirimKapat(); }}>{bildirim}</div>}
     </Ctx.Provider>
   );
 }
