@@ -279,7 +279,10 @@ def equiv_check(ctx, durum):
     if durum == "gec15": gec_birak(pg, 15)
     # yeniden deneme: aynı ekranı baştan aç, sunucu düzelince öğretmen kararı gelir
     srv.bozuk = False
-    pg.goto(f"http://127.0.0.1:{PORT}/#/today"); pg.goto(f"http://127.0.0.1:{PORT}/#/scenario/{SC}/build"); pg.wait_for_selector("[data-test=item-count]")
+    # O-1b P1-3 kök neden: iki hash geçişi arada çizim olmadan aynı karede birleşirse Player hiç kapanmaz, useRun sırası (2/28) bellekte
+    # kalır ve "aynı madde" gelmez (main'de de 10 koşunun 3'ünde). Ana sayfa çizilsin, sonra ekran baştan açılsın
+    pg.goto(f"http://127.0.0.1:{PORT}/#/today"); pg.wait_for_selector("[data-tab=today]"); pg.wait_for_selector("[data-test=item-count]", state="detached")
+    pg.goto(f"http://127.0.0.1:{PORT}/#/scenario/{SC}/build"); pg.wait_for_selector("[data-test=item-count]")
     yeniden = False
     if "Randevu almak istiyorum (kibar)" in pg.inner_text("main"):
         cevapla(); pg.wait_for_selector("[data-test=verdict]", timeout=8000)
@@ -314,10 +317,12 @@ def tespit_denetim(ctx):
     check(bulunan is not None, f"{ad}: konuşma maddesine gelindi")
     if bulunan:
         t, sinif = bulunan
-        check("kontrol edemedim" in t and "olmadı" not in t and " bad" not in f" {sinif}" and "sonuca sayılmıyor" in t, f"{ad}: 'Bunu şu an kontrol edemedim' (bilgi, yanlış değil): {t.splitlines()[0][:60]!r}")
+        check("kontrol edemedim" in t and "olmadı" not in (t.strip().splitlines() or [""])[0] and " bad" not in f" {sinif}" and "sonuca sayılmıyor" in t, f"{ad}: 'Bunu şu an kontrol edemedim' (bilgi, yanlış değil): {t.splitlines()[0][:60]!r}")
         check(not re.search(r"sunucu|hata kodu|geçersiz", t, re.I), f"{ad}: teknik söz yok")
     # 3. hatada devre kesici açılır; sonraki konuşma maddeleri de "yanlış" sayılmaz (inceleme #249 P1-2)
-    check(len(hepsi) >= 4 and all("kontrol edemedim" in x and "olmadı" not in x for x in hepsi), f"{ad}: devre kesici açıkken de bütün konuşma cevapları denetlenemedi sayıldı ({len(hepsi)} madde)")
+    # karar yalnız ilk satırda: örnek cevabın Türkçesi "olmadığını" gibi sözcük taşıyabilir (O-1b P1-3 kök neden 2: "Sınavın zor olup olmadığını …")
+    ilk = lambda x: (x.strip().splitlines() or [""])[0]
+    check(len(hepsi) >= 4 and all("kontrol edemedim" in ilk(x) and "olmadı" not in ilk(x) for x in hepsi), f"{ad}: devre kesici açıkken de bütün konuşma cevapları denetlenemedi sayıldı ({len(hepsi)} madde)")
     pg.close()
 
 def main():

@@ -188,3 +188,50 @@ describe("#314: rol oyunu ve equiv_check aynı kurallarla", () => {
     expect(JSON.stringify(w)).not.toMatch(/Mila|Krankenpfleger/);
   });
 });
+
+describe("#314 2. tur: 12 yanlış + 7 doğru çift (cömert yapay zekâ: '[…]' her sözcüğün yerine geçer)", () => {
+  /** en kötü durum: yapay zekâ gizli yeri "anlamı aynı olabilir" diye doldurur */
+  const comertYZ = (v: { expected: string[]; answer: string }) => {
+    const n = (s: string) => s.toLocaleLowerCase("de").replace(/[.,!?;:]/g, " ").replace(/\s+/g, " ").trim();
+    const re = new RegExp(`^${n(v.answer).split("[…]").map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\S+(?: \\S+){0,3}")}$`);
+    return v.expected.some((e) => n(e) === n(v.answer) || re.test(n(e)));
+  };
+  const karar = (beklenen: string, cevap: string, ham?: string[]) => {
+    try { return comertYZ(esdegerIstegi({ prompt_tr: "Söyle.", expected: [beklenen], answer: cevap }, { profil: {} }, ham)) ? "dogru" : "yanlis"; }
+    catch (e) { expect(e).toBeInstanceOf(MaskeEsit); return "denetlenemedi"; }
+  };
+  const YANLIS: [string, string][] = [
+    ["Ich wohne im zweiten Stock.", "Ich wohne im dritten Stock."],
+    ["In Nummer sieben wohne ich.", "In Nummer siebzehn wohne ich."],
+    ["Ich wohne in der Brunnengasse sieben.", "Ich wohne in der Brunnengasse siebzehn."],
+    ["Entschuldigung, was heißt Pfand?", "Entschuldigung, was heißt Pfanne?"],
+    ["Ich arbeite in der Nacht.", "Ich arbeite in der Woche."],
+    ["Ich arbeite in einem Büro.", "Ich arbeite in einem Bus."],
+    ["Mein Geburtstag ist am 12. März 1988.", "Mein Geburtstag ist am 12. Mai 1988."],
+    ["Meine Nummer ist null eins sieben eins.", "Meine Nummer ist null eins sieben drei."],
+    ["Ich wohne seit 2022 hier.", "Ich wohne seit 2012 hier."],
+    ["Ich bin dreißig Jahre alt.", "Ich bin dreizehn Jahre alt."],
+    ["Ich komme aus Ankara.", "Ich komme aus Antalya."],
+    ["Ich wohne in Wendlfing.", "Ich wohne in Rosenheim."]
+  ];
+  it.each(YANLIS)("yanlış cevap 'doğru' çıkmaz: %s → %s", (b, c) => { expect(karar(b, c)).not.toBe("dogru"); });
+  const DOGRU: [string, string, string[] | undefined, boolean][] = [
+    // [beklenen, cevap, ham kabul, cevapta içerik sözcükleri açık kalmalı]
+    ["Ich wohne im zweiten Stock.", "Im zweiten Stock wohne ich.", undefined, true],
+    ["Ich wohne in Wendlfing.", "Ich lebe in Wendlfing.", undefined, true],
+    ["Ich arbeite in der Nacht.", "Ich arbeite nachts.", undefined, true],
+    ["Ich wohne in der Brunnengasse sieben.", "In der Brunnengasse sieben wohne ich.", undefined, true],
+    ["Ich komme aus Polen.", "Aus Polen komme ich.", ["Ich komme aus {ulke}."], false],
+    ["Ich wohne in Rosenheim.", "Ich lebe in Rosenheim.", ["Ich wohne in {sehir}."], false],
+    ["Ich heiße Ali.", "Mein Name ist Ali.", ["Ich heiße {name}."], false]
+  ];
+  it.each(DOGRU)("doğru çift bozulmaz (yapay zekâya anlamlı metin gider): %s → %s", (b, c, ham, acik) => {
+    const v = esdegerIstegi({ prompt_tr: "Söyle.", expected: [b], answer: c }, { profil: {} }, ham);
+    if (acik) expect(v.answer).toBe(c); else expect(v.expected[0]).toContain("[…]");
+  });
+  it("P2: fillName dolduramazsa yer tutucu bozulmaz ({[…]} yok)", () => {
+    const v = esdegerIstegi({ prompt_tr: "Adını söyle.", expected: ["Ich heiße {name}."], answer: "Ich heisse Elif und du" }, { profil: {} }, ["Ich heiße {name}."]);
+    expect(v.expected[0]).toBe("Ich heiße {name}.");
+    expect(cerceveGizle("Ich heiße {name}.")).toBe("Ich heiße {name}.");
+  });
+});

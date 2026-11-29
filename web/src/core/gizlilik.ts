@@ -92,9 +92,10 @@ interface Tok { bas: number; son: number; ham: string; n: string; maske: boolean
 function sozcukler(t: string): Tok[] {
   const out: Tok[] = [];
   let onceki = 0;
-  for (const m of t.matchAll(/\[[^\]]*\]|[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)) {
+  // "[…]"/"[Name]" maskesi ve "{name}"/"{ulke}" yer tutucusu tek sözcük ve dokunulmaz (inceleme #314 2. tur: "{[…]}" olmasın)
+  for (const m of t.matchAll(/\[[^\]]*\]|\{[^}]*\}|[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)) {
     const bas = m.index!, ham = m[0], ara = t.slice(onceki, bas);
-    out.push({ bas, son: bas + ham.length, ham, n: sade(ham), maske: ham.startsWith("["), sinir: /[.,!?;:]/.test(ara), son_: /[.!?;:]/.test(ara) });
+    out.push({ bas, son: bas + ham.length, ham, n: sade(ham), maske: ham.startsWith("[") || ham.startsWith("{"), sinir: /[.,!?;:]/.test(ara), son_: /[.!?;:]/.test(ara) });
     onceki = bas + ham.length;
   }
   return out;
@@ -270,7 +271,7 @@ export function aiGecmisi<T extends { r: "partner" | "learner"; de: string }>(h:
 }
 
 /** Kişisel bilgi isteyen görevde öğrenciye görünen not: maskeleme kusursuz olamaz, ikinci savunma (inceleme #314 P1-2) */
-export const UYDURMA_NOT = "Gerçek bilgilerini yazmak zorunda değilsin; uydurma bir ad, tarih ya da adres kullanabilirsin.";
+export const UYDURMA_NOT = "Gerçek bilgilerini söylemek ya da yazmak zorunda değilsin; uydurma bir ad, tarih ya da adres kullanabilirsin.";
 
 /** Maskeden sonra cevap beklenenlerden biriyle aynılaştı ama asılları farklı: yapay zekâya sorulmaz, "denetlenemedi" (inceleme #314 P1-1) */
 export class MaskeEsit extends Error {
@@ -293,5 +294,9 @@ export function esdegerIstegi(v: { prompt_tr: string; expected: readonly string[
   const expected = ham.map((x) => cerceveGizle(redact(x, { name: p.name, profil: p.profil }, { profil: true }), koru));
   const answer = ogrenciMetniGizle(v.answer, p, koru).slice(0, 300);
   if (ham.some((x, i) => esitMetin(expected[i]!) === esitMetin(answer) && esitMetin(x) !== esitMetin(v.answer))) throw new MaskeEsit();
+  // cevapta gizli yer var ama beklenenlerin hiçbirinde gizli yer ya da yuva yok: karşılaştırılacak somut sözcük yapay zekâya yalnız bir
+  // tarafta gider ("dreißig" ↔ "[…]"); yapay zekâ "gizli, aynı olabilir" diye doğru sayabilir → sorulmaz (inceleme #314 2. tur P1-1)
+  const gizliCevap = (answer.match(/\[…\]/g)?.length ?? 0) > (v.answer.match(/\[…\]/g)?.length ?? 0);
+  if (gizliCevap && !expected.some((x) => x.includes("[…]")) && !hamKabul.some((x) => /\{[^}]+\}/.test(x))) throw new MaskeEsit();
   return { prompt_tr: redact(v.prompt_tr, { name: p.name }).slice(0, 300), expected, answer };
 }
