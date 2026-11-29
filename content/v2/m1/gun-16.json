@@ -1739,8 +1739,7 @@
      }
     ]
    },
-   {"id": "n8a", "de": "Haben Sie auch eine E-Mail?", "tr": "E-postanız da var mı?", "secenekler": [{"de": "Ja, ich habe eine E-Mail.", "tr": "Evet, e-postam var.", "accepted": ["Ja, ich habe eine E-Mail.", "Ja, ich habe eine.", "Nein, ich habe keine E-Mail.", "Ja, klar."], "sonraki": "n8b", "uygun": true, "geri_bildirim_tr": "Doğru."}, {"de": "Ja, ich hat eine E-Mail.", "tr": "Evet, e-postam var.", "accepted": ["Ja, ich hat eine E-Mail.", "Ich hat eine."], "sonraki": "n8a", "uygun": false, "geri_bildirim_tr": "Kendin için **ich habe**."}]},
-   {"id": "n8b", "de": "Und Ihre Telefonnummer? Ist die Nummer neu?", "tr": "Ya telefon numaranız? Numara yeni mi?", "secenekler": [{"de": "Nein, die Nummer ist nicht neu.", "tr": "Hayır, numara yeni değil.", "accepted": ["Nein, die Nummer ist nicht neu.", "Nein, nicht neu.", "Ja, die Nummer ist neu.", "Ja, sie ist neu."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru."}, {"de": "Nein, die Nummer ist neu nicht.", "tr": "Hayır, numara yeni değil.", "accepted": ["Nein, die Nummer ist neu nicht.", "Die Nummer ist neu nicht."], "sonraki": "n8b", "uygun": false, "geri_bildirim_tr": "**nicht** sıfattan önce gelir: **nicht neu**."}]},
+   {"id": "n8a", "de": "Haben Sie auch eine E-Mail?", "tr": "E-postanız da var mı?", "secenekler": [{"de": "Ja, ich habe eine E-Mail.", "tr": "Evet, e-postam var.", "accepted": ["Ja, ich habe eine E-Mail.", "Ja, ich habe eine.", "Nein, ich habe keine E-Mail.", "Ja, klar."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru."}, {"de": "Ja, ich hat eine E-Mail.", "tr": "Evet, e-postam var.", "accepted": ["Ja, ich hat eine E-Mail.", "Ich hat eine."], "sonraki": "n8a", "uygun": false, "geri_bildirim_tr": "Kendin için **ich habe**."}]},
    {
     "id": "n6",
     "de": "Danke, {Herr|Frau} {name}. Auf Wiederhören!",
@@ -1860,7 +1859,6 @@
     ],
     "why_tr": "Önce **hier ist** ve adın. Sonra soruyu **Haben Sie** ile başlat."
    },
-   {"id": "m1:16:o6", "k": "guided_response", "situation_tr": "Tobi soruyor: Brandl Hanım cumartesi evde mi? Ondan bahset.", "prompt_de": "Ist Frau Brandl am Samstag da?", "accepted": ["Ja, am Samstag ist sie da.", "Ja, sie ist am Samstag da.", "Ja, sie ist da.", "Ja, am Samstag."], "why_tr": "Brandl Hanım için **sie ist**."},
    {"id": "m1:16:o7", "k": "guided_response", "situation_tr": "Tobi dolabı ve iki sandalyeyi istiyor. Hepsi kaç avro? Hesapla ve söyle.", "prompt_de": "Der Schrank und zwei Stühle: Wie viel ist das?", "accepted": ["Dreißig Euro.", "Das ist dreißig Euro.", "Das kostet dreißig Euro.", "Zusammen dreißig Euro."], "why_tr": "Yirmi ve iki kere beş: **dreißig Euro**."},
    {"id": "m1:16:o8", "k": "guided_response", "situation_tr": "Brandl Hanım'a kapıda sor: palto ne kadar?", "prompt_de": "Ja, bitte?", "accepted": ["Wie viel kostet der Mantel?", "Was kostet der Mantel?", "Frau Brandl, wie viel kostet der Mantel?", "Und der Mantel? Wie viel kostet er?"], "why_tr": "Fiyat için **Wie viel kostet?** ile sor"},
    {"id": "m1:16:o9", "k": "guided_response", "situation_tr": "Tobi soruyor: sen hangisini alıyorsun? Kendin için bir eşya seç.", "prompt_de": "Und du? Was möchtest du?", "accepted": ["Ich möchte den Schrank.", "Ich möchte einen Stuhl.", "Ich möchte den Mantel.", "Ich möchte zwei Stühle."], "why_tr": "**der Schrank** burada **den Schrank** olur."},
