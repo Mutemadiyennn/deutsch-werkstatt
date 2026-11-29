@@ -79,8 +79,11 @@ jobs:
           }
           JSON
 
-          # Hata verirse bile durma, devam et
-          npx cap add ios || true
+          # Hata verirse bile durma, devam et (aşağıdaki koruma yarım projeyi yakalar)
+          # Capacitor 8'de varsayılan Swift Package Manager; speech-recognition 7.0.1 SPM paketi sunmuyor (yalnız podspec) ve SPM
+          # projesine bağlanmıyordu (ilk Codemagic koşusu, #329). Proje CocoaPods şablonuyla kurulur (CLI: --packagemanager CocoaPods or SPM).
+          npx cap add ios --packagemanager CocoaPods || true
+          [ -f ios/App/Podfile ] && [ ! -d ios/App/CapApp-SPM ] || { echo "::error::iOS projesi CocoaPods ile kurulmadı (Podfile yok ya da CapApp-SPM var)"; exit 1; }
 
           # Sürümü zorla 15.0 yap
           perl -pi -e "s/platform :ios, .*/platform :ios, '15.0'/" ios/App/Podfile || true
@@ -178,12 +181,10 @@ jobs:
 
       - name: Build iOS App (Unsigned)
         run: |
+          # CocoaPods projesi: eklentiler Pods'ta, derleme çalışma alanıyla (App.xcworkspace; pod install'ı cap sync koşar)
           build() {
-            if [ -d ios/App/App.xcworkspace ]; then
-              xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-            else
-              xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
-            fi
+            [ -d ios/App/App.xcworkspace ] && [ -d ios/App/Pods ] || { echo "::error::App.xcworkspace ya da Pods yok (pod install koşmadı mı?)"; exit 1; }
+            xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
           }
           # PM-071 1. adım: eklenti çıkarıp yeniden deneme yok; derleme kırılırsa iş kırmızı (telefondaki kabukta ne olduğu hep belli)
           build
