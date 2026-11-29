@@ -49,10 +49,13 @@ export function eslestir(d: Dugum, answer: string, typed = true, durum = ""): Es
   // "yakın" yalnızca olumsuzluğu aynı olan seçenek olabilir: "Nein, Donnerstag geht nicht." ≠ "Ja, Donnerstag geht." (inceleme #68 P1-1)
   const olumsuz = olumsuzMu(answer);
   // tutum (olumsuzluk, "zu teuer", "leider"), seçeneğin cevaba EN YAKIN kabul biçimiyle karşılaştırılır
-  const yakin = sonuc.filter((x) => x.v.kind === "unchecked" && ayniTutum(answer, enYakin(answer, x.s.accepted.length ? x.s.accepted : [x.s.de])))
+  // telafi cümlesi (Wie bitte?) tanınmayan cevaba "şunu mu demek istedin" diye önerilmez; düğümde başka uygun cevap varsa yakın da sayılmaz (D-1 P1-1)
+  const baskaUygun = d.secenekler.some((_, i) => d.secenekler[i]!.uygun && !telafiMi(d, i));
+  const yakin = sonuc.filter((x) => x.v.kind === "unchecked" && !(baskaUygun && telafiMi(d, x.i)) && ayniTutum(answer, enYakin(answer, x.s.accepted.length ? x.s.accepted : [x.s.de])))
     .sort((a, b) => Number(b.s.uygun) - Number(a.s.uygun));
   if (yakin[0]) return { i: yakin[0].i, kind: "unchecked", best: yakin[0].v.best };
-  const uygun = sonuc.find((x) => x.s.uygun) ?? sonuc[0];
+  const di = dogruSecenek(d);
+  const uygun = (di !== null ? sonuc[di] : undefined) ?? sonuc[0];
   const not = sonuc.find((x) => x.v.note)?.v.note;
   return { i: null, kind: "wrong", best: uygun?.v.best ?? "", ...(not ? { note: not } : {}) };
 }
@@ -94,11 +97,31 @@ export function sonrakiDugum(d: Dugum, secenek: number, ziyaret: Map<string, num
  * duymuş olabilir). Olumsuz cevap olumlu dala beyanla gidemez (inceleme #68 2. tur).
  */
 export function beyanSecenegi(d: Dugum, e: Eslesme, cevap: string, sesli: boolean): number | null {
-  if (e.kind === "unchecked" && e.i !== null) return e.i;
+  // telafi cümlesi (kendine dönen uygun dal, ör. "Wie bitte?") beyanla seçilmez: karşıdaki aynı cümleyi yineler, döngü olur (D-1 P1-1)
+  if (e.kind === "unchecked" && e.i !== null) return telafiMi(d, e.i) ? null : e.i;
   if (e.kind !== "wrong" || !sesli) return null;
-  const u = d.secenekler.findIndex((s) => s.uygun && ayniTutum(cevap, enYakin(cevap, s.accepted.length ? s.accepted : [s.de])));
+  const u = d.secenekler.findIndex((s, i) => s.uygun && !telafiMi(d, i) && ayniTutum(cevap, enYakin(cevap, s.accepted.length ? s.accepted : [s.de])));
   return u >= 0 ? u : null;
 }
+
+/** Telafi cümlesi: kendi düğümüne dönen uygun seçenek (tekrar isteği: "Wie bitte?"); konuşmayı ilerletmez */
+export const telafiMi = (d: Dugum, i: number) => { const s = d.secenekler[i]; return !!s && s.uygun && s.sonraki === d.id; };
+
+/** "Doğrusuyla geç"in cümlesi: konuşmayı ilerleten uygun seçenek (telafi değil); yoksa ilk uygun */
+export function dogruSecenek(d: Dugum): number | null {
+  const i = d.secenekler.findIndex((_, k) => d.secenekler[k]!.uygun && !telafiMi(d, k));
+  if (i >= 0) return i;
+  const u = d.secenekler.findIndex((s) => s.uygun);
+  return u >= 0 ? u : null;
+}
+
+/**
+ * "Doğrusuyla geç" (doğru cümleyi gösterip ilerletir) ne zaman sunulur (D-1 P1-1): yanlış cevapta hemen; kuralların tam tanıyamadığı
+ * (yakın) cevapta aynı düğümdeki ikinci tanınmayan denemeden sonra. `deneme`: bu düğümde tanınmayan cevap sayısı (bu dahil).
+ */
+export const dogrusuylaGecAcik = (e: Eslesme, deneme: number) => e.kind === "wrong" || (e.kind === "unchecked" && deneme >= TANINMAYAN_SINIR);
+/** aynı düğümde bu kadar tanınmayan cevaptan sonra "Doğrusuyla geç" yakın cevapta da sunulur */
+export const TANINMAYAN_SINIR = 2;
 
 /** Provada olan bir adım: karşı tarafın düğümü, öğrencinin cevabı, sonuç */
 export interface Kayit { dugum: string; cevap: string; secenek: number | null; uygun: boolean; beyan?: boolean; dogrusu?: string }
