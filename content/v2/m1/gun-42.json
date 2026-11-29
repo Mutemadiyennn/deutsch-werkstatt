@@ -967,7 +967,7 @@
        "Ich habe einen Pullover gekauft und bin nach Hause gegangen.",
        "Dann habe ich einen Pullover gekauft."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Harika. Bir cümlede **habe**, ötekinde **bin**."
      },
@@ -979,7 +979,7 @@
        "Am Sonntag war ich zu Hause, das Wetter war schlecht.",
        "Am Sonntag bin ich zu Hause geblieben."
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. Üçüncü cümleyi de söyledin."
      },
@@ -994,6 +994,99 @@
       "sonraki": "n4",
       "uygun": false,
       "geri_bildirim_tr": "Bu şimdi. Geçmiş için **Dann bin ich nach Hause gegangen** de."
+     }
+    ]
+   },
+   {
+    "id": "n4a",
+    "de": "Und am Sonntag? Bist du zu Hause geblieben?",
+    "tr": "Ya pazar? Evde mi kaldın?",
+    "secenekler": [
+     {
+      "de": "Ja, ich bin zu Hause geblieben.",
+      "tr": "Evet, evde kaldım.",
+      "accepted": [
+       "Ja, ich bin zu Hause geblieben.",
+       "Ja, am Sonntag bin ich zu Hause geblieben.",
+       "Nein, ich bin zu Ioana gegangen.",
+       "Ja, zu Hause."
+      ],
+      "sonraki": "n4b",
+      "uygun": true,
+      "geri_bildirim_tr": "**bleiben** geçmişte **bin … geblieben**."
+     },
+     {
+      "de": "Ja, ich habe zu Hause geblieben.",
+      "tr": "Evet, evde kaldım.",
+      "accepted": [
+       "Ja, ich habe zu Hause geblieben.",
+       "Ich habe zu Hause geblieben."
+      ],
+      "sonraki": "n4a",
+      "uygun": false,
+      "geri_bildirim_tr": "**bleiben** geçmişte **sein** ile: **Ich bin geblieben.**"
+     }
+    ]
+   },
+   {
+    "id": "n4b",
+    "de": "Was hast du zu Hause gemacht?",
+    "tr": "Evde ne yaptın?",
+    "secenekler": [
+     {
+      "de": "Ich habe Deutsch gelernt.",
+      "tr": "Almanca çalıştım.",
+      "accepted": [
+       "Ich habe Deutsch gelernt.",
+       "Ich habe einen Film gesehen.",
+       "Ich habe Deutsch gelernt und einen Film gesehen.",
+       "Nicht viel. Ich habe Deutsch gelernt."
+      ],
+      "sonraki": "n4c",
+      "uygun": true,
+      "geri_bildirim_tr": "**habe … gelernt** doğru."
+     },
+     {
+      "de": "Ich habe Deutsch lernen.",
+      "tr": "Almanca çalıştım.",
+      "accepted": [
+       "Ich habe Deutsch lernen.",
+       "Ich habe einen Film sehen."
+      ],
+      "sonraki": "n4b",
+      "uygun": false,
+      "geri_bildirim_tr": "Geçmişte **gelernt**: **Ich habe Deutsch gelernt.**"
+     }
+    ]
+   },
+   {
+    "id": "n4c",
+    "de": "Und wie war das Wetter?",
+    "tr": "Hava nasıldı?",
+    "secenekler": [
+     {
+      "de": "Das Wetter war schlecht. Es hat geregnet.",
+      "tr": "Hava kötüydü. Yağmur yağdı.",
+      "accepted": [
+       "Das Wetter war schlecht. Es hat geregnet.",
+       "Das Wetter war schlecht.",
+       "Es war kalt.",
+       "Das Wetter war super."
+      ],
+      "sonraki": "n5",
+      "uygun": true,
+      "geri_bildirim_tr": "Geçmişi **war** ile söyledin."
+     },
+     {
+      "de": "Das Wetter hatte schlecht.",
+      "tr": "Hava kötüydü.",
+      "accepted": [
+       "Das Wetter hatte schlecht.",
+       "Es hatte kalt."
+      ],
+      "sonraki": "n4c",
+      "uygun": false,
+      "geri_bildirim_tr": "Hava için **war** dersin: **Das Wetter war schlecht.**"
      }
     ]
    },
@@ -1350,18 +1443,18 @@
   "serbest_konus": [
     {
       "id": "m1:42:k1",
-      "durum_tr": "Pazartesi sabahı şefin Wimmer Bey hafta sonunu soruyor.",
-      "gorev_tr": "Nerede olduğunu ve ne yaptığını söyle. Sonra kibarca onun hafta sonunu sor.",
-      "soru_de": "Guten Morgen! Wie war das Wochenende?",
-      "konusan": "ch:wimmer",
+      "durum_tr": "Cumartesi her zamanki gibi fırına gitmedin. Pazartesi Stadler Hanım seni görüyor ve cumartesi nerede olduğunu soruyor.",
+      "gorev_tr": "Cumartesi nerede olduğunu ve ne yaptığını söyle. Sonra kibarca onun nasıl olduğunu sor.",
+      "soru_de": "Guten Morgen! Was haben Sie am Samstag gemacht?",
+      "konusan": "ch:stadler",
       "en_az_cumle": 3,
       "hedefler": [
         {"id": "h1", "tr": "nerede olduğunu söyle", "kaliplar": ["Am Samstag war ich ___.", "Am Sonntag war ich ___.", "Ich war ___."]},
         {"id": "h2", "tr": "ne yaptığını söyle", "kaliplar": ["Ich habe ___.", "Ich habe ___ gekauft.", "Ich habe ___ gesehen."]},
-        {"id": "h3", "tr": "onun hafta sonunu sor", "kaliplar": ["Wie war Ihr Wochenende?", "Und wie war Ihr Wochenende?", "Und Sie?"]}
+        {"id": "h3", "tr": "onun nasıl olduğunu sor", "kaliplar": ["Wie geht es Ihnen?", "Und wie geht es Ihnen?", "Und Ihnen?"]}
       ],
-      "ornek_de": "Am Samstag war ich in der Stadt. Ich habe eingekauft. Und wie war Ihr Wochenende?",
-      "ornek_tr": "Cumartesi şehirdeydim. Alışveriş yaptım. Sizin hafta sonunuz nasıldı?"
+      "ornek_de": "Am Samstag war ich in der Stadt. Ich habe eingekauft. Und wie geht es Ihnen?",
+      "ornek_tr": "Cumartesi şehirdeydim. Alışveriş yaptım. Siz nasılsınız?"
     },
     {
       "id": "m1:42:k2",

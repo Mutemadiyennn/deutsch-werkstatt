@@ -1051,7 +1051,7 @@
        "Nein, ich hatte leider kein Wasser.",
        "Nein. Ich hatte kein Wasser."
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Tam doğru. **ich hatte** benim vardı demek."
      },
@@ -1063,7 +1063,7 @@
        "Ja, aber auch die Waschmaschine war kaputt.",
        "Ja. Aber die Waschmaschine war auch kaputt."
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. **war** ile bir sorun daha anlattın."
      },
@@ -1121,6 +1121,161 @@
       "sonraki": "n3",
       "uygun": false,
       "geri_bildirim_tr": "Frau Brandl süreyi soruyor. **Sie hat vier Stunden gedauert** de."
+     }
+    ]
+   },
+   {
+    "id": "n2a",
+    "de": "War es auch laut im Haus?",
+    "tr": "Evde gürültü de var mıydı?",
+    "secenekler": [
+     {
+      "de": "Ja, es war sehr laut.",
+      "tr": "Evet, çok gürültülüydü.",
+      "accepted": [
+       "Ja, es war sehr laut.",
+       "Ja, es war laut.",
+       "Ja, sehr laut.",
+       "Nein, es war nicht laut."
+      ],
+      "sonraki": "n2b",
+      "uygun": true,
+      "geri_bildirim_tr": "Geçmişi **war** ile söyledin."
+     },
+     {
+      "de": "Ja, es hatte sehr laut.",
+      "tr": "Evet, çok gürültülüydü.",
+      "accepted": [
+       "Ja, es hatte sehr laut.",
+       "Es hatte laut."
+      ],
+      "sonraki": "n2a",
+      "uygun": false,
+      "geri_bildirim_tr": "Burada **war** dersin: **Es war laut.**"
+     }
+    ]
+   },
+   {
+    "id": "n2b",
+    "de": "Wie lange hat das gedauert?",
+    "tr": "Bu ne kadar sürdü?",
+    "secenekler": [
+     {
+      "de": "Es hat zwei Tage gedauert.",
+      "tr": "İki gün sürdü.",
+      "accepted": [
+       "Es hat zwei Tage gedauert.",
+       "Zwei Tage.",
+       "Das hat zwei Tage gedauert.",
+       "Es hat das ganze Wochenende gedauert."
+      ],
+      "sonraki": "n2c",
+      "uygun": true,
+      "geri_bildirim_tr": "**gedauert** doğru."
+     },
+     {
+      "de": "Es hat zwei Tage gedauern.",
+      "tr": "İki gün sürdü.",
+      "accepted": [
+       "Es hat zwei Tage gedauern.",
+       "Das hat zwei Tage gedauern."
+      ],
+      "sonraki": "n2b",
+      "uygun": false,
+      "geri_bildirim_tr": "Geçmişte **ge…t**: **gedauert**."
+     }
+    ]
+   },
+   {
+    "id": "n2c",
+    "de": "Waren Sie am Samstag zu Hause?",
+    "tr": "Cumartesi evde miydiniz?",
+    "secenekler": [
+     {
+      "de": "Ja, am Samstag war ich zu Hause.",
+      "tr": "Evet, cumartesi evdeydim.",
+      "accepted": [
+       "Ja, am Samstag war ich zu Hause.",
+       "Ja, ich war zu Hause.",
+       "Nein, am Samstag war ich in der Stadt.",
+       "Ja, ich war am Samstag zu Hause."
+      ],
+      "sonraki": "n2d",
+      "uygun": true,
+      "geri_bildirim_tr": "**am Samstag** başta, **war** ikinci yerde."
+     },
+     {
+      "de": "Ja, am Samstag ich war zu Hause.",
+      "tr": "Evet, cumartesi evdeydim.",
+      "accepted": [
+       "Ja, am Samstag ich war zu Hause.",
+       "Am Samstag ich war zu Hause."
+      ],
+      "sonraki": "n2c",
+      "uygun": false,
+      "geri_bildirim_tr": "Günle başlarsan **war** hemen arkasından gelir."
+     }
+    ]
+   },
+   {
+    "id": "n2d",
+    "de": "Hatten die Nachbarn auch kein Wasser?",
+    "tr": "Komşuların da suyu yok muydu?",
+    "secenekler": [
+     {
+      "de": "Nein, sie hatten auch kein Wasser.",
+      "tr": "Hayır, onların da suyu yoktu.",
+      "accepted": [
+       "Nein, sie hatten auch kein Wasser.",
+       "Nein, auch kein Wasser.",
+       "Ja, sie hatten Wasser.",
+       "Nein, die Nachbarn hatten auch kein Wasser."
+      ],
+      "sonraki": "n2e",
+      "uygun": true,
+      "geri_bildirim_tr": "Çoğul için **hatten**."
+     },
+     {
+      "de": "Nein, sie hatte auch kein Wasser.",
+      "tr": "Hayır, onların da suyu yoktu.",
+      "accepted": [
+       "Nein, sie hatte auch kein Wasser.",
+       "Die Nachbarn hatte kein Wasser."
+      ],
+      "sonraki": "n2d",
+      "uygun": false,
+      "geri_bildirim_tr": "Komşular birden çok: **sie hatten**."
+     }
+    ]
+   },
+   {
+    "id": "n2e",
+    "de": "Hatten Sie die Nummer vom Hausmeister?",
+    "tr": "Apartman görevlisinin numarası sizde var mıydı?",
+    "secenekler": [
+     {
+      "de": "Nein, ich hatte keine Nummer.",
+      "tr": "Hayır, numaram yoktu.",
+      "accepted": [
+       "Nein, ich hatte keine Nummer.",
+       "Nein, leider nicht.",
+       "Ja, ich hatte die Nummer.",
+       "Nein, ich hatte seine Nummer nicht."
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "**keine Nummer** doğru."
+     },
+     {
+      "de": "Nein, ich hatte kein Nummer.",
+      "tr": "Hayır, numaram yoktu.",
+      "accepted": [
+       "Nein, ich hatte kein Nummer.",
+       "Ich hatte kein Nummer."
+      ],
+      "sonraki": "n2e",
+      "uygun": false,
+      "geri_bildirim_tr": "**die Nummer** dişil: **keine Nummer**."
      }
     ]
    },
@@ -1318,8 +1473,9 @@
    },
    { "id": "m1:39:o5", "k": "guided_response", "situation_tr": "Bir komşun panodaki notu okumadı ve sana soruyor.", "prompt_de": "Funktioniert die Heizung wieder?",
      "accepted": ["Ja, sie funktioniert wieder.", "Ja, die Heizung funktioniert wieder.", "Ja, jetzt funktioniert sie wieder.", "Ja. Aber die Waschmaschine ist noch kaputt.", "Ja, die Heizung ist okay.", "Ja, sie funktioniert jetzt wieder.", "Ja, jetzt wieder."] },
-   { "id": "m1:39:o6", "k": "guided_response", "situation_tr": "Komşun teknisyenin ne zaman geleceğini soruyor.", "prompt_de": "Wann kommt der Techniker?",
-     "accepted": ["Am Montag um zehn Uhr.", "Er kommt am Montag um zehn.", "Am Montag um zehn.", "Der Techniker kommt am Montag um zehn Uhr.", "Montag, zehn Uhr.", "Er kommt am Montag um zehn Uhr."] }
+   { "id": "m1:39:o6", "k": "guided_response", "situation_tr": "Komşun teknisyeni soruyor. Ona teknisyenin ne zaman geldiğini söyle, sonra onun çamaşır makinesinin de bozuk olup olmadığını sor.", "prompt_de": "Wann kommt der Techniker?",
+        "accepted": ["Am Montag um zehn Uhr. Ist Ihre Waschmaschine auch kaputt?", "Er kommt am Montag um zehn. Ist Ihre Waschmaschine auch kaputt?", "Am Montag um zehn. Ist Ihre Waschmaschine auch kaputt?", "Der Techniker kommt am Montag um zehn Uhr. Ist Ihre Waschmaschine auch kaputt?", "Am Montag um zehn Uhr. Und Ihre Waschmaschine? Ist sie auch kaputt?", "Am Montag um zehn kommt ein Techniker. Ist Ihre Waschmaschine auch kaputt?"],
+        "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Ist Ihre … auch kaputt?**" }
   ],
   "yazma": {
    "gorev_tr": "Komşuna kısa bir mesaj yaz: hafta sonu ne bozuktu, neyin yoktu?",
@@ -1506,17 +1662,18 @@
   "serbest_konus": [
     {
       "id": "m1:39:k1",
-      "durum_tr": "Pazartesi molası. Bir iş arkadaşın hafta sonunun nasıl geçtiğini soruyor. Hafta sonu senin evinde su yoktu ve kalorifer bozuktu.",
-      "gorev_tr": "Hafta sonunun nasıl geçtiğini söyle. Sonra evinde suyun olmadığını söyle. En sonda kaloriferin bozuk olduğunu söyle.",
-      "soru_de": "Na, wie war dein Wochenende?",
+      "durum_tr": "Hafta sonu evinde su yoktu ve kalorifer bozuktu. Pazartesi sabahı merdivende Pichler Bey'i görüyorsun.",
+      "gorev_tr": "Ona evinde suyun olmadığını ve kaloriferin bozuk olduğunu söyle. Sonra kaloriferin şimdi çalışıp çalışmadığını sor.",
+      "soru_de": "Guten Morgen! Alles gut bei Ihnen?",
+      "konusan": "ch:pichler",
       "en_az_cumle": 3,
       "hedefler": [
-        {"id": "h1", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Das Wochenende war ___.", "Es war ___.", "Nicht so gut."]},
-        {"id": "h2", "tr": "neyin olmadığını söyle", "kaliplar": ["Ich hatte kein ___.", "Ich hatte keine ___.", "Ich hatte ___."]},
-        {"id": "h3", "tr": "neyin bozuk olduğunu söyle", "kaliplar": ["Die ___ war kaputt.", "Der ___ war kaputt.", "___ war kaputt."]}
+        {"id": "h1", "tr": "neyin olmadığını söyle", "kaliplar": ["Ich hatte kein ___.", "Ich hatte keine ___.", "Am Wochenende hatte ich kein ___."]},
+        {"id": "h2", "tr": "neyin bozuk olduğunu söyle", "kaliplar": ["Die ___ war kaputt.", "Der ___ war kaputt.", "___ war kaputt."]},
+        {"id": "h3", "tr": "şimdi çalışıp çalışmadığını sor", "kaliplar": ["Funktioniert ___ jetzt?", "Funktioniert ___ wieder?", "Geht ___ jetzt?"]}
       ],
-      "ornek_de": "Das Wochenende war nicht so gut. Ich hatte kein Wasser. Die Heizung war kaputt.",
-      "ornek_tr": "Hafta sonu pek iyi değildi. Suyum yoktu. Kalorifer bozuktu."
+      "ornek_de": "Am Wochenende hatte ich kein Wasser. Die Heizung war kaputt. Funktioniert sie jetzt?",
+      "ornek_tr": "Hafta sonu suyum yoktu. Kalorifer bozuktu. Şimdi çalışıyor mu?"
     },
     {
       "id": "m1:39:k2",

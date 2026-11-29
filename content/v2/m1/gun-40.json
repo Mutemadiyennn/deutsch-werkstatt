@@ -1079,7 +1079,7 @@
        "Ja, die habe ich, danke!",
        "Die habe ich. Danke!"
       ],
-      "sonraki": "n5",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve doğal."
      },
@@ -1091,7 +1091,7 @@
        "Alles klar, ich bringe sie mit.",
        "Ja, ich bringe sie mit."
       ],
-      "sonraki": "n5",
+      "sonraki": "n3a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **mit** en sona gider."
      },
@@ -1149,6 +1149,131 @@
       "sonraki": "n4",
       "uygun": false,
       "geri_bildirim_tr": "Frau Huber kartı getirmeni istiyor. **Ich bringe sie mit** de."
+     }
+    ]
+   },
+   {
+    "id": "n3a",
+    "de": "Und was haben Sie? Was tut weh?",
+    "tr": "Peki neyiniz var? Neresi ağrıyor?",
+    "secenekler": [
+     {
+      "de": "Mein Rücken tut sehr weh.",
+      "tr": "Sırtım çok ağrıyor.",
+      "accepted": [
+       "Mein Rücken tut sehr weh.",
+       "Mir tut der Rücken sehr weh.",
+       "Der Rücken tut mir sehr weh.",
+       "Mein Kopf tut sehr weh."
+      ],
+      "sonraki": "n3b",
+      "uygun": true,
+      "geri_bildirim_tr": "Ağrıyı **tut … weh** ile söyledin."
+     },
+     {
+      "de": "Ich habe Rücken weh.",
+      "tr": "Sırtım ağrıyor.",
+      "accepted": [
+       "Ich habe Rücken weh.",
+       "Ich habe Kopf weh."
+      ],
+      "sonraki": "n3a",
+      "uygun": false,
+      "geri_bildirim_tr": "Almancada **Mein Rücken tut weh** ya da **Mir tut der Rücken weh** dersin."
+     }
+    ]
+   },
+   {
+    "id": "n3b",
+    "de": "Gut. Wann sind Sie dann da?",
+    "tr": "Tamam. O zaman kaçta burada olursunuz?",
+    "secenekler": [
+     {
+      "de": "Ich bin um zehn nach drei da.",
+      "tr": "Üçü on geçe oradayım.",
+      "accepted": [
+       "Ich bin um zehn nach drei da.",
+       "Um zehn nach drei.",
+       "Um fünfzehn Uhr zehn.",
+       "Ich komme um zehn nach drei."
+      ],
+      "sonraki": "n3c",
+      "uygun": true,
+      "geri_bildirim_tr": "On dakika geç: **zehn nach drei**."
+     },
+     {
+      "de": "Ich bin um zehn vor drei da.",
+      "tr": "Üçe on kala oradayım.",
+      "accepted": [
+       "Ich bin um zehn vor drei da.",
+       "Um zehn vor drei."
+      ],
+      "sonraki": "n3b",
+      "uygun": false,
+      "geri_bildirim_tr": "Geç kalıyorsun: **vor** önce, **nach** sonra. **zehn nach drei** de."
+     }
+    ]
+   },
+   {
+    "id": "n3c",
+    "de": "Kommen Sie mit dem Bus oder zu Fuß?",
+    "tr": "Otobüsle mi geliyorsunuz, yürüyerek mi?",
+    "secenekler": [
+     {
+      "de": "Ich komme mit dem Bus.",
+      "tr": "Otobüsle geliyorum.",
+      "accepted": [
+       "Ich komme mit dem Bus.",
+       "Mit dem Bus.",
+       "Ich gehe zu Fuß.",
+       "Zu Fuß. Der Bus kommt nicht."
+      ],
+      "sonraki": "n3d",
+      "uygun": true,
+      "geri_bildirim_tr": "Açık bir cevap."
+     },
+     {
+      "de": "Ich komme mit Bus.",
+      "tr": "Otobüsle geliyorum.",
+      "accepted": [
+       "Ich komme mit Bus.",
+       "Mit Bus."
+      ],
+      "sonraki": "n3c",
+      "uygun": false,
+      "geri_bildirim_tr": "**mit dem Bus** dersin."
+     }
+    ]
+   },
+   {
+    "id": "n3d",
+    "de": "Oder möchten Sie lieber morgen kommen? Morgen um neun geht auch.",
+    "tr": "Ya da yarın gelmeyi mi tercih edersiniz? Yarın dokuzda da olur.",
+    "secenekler": [
+     {
+      "de": "Nein, danke. Heute um zehn nach drei ist gut.",
+      "tr": "Hayır, teşekkürler. Bugün üçü on geçe iyi.",
+      "accepted": [
+       "Nein, danke. Heute um zehn nach drei ist gut.",
+       "Nein, danke. Heute geht es.",
+       "Nein, heute ist gut. Ich komme um zehn nach drei.",
+       "Ja, lieber morgen um neun.",
+       "Ja, morgen um neun geht gut."
+      ],
+      "sonraki": "n5",
+      "uygun": true,
+      "geri_bildirim_tr": "Kararını açık söyledin."
+     },
+     {
+      "de": "Nein, heute ich komme.",
+      "tr": "Hayır, bugün geliyorum.",
+      "accepted": [
+       "Nein, heute ich komme.",
+       "Heute ich komme um zehn nach drei."
+      ],
+      "sonraki": "n3d",
+      "uygun": false,
+      "geri_bildirim_tr": "**heute** ile başlarsan **komme** hemen arkasından gelir: **Heute komme ich.**"
      }
     ]
    },
@@ -1224,20 +1349,9 @@
      4
     ]
    },
-   {
-    "id": "m1:40:o4",
-    "k": "guided_response",
-    "situation_tr": "Derya randevunu soruyor. Mesaja göre cevap ver.",
-    "prompt_de": "Wann ist dein Termin beim Hausarzt?",
-    "accepted": [
-     "Am Freitag um fünfzehn Uhr.",
-     "Mein Termin ist am Freitag um fünfzehn Uhr.",
-     "Am Freitag um 15 Uhr.",
-     "Am Freitag, um drei.",
-     "Der Termin ist am Freitag um drei Uhr."
-    ],
-    "why_tr": "Önce gün, sonra saat: **am Freitag um fünfzehn Uhr**."
-   },
+   { "id": "m1:40:o4", "k": "guided_response", "situation_tr": "Derya cuma saat üçte birlikte çalışmayı öneriyor. Randevun yüzünden olmadığını söyle: neden?", "prompt_de": "Am Freitag um drei arbeiten wir zusammen. Geht das?",
+        "accepted": ["Nein, leider nicht. Am Freitag um drei habe ich einen Termin beim Hausarzt.", "Leider nicht. Am Freitag um fünfzehn Uhr habe ich einen Termin.", "Nein, am Freitag um drei habe ich einen Termin beim Hausarzt.", "Nein, das geht leider nicht. Ich habe einen Termin beim Hausarzt.", "Leider nicht. Ich habe am Freitag um drei einen Termin beim Hausarzt.", "Nein, am Freitag habe ich um drei einen Termin."],
+        "why_tr": "Mektup **Ihr Termin** diyor; sen kendin için **ich habe einen Termin** dersin." },
    { "id": "m1:40:o6", "k": "guided_response", "situation_tr": "Arkadaşın randevunun ne zaman olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Wann ist dein Termin?",
      "accepted": ["Am Freitag um fünfzehn Uhr.", "Mein Termin ist am Freitag um fünfzehn Uhr.", "Am Freitag um drei.", "Freitag um fünfzehn Uhr.", "Er ist am Freitag um drei Uhr."] },
    { "id": "m1:40:o7", "k": "guided_response", "situation_tr": "Arkadaşın randevu için neye ihtiyacın olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was brauchst du für den Termin?",
