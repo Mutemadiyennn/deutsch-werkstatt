@@ -1,25 +1,34 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
-import { kabulNorm, kabulTekilDenetle, sisenKabuller, tekilSay } from "./kabulTekil.ts";
+import { kabulTekilDenetle, sisenKabuller, tekilSay } from "./kabulTekil.ts";
 
-describe("kabul tekilliği (PM: normalize edilince aynı kabuller tek sayılır)", () => {
-  it("noktalama ve büyük/küçük harf farkı tek sayılır; sözcük sırası farkı ayrı", () => {
-    expect(kabulNorm("Ist Ihr Vater auch krank?")).toBe(kabulNorm("ist Ihr Vater auch krank"));
+describe("kabul tekilliği (PM: normalize edilince aynı kabuller tek sayılır; D-064 kapsamı)", () => {
+  it("değerlendiricinin norm()'u: noktalama, harf, ümlaut, ß/ss, kesme işareti, rakam/sözcük tek sayılır; sözcük sırası ayrı", () => {
     expect(tekilSay(["Ist Ihr Vater auch krank?", "ist Ihr Vater auch krank?", "Ist Ihr Vater auch krank!"])).toBe(1);
+    expect(tekilSay(["Ich heiße Ana.", "Ich heisse Ana.", "ich heiße ana"])).toBe(1);
+    expect(tekilSay(["Übermorgen.", "Uebermorgen.", "übermorgen"])).toBe(1);
+    expect(tekilSay(["Um 6 Uhr.", "Um sechs Uhr.", "um sechs uhr"])).toBe(1);
+    expect(tekilSay(["Wie geht's?", "Wie gehts?", "wie geht's"])).toBe(1);
     expect(tekilSay(["Wir hätten gern die Rechnung.", "Die Rechnung hätten wir gern.", "Wir hätten gern die Rechnung!"])).toBe(2);
   });
-  it("ham ≥ 3 ama tekil < 3 olan madde bulunur; iç içe nesnede de", () => {
-    const v = { maddeler: [{ id: "a", accepted: ["X y.", "x y", "X Y!"] }, { id: "b", accepted: ["a b", "b a", "a c"] }, { id: "c", accepted: ["k", "k."] }], ic: { x: [{ accepted: ["Q.", "q", "Q?"] }] } };
-    const s = sisenKabuller(v, "f.json");
-    expect(s.map((x) => [x.id, x.tekil, x.ham])).toEqual([["a", 1, 3], [".ic.x[0]", 1, 3]]);
+  it("yalnız D-064 üretim maddeleri: tr_de, transform, cevap ver, görev cümlesi, build; seçenek, form alanı, sıraya koy, dikte, boşluk sayılmaz", () => {
+    const v = {
+      maddeler: [
+        { id: "t", k: "tr_de", accepted: ["X y.", "x y", "X Y!"] },
+        { id: "o", k: "order", accepted: ["A b c.", "a b c", "A b c!"] },
+        { id: "d", k: "listen_and_respond", audio_de: "Um 6 Uhr.", accepted: ["Um 6 Uhr.", "um sechs Uhr", "Um sechs Uhr."] },
+        { id: "g", k: "gap", de: "Ich ___.", accepted: ["bin", "Bin", "bin."] }
+      ],
+      halkalar: [{ gorev_cumleleri: [{ de: "Q.", accepted: ["Q.", "q", "Q?"] }] }],
+      prova: { dugumler: [{ secenekler: [{ accepted: ["Termin!", "Termin.", "termin"] }] }] },
+      kisimlar: [{ maddeler: [{ alanlar: [{ id: "familienname", accepted: ["Kowalski", "kowalski", "KOWALSKI"] }] }] }]
+    };
+    expect(sisenKabuller(v, "f.json").map((x) => [x.id, x.tekil, x.ham])).toEqual([["t", 1, 3], [".halkalar[0].gorev_cumleleri[0]", 1, 3]]);
   });
-  it("dikte ve boşluk sayılmaz (kabuller yazım biçimi, tek doğru cevap)", () => {
-    const v = { dikte: [{ id: "d1", de: "Bis ___!", accepted: ["Montag", "montag", "Montag."] }], m: [{ id: "s1", k: "listen_and_respond", audio_de: "Guten Tag.", accepted: ["Guten Tag.", "guten tag", "Guten Tag"] }] };
-    expect(sisenKabuller(v, "f.json")).toEqual([]);
-  });
-  it("gerçek içerikte çalışır ve sayı verir (uyarı; hata değil)", () => {
-    const r = kabulTekilDenetle(join(import.meta.dirname, "../v2"));
-    expect(r.sisen.length).toBeGreaterThan(0);
-    expect(r.uyarilar).toHaveLength(1);
+  it("gerçek içerikte çalışır: en çok bir özet uyarı; --strict'te madde başına satır", () => {
+    const kok = join(import.meta.dirname, "../v2");
+    const r = kabulTekilDenetle(kok);
+    expect(r.uyarilar.length).toBeLessThanOrEqual(1);
+    expect(kabulTekilDenetle(kok, true).uyarilar.length).toBe(r.sisen.length ? r.sisen.length + 1 : 0);
   });
 });

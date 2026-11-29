@@ -37,7 +37,7 @@ if (bos.length) {
 const tespit = tespitYukle(c.dir ?? join(ROOT, "content/v2"));
 if (tespit) { c.errors.push(...tespit.hata); c.warnings.push(...tespit.uyari); }
 // PM (sıraya koy kabul taraması md. c): normalize edilince aynı kabuller tek sayılır — önce uyarı
-c.warnings.push(...kabulTekilDenetle(join(ROOT, "content/v2")).uyarilar);
+c.warnings.push(...kabulTekilDenetle(join(ROOT, "content/v2"), process.argv.includes("--strict")).uyarilar);
 for (const w of c.warnings) console.log("  uyarı:", w);
 for (const e of c.errors) console.log("  HATA:", e);
 console.log(
