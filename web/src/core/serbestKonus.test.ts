@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PROFIL_YUVALARI, SerbestKonus, toks } from "@dw/shared";
-import { bosYuvalar, degerlendir, gizle, ornekCoz } from "./serbestKonus.ts";
+import { bosYuvalar, degerlendir, gizle, ornekCoz, type ProfilDegerleri } from "./serbestKonus.ts";
+import { cumleler } from "./okuma.ts";
 import { konusmaEkle, konusmaSay } from "./konusma.ts";
 
 const k = SerbestKonus.parse({
@@ -98,5 +101,76 @@ describe("konuşma kaydı (karar 4)", () => {
     const r = konusmaEkle(undefined, t, { id: "a", gun: 3, sesli: true });
     expect(konusmaSay(r, yarin)).toEqual({ sesli: 0, yazili: 0 });
     expect(konusmaEkle(r, yarin, { id: "b", gun: 4, sesli: true }).adimlar).toHaveLength(1);
+  });
+});
+
+describe("O-1b md. 3: yuva cümle sınırını ve sonraki hedefin başını yutmaz (dilbilimci bulgusu)", () => {
+  const ikram = SerbestKonus.parse({
+    id: "m1:09:k1", durum_tr: "…", gorev_tr: "…",
+    hedefler: [
+      { id: "h1", tr: "hediyeyi ver", kaliplar: ["Das ist für dich, ___!", "Für dich, ___!", "Das ist für dich, ___."], yuva: "name" },
+      { id: "h2", tr: "çay ikram et", kaliplar: ["Möchtest du Tee?", "Möchtest du einen Tee?", "Tee?"] }
+    ],
+    ornek_de: "Das ist für dich, {name}! Möchtest du Tee?", ornek_tr: "…"
+  });
+  const tanis = SerbestKonus.parse({
+    id: "m1:09:k2", durum_tr: "…", gorev_tr: "…",
+    hedefler: [
+      { id: "h1", tr: "memnun ol", kaliplar: ["Freut mich, ___!", "Freut mich, ___.", "Sehr erfreut, ___."], yuva: "name" },
+      { id: "h2", tr: "adını söyle", kaliplar: ["Ich heiße ___.", "Mein Name ist ___.", "Ich bin ___."], yuva: "name" }
+    ],
+    ornek_de: "Freut mich, …! Ich heiße {name}.", ornek_tr: "…"
+  });
+  const tamam = (k: SerbestKonus, p: string) => degerlendir(k, [p]).hedefler.map((h) => h.tamam);
+  it("noktalamasız döküm: yuva sonraki hedefin ilk sözcüğünü yutmaz", () => {
+    expect(tamam(ikram, "das ist für dich möchtest du tee")).toEqual([false, true]);
+    expect(tamam(tanis, "freut mich ich heiße Ali")).toEqual([false, true]);
+  });
+  it("noktalamalı metin: yuva cümle sonunu geçmez", () => {
+    expect(tamam(ikram, "Das ist für dich. Möchtest du Tee?")).toEqual([false, true]);
+    expect(tamam(ikram, "Das ist für dich. Bis morgen.")).toEqual([false, false]);
+    expect(tamam(tanis, "Freut mich. Ich heiße Ali.")).toEqual([false, true]);
+  });
+  it("yuva doluysa iki hedef de sayılır", () => {
+    expect(tamam(ikram, "Das ist für dich, Mila! Möchtest du Tee?")).toEqual([true, true]);
+    expect(tamam(ikram, "das ist für dich mila möchtest du tee")).toEqual([true, true]);
+    expect(tamam(tanis, "Freut mich, Mila! Ich heiße Ali.")).toEqual([true, true]);
+  });
+  it("gizleme de cümle sonunda durur (sonraki cümle maskelenmez)", () => {
+    expect(gizle("Das ist für dich. Bis morgen.", {}, ikram)).toBe("Das ist für dich. Bis morgen.");
+    expect(gizle("Das ist für dich, Mila! Bis morgen.", {}, ikram)).toBe("Das ist für dich, […]! Bis morgen.");
+  });
+  it("kalıbın kendi iç noktalaması noktalamasız dökümde de eşleşir", () => {
+    const k = SerbestKonus.parse({ id: "m1:09:k3", durum_tr: "…", gorev_tr: "…", hedefler: [
+      { id: "h1", tr: "anlamadım de", kaliplar: ["Wie bitte? Ich verstehe nicht.", "Wie bitte?", "Noch einmal, bitte."] },
+      { id: "h2", tr: "sor", kaliplar: ["Und du? Ist das dein ___?", "Ist das dein ___?", "Dein ___?"] }], ornek_de: "Wie bitte?", ornek_tr: "…" });
+    expect(degerlendir(k, ["wie bitte ich verstehe nicht und du ist das dein Hund"]).tamam).toBe(2);
+    expect(degerlendir(k, ["Wie bitte? Ich verstehe nicht. Und du? Ist das dein Hund?"]).tamam).toBe(2);
+  });
+});
+
+describe("inceleme #316 P1-1 / #309 P2-3: gerçek içerikte örnek cevap bütün hedefleri tutar (108 madde × 2 profil × 3 biçim)", () => {
+  const dir = join(__dirname, "../../../content/v2/m1");
+  const maddeler = readdirSync(dir).filter((f) => /^gun-\d+\.json$/.test(f))
+    .flatMap((f) => ((JSON.parse(readFileSync(join(dir, f), "utf8")).serbest_konus ?? []) as unknown[]).map((x) => SerbestKonus.parse(x)));
+  const PROFILLER: Record<string, ProfilDegerleri> = { bos: {}, dolu: { name: "Mila", ulke: "Polen", sehir: "Rosenheim", yas: "35", diller: "Polnisch", meslek: "Krankenpfleger", hobi: "Schach", aile: "verheiratet" } };
+  const bicimler = (s: string): Record<string, string[]> => ({
+    noktali: [s],
+    noktalamasiz: [s.replace(/[.,!?;:„“"»«]/g, " ").replace(/\s+/g, " ").trim().toLowerCase()],
+    parcali: cumleler(s)
+  });
+  it("madde sayısı tarama için yeterli", () => { expect(maddeler.length).toBeGreaterThanOrEqual(100); });
+  const kosular = maddeler.flatMap((k) => Object.entries(PROFILLER).flatMap(([pa, p]) => Object.entries(bicimler(ornekCoz(k.ornek_de, p))).map(([ba, parcalar]) => [`${k.id} ${pa} ${ba}`, k, parcalar] as const)));
+  it("bütün koşularda bütün hedefler tutar", () => {
+    const kacan = kosular.filter(([, k, parcalar]) => degerlendir(k, parcalar).tamam !== k.hedefler.length).map(([ad, k, parcalar]) => `${ad}: ${degerlendir(k, parcalar).hedefler.filter((h) => !h.tamam).map((h) => h.id)} ← ${parcalar.join(" | ")}`);
+    expect(kosular.length).toBeGreaterThanOrEqual(600);
+    expect(kacan).toEqual([]);
+  });
+  it("inceleme vakaları: olumsuz cümle olumlu hedefe yazılmaz; noktalamasız adla yaş", () => {
+    const k2 = maddeler.find((k) => k.id === "m1:01:k2")!;
+    const r = degerlendir(k2, ["Nein, Donnerstag geht nicht."]).hedefler;
+    expect(r[0]!.tamam).toBe(true); expect(r[1]!.tamam).toBe(false);
+    const k46 = maddeler.find((k) => k.id === "m1:46:k1")!;
+    expect(degerlendir(k46, ["ich heiße ali ich bin 35 jahre alt"]).hedefler[0]!.tamam).toBe(true);
   });
 });
