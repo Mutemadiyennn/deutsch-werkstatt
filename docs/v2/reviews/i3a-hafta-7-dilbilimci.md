@@ -4,19 +4,19 @@ Yalnız eklenen/değişen içerik incelendi: 9 okuma sesli sorusu (43:o7, 44:o8,
 Değerlendirici ile sınama: her yeni sıra ve soru için 3–7 doğal öğrenci cevabı `eslestir` (prova) ve `drillVerdict` (okuma) ile, yazılı ve sesli kipte koşuldu.
 
 ## Gerçek üretim mi?
-Ölçüt: cevap balonda/metinde görünen 1–3 sözcüğün okunmasıyla veriliyorsa **okunarak**; kişi, olumsuzluk, hâl, söz dizimi değişiyorsa ya da yeni/kendi bilgisi gerekiyorsa **gerçek**; en kısa kabul edilen yol okumaysa **belirsiz**.
+Ölçüt: **okunarak** = cevap balonda görünen seçeneklerden biri ya da 1–3 sözcük; **belirsiz (yankı)** = "Ja/Nein + sorunun sözcükleri", yalnız du/Sie → ich ve fiil çekimi değişiyor ("Haben Sie Durst?" → "Ja, ich habe Durst."); **gerçek** = yeni/kendi bilgisi, hesap, olumsuzluk, hâl ya da söz dizimi değişimi, iki bilginin birleşmesi. (Aynı ölçü 6. hafta raporunda.)
 
 | grup | gerçek | okunarak | belirsiz |
 |---|---|---|---|
 | okuma soruları (9) | 9 (hepsi kişi dönüşümü; 43:o7, 44:o8, 47:o6, 49:o5 iki bilgiyi birleştiriyor) | 0 | 0 |
-| 43 n4a–n4f | 5 | 0 | 1 (n4a: "Nur der Kopf?" → "Ja, nur der Kopf." kabul) |
-| 44 n1a–n1f | 5 | 1 (n1e: "am Morgen oder am Nachmittag?" seçenekler balonda) | 0 |
-| 45 n5a–n5f | 4 | 1 (n5c: fiyat balonda yazılı, "zwölf/zwanzig" dinleme farkı görünür metinle boşa düşüyor) | 1 (n5d: "Nein, danke.") |
-| 46 n8c–n8e | 2 | 1 (n8d: "Um neun oder um elf?") | 0 |
+| 43 n4a–n4f | 4 | 0 | 2 (n4a "Ja, nur der Kopf.", n4c yankı) |
+| 44 n1a–n1f | 3 | 1 (n1e: "am Morgen oder am Nachmittag?" seçenekler balonda) | 2 (n1b, n1f yankı) |
+| 45 n5a–n5f | 4 | 1 (n5c: fiyat balonda yazılı; zwölf/zwanzig dinleme farkı görünen metinle boşa düşüyor) | 1 (n5d "Nein, danke.") |
+| 46 n8c–n8e | 1 | 1 (n8d: "Um neun oder um elf?") | 1 (n8c yankı) |
 | 47 n3a–n3f | 6 | 0 | 0 |
-| 48 n3a–n3f | 6 | 0 | 0 |
-| 49 n2c–n2h | 6 | 0 | 0 |
-| **toplam (48)** | **43** | **3** | **2** |
+| 48 n3a–n3f | 4 | 0 | 2 (n3c, n3f yankı) |
+| 49 n2c–n2h | 5 | 0 | 1 (n2e yankı) |
+| **toplam (48)** | **36** | **3** | **9** |
 
 Not: hazırlıkta uygun cevapların hepsi birebir dinletiliyor; konuşmadaki üretim çoğunlukla "iki dakika önce duyduğunu hatırla + soruya uydur" düzeyinde.
 
