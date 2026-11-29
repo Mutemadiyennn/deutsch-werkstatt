@@ -477,18 +477,31 @@ def akis_adim(pg):
                 yanlis = pg.locator(".akis-soru button.opt:not([data-right])"); yanlis.nth(RNG.randrange(yanlis.count())).click()
             tur = "secmeli"
         else:
+            # boşluklu soru (gap, sep_perfekt…): beklenen, kartın örnek cümlesindeki çekimli biçimdir (sözlük biçimi değil; D-2a araç notu)
+            gor = metin(pg, ".akis-soru .de-lg")
+            if "___" in gor:
+                desen = re.compile(r"\s*(.+?)\s*".join(re.escape(x.strip()) for x in gor.strip().split("___")), re.I)
+                adaylar = []
+                for c in [e.get("de", "") for e in l.get("examples", []) or []] + [f.get("de", "").replace("___", f.get("answer", "")) for f in l.get("forms", []) or []]:
+                    m = desen.fullmatch(c.strip())
+                    if m: adaylar.append(" ".join(x.strip() for x in m.groups()))
+                if adaylar:  # en kısa eşleşme: "Ich bin ___." için "Ich bin heute sehr müde." değil "müde"
+                    de = min(adaylar, key=len); gerekli = toks(de); kes, sin = eksik_bul(gerekli); bil = not kes and not sin
+                else: ek["bosluk_bulunamadi"] = gor[:80]
             if var(pg, ".akis-soru [data-test=akis-yazarak]"): tikla(pg, ".akis-soru [data-test=akis-yazarak]")
             yaz_gonder(pg, ".akis-soru", de if bil else "bilmiyorum"); tur = "uretim"
         bekle(pg, lambda: var(pg, ".akis-soru [data-test=next]"), 5)
-        ok = var(pg, ".akis-soru .feedback.ok, .akis-soru [data-test=feedback].ok") or "Doğru" in metin(pg, ".akis-soru .actionbar")
+        # "Doğrusu:" başlığı da "Doğru" içerir: yalnız olumlu bant sayılır (D-2a araç notu)
+        ok = var(pg, ".akis-soru [data-test=feedback].ok")
         istem = metin(pg, ".akis-soru .card .de-lg") or metin(pg, ".akis-soru .kicker")
         yakala(pg, "ogretim")
         r = kaydet(tur, gq, cevap=("dogru" if ok else "REDDEDİLDİ") if bil else "bilmiyorum", istem=istem[:60], gerekli=gerekli, kesin=kes, sinirda=sin, yazilan=de if bil and tur == "uretim" else "", **ek)
         tikla(pg, ".akis-soru [data-test=next]"); return r
     if var(pg, "[data-test=akis-yer-tutucu]"):
         r = kaydet("diger", "akis-yer-tutucu", cevap="iskelet", **ek); tikla(pg, "[data-test=akis-devam]"); return r
-    # tanınmayan gövde: tek birincil düğme
-    r = kaydet("diger", "BILINMEYEN", cevap="?", metin=metin(pg, "[data-test=akis]")[:200], **ek)
+    # tanınmayan gövde: tek birincil düğme (ör. akis-dil-noktasi: ekrandaki Almanca öğretim sayılır; D-2a araç notu)
+    yakala(pg, "ogretim")
+    r = kaydet("diger", "akis-dil-noktasi" if var(pg, "[data-test=akis-dil-noktasi]") else "BILINMEYEN", cevap="?", metin=metin(pg, "[data-test=akis]")[:200], **ek)
     b = pg.locator("[data-test=akis] .actionbar .btn.primary").first
     if b.count() and b.is_enabled(): b.click()
     return r
@@ -541,6 +554,16 @@ def medya_adim(pg):
         yakala(pg, "ogretim"); r = kaydet("m-golge", "adim-golge", cevap="tekrarladı", cumle=metin(pg, "[data-test=adim-golge] .de-lg"), **ek); tikla(pg, "[data-test=adim-golge] [data-test=next]"); return r
     if adim == "dikte":
         dk = (bol.get("dikte") or [{}])[k_i]; sev = dk.get("seviye")
+        # uygulama basamağı uyarlayabilir (D-1 araç notu): basamak ekrandan, beklenen cevap e2e'nin data-cevap'ından
+        ekran_sev = next((x for x in ("kolay", "orta", "zor", "usta", "gercek") if var(pg, f"[data-test=dikte-{x}]")), sev)
+        if ekran_sev != sev:
+            cev_e = pg.get_attribute(f"[data-test=dikte-{ekran_sev}]", "data-cevap") or ""
+            ek["uyarlandi"] = f"{sev}->{ekran_sev}"
+            dk = {**dk, "seviye": ekran_sev}
+            if ekran_sev == "kolay": dk["opts"], dk["ans"] = [cev_e], 0
+            elif ekran_sev == "gercek": dk.setdefault("ornek_de", cev_e)
+            else: dk["accepted"] = [cev_e] + [x for x in dk.get("accepted", []) if x != cev_e]
+            sev = ekran_sev
         kap = f"[data-test=dikte-{sev}]"
         onceki = set(BILINEN); yakala(pg, "gorunum")
         c = cs.get(dk.get("cumle"), {}); ornek_yeni = None
@@ -573,9 +596,11 @@ def medya_adim(pg):
                     for w in toks(alt):
                         bk = pg.locator(f"{kap} [data-test=banka]:not([disabled])"); hit = None
                         for i in range(bk.count()):
-                            if (bk.nth(i).get_attribute("data-chip") or "").lower() == w: hit = i; break
+                            if PUNCT.sub("", (bk.nth(i).get_attribute("data-chip") or "")).lower() == w: hit = i; break
                         if hit is None: break
                         bk.nth(hit).click()
+                    # "Kontrol et" bütün taşlar seçilince açılır: eşleşmeyen taş kaldıysa sırayla eklenir (D-2a araç notu)
+                    while var(pg, f"{kap} [data-test=banka]:not([disabled])"): pg.locator(f"{kap} [data-test=banka]:not([disabled])").first.click()
                 else:
                     while var(pg, f"{kap} [data-test=banka]:not([disabled])"): pg.locator(f"{kap} [data-test=banka]:not([disabled])").first.click()
                 tikla(pg, f"{kap} [data-test=submit]")
