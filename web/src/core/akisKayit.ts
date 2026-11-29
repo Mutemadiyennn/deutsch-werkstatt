@@ -7,7 +7,8 @@
 import type { Adim, Durak, GunPlani } from "./akis.ts";
 
 /** `yol`: sonucun yazıldığı kart yolu adımın kipinden farklıysa (ör. `tekrar` adımında vadesi gelen yolun sorusu; D-1 P0-1) */
-export interface AdimSonucu { adim: string; kart: string; dogru: boolean; yol?: "passive" | "active" }
+/** `kanit: false`: "Benimki de aynı anlamda" beyanı — kart kaydına kanıt yazılmaz, `dogru: false` olduğu için halkada yakın tekrara girer (PM-185 P0-6) */
+export interface AdimSonucu { adim: string; kart: string; dogru: boolean; yol?: "passive" | "active"; kanit?: false }
 export interface AkisKaydi {
   surum: 1;
   plan: GunPlani;

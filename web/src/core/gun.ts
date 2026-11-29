@@ -21,6 +21,7 @@ export interface Adim { seans: SeansNo; tur: "bahce" | "ders" | "medya" | "prova
 export interface GunDurum { day: number; title_tr: string; adimlar: Adim[]; bitti: boolean; akis?: string;
   /** akış gününün gün sonu durağı (PM-191 md. 1 kararı): "tamam" yapıldı; "bekliyor" yapılmadı (eski kuralla kapanmış günde isteğe bağlı telafi) */
   gunSonu?: "tamam" | "bekliyor"; /** PM-114 B: başlangıçtan önceki, bitmemiş gün (yolda geçilmiş sayılır, "tamam" değil) */ atlandi?: boolean;
+  /** #345: "Bu haftayı biliyorum" ile sınavla geçilen, gerçekten bitmemiş gün (yolda geçilmiş sayılır; tik değil, ayrı işaret) */ sinavla?: boolean;
   /** akış gününde öğrencinin akıştaki yeri (BAŞLA bu düğümde durur, akışı açar; PM-148 [ANA-T] md. 2, DENETİM-1 P1-5) */
   akisKonum?: AkisKonum }
 /** Akış kaydının Bugün/Yol için özeti (cihazdaki `akis:<gün>`; plan bütünüyle yüklenmez, durakların kimliği ve türü yeter) */
@@ -261,8 +262,10 @@ export function haftaBitti(hafta: number, days: number[], gunBitti: ReadonlySet<
   return g.length > 0 && g.every((d) => gunBitti.has(d));
 }
 /** Yolda yüklenmemiş günün yerine geçen özet (önceki hafta: bitti; sonraki hafta: kilitli). Adımı yoktur.
- *  `atlandi` (PM-114 B): başlangıçtan önceki bitmemiş gün yolda geçilmiş sayılır (`bitti`), ekranda "atlandı" yazar. */
-export const gunOzeti = (day: number, title_tr: string, bitti: boolean, atlandi = false): GunDurum => ({ day, title_tr: isaretsiz(title_tr), adimlar: [], bitti: bitti || atlandi, ...(atlandi ? { atlandi } : {}) });
+ *  `atlandi` (PM-114 B): başlangıçtan önceki bitmemiş gün yolda geçilmiş sayılır (`bitti`), ekranda "atlandı" yazar.
+ *  `sinavla` (#345): sınavla geçilen bitmemiş gün de yolda geçilmiş sayılır, ekranda "sınavla geçildi" yazar (gerçek bitiş önce gelir). */
+export const gunOzeti = (day: number, title_tr: string, bitti: boolean, atlandi = false, sinavla = false): GunDurum => ({ day, title_tr: isaretsiz(title_tr), adimlar: [], bitti: bitti || atlandi || sinavla,
+  ...(!bitti && sinavla ? { sinavla: true } : atlandi ? { atlandi } : {}) });
 /** Haftalara böl: her haftanın günleri ve durumu (`simdi`: şimdiki günün haftası) */
 export function haftalara<T extends { day: number; durum: "bitti" | "simdi" | "kilitli" }>(gunler: T[]): { hafta: number; gunler: T[]; durum: "bitti" | "simdi" | "kilitli" }[] {
   const m = new Map<number, T[]>();
