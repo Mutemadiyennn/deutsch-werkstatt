@@ -1240,7 +1240,7 @@
        "Ja, bitte. Wie immer.",
        "Guten Morgen! Ja, wie immer.", "Ja, gern."
       ],
-      "sonraki": "n1a",
+      "sonraki": "n2",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Kısa ve net."
      },
@@ -1253,7 +1253,7 @@
        "Guten Morgen! Zwei Semmeln und ein Brot, bitte.",
        "Ja, bitte. Zwei Semmeln und ein Brot."
       ],
-      "sonraki": "n1a",
+      "sonraki": "n2",
       "uygun": true,
       "geri_bildirim_tr": "Olur. Siparişini kendin de söyledin."
      },
@@ -1271,7 +1271,6 @@
      }
     ]
    },
-   {"id": "n1a", "de": "Nur zwei Semmeln heute? Oder mehr?", "tr": "Bugün yalnızca iki küçük ekmek mi? Yoksa daha fazla mı?", "secenekler": [{"de": "Nur zwei, bitte.", "tr": "Yalnızca iki, lütfen.", "accepted": ["Nur zwei, bitte.", "Heute nur zwei.", "Heute drei, bitte.", "Nur zwei Semmeln, bitte."], "sonraki": "n2", "uygun": true, "geri_bildirim_tr": "Doğru. **nur** yalnızca demek."}, {"de": "Nur zwei Semmel, bitte.", "tr": "Yalnızca iki küçük ekmek, lütfen.", "accepted": ["Nur zwei Semmel, bitte.", "Zwei Semmel."], "sonraki": "n1a", "uygun": false, "geri_bildirim_tr": "Birden çok: **zwei Semmeln**."}]},
    {
     "id": "n2",
     "de": "Die Semmeln kommen leider erst um acht. Jetzt ist es Viertel vor acht.",
@@ -1482,8 +1481,7 @@
     ],
     "why_tr": "Vaktin varsa **Ja, ich habe Zeit** dersin."
    },
-   {"id": "m1:08:o6", "k": "guided_response", "situation_tr": "Tobi soruyor: küçük ekmek hâlâ elli sent mi? Hayır de, yeni fiyatı söyle.", "prompt_de": "Kostet die Semmel noch fünfzig Cent?", "accepted": ["Nein, nicht mehr. Jetzt sechzig Cent.", "Nein, jetzt sechzig Cent.", "Nein, nicht mehr fünfzig. Jetzt sechzig.", "Nein, sechzig Cent."], "why_tr": "Artık değil: **nicht mehr**."},
-   {"id": "m1:08:o7", "k": "guided_response", "situation_tr": "Derya saat altıda geliyor. Saat altıda vaktin var mı? Kendi durumunu söyle.", "prompt_de": "Hast du um sechs Zeit?", "accepted": ["Ja, um sechs habe ich Zeit.", "Ja, ich habe um sechs Zeit.", "Nein, erst um sieben.", "Ja, klar."], "why_tr": "Saat başta olursa **habe ich**."}
+   {"id": "m1:08:o6", "k": "guided_response", "situation_tr": "Tobi soruyor: küçük ekmek hâlâ elli sent mi? Hayır de, yeni fiyatı söyle.", "prompt_de": "Kostet die Semmel noch fünfzig Cent?", "accepted": ["Nein, nicht mehr. Jetzt sechzig Cent.", "Nein, jetzt sechzig Cent.", "Nein, nicht mehr fünfzig. Jetzt sechzig.", "Nein, sechzig Cent."], "why_tr": "Artık değil: **nicht mehr**."}
   ]
  },
  "gun_sinavi": {
