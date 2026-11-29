@@ -5,7 +5,7 @@
 import { createContext, type ComponentChildren } from "preact";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Speed } from "@dw/shared";
-import { dugmeHizi, speak, stopSpeaking, listenOnce, sttAvailable, audioActive, STT_HATA_TR, sttHataMetni, konusanAta, konusanAdi, konusanKimi, adCevapMi } from "../services/speech.ts";
+import { dugmeHizi, stopSpeaking, gozcuyleCal, listenOnce, sttAvailable, audioActive, STT_HATA_TR, sttHataMetni, konusanAta, konusanAdi, konusanKimi, adCevapMi } from "../services/speech.ts";
 import { haptic } from "../services/haptics.ts";
 import { efekt, ustUsteDizi, ustUsteSay, xpUcur } from "../services/efekt.ts";
 import { Icon } from "./icons.tsx";
@@ -17,11 +17,16 @@ import { Mucevher } from "./solen.tsx";
 export function ListenButton({ text, speed = "normal", label = "Dinle", slowToggle = true, small = false, kim, sahne, metinGizli = false }: { text: string; /** erişilebilirlik etiketinde Almanca metin yok (cevabı ele vermesin; PM 7052062209 md. 4) */ metinGizli?: boolean; speed?: Speed; label?: string; slowToggle?: boolean; small?: boolean; /** konuşan: karakterin sabit sesi (PM-064) */ kim?: string; /** sahnedeki bütün konuşanlar: aynı sahnede iki kişi aynı sesi almasın (2. tur P1-B) */ sahne?: (string | undefined)[] }) {
   const [busy, setBusy] = useState<false | "n" | "s">(false);
   const [calmadi, setCalmadi] = useState(false);
-  // PM P0-8: bitiş olayı gelmezse düğme "çalıyor"da kalmaz: süre (en az 8 sn, uzun metinde metin boyuyla) dolunca durdurulur ve uyarılır
-  const play = async (s: Speed, k: "n" | "s") => { if (busy) { stopSpeaking(); setBusy(false); return; } setBusy(k); setCalmadi(false);
+  // PM P0-8 / inceleme #335 P1-1: gözcü (gozcuyleCal) sabit süre kullanmaz; beklenen süre × 2 + 4 sn, ilerledikçe yenilenir.
+  // "Ses çalınamadı" yalnız hiç ilerleme olayı gelmediyse; kullanıcı durdurunca ya da yeni çalma başlayınca uyarı yok.
+  // Hız D-129 düğme kuralıyla (dugmeHizi; #333)
+  const calNo = useRef(0);
+  const play = async (s: Speed, k: "n" | "s") => { if (busy) { calNo.current++; stopSpeaking(); setBusy(false); return; } setBusy(k); setCalmadi(false);
+    const no = ++calNo.current;
     const h = dugmeHizi(k === "s" ? "yavas" : "normal", text, s);
-    let doldu = false; const t = setTimeout(() => { doldu = true; stopSpeaking(); setBusy(false); setCalmadi(true); }, Math.max(8000, text.length * (k === "s" ? 260 : 140)));
-    try { await speak(text, "de", h.speed, h.kesin, kim && sahne ? konusanAta(sahne.some(Boolean) ? sahne.map(konusanKimi) : sahne).get(kim) ?? kim : kim, undefined, h.oran); } finally { clearTimeout(t); if (!doldu) setBusy(false); } };
+    const r = await gozcuyleCal(text, h.speed, kim && sahne ? konusanAta(sahne.some(Boolean) ? sahne.map(konusanKimi) : sahne).get(kim) ?? kim : kim, undefined, h.kesin, h.oran);
+    if (no !== calNo.current) return;   // bu düğmede durdurulmuş ya da yeniden başlatılmış: eski sonuç yeni çalmayı sıfırlamaz
+    setBusy(false); if (r === "calinamadi") setCalmadi(true); };
   return (
     <span class={`listen${small ? " sm" : ""}`} role="group" aria-label={label}>
       <button type="button" onClick={() => play(speed, "n")} aria-label={metinGizli ? label : `${label}: ${text}`} data-test="listen">{busy === "n" ? <Icon name="stop" /> : <Icon name="volume" />}</button>

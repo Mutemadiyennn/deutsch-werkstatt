@@ -334,11 +334,12 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
   if (lang === "de" && !kesin) speed = ilkHiz(text, speed);
   const yt = sesYolu() === "yerel" ? yerelTts() : undefined;
   if (!yt) speechSynthesis.cancel();
-  // açık kalmış tanıma oturumu seslendirmeyi susturur (PM P0-8)
-  else if (sttYolu() === "yerel" && !listening) await tanimaKapat();
+  // konuşma kimliği beklemeden önce alınır: tanıma kapanırken gelen durdurma bu konuşmayı da iptal eder (inceleme #335 P2)
   const iptalNo = ++konusmaNo;
   // yavaşın gerçek hızı: düğmenin istediği oran (dugmeHizi) ya da seçili kademe
   const yr = speed === "slow" ? (oran ?? RATE.slow) : RATE[speed];
+  // açık kalmış tanıma oturumu seslendirmeyi susturur (PM P0-8)
+  if (yt && sttYolu() === "yerel" && !listening) { await tanimaKapat(); if (iptalNo !== konusmaNo) return; }
   for (const seg of splitForSpeech(text, lang)) {
     const de = seg.lang === "de";
     const av = de && atama?.ses ? sesBul(atama.ses) : undefined;
@@ -360,7 +361,7 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
         if (iptalNo !== konusmaNo) return;
       }
       const dil = de ? "de-DE" : "tr-TR", hiz = de ? yr : 1, perde = de && atama ? atama.pitch : undefined;
-      if (yt) await soyleYerel(yt, parcalar[i]!, dil, v, hiz, perde);
+      if (yt) { if (await soyleYerel(yt, parcalar[i]!, dil, v, hiz, perde)) ilerle(); }
       else await soyle(parcalar[i]!, dil, v, hiz, perde);
     }
   }
@@ -379,6 +380,41 @@ async function soyleYerel(yt: YerelTts, text: string, lang: string, v: SpeechSyn
     return await Promise.race([konus, new Promise<boolean>((r) => setTimeout(() => r(false), sure))]);
   } finally { yerelAktif.delete(isaret); }
 }
+/**
+ * PM P0-8 / inceleme #335 P1-1 (PM kararı): Dinle düğmesinin gözcüsü. Sabit 8 sn yok: sınır = beklenen süre × 2 + 4 sn; beklenen süre
+ * speak'in gerçekten kullanacağı hızdan (ilk dinlemede başlangıç Yavaş ise yavaş) ve durak planından. Çalma ilerledikçe (tarayıcıda
+ * başlangıç/sözcük/bitiş olayı, kabukta parça bitişi) sınır yenilenir. Sınır dolarsa çalma durdurulur: hiç ilerleme olayı gelmediyse
+ * "calinamadi", geldiyse yalnız düğme sıfırlanır ("sifirlandi"). Başka bir çalma ya da durdurma gelirse gözcü bırakır ("durdu").
+ */
+const ilerlemeDinle = new Set<() => void>();
+const ilerle = () => { for (const f of ilerlemeDinle) f(); };
+export const MS_HARF = 70;
+export function beklenenSureMs(text: string, speed: Speed = "normal", kesin = false, oran?: number): number {
+  const t = sesMetni(text);
+  const s: Speed = !kesin && speed === "normal" && baslangic === "slow" && !calindi.has(t.trim()) ? "slow" : speed;
+  // yavaşın gerçek hızı: düğmenin oranı (dugmeHizi, D-129) ya da seçili kademe
+  const r = s === "slow" ? Math.min(oran ?? RATE.slow, RATE.slow) : RATE[s];
+  const plan = s === "slow" ? yavasParcalar(t, RATE.slow) : { parcalar: [t], araMs: 0 };
+  // tarayıcı yolunda yavaşlamayan seste gruplu okuma: en kötü durumda her sözcük arası bir durak
+  const duraklar = s === "slow" ? Math.max(plan.parcalar.length - 1, t.split(/\s+/).length - 1) * Math.max(plan.araMs, GRUP_ARA_MS) : 0;
+  return 2 * ((t.length * MS_HARF) / Math.min(1, r) + duraklar) + 4000;
+}
+export type GozcuSonuc = "bitti" | "calinamadi" | "sifirlandi" | "durdu";
+export function gozcuyleCal(text: string, speed: Speed = "normal", kim?: string | Atama, sinir?: number, kesin = false, oran?: number): Promise<GozcuSonuc> {
+  const sn = sinir ?? beklenenSureMs(text, speed, kesin, oran);
+  return new Promise<GozcuSonuc>((res) => {
+    let ilerledi = false, bitti = false, t: ReturnType<typeof setTimeout> | undefined;
+    const kapat = (x: GozcuSonuc) => { if (bitti) return; bitti = true; clearTimeout(t); ilerlemeDinle.delete(f); res(x); };
+    const kur = () => { clearTimeout(t); t = setTimeout(() => { if (konusmaNo !== no) return kapat("durdu"); stopSpeaking(); kapat(ilerledi ? "sifirlandi" : "calinamadi"); }, sn); };
+    const f = () => { if (konusmaNo !== no) return; ilerledi = true; kur(); };
+    ilerlemeDinle.add(f);
+    const p = speak(text, "de", speed, kesin, kim, undefined, oran);
+    const no = konusmaNo;   // speak kimliğini ilk await'ten önce alır
+    kur();
+    // parça güvenliği (soyleYerel) asılı parçayı bırakınca speak biter: hiçbir parça çalmadıysa yine "calinamadi"
+    void p.then(() => kapat(konusmaNo !== no ? "durdu" : ilerledi ? "bitti" : "calinamadi"), () => kapat("calinamadi"));
+  });
+}
 /** `speak` ya da `stopSpeaking` yeniden çağrılınca süren gruplu okuma kesilir */
 let konusmaNo = 0;
 function soyle(text: string, lang: string, v: SpeechSynthesisVoice | undefined, rate: number, pitch?: number): Promise<void> {
@@ -391,7 +427,8 @@ function soyle(text: string, lang: string, v: SpeechSynthesisVoice | undefined, 
     speakingN++;
     let fin = false;
     const done = () => { if (fin) return; fin = true; speakingN = Math.max(0, speakingN - 1); res(); };
-    u.onend = done; u.onerror = done;
+    u.onend = () => { ilerle(); done(); }; u.onerror = done;
+    u.onstart = ilerle; u.onboundary = ilerle;
     speechSynthesis.speak(u);
     // bazı tarayıcılar onend göndermez: güvenlik zaman aşımı (yavaşta süre uzar)
     setTimeout(done, Math.min(30000, 1500 + (text.length * 120) / Math.min(1, rate)));
