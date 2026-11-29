@@ -163,6 +163,10 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
   /** K-02: seçili kurs ünitesi (Yol'da haftası kilitli görünmez) */ kurs?: { hafta: number; unite: number } | null }) {
   const [acik, setAcik] = useState<Set<string>>(new Set());
   useEffect(() => { void yolSandiklari().then(setAcik); }, []);
+  const { index: ix } = useApp();
+  /** PM "Bu haftayı biliyorum": haftanın kapı sınavı pakette varsa kısa yol bağlantısı (kilitli ya da başlanmış, bitmemiş hafta) */
+  const kisayolVar = (h: number) => !!ix?.files.hafta?.[String(h)];
+  const kisayolBag = (h: number) => <a class="kisayol-bag small" href={`#/hafta/${h}/bil`} data-test={`kisayol-${h}`}>Bu haftayı biliyorum: sınavla geç</a>;
   // Bugün sekmesinde yalnızca bugünün günü (inceleme #108 2. tur P1-1): BAŞLA ilk ekranda; ekran dışındaysa ortaya kaydırılır
   const gosterilen = yalnizBugun ? plan.gunler.filter((g) => g.day === (plan.simdi?.day ?? plan.gunler.find((x) => x.durum !== "bitti")?.day ?? plan.gunler[plan.gunler.length - 1]?.day)) : plan.gunler;
   useEffect(() => {
@@ -214,6 +218,8 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
               <a class="rehber-btn" href={`#/rehber/${g.day}`} data-test={`rehber-${g.day}`} aria-label={`${g.day}. günün rehberi: hedef ve kelimeler`}>Rehber</a>
             </div>
             {bantAlti && yalnizBugun && <div class="bant-alti">{bantAlti}</div>}
+            {/* PM: Bugün'de "Bu haftayı biliyorum" yeşil kartın altında tek satır (BAŞLA birincil kalır) */}
+            {yalnizBugun && g.day === plan.simdi?.day && kisayolVar(haftaOf(g.day)) && <p class="kisayol-satir" data-test="kisayol-simdi">{kisayolBag(haftaOf(g.day))}</p>}
             <ol class="dugumler">
               {g.adimlar.flatMap((a, ai) => {
                 const kay = KAYMA[sira++ % KAYMA.length]!;
@@ -282,7 +288,7 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
       </a>);
     if (h.durum === "kilitli" && !h.gunler.every((g) => g.bitti)) return (
       <section class="card row hafta-satir kilitli" data-test={`hafta-${h.hafta}`} data-durum="kilitli" style={{ "--vurgu": haftaRengi(h.hafta) } as Record<string, string>}>
-        <span class="grow"><b>{h.hafta}. hafta</b> <span class="small muted">· {h.gunler.length} gün · önceki hafta bitince açılır</span></span><Icon name="lock" size={18} label="kilitli" />
+        <span class="grow"><b>{h.hafta}. hafta</b> <span class="small muted">· {h.gunler.length} gün · önceki hafta bitince açılır</span>{kisayolVar(h.hafta) && <><br />{kisayolBag(h.hafta)}</>}</span><Icon name="lock" size={18} label="kilitli" />
       </section>);
     // PM-114 B md. 4: başlangıçtan önceki hafta "atlandı" (tamam değil); günleri açılır, her gün Rehber ve "Gir"le açık (isteyen döner)
     const atl = h.gunler.filter((g) => g.atlandi).length;
@@ -313,6 +319,8 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
           <span class="grow"><b>{h === 1 ? "İlk Hafta" : `${h}. hafta`} sonu testi hazır</b></span>
           <a class="btn sm" href={`#/hafta/${h}`} data-test={`hafta-testi-${h}`} aria-label={`${h === 1 ? "İlk Hafta" : `${h}. hafta`} sonu testini çöz`}>Çöz</a>
         </section>))}
+      {/* içinde bulunulan hafta bitmediyse kısa yol tek satır (Bugün'de gün kartının altında, Yol'da haftanın başında) */}
+      {!yalnizBugun && plan.simdi && kisayolVar(hafta) && <p class="kisayol-satir" data-test="kisayol-simdi">{kisayolBag(hafta)}</p>}
       {yalnizBugun
         ? gosterilen.map(gunBolumu)
         : plan.haftalar.map((h) => (h === simdiki ? h.gunler.map(gunBolumu) : haftaSatiri(h)))}
