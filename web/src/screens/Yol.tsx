@@ -229,7 +229,8 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
                   <li class={`dugum-yer ${durum}`} style={{ "--kay": `${kay}px` } as Record<string, string>} data-test="adim" data-id={a.id} data-tur={a.tur} data-alt={a.alt} data-bitti={a.bitti ? "1" : "0"} data-akis-tamam={a.akisTamam ? "1" : "0"} data-durum={durum}>
                     {simdi && <span class="basla-balon" aria-hidden="true">BAŞLA</span>}
                     {simdi && <svg class="dugum-halka" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" /><circle class="dolu" cx="50" cy="50" r="46" style={{ strokeDasharray: `${2 * Math.PI * 46 * (hazirAdim.length ? biten / hazirAdim.length : 0)} 999` }} /></svg>}
-                    {a.hazir && (!a.bitti || simdi) && g.durum !== "kilitli"
+                    {/* PM P0-2: tamamlanan düğüm de dokunulur (tekrar için); yalnız kilitli ya da hazırlanan düğüm dokunulmaz */}
+                    {a.hazir && g.durum !== "kilitli"
                       ? (simdi
                         // BAŞLA siradaki()'nin adresini açar: akış gününde akışın kendisi (DENETİM-1 P1-5, P1-7: düğümün eski ekranı değil)
                         ? <span data-test="next-activity" data-m1="1" data-seans={a.seans}><a class="dugum" href={plan.sonraki!.href} aria-label={g.akisKonum ? `${g.akisKonum.baslandi ? "Kaldığın yerden sür" : "Başla"}: ${g.akisKonum.baslik}` : ad} aria-current="step" data-test="m1-devam" onClick={onBasla}>{ic}</a><span class="sr-only">{`${g.day}. gün · ${g.akisKonum ? g.akisKonum.baslik : `${adimAdi(a)} · ${a.title_tr}`}`}</span></span>

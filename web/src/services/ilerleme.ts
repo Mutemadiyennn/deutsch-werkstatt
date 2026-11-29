@@ -16,6 +16,7 @@ export async function ilerlemeOku(kartlar: string[] = []): Promise<Ilerleme> {
   return {
     dersBitti: new Set(d.filter(bitmis).map((x) => x.key.slice("ders:".length))),
     medyaBitti: new Set(m.filter(bitmis).map((x) => x.key.slice("m1:medya:".length))),
+    medyaYarim: new Set(m.filter((x) => !bitmis(x) && x.value).map((x) => x.key.slice("m1:medya:".length))),
     bahceBitti: sayi(b, "m1:bahce:"),
     gunBitti: sayi(g, "m1:gun:"),
     provaBitti: sayi(pr.filter(bitmis), "m1:prova:"),

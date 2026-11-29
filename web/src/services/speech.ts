@@ -276,6 +276,35 @@ export function ilkHiz(text: string, speed: Speed = "normal"): Speed {
   calindi.add(k);
   return speed === "normal" && ilk ? "slow" : speed;
 }
+/** Kabukta robotlaşmayan en düşük hız (eklentiye; AVSpeech 0,15) */
+export const RATE_TABAN = 0.3;
+/** Yavaş düğmesi hoparlörden en az bu kadar uzun sürsün (tek kelimede de duyulur fark) */
+export const YAVAS_FARK = 1.35;
+/** Bir alt yavaş kademesi (0,6 → 0,5 → 0,4; en altta 0,4) */
+export const altKademe = (r: number): number => { const i = (YAVAS_SECENEK as readonly number[]).indexOf(r); return YAVAS_SECENEK[Math.min(i < 0 ? 1 : i + 1, YAVAS_SECENEK.length - 1)]!; };
+/** Oranın durak planı: oranın altında kalmayan en yakın kademe; hiçbiri değilse en alttaki (sözcük sözcük) */
+export const kademeOf = (r: number): number => (YAVAS_SECENEK as readonly number[]).find((k) => r >= k - 1e-9) ?? YAVAS_SECENEK[YAVAS_SECENEK.length - 1]!;
+/**
+ * Kabuk yolunda gerçek hızın okuma planı: kademenin parçaları; gerçek hız kademenin altındaysa (Yavaş = bir alt kademe, en altta
+ * RATE_TABAN'a inen hız) duraklar da aynı oranda uzar. Böylece Yavaş'ın süresi her yerde hızla birlikte uzar, durakla seyrelmez
+ * (inceleme #333 2. tur P1-2': en alt kademede cümle oranı 1,27 kalıyordu).
+ */
+export function yavasOkuma(t: string, yr: number): { parcalar: string[]; araMs: number } {
+  const k = kademeOf(yr), p = yavasParcalar(t, k);
+  return { parcalar: p.parcalar, araMs: Math.round(p.araMs * Math.max(1, k / yr)) };
+}
+/** Hoparlöre şimdi basılsa yavaş mı çalar (başlangıç hızı Yavaş ve bu metin bu oturumda henüz çalınmadı) */
+export const hoparlorYavasMi = (text: string): boolean => baslangic === "slow" && !calindi.has(sesMetni(text).trim());
+/**
+ * PM kararı (inceleme #333 P1-2/P1-3; #58 B7'yi günceller): Yavaş düğmesi her zaman, hoparlörün o an çaldığından bir kademe yavaştır.
+ * Başlangıç hızı Normal → hoparlör normal, Yavaş = seçili kademe. Başlangıç hızı Yavaş → hoparlör ilk çalışta seçili kademe (B7 korunur),
+ * Yavaş = bir alt kademe; tek kelimede de oran ≥ YAVAS_FARK olsun diye gerektiğinde gerçek hız düşer (taban RATE_TABAN). Seçili kademe ezilmez.
+ */
+export function dugmeHizi(dugme: "normal" | "yavas", text: string, speed: Speed = "normal"): { speed: Speed; kesin: boolean; oran?: number } {
+  if (dugme === "normal") return { speed, kesin: false };
+  if (!hoparlorYavasMi(text)) return { speed: "slow", kesin: true, oran: RATE.slow };
+  return { speed: "slow", kesin: true, oran: Math.max(RATE_TABAN, Math.min(altKademe(RATE.slow), RATE.slow / YAVAS_FARK)) };
+}
 /** Satır satır çalınan diyalog/dinleme: hız bütün dizi için bir kez belirlenir (satırlar arasında karışmaz; inceleme #77 P2) */
 export async function speakDizi(lines: { de: string; speed?: Speed; kim?: string }[], speed: Speed = "normal", ara = 0, iptal?: () => boolean, onSatir?: (i: number) => void): Promise<void> {
   const ilk = ilkHiz(lines.map((l) => l.de).join("\n"), "normal") === "slow";
@@ -298,7 +327,7 @@ export async function speakDizi(lines: { de: string; speed?: Speed; kim?: string
  * `kim`: konuşan (karakter kimliği ya da adı) ya da hazır atama; Almanca bölümler o sesle ve perdeyle okunur (PM-064).
  * "Yavaş" yalnızca `rate`i düşürür; ses ve perde değişmez.
  */
-export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed = "normal", kesin = false, kim?: string | Atama, dolu?: ReadonlySet<string>): Promise<void> {
+export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed = "normal", kesin = false, kim?: string | Atama, dolu?: ReadonlySet<string>, oran?: number): Promise<void> {
   const atama: Atama | undefined = typeof kim === "string" ? konusanAta([kim]).get(kim) : kim;
   if (!ttsAvailable()) return;
   text = sesMetni(text);
@@ -306,6 +335,8 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
   const yt = sesYolu() === "yerel" ? yerelTts() : undefined;
   if (!yt) speechSynthesis.cancel();
   const iptalNo = ++konusmaNo;
+  // yavaşın gerçek hızı: düğmenin istediği oran (dugmeHizi) ya da seçili kademe
+  const yr = speed === "slow" ? (oran ?? RATE.slow) : RATE[speed];
   for (const seg of splitForSpeech(text, lang)) {
     const de = seg.lang === "de";
     const av = de && atama?.ses ? sesBul(atama.ses) : undefined;
@@ -317,7 +348,7 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
       if (y) v = y; else gruplu = true;
     }
     // kabuk yolunda yavaş her zaman kademenin planıyla (YAVAS_PLAN): aynı ses, duraklar
-    const plan = yt && de && speed === "slow" ? yavasParcalar(seg.text, RATE.slow) : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
+    const plan = yt && de && speed === "slow" ? yavasOkuma(seg.text, yr) : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
     const parcalar = plan.parcalar;
     for (let i = 0; i < parcalar.length; i++) {
       if (iptalNo !== konusmaNo) return;
@@ -326,7 +357,7 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
         // duraklama içinde durdurulduysa ya da yeni konuşma başladıysa sonraki grup okunmaz (inceleme #162 P1-1)
         if (iptalNo !== konusmaNo) return;
       }
-      const dil = de ? "de-DE" : "tr-TR", hiz = de ? RATE[speed] : 1, perde = de && atama ? atama.pitch : undefined;
+      const dil = de ? "de-DE" : "tr-TR", hiz = de ? yr : 1, perde = de && atama ? atama.pitch : undefined;
       if (yt) await soyleYerel(yt, parcalar[i]!, dil, v, hiz, perde);
       else await soyle(parcalar[i]!, dil, v, hiz, perde);
     }

@@ -28,6 +28,8 @@ export interface AkisKonum { adim: string | null; baslik: string; sira: number; 
 /** Cihazda saklanan ilerlemeden okunanlar (meta anahtarları ekranda doldurulur) */
 export interface Ilerleme {
   dersBitti: Set<string>; medyaBitti: Set<string>;
+  /** başlanmış ama bitmemiş medya kayıtları (`<id>`, `<id>:1`, `<id>:2`; P0-1: yarım tur ✓ almaz) */
+  medyaYarim?: Set<string>;
   /** akış (AKIS) kaydı olan günler (`akis:<gün>`; AK-6): bayraklı günde akış başladıysa gün akışla biter */
   akisBasladi?: Set<number>;
   /** Seans 4 konuşma provası bitti (m1:prova:<gün>, A7) */
@@ -170,9 +172,18 @@ export function akisIsaretle(g: Pick<Gun, "day">, a: Adim[], ilr: Ilerleme): voi
   for (const d of k.duraklar) for (const id of durakDugumleri(g.day, d, a)) dugumDurak.set(id, [...(dugumDurak.get(id) ?? []), d]);
   for (const x of a) {
     const ds = dugumDurak.get(x.id);
-    if (!ds?.length || x.bitti) continue;
-    if (x.tur === "medya" && x.alt === "ses") x.akisTamam = ilr.medyaBitti.has(`${x.id}:1`) && (!ses2Simdi || ilr.medyaBitti.has(`${x.id}:2`));
-    else if (ds.every((d) => d.tur === "halka" || d.tur === "isinma" || d.tur === "dil")) x.akisTamam = ds.every((d) => biten.has(d.id));
+    if (!ds?.length) continue;
+    // ses düğümü akış gününde yalnız bugünkü turun anahtarından ✓ alır: kaydın eski (Köy, önceki akış) bitişi bugünkü yarım turu
+    // "bitti" göstermesin (PM P0-1: yarıda bırakılan sesli mesaj tikliydi, BAŞLA bir sonraki düğüme kaymıştı)
+    if (x.tur === "medya" && x.alt === "ses") {
+      const tur = ilr.medyaBitti.has(`${x.id}:1`) && (!ses2Simdi || ilr.medyaBitti.has(`${x.id}:2`));
+      // eksiz bitiş (Köy/Yol'dan doğrudan, ya da ses_turu öncesi eski akış kaydı) bugünkü tur yarım başlatılmadıysa geçerli (inceleme #333 P1-1, P2-1, P2-2)
+      const yarim = !!ilr.medyaYarim?.has(`${x.id}:1`) || (ses2Simdi && !!ilr.medyaYarim?.has(`${x.id}:2`));
+      const tamam = tur || (ilr.medyaBitti.has(x.id) && !yarim);
+      x.akisTamam = tamam; x.bitti = tamam; continue;
+    }
+    if (x.bitti) continue;
+    if (ds.every((d) => d.tur === "halka" || d.tur === "isinma" || d.tur === "dil")) x.akisTamam = ds.every((d) => biten.has(d.id));
   }
 }
 

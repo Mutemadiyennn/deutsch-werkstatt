@@ -77,6 +77,36 @@ describe("Kabuk 1.5: yerel seslendirme", () => {
     cagri.length = 0; await olcCal(T, cihazSesleri()[2], 0.95); expect(cagri).toHaveLength(1);
     setYavasOran(0.5);
   }, 20_000);
+  it("PM kararı (inceleme #333 P1-2/P1-3): Yavaş, hoparlörün o an çaldığından bir kademe yavaş; süre oranı ≥ 1,3 — başlangıç Normal/Yavaş × tek kelime/cümle", async () => {
+    const { speak, setBaslangicHizi, setYavasOran, dugmeHizi, konusanAta, hoparlorYavasMi, yavasOkuma, RATE } = await import("./speech.ts");
+    const a = konusanAta(["Frau Brandl"]).get("Frau Brandl")!;
+    // cihaz modeli (doğrusal): süre = harf × 70 ms / eklenti hızı + parçalar arası gerçek durak (speak'in kullandığı plan);
+    // gerçek kulak doğrulaması cihazda (PR: "cihaz doğrulaması bekliyor")
+    const cal = async (dugme: "normal" | "yavas", t: string) => {
+      cagri.length = 0; const h = dugmeHizi(dugme, t); await speak(t, "de", h.speed, h.kesin, a, undefined, h.oran);
+      const r0 = cagri[0]!.rate, ara = cagri.length > 1 ? yavasOkuma(t, r0).araMs : 0;
+      return { sure: cagri.reduce((x, c) => x + (c.text.length * 70) / c.rate, 0) + (cagri.length - 1) * ara, rate: cagri.map((c) => c.rate), n: cagri.length };
+    };
+    // her hücre gerçekten taze metinle (oturumda daha önce çalınmamış): başlangıç Yavaş'ta hoparlörün İLK çalışı (B7) ölçülür
+    const GUN = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+    let hucre = 0;
+    for (const kademe of [0.6, 0.5, 0.4]) {
+      setYavasOran(kademe);
+      for (const bas of ["normal", "slow"] as const) for (const cumle of [false, true]) {
+        setBaslangicHizi(bas);
+        const g = GUN[hucre >> 1]!, t = cumle ? `Ich hätte gern einen Termin am ${g}.` : g;
+        if (bas === "slow") expect(hoparlorYavasMi(t), `taze metin: "${t}"`).toBe(true);
+        const y = await cal("yavas", t), n = await cal("normal", t);
+        if (bas === "slow") expect(n.rate.every((r) => r === kademe), `hoparlör ilk çalışta seçili kademe: "${t}"`).toBe(true);
+        expect(n.sure > 0 && y.sure / n.sure, `kademe ${kademe}, başlangıç ${bas}, "${t}": yavaş ${y.rate} / hoparlör ${n.rate}`).toBeGreaterThanOrEqual(1.3);
+        if (bas === "normal") expect(y.rate.every((r) => r === kademe), "seçili kademe ezilmez").toBe(true);
+        hucre++;
+      }
+    }
+    expect(hucre).toBe(12);
+    setBaslangicHizi("normal"); setYavasOran(0.5);
+    expect(RATE.slow).toBe(0.5);
+    }, 60000);
   it("durdur + hemen yeni cümle: yeni cümle sürerken ses etkin sayılır (inceleme #164 P2)", async () => {
     const { speak, stopSpeaking, audioActive } = await import("./speech.ts");
     const p1 = speak("Eins zwei drei.", "de", "normal", true);

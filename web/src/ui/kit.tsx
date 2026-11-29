@@ -5,7 +5,7 @@
 import { createContext, type ComponentChildren } from "preact";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Speed } from "@dw/shared";
-import { speak, stopSpeaking, listenOnce, sttAvailable, audioActive, STT_HATA_TR, sttHataMetni, konusanAta, konusanAdi, konusanKimi, adCevapMi } from "../services/speech.ts";
+import { dugmeHizi, speak, stopSpeaking, listenOnce, sttAvailable, audioActive, STT_HATA_TR, sttHataMetni, konusanAta, konusanAdi, konusanKimi, adCevapMi } from "../services/speech.ts";
 import { haptic } from "../services/haptics.ts";
 import { efekt, ustUsteDizi, ustUsteSay, xpUcur } from "../services/efekt.ts";
 import { Icon } from "./icons.tsx";
@@ -16,7 +16,7 @@ import { Mucevher } from "./solen.tsx";
 /* ---------- Ses düğmesi: büyük, tek dokunuşla yavaş/normal ---------- */
 export function ListenButton({ text, speed = "normal", label = "Dinle", slowToggle = true, small = false, kim, sahne, metinGizli = false }: { text: string; /** erişilebilirlik etiketinde Almanca metin yok (cevabı ele vermesin; PM 7052062209 md. 4) */ metinGizli?: boolean; speed?: Speed; label?: string; slowToggle?: boolean; small?: boolean; /** konuşan: karakterin sabit sesi (PM-064) */ kim?: string; /** sahnedeki bütün konuşanlar: aynı sahnede iki kişi aynı sesi almasın (2. tur P1-B) */ sahne?: (string | undefined)[] }) {
   const [busy, setBusy] = useState<false | "n" | "s">(false);
-  const play = async (s: Speed, k: "n" | "s") => { if (busy) { stopSpeaking(); setBusy(false); return; } setBusy(k); try { await speak(text, "de", s, false, kim && sahne ? konusanAta(sahne.some(Boolean) ? sahne.map(konusanKimi) : sahne).get(kim) ?? kim : kim); } finally { setBusy(false); } };
+  const play = async (s: Speed, k: "n" | "s") => { if (busy) { stopSpeaking(); setBusy(false); return; } setBusy(k); const h = dugmeHizi(k === "s" ? "yavas" : "normal", text, s); try { await speak(text, "de", h.speed, h.kesin, kim && sahne ? konusanAta(sahne.some(Boolean) ? sahne.map(konusanKimi) : sahne).get(kim) ?? kim : kim, undefined, h.oran); } finally { setBusy(false); } };
   return (
     <span class={`listen${small ? " sm" : ""}`} role="group" aria-label={label}>
       <button type="button" onClick={() => play(speed, "n")} aria-label={metinGizli ? label : `${label}: ${text}`} data-test="listen">{busy === "n" ? <Icon name="stop" /> : <Icon name="volume" />}</button>
@@ -166,6 +166,17 @@ export const CevapXp = createContext(0);
  * (inceleme #87 P1-2).
  * `sayac={false}`: cevap olmayan bantlar (rapor, kontrol) "üst üste" sayacına ve efekt sesine karışmaz.
  */
+/** Öğe sabit alt çubuğun (eylem çubuğu, sekme çubuğu) içinde değilse ve altında kalıyorsa, alt kenarı çubuğun 12 px üstüne gelecek kadar kaydırılır */
+export function cubugunUstuneKaydir(el: HTMLElement): void {
+  if (el.closest(".actionbar, .tabbar")) return;
+  const cubuklar = [...document.querySelectorAll<HTMLElement>(".actionbar, .tabbar")].filter((c) => c.getBoundingClientRect().height > 0);
+  if (!cubuklar.length) return;
+  const ust = Math.min(...cubuklar.map((c) => c.getBoundingClientRect().top));
+  const r = el.getBoundingClientRect();
+  const fark = r.bottom - (ust - 12);
+  // bant ekrandan büyükse üst kenarı görünür kalır
+  if (fark > 0) window.scrollBy({ top: Math.min(fark, Math.max(0, r.top - 72)), behavior: "smooth" });
+}
 export function FeedbackBand({ kind, title, children, xp, sayac = true }: { kind: "ok" | "bad" | "info" | "warn"; title: string; children?: ComponentChildren; xp?: number; sayac?: boolean }) {
   const baglamXp = useContext(CevapXp);
   const [ust] = useState(() => (!sayac ? 0 : kind === "ok" ? ustUsteSay(true) : kind === "bad" ? ustUsteSay(false) : 0));
@@ -177,8 +188,11 @@ export function FeedbackBand({ kind, title, children, xp, sayac = true }: { kind
   const n = kind === "ok" && sayac ? (xp ?? baglamXp) : 0;
   // eşik (3, 5, 10, 15…): ünlemli ve parlak (madde 4)
   const esik = ust === 3 || ust === 5 || (ust >= 10 && ust % 5 === 0);
+  // PM P0 (gerçek telefon, gölge adımı): bant sabit alt çubuğun dışındaysa ve çubuğun altında kalıyorsa görünür alana kaydırılır
+  const kok = useRef<HTMLDivElement>(null);
+  useEffect(() => { const el = kok.current; if (el) requestAnimationFrame(() => cubugunUstuneKaydir(el)); }, [kind, title]);
   return (
-    <div class={`fb ${kind}`} role="status" aria-live="polite" data-test="feedback">
+    <div class={`fb ${kind}`} role="status" aria-live="polite" data-test="feedback" ref={kok}>
       <div class="fb-bas">{kind === "ok" && sayac && <span class="fb-isaret" aria-hidden="true"><Icon name="check" size={18} stroke={3} /></span>}<b>{title}</b>
         {n > 0 && <span class="xp-rozet" data-test="xp-ucus"><Mucevher boy={14} />+{n} XP</span>}
         {kind === "ok" && ust >= 3 && <span class={`ustuste${esik ? " esik" : ""}`} data-test="ustuste">{ust} üst üste{esik ? "!" : ""}</span>}</div>
