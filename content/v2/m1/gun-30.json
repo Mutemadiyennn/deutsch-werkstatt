@@ -1214,7 +1214,7 @@
  "prova": {
   "id": "m1:30:p1",
   "title_tr": "Herr Wimmer haftanı soruyor",
-  "durum_tr": "Herr Wimmer gelecek haftanın planını yapıyor. Pazartesi çalışıyorsun, salı kayıt için resmî daireye gidiyorsun. Perşembe otopark kapalı. Çarşamba saat on altıda paydos ediyorsun, cuma işten sonra benzinciye gidiyorsun. Kayıt formunu bugün dolduracaksın.",
+  "durum_tr": "Herr Wimmer gelecek haftanın planını yapıyor. Pazartesi çalışıyorsun, salı kayıt için resmî daireye gidiyorsun. Perşembe otopark kapalı. Çarşamba saat yediden on altıya kadar çalışıyorsun, cuma işten sonra benzinciye gidiyorsun. Kayıt formunu bugün dolduracaksın.",
   "karsi": "ch:wimmer",
   "baslangic": "n1",
   "dugumler": [
@@ -1510,7 +1510,11 @@
        "Am Mittwoch arbeite ich ab sieben Uhr.",
        "Am Mittwoch arbeite ich ab sieben.",
        "Ab sieben Uhr.",
-       "Ich arbeite am Mittwoch ab sieben Uhr."
+       "Ich arbeite am Mittwoch ab sieben Uhr.",
+       "Ab sieben.",
+       "Am Mittwoch ab sieben.",
+       "Ich arbeite ab sieben Uhr.",
+       "Von sieben bis sechzehn Uhr."
       ],
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. **ab sieben** yediden itibaren demek.",
@@ -1531,8 +1535,8 @@
    },
    {
     "id": "n4d",
-    "de": "Und am Mittwoch? Wann haben Sie Feierabend?",
-    "tr": "Ya çarşamba? Kaçta paydos ediyorsunuz?",
+    "de": "Und wann haben Sie am Mittwoch Feierabend?",
+    "tr": "Peki çarşamba kaçta paydos ediyorsunuz?",
     "secenekler": [
      {
       "de": "Am Mittwoch habe ich um sechzehn Uhr Feierabend.",
@@ -1541,7 +1545,11 @@
        "Am Mittwoch habe ich um sechzehn Uhr Feierabend.",
        "Um sechzehn Uhr.",
        "Ich habe am Mittwoch um sechzehn Uhr Feierabend.",
-       "Am Mittwoch um sechzehn Uhr."
+       "Am Mittwoch um sechzehn Uhr.",
+       "Um vier.",
+       "Um vier Uhr.",
+       "Um sechzehn Uhr habe ich Feierabend.",
+       "Am Mittwoch habe ich um vier Feierabend."
       ],
       "sonraki": "n4e",
       "uygun": true,
@@ -1572,7 +1580,11 @@
        "Am Freitag fahre ich zur Tankstelle.",
        "Nach der Arbeit fahre ich zur Tankstelle.",
        "Ich fahre am Freitag zur Tankstelle.",
-       "Dann fahre ich zur Tankstelle."
+       "Dann fahre ich zur Tankstelle.",
+       "Zur Tankstelle.",
+       "Ich fahre zur Tankstelle.",
+       "Am Freitag fahre ich nach der Arbeit zur Tankstelle.",
+       "Nach der Arbeit fahre ich zur Tankstelle, Herr Wimmer."
       ],
       "sonraki": "n4f",
       "uygun": true,
@@ -1603,7 +1615,12 @@
        "Nein, noch nicht. Ich fülle es heute aus.",
        "Noch nicht. Heute fülle ich es aus.",
        "Nein, noch nicht. Heute fülle ich das Formular aus.",
-       "Ja, ich habe es schon."
+       "Ja, ich habe es schon.",
+       "Nein, noch nicht.",
+       "Noch nicht. Ich fülle es heute aus.",
+       "Nein, aber ich fülle es heute aus.",
+       "Nein, ich fülle das Formular heute aus.",
+       "Nein, ich fülle es heute aus."
       ],
       "sonraki": "n5",
       "uygun": true,
@@ -1739,14 +1756,14 @@
    },
    { "id": "m1:30:o8", "k": "guided_response", "situation_tr": "Tobi Derya'nın doktor randevusunu soruyor. Derya'nın planına göre cevap ver.", "prompt_de": "Wann ist Derya bei Dr. Weber?",
      "accepted": ["Am Dienstag um zehn Uhr.", "Am Dienstag um zehn.", "Dienstag, zehn Uhr.", "Sie hat am Dienstag um zehn Uhr einen Termin.", "Am Dienstag.", "Sie hat am Dienstag einen Termin.", "Am Dienstag um zehn hat sie einen Termin."] },
-   { "id": "m1:30:o9", "k": "guided_response", "situation_tr": "Derya cumartesi sabah onda seninle markete gitmek istiyor. Planına bak: cumartesi ne yapıyorsun? Gelemediğini ve nedenini söyle.", "prompt_de": "Gehen wir am Samstag um zehn in den Supermarkt?",
-        "accepted": ["Nein, am Samstag schlafe ich lange.", "Nein, leider nicht. Am Samstag schlafe ich lange.", "Am Samstag schlafe ich lange. Um zehn geht es nicht.", "Nein, um zehn nicht. Am Samstag schlafe ich lange.", "Leider nicht. Am Samstag schlafe ich lange.", "Nein. Ich schlafe am Samstag lange."],
-        "why_tr": "Planda yalnız **lange schlafen** yazıyor. Günle başlarsan **schlafe** hemen arkasından gelir: **Am Samstag schlafe ich lange.**" },
+   { "id": "m1:30:o9", "k": "guided_response", "situation_tr": "Tobi cumartesi sabah onda Derya ile markete gitmek istiyor ve sana soruyor. Derya'nın planına bak: Derya cumartesi ne yapıyor? Olmayacağını ve nedenini söyle.", "prompt_de": "Geht Derya am Samstag um zehn mit mir in den Supermarkt?",
+        "accepted": ["Nein, am Samstag schläft sie lange.", "Nein, leider nicht. Am Samstag schläft sie lange.", "Nein, sie schläft am Samstag lange.", "Nein, um zehn nicht. Am Samstag schläft sie lange.", "Leider nicht. Am Samstag schläft Derya lange.", "Nein. Derya schläft am Samstag lange.", "Nein, am Samstag möchte sie lange schlafen."],
+        "why_tr": "Planda yalnız **lange schlafen** yazıyor. Derya için **sie schläft** dersin; günle başlarsan fiil hemen arkasından gelir: **Am Samstag schläft sie lange.**" },
    { "id": "m1:30:o10", "k": "guided_response", "situation_tr": "Tobi cumartesi markete gitmek istiyor. Ona cumartesi kaça kadar açık olduğunu söyle, sonra onun cumartesi gidip gitmediğini sor.", "prompt_de": "Ist der Supermarkt am Samstag offen?",
-        "accepted": ["Ja, am Samstag bis vierzehn Uhr. Gehst du am Samstag?", "Ja, bis vierzehn Uhr. Gehst du am Samstag?", "Am Samstag bis vierzehn Uhr. Gehst du am Samstag?", "Ja, von sieben bis vierzehn Uhr. Gehst du am Samstag?", "Ja, bis vierzehn. Gehst du am Samstag?", "Ja, am Samstag bis vierzehn Uhr. Und gehst du am Samstag?"],
+        "accepted": ["Ja, am Samstag bis vierzehn Uhr. Gehst du am Samstag?", "Ja, bis vierzehn Uhr. Gehst du am Samstag?", "Am Samstag bis vierzehn Uhr. Gehst du am Samstag?", "Ja, von sieben bis vierzehn Uhr. Gehst du am Samstag?", "Ja, bis vierzehn. Gehst du am Samstag?", "Ja, am Samstag bis vierzehn Uhr. Und gehst du am Samstag?", "Ja, am Samstag bis vierzehn Uhr. Gehst du am Samstag einkaufen?", "Ja, bis zwei Uhr. Gehst du am Samstag?", "Ja, von sieben bis vierzehn Uhr. Und du, gehst du am Samstag?"],
         "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Gehst du am Samstag?**" },
    { "id": "m1:30:o11", "k": "guided_response", "situation_tr": "Tobi, Derya'nın perşembe işe nasıl geldiğini soruyor. Plandan söyle; nedenini de ekle.", "prompt_de": "Wie kommt Derya am Donnerstag zur Arbeit?",
-        "accepted": ["Am Donnerstag fährt sie mit dem Bus. Der Parkplatz ist geschlossen.", "Sie fährt mit dem Bus. Der Parkplatz ist geschlossen.", "Sie fährt am Donnerstag mit dem Bus, der Parkplatz ist geschlossen.", "Mit dem Bus. Der Parkplatz ist am Donnerstag geschlossen.", "Derya fährt am Donnerstag mit dem Bus. Der Parkplatz ist geschlossen.", "Der Parkplatz ist geschlossen. Sie fährt mit dem Bus."],
+        "accepted": ["Am Donnerstag fährt sie mit dem Bus. Der Parkplatz ist geschlossen.", "Sie fährt mit dem Bus. Der Parkplatz ist geschlossen.", "Sie fährt am Donnerstag mit dem Bus, der Parkplatz ist geschlossen.", "Mit dem Bus. Der Parkplatz ist am Donnerstag geschlossen.", "Derya fährt am Donnerstag mit dem Bus. Der Parkplatz ist geschlossen.", "Der Parkplatz ist geschlossen. Sie fährt mit dem Bus.", "Mit dem Bus, der Parkplatz ist geschlossen.", "Am Donnerstag fährt sie mit dem Bus, denn der Parkplatz ist geschlossen.", "Sie fährt mit dem Bus, denn der Parkplatz ist geschlossen."],
         "why_tr": "Planda **mit dem Bus fahren** yazıyor; Derya için **sie fährt** dersin." }
   ],
   "yazma": {

@@ -1298,7 +1298,7 @@
  "prova": {
   "id": "m1:31:p1",
   "title_tr": "Kursta meslek oyunu",
-  "durum_tr": "Akşam kursu. Ioana'yla meslek oyunu oynuyorsunuz. Ioana bugün polis, sen bugün doktorsun. Önce sen soruyorsun.",
+  "durum_tr": "Akşam kursu. Ioana'yla meslek oyunu oynuyorsunuz. Ioana bugün polis, sen bugün doktorsun. Önce sen soruyorsun. Geçen hafta Ioana'ya firmana yeni bir iş arkadaşı geleceğini söylemiştin: pazartesiden itibaren çalışıyor.",
   "karsi": "ch:popescu",
   "baslangic": "n1",
   "dugumler": [
@@ -1584,8 +1584,8 @@
    },
    {
     "id": "n4d",
-    "de": "Und die neue Technikerin? Ab wann arbeitet sie in der Firma?",
-    "tr": "Ya yeni teknisyen? Ne zamandan itibaren firmada çalışıyor?",
+    "de": "Und die neue Kollegin? Ab wann arbeitet sie in der Firma?",
+    "tr": "Ya yeni iş arkadaşın? Ne zamandan itibaren firmada çalışıyor?",
     "secenekler": [
      {
       "de": "Sie arbeitet ab Montag bei uns.",
@@ -1594,7 +1594,9 @@
        "Sie arbeitet ab Montag bei uns.",
        "Ab Montag arbeitet sie bei uns.",
        "Ab Montag.",
-       "Sie arbeitet ab Montag in der Firma."
+       "Sie arbeitet ab Montag in der Firma.",
+       "Ab Montag arbeitet sie in der Firma.",
+       "Sie arbeitet ab Montag hier."
       ],
       "sonraki": "n4e",
       "uygun": true,
@@ -1625,7 +1627,10 @@
        "Nein, in der Nacht arbeite ich nicht.",
        "Nein, ich arbeite nicht in der Nacht.",
        "Nein, nicht in der Nacht.",
-       "Ja, manchmal arbeite ich in der Nacht."
+       "Ja, manchmal arbeite ich in der Nacht.",
+       "Nein, ich arbeite am Tag.",
+       "Nein, nur am Tag.",
+       "Nein, ich arbeite nur am Tag."
       ],
       "sonraki": "n5",
       "uygun": true,
@@ -1717,22 +1722,22 @@
     ]
    },
    { "id": "m1:31:o5", "k": "guided_response", "situation_tr": "Tobi soruyor: yeni teknisyen erkek mi? Duyuruya göre düzelt: kadın.", "prompt_de": "Ist der neue Techniker ein Mann?",
-        "accepted": ["Nein, sie ist eine Frau. Sie ist Technikerin.", "Nein, eine Frau. Sie ist Technikerin.", "Nein, es ist eine Technikerin.", "Nein, sie ist Technikerin.", "Nein, das ist eine Frau. Eine Technikerin.", "Nein, eine Technikerin."],
+        "accepted": ["Nein, sie ist eine Frau. Sie ist Technikerin.", "Nein, eine Frau. Sie ist Technikerin.", "Nein, es ist eine Technikerin.", "Nein, sie ist Technikerin.", "Nein, das ist eine Frau. Eine Technikerin.", "Nein, eine Technikerin.", "Nein, sie ist eine Technikerin.", "Nein, das ist eine Frau.", "Nein, es ist eine Frau. Sie ist Technikerin."],
         "why_tr": "Kadın için meslek **-in** ile biter: **Technikerin**." },
    { "id": "m1:31:o6", "k": "guided_response", "situation_tr": "Pazartesi yeni teknisyen kendini tanıtıyor. Ona adını ve nereli olduğunu **Sie** ile sor.", "prompt_de": "Guten Tag! Ich bin die neue Technikerin.",
-        "accepted": ["Guten Tag! Wie heißen Sie? Woher kommen Sie?", "Wie heißen Sie? Und woher kommen Sie?", "Guten Tag! Wie heißen Sie? Und woher kommen Sie?", "Hallo! Wie heißen Sie? Woher kommen Sie?", "Woher kommen Sie? Wie heißen Sie?", "Willkommen! Wie heißen Sie? Woher kommen Sie?"],
+        "accepted": ["Guten Tag! Wie heißen Sie? Woher kommen Sie?", "Wie heißen Sie? Und woher kommen Sie?", "Guten Tag! Wie heißen Sie? Und woher kommen Sie?", "Hallo! Wie heißen Sie? Woher kommen Sie?", "Woher kommen Sie? Wie heißen Sie?", "Willkommen! Wie heißen Sie? Woher kommen Sie?", "Herzlich willkommen! Wie heißen Sie? Woher kommen Sie?", "Guten Tag! Wie ist Ihr Name? Woher kommen Sie?", "Guten Tag! Wie ist Ihr Name? Und woher kommen Sie?"],
         "why_tr": "Soruyu **Sie** ile kurdun: **Woher kommen Sie?**" },
    { "id": "m1:31:o7", "k": "guided_response", "situation_tr": "Tobi teknisyeni soruyor. Münih'ten geldiğini ama artık burada çalıştığını tek seferde söyle.", "prompt_de": "Woher kommt sie?",
-        "accepted": ["Sie kommt aus München, aber jetzt arbeitet sie hier.", "Sie kommt aus München. Jetzt arbeitet sie hier.", "Aus München, aber jetzt arbeitet sie bei uns.", "Sie kommt aus München. Jetzt arbeitet sie bei uns.", "Sie kommt aus München, aber jetzt arbeitet sie bei uns.", "Aus München. Aber jetzt arbeitet sie hier."],
+        "accepted": ["Sie kommt aus München, aber jetzt arbeitet sie hier.", "Sie kommt aus München. Jetzt arbeitet sie hier.", "Aus München, aber jetzt arbeitet sie bei uns.", "Sie kommt aus München. Jetzt arbeitet sie bei uns.", "Sie kommt aus München, aber jetzt arbeitet sie bei uns.", "Aus München. Aber jetzt arbeitet sie hier.", "Sie kommt aus München, aber sie arbeitet jetzt hier.", "Sie kommt aus München, aber sie arbeitet jetzt bei uns."],
         "why_tr": "**jetzt** başta olunca **arbeitet** hemen arkasından gelir." },
    { "id": "m1:31:o8", "k": "guided_response", "situation_tr": "Tobi vardiya planını arıyor. Planın ofiste olduğunu söyle, sonra ona pazartesi kaçta çalıştığını sor.", "prompt_de": "Wo ist der Schichtplan?",
         "accepted": ["Der Schichtplan ist im Büro. Wann arbeitest du am Montag?", "Er ist im Büro. Wann arbeitest du am Montag?", "Im Büro. Und wann arbeitest du am Montag?", "Er ist im Büro. Und du? Wann arbeitest du am Montag?", "Der Schichtplan ist im Büro. Und wann arbeitest du am Montag?", "Im Büro. Wann arbeitest du am Montag?"],
-        "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Wann arbeitest du?****" },
+        "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Wann arbeitest du?**" },
    { "id": "m1:31:o9", "k": "guided_response", "situation_tr": "Pazartesi Tobi kantinde aşçıyı soruyor. Bugün aşçı olmadığını söyle; çarşambadan itibaren geleceğini **ab** ile söyle.", "prompt_de": "Haben wir heute einen Koch?",
-        "accepted": ["Nein, heute nicht. Ab Mittwoch haben wir einen Koch.", "Nein, noch nicht. Ab Mittwoch haben wir einen Koch.", "Nein, heute nicht. Der Koch kommt ab Mittwoch.", "Nein. Ab Mittwoch haben wir einen Koch.", "Nein, heute haben wir keinen Koch. Ab Mittwoch.", "Nein, heute nicht. Er kommt ab Mittwoch."],
+        "accepted": ["Nein, heute nicht. Ab Mittwoch haben wir einen Koch.", "Nein, noch nicht. Ab Mittwoch haben wir einen Koch.", "Nein, heute nicht. Der Koch kommt ab Mittwoch.", "Nein. Ab Mittwoch haben wir einen Koch.", "Nein, heute haben wir keinen Koch. Ab Mittwoch.", "Nein, heute nicht. Er kommt ab Mittwoch.", "Nein, heute nicht. Ab Mittwoch.", "Nein. Der Koch kommt ab Mittwoch.", "Nein, heute haben wir keinen Koch. Ab Mittwoch haben wir einen Koch."],
         "why_tr": "Bir günden itibaren **ab Mittwoch** dersin; **am Mittwoch** yalnız o gün demek." },
    { "id": "m1:31:o10", "k": "guided_response", "situation_tr": "Cuma günü Tobi yeni teknisyenin gelip gelmediğini soruyor. Henüz gelmediğini ve pazartesiden itibaren burada çalıştığını **ab** ile söyle.", "prompt_de": "Ist die Technikerin schon da?",
-        "accepted": ["Nein, noch nicht. Sie arbeitet ab Montag hier.", "Nein, noch nicht. Ab Montag arbeitet sie hier.", "Nein, sie kommt ab Montag.", "Nein, noch nicht. Sie arbeitet ab Montag bei uns.", "Nein, noch nicht. Ab Montag arbeitet sie bei uns.", "Nein. Sie kommt erst ab Montag."],
+        "accepted": ["Nein, noch nicht. Sie arbeitet ab Montag hier.", "Nein, noch nicht. Ab Montag arbeitet sie hier.", "Nein, sie kommt ab Montag.", "Nein, noch nicht. Sie arbeitet ab Montag bei uns.", "Nein, noch nicht. Ab Montag arbeitet sie bei uns.", "Nein. Sie kommt erst ab Montag.", "Nein, noch nicht. Sie kommt ab Montag.", "Nein, sie arbeitet ab Montag hier."],
         "why_tr": "**noch nicht** henüz değil; **ab Montag** pazartesiden itibaren." }
   ]
  },

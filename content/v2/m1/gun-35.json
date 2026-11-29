@@ -975,7 +975,12 @@
        "Am Sonntag stehe ich spät auf. Dann rufe ich Mama an.",
        "Am Sonntag stehe ich spät auf.",
        "Am Sonntag rufe ich Mama an.",
-       "Am Sonntag stehe ich spät auf und rufe Mama an."
+       "Am Sonntag stehe ich spät auf und rufe Mama an.",
+       "Am Sonntag schlafe ich lange.",
+       "Am Sonntag bin ich zu Hause.",
+       "Am Sonntag mache ich nichts.",
+       "Am Sonntag rufe ich meine Mutter an.",
+       "Am Sonntag koche ich."
       ],
       "sonraki": "n2b",
       "uygun": true,
@@ -1006,7 +1011,11 @@
        "Am Samstag gehe ich um zwölf ins Bett.",
        "Um zwölf gehe ich ins Bett.",
        "Ich gehe um zwölf ins Bett.",
-       "Spät, um zwölf."
+       "Spät, um zwölf.",
+       "Um zwölf.",
+       "Um zwölf Uhr.",
+       "Um Mitternacht.",
+       "Ich gehe um zwölf Uhr ins Bett."
       ],
       "sonraki": "n3",
       "uygun": true,
@@ -1253,16 +1262,16 @@
     ]
    },
    { "id": "m1:35:o4", "k": "guided_response", "situation_tr": "Tobi pazartesi kaçta kalktığını soruyor. İş yedide başlıyor, sen altıda kalkıyorsun. İkisini birlikte söyle.", "prompt_de": "Wann stehst du am Montag auf?",
-        "accepted": ["Ich stehe um sechs Uhr auf. Die Arbeit fängt um sieben an.", "Am Montag stehe ich um sechs auf. Die Arbeit fängt um sieben an.", "Um sechs. Die Arbeit fängt um sieben Uhr an.", "Ich stehe um sechs auf, die Arbeit fängt um sieben an.", "Am Montag stehe ich um sechs Uhr auf. Die Arbeit fängt um sieben Uhr an.", "Die Arbeit fängt um sieben an. Ich stehe um sechs auf."],
+        "accepted": ["Ich stehe um sechs Uhr auf. Die Arbeit fängt um sieben an.", "Am Montag stehe ich um sechs auf. Die Arbeit fängt um sieben an.", "Um sechs. Die Arbeit fängt um sieben Uhr an.", "Ich stehe um sechs auf, die Arbeit fängt um sieben an.", "Am Montag stehe ich um sechs Uhr auf. Die Arbeit fängt um sieben Uhr an.", "Die Arbeit fängt um sieben an. Ich stehe um sechs auf.", "Ich stehe um sechs Uhr auf, denn die Arbeit fängt um sieben Uhr an.", "Am Montag stehe ich um sechs auf. Die Arbeit beginnt um sieben."],
         "why_tr": "Kendi saatini **Ich stehe um sechs auf** ile söyledin." },
    { "id": "m1:35:o5", "k": "guided_response", "situation_tr": "Tobi notu okumadı. Ona işin pazartesi kaçta başladığını söyle, sonra ona kaçta kalktığını sor.", "prompt_de": "Und wann fängt die Arbeit am Montag an?",
-        "accepted": ["Am Montag fängt die Arbeit um sieben an. Wann stehst du auf?", "Um sieben Uhr. Und wann stehst du auf?", "Die Arbeit fängt um sieben Uhr an. Wann stehst du auf?", "Um sieben. Wann stehst du denn auf?", "Am Montag um sieben. Und du? Wann stehst du auf?", "Die Arbeit fängt um sieben an. Und wann stehst du auf?"],
+        "accepted": ["Am Montag fängt die Arbeit um sieben an. Wann stehst du auf?", "Um sieben Uhr. Und wann stehst du auf?", "Die Arbeit fängt um sieben Uhr an. Wann stehst du auf?", "Um sieben. Wann stehst du denn auf?", "Am Montag um sieben. Und du? Wann stehst du auf?", "Die Arbeit fängt um sieben an. Und wann stehst du auf?", "Am Montag um sieben Uhr. Wann stehst du auf?", "Die Arbeit fängt um sieben an. Und du, wann stehst du auf?"],
         "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Wann stehst du auf?**" },
    { "id": "m1:35:o6", "k": "guided_response", "situation_tr": "Tobi pazartesi öğlen ne yaptığını soruyor. Hepiniz birlikte yiyorsunuz; sen kendin için söyle ve onu da çağır.", "prompt_de": "Und was machst du am Mittag?",
-        "accepted": ["Am Mittag esse ich mit euch zusammen. Kommst du auch?", "Ich esse am Mittag mit euch. Kommst du auch?", "Am Mittag essen wir zusammen. Kommst du auch?", "Am Mittag esse ich mit dem Team. Kommst du auch?", "Am Mittag esse ich mit euch zusammen. Und du? Kommst du?", "Ich esse mit euch zusammen. Kommst du auch?"],
+        "accepted": ["Am Mittag esse ich mit euch zusammen. Kommst du auch?", "Ich esse am Mittag mit euch. Kommst du auch?", "Am Mittag essen wir zusammen. Kommst du auch?", "Am Mittag esse ich mit dem Team. Kommst du auch?", "Am Mittag esse ich mit euch zusammen. Und du? Kommst du?", "Ich esse mit euch zusammen. Kommst du auch?", "Am Mittag esse ich mit euch. Kommst du auch?", "Wir essen zusammen. Kommst du auch?", "Am Mittag essen wir zusammen. Kommst du mit?"],
         "why_tr": "Kendini anlattın ve **Kommst du auch?** ile çağırdın." },
    { "id": "m1:35:o7", "k": "guided_response", "situation_tr": "Wimmer Bey'e teknisyenin dokuzda gelip gelmediğini kibarca sor, sonra onun da gelip gelmeyeceğini sor.", "prompt_de": "Alles klar?",
-        "accepted": ["Kommt der Techniker um neun Uhr? Kommen Sie auch?", "Kommt der Techniker um neun? Und kommen Sie auch?", "Herr Wimmer, kommt der Techniker um neun Uhr? Kommen Sie auch?", "Ja. Kommt der Techniker um neun? Kommen Sie auch, Herr Wimmer?", "Kommt der Techniker wirklich um neun Uhr? Und kommen Sie auch?", "Ja, bitte. Kommt der Techniker um neun? Kommen Sie auch?"],
+        "accepted": ["Kommt der Techniker um neun Uhr? Kommen Sie auch?", "Kommt der Techniker um neun? Und kommen Sie auch?", "Herr Wimmer, kommt der Techniker um neun Uhr? Kommen Sie auch?", "Ja. Kommt der Techniker um neun? Kommen Sie auch, Herr Wimmer?", "Kommt der Techniker wirklich um neun Uhr? Und kommen Sie auch?", "Ja, bitte. Kommt der Techniker um neun? Kommen Sie auch?", "Kommt der Techniker um neun Uhr? Und Sie? Kommen Sie auch?", "Entschuldigung, kommt der Techniker um neun? Kommen Sie auch?"],
         "why_tr": "Soruyu **Kommt der Techniker?** ile, Wimmer Bey için **Kommen Sie** ile kurdun." }
   ],
   "yazma": {

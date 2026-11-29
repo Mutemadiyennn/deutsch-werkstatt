@@ -1286,7 +1286,9 @@
        "Ja, wo ist hier eine Bank?",
        "Ja, bitte. Wo ist hier eine Bank?",
        "Gibt es hier eine Bank?",
-       "Nein, danke."
+       "Nein, danke.",
+       "Wo ist die Bank?",
+       "Nein, das ist alles. Danke."
       ],
       "sonraki": "n4b",
       "uygun": true,
@@ -1317,7 +1319,10 @@
        "An der Ampel links? Vielen Dank!",
        "Also an der Ampel links. Danke!",
        "An der Ampel links. Danke schön!",
-       "Links an der Ampel? Danke!"
+       "Links an der Ampel? Danke!",
+       "Links an der Ampel. Vielen Dank!",
+       "Danke!",
+       "Vielen Dank!"
       ],
       "sonraki": "n4c",
       "uygun": true,
@@ -1348,7 +1353,10 @@
        "Nein, ich gehe zu Fuß.",
        "Nein, zu Fuß. Es ist nah.",
        "Nein, danke. Ich gehe zu Fuß.",
-       "Ja, ich fahre mit dem Bus."
+       "Ja, ich fahre mit dem Bus.",
+       "Nein, zu Fuß.",
+       "Ja, mit dem Bus.",
+       "Nein, danke. Zu Fuß."
       ],
       "sonraki": "n6",
       "uygun": true,
@@ -1444,10 +1452,10 @@
    { "id": "m1:34:o5", "k": "guided_response", "situation_tr": "Bir arkadaşın da Derya'ya gidecek. Derya'nın evinin gardan uzak olup olmadığını soruyor. Derya'nın yol tarifine göre cevap ver.", "prompt_de": "Ist es weit vom Bahnhof?",
      "accepted": ["Nein, das ist nah.", "Nein, es ist nah. Du gehst zu Fuß.", "Nein, zu Fuß.", "Nein, es ist nicht weit.", "Das ist nah, zu Fuß.", "Nein, das ist nicht weit.", "Nein. Du gehst zu Fuß."] },
    { "id": "m1:34:o6", "k": "guided_response", "situation_tr": "Yaşlı bir komşun da Derya'ya gidecek. Ona **Sie** ile anlat: ilk ışıkta nereye?", "prompt_de": "Und an der Ampel?",
-        "accepted": ["An der ersten Ampel gehen Sie links.", "Gehen Sie an der ersten Ampel links.", "An der ersten Ampel gehen Sie bitte links.", "An der ersten Ampel links, bitte. Gehen Sie links.", "Bitte gehen Sie an der ersten Ampel links.", "An der ersten Ampel gehen Sie nach links."],
+        "accepted": ["An der ersten Ampel gehen Sie links.", "Gehen Sie an der ersten Ampel links.", "An der ersten Ampel gehen Sie bitte links.", "An der ersten Ampel links, bitte. Gehen Sie links.", "Bitte gehen Sie an der ersten Ampel links.", "An der ersten Ampel gehen Sie nach links.", "Sie gehen an der ersten Ampel links."],
         "why_tr": "Derya **gehst du** yazıyor; komşuna **gehen Sie** dersin." },
    { "id": "m1:34:o7", "k": "guided_response", "situation_tr": "Komşun kavşaktan sonrasını soruyor. Ona **Sie** ile söyle ve evin hemen solda olduğunu da ekle.", "prompt_de": "Und nach der Kreuzung?",
-        "accepted": ["Dann gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Dann nehmen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Nach der Kreuzung gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Dann gehen Sie die dritte Straße rechts, und das Haus ist gleich links.", "Gehen Sie dann die dritte Straße rechts. Das Haus ist gleich links."],
+        "accepted": ["Dann gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Dann nehmen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Nach der Kreuzung gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Dann gehen Sie die dritte Straße rechts, und das Haus ist gleich links.", "Gehen Sie dann die dritte Straße rechts. Das Haus ist gleich links.", "Sie gehen die dritte Straße rechts. Das Haus ist gleich links.", "Dann gehen Sie die dritte Straße rechts. Das Haus ist dann gleich links."],
         "why_tr": "**Sie** ile tarif ettin ve iki bilgiyi birleştirdin." }
   ],
   "yazma": {
