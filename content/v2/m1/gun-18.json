@@ -1666,7 +1666,7 @@
    {
     "id": "n4",
     "de": "Samstag … ja, um zehn geht das. Um zehn Uhr, ja?",
-    "tr": "Cumartesi … evet, saat onda olur. Saat onda, tamam mı?",
+    "tr": "Cumartesi, evet, saat onda olur. Saat onda, tamam mı?",
     "secenekler": [
      {
       "de": "Ja, am Samstag um zehn. Danke!",
@@ -1790,11 +1790,11 @@
      4
     ]
    },
-   {"id": "m1:18:o4", "k": "guided_response", "situation_tr": "Tobi soruyor: Ioana'nın randevusu ne zaman? Ondan bahset.", "prompt_de": "Wann hat Ioana einen Termin?", "accepted": ["Sie hat am Montag um halb drei einen Termin.", "Am Montag um halb drei.", "Sie hat am Montag um halb drei.", "Am Montag um halb drei hat sie einen Termin."], "why_tr": "Ioana için **sie hat**; gün için **am**, saat için **um**."},
-   {"id": "m1:18:o5", "k": "guided_response", "situation_tr": "Ioana soruyor: senin de Luka'da randevun var mı? Kendi durumunu söyle.", "prompt_de": "Hast du auch einen Termin bei Luka?", "accepted": ["Ja, am Samstag um zehn.", "Ja, ich habe am Samstag um zehn einen Termin.", "Nein, ich habe keinen Termin.", "Nein, noch nicht."], "why_tr": "**am Samstag**, **um zehn**."},
+   {"id": "m1:18:o4", "k": "guided_response", "situation_tr": "Tobi soruyor: Ioana'nın randevusu ne zaman? Ondan bahset.", "prompt_de": "Wann hat Ioana einen Termin?", "accepted": ["Sie hat am Montag um halb drei einen Termin.", "Am Montag um halb drei.", "Sie hat am Montag um halb drei.", "Am Montag um halb drei hat sie einen Termin.", "Ioana hat am Montag um halb drei einen Termin."], "why_tr": "Ioana için **sie hat**; gün için **am**, saat için **um**."},
+   {"id": "m1:18:o5", "k": "guided_response", "situation_tr": "Ioana soruyor: senin de Luka'da randevun var mı? Kendi durumunu söyle.", "prompt_de": "Hast du auch einen Termin bei Luka?", "accepted": ["Ja, am Samstag um zehn.", "Ja, ich habe am Samstag um zehn einen Termin.", "Nein, ich habe keinen Termin.", "Nein, noch nicht.", "Ja, am Samstag.", "Ja, ich habe am Samstag einen Termin.", "Ja, ich habe auch einen Termin. Am Samstag um zehn."], "why_tr": "**am Samstag**, **um zehn**."},
    {"id": "m1:18:o6", "k": "guided_response", "situation_tr": "Tobi soruyor: Luka ne zaman izinde? Luka'dan bahset.", "prompt_de": "Wann hat Luka Urlaub?", "accepted": ["Im Januar.", "Luka hat im Januar Urlaub.", "Er hat im Januar Urlaub.", "Im Januar hat er Urlaub."], "why_tr": "Ay için **im**: **im Januar**."},
-   {"id": "m1:18:o7", "k": "guided_response", "situation_tr": "Ioana'ya kısa bir soru sor: Luka cumartesi orada mı?", "prompt_de": "Ja, was ist?", "accepted": ["Ist Luka am Samstag da?", "Ist Luka auch am Samstag da?", "Und am Samstag? Ist Luka da?", "Arbeitet Luka am Samstag?"], "why_tr": "Evet ya da hayır sorusunda fiil başta: **Ist Luka da?**"},
-   {"id": "m1:18:o8", "k": "guided_response", "situation_tr": "Tobi soruyor: Luka ocakta çalışıyor mu? Hayır de, nedenini söyle.", "prompt_de": "Ist Luka im Januar da?", "accepted": ["Nein, im Januar hat er Urlaub.", "Nein, er hat im Januar Urlaub.", "Nein, im Januar nicht.", "Nein, da hat er Urlaub."], "why_tr": "Ay başta olursa fiil ardından: **im Januar hat er Urlaub**."},
+   {"id": "m1:18:o7", "k": "guided_response", "situation_tr": "Ioana'ya kısa bir soru sor: Luka cumartesi orada mı?", "prompt_de": "Ja, was ist?", "accepted": ["Ist Luka am Samstag da?", "Ist Luka auch am Samstag da?", "Und am Samstag? Ist Luka da?", "Arbeitet Luka am Samstag?"], "why_tr": "Evet ya da hayır sorusunda **ist** başa gelir: **Ist Luka am Samstag da?**"},
+   {"id": "m1:18:o8", "k": "guided_response", "situation_tr": "Tobi soruyor: Luka ocakta çalışıyor mu? Hayır de, nedenini söyle.", "prompt_de": "Ist Luka im Januar da?", "accepted": ["Nein, im Januar hat er Urlaub.", "Nein, er hat im Januar Urlaub.", "Nein, im Januar nicht.", "Nein, da hat er Urlaub."], "why_tr": "Ay başta olursa **er hat** yer değiştirir: **Im Januar hat er Urlaub.**"},
    {"id": "m1:18:o9", "k": "guided_response", "situation_tr": "Ioana soruyor: pazartesi randevu ve kurs birlikte olur mu? Evet de, iki saati de söyle.", "prompt_de": "Geht das am Montag?", "accepted": ["Ja, das passt gut. Der Termin ist um halb drei, der Kurs um sechs.", "Ja, das geht. Der Termin ist um halb drei und der Kurs um sechs.", "Ja, das passt. Um halb drei und um sechs.", "Ja, um halb drei der Termin, um sechs der Kurs."], "why_tr": "İki saati tek tek söyle: **um halb drei**, **um sechs**."}
   ],
   "yazma": {
