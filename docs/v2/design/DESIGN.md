@@ -21,10 +21,12 @@
 | rot | #D6453D | Yalnızca yıkıcı eylem (aramayı reddet) |
 - **Mekân aksanları** (her alan kendi rengiyle tanınır; çeşitlilik hissi verir): Praxis/Apotheke #2BA89A · Bäckerei/Café #C27A2C · Arbeit #4F6683 · Amt #6E5BC7 · Bank/Versicherung #1F8A9E · Wohnung #B5577A · Friseur #9A5BB0 · Fitness #D39A1B · Verkehr #3E7CB1 · Freizeit/Biergarten #2F9E6B. Aksan yalnızca o mekânın sahne illüstrasyonunda, karakter avatarında ve küçük vurgularda kullanılır; ana eylem her zaman himmel.
 - Koyu tema eşdeğerleri ayrıca tanımlanır; gelen arama ekranı her zaman koyu.
+- **Hafta tonları (PM-198, `TARGET3/G1`):** 8 hafta, her biri `--hafta-N` (dolgu), `--hafta-N-acik` (zemin), `--hafta-N-ink` (açık zeminde yazı); açık ve koyu temada AA ayarlı. Bileşen `data-hafta="N"` ile tonunu `--ton`, `--ton-acik`, `--ton-ink` olarak alır. Durum renkleri: doğru (`--ok*`), yanlış (`--bad*`), uyarı (`--warn`), altın (`--altin*`, yalnız altın seviye), kehribar (`--kehribar*`, sandık; üstünde koyu kahve `--kehribar-yazi`). Koyu temada birincil düğme dolgusu `--dugme`. Hedef: `TARGET3.md`.
 
 ## 3. Tipografi
 - Almanca ifade: SF Pro Rounded, 800, 28–32 px, sola hizalı, `lang="de"` + `hyphens:auto`. Almanca metin ekranın en büyük ve en önemli öğesidir.
 - Türkçe çeviri: SF Pro Text, 17 px, tinte-2.
+- **Öğrenciye görünen metinde `=`, `+`, `→` ve dilbilgisi terimi yok (PM-198).** Açıklama günlük Türkçeyle kurulur ("Saatten önce *um* gelir").
 - Gövde 15–16 px, satır yüksekliği 1.45. Büyük harfli etiket yok. Meta bilgiler "A · B · C" diye birleştirilmez; kısa, anlamlı cümle kurulur ("Yaklaşık 9 dakika").
 
 ## 4. Yerleşim ve eylem
@@ -37,7 +39,9 @@
 ## 5. İkonlar ve illüstrasyon
 - **Emoji ikon yasak** (🔊, 🐢, 🧠 vb.). Tek bir çizgi ikon seti kullanılır: açık lisanslı (ör. Lucide ISC ya da Phosphor MIT) ya da projeye özgü SVG. Kalınlık ve köşe tutarlı.
 - Sahne illüstrasyonları: düz, geometrik, özgün SVG; mekân aksan rengiyle. Gerçek kişi, marka, telifli karakter yok. Karakterler baş harfli avatar ya da sade siluet. Fotoğraf (Pixabay/Pexels) yalnızca kelime kartlarında; sahne kartlarında illüstrasyon.
-- Maskot (v1'in "Brezi"si) kalabilir, ama ayarlardan kapatılabilir ve kutlama anlarıyla sınırlıdır.
+- Maskot (v1'in "Brezi"si) kalabilir, ama ayarlardan kapatılabilir ve kutlama anlarıyla sınırlıdır. *(PM-198 ile güncellendi, aşağıya bak.)*
+- **Brezi (PM-198, D-131):** "gözlüklü simit", beş duruş (bekleyen, işaret eden, sevinen, cesaret veren, dinleyen), ≤ 32 px sade sürüm (`ui/tasarim/brezi.tsx`). Yeri: Bugün ve Yol'da etkin düğümün yanında, sonuç ekranlarında (durak sonu, gün tamam, sandık), boş ve yükleniyor durumlarında. Ders içinde yalnız dinleyen duruşu. Ayarlar → Kutlamalar → "Brezi görünsün" ile kapatılır; kapalıyken alanı kapanır, sözü sade satır olarak kalır.
+- **Karakter yüzleri (PM-198):** 12 kalıcı karakterin özgün yüz çizimi (normal / konuşuyor / gülümsüyor; `ui/tasarim/karakter.tsx`); bilinmeyen konuşanda nötr yüz. Baş harfli avatarın yerine geçer.
 
 ## 6. Ruh hâli ve zaman
 - Bugün ekranının gök şeridi günün saatine göre tonlanır: sabah açık mavi, akşam lacivert-mor, gece koyu. Mevsim içeriklerinde küçük dokunuşlar (Advent'te pencerede ışık gibi), abartısız.

@@ -117,6 +117,8 @@ jobs:
         run: mkdir -p /tmp/shots && cd tests/e2e && python gezgin.py --out /tmp/shots/gezgin.json
       - name: "Yerleşim bekçisi (PM-079 md. 4): B1–B8, gezginin ekranları, 844 ve 932 yükseklik; kip dosyada (rapor → kırmızı)"
         run: cd tests/e2e && python yerlesim_bekcisi.py --out /tmp/shots/yerlesim.json
+      - name: "Tasarım kataloğu (A0, PM-198): parçaların bütün durumları, açık + koyu, bekçi + 44 pt + boş düğme"
+        run: cd tests/e2e && python v2_tasarim.py --out /tmp/shots/tasarim
       - name: DN-2 yükleme sınırı (ilk açılış, sekme geçişi, takılan içerik)
         run: cd tests/e2e && python yukleme.py
       - name: DN-2 uçak modu günü (çevrimdışı)
