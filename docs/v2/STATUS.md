@@ -6,9 +6,6 @@
 Son güncelleme: 2026-11-22 23:10 UTC · Faz: **M1 İlk Hafta** · Ana dal: `main` (`987f6ae`; toplu 6: #184, #186, #191, #194) · /v2/ yayında: https://mutemadiyennn.github.io/deutsch-werkstatt/v2/ (`v2-20261122-1`, gh-pages `b22ecb412298`, damga `mwsfczxi`; etiketsiz yayın, ad gh-pages iletisinde — PM 7053100321) · v1 **2026-11-20a** yayında
 Yeni oturum: `CLAUDE.md` (okuma listesi: AHTAPOT → YOL_HARITASI → OGRETIM_DONGUSU → BEYIN → MIMARI → TASARIM …) → bu dosya → `DECISIONS.md`. "Sıradaki adım"dan devam et; hiçbir iş baştan başlatılmaz (PM-007 §4).
 
-## Acil paket — P0-5 (geri gezinme döngüsü)
-- Sekme içi sayfanın geri oku SABİT üst sayfaya (Sözlük → Kütüphane → Köy; Ben → Kelime haritam → Kütüphane → Köy; ayar sayfaları → Ayarlar → Ben); giriş noktası yalnız tam ekran akıştan ya da Rehber'den açılınca; alt sekme her zaman sekme kökü. Kalıcı e2e `v2_geri_grafik.py` (65 ekran, ≤ 3 geri ile kök, döngü yok; sekme çubuğu alt sayfadan köke).
-
 ## Çalışma düzeni ve kapı (2026-11-20 akşam)
 - **PM-079 "önce ölçüt, sonra iş"** → [`CALISMA_DUZENI.md`](CALISMA_DUZENI.md) (#169): hazır tanımı, öz-denetim, tek geçişte tam bakış; yerleşim bekçisi ve yol süzgeci ayrı PR'lar (hazır tanımı #12 7047348069).
 - **GitHub Actions bu depoda GitHub tarafından kapalı** (16:53 UTC'den beri). Kabul **KAPI oturumunda** (PM 7047288255): temiz worktree, `ci-v2.yml` sırası, WebKit üç cihaz; PR'a "[KAPI] <commit> — YEŞİL/KIRMIZI". Ortak betik `scripts/kapi.sh` (dal `kapi/betik`). Yayın ve medya hatları durdu; kod PR'ları KAPI sırasıyla birleşir.
