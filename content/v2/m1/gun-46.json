@@ -630,12 +630,12 @@
     "sorular": [
       { "id": "m1:46:o1", "kind": "detail", "q_tr": "Pichler Bey nerede doğdu?", "opts": ["Wendlfing'de", "Münih'te", "Yazmıyor"], "ans": 0, "kanit": [2] },
       { "id": "m1:46:o2", "kind": "detail", "q_tr": "Pichler Bey'in mesleği ne?", "opts": ["Apartman görevlisi", "Doktor", "Fırıncı"], "ans": 0, "kanit": [3] },
-      { "id": "m1:46:o3", "k": "guided_response", "situation_tr": "Kayıt masasında Huber Hanım Pichler Bey'in mesleğini ve nerede büyüdüğünü soruyor. Pichler Bey mesajda kendinden söz ediyor; sen onu anlat ve iki bilgiyi birlikte söyle.", "prompt_de": "Was ist Herr Pichler von Beruf? Und woher kommt er?",
+      { "id": "m1:46:o3", "k": "guided_response", "situation_tr": "Kayıt masasında Huber Hanım, Pichler Bey'in mesleğini ve nerede büyüdüğünü soruyor. Pichler Bey'in mesajını ona anlat. İki bilgiyi birlikte söyle.", "prompt_de": "Was ist Herr Pichler von Beruf? Und woher kommt er?",
         "accepted": ["Er ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister und kommt aus Wendlfing.", "Herr Pichler ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister. Er ist in Wendlfing aufgewachsen.", "Er ist Hausmeister von Beruf. Er kommt aus Wendlfing.", "Er arbeitet als Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister und er kommt aus Wendlfing.", "Er ist Hausmeister. Er ist in Wendlfing geboren.", "Er ist Hausmeister und er ist in Wendlfing geboren."],
         "why_tr": "Pichler Bey **Ich bin in Wendlfing geboren** yazıyor. Başkası için **er ist** ve **er kommt aus** dersin." },
       { "id": "m1:46:o4", "k": "guided_response", "situation_tr": "Huber Hanım şimdi Pichler Bey'in adresini soruyor. Mesajdaki **Meine Adresse** yerine onun için tam cümle kur.", "prompt_de": "Und wo wohnt er?",
         "accepted": ["Er wohnt in der Brunnengasse sieben.", "Seine Adresse ist Brunnengasse sieben.", "Herr Pichler wohnt in der Brunnengasse sieben.", "Er wohnt in der Brunnengasse Nummer sieben.", "Seine Adresse ist die Brunnengasse sieben.", "Er wohnt Brunnengasse sieben.", "Er wohnt auch in der Brunnengasse sieben.", "Er wohnt wie ich in der Brunnengasse sieben."],
-        "why_tr": "Kendisi **meine Adresse** diyor; sen onun için **seine Adresse** ya da **er wohnt in der Brunnengasse** dersin." }
+        "why_tr": "Pichler Bey **meine Adresse** diyor. Sen onun için **seine Adresse** dersin. **Er wohnt in der Brunnengasse** de olur." }
     ],
     "yazma": {
       "gorev_tr": "Pichler Bey'in formunu doldur: adı, soyadı, doğum yeri, mesleği. Sonra onun hakkında iki üç cümle yaz (**sein**, **seine** ile). Formu e-postayla gönderiyorsun, kime gittiğini bilmiyorsun. **Sehr geehrte Damen und Herren,** ile başla. **Mit freundlichen Grüßen** ile bitir.",

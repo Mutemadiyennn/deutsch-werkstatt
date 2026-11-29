@@ -539,7 +539,7 @@
             ],
             "sonraki": "n3",
             "uygun": true,
-            "geri_bildirim_tr": "**der Zug** → **mit dem Zug**."
+            "geri_bildirim_tr": "Doğru. **der Zug** ama **mit**ten sonra **dem Zug** olur: **mit dem Zug**."
           },
           {
             "de": "Nein, ich fahre mit der Zug.",
@@ -790,9 +790,9 @@
         "prompt_de": "Und du? Kommst du am Samstag?",
         "accepted": ["Ja, ich komme! Ich soll auch kein Bier trinken.", "Ja, am Samstag komme ich. Ich soll auch kein Bier trinken.", "Klar, ich komme mit! Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme. Ich soll kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll auch kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll kein Bier trinken.", "Ja, ich komme mit. Ich soll auch kein Bier trinken.", "Ja, ich komme mit! Ich soll kein Bier trinken.", "Ja, ich komme. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Klar, ich komme! Ich soll auch kein Bier trinken."],
         "why_tr": "Doktorun sözünü **Ich soll** ile aktarırsın: **Ich soll kein Bier trinken.**" },
-      { "id": "m1:49:o5", "k": "guided_response", "situation_tr": "Derya, Basti'nin doktordan ne duyduğunu soruyor. Basti mesajda kendinden söz ediyor; sen onu anlat. İki yasağı tek seferde söyle.", "prompt_de": "Was darf Basti nicht?",
+      { "id": "m1:49:o5", "k": "guided_response", "situation_tr": "Derya, Basti'nin doktordan ne duyduğunu soruyor. Basti'nin mesajını Derya'ya anlat. İki yasağı tek seferde söyle.", "prompt_de": "Was darf Basti nicht?",
         "accepted": ["Er darf zwei Wochen kein Bier trinken und kein Training machen.", "Er darf zwei Wochen kein Bier trinken. Und er darf kein Training machen.", "Basti darf zwei Wochen kein Bier trinken und kein Training machen.", "Er darf zwei Wochen kein Bier trinken und nicht zum Training gehen.", "Zwei Wochen darf er kein Bier trinken und kein Training machen.", "Er darf kein Bier trinken und kein Training machen.", "Er darf zwei Wochen kein Bier trinken und kein Training."],
-        "why_tr": "Basti **Ich darf** yazıyor; sen onun için **er darf** dersin ve iki yasağı **und** ile bağlarsın." },
+        "why_tr": "Basti **Ich darf** yazıyor. Sen onun için **er darf** dersin. İki yasağı **und** ile bağlarsın." },
       { "id": "m1:49:o6", "k": "guided_response", "situation_tr": "Basti sana doktorda nasıl geçtiğini soruyor. Kısaca anlat.", "prompt_de": "Wie war es beim Arzt?",
         "accepted": ["Gut, danke!", "Es war gut.", "Nicht so gut. Ich habe Kopfschmerzen.", "Es war okay.", "Gut. Ich soll eine Tablette nehmen.", "Na ja. Ich soll zwei Tage zu Hause bleiben.", "Gut.", "Es war gut, danke.", "Nicht so gut."] }
     ]

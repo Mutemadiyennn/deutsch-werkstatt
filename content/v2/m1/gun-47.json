@@ -480,7 +480,7 @@
             ],
             "sonraki": "n3g",
             "uygun": true,
-            "geri_bildirim_tr": "**die Wohnung**: **meine** Wohnung."
+            "geri_bildirim_tr": "Doğru. **Wohnung** için **meine** dersin: **meine Wohnung**."
           }
         ]
       },
@@ -504,7 +504,7 @@
             ],
             "sonraki": "n4",
             "uygun": true,
-            "geri_bildirim_tr": "Ioana'ya soru sordun; komşular birden çok: **gefallen**."
+            "geri_bildirim_tr": "Ioana'ya soru sordun. **die Nachbarn** ile **gefällt** değil, **gefallen** dersin."
           },
           {
             "de": "Und wie gefällt dir die Nachbarn?",
@@ -638,10 +638,10 @@
       { "id": "m1:47:o6", "k": "guided_response", "situation_tr": "Cumartesi Ioana'dasın. Kırmızı kanepeyi soruyor. Kanepeyi beğendiğini söyle, sonra ona mutfağı beğenip beğenmediğini sor.", "prompt_de": "Wie gefällt dir das Sofa?",
         "accepted": ["Das Sofa gefällt mir. Gefällt dir die Küche?", "Das Sofa gefällt mir gut. Und gefällt dir die Küche?", "Mir gefällt das Sofa. Gefällt dir die Küche?", "Es gefällt mir. Und wie gefällt dir die Küche?", "Das Sofa gefällt mir. Und die Küche? Gefällt sie dir?", "Das Sofa gefällt mir sehr gut. Wie gefällt dir die Küche?", "Das Sofa gefällt mir. Und wie gefällt dir die Küche?", "Es gefällt mir gut. Gefällt dir die Küche?", "Das Sofa gefällt mir gut. Gefällt dir die Küche?", "Das Sofa gefällt mir. Und dir? Gefällt dir die Küche?"],
         "why_tr": "Kendin için **gefällt mir**, ona sorarken **gefällt dir**." },
-      { "id": "m1:47:o7", "k": "guided_response", "situation_tr": "Bir arkadaşın Ioana'nın artık nerede oturduğunu soruyor. Ioana mesajda kendinden söz ediyor; sen onu anlat.", "prompt_de": "Wo wohnt Ioana jetzt?",
+      { "id": "m1:47:o7", "k": "guided_response", "situation_tr": "Bir arkadaşın, Ioana artık nerede oturuyor diye soruyor. Ioana'nın mesajını ona anlat.", "prompt_de": "Wo wohnt Ioana jetzt?",
         "accepted": ["Sie wohnt jetzt beim Bahnhof.", "Ioana wohnt jetzt beim Bahnhof.", "Jetzt wohnt sie beim Bahnhof.", "Sie wohnt beim Bahnhof.", "Sie wohnt jetzt am Bahnhof.", "Ioana wohnt jetzt am Bahnhof."],
-        "why_tr": "Ioana **Ich wohne** yazıyor; sen onun için **sie wohnt** dersin." },
-      { "id": "m1:47:o8", "k": "guided_response", "situation_tr": "Arkadaşın Ioana'nın kırmızı kanepeyi beğenip beğenmediğini soruyor. Ioana mesajda kendinden söz ediyor; sen onu anlat.", "prompt_de": "Und das Sofa? Gefällt es Ioana?",
+        "why_tr": "Ioana **Ich wohne** yazıyor. Sen onun için **sie wohnt** dersin." },
+      { "id": "m1:47:o8", "k": "guided_response", "situation_tr": "Arkadaşın, Ioana kırmızı kanepeyi beğendi mi diye soruyor. Ioana'nın mesajını ona anlat.", "prompt_de": "Und das Sofa? Gefällt es Ioana?",
         "accepted": ["Nein, das Sofa gefällt ihr nicht so.", "Nein, es gefällt ihr nicht so.", "Das Sofa gefällt ihr nicht so.", "Nein, das Sofa gefällt ihr nicht.", "Nein, es gefällt ihr nicht.", "Nicht so. Das Sofa gefällt ihr nicht so.", "Das Sofa gefällt ihr nicht so gut.", "Nein, es gefällt ihr nicht so gut.", "Nein, das Sofa gefällt ihr nicht so gut."],
         "why_tr": "Ioana **gefällt mir nicht so** yazıyor. Onun için **mir** yerine **ihr** dersin: **Das Sofa gefällt ihr nicht so.**" }
     ]
