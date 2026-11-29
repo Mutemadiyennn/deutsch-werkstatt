@@ -2162,7 +2162,7 @@
   "metin_de": "Hallo, ich bin Ioana. Ich bin vierunddreißig Jahre alt und ich komme aus Rumänien. Ich wohne in Wendlfing. Am Vormittag muss ich arbeiten. Am Abend will ich Deutsch sprechen. Wollen wir zusammen üben?",
   "metin_tr": "Merhaba, ben Ioana. Otuz dört yaşındayım ve Romanya'dan geliyorum. Wendlfing'de oturuyorum. Öğleden önce çalışmam gerekiyor. Akşam Almanca konuşmak istiyorum. Birlikte pratik yapalım mı?",
   "sorular": [
-   {"id": "m1:07:o1", "k": "guided_response", "situation_tr": "Tobi soruyor: Ioana kaç yaşında? Ioana'dan bahset.", "prompt_de": "Wie alt ist Ioana?", "accepted": ["Sie ist vierunddreißig Jahre alt.", "Sie ist vierunddreißig.", "Ioana ist vierunddreißig.", "Vierunddreißig."], "why_tr": "Ioana için **sie ist**, **ich bin** değil."},
+   {"id": "m1:07:o1", "k": "guided_response", "situation_tr": "Tobi soruyor: Ioana kaç yaşında? Ioana'dan bahset.", "prompt_de": "Wie alt ist Ioana?", "accepted": ["Sie ist vierunddreißig Jahre alt.", "Sie ist vierunddreißig.", "Ioana ist vierunddreißig.", "Ioana ist vierunddreißig Jahre alt.", "Vierunddreißig."], "why_tr": "Ioana için **sie ist**, **ich bin** değil."},
    {
     "id": "m1:07:o2",
     "kind": "detail",
@@ -2205,7 +2205,7 @@
      4
     ]
    },
-   {"id": "m1:07:o5", "k": "guided_response", "situation_tr": "Ioana birlikte pratik yapmayı öneriyor. Evet de.", "prompt_de": "Wollen wir zusammen üben?", "accepted": ["Ja, gern!", "Ja, gern. Am Abend?", "Ja, gern! Am Abend habe ich Zeit.", "Ja, wir üben zusammen."], "why_tr": "Kısa ve sıcak: **Ja, gern!**"}
+   {"id": "m1:07:o5", "k": "guided_response", "situation_tr": "Ioana birlikte pratik yapmayı öneriyor. Evet de.", "prompt_de": "Wollen wir zusammen üben?", "accepted": ["Ja, gern!", "Ja, gerne!", "Gern!", "Ja, gern. Am Abend?", "Ja, gern! Am Abend habe ich Zeit.", "Ja, wir üben zusammen."], "why_tr": "Kısa ve sıcak: **Ja, gern!**"}
   ]
  },
  "gun_sinavi": {
