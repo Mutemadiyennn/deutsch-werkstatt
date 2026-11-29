@@ -247,13 +247,29 @@
         "secenekler": [
           { "de": "Kein Problem. Ich hole morgen Geld.", "tr": "Sorun değil. Yarın gidip para çekerim.",
             "accepted": ["Kein Problem. Ich hole morgen Geld.", "Kein Problem, ich hole morgen Bargeld.", "Okay, ich hole morgen Geld.", "Kein Problem. Ich hole vorher Geld.", "Ich hole morgen Bargeld.", "Kein Problem. Ich hole Bargeld.", "Okay, ich hole Geld."],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Çözümü kendin buldun: **Ich hole morgen Geld**." },
+            "sonraki": "n3a", "uygun": true, "geri_bildirim_tr": "Çözümü kendin buldun: **Ich hole morgen Geld**." },
           { "de": "Okay, ich habe Bargeld.", "tr": "Tamam, bende nakit var.",
             "accepted": ["Okay, ich habe Bargeld.", "Kein Problem, ich habe Bargeld.", "Ich habe Bargeld, kein Problem."],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Kısa ve açık." },
+            "sonraki": "n3a", "uygun": true, "geri_bildirim_tr": "Kısa ve açık." },
           { "de": "Und mit Karte? Geht das?", "tr": "Peki kartla? Olur mu?",
             "accepted": ["Und mit Karte? Geht das?", "Kann ich mit Karte zahlen?", "Geht auch Karte?"],
             "sonraki": "n3", "uygun": false, "geri_bildirim_tr": "Basti az önce **nur Bargeld** dedi: kart geçmiyor. Nakit bul." }
+        ]
+      },
+      {
+        "id": "n3a",
+        "de": "Und wie kommst du? Mit dem Bus?",
+        "tr": "Peki nasıl geleceksin? Otobüsle mi?",
+        "secenekler": [
+          { "de": "Ja, ich fahre mit dem Bus.", "tr": "Evet, otobüsle geliyorum.",
+            "accepted": ["Ja, ich fahre mit dem Bus.", "Ja, ich komme mit dem Bus.", "Ja, mit dem Bus.", "Ich fahre mit dem Bus.", "Ja, ich nehme den Bus."],
+            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Açık bir cevap. **mit dem Bus** otobüsle demek." },
+          { "de": "Nein, ich komme zu Fuß.", "tr": "Hayır, yürüyerek geliyorum.",
+            "accepted": ["Nein, ich komme zu Fuß.", "Nein, ich gehe zu Fuß.", "Nein, zu Fuß.", "Ich gehe zu Fuß."],
+            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Olur. **zu Fuß** yürüyerek demek." },
+          { "de": "Ja, ich fahre mit der Bus.", "tr": "Evet, otobüsle geliyorum.",
+            "accepted": ["Ja, ich fahre mit der Bus.", "Ich fahre mit der Bus.", "Ja, mit der Bus."],
+            "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "**der Bus**, ama **mit**ten sonra **dem Bus** olur: **mit dem Bus**." }
         ]
       },
       {
@@ -331,7 +347,7 @@
         {"id": "h4", "tr": "hobini söyle", "kaliplar": ["Mein Hobby ist ___.", "Meine Hobbys sind ___.", "In meiner Freizeit ___."], "yuva": "hobi"}
       ],
       "ornek_de": "Ich komme aus {ulke}. Ich spreche {diller}. Ich arbeite als {meslek}. Mein Hobby ist {hobi}.",
-      "ornek_tr": "Memleketim … Konuştuğum diller … Mesleğim … Hobim …"
+      "ornek_tr": "Memleketim … Konuştuğum diller … Mesleğim … Hobim … (Kendi bilgilerini söyle.)"
     },
     {
       "id": "m1:52:k2",

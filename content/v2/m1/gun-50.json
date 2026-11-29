@@ -259,7 +259,7 @@
             "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru hamle. Kaçırdığın yeri, yani saati sordun." },
           { "de": "Montag um halb fünf geht.", "tr": "Pazartesi dört buçuk olur.",
             "accepted": ["Montag um halb fünf geht.", "Ja, Montag um halb fünf geht.", "Montag um halb fünf passt.", "Ja, am Montag um halb fünf geht es.", "Montag um halb fünf geht gut.", "Ja, Montag um halb fünf ist gut.", "Montag um halb fünf? Das geht."],
-            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Günü ve saati tekrar ettin. Yanlış anlama kalmadı." },
+            "sonraki": "n4c", "uygun": true, "geri_bildirim_tr": "Günü ve saati tekrar ettin. Yanlış anlama kalmadı." },
           { "de": "Halb fünf? Das ist zu früh.", "tr": "Dört buçuk mu? Bu çok erken.",
             "accepted": ["Halb fünf? Das ist zu früh.", "Um halb fünf? Das ist zu früh.", "Halb fünf ist zu früh."],
             "sonraki": "n3", "uygun": false, "geri_bildirim_tr": "**halb fünf** öğleden sonra dört buçuk demek. İşten sonra olur, erken değil." }
@@ -272,10 +272,23 @@
         "secenekler": [
           { "de": "Also Montag um sechzehn Uhr dreißig. Das geht.", "tr": "Yani pazartesi on altı otuzda. Olur.",
             "accepted": ["Also Montag um sechzehn Uhr dreißig. Das geht.", "Montag um sechzehn Uhr dreißig geht.", "Also Montag um halb fünf. Das geht.", "Ja, Montag um sechzehn Uhr dreißig passt.", "Also Montag um sechzehn Uhr dreißig. Das passt.", "Ach so, sechzehn Uhr dreißig. Das geht."],
-            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Saati iki biçimde de duydun ve onayladın." },
+            "sonraki": "n4c", "uygun": true, "geri_bildirim_tr": "Saati iki biçimde de duydun ve onayladın." },
           { "de": "Montag um fünf Uhr dreißig?", "tr": "Pazartesi beş otuzda mı?",
             "accepted": ["Montag um fünf Uhr dreißig?", "Um fünf Uhr dreißig?", "Also fünf Uhr dreißig?"],
             "sonraki": "n4", "uygun": false, "geri_bildirim_tr": "**halb fünf** beşe yarım saat kala demek: dört buçuk. Beş otuz değil." }
+        ]
+      },
+      {
+        "id": "n4c",
+        "de": "Und bitte kommen Sie zehn Minuten früher.",
+        "tr": "Ve lütfen on dakika erken gelin.",
+        "secenekler": [
+          { "de": "Also um zwanzig nach vier. Gut.", "tr": "Yani dördü yirmi geçe. Tamam.",
+            "accepted": ["Also um zwanzig nach vier. Gut.", "Also um zwanzig nach vier.", "Um zwanzig nach vier. Gut.", "Okay, um zwanzig nach vier.", "Gut, ich bin um zwanzig nach vier da.", "Um zwanzig nach vier.", "Zwanzig nach vier.", "Ich bin um zwanzig nach vier da.", "Dann bin ich um zwanzig nach vier da.", "Ich komme um zwanzig nach vier.", "Also um sechzehn Uhr zwanzig.", "Um sechzehn Uhr zwanzig.", "Ich bin um sechzehn Uhr zwanzig da."],
+            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Doğru hesap. **halb fünf** dört buçuk, on dakika önce **zwanzig nach vier**. Saati söyleyerek onayladın." },
+          { "de": "Also um zwanzig nach fünf?", "tr": "Yani beşi yirmi geçe mi?",
+            "accepted": ["Also um zwanzig nach fünf?", "Um zwanzig nach fünf.", "Ich bin um zwanzig nach fünf da.", "Ich komme um zwanzig nach fünf."],
+            "sonraki": "n4c", "uygun": false, "geri_bildirim_tr": "**halb fünf** beş buçuk değil, dört buçuk. On dakika önce: **zwanzig nach vier**." }
         ]
       },
       {
