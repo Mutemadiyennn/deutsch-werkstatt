@@ -88,8 +88,11 @@ export function seansDurumu(k: AkisKaydi): { seans: number; biten: number; topla
 
 /** Halka sonu (TARGET3b 6): halkanın her kartı için dört kip noktası (gördün, duydun, kurdun, söyledin) — doğru yapılan adımlardan */
 export function halkaOzeti(k: AkisKaydi, d: Durak): { kart: string; kip: Record<"gor" | "duy" | "kur" | "soyle", boolean> }[] {
-  const adimlar = new Map(durakAdimlari(k, d).map((a) => [a.id, a]));
-  const kartlar = [...new Set(d.adimlar.filter((a) => a.tur === "tanit").flatMap((a) => a.kartlar))];
+  // PM-192: parçalı halkada bu parçaya kadarki bütün parçalar (sonraki parçada tanıtım olmasa da halkanın kartları görünür)
+  const i = k.plan.duraklar.findIndex((x) => x.id === d.id);
+  const ds = d.bolum && i >= 0 ? k.plan.duraklar.slice(0, i + 1).filter((x) => x.bolum?.kaynak === d.bolum!.kaynak) : [d];
+  const adimlar = new Map(ds.flatMap((x) => durakAdimlari(k, x)).map((a) => [a.id, a]));
+  const kartlar = [...new Set(ds.flatMap((x) => x.adimlar).filter((a) => a.tur === "tanit").flatMap((a) => a.kartlar))];
   return kartlar.map((kart) => {
     const kip = { gor: false, duy: false, kur: false, soyle: false };
     for (const r of k.sonuclar) { const a = adimlar.get(r.adim); if (a && r.kart === kart && r.dogru) kip[a.kip] = true; }

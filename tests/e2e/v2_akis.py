@@ -190,9 +190,17 @@ def main():
         pg.click("[data-test=akis-neden]"); check(len(pg.inner_text("[data-test=akis-neden-metin]")) > 3, "'Neden bu?' adımın nedenini açar"); pg.click("[data-test=akis-neden]")
         no_overflow(pg, "yeni kelime"); shot(pg, f"akis-tanit-{sema}", full=False)
         # ilk halka baştan sona; üçüncü üretim adımında 'Bilmiyorum' (yanlış → bir kez daha)
-        durak0 = pg.get_attribute("[data-test=akis]", "data-durak"); turler, yanlis_kart, yeniden, kalip_ornek = [], None, False, []
-        for i in range(80):
-            if pg.locator("[data-test=halka-sonu]").count() or pg.get_attribute("[data-test=akis]", "data-durak") != durak0: break
+        # PM-192: uzun halka parçalı ("Ad 1/3"); parçanın kimliği `<halka>/<n>`, son parça halkanın kimliği. Halkanın bütün parçaları yürünür,
+        # ara parçanın sonu "n/k tamam" der ve Devam ile sonraki parçaya geçer
+        kok = lambda d: re.sub(r"/\d+$", "", d or "")
+        durak0 = pg.get_attribute("[data-test=akis]", "data-durak"); turler, yanlis_kart, yeniden, kalip_ornek, ara = [], None, False, [], 0
+        for i in range(120):
+            if pg.locator("[data-test=halka-sonu]").count():
+                bas = pg.inner_text("[data-test=halka-sonu-baslik]")
+                if bas == "Halka tamam": break
+                ara += 1; check(re.fullmatch(r"\d+/\d+ tamam", bas) is not None, f"ara parçanın sonu: '{bas}'")
+                pg.click("[data-test=halka-sonu-devam]"); pg.wait_for_selector("[data-test=akis]"); continue
+            if kok(pg.get_attribute("[data-test=akis]", "data-durak")) != kok(durak0): break
             if i == 6 and not yeniden:
                 once = pg.get_attribute("[data-test=akis]", "data-adim"); pg.reload(); pg.wait_for_selector("[data-test=akis]", timeout=20000)
                 check(pg.get_attribute("[data-test=akis]", "data-adim") == once, f"yeniden açınca aynı adımdan sürer ({once})"); yeniden = True

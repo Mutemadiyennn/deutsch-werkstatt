@@ -141,7 +141,7 @@ export function gunSonuDurumu(day: number, ilr: Ilerleme): "tamam" | "bekliyor" 
 export function durakDugumleri(day: number, d: AkisOzet["duraklar"][number], a: readonly Adim[]): string[] {
   if (d.tur === "halka" || d.tur === "isinma") return [`bahce:${day}`];
   if (d.tur === "dil") {
-    const ders = d.eski_anahtar?.startsWith("ders:") ? d.eski_anahtar.slice(5) : d.id.replace(/^dil:/, "").replace(/:[12]$/, "");
+    const ders = d.eski_anahtar?.startsWith("ders:") ? d.eski_anahtar.slice(5) : d.id.replace(/^dil:/, "").replace(/\/\d+$/, "").replace(/:[12]$/, "");   // PM-192 parça: dil:<id>[:2]/<n>
     return a.some((x) => x.id === ders) ? [ders] : [];
   }
   if (d.tur === "ses") return a.filter((x) => x.tur === "medya" && x.alt === "ses").map((x) => x.id);

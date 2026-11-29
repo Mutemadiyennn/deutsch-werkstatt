@@ -36,13 +36,14 @@ export function xpVer(n: number): Promise<void> {
   return p;
 }
 /** Adım XP'si adım başına bir kez (yeniden çalışma ya da yeniden tur XP şişirmez; inceleme #66 P2-1) */
-export function adimXpVer(id: string): Promise<void> {
+/** `n`: puan (varsayılan bir adım; PM-192 parçalı durakta parçanın payı, `parcaPayi`) */
+export function adimXpVer(id: string, n: number = XP.adim): Promise<void> {
   // #58 B3: adım bitişi her seferinde kullanım kaydına (XP bir kez kalır)
   void adimBittiKaydet(id);
   const p = kuyruk.then(async () => {
     if (await getMeta(`xp:adim:${id}`)) return;
     await setMeta(`xp:adim:${id}`, new Date().toISOString());
-    const x = (await getMeta<XpKayit>("xp")) ?? XP_BOS; await setMeta("xp", xpEkle(x, XP.adim)); xpOlay(XP.adim);
+    const x = (await getMeta<XpKayit>("xp")) ?? XP_BOS; await setMeta("xp", xpEkle(x, n)); xpOlay(n);
   });
   kuyruk = p.catch(() => {});
   return p;
