@@ -1,7 +1,9 @@
 /**
  * Hafta kapısının komut satırı (PM-087 B.1; ayrıntı hafta-kapisi.ts).
  *   node --experimental-transform-types content/tools/hafta-kapisi-kos.ts (--hafta N | --hepsi) [--tablo <yol>] [--esik 0.8] [--m1 <dizin>] [--json <çıktı>] [--md <çıktı>]
- *   --hepsi: gün dosyası olan her hafta (2. hafta ve sonrası; 1. hafta tablo öncesi/eski biçim); KAPI içerik adımı bununla koşar
+ *   --hepsi: gün dosyası olan her hafta (2. hafta ve sonrası; 1. hafta tablo öncesi/eski biçim); KAPI içerik adımı bununla koşar.
+ *     Atlanan hafta sessiz geçmez (PM-166): çıktının sonunda "ATLANAN HAFTA" satırı, nedeni ve o haftanın ayrı koşu sonucu (çıkış
+ *     koduna girmez; 1. haftanın bulgularının sınıflandırması docs/v2/qa/hafta-kapisi-h1.md)
  *   --konusma-zorunlu: konuşma payı eşiğini bayrak kapalıyken de kapı say (test ve bayrak açılış provası)
  *   --m1 <dizin>: gün dosyalarının dizini (varsayılan content/v2/m1; testler içerikten bağımsız fikstür dizini verir, PM-117 A.1)
  * Girdi: content/v2/m1/gun-NN.json (o haftanın 7 günü), hafta-sonu-testi-HH.json, gorulmemis-HH.json, dn-HH.json;
@@ -57,21 +59,31 @@ const paylar = konusmaPaylari(c, gunlerP, dnHam, payHaftalar, argv.includes("--k
 const payKaldi = paylar.some((p) => !p.gecti && p.zorunlu);
 const esik = deger("--esik") ? Number(deger("--esik")) : undefined;
 const haftalar = hepsi ? [...new Set(gunler.map((x) => x.data?.day).filter((n): n is number => typeof n === "number" && n >= 8).map(haftaOf))].sort((a, b) => a - b) : [tekHafta];
-if (!haftalar.length) {
-  console.log(["Hafta kapısı: 2. hafta ve sonrası için gün dosyası yok; denetlenecek hafta yok.", ...paylar.map(payRaporu)].join("\n"));
-  process.exit(payKaldi ? 1 : 0);
-}
 const dersler = new Map(c.temel.map((t) => [t.data.id, t.data]));
 // yalnız incelenmiş deneme (derleme de yalnız onu pakete alır; taslak denemeli sınav günü uygulamada bitmez)
 const denemeler = new Map(c.deneme.filter((x) => x.data.review.status === "reviewed").map((x) => [x.data.id, x.data.bolumler.map((b) => b.id)] as const));
-const sonuclar = haftalar.map((hafta) => {
+const kos = (hafta: number) => {
   const HH = String(hafta).padStart(2, "0");
   const test = oku<unknown>(join(mdir, `hafta-sonu-testi-${HH}.json`), "hafta sonu testi", false);
   const gorulmemis = oku<unknown>(join(mdir, `gorulmemis-${HH}.json`), "görülmemiş durum", false);
   return haftaKapisi({ hafta, gunler, tablo, omurga, dizin, dersler, dilNoktalari, test, gorulmemis, denemeler, esik });
+};
+const sonuclar = haftalar.map(kos);
+// PM-166: --hepsi'nin atladığı hafta (gün dosyası var, denetlenmedi) çıktının SONUNDA yüksek sesle; ayrı koşu sonucu bilgi içindir,
+// çıkış koduna girmez (1. haftayı --hepsi'ye sokmak KAPI'yı kırar; eski biçimin yanlış alarmları docs/v2/qa/hafta-kapisi-h1.md)
+const atlanan = hepsi ? [...new Set(gunler.map((x) => x.data?.day).filter((n): n is number => typeof n === "number").map(haftaOf))].filter((h) => !haftalar.includes(h)).sort((a, b) => a - b) : [];
+const atlananSatir = atlanan.map((h) => {
+  const r = kos(h), n = gunler.filter((x) => typeof x.data?.day === "number" && haftaOf(x.data.day) === h).length;
+  return `⚠ ATLANAN HAFTA: ${h} (${h}. hafta, ${n} gün dosyası) · neden: tablo öncesi / eski biçim (5 halkalı gün; kapının sabit durak sırası planlayıcıyla aynı değil, --hepsi yalnız 8. gün ve sonrasını denetler) · ` +
+    `--hafta ${h} ayrı koşuda: ${r.gecti ? "GEÇTİ" : "KALDI"} · öğretilmeden istenen ${r.ogretilmedenKesin + r.ogretilmedenSinirda} (kesin ${r.ogretilmedenKesin}, sınırda ${r.ogretilmedenSinirda}) · çıkış koduna girmez`;
 });
+const atlananOzet = atlanan.length ? ["", `--hepsi ${atlanan.length} haftayı ATLADI:`, ...atlananSatir] : [];
+if (!haftalar.length) {
+  console.log(["Hafta kapısı: 2. hafta ve sonrası için gün dosyası yok; denetlenecek hafta yok.", ...paylar.map(payRaporu), ...atlananOzet].join("\n"));
+  process.exit(payKaldi ? 1 : 0);
+}
 const payOf = (h: number) => paylar.find((p) => p.hafta === h);
-const md = [...paylar.filter((p) => !haftalar.includes(p.hafta)).map(payRaporu), ...sonuclar.map((r) => [kapiRaporu(r), payOf(r.hafta) ? payRaporu(payOf(r.hafta)!) : ""].filter(Boolean).join("\n"))].join("\n\n");
+const md = [...paylar.filter((p) => !haftalar.includes(p.hafta)).map(payRaporu), ...sonuclar.map((r) => [kapiRaporu(r), payOf(r.hafta) ? payRaporu(payOf(r.hafta)!) : ""].filter(Boolean).join("\n"))].join("\n\n") + (atlananOzet.length ? `\n${atlananOzet.join("\n")}` : "");
 console.log(md);
 const json = sonuclar.map((r) => ({ ...r, konusma_payi: payOf(r.hafta) }));
 if (deger("--json")) writeFileSync(deger("--json")!, JSON.stringify(hepsi ? json : json[0], null, 2));
