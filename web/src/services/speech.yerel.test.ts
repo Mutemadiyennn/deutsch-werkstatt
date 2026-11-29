@@ -39,7 +39,8 @@ describe("Kabuk 1.5: yerel seslendirme", () => {
     cagri.length = 0;
     await speak("Guten Morgen.", "de", "normal", true, a);
     await speak("Guten Morgen.", "de", "slow", true, a);
-    expect(cagri.map((c) => [c.voice, c.pitch, c.rate, c.lang])).toEqual([[2, 1, RATE.normal, "de-DE"], [2, 1, RATE.slow, "de-DE"]]);
+    // iki sözcüklük kısa metin: Yavaş en az "çok yavaş" kademesi (PM P0-4; KISA_YAVAS)
+    expect(cagri.map((c) => [c.voice, c.pitch, c.rate, c.lang])).toEqual([[2, 1, RATE.normal, "de-DE"], [2, 1, Math.min(RATE.slow, 0.4), "de-DE"]]);
     // kadın karakter premium Anna (dizindeki yeri 1)
     cagri.length = 0;
     await speak("Hallo.", "de", "normal", true, konusanAta(["Frau Huber"]).get("Frau Huber"));
@@ -77,6 +78,24 @@ describe("Kabuk 1.5: yerel seslendirme", () => {
     cagri.length = 0; await olcCal(T, cihazSesleri()[2], 0.95); expect(cagri).toHaveLength(1);
     setYavasOran(0.5);
   }, 20_000);
+  it("PM P0-4: tek kelimede hoparlör ile Yavaş arasındaki süre oranı ≥ 1,3; başlangıç hızı Yavaş iken de (eski kusur: ikisi aynı)", async () => {
+    const { speak, setBaslangicHizi, dugmeHizi, konusanAta } = await import("./speech.ts");
+    const a = konusanAta(["Frau Brandl"]).get("Frau Brandl")!;
+    // cihaz modeli: eklenti rate × 0,5 → AVSpeech; premium seste 0,30'un altı doyar (PM 7061304527); süre ∝ harf / etkin hız
+    const sure = (o: { text: string; rate: number }) => o.text.length / Math.max(o.rate * 0.5, 0.3);
+    const cal = async (dugme: "normal" | "yavas") => { cagri.length = 0; const h = dugmeHizi(dugme, true); await speak("Montag", "de", h.speed, h.kesin, a); return cagri.reduce((t, c) => t + sure(c), 0); };
+    for (const bas of ["normal", "slow"] as const) {
+      setBaslangicHizi(bas);
+      const n = await cal("normal"), y = await cal("yavas");
+      expect(y / n, `başlangıç ${bas}: ${y.toFixed(1)} / ${n.toFixed(1)}`).toBeGreaterThanOrEqual(1.3);
+    }
+    setBaslangicHizi("normal");
+    // kabukta kısa metnin Yavaş'ı en az "çok yavaş" kademesi: eklentiye 0,4 (AVSpeech 0,20); normal 0,95 (AVSpeech 0,475)
+    cagri.length = 0; await speak("Montag", "de", "slow", true, a); expect(cagri.map((c) => c.rate)).toEqual([0.4]);
+    cagri.length = 0; await speak("Montag", "de", "normal", true, a); expect(cagri.map((c) => c.rate)).toEqual([0.95]);
+    // yanında Yavaş düğmesi olmayan çalma başlangıç kuralını korur
+    expect(dugmeHizi("normal", false)).toEqual({ speed: "normal", kesin: false });
+  });
   it("durdur + hemen yeni cümle: yeni cümle sürerken ses etkin sayılır (inceleme #164 P2)", async () => {
     const { speak, stopSpeaking, audioActive } = await import("./speech.ts");
     const p1 = speak("Eins zwei drei.", "de", "normal", true);

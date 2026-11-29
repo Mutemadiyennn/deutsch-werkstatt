@@ -170,9 +170,12 @@ export function akisIsaretle(g: Pick<Gun, "day">, a: Adim[], ilr: Ilerleme): voi
   for (const d of k.duraklar) for (const id of durakDugumleri(g.day, d, a)) dugumDurak.set(id, [...(dugumDurak.get(id) ?? []), d]);
   for (const x of a) {
     const ds = dugumDurak.get(x.id);
-    if (!ds?.length || x.bitti) continue;
-    if (x.tur === "medya" && x.alt === "ses") x.akisTamam = ilr.medyaBitti.has(`${x.id}:1`) && (!ses2Simdi || ilr.medyaBitti.has(`${x.id}:2`));
-    else if (ds.every((d) => d.tur === "halka" || d.tur === "isinma" || d.tur === "dil")) x.akisTamam = ds.every((d) => biten.has(d.id));
+    if (!ds?.length) continue;
+    // ses düğümü akış gününde yalnız bugünkü turun anahtarından ✓ alır: kaydın eski (Köy, önceki akış) bitişi bugünkü yarım turu
+    // "bitti" göstermesin (PM P0-1: yarıda bırakılan sesli mesaj tikliydi, BAŞLA bir sonraki düğüme kaymıştı)
+    if (x.tur === "medya" && x.alt === "ses") { x.bitti = false; x.akisTamam = ilr.medyaBitti.has(`${x.id}:1`) && (!ses2Simdi || ilr.medyaBitti.has(`${x.id}:2`)); continue; }
+    if (x.bitti) continue;
+    if (ds.every((d) => d.tur === "halka" || d.tur === "isinma" || d.tur === "dil")) x.akisTamam = ds.every((d) => biten.has(d.id));
   }
 }
 

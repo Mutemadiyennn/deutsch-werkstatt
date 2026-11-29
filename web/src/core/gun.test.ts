@@ -119,6 +119,24 @@ describe("AKIS pilot bayrağı (AK-6, 4b)", () => {
 });
 
 
+describe("akış gününde ses düğümünün ✓'i bugünkü turdan (PM P0-1, gerçek telefon: yarıda bırakılan sesli mesaj tikliydi)", () => {
+  const halka = { id: "m1:01:h1", title_tr: "x", kartlar: ["lx:hallo"], kaliplar: [], gorev_cumleleri: [] };
+  const g = { ...g1, halkalar: [halka] } as typeof g1;
+  const basliklar = Object.fromEntries(g1.dersler.map((d) => [d, "Ders"]));
+  const s1 = g1.sesler[0]!.id;
+  const ozet = { durak: 0, biten: [] as string[], duraklar: [{ id: "m1:1:ses", tur: "ses", title_tr: "Sesler", tahmini_dk: 4, ses_turu: "ilk" as const }, { id: "m1:01:h1", tur: "halka", title_tr: "x", tahmini_dk: 6 }] };
+  const ilr = (medya: string[]) => ({ ...bos(), medyaBitti: new Set(medya), akisBasladi: new Set([1]), akisOzet: new Map([[1, ozet]]) });
+  it("kaydın eski (eksiz) bitişi var, bugünkü ilk tur yarım: düğüm bitmiş görünmez, BAŞLA onda", () => {
+    const d = gunAdimlari(g, ilr([s1]), basliklar, [1]);
+    const x = d.adimlar.find((a) => a.id === s1)!;
+    expect(x.bitti).toBe(false); expect(!!x.akisTamam).toBe(false);
+  });
+  it("bugünkü ilk tur bitince düğüm ✓ (akışta tamam)", () => {
+    const d = gunAdimlari(g, ilr([`${s1}:1`]), basliklar, [1]);
+    expect(d.adimlar.find((a) => a.id === s1)!.akisTamam).toBe(true);
+  });
+});
+
 describe("çok haftalı yol (PR B-3)", () => {
   const g = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
   it("hafta ⌈gün/7⌉, hafta sonu her 7. gün, gün ≤ 364", () => {

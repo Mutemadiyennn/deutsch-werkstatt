@@ -244,6 +244,9 @@ export const GRUP_ARA_MS = 350;
  * Tarayıcı yolu değişmez (ölçüme bağlı yedek ses / gruplu okuma).
  */
 export const YAVAS_PLAN: Record<YavasOran, { enCok: number; araMs: number }> = { 0.6: { enCok: Infinity, araMs: 250 }, 0.5: { enCok: 3, araMs: 350 }, 0.4: { enCok: 1, araMs: 300 } };
+/** Kabukta kısa metnin Yavaş hızı (eklenti × 0,5 → AVSpeech 0,20): tek kelimede durak yok, fark yalnız hızdan gelir (PM P0-4) */
+export const KISA_YAVAS = 0.4;
+export const kisaMetin = (t: string) => t.trim().split(/\s+/).filter(Boolean).length <= 2;
 export function yavasParcalar(t: string, oran: number): { parcalar: string[]; araMs: number } {
   const p = YAVAS_PLAN[oran as YavasOran];
   return p ? { parcalar: kelimeGruplari(t, p.enCok), araMs: p.araMs } : { parcalar: [t], araMs: 0 };
@@ -275,6 +278,16 @@ export function ilkHiz(text: string, speed: Speed = "normal"): Speed {
   const ilk = !calindi.has(k);
   calindi.add(k);
   return speed === "normal" && ilk ? "slow" : speed;
+}
+/**
+ * PM P0-4 (gerçek telefon): Yavaş düğmesinin yanındaki hoparlör GERÇEK normal hızla çalar (`kesin`); başlangıç hızı kuralı (`ilkHiz`)
+ * yalnız yanında Yavaş düğmesi olmayan çalmalara uygulanır. Eskiden başlangıç hızı Yavaş iken hoparlöre ilk basış zaten yavaştı ve
+ * yanındaki Yavaş ile aynı duyuluyordu (tek kelimede kabuk yolu durak da eklemediği için fark hiç kalmıyordu; #194 yalnız durakları
+ * düzeltmişti). Dönen: speak()'in hız ve kesin bağımsız değişkenleri.
+ */
+export function dugmeHizi(dugme: "normal" | "yavas", yavasDugmesiVar: boolean, speed: Speed = "normal"): { speed: Speed; kesin: boolean } {
+  if (dugme === "yavas") return { speed: "slow", kesin: true };
+  return { speed, kesin: yavasDugmesiVar };
 }
 /** Satır satır çalınan diyalog/dinleme: hız bütün dizi için bir kez belirlenir (satırlar arasında karışmaz; inceleme #77 P2) */
 export async function speakDizi(lines: { de: string; speed?: Speed; kim?: string }[], speed: Speed = "normal", ara = 0, iptal?: () => boolean, onSatir?: (i: number) => void): Promise<void> {
@@ -326,7 +339,9 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
         // duraklama içinde durdurulduysa ya da yeni konuşma başladıysa sonraki grup okunmaz (inceleme #162 P1-1)
         if (iptalNo !== konusmaNo) return;
       }
-      const dil = de ? "de-DE" : "tr-TR", hiz = de ? RATE[speed] : 1, perde = de && atama ? atama.pitch : undefined;
+      // PM P0-4: kabukta kısa metinde (≤ 2 sözcük) durak eklenemez; Yavaş en az "çok yavaş" kademesine iner ki fark duyulsun
+      const kisa = !!yt && de && speed === "slow" && kisaMetin(seg.text);
+      const dil = de ? "de-DE" : "tr-TR", hiz = de ? (kisa ? Math.min(RATE.slow, KISA_YAVAS) : RATE[speed]) : 1, perde = de && atama ? atama.pitch : undefined;
       if (yt) await soyleYerel(yt, parcalar[i]!, dil, v, hiz, perde);
       else await soyle(parcalar[i]!, dil, v, hiz, perde);
     }
