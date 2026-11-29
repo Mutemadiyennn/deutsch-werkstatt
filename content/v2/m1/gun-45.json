@@ -335,7 +335,85 @@
         "secenekler": [
           { "de": "Okay, eine Stunde kein Auto. Danke!", "tr": "Tamam, bir saat araba yok. Teşekkürler!",
             "accepted": ["Okay, eine Stunde kein Auto. Danke!", "Eine Stunde nicht Auto fahren. Okay, danke!", "Alles klar, eine Stunde kein Auto.", "Okay, eine Stunde kein Auto.", "Okay. Eine Stunde nicht Auto fahren. Danke!", "Okay, eine Stunde nicht Auto fahren.", "Okay, sie soll eine Stunde nicht Auto fahren. Danke!", "Sie soll eine Stunde nicht Auto fahren.", "Okay. Sie darf eine Stunde nicht Auto fahren. Danke!", "Sie darf eine Stunde nicht Auto fahren.", "Alles klar. Eine Stunde nicht Auto fahren. Danke!"],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Talimatı kısaca tekrar ettin." }
+            "sonraki": "n5a", "uygun": true, "geri_bildirim_tr": "Talimatı kısaca tekrar ettin." }
+        ]
+      },
+      {
+        "id": "n5a",
+        "de": "Brauchen Sie für Frau Brandl auch eine Salbe?",
+        "tr": "Brandl Hanım için merhem de lazım mı?",
+        "secenekler": [
+          { "de": "Nein, sie braucht keine Salbe.", "tr": "Hayır, merheme ihtiyacı yok.",
+            "accepted": ["Nein, sie braucht keine Salbe.", "Nein, keine Salbe.", "Nein, nur die Tropfen.", "Nein, sie braucht nur die Tropfen."],
+            "sonraki": "n5b", "uygun": true, "geri_bildirim_tr": "Olumsuzu **keine Salbe** ile kurdun." },
+          { "de": "Nein, sie braucht nicht Salbe.", "tr": "Hayır, merheme ihtiyacı yok.",
+            "accepted": ["Nein, sie braucht nicht Salbe.", "Sie braucht nicht Salbe."],
+            "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "İsimle olumsuz **keine** olur: **Sie braucht keine Salbe.**" }
+        ]
+      },
+      {
+        "id": "n5b",
+        "de": "Und wie geht es Frau Brandl?",
+        "tr": "Peki Brandl Hanım nasıl?",
+        "secenekler": [
+          { "de": "Nicht so gut. Ihre Augen tun weh.", "tr": "Pek iyi değil. Gözleri ağrıyor.",
+            "accepted": ["Nicht so gut. Ihre Augen tun weh.", "Nicht gut. Ihre Augen tun weh.", "Ihre Augen tun weh.", "Nicht so gut. Die Augen tun ihr weh."],
+            "sonraki": "n5c", "uygun": true, "geri_bildirim_tr": "**Ihre Augen** (onun gözleri), çoğul: **tun weh**." },
+          { "de": "Nicht so gut. Meine Augen tun weh.", "tr": "Pek iyi değil. Benim gözlerim ağrıyor.",
+            "accepted": ["Nicht so gut. Meine Augen tun weh.", "Meine Augen tun weh."],
+            "sonraki": "n5b", "uygun": false, "geri_bildirim_tr": "**Meine Augen** senin gözlerin olur. Brandl Hanım için **Ihre Augen** dersin." }
+        ]
+      },
+      {
+        "id": "n5c",
+        "de": "So, das macht zwölf Euro.",
+        "tr": "Evet, on iki avro tutuyor.",
+        "secenekler": [
+          { "de": "Zwölf Euro? Hier, bitte.", "tr": "On iki avro mu? Buyurun.",
+            "accepted": ["Zwölf Euro? Hier, bitte.", "Zwölf Euro. Hier, bitte.", "Hier sind zwölf Euro.", "Okay, zwölf Euro. Hier, bitte."],
+            "sonraki": "n5d", "uygun": true, "geri_bildirim_tr": "Fiyatı tekrar ettin ve ödedin." },
+          { "de": "Zwanzig Euro? Das ist teuer!", "tr": "Yirmi avro mu? Çok pahalı!",
+            "accepted": ["Zwanzig Euro? Das ist teuer!", "Zwanzig Euro? Hier, bitte.", "Zwanzig Euro."],
+            "sonraki": "n5c", "uygun": false, "geri_bildirim_tr": "**zwölf** on iki, **zwanzig** yirmi. Fiyat **zwölf Euro**." }
+        ]
+      },
+      {
+        "id": "n5d",
+        "de": "Möchten Sie eine Tasche?",
+        "tr": "Poşet ister misiniz?",
+        "secenekler": [
+          { "de": "Nein, danke. Ich habe eine Tasche.", "tr": "Hayır, teşekkürler. Çantam var.",
+            "accepted": ["Nein, danke. Ich habe eine Tasche.", "Nein, danke, ich habe eine Tasche.", "Ja, bitte.", "Ja, gern. Danke!", "Nein, danke."],
+            "sonraki": "n5e", "uygun": true, "geri_bildirim_tr": "Kibar ve açık." },
+          { "de": "Nein, danke. Ich habe ein Tasche.", "tr": "Hayır, teşekkürler. Çantam var.",
+            "accepted": ["Nein, danke. Ich habe ein Tasche.", "Ich habe ein Tasche."],
+            "sonraki": "n5d", "uygun": false, "geri_bildirim_tr": "**die Tasche** dişil: **eine Tasche** dersin." }
+        ]
+      },
+      {
+        "id": "n5e",
+        "de": "Kommen Sie morgen wieder? Dann sind die Tabletten auch da.",
+        "tr": "Yarın tekrar gelir misiniz? O zaman tabletler de gelmiş olur.",
+        "secenekler": [
+          { "de": "Nein, morgen kann ich nicht. Ich komme am Freitag.", "tr": "Hayır, yarın gelemem. Cuma geliyorum.",
+            "accepted": ["Nein, morgen kann ich nicht. Ich komme am Freitag.", "Morgen kann ich leider nicht. Ich komme am Freitag.", "Nein, morgen kann ich nicht. Am Freitag komme ich.", "Ja, ich komme morgen wieder.", "Ja, morgen komme ich wieder."],
+            "sonraki": "n5f", "uygun": true, "geri_bildirim_tr": "Zamanla başlayınca fiil ikinci yerde kaldı." },
+          { "de": "Nein, morgen ich kann nicht.", "tr": "Hayır, yarın gelemem.",
+            "accepted": ["Nein, morgen ich kann nicht.", "Morgen ich kann nicht.", "Nein, morgen ich kann nicht kommen."],
+            "sonraki": "n5e", "uygun": false, "geri_bildirim_tr": "**morgen** ile başlarsan **kann** hemen arkasından gelir: **Morgen kann ich nicht.**" }
+        ]
+      },
+      {
+        "id": "n5f",
+        "de": "Wohnt Frau Brandl hier in der Nähe?",
+        "tr": "Brandl Hanım buralarda mı oturuyor?",
+        "secenekler": [
+          { "de": "Ja, sie ist meine Nachbarin.", "tr": "Evet, o benim komşum.",
+            "accepted": ["Ja, sie ist meine Nachbarin.", "Ja, sie wohnt hier in der Nähe.", "Ja, sie ist meine Nachbarin. Sie wohnt in der Nähe.", "Ja, in der Nähe. Sie ist meine Nachbarin."],
+            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "**die Nachbarin**: **meine** Nachbarin." },
+          { "de": "Ja, sie ist mein Nachbarin.", "tr": "Evet, o benim komşum.",
+            "accepted": ["Ja, sie ist mein Nachbarin.", "Sie ist mein Nachbarin."],
+            "sonraki": "n5f", "uygun": false, "geri_bildirim_tr": "**die Nachbarin** dişil: **meine Nachbarin**." }
         ]
       },
       { "id": "n9", "de": "Bitte schön. Und Frau Brandl gute Besserung!", "tr": "Rica ederim. Brandl Hanım'a geçmiş olsun!", "son": true }
@@ -350,8 +428,9 @@
     "sorular": [
       { "id": "m1:45:o1", "kind": "detail", "q_tr": "Brandl Hanım damlayı günde kaç kez almalı?", "opts": ["Üç kez", "İki kez", "Bir kez"], "ans": 0, "kanit": [1] },
       { "id": "m1:45:o2", "kind": "detail", "q_tr": "Damladan sonra ne yapmamalı?", "opts": ["Bir saat araba kullanmamalı", "Yemek yememeli", "Dışarı çıkmamalı"], "ans": 0, "kanit": [2] },
-      { "id": "m1:45:o3", "k": "guided_response", "situation_tr": "Brandl Hanım seni arıyor ve damlayı soruyor. Notuna bakarak cevap ver.", "prompt_de": "Wie oft soll ich die Tropfen nehmen?",
-        "accepted": ["Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Dreimal am Tag zwei Tropfen.", "Dreimal am Tag, am Morgen, am Mittag und am Abend.", "Sie sollen die Tropfen dreimal am Tag nehmen.", "Am Morgen, am Mittag und am Abend zwei Tropfen.", "Dreimal am Tag.", "Zwei Tropfen, dreimal am Tag.", "Dreimal am Tag zwei Tropfen, am Morgen, am Mittag und am Abend."] },
+      { "id": "m1:45:o3", "k": "guided_response", "situation_tr": "Brandl Hanım seni arıyor ve damlayı soruyor. Notu ona aktar: kaç kez ve kaç damla? **Sie sollen** ile başla.", "prompt_de": "Wie oft soll ich die Tropfen nehmen?",
+        "accepted": ["Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Sie sollen die Tropfen dreimal am Tag nehmen.", "Sie sollen dreimal am Tag zwei Tropfen nehmen, Frau Brandl.", "Frau Brandl, Sie sollen dreimal am Tag zwei Tropfen nehmen.", "Sie sollen dreimal am Tag zwei Tropfen nehmen. Am Morgen, am Mittag und am Abend.", "Dreimal am Tag sollen Sie zwei Tropfen nehmen."],
+        "why_tr": "Notta yalnız **dreimal am Tag zwei Tropfen** yazıyor. Brandl Hanım'a söylerken tam cümle kurarsın: **Sie sollen … nehmen.**" },
       { "id": "m1:45:o4", "k": "guided_response", "situation_tr": "Brandl Hanım bir şey daha soruyor. Notuna bakarak cevap ver.", "prompt_de": "Darf ich dann Auto fahren?",
         "accepted": ["Nein, eine Stunde nicht Auto fahren.", "Nein, Sie dürfen eine Stunde nicht Auto fahren.", "Nach den Tropfen dürfen Sie eine Stunde nicht Auto fahren.", "Eine Stunde nicht, Frau Brandl.", "Nein, eine Stunde kein Auto.", "Nein, eine Stunde nicht.", "Nein, nach den Tropfen eine Stunde nicht Auto fahren.", "Nein, Sie dürfen eine Stunde nicht fahren."] }
     ],

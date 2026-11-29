@@ -395,7 +395,46 @@
         "secenekler": [
           { "de": "Ich spreche {diller}. Ich spreche schon ein bisschen Deutsch.", "tr": "… konuşuyorum. Artık biraz Almanca da konuşuyorum.",
             "accepted": ["Ich spreche {diller}. Ich spreche schon ein bisschen Deutsch.", "Ich spreche {diller}. Deutsch lerne ich noch.", "Ich spreche {diller}.", "Ich spreche {diller} und ein bisschen Deutsch.", "Ich spreche {diller}. Ich lerne noch Deutsch.", "{diller}. Und ein bisschen Deutsch."],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Dillerini **Ich spreche …** ile söyledin. Formun bu kısmı da tamam." }
+            "sonraki": "n8c", "uygun": true, "geri_bildirim_tr": "Dillerini **Ich spreche …** ile söyledin. Formun bu kısmı da tamam." }
+        ]
+      },
+      {
+        "id": "n8c",
+        "de": "Frau Brandl hat am Montag einen Termin bei Dr. Weber. Sagen Sie ihr Bescheid?",
+        "tr": "Brandl Hanım'ın pazartesi Dr. Weber'de randevusu var. Ona haber verir misiniz?",
+        "secenekler": [
+          { "de": "Ja, ich sage Frau Brandl Bescheid.", "tr": "Evet, Brandl Hanım'a haber veririm.",
+            "accepted": ["Ja, ich sage Frau Brandl Bescheid.", "Ja, natürlich. Ich sage Frau Brandl Bescheid.", "Ja, ich sage ihr Bescheid.", "Ja, klar. Ich sage es Frau Brandl."],
+            "sonraki": "n8d", "uygun": true, "geri_bildirim_tr": "**Bescheid sagen** haber vermek." },
+          { "de": "Ja, ich Frau Brandl Bescheid sage.", "tr": "Evet, Brandl Hanım'a haber veririm.",
+            "accepted": ["Ja, ich Frau Brandl Bescheid sage.", "Ich Frau Brandl Bescheid sage."],
+            "sonraki": "n8c", "uygun": false, "geri_bildirim_tr": "Fiil ikinci yerde kalır: **Ich sage Frau Brandl Bescheid.**" }
+        ]
+      },
+      {
+        "id": "n8d",
+        "de": "Um wie viel Uhr kann sie kommen? Um neun oder um elf?",
+        "tr": "Saat kaçta gelebilir? Dokuzda mı, on birde mi?",
+        "secenekler": [
+          { "de": "Am Montag um elf Uhr, bitte.", "tr": "Pazartesi saat on birde, lütfen.",
+            "accepted": ["Am Montag um elf Uhr, bitte.", "Um elf Uhr, bitte.", "Um elf, bitte.", "Um neun Uhr, bitte.", "Am Montag um neun, bitte."],
+            "sonraki": "n8e", "uygun": true, "geri_bildirim_tr": "Saati **um** ile söyledin." },
+          { "de": "Am elf Uhr, bitte.", "tr": "Saat on birde, lütfen.",
+            "accepted": ["Am elf Uhr, bitte.", "Am elf, bitte.", "Am neun Uhr."],
+            "sonraki": "n8d", "uygun": false, "geri_bildirim_tr": "Saatte **um**, günde **am**: **um elf Uhr**, **am Montag**." }
+        ]
+      },
+      {
+        "id": "n8e",
+        "de": "Gut. Und Sie? Wann sind Sie morgen mit dem Formular hier?",
+        "tr": "Güzel. Ya siz? Yarın formla saat kaçta burada olursunuz?",
+        "secenekler": [
+          { "de": "Morgen bin ich um acht Uhr hier.", "tr": "Yarın saat sekizde buradayım.",
+            "accepted": ["Morgen bin ich um acht Uhr hier.", "Ich bin morgen um acht Uhr hier.", "Morgen um acht.", "Ich komme morgen um acht.", "Morgen bin ich um acht hier."],
+            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "**Morgen** başta, **bin** ikinci yerde." },
+          { "de": "Morgen ich bin um acht hier.", "tr": "Yarın saat sekizde buradayım.",
+            "accepted": ["Morgen ich bin um acht hier.", "Morgen ich bin um acht Uhr hier."],
+            "sonraki": "n8e", "uygun": false, "geri_bildirim_tr": "**morgen** ile başlarsan **bin** hemen arkasından gelir: **Morgen bin ich um acht hier.**" }
         ]
       },
       { "id": "n9", "de": "Bis morgen! Frau Brandl soll viel schlafen.", "tr": "Yarın görüşürüz! Brandl Hanım bol bol uyusun.", "son": true }
@@ -410,10 +449,12 @@
     "sorular": [
       { "id": "m1:46:o1", "kind": "detail", "q_tr": "Pichler Bey nerede doğdu?", "opts": ["Wendlfing'de", "Münih'te", "Yazmıyor"], "ans": 0, "kanit": [2] },
       { "id": "m1:46:o2", "kind": "detail", "q_tr": "Pichler Bey'in mesleği ne?", "opts": ["Apartman görevlisi", "Doktor", "Fırıncı"], "ans": 0, "kanit": [3] },
-      { "id": "m1:46:o3", "k": "guided_response", "situation_tr": "Kayıt masasında Huber Hanım Pichler Bey'in mesleğini soruyor.", "prompt_de": "Was ist Herr Pichler von Beruf?",
-        "accepted": ["Er ist Hausmeister.", "Herr Pichler ist Hausmeister.", "Er ist Hausmeister von Beruf.", "Er arbeitet als Hausmeister.", "Hausmeister."] },
-      { "id": "m1:46:o4", "k": "guided_response", "situation_tr": "Huber Hanım şimdi Pichler Bey'in adresini soruyor.", "prompt_de": "Und wo wohnt er?",
-        "accepted": ["Er wohnt in der Brunnengasse sieben.", "Brunnengasse sieben.", "Seine Adresse ist Brunnengasse sieben.", "Herr Pichler wohnt in der Brunnengasse sieben.", "In der Brunnengasse sieben."] }
+      { "id": "m1:46:o3", "k": "guided_response", "situation_tr": "Kayıt masasında Huber Hanım Pichler Bey'in mesleğini ve nerede büyüdüğünü soruyor. Pichler Bey mesajda kendinden söz ediyor; sen onu anlat ve iki bilgiyi birlikte söyle.", "prompt_de": "Was ist Herr Pichler von Beruf? Und woher kommt er?",
+        "accepted": ["Er ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister und kommt aus Wendlfing.", "Herr Pichler ist Hausmeister. Er kommt aus Wendlfing.", "Er ist Hausmeister. Er ist in Wendlfing aufgewachsen.", "Er ist Hausmeister von Beruf. Er kommt aus Wendlfing.", "Er arbeitet als Hausmeister. Er kommt aus Wendlfing."],
+        "why_tr": "Pichler Bey **Ich bin … geboren** yazıyor. Başkası için **er ist** ve **er kommt aus** dersin." },
+      { "id": "m1:46:o4", "k": "guided_response", "situation_tr": "Huber Hanım şimdi Pichler Bey'in adresini soruyor. Mesajdaki **Meine Adresse** yerine onun için tam cümle kur.", "prompt_de": "Und wo wohnt er?",
+        "accepted": ["Er wohnt in der Brunnengasse sieben.", "Seine Adresse ist Brunnengasse sieben.", "Herr Pichler wohnt in der Brunnengasse sieben.", "Er wohnt in der Brunnengasse Nummer sieben.", "Seine Adresse ist die Brunnengasse sieben.", "Er wohnt Brunnengasse sieben."],
+        "why_tr": "Kendisi **meine Adresse** diyor; sen onun için **seine Adresse** ya da **er wohnt in …** dersin." }
     ],
     "yazma": {
       "gorev_tr": "Pichler Bey'in formunu doldur: adı, soyadı, doğum yeri, mesleği. Sonra onun hakkında iki üç cümle yaz (**sein**, **seine** ile). Formu e-postayla gönderiyorsun, kime gittiğini bilmiyorsun. **Sehr geehrte Damen und Herren,** ile başla. **Mit freundlichen Grüßen** ile bitir.",
@@ -469,12 +510,12 @@
         {"id": "h7", "tr": "hobini söyle", "kaliplar": ["Mein Hobby ist ___.", "Meine Hobbys sind ___.", "In meiner Freizeit ___."], "yuva": "hobi"}
       ],
       "ornek_de": "Ich heiße {name}. Ich bin {yas} Jahre alt. Ich komme aus {ulke}. Ich wohne in {sehir}. Ich spreche {diller}. Ich arbeite als {meslek}. Mein Hobby ist {hobi}.",
-      "ornek_tr": "Adım … Yaşım … Memleketim … Oturduğum yer … Konuştuğum diller … Mesleğim … Hobim …"
+      "ornek_tr": "Adım … Yaşım … Memleketim … Oturduğum yer … Konuştuğum diller … Mesleğim … Hobim … (Kendi bilgilerini söyle.)"
     },
     {
       "id": "m1:46:k2",
       "durum_tr": "Belediyedesin. Görevli senin için formu dolduruyor ve sana soruyor.",
-      "gorev_tr": "Adını söyle ve harf harf hecele. Nerede oturduğunu ve evli olup olmadığını da söyle.",
+      "gorev_tr": "Adını söyle. Nerede oturduğunu ve evli olup olmadığını da söyle.",
       "soru_de": "Wie ist Ihr Name, bitte?",
       "konusan": "ch:schneider",
       "en_az_cumle": 3,

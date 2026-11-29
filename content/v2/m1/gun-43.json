@@ -372,10 +372,88 @@
         "secenekler": [
           { "de": "Nein, keine Allergie.", "tr": "Hayır, alerjim yok.",
             "accepted": ["Nein, keine Allergie.", "Nein, ich habe keine Allergie.", "Nein, ich habe keine.", "Nein, keine.", "Nein, ich habe keine Allergie, Herr Doktor.", "Nein, keine Allergie, Herr Doktor.", "Ich habe keine Allergie.", "Keine Allergie.", "Nein, ich habe keine Allergien.", "Nein, keine Allergien.", "Ich habe keine Allergien."],
-            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Olumsuz cevapta **keine** dersin." },
+            "sonraki": "n4a", "uygun": true, "geri_bildirim_tr": "Olumsuz cevapta **keine** dersin." },
           { "de": "Ja, gegen Äpfel.", "tr": "Evet, elmaya.",
             "accepted": ["Ja, gegen Äpfel.", "Ja, ich habe eine Allergie gegen Äpfel.", "Ja, eine Allergie gegen Äpfel.", "Ja, gegen Äpfel habe ich eine Allergie.", "Ja, gegen Äpfel, Herr Doktor.", "Ja, ich habe eine. Gegen Äpfel.", "Ja, eine. Gegen Äpfel."],
-            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Neye alerjin olduğunu **gegen** ile söyledin." }
+            "sonraki": "n4a", "uygun": true, "geri_bildirim_tr": "Neye alerjin olduğunu **gegen** ile söyledin." }
+        ]
+      },
+      {
+        "id": "n4a",
+        "de": "Wo tut es noch weh? Nur der Kopf?",
+        "tr": "Başka neren ağrıyor? Sadece baş mı?",
+        "secenekler": [
+          { "de": "Nein, mir tut auch der Hals weh.", "tr": "Hayır, boğazım da ağrıyor.",
+            "accepted": ["Nein, mir tut auch der Hals weh.", "Nein, auch der Hals tut mir weh.", "Mir tut auch der Hals weh.", "Nein, der Hals tut auch weh.", "Ja, nur der Kopf."],
+            "sonraki": "n4b", "uygun": true, "geri_bildirim_tr": "**Mir tut … weh** ile ağrıyan yeri söyledin." },
+          { "de": "Nein, ich habe auch Hals weh.", "tr": "Hayır, boğazım da ağrıyor.",
+            "accepted": ["Nein, ich habe auch Hals weh.", "Ich habe auch Hals weh.", "Ich habe Hals weh."],
+            "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "Almancada **Mir tut der Hals weh** dersin." }
+        ]
+      },
+      {
+        "id": "n4b",
+        "de": "Ist Ihnen auch schwindelig?",
+        "tr": "Başınız da dönüyor mu?",
+        "secenekler": [
+          { "de": "Ja, am Morgen ist mir schwindelig.", "tr": "Evet, sabahları başım dönüyor.",
+            "accepted": ["Ja, am Morgen ist mir schwindelig.", "Ja, mir ist ein bisschen schwindelig.", "Ja, mir ist schwindelig.", "Nein, mir ist nicht schwindelig.", "Nein, schwindelig ist mir nicht."],
+            "sonraki": "n4c", "uygun": true, "geri_bildirim_tr": "**mir ist schwindelig** başım dönüyor demek." },
+          { "de": "Ja, ich bin schwindelig.", "tr": "Evet, başım dönüyor.",
+            "accepted": ["Ja, ich bin schwindelig.", "Ich bin schwindelig.", "Nein, ich bin nicht schwindelig."],
+            "sonraki": "n4b", "uygun": false, "geri_bildirim_tr": "Burada **ich bin** değil, **mir ist schwindelig** dersin." }
+        ]
+      },
+      {
+        "id": "n4c",
+        "de": "Haben Sie Durst? Trinken Sie viel?",
+        "tr": "Susuyor musunuz? Çok içiyor musunuz?",
+        "secenekler": [
+          { "de": "Ja, ich habe viel Durst.", "tr": "Evet, çok susuyorum.",
+            "accepted": ["Ja, ich habe viel Durst.", "Ja, ich habe Durst.", "Ja, ich habe Durst und ich trinke viel.", "Nein, ich trinke nicht viel.", "Nein, ich habe keinen Durst."],
+            "sonraki": "n4d", "uygun": true, "geri_bildirim_tr": "**Ich habe Durst** susadım demek." },
+          { "de": "Ja, ich bin Durst.", "tr": "Evet, susadım.",
+            "accepted": ["Ja, ich bin Durst.", "Ich bin Durst.", "Ja, ich bin durstig Durst."],
+            "sonraki": "n4c", "uygun": false, "geri_bildirim_tr": "Almancada susuzluk **habe** ile söylenir: **Ich habe Durst.**" }
+        ]
+      },
+      {
+        "id": "n4d",
+        "de": "Und essen Sie gut?",
+        "tr": "Peki iyi yiyor musunuz?",
+        "secenekler": [
+          { "de": "Nein, ich esse nicht viel.", "tr": "Hayır, çok yemiyorum.",
+            "accepted": ["Nein, ich esse nicht viel.", "Nein, nicht viel.", "Nein, ich esse nicht so viel.", "Ja, ich esse gut."],
+            "sonraki": "n4e", "uygun": true, "geri_bildirim_tr": "**nicht** fiilden sonra geldi." },
+          { "de": "Nein, ich nicht esse viel.", "tr": "Hayır, çok yemiyorum.",
+            "accepted": ["Nein, ich nicht esse viel.", "Ich nicht esse viel."],
+            "sonraki": "n4d", "uygun": false, "geri_bildirim_tr": "Fiil ikinci yerde: **Ich esse nicht viel.**" }
+        ]
+      },
+      {
+        "id": "n4e",
+        "de": "Nehmen Sie schon Tabletten?",
+        "tr": "Şimdiden tablet alıyor musunuz?",
+        "secenekler": [
+          { "de": "Nein, ich nehme keine Tabletten.", "tr": "Hayır, tablet almıyorum.",
+            "accepted": ["Nein, ich nehme keine Tabletten.", "Nein, keine Tabletten.", "Nein, ich nehme noch keine Tabletten.", "Ja, ich nehme am Morgen eine Tablette."],
+            "sonraki": "n4f", "uygun": true, "geri_bildirim_tr": "Olumsuzu **keine Tabletten** ile kurdun." },
+          { "de": "Nein, ich nehme nicht Tabletten.", "tr": "Hayır, tablet almıyorum.",
+            "accepted": ["Nein, ich nehme nicht Tabletten.", "Ich nehme nicht Tabletten."],
+            "sonraki": "n4e", "uygun": false, "geri_bildirim_tr": "İsimle olumsuz **keine** olur: **Ich nehme keine Tabletten.**" }
+        ]
+      },
+      {
+        "id": "n4f",
+        "de": "Und können Sie heute arbeiten?",
+        "tr": "Peki bugün çalışabilir misiniz?",
+        "secenekler": [
+          { "de": "Nein, heute kann ich nicht arbeiten.", "tr": "Hayır, bugün çalışamam.",
+            "accepted": ["Nein, heute kann ich nicht arbeiten.", "Nein, ich kann heute nicht arbeiten.", "Nein, heute kann ich nicht.", "Nein, das geht heute nicht."],
+            "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "**heute** başta, **kann** ikinci yerde, **arbeiten** sonda." },
+          { "de": "Nein, heute ich kann nicht arbeiten.", "tr": "Hayır, bugün çalışamam.",
+            "accepted": ["Nein, heute ich kann nicht arbeiten.", "Heute ich kann nicht arbeiten.", "Nein, ich kann nicht heute arbeiten."],
+            "sonraki": "n4f", "uygun": false, "geri_bildirim_tr": "**heute** ile başlarsan **kann** hemen arkasından gelir: **Heute kann ich nicht arbeiten.**" }
         ]
       },
       {
@@ -433,9 +511,9 @@
         "why_tr": "Başka biri için **er bleibt** dersin, kendin için **ich bleibe**." },
       { "id": "m1:43:o6", "k": "guided_response", "situation_tr": "Tobi'yi arıyorsun. Ona geçmiş olsun de ve şefe haber vereceğini söyle.", "prompt_de": "Ja, hallo?",
         "accepted": ["Gute Besserung! Ich sage dem Chef Bescheid.", "Gute Besserung, Tobi! Ich sage dem Chef Bescheid.", "Hallo Tobi! Gute Besserung! Ich sage dem Chef Bescheid.", "Kein Problem, ich sage dem Chef Bescheid. Gute Besserung!", "Gute Besserung! Ich sage es dem Chef.", "Ich sage dem Chef Bescheid. Gute Besserung!", "Gute Besserung, Tobi! Ich sage es dem Chef.", "Gute Besserung! Ich habe dem Chef Bescheid gesagt."] },
-      { "id": "m1:43:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin neyi olduğunu soruyor. Ne zamandan beri olduğunu da söyle.", "prompt_de": "Was hat Tobi denn?",
-        "accepted": ["Er hat seit gestern Fieber.", "Tobi hat seit gestern Fieber.", "Seit gestern hat er Fieber.", "Er hat Fieber, seit gestern.", "Er ist krank. Er hat seit gestern Fieber.", "Seit gestern Fieber.", "Er hat Fieber. Seit gestern.", "Fieber, seit gestern.", "Er hat seit gestern Fieber. Der Hals tut weh."],
-        "why_tr": "Başkası için **er hat**, kendin için **ich habe**." },
+      { "id": "m1:43:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin neyi olduğunu soruyor. Tobi mesajda kendinden söz ediyor; sen şefe onu anlat. İki şeyi tek seferde söyle: ateşi ne zamandan beri var ve neresi ağrıyor.", "prompt_de": "Was hat Tobi denn?",
+        "accepted": ["Er hat seit gestern Fieber und der Hals tut ihm weh.", "Er hat seit gestern Fieber und sein Hals tut weh.", "Tobi hat seit gestern Fieber und sein Hals tut weh.", "Er hat seit gestern Fieber. Sein Hals tut weh.", "Er hat seit gestern Fieber. Der Hals tut ihm weh.", "Seit gestern hat er Fieber und sein Hals tut weh.", "Er hat seit gestern Fieber und Halsschmerzen.", "Tobi hat seit gestern Fieber. Sein Hals tut auch weh."],
+        "why_tr": "Tobi **Ich habe … mir tut der Hals weh** yazıyor. Başkası için **er hat** ve **sein Hals tut weh** dersin." },
       { "id": "m1:43:o8", "k": "guided_response", "situation_tr": "Bir iş arkadaşın Tobi'nin bugün gelip gelmeyeceğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Kommt Tobi heute?",
         "accepted": ["Nein, er bleibt heute zu Hause.", "Nein, Tobi ist krank. Er bleibt zu Hause.", "Nein, er ist krank.", "Nein, er kommt heute nicht. Er ist krank.", "Nein, Tobi bleibt heute zu Hause.", "Nein, er ist krank. Er bleibt zu Hause.", "Nein, er bleibt zu Hause. Er ist krank.", "Nein, heute nicht. Er ist krank."] }
     ]

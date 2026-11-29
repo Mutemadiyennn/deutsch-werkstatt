@@ -28,7 +28,7 @@
         { "de": "Geh zum Arzt, denn du hast Fieber. – Bleib im Bett, denn du bist krank.", "tr": "Doktora git, çünkü ateşin var. – Yatakta kal, çünkü hastasın." },
         { "de": "Lieber … – Liebe … – Viele Grüße", "tr": "Sevgili … (erkeğe) – Sevgili … (kadına) – Sevgiler (mesajın sonu)" },
         { "de": "… gefällt mir. – Kannst du mir … leihen?", "tr": "…yı beğeniyorum. – Bana … ödünç verebilir misin?" },
-        { "de": "Hier ist kein Licht. – Das Licht ist kaputt.", "tr": "Burada ışık yok. – Işık bozuk." }
+        { "de": "Ohne Licht kann ich nicht lesen. – Das Licht ist kaputt.", "tr": "Işıksız okuyamam. – Işık bozuk." }
       ],
       "gorev_cumleleri": [
         { "kart": "lx:vermissen", "de": "Ich vermisse dich.", "tr": "Seni özlüyorum.",
@@ -57,8 +57,8 @@
           "accepted": ["Ohne Messer kann ich nicht kochen.", "Ich kann ohne Messer nicht kochen.", "Ohne ein Messer kann ich nicht kochen."] },
         { "kart": "lx:Messer", "de": "Das Messer gefällt mir.", "tr": "Bıçağı beğendim.",
           "accepted": ["Das Messer gefällt mir.", "Mir gefällt das Messer.", "Das Messer gefällt mir gut."] },
-        { "kart": "lx:Licht", "de": "Hier ist kein Licht.", "tr": "Burada ışık yok.",
-          "accepted": ["Hier ist kein Licht.", "Hier ist leider kein Licht.", "Hier ist kein Licht!"] },
+        { "kart": "lx:Licht", "de": "Ohne Licht kann ich nicht lesen.", "tr": "Işıksız okuyamam.",
+          "accepted": ["Ohne Licht kann ich nicht lesen.", "Ich kann ohne Licht nicht lesen.", "Ohne Licht kann ich nicht lesen!"] },
         { "kart": "lx:Licht", "de": "Das Licht ist kaputt.", "tr": "Işık bozuk.",
           "accepted": ["Das Licht ist kaputt.", "Das Licht ist leider kaputt.", "Das Licht ist schon wieder kaputt."] }
       ],
@@ -299,10 +299,88 @@
         "secenekler": [
           { "de": "Gut. Nimm die Tabletten und schlaf viel!", "tr": "Güzel. Tabletleri al ve bol uyu!",
             "accepted": ["Gut. Nimm die Tabletten und schlaf viel!", "Gut! Nimm die Tabletten und schlaf viel.", "Nimm die Tabletten und schlaf viel!", "Gut. Du musst die Tabletten nehmen und viel schlafen.", "Gut. Nimm die Tabletten und bleib im Bett!", "Gut. Nimm die Tabletten und trink viel Wasser!", "Nimm die Tabletten und trink viel Wasser!", "Gut. Nimm die Tabletten und schlaf!", "Gut. Nimm die Tabletten und geh ins Bett!", "Nimm die Tabletten und bleib im Bett!", "Sehr gut. Nimm die Tabletten und schlaf viel!", "Gut. Nimm deine Tabletten und schlaf viel!"],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "İki öğüdü **und** ile bağladın." },
+            "sonraki": "n3a", "uygun": true, "geri_bildirim_tr": "İki öğüdü **und** ile bağladın." },
           { "de": "Super. Bleib im Bett, Tobi!", "tr": "Süper. Yatakta kal, Tobi!",
             "accepted": ["Super. Bleib im Bett, Tobi!", "Gut. Bleib im Bett!", "Super, bleib im Bett!", "Gut. Bleib im Bett, Tobi!", "Super. Bleib im Bett und schlaf viel!", "Gut. Bleib im Bett und schlaf viel!", "Sehr gut. Bleib im Bett!", "Super. Dann bleib im Bett!", "Gut. Dann bleib im Bett!", "Super. Bleib im Bett und trink viel Wasser!", "Gut. Bleib im Bett und trink viel Wasser!"],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "**Bleib im Bett** hasta arkadaşa en sık öğüttür." }
+            "sonraki": "n3a", "uygun": true, "geri_bildirim_tr": "**Bleib im Bett** hasta arkadaşa en sık öğüttür." }
+        ]
+      },
+      {
+        "id": "n3a",
+        "de": "Darf ich Kaffee trinken?",
+        "tr": "Kahve içebilir miyim?",
+        "secenekler": [
+          { "de": "Nein, trink lieber Tee!", "tr": "Hayır, en iyisi çay iç!",
+            "accepted": ["Nein, trink lieber Tee!", "Trink lieber Tee!", "Nein, trink lieber Wasser!", "Nein, trink lieber Tee oder Wasser!", "Lieber nicht. Trink Tee!"],
+            "sonraki": "n3b", "uygun": true, "geri_bildirim_tr": "Öğüdü **Trink …!** ile verdin." },
+          { "de": "Nein, trinkst du Tee!", "tr": "Hayır, çay iç!",
+            "accepted": ["Nein, trinkst du Tee!", "Trinkst du lieber Tee!"],
+            "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Öğüt verirken **du** yok, fiil başta: **Trink Tee!**" }
+        ]
+      },
+      {
+        "id": "n3b",
+        "de": "Und morgen? Gehst du ohne mich ins Büro?",
+        "tr": "Peki yarın? Bensiz mi gideceksin ofise?",
+        "secenekler": [
+          { "de": "Ja, ich gehe ohne dich ins Büro.", "tr": "Evet, sensiz gidiyorum ofise.",
+            "accepted": ["Ja, ich gehe ohne dich ins Büro.", "Ja, leider ohne dich.", "Ja, morgen gehe ich ohne dich ins Büro.", "Ja, ohne dich. Wir vermissen dich!"],
+            "sonraki": "n3c", "uygun": true, "geri_bildirim_tr": "**ohne dich** sensiz demek." },
+          { "de": "Ja, ich gehe ohne du ins Büro.", "tr": "Evet, sensiz gidiyorum ofise.",
+            "accepted": ["Ja, ich gehe ohne du ins Büro.", "Ja, ohne du."],
+            "sonraki": "n3b", "uygun": false, "geri_bildirim_tr": "**ohne**dan sonra **dich** gelir: **ohne dich**." }
+        ]
+      },
+      {
+        "id": "n3c",
+        "de": "Kannst du Derya Bescheid sagen?",
+        "tr": "Derya'ya haber verebilir misin?",
+        "secenekler": [
+          { "de": "Ja, ich sage Derya Bescheid.", "tr": "Evet, Derya'ya haber veririm.",
+            "accepted": ["Ja, ich sage Derya Bescheid.", "Klar, ich sage Derya Bescheid.", "Ja, natürlich. Ich sage Derya Bescheid.", "Ja, ich sage ihr Bescheid."],
+            "sonraki": "n3d", "uygun": true, "geri_bildirim_tr": "**Bescheid sagen** haber vermek." },
+          { "de": "Ja, ich Derya Bescheid sage.", "tr": "Evet, Derya'ya haber veririm.",
+            "accepted": ["Ja, ich Derya Bescheid sage.", "Ich Derya Bescheid sage."],
+            "sonraki": "n3c", "uygun": false, "geri_bildirim_tr": "Fiil ikinci yerde kalır: **Ich sage Derya Bescheid.**" }
+        ]
+      },
+      {
+        "id": "n3d",
+        "de": "Mir ist so kalt.",
+        "tr": "Çok üşüyorum.",
+        "secenekler": [
+          { "de": "Dann trink einen Tee und bleib im Bett!", "tr": "O zaman bir çay iç ve yatakta kal!",
+            "accepted": ["Dann trink einen Tee und bleib im Bett!", "Bleib im Bett!", "Dann bleib im Bett!", "Trink einen Tee und bleib im Bett!", "Geh ins Bett!"],
+            "sonraki": "n3e", "uygun": true, "geri_bildirim_tr": "İki öğüdü **und** ile bağladın." },
+          { "de": "Dann bleibst im Bett!", "tr": "O zaman yatakta kal!",
+            "accepted": ["Dann bleibst im Bett!", "Bleibst im Bett!", "Du bleibst im Bett!"],
+            "sonraki": "n3d", "uygun": false, "geri_bildirim_tr": "Öğüt verirken **Bleib im Bett!** dersin." }
+        ]
+      },
+      {
+        "id": "n3e",
+        "de": "Und im Bad ist kein Licht. Das Licht ist kaputt.",
+        "tr": "Bir de banyoda ışık yok. Işık bozuk.",
+        "secenekler": [
+          { "de": "Frag deinen Hausmeister!", "tr": "Apartman görevlisine sor!",
+            "accepted": ["Frag deinen Hausmeister!", "Frag doch deinen Hausmeister!", "Frag den Hausmeister!", "Ohne Licht geht das nicht. Frag deinen Hausmeister!"],
+            "sonraki": "n3f", "uygun": true, "geri_bildirim_tr": "Öğüdü **Frag …!** ile verdin." },
+          { "de": "Fragst du deinen Hausmeister!", "tr": "Apartman görevlisine sor!",
+            "accepted": ["Fragst du deinen Hausmeister!", "Du fragst den Hausmeister!"],
+            "sonraki": "n3e", "uygun": false, "geri_bildirim_tr": "Öğüt verirken fiil başta: **Frag deinen Hausmeister!**" }
+        ]
+      },
+      {
+        "id": "n3f",
+        "de": "Kannst du gut kochen?",
+        "tr": "İyi yemek yapabilir misin?",
+        "secenekler": [
+          { "de": "Ja, ich kann gut kochen.", "tr": "Evet, iyi yemek yapabilirim.",
+            "accepted": ["Ja, ich kann gut kochen.", "Ja, ich koche gern.", "Ja, ich kann gut kochen. Ich koche gern.", "Nein, ich kann nicht so gut kochen."],
+            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "İkinci fiil sonda: **Ich kann gut kochen.**" },
+          { "de": "Ja, ich kann kochen gut.", "tr": "Evet, iyi yemek yapabilirim.",
+            "accepted": ["Ja, ich kann kochen gut.", "Ich kann kochen gut."],
+            "sonraki": "n3f", "uygun": false, "geri_bildirim_tr": "**kann** ile gelen ikinci fiil sona gider: **Ich kann gut kochen.**" }
         ]
       },
       {

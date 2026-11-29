@@ -291,10 +291,10 @@
         "secenekler": [
           { "de": "Ich habe seit zwei Tagen Kopfschmerzen, Herr Doktor.", "tr": "İki gündür başım ağrıyor, doktor bey.",
             "accepted": ["Ich habe seit zwei Tagen Kopfschmerzen, Herr Doktor.", "Ich habe seit zwei Tagen Kopfschmerzen.", "Seit zwei Tagen habe ich Kopfschmerzen.", "Seit zwei Tagen habe ich Kopfschmerzen, Herr Doktor.", "Ich habe Kopfschmerzen, seit zwei Tagen.", "Ich habe schon seit zwei Tagen Kopfschmerzen.", "Ich habe seit zwei Tagen Kopfschmerzen, Dr. Weber.", "Ich habe seit zwei Tagen so Kopfschmerzen.", "Ich habe schon seit zwei Tagen Kopfschmerzen, Herr Doktor.", "Ich habe Kopfschmerzen, seit zwei Tagen, Herr Doktor.", "Ich habe seit zwei Tagen immer Kopfschmerzen."],
-            "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Neyin ve ne zamandan beri ağrıdığını tek cümlede söyledin." },
+            "sonraki": "n2c", "uygun": true, "geri_bildirim_tr": "Neyin ve ne zamandan beri ağrıdığını tek cümlede söyledin." },
           { "de": "Mir tut der Kopf so weh. Seit zwei Tagen.", "tr": "Başım çok ağrıyor. İki gündür.",
             "accepted": ["Mir tut der Kopf so weh. Seit zwei Tagen.", "Mir tut seit zwei Tagen der Kopf weh.", "Seit zwei Tagen tut mir der Kopf so weh.", "Mir tut der Kopf weh. Seit zwei Tagen.", "Mein Kopf tut seit zwei Tagen weh.", "Seit zwei Tagen tut mir der Kopf weh.", "Mein Kopf tut so weh. Seit zwei Tagen.", "Mein Kopf tut weh. Seit zwei Tagen.", "Der Kopf tut mir seit zwei Tagen weh.", "Mir tut der Kopf seit zwei Tagen weh.", "Mir tut seit zwei Tagen der Kopf so weh."],
-            "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "**Mir tut der Kopf weh** ve **seit zwei Tagen**: ikisi de var." },
+            "sonraki": "n2c", "uygun": true, "geri_bildirim_tr": "**Mir tut der Kopf weh** ve **seit zwei Tagen**: ikisi de var." },
           { "de": "Mir tut der Kopf so weh.", "tr": "Başım çok ağrıyor.",
             "accepted": ["Mir tut der Kopf so weh.", "Mein Kopf tut so weh.", "Ich habe Kopfschmerzen.", "Mir tut der Kopf weh.", "Mein Kopf tut weh.", "Ich habe Kopfschmerzen, Herr Doktor.", "Mir tut der Kopf weh, Herr Doktor.", "Der Kopf tut mir weh.", "Mir tut der Kopf sehr weh.", "Mein Kopf tut sehr weh.", "Ich habe so Kopfschmerzen."],
             "sonraki": "n2b", "uygun": true, "geri_bildirim_tr": "Doğru. Doktor şimdi ne zamandan beri olduğunu soracak." },
@@ -310,10 +310,88 @@
         "secenekler": [
           { "de": "Seit zwei Tagen, Herr Doktor.", "tr": "İki gündür, doktor bey.",
             "accepted": ["Seit zwei Tagen, Herr Doktor.", "Seit zwei Tagen.", "Ich habe seit zwei Tagen Kopfschmerzen.", "Seit zwei Tagen tut er weh.", "Seit zwei Tagen tut mir der Kopf weh.", "Mir tut seit zwei Tagen der Kopf weh.", "Mein Kopf tut seit zwei Tagen weh.", "Schon seit zwei Tagen.", "Seit zwei Tagen, glaube ich.", "Schon seit zwei Tagen, Herr Doktor.", "Der Kopf tut seit zwei Tagen weh."],
-            "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "**seit** ile ne zamandan beri olduğunu söyledin." },
+            "sonraki": "n2c", "uygun": true, "geri_bildirim_tr": "**seit** ile ne zamandan beri olduğunu söyledin." },
           { "de": "Zwei Tage.", "tr": "İki gün.",
             "accepted": ["Zwei Tage.", "Zwei Tage!", "Zwei.", "Zwei Tage, Herr Doktor.", "Zwei Tage schon.", "Schon zwei Tage."],
             "sonraki": "n2b", "uygun": false, "geri_bildirim_tr": "Başına **seit** ekle: **Seit zwei Tagen**." }
+        ]
+      },
+      {
+        "id": "n2c",
+        "de": "Tut Ihnen auch der Rücken weh?",
+        "tr": "Sırtınız da ağrıyor mu?",
+        "secenekler": [
+          { "de": "Nein, nur der Kopf.", "tr": "Hayır, sadece başım.",
+            "accepted": ["Nein, nur der Kopf.", "Nein, der Rücken tut mir nicht weh.", "Nein, nur der Kopf tut weh.", "Nein, mir tut nur der Kopf weh."],
+            "sonraki": "n2d", "uygun": true, "geri_bildirim_tr": "Kısa ve açık." },
+          { "de": "Nein, mir tut nicht der Rücken.", "tr": "Hayır, sırtım değil.",
+            "accepted": ["Nein, mir tut nicht der Rücken.", "Mir tut nicht der Rücken."],
+            "sonraki": "n2c", "uygun": false, "geri_bildirim_tr": "Cümle **weh** ile biter: **Der Rücken tut mir nicht weh.**" }
+        ]
+      },
+      {
+        "id": "n2d",
+        "de": "Schlafen Sie gut?",
+        "tr": "İyi uyuyor musunuz?",
+        "secenekler": [
+          { "de": "Nein, ich schlafe nicht gut.", "tr": "Hayır, iyi uyumuyorum.",
+            "accepted": ["Nein, ich schlafe nicht gut.", "Nein, nicht so gut.", "Nein, ich schlafe schlecht.", "Ja, ich schlafe gut."],
+            "sonraki": "n2e", "uygun": true, "geri_bildirim_tr": "**nicht** sona yakın, **gut**tan önce." },
+          { "de": "Nein, ich nicht schlafe gut.", "tr": "Hayır, iyi uyumuyorum.",
+            "accepted": ["Nein, ich nicht schlafe gut.", "Ich nicht schlafe gut."],
+            "sonraki": "n2d", "uygun": false, "geri_bildirim_tr": "Fiil ikinci yerde: **Ich schlafe nicht gut.**" }
+        ]
+      },
+      {
+        "id": "n2e",
+        "de": "Trinken Sie viel Kaffee?",
+        "tr": "Çok kahve içiyor musunuz?",
+        "secenekler": [
+          { "de": "Ja, ich trinke viel Kaffee.", "tr": "Evet, çok kahve içiyorum.",
+            "accepted": ["Ja, ich trinke viel Kaffee.", "Ja, viel Kaffee.", "Nein, ich trinke keinen Kaffee.", "Nein, nicht viel."],
+            "sonraki": "n2f", "uygun": true, "geri_bildirim_tr": "Açık bir cevap." },
+          { "de": "Nein, ich trinke kein Kaffee.", "tr": "Hayır, kahve içmiyorum.",
+            "accepted": ["Nein, ich trinke kein Kaffee.", "Ich trinke kein Kaffee."],
+            "sonraki": "n2e", "uygun": false, "geri_bildirim_tr": "**der Kaffee** eril: **keinen Kaffee**." }
+        ]
+      },
+      {
+        "id": "n2f",
+        "de": "Und Bier?",
+        "tr": "Ya bira?",
+        "secenekler": [
+          { "de": "Am Wochenende trinke ich Bier.", "tr": "Hafta sonu bira içiyorum.",
+            "accepted": ["Am Wochenende trinke ich Bier.", "Ja, am Wochenende trinke ich Bier.", "Nein, ich trinke kein Bier.", "Ja, am Wochenende ein Bier."],
+            "sonraki": "n2g", "uygun": true, "geri_bildirim_tr": "Zamanla başlayınca fiil ikinci yerde kaldı." },
+          { "de": "Am Wochenende ich trinke Bier.", "tr": "Hafta sonu bira içiyorum.",
+            "accepted": ["Am Wochenende ich trinke Bier.", "Ja, am Wochenende ich trinke Bier."],
+            "sonraki": "n2f", "uygun": false, "geri_bildirim_tr": "**Am Wochenende** ile başlarsan **trinke** hemen arkasından gelir." }
+        ]
+      },
+      {
+        "id": "n2g",
+        "de": "Machen Sie Sport?",
+        "tr": "Spor yapıyor musunuz?",
+        "secenekler": [
+          { "de": "Nein, ich mache keinen Sport.", "tr": "Hayır, spor yapmıyorum.",
+            "accepted": ["Nein, ich mache keinen Sport.", "Nein, keinen Sport.", "Ja, ich mache Sport.", "Ja, ich gehe ins Fitnessstudio."],
+            "sonraki": "n2h", "uygun": true, "geri_bildirim_tr": "Olumsuzu **keinen Sport** ile kurdun." },
+          { "de": "Nein, ich mache nicht Sport.", "tr": "Hayır, spor yapmıyorum.",
+            "accepted": ["Nein, ich mache nicht Sport.", "Ich mache nicht Sport."],
+            "sonraki": "n2g", "uygun": false, "geri_bildirim_tr": "İsimle olumsuz **kein** olur: **Ich mache keinen Sport.**" }
+        ]
+      },
+      {
+        "id": "n2h",
+        "de": "Und wie kommen Sie zur Arbeit? Zu Fuß?",
+        "tr": "Peki işe nasıl gidiyorsunuz? Yürüyerek mi?",
+        "secenekler": [
+          { "de": "Nein, ich fahre mit dem Zug.", "tr": "Hayır, trenle gidiyorum.",
+            "accepted": ["Nein, ich fahre mit dem Zug.", "Nein, mit dem Zug.", "Nein, ich komme mit dem Zug.", "Ja, ich gehe zu Fuß."],
+            "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "**der Zug** → **mit dem Zug**." },
+          { "de": "Nein, ich fahre mit der Zug.", "tr": "Hayır, trenle gidiyorum.",
+            "accepted": ["Nein, ich fahre mit der Zug.", "Mit der Zug."],
+            "sonraki": "n2h", "uygun": false, "geri_bildirim_tr": "**mit**ten sonra **dem Zug** olur." }
         ]
       },
       {
@@ -396,8 +474,9 @@
         "prompt_de": "Und du? Kommst du am Samstag?",
         "accepted": ["Ja, ich komme! Ich soll auch kein Bier trinken.", "Ja, am Samstag komme ich. Ich soll auch kein Bier trinken.", "Klar, ich komme mit! Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme. Ich soll kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll auch kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll kein Bier trinken.", "Ja, ich komme mit. Ich soll auch kein Bier trinken.", "Ja, ich komme mit! Ich soll kein Bier trinken.", "Ja, ich komme. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme am Samstag. Ich soll zwei Wochen kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen.", "Ja, ich komme am Samstag. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Ja, ich komme. Ich soll zweimal am Tag eine Tablette nehmen und kein Bier trinken.", "Klar, ich komme! Ich soll auch kein Bier trinken."],
         "why_tr": "Doktorun sözünü **Ich soll** ile aktarırsın: **Ich soll kein Bier trinken.**" },
-      { "id": "m1:49:o5", "k": "guided_response", "situation_tr": "Derya, Basti'nin doktordan ne duyduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was darf Basti nicht?",
-        "accepted": ["Er darf zwei Wochen kein Bier trinken.", "Basti darf zwei Wochen kein Bier trinken.", "Kein Bier und kein Training.", "Er darf zwei Wochen kein Bier trinken und kein Training machen.", "Zwei Wochen kein Bier und kein Training.", "Er darf kein Bier trinken.", "Kein Bier.", "Zwei Wochen kein Bier."] },
+      { "id": "m1:49:o5", "k": "guided_response", "situation_tr": "Derya, Basti'nin doktordan ne duyduğunu soruyor. Basti mesajda kendinden söz ediyor; sen onu anlat. İki yasağı tek seferde söyle.", "prompt_de": "Was darf Basti nicht?",
+        "accepted": ["Er darf zwei Wochen kein Bier trinken und kein Training machen.", "Er darf zwei Wochen kein Bier trinken. Und er darf kein Training machen.", "Basti darf zwei Wochen kein Bier trinken und kein Training machen.", "Er darf zwei Wochen kein Bier trinken und nicht zum Training gehen.", "Zwei Wochen darf er kein Bier trinken und kein Training machen.", "Er darf kein Bier trinken und kein Training machen."],
+        "why_tr": "Basti **Ich darf** yazıyor; sen onun için **er darf** dersin ve iki yasağı **und** ile bağlarsın." },
       { "id": "m1:49:o6", "k": "guided_response", "situation_tr": "Basti sana doktorda nasıl geçtiğini soruyor. Kısaca anlat.", "prompt_de": "Wie war es beim Arzt?",
         "accepted": ["Gut, danke!", "Es war gut.", "Nicht so gut. Ich habe Kopfschmerzen.", "Es war okay.", "Gut. Ich soll eine Tablette nehmen.", "Na ja. Ich soll zwei Tage zu Hause bleiben.", "Gut.", "Es war gut, danke.", "Nicht so gut."] }
     ]
