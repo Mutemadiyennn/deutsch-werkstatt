@@ -1,9 +1,12 @@
-/* Aşama A ortak parçaların görünümü (A0; PM-198, TARGET3; taslak sistem.css). Sınıflar `ds-` önekli: eski ekranların
+/* Aşama A ortak parçaların görünümü (A0; PM-198, TARGET4; taslak sistem.css). Sınıflar `ds-` önekli: eski ekranların
    sınıflarıyla çakışmaz. Belirteçler styles.css'in sonunda ("Aşama A tasarım temeli"). Hareket ≤ 600 ms, "hareketi azalt"ta yok. */
 .ds { color: var(--ink); --ok-dolu: var(--ok-ink); --bad-dolu: var(--bad-ink); --dolu-yazi: #fff; }
 :root[data-theme="dark"] .ds { --ok-dolu: var(--ok); --bad-dolu: var(--bad); --dolu-yazi: #0B1424; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ds { --ok-dolu: var(--ok); --bad-dolu: var(--bad); --dolu-yazi: #0B1424; } }
-.ds svg { display: block; flex: none; }
+/* yalnız bu sistemin çizimleri blok (inceleme #349 P2-7): `.ds` içindeki yuvalara konan eski `ui/icons.tsx` simgeleri satır içi kalır */
+:is(.ds-simge, .ds-brezi, .ds-yuz, .ds-sahne-cizim) { display: block; flex: none; }
+/* eski `.btn.ghost` yazısı (--accent) renkli zeminlerde (yakın/yanlış paneli, yumuşak zemin) AA altına düşüyordu (P1-2 denetimi) */
+.ds .btn.ghost { color: var(--himmel-ink); }
 .ds-yuz { border-radius: 50%; }
 
 /* Brezi */
@@ -57,7 +60,7 @@
 .ds-mik.dinliyor::before, .ds-mik.dinliyor::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 3px solid var(--bad); opacity: .35; pointer-events: none; animation: ds-nabiz 1.2s ease-out infinite; }
 .ds-mik.dinliyor::after { inset: -22px; opacity: .15; animation-delay: .3s; }
 @keyframes ds-nabiz { from { transform: scale(.9); } to { transform: scale(1.08); opacity: 0; } }
-.ds-mik.isliyor, .ds-mik:disabled { cursor: default; }
+.ds-mik.isliyor, .ds-mik[aria-disabled="true"] { cursor: default; }
 .ds-mik.isliyor { background: var(--gri-zemin); color: var(--gri-ink); box-shadow: 0 5px 0 var(--gri); }
 .ds-mik.hata { background: var(--card); color: var(--bad-ink); box-shadow: 0 0 0 2px var(--bad) inset, 0 5px 0 var(--bad-alt); }
 .ds-donen { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--gri); border-top-color: var(--himmel); animation: ds-don .9s linear infinite; }
@@ -95,7 +98,9 @@
 .ds-kutlama { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: color-mix(in srgb, var(--papier) 92%, transparent); }
 .ds-kutlama.yerinde { position: relative; inset: auto; z-index: auto; min-height: 320px; border-radius: var(--radius); }
 .ds-kutlama-gec { position: absolute; inset: 0; border: 0; background: transparent; cursor: pointer; }
+/* süs (Brezi, başlık, alt yazı) dokunuşu alttaki geçiş düğmesine bırakır; eylem yuvası tıklanır (inceleme #349 P2-1) */
 .ds-kutlama-ic { position: relative; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: var(--s2); text-align: center; padding: var(--s5); animation: ds-kutlama 450ms cubic-bezier(.2,.9,.3,1.3); }
+.ds-kutlama-eylem { pointer-events: auto; display: flex; flex-direction: column; gap: var(--s2); align-self: stretch; margin-top: var(--s2); }
 .ds-kutlama-ic h2 { margin: 0; font: 800 var(--y-dev)/1.15 var(--font-display); }
 .ds-kutlama-ic p { margin: 0; color: var(--muted); font-size: var(--y-govde); }
 @keyframes ds-kutlama { from { transform: scale(.85); opacity: 0; } }

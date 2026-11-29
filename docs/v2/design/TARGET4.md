@@ -1,10 +1,13 @@
-# TARGET3 — Aşama A hedef tasarımı (PM-198, D-131)
+TARGET3 = Halka planlayıcısı hedefi (PM-078); TARGET4 = Aşama A tasarım sistemi hedefi (PM-198)
 
-> PM-198: Aşama A taslakları PM'in gözüyle **hedef tasarım olarak onaylandı**. Tabakalar `TARGET3/<aile>-<acik|koyu>.png`
+# TARGET4 — Aşama A hedef tasarımı (PM-198, D-131)
+
+> PM-198: Aşama A taslakları PM'in gözüyle **hedef tasarım olarak onaylandı**. Tabakalar `TARGET4/<aile>-<acik|koyu>.png`
 > (430×932 çerçeve = iPhone 15 Pro Max; güvenli alanlar pembe kesik çizgi, üst 59, alt 34; ölçek 2). PM açık temanın sekiz
 > tabakasına baktı; koyu tema uygulama sırasında aile aile bakılır. Bunlar HEDEF ekranlardır; uygulamadaki ekranlar hâlâ eski
 > (ekran sicilinde FİNAL = 0). Aynı klasördeki eski `TARGET3.png`, `TARGET3b.png`, `TARGET3c.png` (PM-078 E, Halka planlayıcısı)
-> ayrı ve daha eski hedeflerdir; Aşama A'nın tabakaları yalnız `TARGET3/` altındadır.
+> ayrı ve daha eski hedeflerdir; Aşama A'nın tabakaları yalnız `TARGET4/` altındadır. (PM-198 metnindeki "TARGET3" adı
+> depoda ad çakışması yüzünden TARGET4 oldu.)
 >
 > Ortak parçalar A0'da kodda: `web/src/ui/tasarim/` (belirteçler `web/src/styles.css` sonunda "Aşama A tasarım temeli").
 > Canlı katalog: e2e/geliştirme derlemesinde `#/tasarim`; tabakası `docs/v2/qa/tasarim-a0/`.
@@ -35,12 +38,20 @@ Diğer seçimler: durak sonu = haritada alt çekmece; tam ekran kutlama yalnız 
 - Öğrenciye görünen metinde `=`, `+`, `→`, dilbilgisi terimi ve "XP" yok.
 - Ekranda tek birincil düğme; dokunma hedefi ≥ 44 pt (görsel 32 olabilir, dokunma alanı 44); açık = koyu.
 - Hareket ≤ 600 ms (PM-188 ilke 10), yalnız eyleme cevap; "hareketi azalt"ta yok.
+- **İstisna: durum göstergeleri.** Bir işin sürdüğünü gösteren üç sürekli hareket bu sınırın dışındadır, çünkü bir eyleme değil
+  süren bir duruma cevaptır: mikrofonun nabız halkası (1,2 sn, yalnız dinlerken), yazılıyor imleci (1 sn, yalnız yazılırken) ve
+  dönen gösterge (0,9 sn, yalnız işlenirken). Durum bitince durur; "hareketi azalt"ta hiç yoktur (durağan hâl, `v2_tasarim.py` denetler).
+  Başka sürekli hareket (süs, dikkat çekme) yoktur.
+- Kipli katman (alt çekmece, tam ekran kutlama): açılınca odak içeride, Tab içeride döner, Esc ve geri kapatır, kapanınca odak
+  açan öğeye döner (`ui/tasarim/katman.ts`). Kutlamanın süsüne dokunmak geçer; eylem düğmeleri tıklanır.
 
 ## Kontrast (AA)
 - Açık: bütün hafta tonlarında beyaz yazı ≥ 4,9; ton yazısı açık zeminde ≥ 5,9; uyarı rengi #9A5B00 (beyaz 5,3).
 - Koyu: birincil düğme `--dugme` #2B6CD0 beyaz 5,0 (`--himmel` koyuda yazı/vurgu için açık kalır); hafta tonları 1, 5, 6, 8 koyuda koyulaştırıldı (beyaz/ton 5,0–5,6).
 - Kehribar (sandık) üstünde beyaz yetmez: rozet, "Aç" ve sandık simgesi koyu kahve `--kehribar-yazi` #2A1400.
-- Gri (gelmemiş) simge/zemin 4,3; devre dışı öğe, AA dışı ama ≥ 3.
+- Gri (gelmemiş) simge/zemin 4,3; devre dışı öğe, AA dışı ama ≥ 3. Yer tutucu ve ikincil **metin** bu istisnaya girmez (öğrenciye
+  bilgi verir): `--gri-ink` açıkta #5C6B80, koyuda #8D9BB1 (zemin, kart, yumuşak ve gri zeminde ≥ 4,6); bütün metin belirteçleri ≥ 4,5 (yalnız ≥ 18,66 px kalın yazıda ≥ 3).
+  `v2_tasarim.py` katalogdaki her görünür metnin hesaplanmış rengini zeminine karşı ölçer; eşik altı kırmızı.
 
 ## Uygulama sırası (her biri ayrı PR dizisi; her ailede öncesi/sonrası tabaka PM'e, ekran sicili güncellenir)
 A0 temel (bu belge, yalnız yeni dosyalar) → A1 Harita → A2 Konuş → A3 Sonuç → A4 Kur + Seç → A5 Ayar + boş/hata → A6 Köy → A7 Canlı konuşma. A1 ve sonrası bekleyen düzeltme yığını main'e girdikten sonra.

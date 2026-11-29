@@ -4,6 +4,7 @@
  * (e2e iki renk şemasıyla iki kez çeker: tests/e2e/v2_tasarim.py). Her örnek `data-ornek="<parça>-<durum>"` taşır.
  */
 import type { ComponentChildren } from "preact";
+import { useState } from "preact/hooks";
 import "./TasarimKatalog.css";
 import {
   AltCekmece, BosDurumKarti, Brezi, BreziSoz, DurumSatiri, GeriBildirimPaneli, IpucuKarti, KARAKTERLER, KarakterYuzu, KonusmaBalonu,
@@ -22,6 +23,15 @@ function Bolum({ id, baslik, children }: { id: string; baslik: string; children:
 const POZLAR: [BreziPoz, string][] = [["bekleyen", "Bekleyen"], ["isaretEden", "İşaret eden"], ["sevinen", "Sevinen"], ["cesaretVeren", "Cesaret veren"], ["dinleyen", "Dinleyen"]];
 const MIK: [MikDurum, string][] = [["bos", "Boş"], ["dinliyor", "Dinliyor"], ["isliyor", "İşliyor"], ["hata", "Hata"]];
 const RENK = ["--dugme", "--ok", "--bad", "--warn", "--altin", "--kehribar"] as const;
+/** Her metin belirteci, kullanıldığı zeminde (P1-2): v2_tasarim.py katalogdaki her görünür metni hesaplanmış renklerden ölçer;
+ *  bu örnek, bileşenlerde henüz geçmeyen eşleri de ölçüme sokar. */
+const YAZI: [string, string][] = [
+  ["--ink", "--papier"], ["--ink", "--card"], ["--ink", "--soft"], ["--muted", "--papier"], ["--muted", "--card"], ["--muted", "--soft"],
+  ["--gri-ink", "--papier"], ["--gri-ink", "--card"], ["--gri-ink", "--soft"], ["--gri-ink", "--gri-zemin"],
+  ["--ok-ink", "--ok-soft"], ["--bad-ink", "--bad-soft"], ["--warn", "--warn-soft"], ["--himmel-ink", "--himmel-2"], ["--ink", "--brezel-soft"],
+  ["--altin-ink", "--card"], ["--altin-ink", "--altin-soft"], ["--kehribar-ink", "--kehribar-soft"], ["--kehribar-yazi", "--kehribar"],
+  ["--dolu-yazi", "--ok-dolu"], ["--dolu-yazi", "--bad-dolu"], ["--beyaz", "--dugme"]
+];
 
 export function TasarimKatalog() {
   return (
@@ -38,6 +48,13 @@ export function TasarimKatalog() {
           <div class="kat-renkler">{[1, 2, 3, 4, 5, 6, 7, 8].map((h) => (
             <span key={h} class="kat-hafta" data-hafta={h}><i />{h}. hafta</span>
           ))}</div>
+        </Ornek>
+        <Ornek id="renk-yazi" ad="Yazı belirteçleri zeminlerinde" genis>
+          <div class="kat-renkler">
+            {YAZI.map(([y, z]) => <span key={y + z} class="kat-yazi" data-yazi={y} data-zemin={z} style={{ color: `var(${y})`, background: `var(${z})` }}>{y.slice(2)} / {z.slice(2)}</span>)}
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((h) => <span key={`t${h}`} class="kat-yazi" data-hafta={h} data-yazi="--ton-ink" data-zemin="--ton-acik" style={{ color: "var(--ton-ink)", background: "var(--ton-acik)" }}>ton {h} / açık</span>)}
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((h) => <span key={`d${h}`} class="kat-yazi" data-hafta={h} data-yazi="--beyaz" data-zemin="--ton" style={{ color: "#fff", background: "var(--ton)" }}>beyaz / ton {h}</span>)}
+          </div>
         </Ornek>
       </Bolum>
 
@@ -108,11 +125,17 @@ export function TasarimKatalog() {
             <button type="button" class="btn">Sıradaki durağa geç</button>
           </AltCekmece>
         </Ornek>
+        <Ornek id="cekmece-kipli" ad="Açılır çekmece" genis><KipliCekmece /></Ornek>
       </Bolum>
 
       <Bolum id="kutlama" baslik="Kutlama katmanı">
-        <Ornek id="kutlama-konu" ad="Konu bitti" genis><KutlamaKatmani baslik="Konu tamam!" alt="Kelimelerin hepsi seninle." onGec={bos} yerinde /></Ornek>
+        <Ornek id="kutlama-konu" ad="Konu bitti" genis>
+          <KutlamaKatmani baslik="Konu tamam!" alt="Kelimelerin hepsi seninle." onGec={bos} yerinde>
+            <button type="button" class="btn" data-test="kutlama-devam">Devam</button>
+          </KutlamaKatmani>
+        </Ornek>
         <Ornek id="kutlama-brezisiz" ad="Brezi kapalı" genis><KutlamaKatmani baslik="Sandık açıldı" alt="Yirmi puan kazandın." brezi={false} onGec={bos} yerinde /></Ornek>
+        <Ornek id="kutlama-kipli" ad="Tam ekran" genis><KipliKutlama /></Ornek>
       </Bolum>
 
       <Bolum id="kartlar" baslik="İpucu, boş durum, durum satırı">
@@ -131,5 +154,36 @@ export function TasarimKatalog() {
         </Ornek>
       </Bolum>
     </div>
+  );
+}
+
+/** Kipli çekmece (P2-3): açılınca odak içeride, Tab döner, Esc / geri / Kapat / örtü kapatır, odak açan düğmeye döner (e2e). */
+function KipliCekmece() {
+  const [acik, setAcik] = useState(false);
+  return (
+    <>
+      <button type="button" class="btn ghost" data-test="cekmece-ac" onClick={() => setAcik(true)}>Çekmeceyi aç</button>
+      {acik && (
+        <AltCekmece baslik="Altın seviye" onKapat={() => setAcik(false)}>
+          <p class="kat-not">Bu durağı hatasız bitirdin.</p>
+          <button type="button" class="btn" data-test="cekmece-tamam" onClick={() => setAcik(false)}>Tamam</button>
+        </AltCekmece>
+      )}
+    </>
+  );
+}
+
+/** Kipli kutlama (P2-1, P2-3): eylem düğmesi tıklanır, süse dokunmak geçer, Esc geçer, odak döner (e2e). */
+function KipliKutlama() {
+  const [acik, setAcik] = useState(false);
+  return (
+    <>
+      <button type="button" class="btn ghost" data-test="kutlama-ac" onClick={() => setAcik(true)}>Kutlamayı göster</button>
+      {acik && (
+        <KutlamaKatmani baslik="Gün tamam!" alt="Yarın yeni bir durak var." onGec={() => setAcik(false)}>
+          <button type="button" class="btn" data-test="kutlama-kipli-devam" onClick={() => setAcik(false)}>Devam</button>
+        </KutlamaKatmani>
+      )}
+    </>
   );
 }

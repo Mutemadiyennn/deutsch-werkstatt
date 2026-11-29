@@ -945,7 +945,7 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .hat-degis .grow > span { display: block; color: var(--muted); font-size: 0.85rem; }
 .bant-alti { margin: 10px 0 4px; }
 
-/* ---------- Aşama A tasarım temeli (A0; PM-198, D-131; hedef docs/v2/design/TARGET3) ----------
+/* ---------- Aşama A tasarım temeli (A0; PM-198, D-131; hedef docs/v2/design/TARGET4) ----------
    Yalnız ekleme: var olan değişkenlerin değeri değişmez. Yeni adlar kökte. Adı eskiyle aynı olup taslakta değeri değişen
    belirteçler (hafta 1–4, ok/bad/warn, zemin, çizgi, mavi yüzey) yalnız `.ds` kapsamında: yeni bileşenler (ui/tasarim/) kökünde
    `.ds` taşır, eski ekranlar etkilenmez; aileler A1… ile geçtikçe kapsam genişler. Hafta tonu: `.ds[data-hafta="1..8"]`
@@ -957,7 +957,7 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
   --golge-2: 0 1px 2px rgba(16,28,48,.05), 0 8px 24px rgba(16,28,48,.10);
   --golge-pul: 0 5px 0 rgba(0,0,0,.18);
   --dugme: #1C6FD6; --himmel-alt: #1257AE;
-  --gri: #C9D2DF; --gri-ink: #8A97AA; --gri-zemin: #E9EDF3;
+  --gri: #C9D2DF; --gri-ink: #5C6B80; --gri-zemin: #E9EDF3;
   --ok-ink: #1F7A52; --ok-alt: #1C6E49; --bad-ink: #B4322B; --bad-alt: #A52A24;
   --altin: #F2B705; --altin-ink: #7A5A00; --altin-soft: #FFF5D1; --altin-alt: #C99300;
   --kehribar: #D9822B; --kehribar-ink: #8F4F12; --kehribar-soft: #FCEEDF; --kehribar-alt: #A9611B; --kehribar-yazi: #2A1400;
@@ -981,7 +981,7 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
   --golge-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.4);
   --golge-pul: 0 5px 0 rgba(0,0,0,.45);
   --dugme: #2B6CD0; --himmel-alt: #1B4C9A;
-  --gri: #34425C; --gri-ink: #7F8DA4; --gri-zemin: #1D2940;
+  --gri: #34425C; --gri-ink: #8D9BB1; --gri-zemin: #1D2940;
   --ok-ink: #6FD9A6; --ok-alt: #1F7A52; --bad-ink: #FF9C94; --bad-alt: #A9322B;
   --altin: #F5C534; --altin-ink: #FFD866; --altin-soft: #3A2F0C; --altin-alt: #B48600;
   --kehribar: #E89540; --kehribar-ink: #FFB46B; --kehribar-soft: #3A2612; --kehribar-alt: #A9611B;
@@ -1006,7 +1006,7 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
     --golge-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.4);
     --golge-pul: 0 5px 0 rgba(0,0,0,.45);
     --dugme: #2B6CD0; --himmel-alt: #1B4C9A;
-    --gri: #34425C; --gri-ink: #7F8DA4; --gri-zemin: #1D2940;
+    --gri: #34425C; --gri-ink: #8D9BB1; --gri-zemin: #1D2940;
     --ok-ink: #6FD9A6; --ok-alt: #1F7A52; --bad-ink: #FF9C94; --bad-alt: #A9322B;
     --altin: #F5C534; --altin-ink: #FFD866; --altin-soft: #3A2F0C; --altin-alt: #B48600;
     --kehribar: #E89540; --kehribar-ink: #FFB46B; --kehribar-soft: #3A2612; --kehribar-alt: #A9611B;

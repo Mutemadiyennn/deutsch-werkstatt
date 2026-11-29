@@ -37,7 +37,7 @@ export function SahneBandi({ kim, mekan, ad, yer, kucuk = false, hal = "normal",
   }
   return (
     <div class="ds ds-sahne-resim" data-test="sahne" data-kucuk="0" data-hafta={hafta}>
-      <svg viewBox="0 0 398 150" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">{mekan ? CIZIM[mekan] : null}</svg>
+      <svg class="ds-sahne-cizim" viewBox="0 0 398 150" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">{mekan ? CIZIM[mekan] : null}</svg>
       <span class="ds-sahne-kim"><KarakterYuzu kim={kim} hal={hal} boy={112} susle={!!gorunenAd} ad={gorunenAd || undefined} /></span>
       {yazi}
     </div>

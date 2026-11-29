@@ -1,11 +1,13 @@
 /**
- * Aşama A ortak parçalar (A0; PM-198, hedef TARGET3 G1/G3/G6/G8). Hepsi saf sunum: iç durum yok, olay yalnız çağırana
+ * Aşama A ortak parçalar (A0; PM-198, hedef TARGET4 G1/G3/G6/G8). Hepsi saf sunum: iç durum yok, olay yalnız çağırana
  * bildirilir. Kök öğe `.ds` taşır (styles.css Aşama A belirteçleri). Eski ekranlar bunları henüz kullanmaz.
  */
 import type { ComponentChildren } from "preact";
+import { useRef } from "preact/hooks";
 import { Simge, type SimgeAd } from "./simge.tsx";
 import { KarakterYuzu } from "./karakter.tsx";
 import { Brezi } from "./brezi.tsx";
+import { useKatman } from "./katman.ts";
 import { BALON_YER_TUTUCU, geriBildirimBasligi, mikrofonMetni, type BalonDurum, type BalonKimin, type BreziPoz, type GeriBildirimTur, type MikDurum } from "./secim.ts";
 
 /* ---------- Konuşma balonu ---------- */
@@ -43,15 +45,21 @@ export function KonusmaBalonu({ kimin = "karakter", durum = "normal", de, tr, ki
 }
 
 /* ---------- Mikrofon düğmesi (72 px) ---------- */
-/** Nabız halkası yalnız dinlerken; "hareketi azalt" açıkken halka durağan (CSS). Etiket düğmenin altında, ekran okuyucuya aria-label. */
+/** Nabız halkası yalnız dinlerken; "hareketi azalt" açıkken halka durağan (CSS).
+ *  Erişilebilirlik (inceleme #349 P2-2): düğmenin adı yalnız eylemi söyler (`aria-label`, duruma göre değişir; `aria-pressed`
+ *  yok, ikisi birlikte "…, seçili" diye okunuyordu). Görünen durum yazısı `aria-live="polite"`: dinliyor / işliyor / hata
+ *  değişince ekran okuyucu duyurur. İşlerken ya da `kapali`yken `disabled` değil `aria-disabled`: odak düğmede kalır (iOS'ta
+ *  kapanan düğmeden odak sayfa başına atlıyordu), dokunuş yok sayılır. */
 export function MikrofonDugmesi({ durum = "bos", onBas, etiket, kapali = false }: { durum?: MikDurum; onBas?: () => void; etiket?: string; kapali?: boolean }) {
   const m = mikrofonMetni(durum);
+  const pasif = kapali || m.mesgul;
   return (
     <div class="ds ds-mik-alan" data-test="mikrofon" data-durum={durum}>
-      <button type="button" class={`ds-mik ${durum}`} aria-label={m.aria} aria-pressed={m.basili} aria-busy={m.mesgul || undefined} disabled={kapali || m.mesgul} onClick={onBas}>
+      <button type="button" class={`ds-mik ${durum}`} aria-label={m.aria} aria-busy={m.mesgul || undefined} aria-disabled={pasif || undefined}
+        onClick={() => { if (!pasif) onBas?.(); }}>
         {durum === "isliyor" ? <span class="ds-donen" aria-hidden="true" /> : <Simge ad={m.simge} boy={32} />}
       </button>
-      <p class="ds-mik-etiket" aria-hidden="true">{etiket ?? m.etiket}</p>
+      <p class="ds-mik-etiket" aria-live="polite" data-test="mikrofon-durum">{etiket ?? m.etiket}</p>
     </div>
   );
 }
@@ -82,14 +90,19 @@ export function GeriBildirimPaneli({ tur, baslik, dogrusu, neden, ek, children }
 }
 
 /* ---------- Alt çekmece ---------- */
-/** Haritada durak sonu, altın seviye (PM-198 G6). Örtüye dokunmak ya da Kapat çekmeceyi kapatır (onKapat). */
+/** Haritada durak sonu, altın seviye (PM-198 G6). Örtüye dokunmak, Kapat, Esc ya da tarayıcının geri hareketi çekmeceyi
+ *  kapatır (onKapat). Kipli hâlde (`yerinde` değilken) açılınca odak çekmecenin ilk düğmesine geçer, Tab içeride döner,
+ *  kapanınca odak açan öğeye döner (`useKatman`). Ad başlıktan (`aria-labelledby`). Katalogdaki `yerinde` örnek kipli değildir. */
+let kimlikSayac = 0;
 export function AltCekmece({ baslik, onKapat, children, yerinde = false }: { baslik: string; onKapat?: () => void; children?: ComponentChildren; yerinde?: boolean }) {
+  const kok = useKatman<HTMLDivElement>(!yerinde, onKapat);
+  const id = useRef(`ds-cekmece-${++kimlikSayac}`).current;
   return (
     <div class={`ds ds-cekmece-kok${yerinde ? " yerinde" : ""}`} data-test="alt-cekmece">
       <div class="ds-cekmece-ort" aria-hidden="true" onClick={onKapat} />
-      <div class="ds-cekmece" role="dialog" aria-modal={yerinde ? undefined : "true"} aria-label={baslik}>
+      <div class="ds-cekmece" role="dialog" aria-modal={yerinde ? undefined : "true"} aria-labelledby={id} tabIndex={-1} ref={kok}>
         <span class="ds-tutamak" aria-hidden="true" />
-        <div class="ds-cekmece-bas"><h2>{baslik}</h2>{onKapat && <button type="button" class="ds-ikon-dugme" aria-label="Kapat" onClick={onKapat}><Simge ad="kapat" boy={22} /></button>}</div>
+        <div class="ds-cekmece-bas"><h2 id={id}>{baslik}</h2>{onKapat && <button type="button" class="ds-ikon-dugme" aria-label="Kapat" onClick={onKapat}><Simge ad="kapat" boy={22} /></button>}</div>
         {children}
       </div>
     </div>
@@ -97,21 +110,29 @@ export function AltCekmece({ baslik, onKapat, children, yerinde = false }: { bas
 }
 
 /* ---------- Kutlama katmanı ---------- */
-/** Kısa (≤ 600 ms giriş) ve atlanabilir: katmanın her yerine dokunmak onGec'i çağırır. Tam ekran yalnız bölünmüş konunun
- *  son parçasında ve sandıkta (PM-198). Süre çağıranda; bu bileşen zamanlayıcı kurmaz. */
+/** Kısa (≤ 600 ms giriş) ve atlanabilir: süsün (Brezi, başlık, alt yazı) üstüne dokunmak alttaki geçiş düğmesine düşer ve
+ *  onGec'i çağırır; `children` eylem yuvasıdır ve tıklanır (inceleme #349 P2-1). Esc ve geri de geçer; kipli hâlde odak
+ *  katmana taşınır, kapanınca döner. Tam ekran yalnız bölünmüş konunun son parçasında ve sandıkta (PM-198). Süre çağıranda;
+ *  bu bileşen zamanlayıcı kurmaz. */
 export function KutlamaKatmani({ baslik, alt, poz = "sevinen", onGec, brezi = true, yerinde = false, children }: {
   baslik: string; alt?: string; poz?: BreziPoz; onGec?: () => void;
   /** Ayarlar → Kutlamalar → "Brezi görünsün" */
-  brezi?: boolean; yerinde?: boolean; children?: ComponentChildren;
+  brezi?: boolean; yerinde?: boolean;
+  /** eylem düğmeleri (tıklanır) */
+  children?: ComponentChildren;
 }) {
+  const kok = useKatman<HTMLDivElement>(!yerinde, onGec);
   return (
-    <div class={`ds ds-kutlama${yerinde ? " yerinde" : ""}`} data-test="kutlama" role="dialog" aria-label={baslik}>
-      <button type="button" class="ds-kutlama-gec" aria-label={`${baslik}. Devam etmek için dokun.`} onClick={onGec} />
+    <div class={`ds ds-kutlama${yerinde ? " yerinde" : ""}`} data-test="kutlama" role="dialog" aria-modal={yerinde ? undefined : "true"} aria-label={baslik} tabIndex={-1} ref={kok}>
+      {/* eylem yuvası varsa geçiş katmanı düğme değil (ekran okuyucu ve klavye eylem düğmelerini ve Esc'i kullanır; iki düğme üst üste binmez) */}
+      {children
+        ? <div class="ds-kutlama-gec" aria-hidden="true" onClick={onGec} />
+        : <button type="button" class="ds-kutlama-gec" aria-label={`${baslik}. Devam etmek için dokun.`} onClick={onGec} />}
       <div class="ds-kutlama-ic">
         {brezi && <Brezi poz={poz} boy={150} />}
         <h2>{baslik}</h2>
         {alt && <p>{alt}</p>}
-        {children}
+        {children && <div class="ds-kutlama-eylem" data-test="kutlama-eylem">{children}</div>}
       </div>
     </div>
   );

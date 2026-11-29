@@ -53,10 +53,10 @@ export function breziSecim(poz: BreziPoz = "bekleyen", boy = 64, yon: Yon = "sag
 export type MikDurum = "bos" | "dinliyor" | "isliyor" | "hata";
 export function mikrofonMetni(durum: MikDurum) {
   switch (durum) {
-    case "dinliyor": return { etiket: "Dinliyorum", aria: "Konuşmayı bitir", basili: true, mesgul: false, simge: "dur" as const };
-    case "isliyor": return { etiket: "Bir saniye", aria: "Söylediğin işleniyor", basili: false, mesgul: true, simge: "mik" as const };
-    case "hata": return { etiket: "Duyamadım. Bir daha dene.", aria: "Yeniden konuş", basili: false, mesgul: false, simge: "mik" as const };
-    default: return { etiket: "Dokun ve söyle", aria: "Konuşmaya başla", basili: false, mesgul: false, simge: "mik" as const };
+    case "dinliyor": return { etiket: "Dinliyorum", aria: "Konuşmayı bitir", mesgul: false, simge: "dur" as const };
+    case "isliyor": return { etiket: "Bir saniye", aria: "Söylediğin işleniyor", mesgul: true, simge: "mik" as const };
+    case "hata": return { etiket: "Duyamadım. Bir daha dene.", aria: "Yeniden konuş", mesgul: false, simge: "mik" as const };
+    default: return { etiket: "Dokun ve söyle", aria: "Konuşmaya başla", mesgul: false, simge: "mik" as const };
   }
 }
 

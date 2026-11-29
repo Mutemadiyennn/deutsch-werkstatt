@@ -59,11 +59,12 @@ describe("MikrofonDugmesi durum → etiket ve aria", () => {
     expect(new Set(m.map((x) => x.aria)).size).toBe(4);
     for (const x of m) { expect(x.etiket.trim()).not.toBe(""); expect(x.aria.trim()).not.toBe(""); }
   });
-  it("dinlerken basılı (aria-pressed) ve dur simgesi; işlerken meşgul; boş ve hatada basılı değil", () => {
-    expect(mikrofonMetni("dinliyor")).toMatchObject({ basili: true, mesgul: false, simge: "dur", aria: "Konuşmayı bitir" });
-    expect(mikrofonMetni("isliyor")).toMatchObject({ basili: false, mesgul: true });
-    expect(mikrofonMetni("bos")).toMatchObject({ basili: false, mesgul: false, simge: "mik", aria: "Konuşmaya başla" });
-    expect(mikrofonMetni("hata")).toMatchObject({ basili: false, mesgul: false, aria: "Yeniden konuş" });
+  it("dinlerken dur simgesi ve bitir eylemi; işlerken meşgul; basılı bilgisi yok (ad eylemi söyler)", () => {
+    expect(mikrofonMetni("dinliyor")).toMatchObject({ mesgul: false, simge: "dur", aria: "Konuşmayı bitir" });
+    expect(mikrofonMetni("isliyor")).toMatchObject({ mesgul: true });
+    expect(mikrofonMetni("bos")).toMatchObject({ mesgul: false, simge: "mik", aria: "Konuşmaya başla" });
+    expect(mikrofonMetni("hata")).toMatchObject({ mesgul: false, aria: "Yeniden konuş" });
+    for (const d of ["bos", "dinliyor", "isliyor", "hata"] as const) expect(mikrofonMetni(d)).not.toHaveProperty("basili");
   });
 });
 
