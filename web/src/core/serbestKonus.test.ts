@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PROFIL_YUVALARI, SerbestKonus, toks } from "@dw/shared";
-import { bosYuvalar, degerlendir, gizle, ornekCoz } from "./serbestKonus.ts";
+import { bosYuvalar, degerlendir, gizle, ornekCoz, type ProfilDegerleri } from "./serbestKonus.ts";
+import { cumleler } from "./okuma.ts";
 import { konusmaEkle, konusmaSay } from "./konusma.ts";
 
 const k = SerbestKonus.parse({
@@ -130,5 +133,31 @@ describe("O-1b md. 3: yuva cümle sınırını ve sonraki hedefin başını yutm
       { id: "h2", tr: "sor", kaliplar: ["Und du? Ist das dein ___?", "Ist das dein ___?", "Dein ___?"] }], ornek_de: "Wie bitte?", ornek_tr: "…" });
     expect(degerlendir(k, ["wie bitte ich verstehe nicht und du ist das dein Hund"]).tamam).toBe(2);
     expect(degerlendir(k, ["Wie bitte? Ich verstehe nicht. Und du? Ist das dein Hund?"]).tamam).toBe(2);
+  });
+});
+
+describe("inceleme #316 P1-1 / #309 P2-3: gerçek içerikte örnek cevap bütün hedefleri tutar (108 madde × 2 profil × 3 biçim)", () => {
+  const dir = join(__dirname, "../../../content/v2/m1");
+  const maddeler = readdirSync(dir).filter((f) => /^gun-\d+\.json$/.test(f))
+    .flatMap((f) => ((JSON.parse(readFileSync(join(dir, f), "utf8")).serbest_konus ?? []) as unknown[]).map((x) => SerbestKonus.parse(x)));
+  const PROFILLER: Record<string, ProfilDegerleri> = { bos: {}, dolu: { name: "Mila", ulke: "Polen", sehir: "Rosenheim", yas: "35", diller: "Polnisch", meslek: "Krankenpfleger", hobi: "Schach", aile: "verheiratet" } };
+  const bicimler = (s: string): Record<string, string[]> => ({
+    noktali: [s],
+    noktalamasiz: [s.replace(/[.,!?;:„“"»«]/g, " ").replace(/\s+/g, " ").trim().toLowerCase()],
+    parcali: cumleler(s)
+  });
+  it("madde sayısı tarama için yeterli", () => { expect(maddeler.length).toBeGreaterThanOrEqual(100); });
+  const kosular = maddeler.flatMap((k) => Object.entries(PROFILLER).flatMap(([pa, p]) => Object.entries(bicimler(ornekCoz(k.ornek_de, p))).map(([ba, parcalar]) => [`${k.id} ${pa} ${ba}`, k, parcalar] as const)));
+  it("bütün koşularda bütün hedefler tutar", () => {
+    const kacan = kosular.filter(([, k, parcalar]) => degerlendir(k, parcalar).tamam !== k.hedefler.length).map(([ad, k, parcalar]) => `${ad}: ${degerlendir(k, parcalar).hedefler.filter((h) => !h.tamam).map((h) => h.id)} ← ${parcalar.join(" | ")}`);
+    expect(kosular.length).toBeGreaterThanOrEqual(600);
+    expect(kacan).toEqual([]);
+  });
+  it("inceleme vakaları: olumsuz cümle olumlu hedefe yazılmaz; noktalamasız adla yaş", () => {
+    const k2 = maddeler.find((k) => k.id === "m1:01:k2")!;
+    const r = degerlendir(k2, ["Nein, Donnerstag geht nicht."]).hedefler;
+    expect(r[0]!.tamam).toBe(true); expect(r[1]!.tamam).toBe(false);
+    const k46 = maddeler.find((k) => k.id === "m1:46:k1")!;
+    expect(degerlendir(k46, ["ich heiße ali ich bin 35 jahre alt"]).hedefler[0]!.tamam).toBe(true);
   });
 });

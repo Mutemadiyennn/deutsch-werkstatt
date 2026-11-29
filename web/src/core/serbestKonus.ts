@@ -17,8 +17,14 @@ export interface KonusSonuc { hedefler: HedefSonuc[]; cumle: number; /** en az c
 function ata(k: SerbestKonus, parca: string): { hedef: string; bas: number; son: number }[] {
   // O-1b md. 3: yuva cümle sonunu geçmez (`sinir`); başka bir hedefin kalıbı yuvanın içinde başlıyorsa yuva onu yutmuştur, eşleşme
   // sayılmaz ("das ist für dich möchtest du tee": "für dich, ___" + "Möchtest du Tee?" → yalnız ikincisi)
-  const ham = k.hedefler.flatMap((h) => h.kaliplar.flatMap((kp) => kalipEslesmeleri(parca, kp, true, true).map((m) => ({ hedef: h.id, bas: m.bas, son: m.son, yer: m.yuvaYer, w: kalipSabitSayisi(kp) }))));
-  const aday = ham.filter((a) => !a.yer.some(([ys]) => ham.some((b) => b.hedef !== a.hedef && b.bas >= ys && b.bas < a.son)));
+  // Öbür kalıbın başı = ilk SABİT sözcüğü (kalıp "___ geht." gibi yuvayla başlıyorsa yuvası sayılmaz; inceleme #316 P1-1) ve yalnız
+  // bu eşleşmenin YUVASININ içine düşerse yutulmuş sayılır (sabit kısmıyla çakışma eski ağırlık kuralına kalır)
+  const ham = k.hedefler.flatMap((h) => h.kaliplar.flatMap((kp) => {
+    const yuvaIle = /^\W*___/.test(kp);
+    return kalipEslesmeleri(parca, kp, true, true).map((m) => ({ hedef: h.id, bas: m.bas, son: m.son, yer: m.yuvaYer, w: kalipSabitSayisi(kp),
+      sabitBas: yuvaIle && m.yuvaYer[0] ? m.yuvaYer[0][1] + 1 : m.bas }));
+  }));
+  const aday = ham.filter((a) => !a.yer.some(([ys, ye]) => ham.some((b) => b.hedef !== a.hedef && b.sabitBas >= ys && b.sabitBas < ye)));
   aday.sort((a, b) => b.w - a.w || b.son - b.bas - (a.son - a.bas) || a.bas - b.bas);
   const secilen: { hedef: string; bas: number; son: number }[] = [];
   for (const a of aday) if (!secilen.some((s) => a.bas < s.son && s.bas < a.son)) secilen.push({ hedef: a.hedef, bas: a.bas, son: a.son });

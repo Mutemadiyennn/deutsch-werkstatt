@@ -77,6 +77,7 @@ export function kalipEslesmeleri(metin: string, kalip: string, tembel = false, s
   if (!parcalar.length) return [];
   const w = sinir ? `[^\\s${SINIR}]+` : "\\S+";
   const k = parcalar.map((t, i) => (t === SINIR ? `(?:\\s+${SINIR})?` : (i ? "\\s+" : "") + (t === "___" ? `(${w}(?:\\s+${w}){0,3}${tembel ? "?" : ""})` : kacis(t)))).join("");
+  // "d" (hasIndices, ES2022): iOS Safari 15+; derleme hedefi düşürülürse esbuild bunu dönüştürmez (inceleme #316 P2-1)
   const t = temiz(isle(metin)), re = new RegExp(`(?:^|\\s)(${k})(?=\\s|$)`, "gd"), out: { bas: number; son: number; yuva: string[]; yuvaYer: [number, number][] }[] = [];
   for (let m = re.exec(t); m; m = re.exec(t)) {
     const bas = m.index + m[0].length - m[1]!.length;
