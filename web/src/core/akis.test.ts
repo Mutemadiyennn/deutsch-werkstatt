@@ -416,6 +416,48 @@ describe("dil noktası durağı (PM-092 md. 1, PM 7087668356 md. 7)", () => {
   });
 });
 
+describe("boşluğa yalnız gösterilmiş biçim (D-2a/D-2b P0, PM 7255116461, 7255394385)", () => {
+  // gerçek içerik, 1.–56. ve 64.–70. gün (halkası olan bütün günler); önceki günlerin kartları ve dersleri bilinir
+  const dn = (c.dn ?? []).flatMap((x) => x.data);
+  const dilNoktalari = new Map<string, any>([...c.grammar.map((g) => [g.id, g] as const), ...dn.map((d: any) => [d.id, d] as const)]);
+  const dizinDn = kumeDizini(c.lexemes, c.temel.map((t) => t.data), c.world, genel, [...c.grammar, ...dn] as any);
+  const lex = new Map(c.lexemes.map((l) => [l.id, l]));
+  const ART = new Set(["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines"]);
+  const gunler = c.m1.map((x) => x.data).filter((g) => (g.halkalar?.length ?? 0) > 0).sort((a, b) => a.day - b.day);
+  /** bağımsız sayaç: plan boyunca ekranda gösterilen sözcükler (önceki kartların başlığı; bugün tanıtım, kalıp, sahne) */
+  const tarama = gunler.map((g) => {
+    const onceK = new Set(gunler.filter((x) => x.day < g.day).flatMap((x) => x.yeni_kartlar));
+    const onceD = new Set(gunler.filter((x) => x.day < g.day).flatMap((x) => x.dersler));
+    const p = planGun({ gun: g, dersler, dizin: dizinDn, items: new Map(), oncekiKartlar: onceK, bitenDersler: onceD, dilNoktalari, tohum: `akis:${g.day}`, simdi })!;
+    const goruldu = new Set([...onceK].flatMap((k) => toks(lex.get(k)?.de)).filter((w) => !ART.has(w)));
+    const sorun: string[] = [];
+    let sayi = 0;
+    for (const a of p.duraklar.flatMap((d) => d.adimlar)) {
+      if (a.tur === "gap" && a.kaynak === "halka") {
+        sayi++;
+        const l = lex.get(a.kartlar[0]!)!;
+        const f = (l.forms ?? []).find((x) => boslukDoldur(x.de, x.answer) === a.cumle);
+        const eksik = toks((f?.answer ?? "?").replace(/…/g, " ")).filter((w) => !goruldu.has(w));
+        if (!f || eksik.length) sorun.push(`${g.day}. gün ${a.id} ${a.cumle} → gösterilmemiş: ${eksik.join(", ") || "biçim yok"}`);
+      }
+      if (a.tur === "tanit") for (const k of a.kartlar) for (const w of toks(`${lex.get(k)?.art ?? ""} ${lex.get(k)?.de ?? ""}`)) goruldu.add(w);
+      if (a.tur === "tanit" || a.tur === "kalip" || a.tur === "sahne") for (const s of [a.cumle, ...(a.satirlar ?? [])]) for (const w of toks(s)) goruldu.add(w);
+    }
+    return { gun: g.day, p, sorun, sayi };
+  });
+  it("1.–56. ve 64.–70. gün: öğretilmemiş biçim boşluğu 0", () => {
+    expect(tarama.map((x) => x.gun)).toEqual(expect.arrayContaining([1, 10, 11, 14, 25, 33, 46, 49, 64, 70]));
+    expect(tarama.flatMap((x) => x.sorun)).toEqual([]);
+    // boşluk türü tamamen kaybolmadı
+    expect(tarama.reduce((n, x) => n + x.sayi, 0)).toBeGreaterThan(100);
+  });
+  it.each([[10, "Frau Brandl hat uns eingeladen."], [33, "Gestern habe ich drei Stunden beim Arzt gesessen."], [46, "Der Junge wächst auf dem Land auf."], [49, "Heute fahren keine Züge."]] as [number, string][])(
+    "%i. gün: \"%s\" boşluk sorusu değil", (gun, cumle) => {
+      const t = tarama.find((x) => x.gun === gun)!;
+      expect(t.p.duraklar.flatMap((d) => d.adimlar).filter((a) => a.tur === "gap" && a.cumle === cumle)).toEqual([]);
+    });
+});
+
 describe("iki parçalı fiil boşluğu (DENETİM-A1 P1-1, PM-148 [ANA-T] md. 1)", () => {
   // denetimin girdisi (docs/v2/qa/a1-denetim/sayim.ts): önceki günlerin kartları ve dersleri bilinir, dil noktaları planda
   const dn = (c.dn ?? []).flatMap((x) => x.data);
@@ -445,9 +487,10 @@ describe("iki parçalı fiil boşluğu (DENETİM-A1 P1-1, PM-148 [ANA-T] md. 1)"
     [44, "Ich gebe zu viel Geld aus."], [45, "Was schlägst du vor?"], [46, "Der Junge wächst auf dem Land auf."], [48, "Ich sage gern für Samstag zu."],
     [49, "Ich komme um acht an."], [51, "Ich habe heute nichts vor."], [53, "Der Zug fällt heute aus."], [54, "Ich packe das Geschenk ein."]
   ];
-  it.each(YIRMI_DORT)("%i. gün: \"%s\" iki boşlukla, iki parçalı cevapla", (gun, cumle) => {
+  // PM 7255116461/7255394385 P0: biçimi gösterilmemiş boşluk artık açılmaz; listede kalan her boşluk yine iki parçalı olmalı
+  it.each(YIRMI_DORT)("%i. gün: \"%s\" planda varsa iki boşlukla, iki parçalı cevapla", (gun, cumle) => {
     const b = bosluklar.find((x) => x.gun === gun && x.a.cumle === cumle);
-    expect(b, `${gun}. günde "${cumle}" boşluk adımı`).toBeTruthy();
+    if (!b) return;
     const f = (lex.get(b!.a.kartlar[0]!)?.forms ?? []).find((f) => boslukDoldur(f.de, f.answer) === cumle)!;
     expect(f.de.split("___").length - 1).toBe(2);
     expect(f.answer).toMatch(/…/);

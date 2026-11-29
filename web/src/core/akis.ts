@@ -31,6 +31,7 @@ export const KIP: Record<AdimTuru, Kip> = {
 export const ADIM_TURLERI = Object.keys(KIP) as AdimTuru[];
 /** Gösterim adımı: öğrenci üretmez (satır başına K(t) dışında ≤ 1 sözcük, işaretli); öteki her cümleli adım görev adımıdır */
 export const GOSTERIM = new Set<AdimTuru>(["tanit", "kalip", "sahne", "listen_meaning", "resimden_sec", "eslestir", "article", "colloc", "tablo", "hatirlat"]);
+const ARTIKEL = new Set(["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines"]);
 const URETIM = new Set<AdimTuru>(["tr_de", "dikte", "soyle"]);
 const TANITIM = new Set<AdimTuru>(["tanit", "kalip"]);
 /** K3'te "kullanım türü" sayılmayanlar */
@@ -188,6 +189,12 @@ class Planlayici {
   private vadeSira = 0;
   /** biten dersler: önceki günler + bugün sunulan dil noktaları (durağından sonra tablo biçimleri bilinir; PM-092 md. 1) */
   private readonly biten: Set<string>;
+  /**
+   * D-2a/D-2b P0 (PM 7255116461, 7255394385): öğrencinin ekranda gördüğü sözcükler (küçük harf). Önceki günlerde tanıtılmış kartların
+   * başlık sözcükleri (artikel hariç); bugün tanıtım (artikel + kelime + cümle), kalıp ve sahne satırları yerleştikçe eklenir.
+   * Boşluğa giren her sözcük bunlardan biri olmalı: Perfekt ortacı, çekim, çoğul, ayrılan fiilin bölünmüş hâli gösterilmeden sorulmaz.
+   */
+  private readonly gorulenSozcuk = new Set<string>();
 
   constructor(private readonly g: PlanGirdi, private readonly H: Halka[], private readonly pol: AkisPolitikasi) {
     this.lex = g.dizin.kartlar;
@@ -198,6 +205,12 @@ class Planlayici {
     this.yeni = new Set([...g.gun.yeni_kartlar, ...H.flatMap((h) => h.kartlar)].filter((c) => this.lex.has(c)));
     this.tanitilan = new Set(g.oncekiKartlar);
     this.biten = new Set(g.bitenDersler);
+    for (const k of g.oncekiKartlar) for (const w of toks(this.lex.get(k)?.de)) if (!ARTIKEL.has(w)) this.gorulenSozcuk.add(w);
+  }
+  /** boşluğun cevabındaki her sözcük ekranda gösterilmiş mi (`ek`: henüz yerleşmemiş ama ondan önce gösterilecek tanıtım cümlesi) */
+  private bicimGosterildi(cevap: string, ek: readonly string[] = []): boolean {
+    const w = toks(cevap.replace(/…/g, " "));
+    return w.length > 0 && w.every((x) => this.gorulenSozcuk.has(x) || ek.includes(x));
   }
 
   // ---------- kapı ----------
@@ -293,6 +306,8 @@ class Planlayici {
       cumle = (a.cumleler ?? []).find((de) => this.gosterimGecer(de));
       if (!cumle) this.gevseme.push({ kural: "gosterim", kart: a.kartlar[0], yer, not: "tanıtım cümlesi kapıdan geçmedi: cümlesiz tanıtım" });
     }
+    if (a.tur === "tanit") for (const c of a.kartlar) for (const w of toks(`${this.lex.get(c)?.art ?? ""} ${this.lex.get(c)?.de ?? ""}`)) this.gorulenSozcuk.add(w);
+    if (a.tur === "tanit" || a.tur === "kalip" || a.tur === "sahne") for (const de of [cumle, ...(a.satirlar ?? [])]) for (const w of toks(de)) this.gorulenSozcuk.add(w);
     if (a.tur === "kalip") { this.ogretilenKalip.push(...a.kalip!); for (const o of a.ders?.ogeler ?? (a.ders ? [a.ders.oge] : [])) this.kalipYerlesti.add(o); }
     const id = `${yer}:a${++this.adimNo}`;
     if (a !== a0) this.gevseme.push({ kural: "yapboz", kart: a.kartlar[0], yer, adim: id });
@@ -467,8 +482,11 @@ class Planlayici {
       const gorev = this.dondur(cs.filter((de) => de !== ilk && gecerSim(de)));
       const secenek: Aday[] = [];
       // iki parçalı boşlukta her "___" kendi parçasıyla dolar (DENETİM-A1 P1-1); dolmayan biçim seçilmez
-      const form = (l.forms ?? []).find((f) => boslukDoldur(f.de, f.answer) !== null && gecerSim(f.de.replace(/___/g, " "), toks(f.answer.replace(/…/g, " "))));
-      if (form) secenek.push({ tur: "gap", kartlar: [c], cumle: boslukDoldur(form.de, form.answer)!, haric: toks(form.answer.replace(/…/g, " ")), kaynak: "halka", neden: `${l.de}: cümlede boşluk` });
+      // boşluğa yalnız gösterilmiş biçim (D-2a/D-2b P0): kartın başlığı, tanıtım cümlesinin sözcükleri ya da daha önce gösterilenler;
+      // yerinde yeniden sınanır (tanıtım başka cümleyle yerleşirse adım düşer, rapora yazılır)
+      const kendi = toks(`${l.art ?? ""} ${l.de} ${ilk ?? ""}`);
+      const form = (l.forms ?? []).find((f) => boslukDoldur(f.de, f.answer) !== null && this.bicimGosterildi(f.answer, kendi) && gecerSim(f.de.replace(/___/g, " "), toks(f.answer.replace(/…/g, " "))));
+      if (form) secenek.push({ tur: "gap", kartlar: [c], cumle: boslukDoldur(form.de, form.answer)!, haric: toks(form.answer.replace(/…/g, " ")), kaynak: "halka", neden: `${l.de}: cümlede boşluk`, kosul: () => this.bicimGosterildi(form.answer) });
       const orderC = gorev.find((de) => toks(de).length >= pol.yapboz_min_sozcuk);
       if (orderC) secenek.push({ tur: "order", kartlar: [c], cumle: orderC, kaynak: "halka", neden: `${l.de}: cümleyi kur` });
       for (const t2 of turleri(l, this.g.gorselli)) secenek.push({ tur: t2, kartlar: [c], kaynak: "halka", neden: `${l.de}: ${TUR_NEDEN[t2]}` });

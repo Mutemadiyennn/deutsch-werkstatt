@@ -1,8 +1,8 @@
 """
-İki parçalı fiil boşluğu (DENETİM-A1 P1-1, PM-148 [ANA-T] md. 1): 10. günün akışında "Ich ___ um acht ___." (anfangen).
+İki parçalı fiil boşluğu (DENETİM-A1 P1-1, PM-148 [ANA-T] md. 1): 11. günün akışında "Ich ___ um sechs ___." (aufstehen; 10. günün anfangen boşluğu D-2a P0 düzeltmesiyle düştü: "fange" gösterilmemiş).
   - ekranda iki boşluk; cümlede "…" yok; "İki boşluk var" ipucu; iki kelime sırayla yazılınca doğru
-  - tek kelime ("fange") doğru sayılmaz
-  - cihazda kalmış eski plan (bozuk cümle "Ich fange … an um acht fange … an.") aynı doğru ekranı açar
+  - tek kelime ("stehe") doğru sayılmaz
+  - cihazda kalmış eski plan (bozuk cümle "Ich stehe … auf um sechs stehe … auf.") aynı doğru ekranı açar
 python3 tests/e2e/v2_bosluk_iki.py [--browser webkit] [--device "iPhone 15"] [--scheme dark] [--shots DIR]
 """
 from playwright.sync_api import sync_playwright
@@ -10,9 +10,9 @@ from common import serve, launch, new_page, login_onboard, check, finish, shot, 
 from ogrenci_devam import tohumla
 
 PORT = 4271
-GUN = 10
-CUMLE = "Ich fange um acht an."
-ESKI = "Ich fange … an um acht fange … an."
+GUN = 11
+CUMLE = "Ich stehe um sechs auf."
+ESKI = "Ich stehe … auf um sechs stehe … auf."
 # kayıttaki planda adımı bulur, şimdiki konumu ona getirir; `bozuk` verilirse adımın cümlesini eski (hatalı) doldurmaya çevirir
 KONUM = """async ([gun, cumle, bozuk]) => {
   const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
@@ -42,7 +42,7 @@ def ekran(pg, ne):
     bos = pg.locator("[data-test=akis-bosluk] .bosluk").count()
     gor = pg.inner_text("[data-test=akis-bosluk] .de-lg")
     check(bos == 2, f"{ne}: iki boşluk ({bos})")
-    check("…" not in gor and gor.split() == "Ich ____ um acht ____.".split(), f"{ne}: cümle bozuk değil ({gor!r})")
+    check("…" not in gor and gor.split() == "Ich ____ um sechs ____.".split(), f"{ne}: cümle bozuk değil ({gor!r})")
     check(pg.locator("[data-test=bosluk-iki]").is_visible(), f"{ne}: 'iki kelimeyi sırayla yaz' ipucu görünür")
     no_overflow(pg, ne)
 
@@ -64,16 +64,16 @@ def main():
         ac(pg, base)
         ekran(pg, "yeni plan")
         shot(pg, f"bosluk-iki-{sema}", full=False)
-        check(cevapla(pg, "fange an") == "1", "iki kelime sırayla ('fange an'): doğru")
+        check(cevapla(pg, "stehe auf") == "1", "iki kelime sırayla ('stehe auf'): doğru")
         shot(pg, f"bosluk-iki-dogru-{sema}", full=False)
         ac(pg, base)
-        check(cevapla(pg, "fange … an") == "1", "'fange … an' da doğru")
+        check(cevapla(pg, "stehe … auf") == "1", "'stehe … auf' da doğru")
         ac(pg, base)
-        check(cevapla(pg, "fange") == "0", "tek kelime ('fange') doğru sayılmaz")
+        check(cevapla(pg, "stehe") == "0", "tek kelime ('stehe') doğru sayılmaz")
         # cihazda kalmış eski plan: adımın cümlesi hatalı doldurmayla kayıtlı
         ac(pg, base, bozuk=ESKI)
         ekran(pg, "eski plan")
-        check(cevapla(pg, "fange an") == "1", "eski planda da iki kelime doğru")
+        check(cevapla(pg, "stehe auf") == "1", "eski planda da iki kelime doğru")
         b.close()
     finish()
 
