@@ -1072,7 +1072,7 @@
        "Bis Mittwoch ist er krank. Am Donnerstag kommt er wieder.",
        "Am Donnerstag kommt er wieder."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3b",
       "uygun": true,
       "geri_bildirim_tr": "Çok iyi. Hem bitişi hem dönüşü söyledin."
      },
@@ -1084,7 +1084,7 @@
        "Er ist für drei Tage zu Hause.",
        "Für drei Tage ist er noch zu Hause."
       ],
-      "sonraki": "n4",
+      "sonraki": "n3b",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. Bir süre için **für drei Tage** dersin."
      },
@@ -1103,9 +1103,84 @@
     ]
    },
    {
+    "id": "n3b",
+    "de": "Hat er Fieber?",
+    "tr": "Ateşi var mı?",
+    "secenekler": [
+     {
+      "de": "Nein, er ist erkältet.",
+      "tr": "Hayır, nezle olmuş.",
+      "accepted": [
+       "Nein, er ist erkältet.",
+       "Nein, aber er ist erkältet.",
+       "Nein, er hat eine Erkältung.",
+       "Nein, nur eine Erkältung."
+      ],
+      "sonraki": "n3c",
+      "uygun": true,
+      "geri_bildirim_tr": "**erkältet sein** nezle olmak."
+     },
+     {
+      "de": "Nein, er hat erkältet.",
+      "tr": "Hayır, nezle olmuş.",
+      "accepted": [
+       "Nein, er hat erkältet.",
+       "Er hat erkältet."
+      ],
+      "sonraki": "n3b",
+      "uygun": false,
+      "geri_bildirim_tr": "**Er ist erkältet** ya da **Er hat eine Erkältung** dersin."
+     }
+    ]
+   },
+   {
+    "id": "n3c",
+    "de": "Hat Tobi dich angerufen?",
+    "tr": "Tobi seni aradı mı?",
+    "secenekler": [
+     {
+      "de": "Nein, er hat mir eine Nachricht geschickt.",
+      "tr": "Hayır, bana mesaj gönderdi.",
+      "accepted": [
+       "Nein, er hat mir eine Nachricht geschickt.",
+       "Nein, er hat eine Nachricht geschickt.",
+       "Nein, Tobi hat mir eine Nachricht geschickt.",
+       "Ja, er hat mich angerufen.",
+       "Nein, er hat mir eine Sprachnachricht geschickt.",
+       "Nein, er hat eine Sprachnachricht geschickt."
+      ],
+      "sonraki": "n3d",
+      "uygun": true,
+      "geri_bildirim_tr": "**geschickt** doğru."
+     }
+    ]
+   },
+   {
+    "id": "n3d",
+    "de": "Wir kaufen einen Kuchen für Tobi!",
+    "tr": "Tobi için bir pasta alıyoruz!",
+    "secenekler": [
+     {
+      "de": "Gute Idee! Wann gehen wir zu Tobi?",
+      "tr": "İyi fikir! Tobi'ye ne zaman gidiyoruz?",
+      "accepted": [
+       "Gute Idee! Wann gehen wir zu Tobi?",
+       "Wann gehen wir zu Tobi?",
+       "Super! Gehen wir heute Abend zu Tobi?",
+       "Gute Idee! Gehen wir am Abend zu Tobi?",
+       "Toll! Wann gehen wir zu Tobi?",
+       "Gute Idee!"
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "Fikri sevdin ve planı sordun."
+     }
+    ]
+   },
+   {
     "id": "n4",
-    "de": "Danke! Soll ich Tobi anrufen?",
-    "tr": "Teşekkürler! Tobi'yi arayayım mı?",
+    "de": "Heute Abend! Soll ich Tobi anrufen?",
+    "tr": "Bu akşam! Tobi'yi arayayım mı?",
     "secenekler": [
      {
       "de": "Ja, unbedingt! Er ist allein zu Hause.",
@@ -1216,10 +1291,12 @@
     ],
     "why_tr": "Mesajdaki gün: **am Donnerstag**."
    },
-   { "id": "m1:41:o5", "k": "guided_response", "situation_tr": "Şef Wimmer Bey Tobi'yi soruyor. Derya'nın mesajına göre cevap ver.", "prompt_de": "Wo ist Tobi?",
-     "accepted": ["Tobi ist krank.", "Er ist seit Freitag krank.", "Er ist krank. Er war beim Doktor.", "Tobi ist seit Freitag krank.", "Er ist zu Hause. Er ist krank."] },
-   { "id": "m1:41:o6", "k": "guided_response", "situation_tr": "Şef Tobi'nin ne zaman döneceğini soruyor.", "prompt_de": "Wann kommt er wieder?",
-     "accepted": ["Am Donnerstag.", "Er kommt am Donnerstag wieder.", "Am Donnerstag kommt er wieder.", "Tobi kommt am Donnerstag.", "Er kommt am Donnerstag."] }
+   { "id": "m1:41:o5", "k": "guided_response", "situation_tr": "Tobi'yi arıyorsun. Ona nasıl olduğunu sor, sonra doktora gidip gitmediğini sor.", "prompt_de": "Hallo, hier ist Tobi.",
+        "accepted": ["Hallo Tobi! Wie geht es dir? Warst du beim Doktor?", "Hallo Tobi! Wie geht's? Warst du schon beim Doktor?", "Hallo! Wie geht es dir, Tobi? Warst du beim Arzt?", "Hallo Tobi, wie geht es dir? Warst du beim Arzt?", "Hallo Tobi! Wie geht es dir? Und warst du beim Doktor?", "Wie geht es dir, Tobi? Warst du schon beim Doktor?", "Hallo Tobi, wie geht's dir? Warst du schon beim Doktor?", "Hallo Tobi! Wie geht's dir? Warst du beim Arzt?"],
+        "why_tr": "Tobi'ye doktora gidip gitmediğini sormak için **Warst du beim Doktor?** dersin." },
+   { "id": "m1:41:o6", "k": "guided_response", "situation_tr": "Şef çarşamba kimin çalışacağını soruyor. Tobi'nin perşembe döndüğünü söyle ve çarşamba senin çalışabileceğini söyle.", "prompt_de": "Und wer arbeitet am Mittwoch?",
+        "accepted": ["Tobi kommt am Donnerstag wieder. Am Mittwoch kann ich arbeiten.", "Tobi kommt erst am Donnerstag. Am Mittwoch kann ich arbeiten.", "Am Mittwoch kann ich arbeiten. Tobi kommt am Donnerstag wieder.", "Ich kann am Mittwoch arbeiten. Tobi kommt am Donnerstag wieder.", "Tobi kommt am Donnerstag. Ich kann am Mittwoch arbeiten.", "Am Mittwoch arbeite ich. Tobi kommt am Donnerstag wieder.", "Tobi kommt erst am Donnerstag wieder. Ich kann am Mittwoch arbeiten."],
+        "why_tr": "Bilgiyi verdin, sonra kendi önerini **Am Mittwoch kann ich arbeiten** ile ekledin." }
   ],
   "yazma": {
    "gorev_tr": "Ioana Tobi'yi soruyor. Tobi'nin hikâyesini üç kısa cümleyle yaz: kim, ne oldu, sonra ne oldu?",
@@ -1428,9 +1505,9 @@
       "hedefler": [
         {"id": "h1", "tr": "kursta ne yaptığınızı söyle", "kaliplar": ["Wir haben ___ gelernt.", "Wir haben ___ gemacht.", "Heute haben wir ___."]},
         {"id": "h2", "tr": "nasıl geçtiğini söyle", "kaliplar": ["Der Kurs war ___.", "Es war ___.", "Das war ___."]},
-        {"id": "h3", "tr": "bir sonraki kursun ne zaman olduğunu söyle", "kaliplar": ["Am ___ ist der Kurs wieder.", "Der Kurs ist am ___.", "Am ___ ist wieder Kurs."]}
+        {"id": "h3", "tr": "bir sonraki kursun ne zaman olduğunu söyle", "kaliplar": ["Am ___ ist wieder Kurs.", "Der Kurs ist am ___.", "Am ___ haben wir wieder Kurs."]}
       ],
-      "ornek_de": "Heute haben wir viel gelernt. Der Kurs war gut. Am Montag ist der Kurs wieder.",
+      "ornek_de": "Heute haben wir viel gelernt. Der Kurs war gut. Am Montag ist wieder Kurs.",
       "ornek_tr": "Bugün çok şey öğrendik. Kurs iyiydi. Pazartesi yine kurs var."
     }
   ]

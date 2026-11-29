@@ -1037,15 +1037,15 @@
  ],
  "prova": {
   "id": "m1:38:p1",
-  "title_tr": "Tobi soruyor: evde mi kaldın?",
-  "durum_tr": "Mola. Tobi hafta sonunu soruyor. Nereye ve neyle gittiğini geçmişte anlat.",
-  "karsi": "ch:lechner",
+  "title_tr": "Derya soruyor: evde mi kaldın?",
+  "durum_tr": "Mola. Derya dün ne yaptığını soruyor. Dün saat onda otobüsle şehre gittin ve bir kitap aldın. Nereye ve neyle gittiğini geçmişte anlat.",
+  "karsi": "ch:aksoy",
   "baslangic": "n1",
   "dugumler": [
    {
     "id": "n1",
-    "de": "Und du? Bist du am Samstag zu Hause geblieben?",
-    "tr": "Ya sen? Cumartesi evde mi kaldın?",
+    "de": "Und du? Bist du gestern zu Hause geblieben?",
+    "tr": "Ya sen? Dün evde mi kaldın?",
     "secenekler": [
      {
       "de": "Nein, ich bin in die Stadt gefahren.",
@@ -1098,7 +1098,7 @@
        "Nein, mit dem Bus. Ich bin umgestiegen.",
        "Mit dem Bus. Am Rathaus bin ich umgestiegen."
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Harika! **umsteigen** geçmişte **Ich bin umgestiegen** olur."
      },
@@ -1110,7 +1110,7 @@
        "Nein, mit dem Fahrrad.",
        "Nein, ich bin mit dem Fahrrad in die Stadt gefahren."
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **mit dem Fahrrad** bisikletle demek."
      },
@@ -1130,16 +1130,16 @@
    },
    {
     "id": "n3",
-    "de": "Und am Sonntag? Bist du auch zu Hause geblieben?",
-    "tr": "Ya pazar? Pazar da evde mi kaldın?",
+    "de": "Und am Abend? Bist du auch zu Hause geblieben?",
+    "tr": "Ya akşam? Akşam da evde mi kaldın?",
     "secenekler": [
      {
-      "de": "Nein, am Sonntag bin ich zu Ioana gegangen.",
-      "tr": "Hayır, pazar günü Ioana'ya gittim.",
+      "de": "Nein, am Abend bin ich zu Ioana gegangen.",
+      "tr": "Hayır, akşam Ioana'ya gittim.",
       "accepted": [
-       "Nein, am Sonntag bin ich zu Ioana gegangen.",
-       "Nein, ich bin am Sonntag zu Ioana gegangen.",
-       "Am Sonntag bin ich zu Ioana gegangen."
+       "Nein, am Abend bin ich zu Ioana gegangen.",
+       "Nein, ich bin am Abend zu Ioana gegangen.",
+       "Am Abend bin ich zu Ioana gegangen."
       ],
       "sonraki": "n4",
       "uygun": true,
@@ -1163,11 +1163,88 @@
       "accepted": [
        "Ja, ich habe zu Hause geblieben.",
        "Ich habe zu Hause geblieben.",
-       "Ja, ich habe am Sonntag zu Hause geblieben."
+       "Ja, ich habe am Abend zu Hause geblieben."
       ],
       "sonraki": "n3",
       "uygun": false,
       "geri_bildirim_tr": "Kalmak **bin** ister: **Ich bin zu Hause geblieben.**"
+     }
+    ]
+   },
+   {
+    "id": "n2a",
+    "de": "Um wie viel Uhr bist du gefahren?",
+    "tr": "Saat kaçta gittin?",
+    "secenekler": [
+     {
+      "de": "Ich bin um zehn Uhr gefahren.",
+      "tr": "Saat onda gittim.",
+      "accepted": [
+       "Ich bin um zehn Uhr gefahren.",
+       "Um zehn Uhr bin ich gefahren.",
+       "Um zehn.",
+       "Ich bin um zehn gefahren."
+      ],
+      "sonraki": "n2g",
+      "uygun": true,
+      "geri_bildirim_tr": "**fahren** geçmişte: **Ich bin gefahren.**"
+     },
+     {
+      "de": "Ich habe um zehn Uhr gefahren.",
+      "tr": "Saat onda gittim.",
+      "accepted": [
+       "Ich habe um zehn Uhr gefahren.",
+       "Um zehn habe ich gefahren."
+      ],
+      "sonraki": "n2a",
+      "uygun": false,
+      "geri_bildirim_tr": "Bir yere gitmek **sein** ile söylenir: **Ich bin gefahren.**"
+     }
+    ]
+   },
+   {
+    "id": "n2g",
+    "de": "Ich war gestern auch in der Stadt!",
+    "tr": "Ben de dün şehirdeydim!",
+    "secenekler": [
+     {
+      "de": "Echt? Was hast du da gemacht?",
+      "tr": "Gerçekten mi? Orada ne yaptın?",
+      "accepted": [
+       "Echt? Was hast du da gemacht?",
+       "Was hast du da gemacht?",
+       "Was hast du in der Stadt gemacht?",
+       "Echt? Was hast du gemacht?",
+       "Und was hast du gekauft?",
+       "Echt? Wo warst du?"
+      ],
+      "sonraki": "n2h",
+      "uygun": true,
+      "geri_bildirim_tr": "Soruyu ona sordun."
+     }
+    ]
+   },
+   {
+    "id": "n2h",
+    "de": "Ich war im Kino. Der Film war super!",
+    "tr": "Sinemadaydım. Film süperdi!",
+    "secenekler": [
+     {
+      "de": "Schön! War er lang?",
+      "tr": "Güzel! Uzun muydu?",
+      "accepted": [
+       "Schön! War er lang?",
+       "Toll!",
+       "Schön!",
+       "Super! Ich gehe auch gern ins Kino.",
+       "War er lustig?",
+       "Schön! War er lustig?",
+       "War der Film lustig?",
+       "Toll! Wie heißt der Film?"
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "Sohbeti sürdürdün."
      }
     ]
    },
@@ -1222,8 +1299,8 @@
    },
    {
     "id": "n6",
-    "de": "Dann war dein Wochenende ja gut!",
-    "tr": "O zaman hafta sonun iyi geçmiş!",
+    "de": "Dann war dein Tag ja gut!",
+    "tr": "O zaman günün iyi geçmiş!",
     "son": true
    }
   ],
@@ -1295,8 +1372,9 @@
      "accepted": ["Nein, am Samstag fährt sie nicht zum Bahnhof.", "Nein. Sie müssen am Rathaus in den Bus umsteigen.", "Nein, steigen Sie am Rathaus in den Bus um.", "Nein, am Wochenende nicht.", "Nein, Sie müssen am Rathaus umsteigen.", "Nein, am Samstag nicht.", "Nein, am Samstag und Sonntag nicht."] },
    { "id": "m1:38:o6", "k": "guided_response", "situation_tr": "Aynı kişi otobüs için yeni bilet gerekip gerekmediğini soruyor.", "prompt_de": "Brauche ich eine zweite Fahrkarte?",
      "accepted": ["Nein, Sie brauchen keine zweite Fahrkarte.", "Nein, keine zweite Fahrkarte.", "Nein, das müssen Sie nicht.", "Nein, Sie brauchen keine Fahrkarte für den Bus.", "Nein, Sie brauchen keine zweite."] },
-   { "id": "m1:38:o7", "k": "guided_response", "situation_tr": "Durakta biri nerede aktarma yapması gerektiğini soruyor. Duyuruya göre cevap ver.", "prompt_de": "Wo muss ich umsteigen?",
-     "accepted": ["Am Rathaus.", "Sie müssen am Rathaus umsteigen.", "Am Rathaus in den Bus.", "Steigen Sie am Rathaus um.", "Am Rathaus steigen Sie in den Bus um."] }
+   { "id": "m1:38:o7", "k": "guided_response", "situation_tr": "Cumartesi sen de bu yoldan gara gittin. Arkadaşın nasıl gittiğini soruyor. Nerede otobüse aktarma yaptığını geçmişte söyle.", "prompt_de": "Wie bist du am Samstag zum Bahnhof gefahren?",
+        "accepted": ["Ich bin am Rathaus in den Bus umgestiegen.", "Am Rathaus bin ich in den Bus umgestiegen.", "Ich bin mit der Straßenbahn gefahren. Am Rathaus bin ich in den Bus umgestiegen.", "Mit der Straßenbahn. Am Rathaus bin ich in den Bus umgestiegen.", "Ich bin am Rathaus umgestiegen.", "Mit der Straßenbahn und dann mit dem Bus. Ich bin am Rathaus umgestiegen."],
+        "why_tr": "Duyuru **steigen Sie um** diyor. Sen geçmişte olanı **Ich bin am Rathaus umgestiegen** diye anlatırsın." }
   ],
   "yazma": {
    "gorev_tr": "Hafta sonunu üç kısa cümleyle yaz: nereye gittin, neyle gittin, orada ne yaptın?",
@@ -1480,9 +1558,10 @@
   "serbest_konus": [
     {
       "id": "m1:38:k1",
-      "durum_tr": "Pazartesi kursta öğretmen hafta sonu nereye gittiğini soruyor.",
+      "durum_tr": "Basti cumartesi sana uğramış ama evde değilmişsin. Şimdi spor salonunda nereye gittiğini soruyor.",
       "gorev_tr": "Nereye ve neyle gittiğini söyle. Kaçta eve döndüğünü de söyle.",
-      "soru_de": "Was haben Sie am Wochenende gemacht?",
+      "soru_de": "Hallo! Was hast du am Samstag gemacht?",
+      "konusan": "ch:kraus",
       "en_az_cumle": 3,
       "hedefler": [
         {"id": "h1", "tr": "nereye gittiğini söyle", "kaliplar": ["Ich bin ___ gefahren.", "Am Samstag bin ich ___ gefahren.", "Ich bin ___ gegangen.", "Am Sonntag bin ich ___ gegangen."]},

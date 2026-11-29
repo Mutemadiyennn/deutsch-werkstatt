@@ -1036,14 +1036,14 @@
  "prova": {
   "id": "m1:37:p1",
   "title_tr": "Kursta Ioana ile: sadece Almanca",
-  "durum_tr": "Kurstan önce Ioana ile pratik yapıyorsunuz. Anlaşmanız var: sadece Almanca. Hafta sonunu geçmişte anlat.",
+  "durum_tr": "Kurstan önce Ioana ile pratik yapıyorsunuz. Anlaşmanız var: sadece Almanca. Dünü geçmişte anlat. Dün şehirde siyah bir kazak aldın.",
   "karsi": "ch:popescu",
   "baslangic": "n1",
   "dugumler": [
    {
     "id": "n1",
-    "de": "Hallo! Ich habe am Samstag eingekauft. Und du? Was hast du gekauft?",
-    "tr": "Merhaba! Ben cumartesi alışveriş yaptım. Ya sen? Sen ne aldın?",
+    "de": "Hallo! Ich habe gestern eingekauft. Und du? Was hast du gekauft?",
+    "tr": "Merhaba! Ben dün alışveriş yaptım. Ya sen? Sen ne aldın?",
     "secenekler": [
      {
       "de": "Ich habe einen Pullover gekauft.",
@@ -1096,7 +1096,7 @@
        "Nein, er war billig.",
        "Nein, billig. Ich habe bar bezahlt."
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "İki cümle, ikisi de geçmişte. Çok iyi."
      },
@@ -1108,7 +1108,7 @@
        "Ja, leider. Aber er ist warm.",
        "Ja, er war teuer. Aber er ist sehr warm."
       ],
-      "sonraki": "n4",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Doğal bir cevap. Kazak hâlâ sıcak, bu yüzden **ist**."
      },
@@ -1128,8 +1128,8 @@
    },
    {
     "id": "n3",
-    "de": "Am Samstag? Wie lange hast du gearbeitet?",
-    "tr": "Cumartesi mi? Ne kadar çalıştın?",
+    "de": "Gestern? Wie lange hast du gearbeitet?",
+    "tr": "Dün mü? Ne kadar çalıştın?",
     "secenekler": [
      {
       "de": "Bis drei Uhr. Dann habe ich ferngesehen.",
@@ -1165,21 +1165,111 @@
       ],
       "sonraki": "n3",
       "uygun": false,
-      "geri_bildirim_tr": "Cumartesi geçti. **Ich habe bis drei gearbeitet** de."
+      "geri_bildirim_tr": "Dün geçti. **Ich habe bis drei gearbeitet** de."
+     }
+    ]
+   },
+   {
+    "id": "n2a",
+    "de": "Wo hast du ihn gekauft?",
+    "tr": "Onu nereden aldın?",
+    "secenekler": [
+     {
+      "de": "Ich habe ihn in der Stadt gekauft.",
+      "tr": "Onu şehirde aldım.",
+      "accepted": [
+       "Ich habe ihn in der Stadt gekauft.",
+       "In der Stadt.",
+       "Ich habe ihn in einem Laden in der Stadt gekauft.",
+       "In der Stadt habe ich ihn gekauft.",
+       "In einem Laden in der Stadt.",
+       "Im Laden in der Stadt."
+      ],
+      "sonraki": "n2g",
+      "uygun": true,
+      "geri_bildirim_tr": "**Ich habe gekauft** doğru."
+     },
+     {
+      "de": "Ich habe ihn in der Stadt gekaufen.",
+      "tr": "Onu şehirde aldım.",
+      "accepted": [
+       "Ich habe ihn in der Stadt gekaufen.",
+       "Ich habe in der Stadt gekaufen."
+      ],
+      "sonraki": "n2a",
+      "uygun": false,
+      "geri_bildirim_tr": "**kaufen** geçmişte **gekauft** olur: **Ich habe ihn in der Stadt gekauft.**"
+     }
+    ]
+   },
+   {
+    "id": "n2g",
+    "de": "Schau mal, ich habe auch etwas gekauft!",
+    "tr": "Bak, ben de bir şey aldım!",
+    "secenekler": [
+     {
+      "de": "Was hast du gekauft?",
+      "tr": "Ne aldın?",
+      "accepted": [
+       "Was hast du gekauft?",
+       "Oh! Was hast du gekauft?",
+       "Toll! Was hast du gekauft?",
+       "Und was hast du gekauft?",
+       "Was hast du denn gekauft?",
+       "Oh, was denn?",
+       "Zeig mal! Was hast du gekauft?"
+      ],
+      "sonraki": "n2h",
+      "uygun": true,
+      "geri_bildirim_tr": "Merakla soru sordun."
+     },
+     {
+      "de": "Was du hast gekauft?",
+      "tr": "Ne aldın?",
+      "accepted": [
+       "Was du hast gekauft?",
+       "Was du gekauft hast?"
+      ],
+      "sonraki": "n2g",
+      "uygun": false,
+      "geri_bildirim_tr": "**Was** ile başlayan soruda **hast** hemen arkasından gelir: **Was hast du gekauft?**"
+     }
+    ]
+   },
+   {
+    "id": "n2h",
+    "de": "Einen Rock! Er war billig.",
+    "tr": "Bir etek! Ucuzdu.",
+    "secenekler": [
+     {
+      "de": "Schön! Der Rock ist toll.",
+      "tr": "Güzel! Etek harika.",
+      "accepted": [
+       "Schön! Der Rock ist toll.",
+       "Toll!",
+       "Schön!",
+       "Der Rock ist schön!",
+       "Super! Wo hast du ihn gekauft?",
+       "Wie viel hat er gekostet?",
+       "Super!"
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "Sıcak bir tepki."
      }
     ]
    },
    {
     "id": "n4",
-    "de": "Nur Deutsch, ja? Was hast du am Sonntag gemacht?",
-    "tr": "Sadece Almanca, tamam mı? Pazar günü ne yaptın?",
+    "de": "Nur Deutsch, ja? Was hast du am Abend gemacht?",
+    "tr": "Sadece Almanca, tamam mı? Akşam ne yaptın?",
     "secenekler": [
      {
-      "de": "Am Sonntag habe ich Derya angerufen.",
-      "tr": "Pazar günü Derya'yı aradım.",
+      "de": "Am Abend habe ich Derya angerufen.",
+      "tr": "Akşam Derya'yı aradım.",
       "accepted": [
-       "Am Sonntag habe ich Derya angerufen.",
-       "Ich habe am Sonntag Derya angerufen.",
+       "Am Abend habe ich Derya angerufen.",
+       "Ich habe am Abend Derya angerufen.",
        "Ich habe Derya angerufen."
       ],
       "sonraki": "n5",
@@ -1187,11 +1277,11 @@
       "geri_bildirim_tr": "Harika! **anrufen** geçmişte **angerufen** olur, ge ortaya girer."
      },
      {
-      "de": "Am Sonntag habe ich Deutsch gelernt.",
-      "tr": "Pazar günü Almanca çalıştım.",
+      "de": "Am Abend habe ich Deutsch gelernt.",
+      "tr": "Akşam Almanca çalıştım.",
       "accepted": [
-       "Am Sonntag habe ich Deutsch gelernt.",
-       "Ich habe am Sonntag Deutsch gelernt.",
+       "Am Abend habe ich Deutsch gelernt.",
+       "Ich habe am Abend Deutsch gelernt.",
        "Ich habe Deutsch gelernt."
       ],
       "sonraki": "n5",
@@ -1199,16 +1289,16 @@
       "geri_bildirim_tr": "Doğru. Ioana da buna sevinir!"
      },
      {
-      "de": "Am Sonntag lese ich ein Buch.",
-      "tr": "Pazar günü bir kitap okuyorum.",
+      "de": "Am Abend lese ich ein Buch.",
+      "tr": "Akşam bir kitap okuyorum.",
       "accepted": [
-       "Am Sonntag lese ich ein Buch.",
-       "Ich lese am Sonntag ein Buch.",
-       "Am Sonntag lese ich."
+       "Am Abend lese ich ein Buch.",
+       "Ich lese am Abend ein Buch.",
+       "Am Abend lese ich."
       ],
       "sonraki": "n4",
       "uygun": false,
-      "geri_bildirim_tr": "Pazar geçti. **Ich habe ein Buch gelesen** de."
+      "geri_bildirim_tr": "Akşam geçti. **Ich habe ein Buch gelesen** de."
      }
     ]
    },
@@ -1286,10 +1376,12 @@
    },
    { "id": "m1:37:o5", "k": "guided_response", "situation_tr": "Ioana, Derya'nın dükkânda ne aldığını soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Derya gekauft?",
      "accepted": ["Sie hat einen Pullover gekauft.", "Einen Pullover.", "Sie hat einen schwarzen Pullover gekauft.", "Einen schwarzen Pullover für eine Freundin.", "Derya hat einen Pullover gekauft.", "Einen schwarzen Pullover.", "Sie hat einen Pullover für eine Freundin gekauft."] },
-   { "id": "m1:37:o6", "k": "guided_response", "situation_tr": "Ioana dükkânın kaça kadar açık olduğunu soruyor.", "prompt_de": "Bis wann ist der Laden geöffnet?",
-     "accepted": ["Bis acht Uhr.", "Der Laden ist bis acht Uhr geöffnet.", "Bis acht.", "Er ist bis acht Uhr geöffnet.", "Bis um acht."] },
-   { "id": "m1:37:o7", "k": "guided_response", "situation_tr": "Ioana siyah kazağın nasıl olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Wie ist der schwarze Pullover?",
-     "accepted": ["Er ist schön und billig.", "Der Pullover ist schön und billig.", "Schön und billig.", "Er ist schön und nicht teuer.", "Er ist billig und schön."] }
+   { "id": "m1:37:o6", "k": "guided_response", "situation_tr": "Ioana bugün o dükkâna birlikte gidip gidemeyeceğinizi soruyor. Senin işin yedide bitiyor. Dükkânın kaça kadar açık olduğunu söyle ve saat yedide gidebileceğinizi söyle.", "prompt_de": "Können wir heute noch in den Laden gehen?",
+        "accepted": ["Ja, der Laden ist bis acht Uhr geöffnet. Wir können um sieben gehen.", "Ja, er ist bis acht Uhr geöffnet. Wir können um sieben Uhr gehen.", "Ja, bis acht Uhr. Wir können um sieben gehen.", "Ja, der Laden ist bis acht geöffnet. Um sieben können wir gehen.", "Ja, bis acht. Um sieben Uhr können wir gehen.", "Wir können um sieben gehen. Der Laden ist bis acht Uhr geöffnet.", "Ja, der Laden ist bis acht geöffnet. Wir können um sieben gehen.", "Ja, er ist bis acht Uhr offen. Wir können um sieben Uhr gehen.", "Ja, der Laden ist bis acht Uhr offen. Wir können um sieben gehen."],
+        "why_tr": "Bilgiyi verdin, sonra planı **Wir können um sieben gehen** diye kendin kurdun." },
+   { "id": "m1:37:o7", "k": "guided_response", "situation_tr": "Ioana siyah kazağı soruyor. Kazağın nasıl olduğunu söyle ve senin de bir kazak almak istediğini söyle.", "prompt_de": "Wie ist der schwarze Pullover?",
+        "accepted": ["Er ist schön und billig. Ich möchte auch einen Pullover kaufen.", "Er ist schön und billig. Ich möchte auch einen kaufen.", "Schön und billig! Ich möchte auch einen Pullover kaufen.", "Der Pullover ist schön und billig. Ich möchte auch einen kaufen.", "Er ist schön und billig. Ich kaufe auch einen.", "Er ist schön und nicht teuer. Ich möchte auch einen Pullover kaufen.", "Er ist schön und billig. Ich möchte auch einen.", "Er ist schön und billig. Ich will auch einen kaufen."],
+        "why_tr": "Bilgiye kendi isteğini ekledin: **Ich möchte auch einen kaufen.**" }
   ],
   "yazma": {
    "gorev_tr": "Ioana soruyor: cumartesi ne aldın, nasıl ödedin? İki kısa cümleyle cevap yaz.",
