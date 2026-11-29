@@ -52,6 +52,10 @@ def main():
         check(pg.get_attribute("[data-test=hafta-testi]", "data-q") == "1" and sayac == 1, f"ilk cevaptan sonra çıkış: deneme sayıldı ({sayac}), kaldığı maddeden sürdü")
         # iki başarısız deneme: ceza yok
         check(sinav(pg, False) == "0", "1. deneme (yanlış cevaplarla): geçilmedi, ceza yok")
+        t = pg.inner_text("[data-test=kisayol-sonuc]")
+        check("Bu hafta henüz tam değil" in t and pg.locator("[data-test=kisayol-sayi]").count() == 1 and "1 deneme hakkın" in pg.inner_text("[data-test=kisayol-kalan]")
+              and pg.inner_text("[data-test=kisayol-bugun]").strip() == "Kaldığın günden devam et", f"başarısız ekran: başlık, doğru sayısı, kalan hak, 'Kaldığın günden devam et' ({t[:80]!r})")
+        if shots: shot(pg, f"kisayol-gecemedi-{arg('--scheme') or 'light'}", full=False)
         pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]"); pg.goto(base + "#/hafta/1/bil")
         check(sinav(pg, False) == "0", "2. deneme (yanlış cevaplarla): geçilmedi, ceza yok")
         sonra = pg.evaluate(META, ILERLEME)
@@ -65,7 +69,9 @@ def main():
           await new Promise((ok) => { const t = d.transaction('meta', 'readwrite'); t.objectStore('meta').put({ key: 'kisayol:hafta:1', value: { gun: '2000-01-01', n: 2 } }); t.oncomplete = ok; }); d.close(); }""")
         pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]"); pg.goto(base + "#/hafta/1/bil")
         check(sinav(pg, True) == "1", "doğru cevaplarla eşik geçildi: hafta sınavla geçildi")
-        check(pg.locator("[data-test=kisayol-sonraki]").count() == 1, "sonuç sıradaki gerçek günü söylüyor")
+        check(pg.inner_text("[data-test=kisayol-bugun]").strip() == "8. güne başla" and pg.get_attribute("[data-test=kisayol-bugun]", "href") == "#/today"
+              and pg.locator("[data-test=kisayol-yol]").count() == 1 and pg.locator("[data-test=kutlama]").count() == 1,
+              "geçti ekranı: kutlama, birincil '8. güne başla' (Bugün), ikincil 'Yol'a bak'")
         if shots: shot(pg, f"kisayol-gecti-{arg('--scheme') or 'light'}", full=False)
         g = pg.evaluate(META, ILERLEME)
         check(any(k.startswith("m1:sinavla:") for k in g) and not any(k.startswith("m1:gun:") or k.startswith("m1:hafta") for k in g) and g.get("xp") == once.get("xp"),
@@ -77,9 +83,27 @@ def main():
         check(d1 == "bitti" and s1 == "1" and pg.locator("[data-test=sinavla-1]").count() == 1, f"Yol'da 1. hafta geçilmiş ama ayrı işaretle: sınavla geçildi ({d1}, {s1})")
         check(pg.locator("[data-test=hafta-testi-hazir]").count() == 0, "sınavla geçilen haftada 'Hafta sonu testi hazır' çıkmıyor (gerçek bitişte çıkar)")
         pg.click("[data-test=hafta-1] .hafta-satir-btn"); pg.wait_for_selector("[data-test=hafta-1-gunler]")
-        check(pg.get_attribute("[data-test=hafta-1-gunler] [data-test=gun-1]", "data-durum") == "sinavla" and "SINAVLA GEÇİLDİ" in pg.inner_text("[data-test=hafta-1-gunler]"),
-              "gün satırında 'SINAVLA GEÇİLDİ' etiketi; günler girilebilir")
+        liste = pg.inner_text("[data-test=hafta-1-gunler]")
+        check(pg.get_attribute("[data-test=hafta-1-gunler] [data-test=gun-1]", "data-durum") == "sinavla" and "sınavla" not in liste.lower() and "SINAVLA" not in liste
+              and pg.locator("[data-test=hafta-1-gunler] .sinavla-isaret").count() == 7 and pg.locator("[data-test=hafta-1-gunler] .rehber-ikon").count() == 7
+              and pg.locator("[data-test=hafta-1-gunler] .btn, [data-test=hafta-1-gunler] .rehber-btn").count() == 0,
+              "gün satırı: solda işaret, satırın tamamı dokunulur, Rehber küçük simge (7 satırda 14 düğme yok)")
+        check(pg.get_attribute("[data-test=gir-2]", "href") == "#/akis/2", "satıra dokununca güne girilir")
         if shots: shot(pg, f"kisayol-yol-{arg('--scheme') or 'light'}", full=False)
+
+        # T2: yazılmış ama uygulanmamış geçiş kaybolmaz (bir sonraki açılışta tamamlanır); T1: paketin geri kalanı sınavla geçilince
+        # Bugün "Bu paketi sınavla bitirdin" der, kısa yol bağlantısı yeniden çıkmaz
+        pg.evaluate("""async () => { const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
+          await new Promise((ok) => { const t = d.transaction('meta', 'readwrite'); const s = t.objectStore('meta');
+            for (let h = 2; h <= 10; h++) s.put({ key: 'kisayol:sonuc:' + h, value: { dogru: 9, toplam: 10, gecti: true, zayif: [], uygulandi: false, at: 'x' } });
+            t.oncomplete = ok; }); d.close(); }""")
+        pg.goto(base + "#/today"); pg.reload(); pg.wait_for_selector("[data-test=hafta-bitti]", timeout=30000)
+        k = pg.evaluate(META, ["m1:sinavla:", "kisayol:sonuc:"])
+        check("m1:sinavla:8" in k and "m1:sinavla:64" in k and all(v.get("uygulandi") for kk, v in k.items() if kk.startswith("kisayol:sonuc:")),
+              "yarım kalan geçiş açılışta tamamlandı (geçiş kaybolmadı)")
+        check("Bu paketi sınavla bitirdin" in pg.inner_text("[data-test=hafta-bitti]") and pg.locator("[data-test=kisayol-simdi]").count() == 0,
+              "paket sınavla bitince Bugün özet gösteriyor, kısa yol bağlantısı yok")
+        if shots: shot(pg, f"kisayol-paket-{arg('--scheme') or 'light'}", full=False)
         b.close()
     srv.shutdown()
     finish()

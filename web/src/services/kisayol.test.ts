@@ -8,7 +8,7 @@ import { DwDB, useDb, getMeta, setMeta, itemsMap, putItems } from "../data/db.ts
 import { emptyItem } from "../core/learner.ts";
 import { haftaOf } from "../core/gun.ts";
 import { kisayolGecti } from "../core/seviye.ts";
-import { baslangicYaz, gecilenGunler, haftaSinavlaGec, kisayolDenemeOku, kisayolDenemeYaz, kisayolKonumOku, kisayolKonumSil, kisayolKonumYaz } from "./seviye.ts";
+import { baslangicYaz, gecilenGunler, haftaSinavlaGec, kisayolBekleyenleriUygula, kisayolDenemeGeriAl, kisayolDenemeOku, kisayolDenemeYaz, kisayolKonumOku, kisayolKonumSil, kisayolKonumYaz, kisayolSonucYaz } from "./seviye.ts";
 import { gunBitisleri } from "./ilerleme.ts";
 
 let n = 0;
@@ -84,5 +84,30 @@ describe("kısa yol: sınavla geç (#345)", () => {
     expect(kisayolGecti(8, 10, 0.8)).toBe(true);
     expect(kisayolGecti(7, 10, 0.8)).toBe(false);
     expect(kisayolGecti(0, 0, 0.8)).toBe(false);
+  });
+
+  it("T2: geçiş önce yerel kayda yazılır; yarım kalan geçiş bir sonraki açılışta tamamlanır (zayıf madde kartı yakın tekrar)", async () => {
+    await kisayolSonucYaz(1, 9, 10, true, [madde.id]);
+    expect((await getMeta<{ uygulandi: boolean }>("kisayol:sonuc:1"))!.uygulandi).toBe(false);
+    expect((await gecilenGunler(index.m1.map((x) => x.day))).sinavla.size).toBe(0);
+    const once = Date.now();
+    expect(await kisayolBekleyenleriUygula(index, haftaOf, async () => [madde])).toEqual([1]);
+    expect((await gecilenGunler(index.m1.map((x) => x.day))).sinavla.size).toBe(7);
+    expect((await getMeta<{ uygulandi: boolean }>("kisayol:sonuc:1"))!.uygulandi).toBe(true);
+    expect(new Date((await itemsMap(["lx:Termin"])).get("lx:Termin")!.passive.due!).getTime() - once).toBeLessThan(1.5 * GUN);
+    // ikinci açılışta yeniden uygulanmaz; başarısız deneme hiç uygulanmaz
+    expect(await kisayolBekleyenleriUygula(index, haftaOf, async () => [])).toEqual([]);
+    await kisayolSonucYaz(2, 2, 10, false);
+    expect(await kisayolBekleyenleriUygula(index, haftaOf, async () => [])).toEqual([]);
+    expect([...(await gecilenGunler(index.m1.map((x) => x.day))).sinavla].some((d) => d > 7)).toBe(false);
+  });
+
+  it("T2: sonuç yazılamadıysa hak geri verilir", async () => {
+    const t = new Date(2026, 10, 29, 10);
+    await kisayolDenemeYaz(1, t); await kisayolDenemeYaz(1, t);
+    await kisayolDenemeGeriAl(1, t);
+    expect(await kisayolDenemeOku(1, t)).toBe(1);
+    await kisayolDenemeGeriAl(3, t);
+    expect(await kisayolDenemeOku(3, t)).toBe(0);
   });
 });

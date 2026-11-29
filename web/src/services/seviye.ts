@@ -117,6 +117,35 @@ export const kisayolKonumOku = async (hafta: number) => {
 };
 export const kisayolKonumYaz = (hafta: number, k: KisayolKonum) => setMeta(konumAnahtari(hafta), k);
 export const kisayolKonumSil = (hafta: number) => delMeta(konumAnahtari(hafta));
-/** Kısa yol sonucu ayrı anahtarda (Yol ve hafta sonu testi bunu okumaz) */
-export const kisayolSonucYaz = (hafta: number, dogru: number, toplam: number, gecti: boolean) =>
-  setMeta(sonucAnahtari(hafta), { dogru, toplam, gecti, at: new Date().toISOString() });
+/** Hak geri verilir: sonuç yerel depoya yazılamadıysa deneme sayılmaz (#345 T2) */
+export async function kisayolDenemeGeriAl(hafta: number, now = new Date()): Promise<void> {
+  const n = await kisayolDenemeOku(hafta, now);
+  if (n > 0) await setMeta(denemeAnahtari(hafta), { gun: bugunStr(now), n: n - 1 });
+}
+/**
+ * Kısa yol sonucu ayrı anahtarda (Yol ve hafta sonu testi bunu okumaz). Geçişte ÖNCE bu kayıt yazılır (`uygulandi: false`,
+ * zayıf maddelerin kimlikleri), sonra günler ve kartlar (`haftaSinavlaGec`), en son `uygulandi: true` (#345 T2): arada uygulama
+ * kapanırsa ya da yazım yarım kalırsa geçiş kaybolmaz, bir sonraki açılışta `kisayolBekleyenleriUygula` tamamlar.
+ */
+export interface KisayolSonuc { dogru: number; toplam: number; gecti: boolean; zayif?: string[]; uygulandi?: boolean; at: string }
+export const kisayolSonucYaz = (hafta: number, dogru: number, toplam: number, gecti: boolean, zayif: string[] = []) =>
+  setMeta(sonucAnahtari(hafta), { dogru, toplam, gecti, zayif, uygulandi: !gecti, at: new Date().toISOString() } satisfies KisayolSonuc);
+export async function kisayolUygulandi(hafta: number): Promise<void> {
+  const v = await getMeta<KisayolSonuc>(sonucAnahtari(hafta));
+  if (v) await setMeta(sonucAnahtari(hafta), { ...v, uygulandi: true });
+}
+/** Yazılmış ama uygulanmamış geçişleri tamamlar (açılışta, plan kurulmadan önce). Döner: tamamlanan haftalar */
+export async function kisayolBekleyenleriUygula(index: ContentIndex, haftaOf: (g: number) => number, maddeler: (hafta: number) => Promise<readonly Drill[]>): Promise<number[]> {
+  const out: number[] = [];
+  for (const { key, value: v } of await metaPrefix<KisayolSonuc>("kisayol:sonuc:")) {
+    if (!v?.gecti || v.uygulandi) continue;
+    const h = Number(key.slice("kisayol:sonuc:".length));
+    if (!Number.isInteger(h)) continue;
+    const z = new Set(v.zayif ?? []);
+    const zayif = z.size ? (await maddeler(h).catch(() => [] as readonly Drill[])).filter((d) => z.has(d.id)) : [];
+    await haftaSinavlaGec(h, index, haftaOf, zayif);
+    await kisayolUygulandi(h);
+    out.push(h);
+  }
+  return out;
+}

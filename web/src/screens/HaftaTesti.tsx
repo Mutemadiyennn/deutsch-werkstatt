@@ -16,7 +16,7 @@ import { tekrarAdresi, tekrarMaddeleri, zayiflar } from "../core/haftaTesti.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { loadHaftaTesti, loadM1Gun, type HaftaTesti } from "../services/content.ts";
 import { gunBitisleri, haftaSonOku, haftaSonucYaz, type HaftaSon } from "../services/ilerleme.ts";
-import { gecilenGunler, haftaSinavlaGec, kisayolDenemeOku, kisayolDenemeYaz, kisayolKonumOku, kisayolKonumSil, kisayolKonumYaz, kisayolSonucYaz } from "../services/seviye.ts";
+import { gecilenGunler, haftaSinavlaGec, kisayolDenemeGeriAl, kisayolDenemeOku, kisayolDenemeYaz, kisayolKonumOku, kisayolKonumSil, kisayolKonumYaz, kisayolSonucYaz, kisayolUygulandi } from "../services/seviye.ts";
 import { tespitBekliyor } from "../services/tespit.ts";
 import { kursAyarOku } from "../services/kurs.ts";
 import { kursGunuAcik } from "../core/kurs.ts";
@@ -24,6 +24,8 @@ import { SEVIYE, kisayolGecti } from "../core/seviye.ts";
 import { DrillView, type DrillSonuc } from "../ui/drill.tsx";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
 import { ActionBar, ProgressHeader } from "../ui/kit.tsx";
+import { Kutlama } from "../ui/solen.tsx";
+import { Icon } from "../ui/icons.tsx";
 import POLICY from "../policy.json" with { type: "json" };
 
 function Kilitli({ ust, baslik, metin, test = "gun-kilitli", ek, back = "#/today" }: { ust: string; baslik: string; metin: string; test?: string; ek?: ComponentChildren; back?: string }) {
@@ -128,6 +130,47 @@ export function GunKapisi({ day, children }: { day: number; children: ComponentC
   return <>{children}</>;
 }
 
+type KisaSonuc = { gecti: boolean; dogru: number; toplam: number; gunler: number[]; sonraki: number | null; kalan: number; zayif?: boolean };
+
+/**
+ * Kısa yol sonucu (PM görünüm kararı, #345): büyük başlık + tek cümle; geçişte iki kısa satır (simgeli) ve kutlama, birincil
+ * "N. güne başla" (Bugün o günü açar), ikincil "Yol'a bak"; paket bittiyse "Bu paketi sınavla bitirdin". Başarısızlıkta
+ * "Bu hafta henüz tam değil" + doğru sayısı + kalan hak, birincil "Kaldığın günden devam et".
+ */
+function KisayolSonucu({ hafta, k }: { hafta: number; k: KisaSonuc }) {
+  const ad = hafta === 1 ? "İlk Hafta" : `${hafta}. hafta`;
+  if (!k.gecti) return (
+    <div class="stack" data-test="kisayol-sonuc" data-gecti="0">
+      <ProgressHeader title={`${hafta}. hafta · sınavla geç`} back="#/today" />
+      <section class="card stack kisayol-sonuc">
+        <h1>Bu hafta henüz tam değil</h1>
+        <p class="kisayol-sayi" data-test="kisayol-sayi"><b>{k.dogru}/{k.toplam}</b> doğru</p>
+        <p class="small muted" data-test="kisayol-kalan">{k.kalan > 0 ? `Bugün ${k.kalan} deneme hakkın daha var.` : "Yarın yeniden deneyebilirsin."}</p>
+      </section>
+      <ActionBar><a class="btn primary block" href="#/today" data-test="kisayol-bugun">Kaldığın günden devam et</a></ActionBar>
+    </div>);
+  return (
+    <div class="stack" data-test="kisayol-sonuc" data-gecti="1">
+      <ProgressHeader title={`${hafta}. hafta · sınavla geç`} back="#/today" />
+      <Kutlama>
+        <section class="card stack kisayol-sonuc">
+          <h1>{k.sonraki === null ? "Bu paketi sınavla bitirdin" : `${ad} sınavla geçildi`}</h1>
+          <p>{k.gunler.length} gün sınavla geçildi.</p>
+          <ul class="kisayol-satirlar">
+            <li><Icon name="filiz" size={20} /><span>Kelimeler ara sıra karşına çıkacak</span></li>
+            {k.zayif && <li><Icon name="saat" size={20} /><span>Zorlandıkların yarın gelecek</span></li>}
+          </ul>
+        </section>
+      </Kutlama>
+      <ActionBar>
+        {k.sonraki !== null
+          ? <><a class="btn primary block" href="#/today" data-test="kisayol-bugun" data-gun={k.sonraki}>{k.sonraki}. güne başla</a>
+              <a class="btn ghost block" href="#/yol" data-test="kisayol-yol">Yol'a bak</a></>
+          : <a class="btn primary block" href="#/yol" data-test="kisayol-yol">Yol'a bak</a>}
+      </ActionBar>
+    </div>);
+}
+
 /**
  * `kisayol`: "Bu haftayı biliyorum: sınavla geç" (PM, #345) — hafta bitmeden haftanın kapı sınavı açılır.
  *  - Geçme SIKI (`kisayolGecti`): itirazlı madde doğru sayılmaz, paydadan düşmez. Geçilince günler "sınavla geçildi" (`haftaSinavlaGec`).
@@ -142,8 +185,9 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
   const [kisaMod, setKisaMod] = useState(false);
   /** bu denemede ilk cevap verildi mi (deneme hakkı ilk cevapta sayılır; sürdürülen deneme yeniden saymaz) */
   const [basladi, setBasladi] = useState(false);
-  const [kisa, setKisa] = useState<null | "yaziliyor" | { gecti: boolean; gunler: number[]; sonraki: number | null }>(null);
-  const [kisaHata, setKisaHata] = useState<null | { zayif: Drill[]; dogru: number }>(null);
+  const [kisa, setKisa] = useState<null | "yaziliyor" | KisaSonuc>(null);
+  /** sonuç yazımı başarısız: "Tekrar dene" bu işlevi çağırır */
+  const [kisaHata, setKisaHata] = useState<null | (() => void)>(null);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState(0);
   const [dogru, setDogru] = useState(0);
@@ -176,31 +220,33 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
   if (err) return <div class="stack"><ProgressHeader title={baslik} back="#/today" /><ErrorPanel message={err} onRetry={() => setN((x) => x + 1)} /></div>;
   if (!test) return <Loading />;
   if (test === "hak-yok") return <Kilitli ust={baslik} baslik="Bugünlük deneme hakkın doldu" metin={`Yarın yeniden deneyebilirsin. Bu arada kaldığın günden devam et.`} />;
-  /** geçilen haftayı yaz; sıradaki gerçek günü bul (sırasız geçişte öğrenci nerede kaldığını bilsin; #345 P2-6) */
-  const gec = (zayif: Drill[], dg: number) => {
+  /**
+   * Denemeyi bitir (#345 T2): ÖNCE sonuç yerel depoya (geçişte `uygulandi: false`); yazılamazsa hak geri verilir, hata + "Tekrar dene"
+   * (çıkılırsa sınav son maddeden sürer). Sonra geçişte günler ve kartlar, en son `uygulandi`. Yarıda kalan geçişi bir sonraki
+   * açılışta `kisayolBekleyenleriUygula` tamamlar: geçiş kaybolmaz. Sıradaki gerçek gün bulunur (#345 P2-6).
+   */
+  const bitir = (dg: number, tp: number, gecti: boolean, zayif: Drill[]) => {
     if (!index) return;
     setKisaHata(null); setKisa("yaziliyor");
-    void haftaSinavlaGec(hafta, index, haftaOf, zayif)
-      .then(async (gunler) => {
-        const days = index.m1.map((g) => g.day);
-        const { gecilen } = await gecilenGunler(days);
-        setKisa({ gecti: true, gunler, sonraki: [...days].sort((x, y) => x - y).find((d) => !gecilen.has(d)) ?? null });
-      })
-      .catch(() => { setKisa(null); setKisaHata({ zayif, dogru: dg }); });
+    void (async () => {
+      try { await kisayolSonucYaz(hafta, dg, tp, gecti, zayif.map((z) => z.id)); }
+      catch (e) { await kisayolDenemeGeriAl(hafta).catch(() => undefined); throw e; }
+      await kisayolKonumSil(hafta).catch(() => undefined);
+      const days = index.m1.map((g) => g.day);
+      if (!gecti) {
+        const kalan = Math.max(0, POLICY.hafta_testi.kisayol_gunluk_deneme - (await kisayolDenemeOku(hafta).catch(() => 0)));
+        return setKisa({ gecti: false, dogru: dg, toplam: tp, gunler: [], sonraki: null, kalan });
+      }
+      const gunler = await haftaSinavlaGec(hafta, index, haftaOf, zayif);
+      await kisayolUygulandi(hafta);
+      const { gecilen } = await gecilenGunler(days);
+      setKisa({ gecti: true, dogru: dg, toplam: tp, gunler, zayif: zayif.length > 0, kalan: 0, sonraki: [...days].sort((x, y) => x - y).find((d) => !gecilen.has(d)) ?? null });
+    })().catch(() => { setKisa(null); setKisaHata(() => () => bitir(dg, tp, gecti, zayif)); });
   };
   if (kisaHata) return <div class="stack"><ProgressHeader title={baslik} back="#/today" />
-    <ErrorPanel message="Sınavı geçtin ama sonuç kaydedilemedi." onRetry={() => gec(kisaHata.zayif, kisaHata.dogru)} /></div>;
+    <ErrorPanel message="Sonuç kaydedilemedi. Deneme hakkın gitmedi." onRetry={kisaHata} /></div>;
   if (kisa === "yaziliyor") return <Loading />;
-  if (kisa) return (
-    <div class="stack" data-test="kisayol-sonuc" data-gecti={kisa.gecti ? "1" : "0"}>
-      <ProgressHeader title={baslik} back="#/today" />
-      <section class="card stack">{kisa.gecti
-        ? <><h2>{hafta}. hafta sınavla geçildi</h2>
-            <p>{kisa.gunler.length} gün sınavla geçildi. Bu günler yolda ayrı işaretle görünür; istersen girip yine yapabilirsin. Kelimeleri seyrek tekrarda, zorlandıkların yarın karşına çıkacak.</p>
-            {kisa.sonraki !== null && <p data-test="kisayol-sonraki">Sıradaki günün: <b>{kisa.sonraki}. gün</b>.</p>}</>
-        : <><h2>Bu kez olmadı</h2><p>Ceza yok: kaldığın günden devam ediyorsun. İstersen yarın yeniden dene.</p></>}</section>
-      <ActionBar><a class="btn primary block" href="#/today" data-test="kisayol-bugun">Bugün'e dön</a></ActionBar>
-    </div>);
+  if (kisa) return <KisayolSonucu hafta={hafta} k={kisa} />;
   if (test === "kilitli") return <Kilitli ust={baslik} baslik="Test henüz kilitli" metin={`Test, ${hafta}. haftanın bütün günleri bitince açılır.`} />;
   if (test === "yok") return <Kilitli ust={baslik} baslik="Test hazırlanıyor" metin="Bu haftanın testi henüz hazır değil." />;
   const toplam = test.maddeler.length;
@@ -221,10 +267,8 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
       // SIKI ölçüt: itirazlı madde doğru sayılmaz, paydadan düşmez. Gerçek hafta sonu testi kaydına yazılmaz (ayrı anahtar)
       const gecti = kisayolGecti(yeni, toplam, POLICY.hafta_testi.gecme_orani);
       setDogru(yeni); window.scrollTo(0, 0);
-      void kisayolKonumSil(hafta); void kisayolSonucYaz(hafta, yeni, toplam, gecti);
       const zayifId = new Set([...yeniYanlis, ...yeniItiraz]);
-      if (gecti) gec(test.maddeler.filter((m) => zayifId.has(m.id)), yeni);
-      else setKisa({ gecti: false, gunler: [], sonraki: null });
+      bitir(yeni, toplam, gecti, test.maddeler.filter((m) => zayifId.has(m.id)));
       return;
     }
     if (son) { setDogru(yeni); setBitti(true); void haftaSonucYaz(hafta, yeni, toplam - yeniHaric, yeniYanlis); window.scrollTo(0, 0); }
