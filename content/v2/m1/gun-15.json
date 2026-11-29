@@ -1740,7 +1740,7 @@
        "Ja, ich komme gern.",
        "Ja, gern.",
        "Ja, ich komme mit.",
-       "Ja, klar, ich komme."
+       "Ja, klar, ich komme.", "Gern.", "Ja, gern, Herr Wimmer."
       ],
       "sonraki": "n3",
       "uygun": true,
@@ -1778,7 +1778,7 @@
     "de": "Gut! Haben Sie schon ein Geschenk?",
     "tr": "Güzel! Hediyeniz hazır mı?",
     "secenekler": [
-     {
+     {"de": "Nein, noch nicht. Was kostet das Geschenk?", "tr": "Hayır, henüz değil. Hediye ne kadar?", "accepted": ["Nein, noch nicht. Was kostet das Geschenk?", "Was kostet das Geschenk?", "Nein. Wie viel kostet das Geschenk?", "Noch nicht. Was kostet das Geschenk?", "Nein, noch nicht. Wie viel kostet das?", "Nein. Was kostet das Geschenk?", "Noch nicht. Wie viel kostet das Geschenk?", "Nein, noch nicht. Was kostet das?"], "sonraki": "n3q", "uygun": true, "geri_bildirim_tr": "Güzel. Bilmediğini sordun."}, {
       "de": "Nein, noch nicht.",
       "tr": "Hayır, daha değil.",
       "accepted": [
@@ -1818,6 +1818,7 @@
      }
     ]
    },
+   {"id": "n3q", "de": "Zehn Euro. Derya hat schon ein Geschenk.", "tr": "On avro. Derya'nın hediyesi zaten hazır.", "secenekler": [{"de": "Gut, zehn Euro. Danke!", "tr": "Tamam, on avro. Teşekkürler!", "accepted": ["Gut, zehn Euro. Danke!", "Gut, danke.", "Zehn Euro, gut.", "Alles klar, danke!", "Okay, zehn Euro für Derya."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Güzel. Tutarı tekrar ederek onayladın."}, {"de": "Zehn Euro? Das ist viel.", "tr": "On avro mu? Bu çok.", "accepted": ["Zehn Euro? Das ist viel.", "Das ist viel.", "Zehn Euro? Echt?", "Oh, das ist viel."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Olur. Ama kibar kal."}]},
    {
     "id": "n3b",
     "de": "Am Freitag nicht? Können Sie mir morgen Bescheid sagen?",
@@ -1830,7 +1831,7 @@
        "Ja, klar, morgen.",
        "Ja, morgen.",
        "Ja, klar.",
-       "Ja, das geht."
+       "Ja, das geht.", "Ja, gern.", "Ja, das geht. Morgen."
       ],
       "sonraki": "n4",
       "uygun": true,
@@ -1989,7 +1990,9 @@
      "Ja, ich komme gern."
     ],
     "why_tr": "Soruda **Kommst** başta. Cevapta **ich komme** dersin."
-   }
+   },
+   {"id": "m1:15:o6", "k": "guided_response", "situation_tr": "Derya Wimmer Bey'in de geldiğini yazdı. Derya'ya kısa bir soru sor: Tobi de geliyor mu?", "prompt_de": "Herr Wimmer kommt auch.", "accepted": ["Kommt Tobi auch?", "Und Tobi? Kommt Tobi auch?", "Kommt Tobi auch mit?", "Und kommt Tobi auch?"], "why_tr": "Evet ya da hayır sorusunda **kommt** başa gelir: **Kommt Tobi auch?**"},
+   {"id": "m1:15:o8", "k": "guided_response", "situation_tr": "Wimmer Bey'le perşembe kısa bir şey konuşmak istiyorsun. Ona kibarca sor: perşembe vakti var mı?", "prompt_de": "Ja, bitte?", "accepted": ["Haben Sie am Donnerstag Zeit?", "Herr Wimmer, haben Sie am Donnerstag Zeit?", "Haben Sie am Donnerstag kurz Zeit?", "Herr Wimmer, haben Sie am Donnerstag kurz Zeit?", "Entschuldigung, haben Sie am Donnerstag Zeit?"], "why_tr": "Şefine **Sie** ile sorarsın: **Haben Sie Zeit?**"}
   ]
  },
  "gun_sinavi": {

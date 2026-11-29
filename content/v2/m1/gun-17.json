@@ -1411,8 +1411,8 @@
    },
    {
     "id": "n2",
-    "de": "Für den Ausweis? Das geht am Donnerstag um halb neun oder am Freitag um elf.",
-    "tr": "Kimlik için mi? Perşembe sekiz buçukta ya da cuma on birde olur.",
+    "de": "Gut. Das geht am Donnerstag um halb neun oder am Freitag um elf.",
+    "tr": "Tamam. Perşembe sekiz buçukta ya da cuma on birde olur.",
     "secenekler": [
      {
       "de": "Entschuldigung, könnten Sie das wiederholen?",
@@ -1511,7 +1511,7 @@
        "Ja, gut. Danke!",
        "Gut, danke!",
        "Ja, danke schön!",
-       "Alles klar, danke!"
+       "Alles klar, danke!", "Ja, gern.", "Ja, das geht. Danke!", "Ja, gut."
       ],
       "sonraki": "n6",
       "uygun": true,
@@ -1533,7 +1533,7 @@
        "Also drei, vier, null. Danke!",
        "Danke, drei, vier, null."
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Numarayı tekrar ettin. Telefonda en güvenli yol bu."
      },
@@ -1550,6 +1550,7 @@
      }
     ]
    },
+   {"id": "n5a", "de": "Brauchen Sie noch etwas?", "tr": "Başka bir şeye ihtiyacınız var mı?", "secenekler": [{"de": "Nein, danke. Das ist alles für heute.", "tr": "Hayır, teşekkürler. Bugünlük bu kadar.", "accepted": ["Nein, danke. Das ist alles für heute.", "Nein, danke.", "Nein, danke. Alles klar.", "Nein, alles klar. Danke!", "Nein, danke, ich brauche nichts.", "Nein, ich brauche nichts.", "Nein, das ist alles."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. Kısa ve kibar."}, {"de": "Nein, ich brauche nicht.", "tr": "Hayır, ihtiyacım yok.", "accepted": ["Nein, ich brauche nicht.", "Ich brauche nicht."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "İhtiyacın yoksa **nichts** dersin: **Nein, danke, ich brauche nichts.** Ya da kısaca **Nein, danke.**"}]},
    {
     "id": "n6",
     "de": "Bitte. Auf Wiederhören!",
@@ -1659,7 +1660,8 @@
      "Hallo, Frau Schneider, hier ist {name}. Es geht um meinen Ausweis."
     ],
     "why_tr": "Önce **hier ist** ve adın. Sonra neden aradığını kısaca söyle."
-   }
+   },
+   {"id": "m1:17:o7", "k": "guided_response", "situation_tr": "Schneider Hanım çok hızlı konuşuyor. Kibarca tekrar etmesini rica et.", "prompt_de": "Die Durchwahl ist drei vier null, und morgen bin ich nicht da.", "accepted": ["Könnten Sie das wiederholen?", "Könnten Sie das bitte wiederholen?", "Entschuldigung, könnten Sie das wiederholen?", "Können Sie das bitte wiederholen?", "Könnten Sie bitte langsam sprechen?", "Könnten Sie bitte langsamer sprechen?", "Wie bitte? Könnten Sie das wiederholen?"], "why_tr": "Kibar rica: **Könnten Sie das wiederholen?**"}
   ]
  },
  "gun_sinavi": {
@@ -1838,14 +1840,14 @@
     },
     {
       "id": "m1:17:k2",
-      "durum_tr": "Frau Schneider sınav için ne getirmen gerektiğini çok hızlı söylüyor.",
+      "durum_tr": "Frau Schneider kimlik randevusuna ne getirmen gerektiğini çok hızlı söylüyor.",
       "gorev_tr": "Kibarca tekrar etmesini rica et. Sonra kimlik kartına ihtiyacın olup olmadığını sor.",
-      "soru_de": "Für die Prüfung brauchen Sie den Ausweis und Ihre Adresse.",
+      "soru_de": "Für den Termin brauchen Sie den Ausweis.",
       "konusan": "ch:schneider",
       "en_az_cumle": 2,
       "hedefler": [
         {"id": "h1", "tr": "kibarca tekrar etmesini rica et", "kaliplar": ["Könnten Sie das wiederholen?", "Könnten Sie das bitte wiederholen?", "Könnten Sie bitte langsam sprechen?"]},
-        {"id": "h2", "tr": "kimlik kartını sor", "kaliplar": ["Brauche ich den Ausweis?", "Brauche ich ___?", "Brauche ich den Ausweis für die Prüfung?"]}
+        {"id": "h2", "tr": "kimlik kartını sor", "kaliplar": ["Brauche ich den Ausweis?", "Brauche ich ___?", "Brauche ich den Ausweis für den Termin?"]}
       ],
       "ornek_de": "Könnten Sie das bitte wiederholen? Brauche ich den Ausweis?",
       "ornek_tr": "Lütfen tekrar edebilir misiniz? Kimlik kartına ihtiyacım var mı?"

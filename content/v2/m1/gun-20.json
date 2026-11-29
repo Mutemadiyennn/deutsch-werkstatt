@@ -1607,8 +1607,8 @@
    },
    {
     "id": "n5",
-    "de": "Ja, so ist es. Auf Wiederhören, {Herr|Frau} {name}!",
-    "tr": "Evet, öyle. Hoşça kalın, {Herr|Frau} {name}!",
+    "de": "Gut. Auf Wiederhören, {Herr|Frau} {name}!",
+    "tr": "Güzel. Hoşça kalın, {Herr|Frau} {name}!",
     "secenekler": [
      {
       "de": "Danke, Frau Huber! Auf Wiederhören!",
@@ -1711,7 +1711,8 @@
      "Der ist jetzt am fünfzehnten Dezember."
     ],
     "why_tr": "Tarih için **am fünfzehnten** dersin. Günü de eklersen daha açık olur."
-   }
+   },
+   {"id": "m1:20:o7", "k": "guided_response", "situation_tr": "Muayenehaneyi arıyorsun, telefonu açıyorlar. Kibarca sor: randevun salı mı?", "prompt_de": "Praxis Dr. Weber, guten Tag.", "accepted": ["Guten Tag, ist mein Termin am Dienstag?", "Ist mein Termin am Dienstag?", "Ist der Termin am Dienstag?", "Guten Tag, hier ist {name}. Ist mein Termin am Dienstag?", "Guten Tag, hier ist {name}. Ist mein Termin am Dienstag, dem fünfzehnten?", "Ist mein Termin am Dienstag, dem fünfzehnten?", "Guten Tag, ist mein Termin am Dienstag, dem fünfzehnten?", "Ist mein Termin am Dienstag, dem fünfzehnten Dezember?", "Guten Tag, ist mein Termin am Dienstag, dem fünfzehnten Dezember?"], "why_tr": "Evet ya da hayır sorusunda **ist** başa gelir: **Ist mein Termin am Dienstag?**"}
   ]
  },
  "gun_sinavi": {
