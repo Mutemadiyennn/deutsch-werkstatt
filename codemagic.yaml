@@ -86,10 +86,10 @@ workflows:
           }
           JSON
 
-          # Hata verirse bile durma, devam et (aşağıdaki koruma yarım projeyi yakalar)
+          # cap add hata verirse adım durur (#329 inceleme: hata yutulmaz); koruma yine de yarım/yanlış şablonu yakalar
           # Capacitor 8'de varsayılan Swift Package Manager; speech-recognition 7.0.1 SPM paketi sunmuyor (yalnız podspec) ve SPM
           # projesine bağlanmıyordu (ilk Codemagic koşusu, #329). Proje CocoaPods şablonuyla kurulur (CLI: --packagemanager CocoaPods or SPM).
-          npx cap add ios --packagemanager CocoaPods || true
+          npx cap add ios --packagemanager CocoaPods
           [ -f ios/App/Podfile ] && [ ! -d ios/App/CapApp-SPM ] || { echo "HATA: iOS projesi CocoaPods ile kurulmadı (Podfile yok ya da CapApp-SPM var)"; exit 1; }
 
           # Sürümü zorla 15.0 yap
