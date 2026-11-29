@@ -336,10 +336,10 @@
         "secenekler": [
           { "de": "Nein, ich schlafe nicht gut.", "tr": "Hayır, iyi uyumuyorum.",
             "accepted": ["Nein, ich schlafe nicht gut.", "Nein, nicht so gut.", "Nein, ich schlafe schlecht.", "Ja, ich schlafe gut."],
-            "sonraki": "n2e", "uygun": true, "geri_bildirim_tr": "**nicht** sona yakın, **gut**tan önce." },
+            "sonraki": "n2e", "uygun": true, "geri_bildirim_tr": "**nicht**, **gut**tan önce gelir." },
           { "de": "Nein, ich nicht schlafe gut.", "tr": "Hayır, iyi uyumuyorum.",
             "accepted": ["Nein, ich nicht schlafe gut.", "Ich nicht schlafe gut."],
-            "sonraki": "n2d", "uygun": false, "geri_bildirim_tr": "Fiil ikinci yerde: **Ich schlafe nicht gut.**" }
+            "sonraki": "n2d", "uygun": false, "geri_bildirim_tr": "**schlafe** ikinci yerde: **Ich schlafe nicht gut.**" }
         ]
       },
       {
@@ -362,7 +362,7 @@
         "secenekler": [
           { "de": "Am Wochenende trinke ich Bier.", "tr": "Hafta sonu bira içiyorum.",
             "accepted": ["Am Wochenende trinke ich Bier.", "Ja, am Wochenende trinke ich Bier.", "Nein, ich trinke kein Bier.", "Ja, am Wochenende ein Bier."],
-            "sonraki": "n2g", "uygun": true, "geri_bildirim_tr": "Zamanla başlayınca fiil ikinci yerde kaldı." },
+            "sonraki": "n2g", "uygun": true, "geri_bildirim_tr": "Zamanla başladın, **trinke** hemen arkasından geldi." },
           { "de": "Am Wochenende ich trinke Bier.", "tr": "Hafta sonu bira içiyorum.",
             "accepted": ["Am Wochenende ich trinke Bier.", "Ja, am Wochenende ich trinke Bier."],
             "sonraki": "n2f", "uygun": false, "geri_bildirim_tr": "**Am Wochenende** ile başlarsan **trinke** hemen arkasından gelir." }

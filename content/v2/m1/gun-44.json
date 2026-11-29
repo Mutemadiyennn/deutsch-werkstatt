@@ -360,7 +360,7 @@
             "sonraki": "n1f", "uygun": true, "geri_bildirim_tr": "Tercihini **lieber** ile söyledin." },
           { "de": "Ich möchte lieber kommen am Morgen.", "tr": "Sabah gelmeyi tercih ederim.",
             "accepted": ["Ich möchte lieber kommen am Morgen.", "Ich möchte kommen lieber am Morgen."],
-            "sonraki": "n1e", "uygun": false, "geri_bildirim_tr": "**möchte** ile gelen ikinci fiil sona gider: **Ich möchte lieber am Morgen kommen.**" }
+            "sonraki": "n1e", "uygun": false, "geri_bildirim_tr": "**möchte** varsa **kommen** en sona gider: **Ich möchte lieber am Morgen kommen.**" }
         ]
       },
       {
@@ -446,7 +446,7 @@
         "accepted": ["Ja, Wasser trinken dürfen Sie.", "Ja, Wasser dürfen Sie trinken.", "Ja, das dürfen Sie. Aber essen darf man hier nicht.", "Ja, Wasser ist okay. Aber essen darf man hier nicht.", "Ja, Sie dürfen Wasser trinken.", "Ja, das dürfen Sie.", "Ja, Wasser trinken dürfen Sie hier."] },
       { "id": "m1:44:o8", "k": "guided_response", "situation_tr": "Şimdi senin ateşin var. Tabelaya göre ne yapman gerekiyor? Kayıt masasında Huber Hanım'a kendin söyle, sonra burada su içip içemeyeceğini sor.", "prompt_de": "Guten Morgen! Was kann ich für Sie tun?",
         "accepted": ["Ich habe Fieber. Darf ich hier Wasser trinken?", "Guten Morgen! Ich habe Fieber. Darf ich hier Wasser trinken?", "Frau Huber, ich habe Fieber. Darf ich hier Wasser trinken?", "Entschuldigung, ich habe Fieber. Darf ich hier Wasser trinken?", "Ich habe Fieber. Darf ich Wasser trinken?", "Guten Morgen, ich habe Fieber. Darf ich hier etwas Wasser trinken?"],
-        "why_tr": "Tabela **Haben Sie Fieber?** diye soruyor; sen cevabı kendin için kurarsın: **Ich habe Fieber.** İzin sorarken **Darf ich …?**" }
+        "why_tr": "Tabela **Haben Sie Fieber?** diye soruyor; sen cevabı kendin için kurarsın: **Ich habe Fieber.** İzin sorarken **Darf ich hier Wasser trinken?**" }
     ]
   },
   "gun_sinavi": {

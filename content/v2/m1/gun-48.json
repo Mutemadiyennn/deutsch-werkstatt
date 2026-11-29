@@ -312,10 +312,10 @@
         "secenekler": [
           { "de": "Nein, trink lieber Tee!", "tr": "Hayır, en iyisi çay iç!",
             "accepted": ["Nein, trink lieber Tee!", "Trink lieber Tee!", "Nein, trink lieber Wasser!", "Nein, trink lieber Tee oder Wasser!", "Lieber nicht. Trink Tee!"],
-            "sonraki": "n3b", "uygun": true, "geri_bildirim_tr": "Öğüdü **Trink …!** ile verdin." },
+            "sonraki": "n3b", "uygun": true, "geri_bildirim_tr": "Öğüdü **Trink lieber Tee!** diye verdin." },
           { "de": "Nein, trinkst du Tee!", "tr": "Hayır, çay iç!",
             "accepted": ["Nein, trinkst du Tee!", "Trinkst du lieber Tee!"],
-            "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Öğüt verirken **du** yok, fiil başta: **Trink Tee!**" }
+            "sonraki": "n3a", "uygun": false, "geri_bildirim_tr": "Öğüt verirken **du** söylenmez, **Trink** başa gelir: **Trink Tee!**" }
         ]
       },
       {
@@ -341,7 +341,7 @@
             "sonraki": "n3d", "uygun": true, "geri_bildirim_tr": "**Bescheid sagen** haber vermek." },
           { "de": "Ja, ich Derya Bescheid sage.", "tr": "Evet, Derya'ya haber veririm.",
             "accepted": ["Ja, ich Derya Bescheid sage.", "Ich Derya Bescheid sage."],
-            "sonraki": "n3c", "uygun": false, "geri_bildirim_tr": "Fiil ikinci yerde kalır: **Ich sage Derya Bescheid.**" }
+            "sonraki": "n3c", "uygun": false, "geri_bildirim_tr": "**sage** ikinci yerde kalır: **Ich sage Derya Bescheid.**" }
         ]
       },
       {
@@ -364,10 +364,10 @@
         "secenekler": [
           { "de": "Frag deinen Hausmeister!", "tr": "Apartman görevlisine sor!",
             "accepted": ["Frag deinen Hausmeister!", "Frag doch deinen Hausmeister!", "Frag den Hausmeister!", "Ohne Licht geht das nicht. Frag deinen Hausmeister!"],
-            "sonraki": "n3f", "uygun": true, "geri_bildirim_tr": "Öğüdü **Frag …!** ile verdin." },
+            "sonraki": "n3f", "uygun": true, "geri_bildirim_tr": "Öğüdü **Frag deinen Hausmeister!** diye verdin." },
           { "de": "Fragst du deinen Hausmeister!", "tr": "Apartman görevlisine sor!",
             "accepted": ["Fragst du deinen Hausmeister!", "Du fragst den Hausmeister!"],
-            "sonraki": "n3e", "uygun": false, "geri_bildirim_tr": "Öğüt verirken fiil başta: **Frag deinen Hausmeister!**" }
+            "sonraki": "n3e", "uygun": false, "geri_bildirim_tr": "Öğüt verirken **Frag** başa gelir: **Frag deinen Hausmeister!**" }
         ]
       },
       {
@@ -377,10 +377,10 @@
         "secenekler": [
           { "de": "Ja, ich kann gut kochen.", "tr": "Evet, iyi yemek yapabilirim.",
             "accepted": ["Ja, ich kann gut kochen.", "Ja, ich koche gern.", "Ja, ich kann gut kochen. Ich koche gern.", "Nein, ich kann nicht so gut kochen."],
-            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "İkinci fiil sonda: **Ich kann gut kochen.**" },
+            "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "**kochen** en sonda: **Ich kann gut kochen.**" },
           { "de": "Ja, ich kann kochen gut.", "tr": "Evet, iyi yemek yapabilirim.",
             "accepted": ["Ja, ich kann kochen gut.", "Ich kann kochen gut."],
-            "sonraki": "n3f", "uygun": false, "geri_bildirim_tr": "**kann** ile gelen ikinci fiil sona gider: **Ich kann gut kochen.**" }
+            "sonraki": "n3f", "uygun": false, "geri_bildirim_tr": "**kann** varsa **kochen** en sona gider: **Ich kann gut kochen.**" }
         ]
       },
       {

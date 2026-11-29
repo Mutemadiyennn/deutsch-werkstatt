@@ -385,7 +385,7 @@
         "secenekler": [
           { "de": "Nein, mir tut auch der Hals weh.", "tr": "Hayır, boğazım da ağrıyor.",
             "accepted": ["Nein, mir tut auch der Hals weh.", "Nein, auch der Hals tut mir weh.", "Mir tut auch der Hals weh.", "Nein, der Hals tut auch weh.", "Ja, nur der Kopf."],
-            "sonraki": "n4b", "uygun": true, "geri_bildirim_tr": "**Mir tut … weh** ile ağrıyan yeri söyledin." },
+            "sonraki": "n4b", "uygun": true, "geri_bildirim_tr": "Ağrıyan yeri **Mir tut der Hals weh** gibi söyledin." },
           { "de": "Nein, ich habe auch Hals weh.", "tr": "Hayır, boğazım da ağrıyor.",
             "accepted": ["Nein, ich habe auch Hals weh.", "Ich habe auch Hals weh.", "Ich habe Hals weh."],
             "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "Almancada **Mir tut der Hals weh** dersin." }
@@ -424,10 +424,10 @@
         "secenekler": [
           { "de": "Nein, ich esse nicht viel.", "tr": "Hayır, çok yemiyorum.",
             "accepted": ["Nein, ich esse nicht viel.", "Nein, nicht viel.", "Nein, ich esse nicht so viel.", "Ja, ich esse gut."],
-            "sonraki": "n4e", "uygun": true, "geri_bildirim_tr": "**nicht** fiilden sonra geldi." },
+            "sonraki": "n4e", "uygun": true, "geri_bildirim_tr": "**nicht** **esse**den sonra geldi." },
           { "de": "Nein, ich nicht esse viel.", "tr": "Hayır, çok yemiyorum.",
             "accepted": ["Nein, ich nicht esse viel.", "Ich nicht esse viel."],
-            "sonraki": "n4d", "uygun": false, "geri_bildirim_tr": "Fiil ikinci yerde: **Ich esse nicht viel.**" }
+            "sonraki": "n4d", "uygun": false, "geri_bildirim_tr": "**esse** ikinci yerde: **Ich esse nicht viel.**" }
         ]
       },
       {
@@ -513,7 +513,7 @@
         "accepted": ["Gute Besserung! Ich sage dem Chef Bescheid.", "Gute Besserung, Tobi! Ich sage dem Chef Bescheid.", "Hallo Tobi! Gute Besserung! Ich sage dem Chef Bescheid.", "Kein Problem, ich sage dem Chef Bescheid. Gute Besserung!", "Gute Besserung! Ich sage es dem Chef.", "Ich sage dem Chef Bescheid. Gute Besserung!", "Gute Besserung, Tobi! Ich sage es dem Chef.", "Gute Besserung! Ich habe dem Chef Bescheid gesagt."] },
       { "id": "m1:43:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin neyi olduğunu soruyor. Tobi mesajda kendinden söz ediyor; sen şefe onu anlat. İki şeyi tek seferde söyle: ateşi ne zamandan beri var ve neresi ağrıyor.", "prompt_de": "Was hat Tobi denn?",
         "accepted": ["Er hat seit gestern Fieber und der Hals tut ihm weh.", "Er hat seit gestern Fieber und sein Hals tut weh.", "Tobi hat seit gestern Fieber und sein Hals tut weh.", "Er hat seit gestern Fieber. Sein Hals tut weh.", "Er hat seit gestern Fieber. Der Hals tut ihm weh.", "Seit gestern hat er Fieber und sein Hals tut weh.", "Er hat seit gestern Fieber und Halsschmerzen.", "Tobi hat seit gestern Fieber. Sein Hals tut auch weh."],
-        "why_tr": "Tobi **Ich habe … mir tut der Hals weh** yazıyor. Başkası için **er hat** ve **sein Hals tut weh** dersin." },
+        "why_tr": "Tobi **Ich habe seit gestern Fieber, und mir tut der Hals weh** yazıyor. Başkası için **er hat** ve **sein Hals tut weh** dersin." },
       { "id": "m1:43:o8", "k": "guided_response", "situation_tr": "Bir iş arkadaşın Tobi'nin bugün gelip gelmeyeceğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Kommt Tobi heute?",
         "accepted": ["Nein, er bleibt heute zu Hause.", "Nein, Tobi ist krank. Er bleibt zu Hause.", "Nein, er ist krank.", "Nein, er kommt heute nicht. Er ist krank.", "Nein, Tobi bleibt heute zu Hause.", "Nein, er ist krank. Er bleibt zu Hause.", "Nein, er bleibt zu Hause. Er ist krank.", "Nein, heute nicht. Er ist krank."] }
     ]
