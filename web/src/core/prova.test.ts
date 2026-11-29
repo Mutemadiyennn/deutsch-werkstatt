@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Gun } from "@dw/shared";
-import { EN_COK_TEKRAR, YONLENDIRME_EN_COK, asgariBicim, kisaKalip, olumsuzDurum, duzeltmeDogrula, esdegerTutar, ipucuBasi, kelimeler, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, yonlendirmeDogrula, yzSecenekleri, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
+import { ADAY_EN_COK, EN_COK_TEKRAR, YONLENDIRME_EN_COK, adayEkle, adayNormal, kanitMi, asgariBicim, kisaKalip, onayRetBasMi, olumsuzDurum, duzeltmeDogrula, esdegerTutar, ipucuBasi, kelimeler, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, yonlendirmeDogrula, yzSecenekleri, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
 import { bilinenKelimeler, personalizeDeep } from "./persona.ts";
 import { kesinPaketi } from "../../../content/tools/kesin.ts";
 import POLICY from "../policy.json" with { type: "json" };
@@ -312,6 +312,33 @@ describe("Prova esnekliği: senaryo dışı cevap (PM kararı 7258436510 + #346 
     const r = rapor(p, [{ dugum: "n3", cevap: ornekler[1]!, secenek: 0, uygun: true, beyan: true, denetlenmedi: true }]);
     expect(r.iyi).not.toBe("Güzel."); expect(r.duzeltmeler).toEqual([]);
   });
+  it("PM kalıcı kararı md. 1 ve 4: YZ onayı (aynı anlam, yönlendirme) üretim kanıtı yazmaz; yalnız kabul listesiyle eşleşen uygun cevap yazar", () => {
+    expect(kanitMi({ dugum: "n3", cevap: "Ja, das geht.", secenek: 0, uygun: true })).toBe(true);
+    expect(kanitMi({ dugum: "n3", cevap: "Ja, Donnerstag passt mir.", secenek: 0, uygun: true, yz: true })).toBe(false);
+    expect(kanitMi({ dugum: "n3", cevap: ornekler[1]!, secenek: null, uygun: true, yz: true })).toBe(false);
+    expect(kanitMi({ dugum: "n3", cevap: "x", secenek: 0, uygun: true, beyan: true })).toBe(false);
+    expect(kanitMi({ dugum: "n3", cevap: "x", secenek: 0, uygun: true, beyan: true, denetlenmedi: true })).toBe(false);
+    expect(kanitMi({ dugum: "n3", cevap: "x", secenek: null, uygun: false, dogrusu: "Ja, Donnerstag um neun geht." })).toBe(false);
+    expect(kanitMi({ dugum: "n3", cevap: "Hallo!", secenek: 2, uygun: false })).toBe(false);
+    // rapor: YZ onaylı dalın geri bildirimi (hedef kalıp övgüsü) iyi şey olmaz
+    const r = rapor(p, [{ dugum: "n3", cevap: "Ja, Donnerstag passt mir.", secenek: 0, uygun: true, yz: true }]);
+    expect(r.iyi).not.toBe("Güzel."); expect(r.iyi).toContain("Ja, Donnerstag passt mir.");
+  });
+  it("PM kalıcı kararı md. 2: aday günlüğü — ad/profil/uzun sayı ayıklanır, aynı cevap sayılır, en çok 200 kayıt (en eskisi düşer)", () => {
+    expect(adayNormal("Ja, [Name], Donnerstag passt mir!")).toBe("ja {name} donnerstag passt mir");
+    expect(adayNormal("Ich wohne in […]. Meine Nummer ist 0171 3920047.")).toBe("ich wohne in {…} meine nummer ist {sayı} {sayı}");
+    expect(adayNormal("Um 15 Uhr.")).toBe("um 15 uhr");
+    let l = adayEkle([], "t:n3", 0, "ja passt", "2026-01-01T00:00:00Z");
+    l = adayEkle(l, "t:n3", 0, "ja passt", "2026-01-02T00:00:00Z");
+    expect(l).toEqual([{ dugum: "t:n3", secenek: 0, cevap: "ja passt", n: 2, son: "2026-01-02T00:00:00Z" }]);
+    expect(adayEkle(l, "t:n3", 1, "ja passt", "2026-01-03T00:00:00Z")).toHaveLength(2);
+    expect(adayEkle(l, "t:n3", 0, "", "2026-01-03T00:00:00Z")).toEqual(l);
+    expect(ADAY_EN_COK).toBe(200);
+    let b: ReturnType<typeof adayEkle> = [];
+    for (let i = 0; i < 205; i++) b = adayEkle(b, "t:n1", 0, `c${i}`, new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString());
+    expect(b).toHaveLength(200);
+    expect(b.some((x) => x.cevap === "c0")).toBe(false); expect(b.some((x) => x.cevap === "c204")).toBe(true);
+  });
   it("öğretilmiş kelimeler: kesin tablodan o güne kadar, çerçeve sözcükleri dahil (sonraki gün sayılmaz)", () => {
     const k = new Map([[1, { kartlar: ["lx:Freitag"] }], [3, { kartlar: ["lx:kommen"], cerceve: ["lx:das"] }]]);
     const lx = [{ id: "lx:Freitag", de: "Freitag" }, { id: "lx:kommen", de: "kommen", verb: { praesens3: "kommt" } }];
@@ -337,7 +364,8 @@ describe("Prova esnekliği: senaryo dışı cevap (PM kararı 7258436510 + #346 
       expect(yz(c.d, 0, "Kein Kuchen, danke.", c.k)).toEqual({ kind: "notr" });
     });
     it("kısa onaylar olumlu dalda YZ onayıyla geçer ('kein Problem' olumlu kalıp); olumsuz dala gitmez", () => {
-      const ornek: [number, string, number, number][] = [[1, "n2", 0, 1], [1, "n3", 0, -1], [5, "n3", 0, -1], [9, "n3", 0, -1]];
+      // yalnız onay/ret başlangıçlı biçimi olan dallar (P1-6); 9:n3 ("Gut, dann noch Kuchen" / "Echt? Das ist viel.") artık nötr
+      const ornek: [number, string, number, number][] = [[1, "n2", 0, 1], [1, "n3", 0, -1], [5, "n3", 0, -1]];
       for (const [day, id, olumlu, olumsuz] of ornek) {
         const { d, k } = dugum(day, id);
         for (const x of POLICY.prova.tutum.kisa_olumlu) {
@@ -360,32 +388,70 @@ describe("Prova esnekliği: senaryo dışı cevap (PM kararı 7258436510 + #346 
       expect(yz(n9.d, 1, "Nein, danke.", n9.k)).toEqual({ kind: "esdeger", i: 1 });
       expect(yz(n9.d, 0, "Nein, danke.", n9.k)).toEqual({ kind: "notr" });
     });
-    it("tarama: gerçek içerikteki bütün prova düğümlerinde her dalın kabul cevabı o dal için geçer, karşıt tutumlu dal için geçmez (0 çelişki)", () => {
-      let dal = 0, cevap = 0, karsit = 0;
+    it("tarama (P1-6 + PM kalıcı kararı md. 5): kendi dalı birini-dışarıda-bırak; karşıt ve yanlış dal 0 geçiş; kısa kalıp yalnız onay/ret dalında, doğru kutupta", () => {
+      let dal = 0, cevap = 0, gecer = 0, karsit = 0, yanlisDal = 0, kisaDeneme = 0, kisaGecer = 0;
       const kotu: string[] = [];
+      const kab = (x: { accepted: string[]; de: string }) => (x.accepted.length ? x.accepted : [x.de]);
+      const ayni = (x: string, y: string) => kelimeler(x).join(" ") === kelimeler(y).join(" ");
+      const kisalar = [...POLICY.prova.tutum.kisa_olumlu, ...POLICY.prova.tutum.kisa_olumsuz];
       for (const { day, p } of gercek) {
+        const k = gercekKume(day, p);
         for (const d of p.dugumler) {
-          const k = gercekKume(day, p), secenek = yzSecenekleri(d);
+          const secenek = yzSecenekleri(d);
           for (const { i } of secenek) {
             dal++;
-            const s = d.secenekler[i]!;
-            for (const a of s.accepted.length ? s.accepted : [s.de]) {
+            const s = d.secenekler[i]!, ks = kab(s);
+            for (const a of ks) {
+              // cevap kendi dalının listesinden ÇIKARILIR: kurallar tanımaz, YZ'nin "aynı anlam" dediği yeni bir doğru söyleniş gibi
+              const kalan = ks.filter((x) => !ayni(x, a));
+              if (!kalan.length) continue;
+              const d2 = { ...d, secenekler: d.secenekler.map((x, j) => (j === i ? { ...x, accepted: kalan, de: kalan[0]! } : x)) };
               cevap++;
-              if (!esdegerTutar(d, i, a, k)) kotu.push(`gün ${day} ${d.id}#${i} kendi dalında geçmedi: ${a}`);
+              if (esdegerTutar(d2, i, a, k)) gecer++;
               for (const { i: j } of secenek) {
                 if (j === i) continue;
                 const t = d.secenekler[j]!;
-                if ((t.accepted.length ? t.accepted : [t.de]).some((x) => olumsuzDurum(x) === olumsuzDurum(a))) continue;
-                karsit++;
-                if (esdegerTutar(d, j, a, k)) kotu.push(`gün ${day} ${d.id}#${i} → karşıt #${j} için geçti: ${a}`);
+                if (kab(t).some((x) => ayni(x, a))) continue;
+                const zit = !kab(t).some((x) => olumsuzDurum(x) === olumsuzDurum(a));
+                // aynı yere giden dal (eş anlamlı biçim) yanlış dal sayılmaz
+                if (!zit && t.sonraki === s.sonraki) continue;
+                if (zit) karsit++; else yanlisDal++;
+                if (esdegerTutar(d2, j, a, k)) kotu.push(`gün ${day} ${d.id}#${i} → ${zit ? "karşıt" : "yanlış"} #${j} için geçti: ${a}`);
               }
+            }
+            for (const x of kisalar) {
+              if (ks.some((y) => ayni(y, x))) continue;
+              kisaDeneme++;
+              if (!esdegerTutar(d, i, x, k)) continue;
+              kisaGecer++;
+              if (!ks.some((y) => onayRetBasMi(y) && olumsuzDurum(y) === kisaKalip(x))) kotu.push(`gün ${day} ${d.id}#${i} kısa kalıp onay/ret dalı olmadan ya da ters kutupta geçti: ${x}`);
             }
           }
         }
       }
-      console.log(`P1-5 tarama: ${gercek.length} prova, ${dal} dal, ${cevap} kabul cevabı, ${karsit} karşıt dal denemesi, ${kotu.length} çelişki`);
+      console.log(`P1-6 tarama: ${gercek.length} prova, ${dal} dal; kendi dalında (birini-dışarıda-bırak) ${gecer}/${cevap} (%${(100 * gecer / cevap).toFixed(1)}); karşıt dal ${karsit} deneme, yanlış dal (aynı tutum, başka yer) ${yanlisDal} deneme; kısa kalıp × dal ${kisaGecer}/${kisaDeneme} geçti; ${kotu.length} çelişki`);
       expect(kotu).toEqual([]);
-      expect(cevap).toBeGreaterThan(100); expect(karsit).toBeGreaterThan(0);
+      expect(cevap).toBeGreaterThan(3000); expect(karsit).toBeGreaterThan(100); expect(yanlisDal).toBeGreaterThan(100);
+      expect(gecer / cevap).toBeGreaterThan(0.93);
+    });
+    it("P1-6: 4. turun üç örneği — 7:n3 ve 3:n3'te 'Super.' ilerletmez; 9:n2'de 'Gerne.' 'Nein, danke. Nur das' dalına gitmez", () => {
+      const a = dugum(7, "n3"), b = dugum(3, "n3"), c = dugum(9, "n2");
+      for (const x of ["Super.", "Passt.", "Gerne.", "Ja, kein Problem.", "Perfekt."]) expect(yz(a.d, 0, x, a.k), `7:n3 ${x}`).toEqual({ kind: "notr" });
+      expect(yz(b.d, 0, "Super.", b.k)).toEqual({ kind: "notr" });
+      for (const x of ["Gerne.", "Ja, klar.", "Super."]) expect(yz(c.d, 1, x, c.k), `9:n2#1 ${x}`).toEqual({ kind: "notr" });
+      expect(yz(dugum(2, "n2").d, 0, "Super.", dugum(2, "n2").k)).toEqual({ kind: "notr" });
+      // "Nein, danke." olumsuz dalda geçer (dalın biçimi "Nein, …" ile başlıyor)
+      expect(yz(c.d, 1, "Nein, danke.", c.k)).toEqual({ kind: "esdeger", i: 1 });
+      expect(onayRetBasMi("Nein, danke. Nur das, bitte.")).toBe(true); expect(onayRetBasMi("Danke, nur das.")).toBe(false);
+      expect(onayRetBasMi("Kein Problem, gern.")).toBe(true); expect(onayRetBasMi("Jacke, bitte.")).toBe(false);
+    });
+    it("PM kalıcı kararı md. 3: YZ yanlış dalı seçerse cihaz dalı değiştirmez (rakibe özgü kelime ya da ayırmayan cevap → nötr)", () => {
+      const n2 = dugum(7, "n2");
+      // "krank" yalnız 2. dalda: 1. dala gidilmez; 2. dal için "krank" şart (ayırıcı kelime)
+      expect(yz(n2.d, 0, "Ich bin krank, ich will einen Termin.", n2.k)).toEqual({ kind: "notr" });
+      expect(yz(n2.d, 1, "Ich will einen Termin.", n2.k)).toEqual({ kind: "notr" });
+      expect(yz(n2.d, 1, "Ich bin krank, ich will einen Termin.", n2.k)).toEqual({ kind: "esdeger", i: 1 });
+      expect(yz(n2.d, 0, "Ich möchte bitte einen Termin.", n2.k)).toEqual({ kind: "esdeger", i: 0 });
     });
   });
 });

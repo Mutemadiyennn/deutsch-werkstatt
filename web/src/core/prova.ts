@@ -135,10 +135,12 @@ export const TANINMAYAN_SINIR = 2;
 export type YzKarari = { ok: boolean; match?: number | null; reason_tr?: string; redirect_de?: string; better_de?: string } | null;
 
 /**
- * Kuralların hiçbir seçenekle eşleştiremediği cevabın sonucu (PM üçlü karar):
- *  - esdeger: beklenenle aynı anlam ve doğru → düğüm DOĞRU sayılır, o seçeneğin dalına gidilir (kanıt düğümün hedefi için olumlu)
+ * Kuralların hiçbir seçenekle eşleştiremediği cevabın sonucu (PM üçlü karar; #346 4. tur PM KALICI kararı: YZ onayı ASLA üretim kanıtı
+ * yazmaz — üretim kanıtı yalnız kabul listesiyle eşleşen cevaba yazılır; YZ'nin yanlış onayı öğrenci modelini bozamaz):
+ *  - esdeger: YZ "aynı anlam" dedi ve cihaz içi dal denetimi (`esdegerTutar`) tuttu → konuşma o seçeneğin dalına ilerler, ekranda kısa
+ *    olumlu not ("Bunu da söyleyebilirsin."); kanıt YAZILMAZ (nötr), cevap yerel aday günlüğüne düşer (`adayEkle`)
  *  - yonlendir: Almancası doğru, niyet farklı → Türkçe kısa not + karakter düğümün sözünü yeniden söyler (YZ'nin yönlendirmesi
- *    yalnız izinli kelimelerle ve düğümün sözünü içeriyorsa); kanıt genel "doğru cümle", düğümün hedef kalıbı için DEĞİL
+ *    yalnız izinli kelimelerle ve düğümün sözünü içeriyorsa); kanıt YAZILMAZ (nötr)
  *  - yanlis: Almancası yanlış → yanlış + doğrusu (YZ düzeltmesi doğrulanırsa o, değilse senaryodaki doğru)
  *  - notr: denetlenemedi (YZ yok ya da YZ'nin esdeger/yonlendir kararı cihaz içi asgari denetimi geçmedi, P1-4) → kanıt yazılmaz; "Benimki de doğru" (D-097; kanıt yazmaz) ya da "Doğrusunu söyleyip geç" ile ilerlenir
  */
@@ -238,6 +240,9 @@ export function olumsuzDurum(s: string): boolean {
 }
 /** Kısa onay/ret kalıbıysa tutumu (true: olumsuz), değilse undefined */
 export const kisaKalip = (s: string): boolean | undefined => KISA_KALIP.get(sade2(s));
+/** Onay ya da ret sözcüğüyle başlayan biçim ("Ja, …", "Gern …", "Nein, …", "Leider …"; `policy.prova.tutum.onay_ret_bas`) */
+const ONAY_RET_BAS = TUTUM_POL.onay_ret_bas.map(sade2);
+export const onayRetBasMi = (s: string) => { const t = sade2(s); return ONAY_RET_BAS.some((w) => t === w || t.startsWith(`${w} `)); };
 const kabulBicimleri = (s: Dugum["secenekler"][number]) => (s.accepted.length ? s.accepted : [s.de]);
 /** Düğümün bütün metni (söz + seçeneklerin Almancası ve kabul biçimleri): cevabın "tanınan" kelimesi bunlarda ya da izinli kümede aranır */
 const dugumKelimeleri = (d: Dugum) => new Set([d.de, ...d.secenekler.flatMap((s) => [s.de, ...s.accepted])].flatMap((x) => kelimeler(x)));
@@ -255,12 +260,18 @@ export function asgariBicim(cevap: string, taninan: ReadonlySet<string>): boolea
 }
 
 /**
- * YZ'nin "aynı anlam" (`match`) kararının cihaz içi denetimi (PM P1-4, #346 3. tur P1-5):
- *  0. Cevap dalın kendi kabul biçimiyse geçer. Kısa onay/ret kalıbı (`policy.prova.tutum`, kapalı liste): yalnız tutum — seçilen dalın kabul biçimlerinden en az biri aynı tutumda
- *  1. Tutum (HER düğümde): cevabın olumsuzluk durumu seçilen dalın kabul biçimlerinden en az birininkiyle aynı
- *  2+4. `asgariBicim`
- *  3. İçerik bağı: cevapta dalın kabul biçimlerinden ya da izinli kümeden en az bir içerik kelimesi (işlev ve tutum sözcükleri sayılmaz);
- *     dalın kabul biçimi tek kelimeyse ya da evet/hayır düğümünde cevap yalnız "Ja."/"Nein." (+ işlev/tutum sözcükleri) ise tutum yeter.
+ * YZ'nin "aynı anlam" (`match`) kararının cihaz içi DAL SEÇİMİ denetimi (PM P1-4, #346 3. tur P1-5, 4. tur P1-6 + PM kalıcı kararı).
+ * Bu denetim yalnız hangi dala gidileceğini belirler; YZ onayı hiçbir durumda üretim kanıtı yazmaz (bkz. `Sapma`).
+ *  0. Cevap dalın kendi kabul biçimiyse geçer (kurallar zaten tanır; tarama bu adımı dışarıda bırakarak ölçer)
+ *  1. Kısa onay/ret kalıbı (`policy.prova.tutum`, kapalı liste) yalnız seçilen dalın kabul biçimlerinden en az biri bir onay ya da
+ *     ret sözcüğüyle başlıyorsa ve aynı tutumdaysa geçer (P1-6: "Super." → "Ich habe Fieber." geçmez; "Gerne." → "Danke, nur das." geçmez);
+ *     aksi hâlde içerik bağı aranır: kısa kalıp içerik taşımadığı için bağ kurulamaz, geçmez
+ *  2. Tutum (HER düğümde): cevabın olumsuzluk durumu seçilen dalın kabul biçimlerinden en az birininkiyle aynı
+ *  3. `asgariBicim` (dil + biçim)
+ *  4. İçerik bağı: cevapta dalın kabul biçimlerinden ya da izinli kümeden en az bir içerik kelimesi (işlev ve tutum sözcükleri sayılmaz);
+ *     dalın kabul biçimi tek kelimeyse tutum yeter; cevap yalnız "Ja."/"Nein." (+ işlev/tutum sözcükleri) ise yalnız onay/ret başlangıçlı dalda
+ *  5. Yanlış dal yok (`baskaDalYakin`): başka yere giden aynı tutumlu dala özgü kelime cevapta varsa ya da cevap seçilen dalı rakibinden
+ *     ayırmıyorsa geçmez; belirsizlikte nötr
  */
 export function esdegerTutar(d: Dugum, i: number, cevap: string, izinli: ReadonlySet<string>): boolean {
   const s = d.secenekler[i];
@@ -268,17 +279,52 @@ export function esdegerTutar(d: Dugum, i: number, cevap: string, izinli: Readonl
   const kabul = kabulBicimleri(s);
   // dalın kendi kabul biçimi (büyük-küçük harf ve noktalama dışında aynı): saat ("15:30?") ve yalnız işlev kelimeli kabul ("Und du?") da geçer
   if (kabul.some((x) => sade2(x) === sade2(cevap))) return true;
+  const icerik = (w: string) => !ISLEV_KELIME.has(w) && !TUTUM_SOZ.has(w) && /\p{L}{2,}/u.test(w);
+  const dalKelime = new Set(kabul.flatMap((x) => kelimeler(x)));
+  const k = kelimeler(cevap);
   const kisa = kisaKalip(cevap);
-  if (kisa !== undefined) return kabul.some((x) => olumsuzDurum(x) === kisa);
+  if (kisa !== undefined) {
+    // kısa kalıbın kelimeleri (super, gerne, klar, in Ordnung …) içerik taşımaz: onay/ret başlangıçlı dal yoksa içerik bağı kurulamaz → nötr
+    return kabul.some((x) => onayRetBasMi(x) && olumsuzDurum(x) === kisa);
+  }
   if (!asgariBicim(cevap, new Set([...izinli, ...dugumKelimeleri(d)]))) return false;
   const neg = olumsuzDurum(cevap);
   if (!kabul.some((x) => olumsuzDurum(x) === neg)) return false;
-  const k = kelimeler(cevap);
+  if (baskaDalYakin(d, i, k, neg)) return false;
   if (kabul.some((x) => kelimeler(x).length === 1)) return true;
-  const kutup = new Set(d.secenekler.filter((x, j) => x.uygun && !telafiMi(d, j)).flatMap((x) => kabulBicimleri(x).map(olumsuzDurum)));
-  if (kutup.size > 1 && k.every((w) => ISLEV_KELIME.has(w) || TUTUM_SOZ.has(w)) && k.some((w) => w === "ja" || w === "nein" || w === "nee" || w === "genau")) return true;
-  const kaynak = new Set([...izinli, ...kabul.flatMap((x) => kelimeler(x))]);
-  return k.some((w) => !ISLEV_KELIME.has(w) && !TUTUM_SOZ.has(w) && /\p{L}{2,}/u.test(w) && kaynak.has(w));
+  if (k.every((w) => ISLEV_KELIME.has(w) || TUTUM_SOZ.has(w)) && k.some((w) => w === "ja" || w === "nein" || w === "nee" || w === "genau"))
+    return kabul.some((x) => onayRetBasMi(x) && olumsuzDurum(x) === neg);
+  const kaynak = new Set([...izinli, ...dalKelime]);
+  return k.some((w) => icerik(w) && kaynak.has(w));
+}
+/** İlerleten (uygun, telafi olmayan) ve seçilen daldan başka yere giden dallar */
+const baskaYonler = (d: Dugum, i: number) => d.secenekler.map((x, j) => ({ x, j })).filter(({ x, j }) => j !== i && x.uygun && !telafiMi(d, j) && x.sonraki !== d.secenekler[i]!.sonraki);
+/**
+ * Yanlış dal denetimi (PM kalıcı kararı md. 3; belirsizlikte nötr). Rakip: başka yere giden ilerleten dal. Ayırıcı kelimeler: yalnız
+ * birinin kabul biçimlerinde geçen içerik kelimeleri ("danke" ayırır; öteki işlev ve tutum sözcükleri ayırmaz).
+ *  - cevapta rakibe özgü bir kelime varsa geçmez (tutumu ne olursa olsun: "Danke, nur das." → "Was kostet der Kuchen?" dalına gidilmez;
+ *    tutumu ayrı rakipte karşı tarafın sözündeki kelimeler bağlamdır, sayılmaz)
+ *  - rakibin cevapla aynı tutumda biçimi varsa (tutum ayırmıyorsa) cevap seçilen dala özgü bir kelime taşımalı; seçilen dalın ayırıcısı
+ *    biçimlerinin en az `ayirici_oran`ında geçen kelimelerdir (tek biçimdeki yan kelime ayırmaz). Seçilen dalın ayırıcısı yoksa
+ *    (rakip onu kapsayıp fazlasını istiyorsa) rakibe özgü kelimenin yokluğu yeter.
+ */
+const AYIRICI_ORAN = POLICY.prova.ayirici_oran;
+function baskaDalYakin(d: Dugum, i: number, k: string[], neg: boolean): boolean {
+  const baglam = new Set(kelimeler(d.de));
+  const ayir = (w: string) => w === "danke" || (!ISLEV_KELIME.has(w) && !TUTUM_SOZ.has(w));
+  const W = (j: number) => new Set(kabulBicimleri(d.secenekler[j]!).flatMap((x) => kelimeler(x).filter(ayir)));
+  const cevap = new Set(k.filter(ayir));
+  const wi = W(i);
+  const bic = kabulBicimleri(d.secenekler[i]!).map((y) => new Set(kelimeler(y).filter(ayir)));
+  return baskaYonler(d, i).some(({ x, j }) => {
+    const wc = W(j);
+    const ayniTutumlu = kabulBicimleri(x).some((y) => olumsuzDurum(y) === neg);
+    // tutumu ayrı rakipte karşı tarafın sözündeki kelime bağlamdır, ayırmaz ("Kein Kuchen, danke." → "Nein, danke" dalı)
+    if ([...wc].some((w) => !wi.has(w) && cevap.has(w) && (ayniTutumlu || !baglam.has(w)))) return true;
+    if (!ayniTutumlu) return false;
+    const ayirici = [...wi].filter((w) => !wc.has(w) && bic.filter((b) => b.has(w)).length >= AYIRICI_ORAN * bic.length);
+    return ayirici.length > 0 && !ayirici.some((w) => cevap.has(w));
+  });
 }
 
 /** `denetim`: cihaz içi denetimde kullanılan cevap (öğrencinin kendi adı çıkarılmış: "Ayşe" Türkçe harfi yüzünden düşmesin); varsayılan cevabın kendisi */
@@ -303,8 +349,8 @@ export function ipucuBasi(d: Dugum, n = POLICY.prova.ipucu_kelime): string {
   return t.length <= n ? t.join(" ") : `${t.slice(0, n).join(" ")} …`;
 }
 
-/** Provada olan bir adım: karşı tarafın düğümü, öğrencinin cevabı, sonuç. `yz`: senaryo dışı, YZ "doğru ve uygun" dedi (kanıt olumlu);
- *  `denetlenmedi`: senaryo dışı, denetlenemedi (kanıt yazılmaz) */
+/** Provada olan bir adım: karşı tarafın düğümü, öğrencinin cevabı, sonuç. `yz`: senaryo dışı, YZ onayıyla ilerlendi (aynı anlam ya da
+ *  yönlendirme; kanıt yazılmaz, PM kalıcı kararı); `denetlenmedi`: senaryo dışı, denetlenemedi (kanıt yazılmaz) */
 export interface Kayit { dugum: string; cevap: string; secenek: number | null; uygun: boolean; beyan?: boolean; dogrusu?: string; yz?: boolean; denetlenmedi?: boolean }
 
 /**
@@ -314,9 +360,9 @@ export interface Kayit { dugum: string; cevap: string; secenek: number | null; u
  */
 export function rapor(p: ProvaT, kayitlar: Kayit[]): { iyi: string; duzeltmeler: string[] } {
   const fb = (k: Kayit) => (k.secenek === null ? undefined : dugumBul(p, k.dugum)?.secenekler[k.secenek]?.geri_bildirim_tr);
-  const iyiK = kayitlar.find((k) => k.uygun && !k.beyan && !k.denetlenmedi && fb(k));
+  const iyiK = kayitlar.find((k) => kanitMi(k) && fb(k));
   const yzK = kayitlar.find((k) => k.yz && k.cevap);
-  const iyi = iyiK ? fb(iyiK)! : yzK ? `Konuşmada beklenmeyen ama doğru bir cümle kurdun: **${yzK.cevap}**`
+  const iyi = iyiK ? fb(iyiK)! : yzK ? `Senaryoda olmayan bir cümleyle de konuştun: **${yzK.cevap}**`
     : kayitlar.some((k) => k.uygun) ? "Konuşmayı sonuna kadar götürdün." : "Konuşmayı denedin; bir daha yaparsan daha kolay gelecek.";
   const d: string[] = [];
   for (const k of kayitlar) {
@@ -326,6 +372,32 @@ export function rapor(p: ProvaT, kayitlar: Kayit[]): { iyi: string; duzeltmeler:
     if (k.secenek === null && k.dogrusu) { const t = `**${k.cevap || "…"}** yerine şöyle diyebilirsin: **${k.dogrusu}**`; if (!d.includes(t)) d.push(t); }
   }
   return { iyi, duzeltmeler: d.slice(0, 3) };
+}
+
+/**
+ * Üretim kanıtı yazılır mı (PM kalıcı kararı md. 1, 4): yalnız kurallarla (kabul listesi) eşleşen uygun cevap. YZ onayı (aynı anlam,
+ * yönlendirme), beyan ("Benimki de doğru"), denetlenemeyen ve "Doğrusunu söyleyip geç" kanıt yazmaz.
+ */
+export const kanitMi = (k: Kayit) => k.uygun && !k.beyan && !k.denetlenmedi && !k.yz && !k.dogrusu && k.secenek !== null;
+
+/* ---------- Aday kabul günlüğü (PM kalıcı kararı md. 2) ---------- */
+/** YZ'nin onayladığı, kuralların tanımadığı söyleniş: içerik ekibi sık görülenleri kabul listesine ekler. Cihazda kalır, gönderilmez. */
+export interface Aday { dugum: string; secenek: number; cevap: string; n: number; son: string }
+export const ADAY_EN_COK = POLICY.prova.aday_en_cok;
+/**
+ * Cevabı günlük için sadeleştirir: öğrencinin adı `{name}`, profil değerleri `{…}`, 3+ basamaklı sayı `{sayı}` olur (kişisel bilgi
+ * ayıklanır; `redact` çıktısı verilir: ad "[Name]", profil "[…]"); küçük harf, noktalama yok.
+ */
+export function adayNormal(redakte: string): string {
+  const t = redakte.replace(/\[Name\]/g, " qqname ").replace(/\[…\]/g, " qqprofil ").replace(/\d{3,}/g, " qqsayi ").replace(/[[\]{}]/g, " ");
+  return kelimeler(t).join(" ").replace(/\bqqname\b/g, "{name}").replace(/\bqqprofil\b/g, "{…}").replace(/\bqqsayi\b/g, "{sayı}");
+}
+/** Günlüğe ekler: aynı düğüm + seçenek + cevap varsa sayaç artar; en çok `enCok` kayıt, en eski (son görülme) düşer */
+export function adayEkle(liste: readonly Aday[], dugum: string, secenek: number, cevap: string, at: string, enCok = ADAY_EN_COK): Aday[] {
+  if (!cevap) return [...liste];
+  const i = liste.findIndex((x) => x.dugum === dugum && x.secenek === secenek && x.cevap === cevap);
+  const yeni = i >= 0 ? liste.map((x, j) => (j === i ? { ...x, n: x.n + 1, son: at } : x)) : [...liste, { dugum, secenek, cevap, n: 1, son: at }];
+  return yeni.sort((a, b) => (a.son < b.son ? 1 : a.son > b.son ? -1 : 0)).slice(0, enCok);
 }
 
 /** Sonsuz döngü koruması: aynı düğüme dönüş en çok bu kadar; sonra uygun seçeneğin dalına geçilir */

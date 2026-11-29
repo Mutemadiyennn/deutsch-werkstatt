@@ -21,6 +21,8 @@ import { gunlerMetni, seciliUnite, uniteAdi } from "../core/kurs.ts";
 import { kabukBilgisi, kabukSatiri } from "../services/kabuk.ts";
 import { cihazSesleri, onSesler, sesYolu, sttYolu, taniOku } from "../services/speech.ts";
 import { almancaMi, KALITE_TR } from "../core/sesSec.ts";
+import { adayListesi } from "../services/provaAday.ts";
+import type { Aday } from "../core/prova.ts";
 
 const NOKTA_TR = ["anlıyorum", "söyleyebiliyorum", "kendiliğimden kullanıyorum"] as const;
 
@@ -136,6 +138,15 @@ function Tanilama() {
   const [, yenile] = useState(0);
   // sesler sonradan yüklenebilir (kabukta eklenti listesi): gelince yeniden çiz (inceleme #274 Ö-6)
   useEffect(() => { void kabukBilgisi().then((b) => setKabuk(kabukSatiri(b)), () => {}); return onSesler(() => yenile((n) => n + 1)); }, []);
+  // PM kalıcı kararı md. 2: provada YZ'nin onayladığı, senaryoda olmayan söyleyişler (cihazda; yalnız buradan dışa aktarılır)
+  const [adaylar, setAdaylar] = useState<Aday[]>([]);
+  useEffect(() => { void adayListesi().then(setAdaylar, () => {}); }, []);
+  const adayIndir = () => {
+    const sirali = [...adaylar].sort((a, b) => b.n - a.n);
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ tur: "prova-aday", liste: sirali }, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a"); a.href = url; a.download = "prova-adaylari.json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const t = taniOku(), yol = sesYolu();
   const sesler = cihazSesleri().filter(almancaMi).map((v) => `${v.name} (${KALITE_TR(v)})`);
   return (
@@ -144,7 +155,9 @@ function Tanilama() {
       <p class="tiny" data-test="tani-satir">{kabuk}<br />
         Ses yolu: {yol} · Almanca sesler ({sesler.length}): {sesler.join(", ") || "yok"}<br />
         Son sahne: {t.sahne ?? "henüz yok"}<br />
-        Tanıma: {sttYolu()} · son hata: {t.hata ?? "yok"}</p>
+        Tanıma: {sttYolu()} · son hata: {t.hata ?? "yok"}<br />
+        Provada senaryoda olmayan cevaplar: <span data-test="aday-sayi">{adaylar.length}</span></p>
+      {adaylar.length > 0 && <button class="btn sm" data-test="aday-indir" onClick={adayIndir}>Bu listeyi indir</button>}
     </details>
   );
 }
