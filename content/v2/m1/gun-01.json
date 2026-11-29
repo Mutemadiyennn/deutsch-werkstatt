@@ -1944,21 +1944,7 @@
      1
     ]
    },
-   {
-    "id": "m1:01:o3",
-    "kind": "detail",
-    "q_tr": "Çarşamba günü Ioana'ya uyuyor mu?",
-    "opts": [
-     "Evet, uyuyor",
-     "Hayır, uymuyor",
-     "Mesajda yazmıyor"
-    ],
-    "ans": 1,
-    "kanit": [
-     1,
-     2
-    ]
-   },
+   {"id": "m1:01:o3", "k": "guided_response", "situation_tr": "Ioana soruyor: çarşamba sana uyuyor mu? Hayır de, sonra cumayı sor.", "prompt_de": "Geht Mittwoch?", "accepted": ["Nein, Mittwoch geht nicht. Geht Freitag?", "Mittwoch geht nicht. Freitag?", "Nein, Mittwoch geht nicht.", "Nein. Geht Freitag?"], "why_tr": "Olmuyorsa **geht nicht**. Soruda **geht** başta: **Geht Freitag?**"},
    {
     "id": "m1:01:o4",
     "kind": "detail",

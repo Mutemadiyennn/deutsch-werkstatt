@@ -1923,7 +1923,7 @@
        "Ja, gut.",
        "Ist gut.",
        "Ja, das ist gut.",
-       "Ja, danke."
+       "Ja, danke.", "Ja, passt gut.", "Passt gut.", "Ja, das passt sehr gut.", "Ja, gern."
       ],
       "sonraki": "n5",
       "uygun": true,
@@ -2146,20 +2146,7 @@
      1
     ]
    },
-   {
-    "id": "m1:05:o4",
-    "kind": "detail",
-    "q_tr": "Cuma saat on beşte gidebilir misin?",
-    "opts": [
-     "Hayır, cuma on ikiye kadar açık",
-     "Evet, akşama kadar açık",
-     "Evet, on sekize kadar açık"
-    ],
-    "ans": 0,
-    "kanit": [
-     3
-    ]
-   },
+   {"id": "m1:05:o4", "k": "guided_response", "situation_tr": "Ioana soruyor: cuma saat on beşte muayenehane açık mı? Hayır de, kaça kadar açık olduğunu söyle.", "prompt_de": "Ist die Praxis am Freitag um fünfzehn Uhr offen?", "accepted": ["Nein, am Freitag nur bis zwölf Uhr.", "Nein, nur bis zwölf.", "Nein, am Freitag ist sie nur bis zwölf Uhr offen.", "Nein, am Freitag nur bis zwölf."], "why_tr": "Cuma yalnız on ikiye kadar: **nur bis zwölf**."},
    {
     "id": "m1:05:o5",
     "kind": "detail",
