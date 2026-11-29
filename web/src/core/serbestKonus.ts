@@ -75,7 +75,9 @@ export function gizle(metin: string, p: ProfilDegerleri, k?: SerbestKonus): stri
     for (const h of k.hedefler) if (h.yuva) for (const kp of h.kaliplar) for (const m of kalipEslesmeleri(metin, kp))
       for (const y of m.yuva) for (const w of y.split(/\s+/)) { if (ARTIKEL.has(w)) continue; if (sabit.has(w)) break; if (w.length >= 2 && !/^\d+$/.test(w)) maske(w); }
   }
-  return cerceveGizle(out).replace(/\[Name\]/g, "[…]");
+  // maddenin sorusu ve kalıpları içeriktir: oradaki sözcükler (kurgu yer "Wendlfing", karakter adı) kişisel sayılmaz (inceleme #309 2. tur)
+  const koru = k ? [k.soru_de ?? "", ...k.hedefler.flatMap((h) => h.kaliplar)] : [];
+  return cerceveGizle(out, koru).replace(/\[Name\]/g, "[…]");
 }
 /** Yapay zekânın cevabındaki maske ekranda çıplak görünmez */
 export const maskesiz = (s: string) => s.replace(/\s*\[…\]/g, " …").replace(/\[Name\]/g, "…");

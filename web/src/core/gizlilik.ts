@@ -24,7 +24,8 @@ const DUR = kume(`ich du er sie es wir ihr ihnen mich mir dich dir uns und aber 
   jetzt hier heute auch schon noch nicht gern gerne sehr so ja nein danke bitte wo woher wie was wann wer geboren kein keine keinen`);
 /** zaman sözcükleri: yer/ad yuvasına girmez ("in Rosenheim am Montag", "im Mai") */
 const ZAMAN = kume(`montag dienstag mittwoch donnerstag freitag samstag sonntag wochenende januar februar maerz april mai juni juli august september oktober
-  november dezember morgen abend nacht mittag vormittag nachmittag uhr jahr jahren jahre woche wochen monat monaten tag tagen zeit moment`);
+  november dezember morgen abend nacht mittag vormittag nachmittag uhr jahr jahren jahre woche wochen monat monaten tag tagen zeit moment
+  minute minuten stunde stunden sekunden mal euro cent prozent kilo meter`);
 /** yuvanın içinde geçilir, maskelenmez */
 const GEC = kume("der die das dem den des ein eine einer einem einen herr frau");
 /** sözlük yüklenmeden de kişisel sayılmayan sık adlar/sıfatlar (inceleme #309 P2-1) */
@@ -47,10 +48,14 @@ const AILE = kume("verheiratet ledig geschieden verwitwet getrennt");
 /** aile bireyi: "Meine Frau heißt …", "Mein Sohn ist Emre" */
 const AKRABA = "frau|mann|sohn|tochter|mutter|vater|bruder|schwester|kind|freund|freundin|partner|partnerin|oma|opa|onkel|tante|cousin|cousine|eltern|kinder|ehefrau|ehemann";
 /** oturma/çalışma/köken fiilleri: cümlede varsa yer taraması yapılır */
-const YER_FIIL = kume("wohne wohnt wohnen lebe lebt leben arbeite arbeitet arbeiten komme kommt kommen stamme stammt geboren studiere studiert wohnte lebte arbeitete");
+const YER_FIIL = kume("wohne wohnt wohnen lebe lebt leben arbeite arbeitet arbeiten komme kommt kommen stamme stammt geboren studiere studiert wohnte lebte arbeitete gehe geht gehen");
+/** "ich bin aus X" (içerikte öğretilen kalıp): `aus` önünde `bin/ist/sind` da yer sinyali (inceleme #309 2. tur) */
+const AUS_FIIL = kume("bin bist ist sind");
 const YER_EDAT = kume("in aus bei von");
 /** artikelle söylenen ülkeler (kapalı küme): "aus der Türkei", "im Irak" */
-const ARTIKELLI_ULKE = kume("tuerkei schweiz ukraine slowakei mongolei usa niederlanden niederlande irak iran libanon sudan jemen kongo tschechei philippinen vereinigten emiraten");
+/** ülke anahtarı: umlautlu, ue/oe/ae'li ve umlautsuz yazım aynı ("Türkei", "Tuerkei", "turkei") */
+const ulkeAnahtar = (n: string) => n.replace(/ue/g, "u").replace(/oe/g, "o").replace(/ae/g, "a");
+const ARTIKELLI_ULKE = new Set([...kume("tuerkei schweiz ukraine slowakei mongolei usa niederlanden niederlande irak iran libanon sudan jemen kongo tschechei philippinen vereinigten emiraten")].map(ulkeAnahtar));
 const SOKAK = /(strasse|str|weg|gasse|platz|allee|ring|damm|ufer|chaussee)$/;
 const SAYI_SOZ = /^(null|eins?|zwei|zwo|drei|vier|fuenf|sechs|sieben|acht|neun|zehn|elf|zwoelf|(drei|vier|fuenf|sech|sieb|acht|neun)zehn|((ein|zwei|drei|vier|fuenf|sechs|sieben|acht|neun)und)?(zwanzig|dreissig|vierzig|fuenfzig|sechzig|siebzig|achtzig|neunzig)|hundert)$/;
 const sayiMi = (n: string) => /^\d+$/.test(n) || SAYI_SOZ.test(n);
@@ -71,7 +76,7 @@ const CERCEVELER: Cerceve[] = [
   c("meine heimat ist ___"), c("mein heimatland ist ___"), c("aus ___ komme|komm"),
   c("meine adresse ist ___", 6), c("meine telefonnummer|handynummer|nummer ist ___", 12, { sayi: true }),
   // yaş
-  c("ich|er|sie bin|ist|werde|wird ___ jahre", 1), c(`mein|meine ${AKRABA} ist|wird ___ jahre`, 1),
+  c("ich|er|sie|und bin|ist|werde|wird ___ jahre", 1), c(`mein|meine ${AKRABA} ist|wird ___ jahre`, 1),
   // meslek
   c("arbeite|arbeitet ~ als ___"), c("ich bin ___ von beruf"), c("mein beruf ist ___"), c("von beruf bin ich ___"), c("ausbildung als ___"),
   // diller, hobi (liste boyunca)
@@ -140,7 +145,9 @@ function esle(ts: Tok[], i: number, f: Cerceve, koru: ReadonlySet<string>, kucuk
         if (gec.has(t.n) || koru.has(t.n)) continue;
         if (f.genelGec && genelMi(t.n)) { if (!yuva.length) return null; break; }
         if (f.sayi && !sayiMi(t.n)) break;
-        if (!yuva.length && f.buyuk && !kucuk && !/^\p{Lu}/u.test(t.ham) && !sayiMi(t.n)) break;
+        // özel ad yuvası sayı almaz (yaş ayrı kuralda, sonrası sınır şartıyla: "Ich bin 10 Minuten zu spät" yaş değil)
+        if (f.buyuk && sayiMi(t.n)) break;
+        if (!yuva.length && f.buyuk && !kucuk && !/^\p{Lu}/u.test(t.ham)) break;
         if (yuva.length >= f.max && !f.liste) break;
         yuva.push(x);
       }
@@ -162,10 +169,11 @@ function yerTara(ts: Tok[], koru: ReadonlySet<string>, maske: Set<number>) {
     if (i < ts.length && !(i > bas && ts[i]!.son_)) continue;
     const cm = ts.slice(bas, i).map((t, q) => ({ t, x: bas + q }));
     bas = i;
-    if (!cm.some(({ t }) => YER_FIIL.has(t.n))) continue;
+    const fiil = cm.some(({ t }) => YER_FIIL.has(t.n));
     for (let q = 0; q < cm.length; q++) {
       const e = cm[q]!.t.n;
       if (!YER_EDAT.has(e) && e !== "im") continue;
+      if (!fiil && !(e === "aus" && q > 0 && AUS_FIIL.has(cm[q - 1]!.t.n))) continue;
       let r = q + 1;
       const ilk = cm[r];
       if (!ilk || ilk.t.maske) continue;
@@ -173,7 +181,7 @@ function yerTara(ts: Tok[], koru: ReadonlySet<string>, maske: Set<number>) {
         if (e !== "im") r++;
         const ad = cm[r];
         if (!ad || ad.t.maske) continue;
-        if (ARTIKELLI_ULKE.has(ad.t.n)) { maske.add(ad.x); continue; }
+        if (ARTIKELLI_ULKE.has(ulkeAnahtar(ad.t.n))) { maske.add(ad.x); continue; }
         if (SOKAK.test(ad.t.n) && !/^(strasse|str|weg|gasse|platz|allee|ring|damm|ufer)$/.test(ad.t.n)) { maske.add(ad.x); const no = cm[r + 1]; if (no && /^\d+[a-z]?$/.test(no.t.n) && !no.t.sinir) maske.add(no.x); }
         continue;
       }
@@ -214,6 +222,7 @@ export function cerceveGizle(metin: string, koru: Iterable<string> = []): string
     for (const f of CERCEVELER) for (const x of esle(ts, i, f, ks, kucuk) ?? []) maske.add(x);
   }
   // Jahre'siz yaş: "Ich bin 35." / "er ist sieben" / "Mein Sohn ist sieben" (sayıdan sonra sınır, "und" ya da metin sonu)
+  // sonrası zaman/ölçü sözcüğüyse yaş değil ("Ich bin 10 Minuten zu spät")
   const sonMu = (x: number) => x >= ts.length || ts[x]!.sinir || ts[x]!.n === "und";
   for (let i = 0; i + 2 < ts.length; i++) {
     const [a, b, s] = [ts[i]!, ts[i + 1]!, ts[i + 2]!];

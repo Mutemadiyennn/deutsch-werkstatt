@@ -40,6 +40,16 @@ const MASKELENMELI: [string, string][] = [
   ["ich komme aus dem irak", "ich komme aus dem […]"],
   ["Ich lebe im Irak.", "Ich lebe im […]."],
   ["Meine Heimat ist Anatolien.", "Meine Heimat ist […]."],
+  // inceleme #309 2. tur: "bin aus", umlautsuz ülke, noktalamasız uzun döküm
+  ["Ich bin aus Polen.", "Ich bin aus […]."],
+  ["ich bin aus izmir", "ich bin aus […]"],
+  ["Ich bin aus İzmir.", "Ich bin aus […]."],
+  ["Ich bin aus der Türkei.", "Ich bin aus der […]."],
+  ["ich komme aus der turkei", "ich komme aus der […]"],
+  ["Ich komme aus den USA.", "Ich komme aus den […]."],
+  ["ich heisse ali ich komme aus der turkei ich wohne in rosenheim", "ich heisse […] ich komme aus der […] ich wohne in […]"],
+  ["Mein Sohn heißt Emre und ist sieben Jahre alt.", "Mein Sohn heißt […] und ist […] Jahre alt."],
+  ["Meine Tochter geht in die Schule in Rosenheim.", "Meine Tochter geht in die Schule in […]."],
   // şehir, adres, posta kodu
   ["Ich lebe in Bad Aibling.", "Ich lebe in […]."],
   ["Ich wohne seit drei Jahren in Traunstein.", "Ich wohne seit drei Jahren in […]."],
@@ -96,7 +106,7 @@ const MASKELENMEMELI = [
   "Ich bin seit drei Wochen hier.", "Ich wohne seit zwei Jahren hier.", "Ich habe keine Kinder.", "Es ist sieben Uhr.", "Ich nehme zwei Brötchen.",
   "Ich spreche Deutsch und Englisch.", "Mein Sohn ist krank.", "Meine Frau ist müde.", "Ich bin hier.", "Ich bin fertig.", "Und Sie?", "Danke schön!",
   "Ich komme mit dem Bus.", "Ich komme aus dem Kurs.", "Ich wohne in der Stadt.", "Ich arbeite im Büro.", "Ich wohne im Zentrum.",
-  "Ich heiße [Name]. Ich wohne in […]."
+  "Ich heiße [Name]. Ich wohne in […].", "Ich bin 10 Minuten zu spät.", "Ich bin zwei Stunden hier.", "Ich gehe in die Stadt.", "Ich bin aus dem Haus."
 ];
 
 describe("kişisel bilgi kuralları (maddeden bağımsız): maskelenmeli", () => {

@@ -75,6 +75,10 @@ describe("profil yuvaları (karar 2)", () => {
     });
     expect(gizle("ich wohne in Rosenheim im Mai habe ich Geburtstag", {}, tatil)).toBe("ich wohne in […] im Mai habe ich Geburtstag");
     expect(gizle("Ich heiße Elif, ich arbeite als Köchin. Im Mai habe ich Urlaub.", {}, tatil)).toBe("Ich heiße […], ich arbeite als […]. Im Mai habe ich Urlaub.");
+    // maddenin sorusundaki kurgu yer kişisel değildir; öğrencinin gerçek şehri gizlenir (inceleme #309 2. tur)
+    const soru = SerbestKonus.parse({ ...tatil, soru_de: "Wohnen Sie auch in Wendlfing?" });
+    expect(gizle("Ja, ich wohne auch in Wendlfing.", {}, soru)).toBe("Ja, ich wohne auch in Wendlfing.");
+    expect(gizle("Nein, ich wohne in Rosenheim.", {}, soru)).toBe("Nein, ich wohne in […].");
   });
   it("kume yer tutucusu profil yuvalarının hepsini ad yeri sayar (sözcük sayılmaz)", () => {
     for (const y of PROFIL_YUVALARI) expect(toks(`Ich komme aus {${y}}.`)).toEqual(["ich", "komme", "aus"]);
