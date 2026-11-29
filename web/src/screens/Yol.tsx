@@ -264,6 +264,9 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
                   ? <span data-test="next-activity" data-m1="1" data-seans={4}><a class="dugum" href={plan.sonraki!.href} aria-label="Kaldığın yerden sür: Gün sonu" aria-current="step" data-test="m1-devam" onClick={onBasla}><span class="dugum-yuz"><DugumSimge tur="gunsonu" /></span></a><span class="sr-only">{`${g.day}. gün · Gün sonu`}</span></span>
                   : hs && g.bitti && testAcik(gh)
                   ? <a class="dugum" href={testAdresi(gh)} data-test={`hafta-sonu-${gh}`} aria-label={`${gh}. hafta sonu testi${plan.sonuclar.get(gh) ? `: ${plan.sonuclar.get(gh)!.dogru}/${plan.sonuclar.get(gh)!.toplam}` : ""}`}><span class="dugum-yuz"><DugumSimge tur={son} /></span>{plan.sonuclar.get(gh) && <span class="dugum-onay" aria-hidden="true"><Icon name="check" size={14} stroke={3} /></span>}</a>
+                  // PM-191 md. 1: kapanmış günün "Gün sonu" ucu da dokunulur ve tiklidir (günün özeti: Rehber); kilitli uç dokunulmaz
+                  : !hs && g.bitti
+                  ? <a class="dugum" href={`#/rehber/${g.day}`} data-test="gun-sonu-tamam" aria-label={`${g.day}. gün tamam: günün özeti`}><span class="dugum-yuz"><DugumSimge tur={son} /></span><span class="dugum-onay" aria-hidden="true"><Icon name="check" size={14} stroke={3} /></span></a>
                   : <span class="dugum" role="img" aria-label={hs ? `Hafta sonu ${g.bitti ? "tamam" : "kilitli"}` : `Gün sonu ${g.bitti ? "tamam" : "kilitli"}`}><span class="dugum-yuz"><DugumSimge tur={son} /></span></span>}
                 <span class="dugum-ad tiny">{hs ? (plan.sonuclar.get(gh) ? `Hafta sonu · ${plan.sonuclar.get(gh)!.dogru}/${plan.sonuclar.get(gh)!.toplam}` : g.bitti && testAcik(gh) ? "Hafta sonu testi" : "Hafta sonu") : "Gün sonu"}</span>
               </li>);
