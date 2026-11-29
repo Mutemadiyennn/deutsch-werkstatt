@@ -39,6 +39,14 @@ cp -r "$G/dist" "$G/dist2"; rm "$G/dist2/assets/dep-b.js"
 t "bağlı JS derlemede yok: açık hata, çıkış 1" 1 'dep-b.js derleme çıktısında yok' -- \
   env DW_PAKET_ONCEKI_DEPO="file://$R" bash "$d/paket-olc.sh" "$G/dist2"
 
+# KAPI günlüğü stdout+stderr birleşik tutar (inceleme #348 P2-5): ölçülemedi durumunda ilk "^paket: toplam " satırı boyut satırıdır,
+# "^paket: " ile başlayan başka satır yoktur (gerekçe "paket-notu: …" önekiyle gelir)
+b=$(env DW_PAKET_ONCEKI_DEPO="file://$G/yok" bash "$d/paket-olc.sh" "$G/dist" 2>&1); c=$?
+ilk=$(printf '%s\n' "$b" | grep -m1 -E '^paket: toplam ' || true); say=$(printf '%s\n' "$b" | grep -cE '^paket: ' || true)
+if [ "$c" = 0 ] && printf '%s' "$ilk" | grep -qE '^paket: toplam [0-9]+ bayt gzip \(önceki: ölçülemedi\), ilk açılış [0-9]+$' && [ "$say" = 1 ] \
+   && printf '%s\n' "$b" | grep -qE '^paket-notu: önceki ölçülemedi: '; then echo "✓ birleşik çıktı: ilk 'paket: toplam' boyut satırı, başka 'paket: ' satırı yok"
+else echo "✗ birleşik çıktı (çıkış $c, 'paket: ' satırı $say): $b"; h=1; fi
+
 # ortak depoda .git/shallow oluşmaz (tam depo kopyası içinden koşulur; önceki = varsayılan origin)
 git init -q -b main "$G/ortak" && git -C "$G/ortak" commit -q --allow-empty -m a && git -C "$G/ortak" remote add origin "file://$(sahte "" ortak)"
 (cd "$G/ortak" && bash "$d/paket-olc.sh" "$G/dist" >/dev/null 2>&1)

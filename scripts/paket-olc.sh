@@ -5,7 +5,8 @@
 #   paket: toplam X bayt gzip (önceki Y, fark ±N), ilk açılış Z (önceki Y2, fark ±N2)
 # "önceki" = yayındaki v2 (gh-pages/v2, sw-assets.json'daki JS dosyaları). Ölçülemezse (ağ yok, dal yok, yayın ağacı tutarsız)
 #   paket: toplam X bayt gzip (önceki: ölçülemedi), ilk açılış Z
-# ve gerekçe stderr'e yazılır; çıkış yine 0 (inceleme #348 P1-1: "önceki" hiçbir zaman KAPI'yı düşürmez).
+# ve gerekçe stderr'e "paket-notu: önceki ölçülemedi: …" diye yazılır (öneki "paket: " değil: KAPI günlüğü stdout+stderr birleşik,
+# kapi.sh yalnız "^paket: toplam " satırını alır; inceleme #348 P2-5); çıkış yine 0 (inceleme #348 P1-1: "önceki" hiçbir zaman KAPI'yı düşürmez).
 # gzip -9n: dosya adı ve zaman damgası başlığa girmez (yerel dosya ile git show akışı aynı ölçülür).
 # İlk açılış = index.html'in bağladığı JS (giriş parçası + modulepreload; D-126 md. 1). Toplam = bütün JS parçaları.
 # Boyut yüzünden hiçbir zaman düşmez. Yalnız derleme çıktısı ölçülemezse (dizin/index.html yok, JS yok, bağlı JS dosyası yok) 1 ile
@@ -56,7 +57,7 @@ onceki() {
   done
   [ "$OT" -gt 0 ] || { NEDEN="sw-assets.json JS listelemiyor"; return 1; }
 }
-if ! onceki; then OI=""; OT=""; echo "paket: önceki ölçülemedi: ${NEDEN:-bilinmeyen neden}" >&2; fi
+if ! onceki; then OI=""; OT=""; echo "paket-notu: önceki ölçülemedi: ${NEDEN:-bilinmeyen neden}" >&2; fi
 
 fark() { local d=$(($1 - $2)); [ "$d" -ge 0 ] && echo "+$d" || echo "$d"; }
 if [ -n "$OT" ]; then

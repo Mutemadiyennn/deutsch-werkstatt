@@ -155,8 +155,8 @@ kos() {          # kos <ad> <komut> [cihaz]
        if [ -n "$cihaz" ]; then export E2E_BROWSER=webkit E2E_DEVICE="$cihaz"; fi
        bash --noprofile --norc -eo pipefail -c "$komut" ) </dev/null >"$log" 2>&1; then
     sonuc="geçti"
-    # D-130: paket boyutu rapordur; scripts/paket-olc.sh'in "paket: …" satırı geçen adımın notuna (→ [KAPI] yorumu) girer
-    not=$(grep -m1 -E '^paket: ' "$log" || true)
+    # D-130: paket boyutu rapordur; scripts/paket-olc.sh'in "paket: toplam …" boyut satırı geçen adımın notuna (→ [KAPI] yorumu) girer
+    not=$(grep -m1 -E '^paket: toplam ' "$log" || true)  # yalnız boyut satırı; gerekçe "paket-notu: …" (inceleme #348 P2-5)
     # medya boyutu da (içerik derlemesinin ilk satırı = yayın paketi; inceleme #348 öneri 7)
     m=$(grep -m1 -E '^paket medyası: ' "$log" || true); [ -n "$m" ] && not="${not:+$not · }$m"
   else
