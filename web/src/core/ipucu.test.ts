@@ -32,4 +32,10 @@ describe("yapboz taşı ipucu: tek kısa anlam, cümleye göre (PM 7055715440 md
     expect(cerceveIpucu(s, tek.de)).toBe(ilkAnlam(tek.tr));
     for (const l of c.lexemes.filter((x) => x.card === false)) expect(cerceveIpucu(s, l.de)).not.toContain(" / ");
   });
+  it("cümle başındaki 'Sie' + 3. tekil fiil 'o'; 'Sie' + çoğul fiil Türkçeye göre 'siz' ya da 'onlar'", () => {
+    expect(cerceveIpucu(s, "Sie", { de: "Sie ist Mutter von zwei Kindern.", tr: "İki çocuk annesi." }, true)).toBe("o");
+    expect(cerceveIpucu(s, "Sie", { de: "Sie arbeitet im Krankenhaus.", tr: "Hastanede çalışıyor." }, true)).toBe("o");
+    expect(cerceveIpucu(s, "Sie", { de: "Sie kommen aus der Türkei.", tr: "Türkiye'densiniz." }, true)).toBe("siz");
+    expect(cerceveIpucu(s, "Sie", { de: "Sie wohnen in München.", tr: "Onlar Münih'te oturuyor." }, true)).toBe("onlar");
+  });
 });

@@ -41,6 +41,16 @@ export function cerceveIpucu(s: CerceveSozluk, sozcuk: string, cumle?: { de: str
     adaylar = basta ? [...new Set([...adaylar, ...k])] : w === w.toLowerCase() ? k.filter((l) => l.de === l.de.toLowerCase()) : k;
   }
   if (!adaylar.length) return undefined;
+  // cümle başındaki "Sie": fiil çekimi karar verir (inceleme takibi: "Sie ist Mutter…" → "o", 84 cümle "siz" gösteriyordu).
+  // 3. tekil çekim (ist, hat, -t ile biten; -en değil) → küçük "sie" (o); "sind"/-en → Türkçede "-siniz/-sınız" geçiyorsa "siz", "onlar" ya da -ler/-lar geçiyorsa "onlar"
+  if (basta && cumle && w.toLowerCase() === "sie" && adaylar.length > 1) {
+    const ws = sade(cumle.de).split(" "), i = ws.indexOf("sie"), f = i >= 0 ? ws[i + 1] ?? "" : "";
+    const kucuk = adaylar.find((l) => l.de === "sie"), buyuk = adaylar.find((l) => l.de === "Sie");
+    const tr = cumle.tr.toLocaleLowerCase("tr");
+    if (kucuk && /^(ist|hat|war|wird|kann|muss|will|soll|darf|mag|möchte|weiß)$|t$/.test(f)) return anlamlar(kucuk.tr).find((a) => a === "o") ?? ilkAnlam(kucuk.tr);
+    if (buyuk && /(siniz|sınız|sunuz|sünüz|\bsiz\b|\bsize\b|\bsizi\b|\bsizin\b)/.test(tr)) return ilkAnlam(buyuk.tr);
+    if (kucuk && /(\bonlar|ler\b|lar\b)/.test(tr)) return anlamlar(kucuk.tr).find((a) => a === "onlar") ?? ilkAnlam(kucuk.tr);
+  }
   if (cumle) {
     // 1a. cümle bir anlamın kendi örneği
     const c = sade(cumle.de);
