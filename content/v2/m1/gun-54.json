@@ -275,10 +275,23 @@
         "secenekler": [
           { "de": "Ja, bitte. Danke schön!", "tr": "Evet, lütfen. Çok teşekkürler!",
             "accepted": ["Ja, bitte. Danke schön!", "Ja, gern. Danke!", "Ja, bitte einpacken. Danke!", "Ja, bitte.", "Ja, gern.", "Ja, danke!", "Ja, bitte einpacken."],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Kibar ve kısa." },
+            "sonraki": "n5a", "uygun": true, "geri_bildirim_tr": "Kibar ve kısa." },
           { "de": "Nein, danke. Ich packe das ein.", "tr": "Hayır, teşekkürler. Ben çantama koyarım.",
             "accepted": ["Nein, danke. Ich packe das ein.", "Nein, danke, ich packe es ein.", "Nein danke, ich packe das selbst ein.", "Nein, danke.", "Nein, danke. Ich packe alles ein."],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Poşete gerek yoksa böyle söylersin." }
+            "sonraki": "n5a", "uygun": true, "geri_bildirim_tr": "Poşete gerek yoksa böyle söylersin." }
+        ]
+      },
+      {
+        "id": "n5a",
+        "de": "Gern. Und wie geht es Frau Brandl?",
+        "tr": "Rica ederim. Brandl Hanım nasıl?",
+        "secenekler": [
+          { "de": "Nicht so gut. Ihr Bein tut weh.", "tr": "Pek iyi değil. Bacağı ağrıyor.",
+            "accepted": ["Nicht so gut. Ihr Bein tut weh.", "Nicht gut. Ihr Bein tut weh.", "Ihr Bein tut weh.", "Nicht so gut. Ihr Bein tut sehr weh.", "Es geht ihr nicht so gut. Ihr Bein tut weh."],
+            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Doğru. Brandl Hanım'ın bacağından söz ediyorsun: **Ihr Bein** (onun bacağı)." },
+          { "de": "Nicht so gut. Mein Bein tut weh.", "tr": "Pek iyi değil. Benim bacağım ağrıyor.",
+            "accepted": ["Nicht so gut. Mein Bein tut weh.", "Mein Bein tut weh.", "Nicht gut. Mein Bein tut weh."],
+            "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "**Mein Bein** senin bacağın olur. Brandl Hanım için **Ihr Bein tut weh** dersin." }
         ]
       },
       { "id": "n9", "de": "Bitte. Und gute Besserung für Frau Brandl!", "tr": "Rica ederim. Frau Brandl'a geçmiş olsun!", "son": true }
@@ -296,9 +309,9 @@
       { "id": "m1:54:o3", "kind": "detail", "q_tr": "Frau Brandl kaç gün evde kalmalı?", "opts": ["Üç gün", "On gün", "Bir hafta"], "ans": 0, "kanit": [3] },
       { "id": "m1:54:o4", "kind": "detail", "q_tr": "Bir sonraki randevu ne zaman?", "opts": ["Pazartesi saat on", "Cuma saat on", "Pazartesi saat iki"], "ans": 0, "kanit": [4] },
       { "id": "m1:54:o6", "kind": "detail", "q_tr": "Muayenehane çarşamba öğleden sonra açık mı?", "opts": ["Hayır, saat on ikiden sonra kapalı", "Evet, akşama kadar açık", "Yalnızca cumartesi açık"], "ans": 0, "kanit": [7] },
-      { "id": "m1:54:o5", "k": "guided_response", "situation_tr": "Frau Brandl notu okuyamıyor, merhemi soruyor. Söyle.", "prompt_de": "Und die Salbe? Wann?",
-        "accepted": ["Am Abend, auf das Bein.", "Die Salbe am Abend auf das Bein.", "Am Abend.", "Am Abend auf das Bein, Frau Brandl.", "Die Salbe kommt am Abend auf das Bein.", "Die Salbe am Abend.", "Am Abend, Frau Brandl.", "Abends auf das Bein.", "Abends.", "Die Salbe kommt am Abend aufs Bein.", "Am Abend aufs Bein.", "Am Abend kommt die Salbe auf das Bein."],
-        "why_tr": "Zamanı **am Abend** ile, yeri **auf das Bein** ile söylersin." }
+      { "id": "m1:54:o5", "k": "guided_response", "situation_tr": "Brandl Hanım notu okuyamıyor ve doktorun ne dediğini soruyor. Kaç gün evde kalması gerektiğini ona söyle. Doktorun sözünü aktarırken **Sie sollen** ile başla.", "prompt_de": "Was sagt der Doktor? Muss ich zu Hause bleiben?",
+        "accepted": ["Ja, Sie sollen drei Tage zu Hause bleiben.", "Sie sollen drei Tage zu Hause bleiben.", "Ja, Sie sollen drei Tage zu Hause bleiben, Frau Brandl.", "Ja, Frau Brandl. Sie sollen drei Tage zu Hause bleiben.", "Ja, drei Tage sollen Sie zu Hause bleiben.", "Ja, Sie müssen drei Tage zu Hause bleiben.", "Sie müssen drei Tage zu Hause bleiben.", "Ja, drei Tage. Sie sollen zu Hause bleiben."],
+        "why_tr": "Notta yalnız **drei Tage zu Hause bleiben** yazıyor. Brandl Hanım'a söylerken kişiyi değiştirirsin: **Sie sollen drei Tage zu Hause bleiben.**" }
     ]
   },
   "gun_sinavi": {

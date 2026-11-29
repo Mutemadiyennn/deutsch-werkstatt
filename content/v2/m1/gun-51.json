@@ -246,7 +246,7 @@
   "prova": {
     "id": "m1:51:p1",
     "title_tr": "Fırında gezi alışverişi",
-    "durum_tr": "Pazar sabahı gezi için Stadler fırınına uğruyorsun. Altı küçük ekmek almak istiyorsun. Frau Stadler tezgâhta.",
+    "durum_tr": "Pazar sabahı gezi için Stadler fırınına uğruyorsun. Altı küçük ekmek almak istiyorsun. Göle Tobi ile gidiyorsun, otobüs saat onda kalkıyor. Frau Stadler tezgâhta.",
     "karsi": "ch:stadler",
     "baslangic": "n1",
     "dugumler": [
@@ -322,10 +322,36 @@
         "secenekler": [
           { "de": "An den See. Mit dem Bus.", "tr": "Göle. Otobüsle.",
             "accepted": ["An den See. Mit dem Bus.", "An den See, mit dem Bus.", "Wir fahren mit dem Bus an den See.", "An den See.", "Zum See.", "An den See. Wir fahren mit dem Bus."],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Kısa ve doğal bir cevap." },
+            "sonraki": "n4a", "uygun": true, "geri_bildirim_tr": "Kısa ve doğal bir cevap." },
           { "de": "Wir fahren an den See.", "tr": "Göle gidiyoruz.",
             "accepted": ["Wir fahren an den See.", "Wir fahren heute an den See.", "Wir gehen an den See.", "Wir fahren zum See.", "Wir machen einen Ausflug an den See.", "Der Ausflug geht an den See."],
-            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Tam bir cümle kurdun." }
+            "sonraki": "n4a", "uygun": true, "geri_bildirim_tr": "Tam bir cümle kurdun." }
+        ]
+      },
+      {
+        "id": "n4a",
+        "de": "Und wann fährt der Bus?",
+        "tr": "Peki otobüs ne zaman kalkıyor?",
+        "secenekler": [
+          { "de": "Um zehn Uhr fährt der Bus.", "tr": "Otobüs saat onda kalkıyor.",
+            "accepted": ["Um zehn Uhr fährt der Bus.", "Der Bus fährt um zehn Uhr.", "Der Bus fährt um zehn.", "Er fährt um zehn Uhr.", "Um zehn fährt der Bus.", "Um zehn Uhr. Wir haben noch Zeit."],
+            "sonraki": "n4b", "uygun": true, "geri_bildirim_tr": "Doğru. Saatle başlarsan **fährt** hemen arkasından gelir." },
+          { "de": "Um zehn Uhr der Bus fährt.", "tr": "Saat onda otobüs kalkıyor.",
+            "accepted": ["Um zehn Uhr der Bus fährt.", "Um zehn der Bus fährt.", "Um zehn Uhr der Bus fahrt."],
+            "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "Saatle başlarsan fiil ikinci yere gelir: **Um zehn Uhr fährt der Bus.**" }
+        ]
+      },
+      {
+        "id": "n4b",
+        "de": "Und mit wem fahren Sie?",
+        "tr": "Peki kiminle gidiyorsunuz?",
+        "secenekler": [
+          { "de": "Ich fahre mit Tobi.", "tr": "Tobi ile gidiyorum.",
+            "accepted": ["Ich fahre mit Tobi.", "Mit Tobi.", "Ich fahre mit Tobi an den See.", "Mit Tobi fahre ich.", "Ich fahre mit meinem Kollegen Tobi."],
+            "sonraki": "n9", "uygun": true, "geri_bildirim_tr": "Doğru. **mit Tobi** Tobi ile demek." },
+          { "de": "Mit Tobi ich fahre.", "tr": "Tobi ile ben gidiyorum.",
+            "accepted": ["Mit Tobi ich fahre.", "Mit Tobi ich fahre an den See."],
+            "sonraki": "n4b", "uygun": false, "geri_bildirim_tr": "**Mit Tobi** ile başlarsan **fahre** hemen arkasından gelir: **Mit Tobi fahre ich.** Ya da: **Ich fahre mit Tobi.**" }
         ]
       },
       { "id": "n9", "de": "Schön! Viel Spaß heute!", "tr": "Güzel! Bugün iyi eğlenceler!", "son": true }
