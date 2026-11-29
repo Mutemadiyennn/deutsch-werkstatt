@@ -1145,7 +1145,7 @@
        "Drei Stück habe ich gegessen!",
        "Ich habe drei Stück Kuchen gegessen!"
       ],
-      "sonraki": "n2a",
+      "sonraki": "n2e",
       "uygun": true,
       "geri_bildirim_tr": "Komik ve doğru! **gegessen** en sonda."
      },
@@ -1157,7 +1157,7 @@
        "Nur ein Stück. Und du?",
        "Ein Stück, und du?"
       ],
-      "sonraki": "n2a",
+      "sonraki": "n2e",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve doğal. Soruyu Tobi'ye geri sordun."
      },
@@ -1219,141 +1219,6 @@
     ]
    },
    {
-    "id": "n2a",
-    "de": "Und was habt ihr dann gemacht?",
-    "tr": "Peki sonra ne yaptınız?",
-    "secenekler": [
-     {
-      "de": "Wir haben Karten gespielt.",
-      "tr": "Kâğıt oynadık.",
-      "accepted": [
-       "Wir haben Karten gespielt.",
-       "Dann haben wir Karten gespielt.",
-       "Wir haben viel gegessen und Karten gespielt.",
-       "Wir haben dann Karten gespielt.",
-       "Wir haben getanzt.",
-       "Wir haben viel gegessen.",
-       "Wir haben gegessen und getrunken.",
-       "Wir haben Musik gehört."
-      ],
-      "sonraki": "n2b",
-      "uygun": true,
-      "geri_bildirim_tr": "Geçmişi **Wir haben gespielt** ile kurdun."
-     },
-     {
-      "de": "Wir haben Karten spielen.",
-      "tr": "Kâğıt oynadık.",
-      "accepted": [
-       "Wir haben Karten spielen.",
-       "Dann haben wir Karten spielen."
-      ],
-      "sonraki": "n2a",
-      "uygun": false,
-      "geri_bildirim_tr": "Geçmişte **spielen**, **gespielt** olur: **Wir haben Karten gespielt.**"
-     }
-    ]
-   },
-   {
-    "id": "n2b",
-    "de": "Und wer hat den Kuchen gemacht?",
-    "tr": "Peki pastayı kim yaptı?",
-    "secenekler": [
-     {
-      "de": "Derya hat den Kuchen gemacht.",
-      "tr": "Pastayı Derya yaptı.",
-      "accepted": [
-       "Derya hat den Kuchen gemacht.",
-       "Den Kuchen hat Derya gemacht.",
-       "Derya hat ihn gemacht.",
-       "Derya. Sie hat den Kuchen gemacht.",
-       "Derya.",
-       "Derya hat ihn gebacken.",
-       "Derya hat den Kuchen gebacken."
-      ],
-      "sonraki": "n2c",
-      "uygun": true,
-      "geri_bildirim_tr": "Başkası için: **Derya hat den Kuchen gemacht.**"
-     },
-     {
-      "de": "Derya hat den Kuchen machen.",
-      "tr": "Pastayı Derya yaptı.",
-      "accepted": [
-       "Derya hat den Kuchen machen.",
-       "Derya hat Kuchen machen."
-      ],
-      "sonraki": "n2b",
-      "uygun": false,
-      "geri_bildirim_tr": "Geçmişte **gemacht**: **Derya hat den Kuchen gemacht.**"
-     }
-    ]
-   },
-   {
-    "id": "n2c",
-    "de": "Bis wann hast du gefeiert?",
-    "tr": "Kaça kadar kutladın?",
-    "secenekler": [
-     {
-      "de": "Ich habe bis elf Uhr gefeiert.",
-      "tr": "Saat on bire kadar kutladım.",
-      "accepted": [
-       "Ich habe bis elf Uhr gefeiert.",
-       "Bis elf Uhr.",
-       "Ich habe bis elf gefeiert.",
-       "Bis elf. Dann war ich müde.",
-       "Bis elf.",
-       "Bis elf Uhr. Dann bin ich nach Hause gegangen."
-      ],
-      "sonraki": "n2d",
-      "uygun": true,
-      "geri_bildirim_tr": "**Ich habe gefeiert** doğru."
-     },
-     {
-      "de": "Ich bin bis elf Uhr gefeiert.",
-      "tr": "Saat on bire kadar kutladım.",
-      "accepted": [
-       "Ich bin bis elf Uhr gefeiert.",
-       "Ich bin bis elf gefeiert."
-      ],
-      "sonraki": "n2c",
-      "uygun": false,
-      "geri_bildirim_tr": "**feiern** geçmişte **haben** ile kurulur: **Ich habe gefeiert.**"
-     }
-    ]
-   },
-   {
-    "id": "n2d",
-    "de": "Und Derya? Hat sie auch Kuchen gegessen?",
-    "tr": "Ya Derya? O da pasta yedi mi?",
-    "secenekler": [
-     {
-      "de": "Ja, sie hat drei Stück gegessen!",
-      "tr": "Evet, üç dilim yedi!",
-      "accepted": [
-       "Ja, sie hat drei Stück gegessen!",
-       "Ja, sie hat viel Kuchen gegessen.",
-       "Ja, drei Stück!",
-       "Ja, Derya hat drei Stück gegessen.",
-       "Ja, sie hat auch Kuchen gegessen.",
-       "Nein, sie hat keinen Kuchen gegessen."
-      ],
-      "sonraki": "n2e",
-      "uygun": true,
-      "geri_bildirim_tr": "Başkası için **sie hat gegessen** doğru."
-     },
-     {
-      "de": "Ja, sie hat drei Stück gegesst.",
-      "tr": "Evet, üç dilim yedi.",
-      "accepted": [
-       "Ja, sie hat drei Stück gegesst.",
-       "Sie hat Kuchen gegesst."
-      ],
-      "sonraki": "n2d",
-      "uygun": false,
-      "geri_bildirim_tr": "**essen** düzensiz: **gegessen**."
-     }
-    ]
-   },
-   {
     "id": "n2e",
     "de": "Und am Sonntag? Was hast du da gemacht?",
     "tr": "Ya pazar? O gün ne yaptın?",
@@ -1373,7 +1238,7 @@
        "Ich habe Deutsch gelernt.",
        "Am Sonntag bin ich zu Hause geblieben."
       ],
-      "sonraki": "n2f",
+      "sonraki": "n2g",
       "uygun": true,
       "geri_bildirim_tr": "**Am Sonntag** başta, **habe** ikinci yerde."
      },
@@ -1391,36 +1256,56 @@
     ]
    },
    {
-    "id": "n2f",
-    "de": "Hast du auch einen Film gesehen?",
-    "tr": "Film de izledin mi?",
+    "id": "n2g",
+    "de": "Schön!",
+    "tr": "Güzel!",
     "secenekler": [
      {
-      "de": "Ja, ich habe einen Film gesehen.",
-      "tr": "Evet, bir film izledim.",
+      "de": "Und du? Was hast du am Sonntag gemacht?",
+      "tr": "Ya sen? Pazar ne yaptın?",
       "accepted": [
-       "Ja, ich habe einen Film gesehen.",
-       "Ja, am Abend habe ich einen Film gesehen.",
-       "Nein, ich habe keinen Film gesehen.",
-       "Nein, keinen Film.",
-       "Ja, einen Film.",
-       "Nein, keinen.",
-       "Ja, am Sonntag habe ich einen Film gesehen."
+       "Und du? Was hast du am Sonntag gemacht?",
+       "Was hast du am Sonntag gemacht?",
+       "Und du, Tobi? Was hast du am Sonntag gemacht?",
+       "Und was hast du gemacht?",
+       "Und du? Was hast du gemacht?"
+      ],
+      "sonraki": "n2h",
+      "uygun": true,
+      "geri_bildirim_tr": "Soruyu Tobi'ye geri sordun."
+     },
+     {
+      "de": "Und du? Was du hast am Sonntag gemacht?",
+      "tr": "Ya sen? Pazar ne yaptın?",
+      "accepted": [
+       "Und du? Was du hast am Sonntag gemacht?",
+       "Was du hast gemacht?"
+      ],
+      "sonraki": "n2g",
+      "uygun": false,
+      "geri_bildirim_tr": "**Was** ile başlayan soruda **hast** hemen arkasından gelir: **Was hast du gemacht?**"
+     }
+    ]
+   },
+   {
+    "id": "n2h",
+    "de": "Ich habe nur Filme gesehen.",
+    "tr": "Ben sadece film izledim.",
+    "secenekler": [
+     {
+      "de": "Echt? War der Film gut?",
+      "tr": "Gerçekten mi? Film iyi miydi?",
+      "accepted": [
+       "Echt? War der Film gut?",
+       "War der Film gut?",
+       "Schön! War der Film gut?",
+       "Toll!",
+       "Echt? Nur Filme?",
+       "Ich auch! Am Abend habe ich einen Film gesehen."
       ],
       "sonraki": "n4",
       "uygun": true,
-      "geri_bildirim_tr": "**gesehen** doğru."
-     },
-     {
-      "de": "Ja, ich habe einen Film gesieht.",
-      "tr": "Evet, bir film izledim.",
-      "accepted": [
-       "Ja, ich habe einen Film gesieht.",
-       "Ich habe einen Film gesieht."
-      ],
-      "sonraki": "n2f",
-      "uygun": false,
-      "geri_bildirim_tr": "**sehen** düzensiz: **gesehen**."
+      "geri_bildirim_tr": "Sohbeti sürdürdün."
      }
     ]
    },

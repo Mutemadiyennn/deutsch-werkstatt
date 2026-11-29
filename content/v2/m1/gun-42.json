@@ -967,7 +967,7 @@
        "Ich habe einen Pullover gekauft und bin nach Hause gegangen.",
        "Dann habe ich einen Pullover gekauft."
       ],
-      "sonraki": "n4a",
+      "sonraki": "n4b",
       "uygun": true,
       "geri_bildirim_tr": "Harika. Bir cümlede **habe**, ötekinde **bin**."
      },
@@ -998,39 +998,6 @@
     ]
    },
    {
-    "id": "n4a",
-    "de": "Und am Sonntag? Bist du zu Hause geblieben?",
-    "tr": "Ya pazar? Evde mi kaldın?",
-    "secenekler": [
-     {
-      "de": "Ja, ich bin zu Hause geblieben.",
-      "tr": "Evet, evde kaldım.",
-      "accepted": [
-       "Ja, ich bin zu Hause geblieben.",
-       "Ja, am Sonntag bin ich zu Hause geblieben.",
-       "Nein, ich bin zu Ioana gegangen.",
-       "Ja, zu Hause.",
-       "Ja, ich war zu Hause.",
-       "Nein, ich war bei Ioana."
-      ],
-      "sonraki": "n4b",
-      "uygun": true,
-      "geri_bildirim_tr": "**bleiben** geçmişte: **Ich bin geblieben.**"
-     },
-     {
-      "de": "Ja, ich habe zu Hause geblieben.",
-      "tr": "Evet, evde kaldım.",
-      "accepted": [
-       "Ja, ich habe zu Hause geblieben.",
-       "Ich habe zu Hause geblieben."
-      ],
-      "sonraki": "n4a",
-      "uygun": false,
-      "geri_bildirim_tr": "**bleiben** geçmişte **sein** ile: **Ich bin geblieben.**"
-     }
-    ]
-   },
-   {
     "id": "n4b",
     "de": "Was hast du zu Hause gemacht?",
     "tr": "Evde ne yaptın?",
@@ -1048,62 +1015,37 @@
        "Ich habe ein Buch gelesen.",
        "Nicht viel."
       ],
-      "sonraki": "n4c",
+      "sonraki": "n4d",
       "uygun": true,
       "geri_bildirim_tr": "**Ich habe gelernt** doğru."
-     },
-     {
-      "de": "Ich habe Deutsch lernen.",
-      "tr": "Almanca çalıştım.",
-      "accepted": [
-       "Ich habe Deutsch lernen.",
-       "Ich habe einen Film sehen."
-      ],
-      "sonraki": "n4b",
-      "uygun": false,
-      "geri_bildirim_tr": "Geçmişte **gelernt**: **Ich habe Deutsch gelernt.**"
      }
     ]
    },
    {
-    "id": "n4c",
-    "de": "Und wie war das Wetter?",
-    "tr": "Hava nasıldı?",
+    "id": "n4d",
+    "de": "Mein Wochenende war auch schön.",
+    "tr": "Benim hafta sonum da güzeldi.",
     "secenekler": [
      {
-      "de": "Das Wetter war schlecht. Es hat geregnet.",
-      "tr": "Hava kötüydü. Yağmur yağdı.",
+      "de": "Was hast du gemacht?",
+      "tr": "Ne yaptın?",
       "accepted": [
-       "Das Wetter war schlecht. Es hat geregnet.",
-       "Das Wetter war schlecht.",
-       "Es war kalt.",
-       "Das Wetter war super.",
-       "Es hat geregnet.",
-       "Das Wetter war gut.",
-       "Es war schön.",
-       "Es war schlecht."
+       "Was hast du gemacht?",
+       "Und was hast du gemacht?",
+       "Schön! Was hast du gemacht?",
+       "Wo warst du?",
+       "Schön! Wo warst du?"
       ],
       "sonraki": "n5",
       "uygun": true,
-      "geri_bildirim_tr": "Geçmişi **war** ile söyledin."
-     },
-     {
-      "de": "Das Wetter hatte schlecht.",
-      "tr": "Hava kötüydü.",
-      "accepted": [
-       "Das Wetter hatte schlecht.",
-       "Es hatte kalt."
-      ],
-      "sonraki": "n4c",
-      "uygun": false,
-      "geri_bildirim_tr": "Hava için **war** dersin: **Das Wetter war schlecht.**"
+      "geri_bildirim_tr": "Soruyu Tobi'ye geri sordun."
      }
     ]
    },
    {
     "id": "n5",
-    "de": "Schön! Da kommt Herr Wimmer.",
-    "tr": "Güzel! Bak, Herr Wimmer geliyor.",
+    "de": "Ich war bei Derya. Ach, da kommt Herr Wimmer.",
+    "tr": "Derya'daydım. A, Herr Wimmer geliyor.",
     "secenekler": [
      {
       "de": "Guten Morgen, Herr Wimmer!",

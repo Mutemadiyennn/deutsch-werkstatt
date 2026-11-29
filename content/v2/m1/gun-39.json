@@ -1051,7 +1051,7 @@
        "Nein, ich hatte leider kein Wasser.",
        "Nein. Ich hatte kein Wasser."
       ],
-      "sonraki": "n2a",
+      "sonraki": "n2b",
       "uygun": true,
       "geri_bildirim_tr": "Tam doğru. **ich hatte** benim vardı demek."
      },
@@ -1063,7 +1063,7 @@
        "Ja, aber auch die Waschmaschine war kaputt.",
        "Ja. Aber die Waschmaschine war auch kaputt."
       ],
-      "sonraki": "n2a",
+      "sonraki": "n2b",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. **war** ile bir sorun daha anlattın."
      },
@@ -1125,39 +1125,6 @@
     ]
    },
    {
-    "id": "n2a",
-    "de": "War es auch laut im Haus?",
-    "tr": "Evde gürültü de var mıydı?",
-    "secenekler": [
-     {
-      "de": "Ja, es war sehr laut.",
-      "tr": "Evet, çok gürültülüydü.",
-      "accepted": [
-       "Ja, es war sehr laut.",
-       "Ja, es war laut.",
-       "Ja, sehr laut.",
-       "Nein, es war nicht laut.",
-       "Nein, es war ruhig.",
-       "Nein, nicht laut."
-      ],
-      "sonraki": "n2b",
-      "uygun": true,
-      "geri_bildirim_tr": "Geçmişi **war** ile söyledin."
-     },
-     {
-      "de": "Ja, es hatte sehr laut.",
-      "tr": "Evet, çok gürültülüydü.",
-      "accepted": [
-       "Ja, es hatte sehr laut.",
-       "Es hatte laut."
-      ],
-      "sonraki": "n2a",
-      "uygun": false,
-      "geri_bildirim_tr": "Burada **war** dersin: **Es war laut.**"
-     }
-    ]
-   },
-   {
     "id": "n2b",
     "de": "Wie lange hat das gedauert?",
     "tr": "Bu ne kadar sürdü?",
@@ -1172,7 +1139,7 @@
        "Es hat das ganze Wochenende gedauert.",
        "Das ganze Wochenende."
       ],
-      "sonraki": "n2c",
+      "sonraki": "n2e",
       "uygun": true,
       "geri_bildirim_tr": "**gedauert** doğru."
      },
@@ -1186,69 +1153,6 @@
       "sonraki": "n2b",
       "uygun": false,
       "geri_bildirim_tr": "Geçmişte **gedauert** dersin."
-     }
-    ]
-   },
-   {
-    "id": "n2c",
-    "de": "Waren Sie am Samstag zu Hause?",
-    "tr": "Cumartesi evde miydiniz?",
-    "secenekler": [
-     {
-      "de": "Ja, am Samstag war ich zu Hause.",
-      "tr": "Evet, cumartesi evdeydim.",
-      "accepted": [
-       "Ja, am Samstag war ich zu Hause.",
-       "Ja, ich war zu Hause.",
-       "Nein, am Samstag war ich in der Stadt.",
-       "Ja, ich war am Samstag zu Hause.",
-       "Nein, ich war in der Stadt."
-      ],
-      "sonraki": "n2d",
-      "uygun": true,
-      "geri_bildirim_tr": "**am Samstag** başta, **war** ikinci yerde."
-     },
-     {
-      "de": "Ja, am Samstag ich war zu Hause.",
-      "tr": "Evet, cumartesi evdeydim.",
-      "accepted": [
-       "Ja, am Samstag ich war zu Hause.",
-       "Am Samstag ich war zu Hause."
-      ],
-      "sonraki": "n2c",
-      "uygun": false,
-      "geri_bildirim_tr": "Günle başlarsan **war** hemen arkasından gelir."
-     }
-    ]
-   },
-   {
-    "id": "n2d",
-    "de": "Hatten die Nachbarn auch kein Wasser?",
-    "tr": "Komşuların da suyu yok muydu?",
-    "secenekler": [
-     {
-      "de": "Nein, sie hatten auch kein Wasser.",
-      "tr": "Hayır, onların da suyu yoktu.",
-      "accepted": [
-       "Nein, sie hatten auch kein Wasser.",
-       "Nein, auch kein Wasser.",
-       "Ja, sie hatten Wasser.",
-       "Nein, die Nachbarn hatten auch kein Wasser."
-      ],
-      "sonraki": "n2e",
-      "uygun": true,
-      "geri_bildirim_tr": "Çoğul için **hatten**."
-     },
-     {
-      "de": "Nein, sie hatte auch kein Wasser.",
-      "tr": "Hayır, onların da suyu yoktu.",
-      "accepted": [
-       "Nein, sie hatte auch kein Wasser.",
-       "Die Nachbarn hatte kein Wasser."
-      ],
-      "sonraki": "n2d",
-      "uygun": false,
-      "geri_bildirim_tr": "Komşular birden çok: **sie hatten**."
      }
     ]
    },

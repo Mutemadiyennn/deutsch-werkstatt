@@ -1036,14 +1036,14 @@
  "prova": {
   "id": "m1:37:p1",
   "title_tr": "Kursta Ioana ile: sadece Almanca",
-  "durum_tr": "Kurstan önce Ioana ile pratik yapıyorsunuz. Anlaşmanız var: sadece Almanca. Hafta sonunu geçmişte anlat. Şehirde siyah bir kazak aldın.",
+  "durum_tr": "Kurstan önce Ioana ile pratik yapıyorsunuz. Anlaşmanız var: sadece Almanca. Dünü geçmişte anlat. Dün şehirde siyah bir kazak aldın.",
   "karsi": "ch:popescu",
   "baslangic": "n1",
   "dugumler": [
    {
     "id": "n1",
-    "de": "Hallo! Ich habe am Samstag eingekauft. Und du? Was hast du gekauft?",
-    "tr": "Merhaba! Ben cumartesi alışveriş yaptım. Ya sen? Sen ne aldın?",
+    "de": "Hallo! Ich habe gestern eingekauft. Und du? Was hast du gekauft?",
+    "tr": "Merhaba! Ben dün alışveriş yaptım. Ya sen? Sen ne aldın?",
     "secenekler": [
      {
       "de": "Ich habe einen Pullover gekauft.",
@@ -1128,8 +1128,8 @@
    },
    {
     "id": "n3",
-    "de": "Am Samstag? Wie lange hast du gearbeitet?",
-    "tr": "Cumartesi mi? Ne kadar çalıştın?",
+    "de": "Gestern? Wie lange hast du gearbeitet?",
+    "tr": "Dün mü? Ne kadar çalıştın?",
     "secenekler": [
      {
       "de": "Bis drei Uhr. Dann habe ich ferngesehen.",
@@ -1185,7 +1185,7 @@
        "In einem Laden in der Stadt.",
        "Im Laden in der Stadt."
       ],
-      "sonraki": "n2b",
+      "sonraki": "n2g",
       "uygun": true,
       "geri_bildirim_tr": "**Ich habe gekauft** doğru."
      },
@@ -1203,182 +1203,69 @@
     ]
    },
    {
-    "id": "n2b",
-    "de": "Ist er schwarz? Schwarz ist schön!",
-    "tr": "Siyah mı? Siyah çok güzel!",
+    "id": "n2g",
+    "de": "Schau mal, ich habe auch etwas gekauft!",
+    "tr": "Bak, ben de bir şey aldım!",
     "secenekler": [
      {
-      "de": "Ja, er ist schwarz und warm.",
-      "tr": "Evet, siyah ve sıcak.",
+      "de": "Was hast du gekauft?",
+      "tr": "Ne aldın?",
       "accepted": [
-       "Ja, er ist schwarz und warm.",
-       "Ja, er ist schwarz.",
-       "Ja, schwarz und sehr warm.",
-       "Ja, der Pullover ist schwarz."
+       "Was hast du gekauft?",
+       "Oh! Was hast du gekauft?",
+       "Toll! Was hast du gekauft?",
+       "Und was hast du gekauft?",
+       "Was hast du denn gekauft?"
       ],
-      "sonraki": "n2c",
+      "sonraki": "n2h",
       "uygun": true,
-      "geri_bildirim_tr": "Rengi **Er ist schwarz** ile söyledin."
+      "geri_bildirim_tr": "Merakla soru sordun."
      },
      {
-      "de": "Ja, er hat schwarz.",
-      "tr": "Evet, siyah.",
+      "de": "Was du hast gekauft?",
+      "tr": "Ne aldın?",
       "accepted": [
-       "Ja, er hat schwarz.",
-       "Er hat schwarz."
+       "Was du hast gekauft?",
+       "Was du gekauft hast?"
       ],
-      "sonraki": "n2b",
+      "sonraki": "n2g",
       "uygun": false,
-      "geri_bildirim_tr": "Rengi **sein** ile söylersin: **Er ist schwarz.**"
+      "geri_bildirim_tr": "**Was** ile başlayan soruda **hast** hemen arkasından gelir: **Was hast du gekauft?**"
      }
     ]
    },
    {
-    "id": "n2c",
-    "de": "Hast du ihn anprobiert?",
-    "tr": "Denedin mi?",
+    "id": "n2h",
+    "de": "Einen Rock! Er war billig.",
+    "tr": "Bir etek! Ucuzdu.",
     "secenekler": [
      {
-      "de": "Ja, ich habe ihn in der Umkleidekabine anprobiert.",
-      "tr": "Evet, kabinde denedim.",
+      "de": "Schön! Der Rock ist toll.",
+      "tr": "Güzel! Etek harika.",
       "accepted": [
-       "Ja, ich habe ihn in der Umkleidekabine anprobiert.",
-       "Ja, ich habe ihn anprobiert.",
-       "Ja, in der Umkleidekabine.",
-       "Ja, natürlich habe ich ihn anprobiert.",
-       "Ja, natürlich.",
-       "Nein, ich habe ihn nicht anprobiert."
-      ],
-      "sonraki": "n2d",
-      "uygun": true,
-      "geri_bildirim_tr": "**-ieren** ile biten sözcükte **ge** yok: **anprobiert**."
-     },
-     {
-      "de": "Ja, ich habe ihn angeprobiert.",
-      "tr": "Evet, denedim.",
-      "accepted": [
-       "Ja, ich habe ihn angeprobiert.",
-       "Ich habe ihn angeprobiert."
-      ],
-      "sonraki": "n2c",
-      "uygun": false,
-      "geri_bildirim_tr": "**-ieren** ile biten sözcükte **ge** yok: **anprobiert**."
-     }
-    ]
-   },
-   {
-    "id": "n2d",
-    "de": "Und wie hast du bezahlt?",
-    "tr": "Peki nasıl ödedin?",
-    "secenekler": [
-     {
-      "de": "Ich habe mit Karte bezahlt.",
-      "tr": "Kartla ödedim.",
-      "accepted": [
-       "Ich habe mit Karte bezahlt.",
-       "Ich habe bar bezahlt.",
-       "Mit Karte.",
-       "Bar.",
-       "Ich habe mit der Karte bezahlt.",
-       "Mit der Karte.",
-       "Ich habe mit Bargeld bezahlt."
-      ],
-      "sonraki": "n2e",
-      "uygun": true,
-      "geri_bildirim_tr": "**bezahlt**: **be** ile başlayan sözcükte **ge** yok."
-     },
-     {
-      "de": "Ich habe mit Karte gebezahlt.",
-      "tr": "Kartla ödedim.",
-      "accepted": [
-       "Ich habe mit Karte gebezahlt.",
-       "Ich habe bar gebezahlt."
-      ],
-      "sonraki": "n2d",
-      "uygun": false,
-      "geri_bildirim_tr": "**be** ile başlayan sözcükte **ge** yok: **bezahlt**."
-     }
-    ]
-   },
-   {
-    "id": "n2e",
-    "de": "Hast du noch etwas gekauft?",
-    "tr": "Başka bir şey aldın mı?",
-    "secenekler": [
-     {
-      "de": "Ja, ich habe auch ein Buch gekauft.",
-      "tr": "Evet, bir de kitap aldım.",
-      "accepted": [
-       "Ja, ich habe auch ein Buch gekauft.",
-       "Ja, ein Buch.",
-       "Nein, nur den Pullover.",
-       "Nein, ich habe nur den Pullover gekauft.",
-       "Nein, nichts.",
-       "Nein, ich habe nichts gekauft.",
-       "Ja, ich habe auch Schuhe gekauft."
-      ],
-      "sonraki": "n2f",
-      "uygun": true,
-      "geri_bildirim_tr": "Açık bir cevap."
-     },
-     {
-      "de": "Ja, ich habe ein Buch kaufen.",
-      "tr": "Evet, bir kitap aldım.",
-      "accepted": [
-       "Ja, ich habe ein Buch kaufen.",
-       "Ich habe ein Buch kaufen."
-      ],
-      "sonraki": "n2e",
-      "uygun": false,
-      "geri_bildirim_tr": "Geçmişte **gekauft**: **Ich habe ein Buch gekauft.**"
-     }
-    ]
-   },
-   {
-    "id": "n2f",
-    "de": "Hast du auch einen Rock gesehen? Ich suche einen Rock.",
-    "tr": "Etek de gördün mü? Ben etek arıyorum.",
-    "secenekler": [
-     {
-      "de": "Ja, ich habe auch einen Rock gesehen.",
-      "tr": "Evet, etek de gördüm.",
-      "accepted": [
-       "Ja, ich habe auch einen Rock gesehen.",
-       "Ja, ich habe einen Rock gesehen.",
-       "Nein, ich habe keinen Rock gesehen.",
-       "Ja, im Laden in der Stadt.",
-       "Nein, keinen Rock.",
-       "Nein, ich habe keinen gesehen.",
-       "Nein, leider nicht."
+       "Schön! Der Rock ist toll.",
+       "Toll!",
+       "Schön!",
+       "Der Rock ist schön!",
+       "Super! Wo hast du ihn gekauft?"
       ],
       "sonraki": "n4",
       "uygun": true,
-      "geri_bildirim_tr": "**gesehen** doğru."
-     },
-     {
-      "de": "Ja, ich habe einen Rock gesieht.",
-      "tr": "Evet, etek gördüm.",
-      "accepted": [
-       "Ja, ich habe einen Rock gesieht.",
-       "Ich habe einen Rock gesieht."
-      ],
-      "sonraki": "n2f",
-      "uygun": false,
-      "geri_bildirim_tr": "**sehen** düzensiz: **gesehen**."
+      "geri_bildirim_tr": "Sıcak bir tepki."
      }
     ]
    },
    {
     "id": "n4",
-    "de": "Nur Deutsch, ja? Was hast du am Sonntag gemacht?",
-    "tr": "Sadece Almanca, tamam mı? Pazar günü ne yaptın?",
+    "de": "Nur Deutsch, ja? Was hast du am Abend gemacht?",
+    "tr": "Sadece Almanca, tamam mı? Akşam günü ne yaptın?",
     "secenekler": [
      {
-      "de": "Am Sonntag habe ich Derya angerufen.",
-      "tr": "Pazar günü Derya'yı aradım.",
+      "de": "Am Abend habe ich Derya angerufen.",
+      "tr": "Akşam günü Derya'yı aradım.",
       "accepted": [
-       "Am Sonntag habe ich Derya angerufen.",
-       "Ich habe am Sonntag Derya angerufen.",
+       "Am Abend habe ich Derya angerufen.",
+       "Ich habe am Abend Derya angerufen.",
        "Ich habe Derya angerufen."
       ],
       "sonraki": "n5",
@@ -1386,11 +1273,11 @@
       "geri_bildirim_tr": "Harika! **anrufen** geçmişte **angerufen** olur, ge ortaya girer."
      },
      {
-      "de": "Am Sonntag habe ich Deutsch gelernt.",
-      "tr": "Pazar günü Almanca çalıştım.",
+      "de": "Am Abend habe ich Deutsch gelernt.",
+      "tr": "Akşam günü Almanca çalıştım.",
       "accepted": [
-       "Am Sonntag habe ich Deutsch gelernt.",
-       "Ich habe am Sonntag Deutsch gelernt.",
+       "Am Abend habe ich Deutsch gelernt.",
+       "Ich habe am Abend Deutsch gelernt.",
        "Ich habe Deutsch gelernt."
       ],
       "sonraki": "n5",
@@ -1398,12 +1285,12 @@
       "geri_bildirim_tr": "Doğru. Ioana da buna sevinir!"
      },
      {
-      "de": "Am Sonntag lese ich ein Buch.",
-      "tr": "Pazar günü bir kitap okuyorum.",
+      "de": "Am Abend lese ich ein Buch.",
+      "tr": "Akşam günü bir kitap okuyorum.",
       "accepted": [
-       "Am Sonntag lese ich ein Buch.",
-       "Ich lese am Sonntag ein Buch.",
-       "Am Sonntag lese ich."
+       "Am Abend lese ich ein Buch.",
+       "Ich lese am Abend ein Buch.",
+       "Am Abend lese ich."
       ],
       "sonraki": "n4",
       "uygun": false,
