@@ -1343,7 +1343,7 @@
        "Nein, es ist in der Werkstatt. Es hat noch Garantie.",
        "Es ist in der Werkstatt, mit Garantie."
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **das Fahrrad** için **es** dedin."
      },
@@ -1355,7 +1355,7 @@
        "Nein, natürlich hinter dem Haus!",
        "Nein, es ist hinter dem Haus, natürlich."
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. Pichler Bey'in kuralını biliyorsun."
      },
@@ -1373,6 +1373,7 @@
      }
     ]
    },
+   {"id": "n5a", "de": "Und Ihre Nachbarn? Wie finden Sie sie?", "tr": "Ya komşularınız? Onları nasıl buluyorsunuz?", "secenekler": [{"de": "Sie sind sehr lieb.", "tr": "Çok tatlılar.", "accepted": ["Sie sind sehr lieb.", "Ich finde sie sehr lieb.", "Sie sind lieb und jung.", "Sehr lieb!", "Sie sind lieb.", "Sie sind nett."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok kişi için **sie sind**."}]},
    {
     "id": "n6",
     "de": "Gut! Dann kommen Sie doch mal zum Kuchen!",
@@ -1384,7 +1385,7 @@
       "accepted": [
        "Gern! Danke, Frau Brandl!",
        "Gern, danke!",
-       "Sehr gern! Danke, Frau Brandl!"
+       "Sehr gern! Danke, Frau Brandl!", "Gern.", "Ja, gern.", "Ja, gern! Danke!"
       ],
       "sonraki": "n7",
       "uygun": true,
@@ -1474,7 +1475,8 @@
      "Nein! Die Fahrräder sind hinter dem Haus, nicht im Flur."
     ],
     "why_tr": "Notta **hinter dem Haus, nicht im Flur** yazıyor."
-   }
+   },
+   {"id": "m1:28:o8", "k": "guided_response", "situation_tr": "Ioana soruyor: senin bisikletin nerede? Kendi durumunu söyle.", "prompt_de": "Und dein Fahrrad?", "accepted": ["Es ist hinter dem Haus.", "Mein Fahrrad ist hinter dem Haus.", "Es ist in der Werkstatt.", "Ich habe kein Fahrrad.", "Hinter dem Haus.", "In der Werkstatt.", "Mein Fahrrad ist in der Werkstatt.", "Das Fahrrad ist hinter dem Haus.", "Das Fahrrad ist in der Werkstatt."], "why_tr": "**Fahrrad** için **es**."}
   ]
  },
  "gun_sinavi": {

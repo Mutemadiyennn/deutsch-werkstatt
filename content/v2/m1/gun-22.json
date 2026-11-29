@@ -1662,7 +1662,7 @@
        "Der Kuchen ist in der Küche, im Schrank.",
        "Er ist in der Küche im Schrank."
       ],
-      "sonraki": "n6",
+      "sonraki": "n5a",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **der Kuchen** için **er** dedin."
      },
@@ -1680,10 +1680,11 @@
      }
     ]
    },
+   {"id": "n5a", "de": "Gut! Und jetzt?", "tr": "İyi! Peki şimdi?", "secenekler": [{"de": "Möchtest du jetzt Tee?", "tr": "Şimdi çay ister misin?", "accepted": ["Möchtest du jetzt Tee?", "Möchtest du Tee?", "Möchtest du einen Tee?", "Möchtest du auch Tee?", "Tee?", "Möchtest du Tee oder Kaffee?"], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. Misafirine sen sordun."}, {"de": "Möchtest du auch Kuchen?", "tr": "Sen de pasta ister misin?", "accepted": ["Möchtest du auch Kuchen?", "Möchtest du Kuchen?", "Möchtest du ein Stück Kuchen?", "Und du? Möchtest du Kuchen?"], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. Misafirine sen sordun."}]},
    {
     "id": "n6",
-    "de": "Danke! Dann essen wir jetzt Kuchen!",
-    "tr": "Teşekkürler! O zaman şimdi pasta yiyoruz!",
+    "de": "Ja, gern! Danke! Dann essen wir jetzt Kuchen!",
+    "tr": "Evet, memnuniyetle! Teşekkürler! O zaman şimdi pasta yiyoruz!",
     "son": true
    }
   ],
@@ -1736,7 +1737,8 @@
     "kanit": [
      4
     ]
-   }
+   },
+   {"id": "m1:22:o10", "k": "guided_response", "situation_tr": "Ioana soruyor: senin ceketin nerede? Ceketin adını tekrar etme.", "prompt_de": "Und deine Jacke?", "accepted": ["Sie ist im Schrank.", "Sie ist hier.", "Sie ist in der Küche.", "Die ist im Schrank.", "Im Schrank.", "Meine Jacke ist im Schrank.", "Sie ist im Flur.", "Die ist in der Küche."], "why_tr": "**Jacke** için **sie** dersin."}
   ],
   "yazma": {
    "gorev_tr": "Ioana'ya kısa bir not yaz. Ehliyet dolapta, davetiye fincanın yanında, haplar ceketin içinde. **er** ve **sie** kullan. Sonunda **Viele Grüße** ve adını yaz.",
