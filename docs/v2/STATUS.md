@@ -32,7 +32,7 @@ Yeni oturum: `CLAUDE.md` (okuma listesi: AHTAPOT → YOL_HARITASI → OGRETIM_DO
   - **Ses kökü:** `Ders.tsx`'in "Önce dinle" ve "Dinle" adımları satırları konuşansız çalıyordu, bütün sahne tek sesle okunuyordu. Artık her satır `speaker`/`r` ile çalınıyor; dinlerken konuşanın adı ve renk noktası ekranda.
   - **Mikrofon kökü:** `MicButton`'da başlatan dokunuşun `click`'i kaydı hemen durduruyordu; iOS'ta boş tanıma "diger"e düşüyordu. Başlatan dokunuş artık yutuluyor; açık kalmış oturum önce kapatılıyor; eklentinin Almanca/İngilizce metinleri sınıflanıyor; "diger"de ham metin görünüyor; hata kutusu taşmıyor.
   - **Ben → Tanılama:** kabuk, Almanca sesler, son sahnenin atamaları, son tanıma hatası.
-- Açık: toplam JS bütçesi 377 B aşıyor (D-126; #12'de [PM-İSTEK]).
+- Kapandı: toplam JS bütçesi aşımı (D-126) D-130 ile konu dışı; boyut rapor düzeyinde, engel değil (PR #348).
 
 ## Hat F (ANA-F4): sınav günü uçtan uca (PM-110, PM-112 B; 2026-11-23)
 - Dal `v2/sinav-gunu` (yığın #231 → #243 → #244 + main). `Gun.sinav_bolumler` (55: dinleme + okuma, 56: yazma + konuşma), `Deneme` şeması (`packages/shared/src/deneme.ts`, assess/*.json; pakette `index.files.deneme`), doğrulayıcı (bölüm denemede yok / iki günde aynı / hiç açılmıyor hata; sınav gününde medya, prova, gün sınavı hata), dikiş (sınav günü halkasız geçerli), hafta kapısı (sınav gününün can_do'su denemeyle sınanır).
