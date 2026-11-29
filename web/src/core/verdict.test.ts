@@ -8,8 +8,8 @@ describe("yapay zekâsız değerlendirme (D-097)", () => {
     expect((await verdict(acc, "Ich möchte einen Termin machen", "randevu iste")).kind).toBe("correct");
   });
   it("kuralların ve kaba denetimin tanımadığı yakın cevap tam olarak 'unchecked' olur", async () => {
-    // fazladan sözcük ("einen neuen Termin") artık kaba denetimde yanlış (PM-185 P0-6)
-    expect((await verdict(acc, "Ich möchte einen neuen Termin machen", "randevu iste")).kind).toBe("wrong");
+    // fazladan sözcük kesin değil: kaba denetim susar (PM kararı, #334 2. tur)
+    expect((await verdict(acc, "Ich möchte einen neuen Termin machen", "randevu iste")).kind).toBe("unchecked");
     expect((await verdict(acc, "Ich möchte einen Termin vereinbaren", "randevu iste")).kind).toBe("unchecked");
   });
   it("yapay zekâ hata verirse de 'unchecked'", async () => {

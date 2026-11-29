@@ -197,38 +197,59 @@ export function kapaliYanlis(accepted: string[], answer: string, best: string): 
   return { kind: "wrong", best, words: judge(accepted, [answer]).words, note: bagEsit ? "Sözcükler doğru, sıra yanlış." : undefined };
 }
 /**
- * PM-185 P0-6 (inceleme #334 P1-4): serbest üretimde yapay zekâdan ya da "denetleyemedi"den ÖNCE cihaz içi kaba denetim.
- * Yalnız kuralların tanımadığı (ask_ai) cevaba uygulanır; kabul listesindeki sıralar ve öğretilmiş eşdeğerler zaten kurallarda.
- *  - aynı sözcük çantası, ama hiçbir kabul biçiminin sırası değil → yanlış, "Sözcükler doğru, sıra yanlış." (çekimli fiil ikinci
- *    yerde kalan bildirme cümlesi hariç: geçerli V2 sırası olabilir, karar öğrencide)
- *  - cevap bir kabul biçiminin eksiği (alt kümesi) ya da fazlası (bütün sözcükleri + fazladan içerik sözcüğü) → yanlış; iki biçimin
- *    arasında kalıyorsa (birinin fazlası, ötekinin eksiği) karar öğrencide. Dolgu sözcükleri (ja, bitte, gern, auch…) içerik sayılmaz.
- * Başka durumda null: karar yapay zekâda ya da öğrencide kalır.
+ * PM-185 P0-6 + PM kararı (#334 2. tur, "kesinlik önce; yanlış düzeltme hiç düzeltmemekten kötüdür"): serbest üretimde yapay
+ * zekâdan ya da "denetleyemedi"den ÖNCE cihaz içi kaba denetim. Yalnız kurallarca tanınmayan (ask_ai), tek parça (iç noktalama
+ * ve ikinci cümle yok) cevapta ve yalnız aynı sözcüklerin dizilişinde, iki KESİN durumda "yanlış" der:
+ *  a. fiilsiz öbekte iki edatın nesneleri yer değiştirmiş ("von Montag bis Freitag" → "bis Montag von Freitag"),
+ *  b. bildirme cümlesinde bilinen çekimli fiil cevabın SONUNA gitmiş (Türkçe sıra: "Ich am Montag Zeit habe.").
+ * Öbür her durumda susar (null → nötr panel / yapay zekâ): eksik ya da fazladan sözcük, öne alma, öbek sırası. Ortaç/önek yeri
+ * gibi kurallar gerçek içerikte geçerli cevapları reddettiği için alınmadı (PM: sağlanamıyorsa kesin durumlara indir).
+ * Kabul ölçütü: gerçek içerikteki bütün üretim maddelerinde kabul cevaplarının bir-dışarıda denemesinde 0 yanlış red
+ * (kabaDenetim.icerik.test.ts).
  */
-const DOLGU = new Set(["ja", "nein", "bitte", "danke", "gern", "gerne", "auch", "doch", "mal", "denn", "also", "halt", "eben", "ok", "okay", "oh", "ah", "na", "naja", "hallo", "so", "und", "aber", "jetzt"]);
+const ISLEV = new Set(("der die das den dem des ein eine einen einem einer eines kein keine keinen keinem mein meine meinen meinem dein deine sein seine ihr ihre unser unsere euer eure " +
+  "ich du er sie es wir ihr mich dich sich uns euch mir dir ihm ihn ihnen man " +
+  "in im an am auf aus bei mit nach von vom zu zum zur bis um für gegen ohne über unter vor hinter neben zwischen seit ab durch " +
+  "und oder aber denn sondern weil dass wenn als ob wie wo was wann wer warum woher wohin welche welcher welches " +
+  "nicht auch noch schon gern gerne sehr ja nein bitte danke so dann also doch mal nur immer oft leider wirklich ganz hier da dort jetzt heute morgen gestern " +
+  "übermorgen vorgestern bald später früher etwas viel viele wenig mehr gut sehr zusammen allein lieber eigentlich vielleicht natürlich").split(" "));
 const sozcukler = (s: string) => norm(s).split(" ").filter(Boolean);
-/** Bildirme cümlesinde ikinci sözcük çekimli fiil gibi mi (küçük harfle yazılmış; soru değil) — V2 sırası korunuyorsa sıra değişimi geçerli olabilir */
-const ikinciFiil = (a: string) => { const w = a.trim().split(/\s+/).map((x) => x.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "")).filter(Boolean); return !/\?\s*$/.test(a) && w.length >= 3 && /^\p{Ll}/u.test(w[1]!) ? norm(w[1]!) : null; };
-export function kabaDenetim(accepted: string[], answer: string, best: string): Verdict | null {
+/** ham yazımla sözcükler (büyük harf bilgisi için; noktalama atılır) */
+const hamSoz = (s: string) => s.replace(/[.,!?;:„“"»«…]/g, " ").split(/\s+/).filter(Boolean);
+/** kesinlik için yalnız bilinen çekimli fiil biçimleri (yardımcı, kip ve sık A1 fiilleri); bilinmeyen sözcükte hüküm yok */
+const CEKIMLI = new Set(("bin bist ist sind seid war warst waren wart habe hast hat haben habt hatte hattest hatten hätte hättest hätten werde wirst wird werden würde würden " +
+  "kann kannst können könnt konnte könnte könnten will willst wollen muss musst müssen darf darfst dürfen soll sollst sollen möchte möchtest möchten mag magst " +
+  "gibt geht gehe gehst gehen komme kommst kommt kommen heiße heißt wohne wohnst wohnt arbeite arbeitest arbeitet brauche brauchst braucht mache machst macht " +
+  "nehme nimmst nimmt esse isst trinke trinkst trinkt spreche sprichst spricht lerne lernst lernt kaufe kaufst kauft passt tut tue sehe siehst sieht finde findest findet " +
+  "fahre fährst fährt kostet kosten liegt steht stehe stehst weiß weißt glaube glaubst glaubt suche suchst sucht").split(" ").map((w) => norm(w)));
+const soruMu = (a: string) => /\?\s*$/.test(a.trim());
+/** bildirme cümlesinin çekimli fiili: ikinci sözcük bilinen çekimli fiilse o; değilse bilinmez (hüküm yok) */
+const cekimliFiil = (a: string): string | null => { const w = hamSoz(a); return !soruMu(a) && w.length >= 3 && CEKIMLI.has(norm(w[1]!)) ? norm(w[1]!) : null; };
+/** edat + ardından gelen sözcük çiftleri (fiilsiz öbekte edatın neye bağlandığı) */
+const EDAT = new Set(["in", "im", "an", "am", "auf", "aus", "bei", "mit", "nach", "von", "vom", "zu", "zum", "zur", "bis", "um", "für", "gegen", "ohne", "über", "unter", "vor", "hinter", "neben", "zwischen", "seit", "ab", "durch"]);
+/** iki edatın nesnesi yer değiştirmiş mi: cevapta bir edatın ardındaki sözcük, kabul biçiminde BAŞKA bir edatın ardındaydı */
+function edatTakas(kw: string[], aw: string[]): boolean {
+  const sonra = (w: string[]) => w.flatMap((x, i) => (EDAT.has(x) && w[i + 1] && !EDAT.has(w[i + 1]!) ? [[x, w[i + 1]!] as const] : []));
+  const k = sonra(kw), c = sonra(aw);
+  return k.length >= 2 && c.some(([p, n]) => k.some(([q, m]) => q !== p && m === n));
+}
+export function kabaDenetim(accepted: string[], answer: string, _best: string): Verdict | null {
   const aw = sozcukler(answer);
-  if (!aw.length) return null;
+  if (aw.length < 2) return null;
   const words = judge(accepted, [answer]).words;
-  const ayniCanta = accepted.filter((a) => bag(a) === bag(answer));
-  // aynı sözcükler başka sırada: fiil ikinci yerde kalıyorsa (Donnerstag ist heute. ↔ Heute ist Donnerstag.) karar öğrencide (inceleme #65 2. tur);
-  // fiilsiz öbek (von Montag bis Freitag), soru ya da fiilin yeri değişmişse yanlış
-  if (ayniCanta.length) return ayniCanta.some((a) => { const f = ikinciFiil(a); return f !== null && aw[1] === f; }) ? null : { kind: "wrong", best, words, note: "Sözcükler doğru, sıra yanlış." };
-  const A = new Set(aw);
-  let eksikBicim: string | undefined, fazlaBicim: string | undefined;
-  for (const a of accepted) {
-    const kw = sozcukler(a), K = new Set(kw);
-    const eksik = kw.filter((w) => !A.has(w) && !DOLGU.has(w));
-    const fazla = aw.filter((w) => !K.has(w) && !DOLGU.has(w));
-    if (eksik.length && !fazla.length) eksikBicim ??= a;
-    if (!eksik.length && fazla.length) fazlaBicim ??= a;
+  const yanlis = (b: string, note: string): Verdict => ({ kind: "wrong", best: b, words, note });
+  const icNoktalama = /[,;:]/.test(answer.trim().replace(/[.!?]+$/, ""));
+  // tek parça cevap (iç noktalama, birden çok cümle yok); öbür her durumda hüküm yok
+  if (icNoktalama || /[.!?]\s*\S/.test(answer.trim()) || aw.length > 8) return null;
+  for (const a of accepted.filter((x) => bag(x) === bag(answer))) {
+    const kw = sozcukler(a);
+    if (/[,;:]/.test(a.trim().replace(/[.!?]+$/, "")) || /[.!?]\s*\S/.test(a.trim())) continue;
+    // a. fiilsiz öbekte iki edatın nesneleri yer değiştirmiş ("von Montag bis Freitag" → "bis Montag von Freitag")
+    if (!kw.some((w) => CEKIMLI.has(w)) && edatTakas(kw, aw)) return yanlis(a, "Sözcükler doğru, sıra yanlış.");
+    // b. bildirme cümlesinde bilinen çekimli fiil cevabın sonuna gitmiş (Türkçe sıra: "Ich am Montag Zeit habe.")
+    const f = cekimliFiil(a);
+    if (f && !soruMu(answer) && aw[aw.length - 1] === f && kw[kw.length - 1] !== f) return yanlis(a, "Sözcükler doğru, sıra yanlış: fiil ikinci yerde olur.");
   }
-  // iki kabul biçiminin arasında kalan cevap (Heute Donnerstag. : "Donnerstag." ile "Heute ist Donnerstag." arası) öğrencide kalır
-  if (eksikBicim && !fazlaBicim) return { kind: "wrong", best: eksikBicim, words, note: "Cümlede eksik sözcük var." };
-  if (fazlaBicim && !eksikBicim) return { kind: "wrong", best: fazlaBicim, words, note: "Cümlede fazladan sözcük var." };
   return null;
 }
 export async function verdict(accepted: string[], answer: string, prompt_tr: string, ai?: AiChecker, kapali = false): Promise<Verdict> {

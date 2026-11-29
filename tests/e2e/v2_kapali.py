@@ -61,9 +61,9 @@ def main():
                         before = state(pg)
                         pg.fill("[data-test=answer]", " ".join(tt)); pg.click("[data-test=submit]")
                         pg.wait_for_selector("[data-test=next]")
-                        m = pg.inner_text("body")
-                        check("denetleyemedi" not in m and pg.locator("[data-test=claim]").count() == 0, f"ders Türkçeden Almanca, sözcükler ters sırada → panel yok ({' '.join(tt)})")
-                        check("sıra yanlış" in m, "ders Türkçeden Almanca: kaba denetim 'sıra yanlış' der")
+                        m = pg.inner_text("[data-test=drill-tr_de]")
+                        # PM kararı (#334 2. tur): serbest üretimde kaba denetim yalnız kesin durumda "yanlış" der; ters dizi doğru sayılmaz
+                        check(not m.startswith("Doğru") and "Doğru." not in m.split("\n")[:6], f"ders Türkçeden Almanca, sözcükler ters sırada doğru sayılmadı ({' '.join(tt)})")
                         pg.locator("[data-test=next]").first.click(); wait_change(pg, before)
                         trde_ok = True; continue
                 step(pg)
@@ -79,7 +79,8 @@ def main():
                 pg.wait_for_selector("button.opt[data-opt]"); pg.locator(f"button.opt[data-opt='{d['ans']}']").click(); pg.click("[data-test=next]"); continue
             pg.wait_for_selector("[data-test=answer], [data-chip]")
             hedef = (d.get("accepted") or [d["de"]])[0]
-            if d["k"] == "order" and "order-yaz" not in gorulen and pg.locator(".seg button", has_text="Yaz / söyle").count():
+            if d["k"] == "order" and "order-yaz" not in gorulen:
+                check(pg.locator(".seg button", has_text="Yaz / söyle").count() == 1, f"sıraya koy maddesinde yazma kipi var ({hedef})")
                 pg.locator(".seg button", has_text="Yaz / söyle").click(); pg.wait_for_selector("[data-test=answer]")
                 pg.fill("[data-test=answer]", " ".join(ters(hedef))); pg.click("[data-test=submit]"); pg.wait_for_selector("[data-test=verdict]")
                 kapali_kontrol(pg, f"senaryo sıraya koy, yazma kipi ({hedef})")
@@ -103,7 +104,7 @@ def main():
                     for w in chip_tokens(ans): pg.locator(f'[data-chip="{w}"]:not([disabled])').first.click()
                 pg.click("[data-test=submit]"); pg.wait_for_selector("[data-test=verdict]")
             pg.click("[data-test=verdict] [data-test=next]")
-        check({"order-yaz", "order-tas", "gap"} <= gorulen or {"order-tas", "gap"} <= gorulen, f"senaryoda kapalı türler denendi ({sorted(gorulen)})")
+        check({"order-yaz", "order-tas", "gap"} <= gorulen, f"senaryoda kapalı türler denendi, yazma kipindeki sıraya koy dahil ({sorted(gorulen)})")
         b.close()
     srv.shutdown()
     finish()

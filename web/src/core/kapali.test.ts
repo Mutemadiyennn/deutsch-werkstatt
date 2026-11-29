@@ -34,11 +34,11 @@ describe("kapalı uçlu görev 'denetleyemedi'ye düşmez (P0-6)", () => {
     const t = d({ id: "t", k: "tr_de", tr: "pazartesiden cumaya kadar", accepted: ["von Montag bis Freitag"] });
     const v = drillVerdict(t, "bis Montag von Freitag");
     expect(v.kind).toBe("wrong"); expect(v.note).toBe("Sözcükler doğru, sıra yanlış."); expect(v.best).toBe("von Montag bis Freitag");
-    // eksik içerik sözcüğü
+    // PM kararı (2. tur): eksik/fazla sözcük kesin değil → hüküm yok (nötr panel); fiil sona gitmişse kesin yanlış
     const g = d({ id: "g", k: "tr_de", tr: "Pazartesi vaktim var.", accepted: ["Ich habe am Montag Zeit.", "Am Montag habe ich Zeit."] });
-    expect(drillVerdict(g, "Ich habe Zeit.")).toMatchObject({ kind: "wrong", note: "Cümlede eksik sözcük var." });
-    // fazladan içerik sözcüğü
-    expect(drillVerdict(g, "Ich habe am Montag keine Zeit.")).toMatchObject({ kind: "wrong", note: "Cümlede fazladan sözcük var." });
+    // (gün adı eksik cevap: önceden de anahtar sözcük kuralıyla yanlış; kaba denetimden bağımsız)
+    expect(drillVerdict(g, "Ich habe am Montag keine Zeit.").kind).toBe("unchecked");
+    expect(drillVerdict(g, "Ich am Montag Zeit habe.")).toMatchObject({ kind: "wrong", note: "Sözcükler doğru, sıra yanlış: fiil ikinci yerde olur." });
     // kabul listesindeki öbür sıra doğru; dolgu sözcüğü (ja, gern…) içerik sayılmaz
     expect(drillVerdict(g, "Am Montag habe ich Zeit").kind).toBe("correct");
     expect(drillVerdict(g, "Ja, ich habe am Montag Zeit.").kind).not.toBe("wrong");
