@@ -868,7 +868,7 @@
  "prova": {
   "id": "m1:35:p1",
   "title_tr": "Haftanın son provası: yarınki planın",
-  "durum_tr": "Cuma molası. Önce Tobi yarın ne yaptığını soruyor, ona samimi anlat. Sonra Herr Wimmer geliyor, ona kibarca anlat.",
+  "durum_tr": "Cuma molası. Önce Tobi yarın ne yaptığını soruyor, ona samimi anlat. Sonra Herr Wimmer geliyor, ona kibarca anlat. Cumartesi gece on ikide yatıyorsun.",
   "karsi": "ch:lechner",
   "baslangic": "n1",
   "dugumler": [
@@ -932,7 +932,7 @@
        "Ich fahre um halb drei mit dem Bus Nummer drei.",
        "Um halb drei, mit der Drei."
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Saati ve otobüsü söyledin. Açık ve kısa."
      },
@@ -945,7 +945,7 @@
        "Ich fahre um halb drei, kommst du mit?",
        "Um halb drei. Willst du mitkommen?"
       ],
-      "sonraki": "n3",
+      "sonraki": "n2a",
       "uygun": true,
       "geri_bildirim_tr": "Saati söyledin ve Tobi'yi de çağırdın. Çok doğal."
      },
@@ -960,6 +960,68 @@
       "sonraki": "n2",
       "uygun": false,
       "geri_bildirim_tr": "Tobi saati soruyor. **Um halb drei** gibi bir saat söyle."
+     }
+    ]
+   },
+   {
+    "id": "n2a",
+    "de": "Und am Sonntag?",
+    "tr": "Ya pazar?",
+    "secenekler": [
+     {
+      "de": "Am Sonntag stehe ich spät auf. Dann rufe ich Mama an.",
+      "tr": "Pazar geç kalkıyorum. Sonra annemi arıyorum.",
+      "accepted": [
+       "Am Sonntag stehe ich spät auf. Dann rufe ich Mama an.",
+       "Am Sonntag stehe ich spät auf.",
+       "Am Sonntag rufe ich Mama an.",
+       "Am Sonntag stehe ich spät auf und rufe Mama an."
+      ],
+      "sonraki": "n2b",
+      "uygun": true,
+      "geri_bildirim_tr": "**auf** ve **an** en sonda."
+     },
+     {
+      "de": "Am Sonntag ich stehe spät auf.",
+      "tr": "Pazar geç kalkıyorum.",
+      "accepted": [
+       "Am Sonntag ich stehe spät auf.",
+       "Am Sonntag ich rufe Mama an."
+      ],
+      "sonraki": "n2a",
+      "uygun": false,
+      "geri_bildirim_tr": "Günle başlarsan **stehe** hemen arkasından gelir."
+     }
+    ]
+   },
+   {
+    "id": "n2b",
+    "de": "Und wann gehst du am Samstag ins Bett?",
+    "tr": "Peki cumartesi kaçta yatıyorsun?",
+    "secenekler": [
+     {
+      "de": "Am Samstag gehe ich um zwölf ins Bett.",
+      "tr": "Cumartesi on ikide yatıyorum.",
+      "accepted": [
+       "Am Samstag gehe ich um zwölf ins Bett.",
+       "Um zwölf gehe ich ins Bett.",
+       "Ich gehe um zwölf ins Bett.",
+       "Spät, um zwölf."
+      ],
+      "sonraki": "n3",
+      "uygun": true,
+      "geri_bildirim_tr": "Zamanla başladın, **gehe** hemen arkasından geldi."
+     },
+     {
+      "de": "Um zwölf ich gehe ins Bett.",
+      "tr": "On ikide yatıyorum.",
+      "accepted": [
+       "Um zwölf ich gehe ins Bett.",
+       "Am Samstag ich gehe ins Bett."
+      ],
+      "sonraki": "n2b",
+      "uygun": false,
+      "geri_bildirim_tr": "Saatle başlarsan **gehe** hemen arkasından gelir."
      }
     ]
    },
@@ -1190,27 +1252,18 @@
      3
     ]
    },
-   {
-    "id": "m1:35:o4",
-    "k": "guided_response",
-    "situation_tr": "Tobi notu okumadı, soruyor. İşin saat yedide başladığını söyle.",
-    "prompt_de": "Wann fängt die Arbeit am Montag an?",
-    "accepted": [
-     "Um sieben Uhr.",
-     "Die Arbeit fängt um sieben Uhr an.",
-     "Am Montag fängt die Arbeit um sieben an.",
-     "Um sieben.",
-     "Um sieben Uhr fängt die Arbeit an.",
-     "Sie fängt um sieben Uhr an."
-    ],
-    "why_tr": "**fängt** ikinci yerde, **an** en sonda: **Die Arbeit fängt um sieben Uhr an.**"
-   },
-   { "id": "m1:35:o5", "k": "guided_response", "situation_tr": "Tobi notu okumadı. Pazartesi işin kaçta başladığını soruyor.", "prompt_de": "Wann fängt die Arbeit am Montag an?",
-     "accepted": ["Um sieben Uhr.", "Am Montag um sieben.", "Die Arbeit fängt um sieben Uhr an.", "Um sieben.", "Sie fängt um sieben an.", "Am Montag um sieben Uhr."] },
-   { "id": "m1:35:o6", "k": "guided_response", "situation_tr": "Tobi öğlen ne olduğunu soruyor.", "prompt_de": "Und am Mittag?",
-     "accepted": ["Wir essen zusammen.", "Am Mittag essen wir zusammen.", "Wir essen am Mittag zusammen.", "Am Mittag essen wir alle zusammen.", "Wir essen zusammen, Tobi."] },
-   { "id": "m1:35:o7", "k": "guided_response", "situation_tr": "Tobi teknisyenin kaçta geleceğini soruyor.", "prompt_de": "Wann kommt der Techniker?",
-     "accepted": ["Um neun Uhr.", "Er kommt um neun.", "Um neun.", "Der Techniker kommt um neun Uhr.", "Am Montag um neun."] }
+   { "id": "m1:35:o4", "k": "guided_response", "situation_tr": "Tobi pazartesi kaçta kalktığını soruyor. İş yedide başlıyor, sen altıda kalkıyorsun. İkisini birlikte söyle.", "prompt_de": "Wann stehst du am Montag auf?",
+        "accepted": ["Ich stehe um sechs Uhr auf. Die Arbeit fängt um sieben an.", "Am Montag stehe ich um sechs auf. Die Arbeit fängt um sieben an.", "Um sechs. Die Arbeit fängt um sieben Uhr an.", "Ich stehe um sechs auf, die Arbeit fängt um sieben an.", "Am Montag stehe ich um sechs Uhr auf. Die Arbeit fängt um sieben Uhr an.", "Die Arbeit fängt um sieben an. Ich stehe um sechs auf."],
+        "why_tr": "Kendi saatini **Ich stehe um sechs auf** ile söyledin." },
+   { "id": "m1:35:o5", "k": "guided_response", "situation_tr": "Tobi notu okumadı. Ona işin pazartesi kaçta başladığını söyle, sonra ona kaçta kalktığını sor.", "prompt_de": "Und wann fängt die Arbeit am Montag an?",
+        "accepted": ["Am Montag fängt die Arbeit um sieben an. Wann stehst du auf?", "Um sieben Uhr. Und wann stehst du auf?", "Die Arbeit fängt um sieben Uhr an. Wann stehst du auf?", "Um sieben. Wann stehst du denn auf?", "Am Montag um sieben. Und du? Wann stehst du auf?", "Die Arbeit fängt um sieben an. Und wann stehst du auf?"],
+        "why_tr": "Bilgiyi verdin, sonra soruyu kendin kurdun: **Wann stehst du auf?**" },
+   { "id": "m1:35:o6", "k": "guided_response", "situation_tr": "Tobi pazartesi öğlen ne yaptığını soruyor. Hepiniz birlikte yiyorsunuz; sen kendin için söyle ve onu da çağır.", "prompt_de": "Und was machst du am Mittag?",
+        "accepted": ["Am Mittag esse ich mit euch zusammen. Kommst du auch?", "Ich esse am Mittag mit euch. Kommst du auch?", "Am Mittag essen wir zusammen. Kommst du auch?", "Am Mittag esse ich mit dem Team. Kommst du auch?", "Am Mittag esse ich mit euch zusammen. Und du? Kommst du?", "Ich esse mit euch zusammen. Kommst du auch?"],
+        "why_tr": "Kendini anlattın ve **Kommst du auch?** ile çağırdın." },
+   { "id": "m1:35:o7", "k": "guided_response", "situation_tr": "Wimmer Bey'e teknisyenin dokuzda gelip gelmediğini kibarca sor, sonra onun da gelip gelmeyeceğini sor.", "prompt_de": "Alles klar?",
+        "accepted": ["Kommt der Techniker um neun Uhr? Kommen Sie auch?", "Kommt der Techniker um neun? Und kommen Sie auch?", "Herr Wimmer, kommt der Techniker um neun Uhr? Kommen Sie auch?", "Ja. Kommt der Techniker um neun? Kommen Sie auch, Herr Wimmer?", "Kommt der Techniker wirklich um neun Uhr? Und kommen Sie auch?", "Ja, bitte. Kommt der Techniker um neun? Kommen Sie auch?"],
+        "why_tr": "Soruyu **Kommt der Techniker?** ile, Wimmer Bey için **Kommen Sie** ile kurdun." }
   ],
   "yazma": {
    "gorev_tr": "Ioana yarın ne yaptığını soruyor. Planını üç kısa cümleyle yaz.",
@@ -1400,7 +1453,8 @@
   "serbest_konus": [
     {
       "id": "m1:35:k1",
-      "durum_tr": "Kursta öğretmen sıradan bir iş gününü anlatmanı istiyor.",
+      "durum_tr": "Merdivende Brandl Hanım senin işini merak ediyor ve sıradan bir gününü soruyor.",
+      "konusan": "ch:brandl",
       "gorev_tr": "Kaçta kalktığını, kaçtan kaça çalıştığını ve akşam ne yaptığını söyle.",
       "soru_de": "Wie ist Ihr Tag? Erzählen Sie!",
       "en_az_cumle": 3,

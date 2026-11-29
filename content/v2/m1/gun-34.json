@@ -1224,7 +1224,7 @@
        "Vielen Dank, das ist nett!",
        "Danke, vielen Dank!"
       ],
-      "sonraki": "n6",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Teşekkürle kapattın."
      },
@@ -1271,6 +1271,99 @@
       "sonraki": "n5",
       "uygun": false,
       "geri_bildirim_tr": "Kadın saat değil dakika dedi: **fünf Minuten**."
+     }
+    ]
+   },
+   {
+    "id": "n4a",
+    "de": "Möchten Sie noch etwas wissen?",
+    "tr": "Başka bir şey sormak ister misiniz?",
+    "secenekler": [
+     {
+      "de": "Ja, wo ist hier eine Bank?",
+      "tr": "Evet, burada banka nerede?",
+      "accepted": [
+       "Ja, wo ist hier eine Bank?",
+       "Ja, bitte. Wo ist hier eine Bank?",
+       "Gibt es hier eine Bank?",
+       "Nein, danke."
+      ],
+      "sonraki": "n4b",
+      "uygun": true,
+      "geri_bildirim_tr": "Kibar ve açık bir soru."
+     },
+     {
+      "de": "Ja, wo ist hier ein Bank?",
+      "tr": "Evet, burada banka nerede?",
+      "accepted": [
+       "Ja, wo ist hier ein Bank?",
+       "Wo ist ein Bank?"
+      ],
+      "sonraki": "n4a",
+      "uygun": false,
+      "geri_bildirim_tr": "**die Bank** dişil: **eine Bank**."
+     }
+    ]
+   },
+   {
+    "id": "n4b",
+    "de": "Die Bank? An der Ampel links.",
+    "tr": "Banka mı? Işıktan sola.",
+    "secenekler": [
+     {
+      "de": "An der Ampel links? Vielen Dank!",
+      "tr": "Işıktan sola mı? Çok teşekkürler!",
+      "accepted": [
+       "An der Ampel links? Vielen Dank!",
+       "Also an der Ampel links. Danke!",
+       "An der Ampel links. Danke schön!",
+       "Links an der Ampel? Danke!"
+      ],
+      "sonraki": "n4c",
+      "uygun": true,
+      "geri_bildirim_tr": "Duyduğunu tekrar ederek doğruladın."
+     },
+     {
+      "de": "An der Ampel rechts? Danke!",
+      "tr": "Işıktan sağa mı? Teşekkürler!",
+      "accepted": [
+       "An der Ampel rechts? Danke!",
+       "Also rechts. Danke!"
+      ],
+      "sonraki": "n4b",
+      "uygun": false,
+      "geri_bildirim_tr": "Kadın **links** dedi: sola."
+     }
+    ]
+   },
+   {
+    "id": "n4c",
+    "de": "Fahren Sie mit dem Bus? Die Haltestelle ist hier.",
+    "tr": "Otobüsle mi gidiyorsunuz? Durak burada.",
+    "secenekler": [
+     {
+      "de": "Nein, ich gehe zu Fuß.",
+      "tr": "Hayır, yürüyerek gidiyorum.",
+      "accepted": [
+       "Nein, ich gehe zu Fuß.",
+       "Nein, zu Fuß. Es ist nah.",
+       "Nein, danke. Ich gehe zu Fuß.",
+       "Ja, ich fahre mit dem Bus."
+      ],
+      "sonraki": "n6",
+      "uygun": true,
+      "geri_bildirim_tr": "**zu Fuß** yürüyerek demek."
+     },
+     {
+      "de": "Nein, ich gehe mit Fuß.",
+      "tr": "Hayır, yürüyerek gidiyorum.",
+      "accepted": [
+       "Nein, ich gehe mit Fuß.",
+       "Mit Fuß."
+      ],
+      "sonraki": "n4c",
+      "uygun": false,
+      "geri_bildirim_tr": "Yürüyerek **zu Fuß** dersin."
      }
     ]
    },
@@ -1350,10 +1443,12 @@
    },
    { "id": "m1:34:o5", "k": "guided_response", "situation_tr": "Bir arkadaşın da Derya'ya gidecek. Derya'nın evinin gardan uzak olup olmadığını soruyor. Derya'nın yol tarifine göre cevap ver.", "prompt_de": "Ist es weit vom Bahnhof?",
      "accepted": ["Nein, das ist nah.", "Nein, es ist nah. Du gehst zu Fuß.", "Nein, zu Fuß.", "Nein, es ist nicht weit.", "Das ist nah, zu Fuß.", "Nein, das ist nicht weit.", "Nein. Du gehst zu Fuß."] },
-   { "id": "m1:34:o6", "k": "guided_response", "situation_tr": "Arkadaşın ilk ışıkta nereye döneceğini soruyor.", "prompt_de": "Und an der Ampel?",
-     "accepted": ["An der ersten Ampel links.", "Links.", "An der ersten Ampel gehst du links.", "Du gehst links.", "An der Ampel links."] },
-   { "id": "m1:34:o7", "k": "guided_response", "situation_tr": "Arkadaşın kavşaktan sonra ne yapacağını soruyor.", "prompt_de": "Und nach der Kreuzung?",
-     "accepted": ["Die dritte Straße rechts.", "Dann die dritte Straße rechts.", "Die dritte Straße rechts. Das Haus ist gleich links.", "Dritte Straße rechts.", "Dann rechts, die dritte Straße."] }
+   { "id": "m1:34:o6", "k": "guided_response", "situation_tr": "Yaşlı bir komşun da Derya'ya gidecek. Ona **Sie** ile anlat: ilk ışıkta nereye?", "prompt_de": "Und an der Ampel?",
+        "accepted": ["An der ersten Ampel gehen Sie links.", "Gehen Sie an der ersten Ampel links.", "An der ersten Ampel gehen Sie bitte links.", "An der ersten Ampel links, bitte. Gehen Sie links.", "Bitte gehen Sie an der ersten Ampel links.", "An der ersten Ampel gehen Sie nach links."],
+        "why_tr": "Derya **gehst du** yazıyor; komşuna **gehen Sie** dersin." },
+   { "id": "m1:34:o7", "k": "guided_response", "situation_tr": "Komşun kavşaktan sonrasını soruyor. Ona **Sie** ile söyle ve evin hemen solda olduğunu da ekle.", "prompt_de": "Und nach der Kreuzung?",
+        "accepted": ["Dann gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Dann nehmen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Nach der Kreuzung gehen Sie die dritte Straße rechts. Das Haus ist gleich links.", "Dann gehen Sie die dritte Straße rechts, und das Haus ist gleich links.", "Gehen Sie dann die dritte Straße rechts. Das Haus ist gleich links."],
+        "why_tr": "**Sie** ile tarif ettin ve iki bilgiyi birleştirdin." }
   ],
   "yazma": {
    "gorev_tr": "Tobi'ye Derya'nın evine giden yolu kısaca yaz.",

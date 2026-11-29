@@ -1389,7 +1389,7 @@
  "prova": {
   "id": "m1:29:p1",
   "title_tr": "Tobi akşam arıyor",
-  "durum_tr": "Akşam. Hasta olan Tobi seni arıyor. Yarın iş altıda başlıyor, Tobi bunu bilmiyor.",
+  "durum_tr": "Akşam. Hasta olan Tobi seni arıyor. Yarın iş altıda başlıyor, Tobi bunu bilmiyor. Cumartesi dokuzda kalkıyorsun; yarın işten saat on beşte dönüyorsun.",
   "karsi": "ch:lechner",
   "baslangic": "n1",
   "dugumler": [
@@ -1617,7 +1617,7 @@
       ],
       "uygun": true,
       "geri_bildirim_tr": "Doğru. **bis vierzehn Uhr** on dörde kadar demek.",
-      "sonraki": "n4"
+      "sonraki": "n3c"
      },
      {
       "de": "Ich arbeite um vierzehn Uhr.",
@@ -1629,6 +1629,99 @@
       "uygun": false,
       "geri_bildirim_tr": "Tobi bitiş saatini soruyor: **bis vierzehn Uhr**.",
       "sonraki": "n3b"
+     }
+    ]
+   },
+   {
+    "id": "n3c",
+    "de": "Und am Samstag? Wann stehst du da auf?",
+    "tr": "Ya cumartesi? O gün kaçta kalkıyorsun?",
+    "secenekler": [
+     {
+      "de": "Am Samstag stehe ich um neun auf.",
+      "tr": "Cumartesi dokuzda kalkıyorum.",
+      "accepted": [
+       "Am Samstag stehe ich um neun auf.",
+       "Am Samstag stehe ich um neun Uhr auf.",
+       "Um neun. Am Samstag stehe ich spät auf.",
+       "Ich stehe am Samstag um neun auf."
+      ],
+      "sonraki": "n3d",
+      "uygun": true,
+      "geri_bildirim_tr": "**stehe** ikinci yerde, **auf** en sonda."
+     },
+     {
+      "de": "Am Samstag stehe ich auf um neun.",
+      "tr": "Cumartesi dokuzda kalkıyorum.",
+      "accepted": [
+       "Am Samstag stehe ich auf um neun.",
+       "Ich stehe auf um neun."
+      ],
+      "sonraki": "n3c",
+      "uygun": false,
+      "geri_bildirim_tr": "**auf** cümlenin en sonuna gider: **Am Samstag stehe ich um neun auf.**"
+     }
+    ]
+   },
+   {
+    "id": "n3d",
+    "de": "Und wann kommst du morgen nach Hause?",
+    "tr": "Peki yarın eve kaçta geliyorsun?",
+    "secenekler": [
+     {
+      "de": "Um fünfzehn Uhr komme ich nach Hause.",
+      "tr": "Saat on beşte eve geliyorum.",
+      "accepted": [
+       "Um fünfzehn Uhr komme ich nach Hause.",
+       "Ich komme um fünfzehn Uhr nach Hause.",
+       "Um fünfzehn Uhr.",
+       "Um drei komme ich nach Hause."
+      ],
+      "sonraki": "n3e",
+      "uygun": true,
+      "geri_bildirim_tr": "Saatle başladın, **komme** hemen arkasından geldi."
+     },
+     {
+      "de": "Um fünfzehn Uhr ich komme nach Hause.",
+      "tr": "Saat on beşte eve geliyorum.",
+      "accepted": [
+       "Um fünfzehn Uhr ich komme nach Hause.",
+       "Um drei ich komme nach Hause."
+      ],
+      "sonraki": "n3d",
+      "uygun": false,
+      "geri_bildirim_tr": "Saatle başlarsan **komme** hemen arkasından gelir."
+     }
+    ]
+   },
+   {
+    "id": "n3e",
+    "de": "Und du? Hast du auch Schnupfen?",
+    "tr": "Ya sen? Senin de nezlen var mı?",
+    "secenekler": [
+     {
+      "de": "Nein, ich habe keinen Schnupfen. Mir geht es gut.",
+      "tr": "Hayır, nezlem yok. İyiyim.",
+      "accepted": [
+       "Nein, ich habe keinen Schnupfen. Mir geht es gut.",
+       "Nein, ich habe keinen Schnupfen.",
+       "Nein, mir geht es gut.",
+       "Nein, zum Glück nicht. Mir geht es gut."
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "Olumsuzu **keinen Schnupfen** ile kurdun."
+     },
+     {
+      "de": "Nein, ich habe nicht Schnupfen.",
+      "tr": "Hayır, nezlem yok.",
+      "accepted": [
+       "Nein, ich habe nicht Schnupfen.",
+       "Ich habe nicht Schnupfen."
+      ],
+      "sonraki": "n3e",
+      "uygun": false,
+      "geri_bildirim_tr": "İsimle olumsuz **kein** olur: **Ich habe keinen Schnupfen.**"
      }
     ]
    },
@@ -1768,10 +1861,12 @@
    },
    { "id": "m1:29:o6", "k": "guided_response", "situation_tr": "Şef Tobi'yi soruyor. Tobi'nin mesajına göre cevap ver.", "prompt_de": "Wo ist Tobi heute?",
      "accepted": ["Tobi ist krank.", "Er ist krank.", "Er ist krank. Er geht in die Sprechstunde.", "Er ist krank. Sein Hals tut weh.", "Tobi ist krank. Er hat Schnupfen.", "Er ist beim Arzt.", "Er ist krank. Er ist beim Arzt.", "Tobi ist krank. Er ist beim Arzt."] },
-   { "id": "m1:29:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin yarın gelip gelmeyeceğini soruyor.", "prompt_de": "Kommt er morgen?",
-     "accepted": ["Vielleicht.", "Morgen kommt er vielleicht wieder.", "Er kommt morgen vielleicht wieder.", "Vielleicht morgen.", "Vielleicht kommt er morgen wieder.", "Ja, vielleicht.", "Er kommt vielleicht morgen."] },
-   { "id": "m1:29:o8", "k": "guided_response", "situation_tr": "Derya, Tobi'nin bu sabah nereye gittiğini soruyor. Mesaja göre cevap ver.", "prompt_de": "Wohin geht Tobi um acht?",
-     "accepted": ["In die Sprechstunde.", "Um acht geht er in die Sprechstunde.", "Er geht in die Sprechstunde.", "Zum Arzt, in die Sprechstunde.", "Tobi geht um acht in die Sprechstunde.", "Zum Arzt.", "Er geht zum Arzt."] },
+   { "id": "m1:29:o7", "k": "guided_response", "situation_tr": "Şef Tobi'nin yarın gelip gelmeyeceğini soruyor. Tobi kendinden söz ediyor; sen onu şefe anlat. Bugün hasta olduğunu da söyle.", "prompt_de": "Kommt er morgen?",
+        "accepted": ["Er kommt morgen vielleicht wieder. Heute ist er krank.", "Vielleicht kommt er morgen wieder. Heute ist er krank.", "Morgen kommt er vielleicht wieder. Heute ist er krank.", "Heute ist er krank. Morgen kommt er vielleicht wieder.", "Tobi ist heute krank. Er kommt morgen vielleicht wieder.", "Er ist heute krank. Vielleicht kommt er morgen wieder."],
+        "why_tr": "Tobi **Morgen komme ich** diyor; sen onun için **er kommt** dersin." },
+   { "id": "m1:29:o8", "k": "guided_response", "situation_tr": "Derya, Tobi'nin bu sabah nereye gittiğini soruyor. Tobi kendinden söz ediyor; sen onu anlat ve saati de söyle.", "prompt_de": "Wohin geht Tobi heute?",
+        "accepted": ["Er geht um acht in die Sprechstunde.", "Um acht geht er in die Sprechstunde.", "Tobi geht um acht Uhr in die Sprechstunde.", "Er geht um acht Uhr in die Sprechstunde.", "Um acht Uhr geht Tobi in die Sprechstunde.", "Er geht heute um acht in die Sprechstunde."],
+        "why_tr": "Tobi **gehe** yazıyor; sen onun için **er geht** dersin." },
    { "id": "m1:29:o9", "k": "guided_response", "situation_tr": "Derya Tobi'nin neyi olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Tobi?",
      "accepted": ["Er hat Schnupfen und sein Hals tut weh.", "Er hat Schnupfen.", "Schnupfen. Und sein Hals tut weh.", "Tobi hat Schnupfen.", "Er ist krank. Er hat Schnupfen.", "Er hat Schnupfen. Sein Hals tut weh.", "Er hat Schnupfen und Halsschmerzen."] }
   ]

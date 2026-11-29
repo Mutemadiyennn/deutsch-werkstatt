@@ -1318,7 +1318,7 @@
        "Fisch esse ich sehr gern."
       ],
       "uygun": true,
-      "geri_bildirim_tr": "Güzel: **Ich esse gern Fisch.**",
+      "geri_bildirim_tr": "Doğru. **Fisch** başta, **esse** hemen arkasından geldi. **Ich esse gern Fisch** de aynı anlamda.",
       "sonraki": "n2b"
      },
      {
@@ -1361,7 +1361,7 @@
        "Ich gern Kuchen."
       ],
       "uygun": false,
-      "geri_bildirim_tr": "Doğru sıra şöyle: **Ich esse gern Kuchen.**",
+      "geri_bildirim_tr": "**esse** ikinci yerde kalır, **gern** ondan sonra gelir: **Ich esse gern Kuchen.**",
       "sonraki": "n2b"
      }
     ]
@@ -1425,7 +1425,7 @@
        "Nein, danke, sehr nett!",
        "Nein, danke. Sehr nett von dir!"
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Teşekkür ettin ve nazik olduğunu söyledin. Tam yerinde."
      },
@@ -1438,7 +1438,7 @@
        "Vielen Dank, Tobi!",
        "Danke schön, Tobi!"
       ],
-      "sonraki": "n5",
+      "sonraki": "n4a",
       "uygun": true,
       "geri_bildirim_tr": "Kısa ve sıcak."
      },
@@ -1453,6 +1453,99 @@
       "sonraki": "n4",
       "uygun": false,
       "geri_bildirim_tr": "Tek kelime emir gibi duyulur. **Senf, bitte.** ya da **Nein, danke.** de."
+     }
+    ]
+   },
+   {
+    "id": "n4a",
+    "de": "Und was isst du lieber, Bratwurst oder Fisch?",
+    "tr": "Peki neyi daha çok seversin, sosis mi balık mı?",
+    "secenekler": [
+     {
+      "de": "Ich esse lieber Fisch.",
+      "tr": "Balığı daha çok severim.",
+      "accepted": [
+       "Ich esse lieber Fisch.",
+       "Ich esse lieber Bratwurst.",
+       "Lieber Fisch.",
+       "Lieber Bratwurst."
+      ],
+      "sonraki": "n4b",
+      "uygun": true,
+      "geri_bildirim_tr": "Tercihini **lieber** ile söyledin."
+     },
+     {
+      "de": "Ich lieber esse Fisch.",
+      "tr": "Balığı daha çok severim.",
+      "accepted": [
+       "Ich lieber esse Fisch.",
+       "Ich lieber esse Bratwurst."
+      ],
+      "sonraki": "n4a",
+      "uygun": false,
+      "geri_bildirim_tr": "**esse** ikinci yerde kalır, **lieber** ondan sonra gelir: **Ich esse lieber Fisch.**"
+     }
+    ]
+   },
+   {
+    "id": "n4b",
+    "de": "Gehst du gern ins Kino?",
+    "tr": "Sinemaya gitmeyi sever misin?",
+    "secenekler": [
+     {
+      "de": "Ja, ich gehe gern ins Kino.",
+      "tr": "Evet, sinemaya gitmeyi severim.",
+      "accepted": [
+       "Ja, ich gehe gern ins Kino.",
+       "Ja, sehr gern.",
+       "Nein, nicht so gern.",
+       "Nein, ich gehe nicht so gern ins Kino."
+      ],
+      "sonraki": "n4c",
+      "uygun": true,
+      "geri_bildirim_tr": "**gern** **gehe**den sonra geldi."
+     },
+     {
+      "de": "Ja, ich gern gehe ins Kino.",
+      "tr": "Evet, sinemaya gitmeyi severim.",
+      "accepted": [
+       "Ja, ich gern gehe ins Kino.",
+       "Ich gern gehe ins Kino."
+      ],
+      "sonraki": "n4b",
+      "uygun": false,
+      "geri_bildirim_tr": "**gehe** ikinci yerde kalır, **gern** ondan sonra gelir: **Ich gehe gern ins Kino.**"
+     }
+    ]
+   },
+   {
+    "id": "n4c",
+    "de": "Isst du lieber allein oder mit mir?",
+    "tr": "Yalnız yemeyi mi daha çok seversin, benimle mi?",
+    "secenekler": [
+     {
+      "de": "Lieber mit dir, Tobi!",
+      "tr": "Seninle tabii, Tobi!",
+      "accepted": [
+       "Lieber mit dir, Tobi!",
+       "Ich esse lieber mit dir.",
+       "Lieber mit dir!",
+       "Ich esse lieber allein."
+      ],
+      "sonraki": "n5",
+      "uygun": true,
+      "geri_bildirim_tr": "Kısa ve sıcak bir cevap."
+     },
+     {
+      "de": "Ich lieber esse mit dir.",
+      "tr": "Seninle yemeyi tercih ederim.",
+      "accepted": [
+       "Ich lieber esse mit dir.",
+       "Ich lieber esse allein."
+      ],
+      "sonraki": "n4c",
+      "uygun": false,
+      "geri_bildirim_tr": "**esse** ikinci yerde kalır: **Ich esse lieber mit dir.**"
      }
     ]
    },
@@ -1574,26 +1667,15 @@
      1
     ]
    },
-   {
-    "id": "m1:32:o5",
-    "k": "guided_response",
-    "situation_tr": "Derya soruyor. Sebzeyi daha çok seviyorsun.",
-    "prompt_de": "Was isst du lieber, Fleisch oder Gemüse?",
-    "accepted": [
-     "Ich esse lieber Gemüse.",
-     "Lieber Gemüse.",
-     "Gemüse.",
-     "Ich esse lieber Gemüse als Fleisch.",
-     "Gemüse, ich esse nicht so gern Fleisch.",
-     "Lieber Gemüse, bitte.",
-     "Ich esse lieber Gemüse, Derya."
-    ],
-    "why_tr": "Daha çok sevdiğin şeyi **lieber** ile söyle."
-   },
-   { "id": "m1:32:o6", "k": "guided_response", "situation_tr": "İş arkadaşın çarşamba kantinde ne olduğunu soruyor. Listeye göre cevap ver.", "prompt_de": "Was gibt es am Mittwoch?",
-     "accepted": ["Gemüse mit Käse.", "Am Mittwoch gibt es Gemüse mit Käse.", "Es gibt Gemüse mit Käse.", "Mittwoch gibt es Gemüse mit Käse.", "Es gibt am Mittwoch Gemüse mit Käse."] },
-   { "id": "m1:32:o7", "k": "guided_response", "situation_tr": "Aynı arkadaş balığın hangi gün olduğunu soruyor.", "prompt_de": "Wann gibt es Fisch?",
-     "accepted": ["Am Donnerstag.", "Am Donnerstag gibt es Fisch.", "Donnerstag.", "Fisch gibt es am Donnerstag.", "Es gibt am Donnerstag Fisch."] },
+   { "id": "m1:32:o5", "k": "guided_response", "situation_tr": "Derya soruyor. Sen hangisini daha çok seviyorsun? Kendi cevabını ver, sonra ona da sor.", "prompt_de": "Was isst du lieber, Fleisch oder Gemüse?",
+        "accepted": ["Ich esse lieber Gemüse. Und du?", "Ich esse lieber Fleisch. Und du?", "Lieber Gemüse. Und du? Was isst du lieber?", "Lieber Fleisch. Und du? Was isst du lieber?", "Ich esse lieber Gemüse. Was isst du lieber?", "Ich esse lieber Fleisch. Was isst du lieber?"],
+        "why_tr": "Tercihini **lieber** ile söyledin ve soruyu geri sordun." },
+   { "id": "m1:32:o6", "k": "guided_response", "situation_tr": "İş arkadaşın çarşamba ne olduğunu soruyor. Listede yalnız kelimeler var; sen tam cümle kur. Perşembe ne olduğunu da söyle.", "prompt_de": "Was gibt es am Mittwoch?",
+        "accepted": ["Am Mittwoch gibt es Gemüse mit Käse. Am Donnerstag gibt es Fisch.", "Am Mittwoch gibt es Gemüse mit Käse, und am Donnerstag gibt es Fisch.", "Es gibt Gemüse mit Käse. Am Donnerstag gibt es Fisch.", "Am Mittwoch gibt es Gemüse mit Käse. Und am Donnerstag gibt es Fisch mit Gemüse.", "Gemüse mit Käse. Am Donnerstag gibt es Fisch.", "Am Mittwoch gibt es Gemüse mit Käse. Am Donnerstag Fisch."],
+        "why_tr": "Listeyi cümleye çevirdin: **Am Mittwoch gibt es****" },
+   { "id": "m1:32:o7", "k": "guided_response", "situation_tr": "Arkadaşın cuma ne olduğunu soruyor. Pasta olduğunu söyle, sonra ona pastayı sevip sevmediğini sor.", "prompt_de": "Und am Freitag?",
+        "accepted": ["Am Freitag gibt es Kuchen. Isst du gern Kuchen?", "Kuchen! Isst du gern Kuchen?", "Es gibt Kuchen. Isst du gern Kuchen?", "Am Freitag gibt es Kuchen. Und du? Isst du gern Kuchen?", "Am Freitag gibt es Kuchen. Magst du Kuchen?", "Kuchen. Isst du gern Kuchen?"],
+        "why_tr": "Soruyu kendin kurdun: **Isst du gern Kuchen?**" },
    { "id": "m1:32:o8", "k": "guided_response", "situation_tr": "Arkadaşın balığı mı eti mi daha çok sevdiğini soruyor. Kendi cevabını ver.", "prompt_de": "Isst du lieber Fisch oder Fleisch?",
      "accepted": ["Ich esse lieber Fisch.", "Ich esse lieber Fleisch.", "Lieber Fisch.", "Lieber Fleisch.", "Ich esse lieber Gemüse."],
      "why_tr": "Daha çok sevdiğini **lieber** ile söylersin: **Ich esse lieber Fisch.**" }
