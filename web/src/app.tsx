@@ -14,7 +14,7 @@ import { OkumaEkrani } from "./screens/Okuma.tsx";
 import { SozlukEkrani } from "./screens/Sozluk.tsx";
 import { KalipEkrani } from "./screens/Kalip.tsx";
 import { YolEkrani } from "./screens/Yol.tsx";
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Assessment, ContentIndex, Profile } from "@dw/shared";
 import { Ctx, LEARNING_ROUTES, parseHash, tamEkran, yeniAdres, type AppCtx, type Route } from "./state.ts";
 import { gezinmeGecis } from "./services/gezinme.ts";
@@ -201,7 +201,10 @@ export function App() {
 
   const api = useMemo(() => createApi({ base: API_BASE, token: (f) => auth.idToken(f) }), []);
   useEffect(() => { void probeProvider(api); }, [api]);
-  const toast = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2600); };
+  // PM-186 K2 (+ PM görüntü notu): bildirim yalnız sekme sayfalarında (Bugün/Yol/Köy/Ben) görünür, ders/akış ekranına taşınmaz;
+  // 3 sn'de kendiliğinden kapanır, dokununca kapanır; sekme çubuğunun hemen üstünde durur, başlık/ilerleme/düğmeyle kesişmez
+  const toastT = useRef<ReturnType<typeof setTimeout>>();
+  const toast = (m: string) => { clearTimeout(toastT.current); setToast(m); toastT.current = setTimeout(() => setToast(null), 3000); };
 
   if (!authReady) return <main class="app notabs">{authSlow
     ? <ErrorPanel message="Giriş bilgisi şu an doğrulanamadı. İnternet bağlantını kontrol edip tekrar dene." onRetry={() => location.reload()} />
@@ -266,7 +269,7 @@ export function App() {
       {tabs && <TabBar route={route} />}
       <LongPressExplain />
       {LEARNING_ROUTES.has(route.name) && <BreakOverlay />}
-      {toastMsg && <div class="toast" role="status">{toastMsg}</div>}
+      {toastMsg && tabs && <div class="toast" role="status" data-test="bildirim" onClick={() => { clearTimeout(toastT.current); setToast(null); }}>{toastMsg}</div>}
     </Ctx.Provider>
   );
 }
