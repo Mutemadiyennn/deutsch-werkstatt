@@ -161,6 +161,8 @@ jobs:
         run: cd tests/e2e && python v2_bugun.py --shots /tmp/shots
       - name: "Konuşma provası (#58 A7): hazırlık kilidi, dallanan diyalog, tanınmayan cevap, Türkçe geri bildirim"
         run: cd tests/e2e && python v2_prova.py --shots /tmp/shots
+      - name: "Prova döngüsü (D-1 P1-1): telafi cümlesi (Wie bitte?) beyanla seçilmez; 2. tanınmayan cevapta 'Doğrusuyla geç'"
+        run: cd tests/e2e && python v2_prova_dongu.py
       - name: "Okuma ve yazma (#58 A8): metin + kelime kartı, sorular, zorunlu kelime ve kalıp kontrolü, örnek, kontrol listesi"
         run: cd tests/e2e && python v2_okuma.py --shots /tmp/shots
       - name: "Kalıp kartı (#58 B2): kural, örnekler, slot doldurma, dönüşümler, sık hata; Sözlük'ten bağlantı"
@@ -193,6 +195,8 @@ jobs:
         run: cd tests/e2e && python v2_akis.py --mikrofon --gun 1
       - name: "Akış bayrağı 'hepsi' (PM-090 md. 3): 1. gün bitince 2. günün BAŞLA'sı akışa gider; [1] ve [] ile eski düzen"
         run: cd tests/e2e && python v2_akis_hepsi.py
+      - name: "Akışın tekrar adımı (D-1 P0-1): vadesi gelen kart gerçek soru, kanıt öğrencinin cevabından; iskelet kart kanıt yazmaz"
+        run: cd tests/e2e && python v2_akis_tekrar.py
       - name: "İki parçalı fiil boşluğu (PM-148 [ANA-T] md. 1, DENETİM-A1 P1-1): iki boşluk, iki parça sırayla; eski plan da doğru"
         run: cd tests/e2e && python v2_bosluk_iki.py
       - name: "Akış sürekliliği (PM-148 [ANA-T] md. 2; DENETİM-1 P1-4/5/7/13): BAŞLA akıştaki yerde, düğüm ✓, günün çubuğu, eski derse gidilmez"

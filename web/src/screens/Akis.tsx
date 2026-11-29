@@ -28,8 +28,9 @@ import { akisAnahtar, yeniKayit } from "../core/akisKayit.ts";
 import { ProgressHeader } from "../ui/kit.tsx";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
 import type { Adim, Durak } from "../core/akis.ts";
-import { durakGecisi, halkaOzeti, ilerle, simdiki, type AkisKaydi } from "../core/akisKayit.ts";
-import { ESLESTIR_EN_AZ, resimSecenekleri } from "../core/halkaTur.ts";
+import { durakGecisi, halkaOzeti, ilerle, simdiki, type AdimSonucu, type AkisKaydi } from "../core/akisKayit.ts";
+import { tekrarSorusu } from "../core/tekrarSoru.ts";
+import { ESLESTIR_EN_AZ, resimSecenekleri, tohumluRng } from "../core/halkaTur.ts";
 import { ikinciTurVar, ilerlemeAnahtari } from "../core/medya.ts";
 import { ResimSec } from "../ui/soru/ResimdenSec.tsx";
 import { Eslestir } from "../ui/soru/Eslestir.tsx";
@@ -37,7 +38,7 @@ import { ActionBar, ListenButton } from "../ui/kit.tsx";
 import { Question } from "../ui/soru/Soru.tsx";
 import { DrillView } from "../ui/drill.tsx";
 import { BoslukAdimi, KalipAdimi, SahneAdimi, TanitAdimi, UretAdimi, YapbozAdimi, type CumleBilgi, type SahneVeri } from "../ui/soru/AkisAdim.tsx";
-import { meaningOptions, type QType, type Yakinlik } from "../core/garden.ts";
+import { meaningOptions, pathOf, siradakiEx, type QType, type Yakinlik } from "../core/garden.ts";
 import { boslukDoldur, eskiDoldurma } from "../core/ikiParca.ts";
 
 /** Bahçe soru bileşeninin karşıladığı tek kartlı adım türleri */
@@ -67,7 +68,9 @@ export interface DilNoktasiVeri { h_tr: string; tr: string; table?: { head: stri
 
 export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undefined; gorev: (dersId: string) => string | undefined; hatirlatma: (dersId: string, adimId: string) => { de: string; tr: string }[]; adGerekli: (a: Adim) => boolean; tablo: (dersId: string) => { baslik_tr: string; sutunlar: string[]; satirlar: string[][] } | undefined; kalipOrnek: (kalip: string, d: Durak, adimId: string) => CumleBilgi[]; yakin: (adimId: string, d: Durak) => Yakinlik; teach: (dersId: string, oge: string) => { de: string; tr: string; ipucu?: string } | undefined; hedef: (d: Durak) => DurakHedef | null; cumle: (de: string) => CumleBilgi; sahne: (satirlar: string[]) => SahneVeri | undefined; isaretli: (de: string, adimId: string) => { sozcuk: string; tr?: string }[]; vurgu: (kart: string) => string[]; drill: (dersId: string, oge: string) => Drill | undefined; kalipTr: (de: string) => string; ipucu: (sozcuk: string) => string | undefined; gordu: (sozcukler: string[]) => void;
   /** PM-148 serbest konuşma: günün maddesi, profil yuvaları (yalnız cihazda) ve konuşma kaydı (karar 4) */
-  serbest: (oge: string) => SerbestKonus | undefined; profil: ProfilDegerleri; konustu: (adimId: string, sesli: boolean) => void; profilKaydet: (v: Hakkimda) => Promise<void> }
+  serbest: (oge: string) => SerbestKonus | undefined; profil: ProfilDegerleri; konustu: (adimId: string, sesli: boolean) => void; profilKaydet: (v: Hakkimda) => Promise<void>;
+  /** kartın cihazdaki kaydı (tekrar adımının soru türü vadesi gelen yoldan; D-1 P0-1) */
+  kartKaydi: (id: string) => LearnerItem | undefined }
 
 export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, cik }: AkisOynaticiProps) {
   const [neden, setNeden] = useState(false);
@@ -87,7 +90,7 @@ export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, 
     </section>
   );
   /** `atla`: adımsız durak "şimdi geç" ile geçildi — o durağın anahtarı yazılmaz (öğrenci sonra yine ulaşır; inceleme #184 P1-2) */
-  const bitir = (sonuc: { kart: string; dogru: boolean }[], atla = false) => {
+  const bitir = (sonuc: Omit<AdimSonucu, "adim">[], atla = false) => {
     // çift dokunuşta aynı adım iki kez işlenmez (inceleme #184 P2)
     if (son.current === s.adim.id) return; son.current = s.adim.id;
     const r = ilerle(kayit, sonuc); setNeden(false);
@@ -112,7 +115,7 @@ export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, 
   );
 }
 
-function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, bitir }: { adim: Adim; durakOf: (a: Adim) => Durak; lex: ReadonlyMap<string, Lexeme>; harita: Readonly<Record<string, FotoKayit>>; emojiHarita: Readonly<Record<string, FotoKayit>>; baglam: AkisBaglam; tohum: string; bitir: (s: { kart: string; dogru: boolean }[], atla?: boolean) => void }) {
+function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, bitir }: { adim: Adim; durakOf: (a: Adim) => Durak; lex: ReadonlyMap<string, Lexeme>; harita: Readonly<Record<string, FotoKayit>>; emojiHarita: Readonly<Record<string, FotoKayit>>; baglam: AkisBaglam; tohum: string; bitir: (s: Omit<AdimSonucu, "adim">[], atla?: boolean) => void }) {
   // kancalar koşulsuz en üstte (adımsız durağın erken dönüşünden önce)
   const kartlar = adim.kartlar.map((k) => lex.get(k)).filter((x): x is Lexeme => !!x);
   const [gorselYok, setGorselYok] = useState(false);
@@ -123,6 +126,15 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     return null;
   }, [adim.id]);
   const soru = resim?.soru ?? null;
+  // vadesi gelen kartın tekrarı (AK-2.6; D-1 P0-1): vadesi gelen yolun sorusu, Bahçe'nin soru bileşeniyle; tohumlu (yeniden açılışta aynı soru)
+  const tekrar = useMemo(() => {
+    const l0 = kartlar[0];
+    if (adim.tur !== "tekrar" || !l0) return null;
+    const yakin = baglam.yakin(adim.id, durakOf(adim)), it = baglam.kartKaydi(l0.id);
+    const anlamYok = meaningOptions(l0, [...lex.values()], () => 0.5, yakin).opts.length < 3;
+    const q = tekrarSorusu(l0, it, new Date(), tohumluRng(tohum), { anlamYok });
+    return q && { ...q, l: l0, yakin, ex: siradakiEx(it) };
+  }, [adim.id]);
   // PM 7055715440 md. 3 (D-122): ad girilmemişse adlı cümle sorulmaz/gösterilmez; `_adsiz` biçimi gelene kadar o madde geçilir (sonuç yazılmaz)
   const adli = baglam.adGerekli(adim);
   useEffect(() => { if (adli) bitir([]); }, [adim.id]);  // atla değil: durağın son adımıysa durak anahtarı yine yazılır (inceleme #186 P2-1)
@@ -138,6 +150,13 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     if (k) return <SerbestKonusAdimi key={adim.id} k={k} profil={baglam.profil} onProfil={baglam.profilKaydet} onBitti={(sesli) => { baglam.konustu(adim.id, sesli); bitir([]); }} />;
     // eski planın maddesi içerikten kalktıysa boş kart yok: adım kendiliğinden geçer (inceleme #281 P2-3)
     return <Gec bitir={() => bitir([])} />;
+  }
+  if (adim.tur === "tekrar") {
+    // sorulamayan kart (kartı içerikten kalkmış, ya da hiçbir soru türü yok): boş kart yok, kanıt yok, adım kendiliğinden geçer
+    if (!tekrar) return <Gec bitir={() => bitir([])} />;
+    const t = tekrar;
+    return <div class="akis-soru" data-test="akis-tekrar" data-tekrar-yol={t.yol}><Question key={adim.id} akis q={{ lexId: t.l.id, type: t.tip, ex: t.ex }} l={t.l} all={[...lex.values()]} yakin={t.yakin}
+      onDone={(r, _o, _e, m) => bitir([{ kart: t.l.id, dogru: r.ok, yol: m?.tip ? pathOf(m.tip) : t.yol }])} /></div>;
   }
   // dersin alıştırma maddesi (K8 `kaynak: "ders"`): Ders oynatıcısının bileşeniyle, aynı denetimle
   const drill = adim.ders ? baglam.drill(adim.ders.id, adim.ders.oge) : undefined;
@@ -230,12 +249,12 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
       onTanitimBitti={tanit ? () => bitir(azSik ? [] : [{ kart: l.id, dogru: true }]) : undefined}
       onDone={(r) => bitir([{ kart: l.id, dogru: r.ok }])} /></div>;
   }
-  // İSKELET: öteki türler (tanit, kalip, listen_meaning, gap, order, tr_de, dikte, soyle, sahne, ders_madde, …) ui/soru/ ortaklaşınca
+  // İSKELET: bileşeni olmayan tür. Soru sorulmadı: kart kaydına HİÇBİR kanıt yazılmaz (D-1 P0-1: eskiden `dogru: true` yazıyordu)
   return (
     <section class="card stack" data-test="akis-yer-tutucu">
       <div class="kicker icerik">{adim.kaynak === "ders" ? "Dil noktası" : "Sıradaki adım"}</div>
       {adim.cumle && <div class="de-lg" lang="de">{adim.cumle}</div>}
-      <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir(adim.kartlar.map((kart) => ({ kart, dogru: true })))}>Devam et</button></ActionBar>
+      <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Devam et</button></ActionBar>
     </section>
   );
 }
@@ -327,6 +346,7 @@ export function AkisEkrani({ day }: { day: number }) {
           return new Set([...oncekiK, ...once.filter((a) => a.tur === "tanit").flatMap((a) => a.kartlar)]);
         };
         const baglam: AkisBaglam = {
+          kartKaydi: (id) => items.get(id),
           dilNoktasi: (id) => { const n = dilNoktalari.get(id); return n && personalizeDeep({ h_tr: n.h_tr, tr: n.tr, ...(n.table ? { table: n.table } : {}), ex: n.ex }, kisi); },
           // ad girilmemişse adlı madde geçilir (tanıtım ve kalıp hariç: kalıpta {name} yuva olarak çizilir; D-122, PM 7055715440 md. 3)
           adGerekli: (a) => adsiz && a.tur !== "kalip" && a.tur !== "tanit" && [a.cumle ?? "", ...(a.satirlar ?? []), a.ders ? JSON.stringify(hamDrill(a.ders.id, a.ders.oge) ?? "") : ""].some((x) => x.includes("{name}")),
@@ -455,7 +475,7 @@ export function AkisEkrani({ day }: { day: number }) {
       // XP: her doğru cevap bir kez (akış adımı + kart); tanıtım değerlendirme değildir, kart kaydına yazılmaz (Bahçe gibi; inceleme #184 P1-5, P2)
       if (r.dogru && adim?.tur !== "tanit") void soruXpVer(`akis:${day}:${r.adim}:${r.kart}`);
       if (!v.lex.has(r.kart) || adim?.tur === "tanit") continue;
-      const it = review(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: yol, outcome: r.dogru ? "correct" : "wrong", session: `akis@${day}`, source: "drill", ctx: adim?.tur });
+      const it = review(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol, outcome: r.dogru ? "correct" : "wrong", session: `akis@${day}`, source: "drill", ctx: adim?.tur });
       v.items.set(r.kart, it); degisen.push(it);
     }
     await putItems(degisen);

@@ -4,6 +4,7 @@
  */
 import type { Bolum, Dikte, Lexeme, Medya, MedyaCumle } from "@dw/shared";
 import { norm } from "./grading.ts";
+import { tohumluRng } from "./halkaTur.ts";
 
 /** PM-053 §2 sırası; içerikte olmayan adım atlanır */
 export type Adim = "dinle" | "ana" | "ayrinti" | "cumle" | "dikte" | "transkript" | "golge" | "cevapla";
@@ -171,4 +172,31 @@ export function dikteSuz(m: Medya, bilinmiyor: (de: string) => boolean): Medya {
     const { cevapla, ...geri } = b;
     return { ...geri, dikte: b.dikte.filter((d) => !bilinmiyor(dikteCevabi(d))), ...(cevapla && !bilinmiyor(cevap(cevapla)) ? { cevapla } : {}) };
   }) };
+}
+
+/**
+ * Şık sırası (D-1 P1-2, PM-158): içerikte doğru şık çoğunlukla ilk sırada yazılır; gösterimde şıklar soru kimliğine bağlı
+ * tohumla karışır. Dönen dizi gösterim sırası → içerik indeksi (`ans` içerikte değişmez). Aynı tohum aynı sırayı verir:
+ * öğrenci soruya geri dönünce şıklar yer değiştirmez; farklı sorularda doğru şıkkın konumu dengeli dağılır.
+ */
+export function sikSirasi(tohum: string, n: number): number[] {
+  const r = tohumluRng(`sik:${tohum}`);
+  const x = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)) % (i + 1); [x[i], x[j]] = [x[j]!, x[i]!]; }
+  return x;
+}
+/** Seçmeli medya sorusunun tohumu: kayıt + bölüm + yer (+ içerik kimliği; kimlikler yalnız kayıt içinde tekildir, `d1` her
+ *  kayıtta vardır). Ekran ve test aynı kuralı kullanır. */
+export const soruTohumu = (m: Pick<Medya, "id">, b: Pick<Bolum, "id"> | null, yer: string, id?: string) => `${m.id}/${b?.id ?? "-"}/${yer}${id ? `:${id}` : ""}`;
+export type SecmeliTohum = { tohum: string; n: number; ans: number };
+/** Kaydın ekranda seçmeli gösterilen bütün soruları (ana fikir, ayrıntı, kolay dikte, eylem) ve tohumları */
+export function medyaSorulari(m: Medya): SecmeliTohum[] {
+  const out: SecmeliTohum[] = [];
+  for (const b of m.bolumler) {
+    out.push({ tohum: soruTohumu(m, b, "ana", b.ana_fikir.id), n: b.ana_fikir.opts.length, ans: b.ana_fikir.ans });
+    b.ayrinti.forEach((q, k) => out.push({ tohum: soruTohumu(m, b, `y${k}`, q.id), n: q.opts.length, ans: q.ans }));
+    for (const d of b.dikte) if (d.seviye === "kolay") out.push({ tohum: soruTohumu(m, b, "dikte", d.id), n: d.opts.length, ans: d.ans });
+  }
+  if (m.eylem) out.push({ tohum: soruTohumu(m, null, "eylem", m.eylem.id), n: m.eylem.opts.length, ans: m.eylem.ans });
+  return out;
 }

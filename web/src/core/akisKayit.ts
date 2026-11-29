@@ -6,7 +6,8 @@
  */
 import type { Adim, Durak, GunPlani } from "./akis.ts";
 
-export interface AdimSonucu { adim: string; kart: string; dogru: boolean }
+/** `yol`: sonucun yazıldığı kart yolu adımın kipinden farklıysa (ör. `tekrar` adımında vadesi gelen yolun sorusu; D-1 P0-1) */
+export interface AdimSonucu { adim: string; kart: string; dogru: boolean; yol?: "passive" | "active" }
 export interface AkisKaydi {
   surum: 1;
   plan: GunPlani;
@@ -58,7 +59,7 @@ export function eskiAnahtar(plan: GunPlani, d: Durak): string | null {
  * Adım sonucu işlenir ve sıradaki adıma geçilir. Dönen `yazilacak`: bu geçişte biten durağın eski anahtarı (çağıran ilerleme deposuna yazar).
  * Halka adımında yanlış kart, o halkada daha önce geri gelmediyse durağın sonuna eklenir; geri gelen adımın yanlışı yeniden eklenmez.
  */
-export function ilerle(k: AkisKaydi, sonuc: { kart: string; dogru: boolean }[]): { kayit: AkisKaydi; yazilacak: string | null; bitti: boolean } {
+export function ilerle(k: AkisKaydi, sonuc: Omit<AdimSonucu, "adim">[]): { kayit: AkisKaydi; yazilacak: string | null; bitti: boolean } {
   const s = simdiki(k);
   if (!s) return { kayit: k, yazilacak: null, bitti: true };
   const sonuclar = [...k.sonuclar, ...sonuc.map((x) => ({ adim: s.adim.id, ...x }))];
