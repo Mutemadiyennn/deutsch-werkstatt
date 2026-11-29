@@ -1680,11 +1680,11 @@
      }
     ]
    },
-   {"id": "n5a", "de": "Und die Tabletten? Wo sind sie?", "tr": "Ya tabletler? Nerede?", "secenekler": [{"de": "Sie sind im Schrank.", "tr": "Dolapta.", "accepted": ["Sie sind im Schrank.", "Die sind im Schrank.", "Sie sind im Schrank, in der Küche.", "Im Schrank."], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok şey için **sie sind**."}, {"de": "Er ist im Schrank.", "tr": "Dolapta.", "accepted": ["Er ist im Schrank.", "Sie ist im Schrank.", "Es ist im Schrank."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "**Tabletten** birden çok: **Sie sind im Schrank.**"}]},
+   {"id": "n5a", "de": "Gut! Und jetzt?", "tr": "İyi! Peki şimdi?", "secenekler": [{"de": "Möchtest du jetzt Tee?", "tr": "Şimdi çay ister misin?", "accepted": ["Möchtest du jetzt Tee?", "Möchtest du Tee?", "Möchtest du einen Tee?", "Möchtest du auch Tee?", "Tee?", "Möchtest du Tee oder Kaffee?"], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. Misafirine sen sordun."}, {"de": "Möchtest du auch Kuchen?", "tr": "Sen de pasta ister misin?", "accepted": ["Möchtest du auch Kuchen?", "Möchtest du Kuchen?", "Möchtest du ein Stück Kuchen?", "Und du? Möchtest du Kuchen?"], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Güzel. Misafirine sen sordun."}]},
    {
     "id": "n6",
-    "de": "Danke! Dann essen wir jetzt Kuchen!",
-    "tr": "Teşekkürler! O zaman şimdi pasta yiyoruz!",
+    "de": "Ja, gern! Danke! Dann essen wir jetzt Kuchen!",
+    "tr": "Evet, memnuniyetle! Teşekkürler! O zaman şimdi pasta yiyoruz!",
     "son": true
    }
   ],
