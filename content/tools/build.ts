@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { fotoPaketle, type FotoKaydi } from "./medya.ts";
 import { tespitPaketi } from "./tespit.ts";
 import { kesinPaketi, type KesinPaket } from "./kesin.ts";
+import { kursUniteleri } from "./kurs.ts";
 import { haftaBecerileri, haftaTestleri, type HaftaTestiPaket } from "./haftaTesti.ts";
 
 const c = checkRules(loadContent());
@@ -236,6 +237,7 @@ const index: ContentIndex = {
   m1: days.map(({ data: g }) => ({ day: g.day, id: g.id, title_tr: g.title_tr, review: g.review.status,
     kartlar: g.yeni_kartlar.filter((id) => { const l = lexById.get(id); return !!l && kartMi(l); }), medya: medyalar(g).map((m) => ({ id: m.id, kind: m.kind, title_tr: m.title_tr })) })),
   temel: temel.map((t) => ({ id: t.id, order: t.order, title_tr: t.title_tr, title_de: t.title_de, review: t.review.status })),
+  kurs: kursUniteleri(join(ROOT, "content/v2/curriculum/a2-kurs.json"), new Set(days.map((d) => d.data.day))),
   counts: { lexemes: c.lexemes.length, grammar: c.grammar.length, assess: c.assess.length, scenarios: c.scenarios.length },
   files: { lexemes: "lexemes.json", grammar: "grammar.json", assess: "assess.json", scenarios: scenFiles, m1: m1Files, temel: temelFiles, medya: medyaFiles, ...(acik ? { foto: "foto.json" } : {}), ...(resimHarita ? { resim: "resim.json" } : {}), genelAdlar: "genel-adlar.json", dn: "dn.json", kesin: "kesin.json", hafta: haftaFiles, deneme: denemeFiles, ...(tespitPkt ? { tespit: "tespit.json" } : {}) }
 };

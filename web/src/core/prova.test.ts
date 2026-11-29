@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Gun } from "@dw/shared";
-import { EN_COK_TEKRAR, beyanSecenegi, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, type ProvaT } from "./prova.ts";
+import { EN_COK_TEKRAR, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
 import { bilinenKelimeler, personalizeDeep } from "./persona.ts";
 
 const dir = join(import.meta.dirname, "../../../content/v2/m1");
@@ -133,5 +133,69 @@ describe("Konuşma provası (#58 A7)", () => {
     const n3 = dugumBul(p3, "n3")!;
     const wb = n3.secenekler.findIndex((s) => s.uygun && s.sonraki === "n3");
     if (wb >= 0) expect(sonrakiDugum(n3, wb, new Map([["n3", 9]]))).toBe("n3");
+  });
+});
+
+describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan cevapta döngü yok", () => {
+  /** başka düğümlerin kabul cevapları: o düğümde tanınmayan (ya da yalnız yakın) cevap örnekleri */
+  const yabanci = (p: ProvaT, d: ProvaT["dugumler"][number]) =>
+    p.dugumler.filter((x) => x.id !== d.id).flatMap((x) => x.secenekler.flatMap((s) => (s.accepted.length ? s.accepted : [s.de])));
+  const hepsi = provalar.map(({ day, ham }) => ({ day, p: personalizeDeep(ham, { name: "Ayşe", address: "Frau" }) as ProvaT }));
+
+  it("içerikte telafi seçeneği var (5. gün n2: Wie bitte?)", () => {
+    const p5 = hepsi.find((x) => x.day === 5)!.p;
+    expect(telafiMi(dugumBul(p5, "n2")!, 1)).toBe(true);
+  });
+
+  it("beyan ('Benimki de doğru' / 'Doğru söyledim') hiçbir provada kendine dönen telafi seçeneğine gitmez", () => {
+    const kotu: string[] = [];
+    for (const { day, p } of hepsi) for (const d of p.dugumler) {
+      if (!d.secenekler.some((_, i) => telafiMi(d, i))) continue;
+      for (const a of yabanci(p, d)) for (const sesli of [false, true]) {
+        const e = eslestir(d, a, !sesli, p.durum_tr);
+        if (e.kind === "correct") continue;
+        const b = beyanSecenegi(d, e, a, sesli);
+        if (b !== null && telafiMi(d, b)) kotu.push(`gün ${day} ${d.id} ${sesli ? "ses" : "yazı"}: ${a} → ${d.secenekler[b]!.de}`);
+      }
+    }
+    expect(kotu).toEqual([]);
+  });
+
+  it("'Şunu mu demek istedin' önerisi telafi cümlesi değil (tanınmayan cevaba Wie bitte? önerilmez)", () => {
+    const kotu: string[] = [];
+    for (const { day, p } of hepsi) for (const d of p.dugumler) for (const a of yabanci(p, d).slice(0, 12)) {
+      const e = eslestir(d, a, true, p.durum_tr);
+      if (e.kind === "unchecked" && e.i !== null && telafiMi(d, e.i) && d.secenekler.some((s, i) => s.uygun && !telafiMi(d, i))) kotu.push(`gün ${day} ${d.id}: ${a}`);
+    }
+    expect(kotu).toEqual([]);
+  });
+
+  it("öğrenci simülasyonu: beyan sunulunca hep ona basan, yoksa 'Doğrusuyla geç'e basan öğrenci her düğümden en çok 2 denemede çıkar", () => {
+    const kotu: string[] = [];
+    for (const { day, p } of hepsi) for (const d of p.dugumler) {
+      if (sonMu(d)) continue;
+      for (const a of yabanci(p, d).slice(0, 12)) {
+        let cikti = false;
+        for (let deneme = 1; deneme <= 2 && !cikti; deneme++) {
+          const e = eslestir(d, a, true, p.durum_tr);
+          if (e.kind === "correct") { cikti = true; break; }  // tanınan cevap: dalına gider (uygun olmayan dalın sınırı sonrakiDugum'da)
+          const b = beyanSecenegi(d, e, a, false);
+          if (b !== null && sonrakiDugum(d, b, new Map()) !== d.id) { cikti = true; break; }
+          if (dogrusuylaGecAcik(e, deneme)) { const i = dogruSecenek(d); cikti = i !== null && sonrakiDugum(d, i, new Map()) !== d.id; }
+        }
+        if (!cikti) kotu.push(`gün ${day} ${d.id}: ${a}`);
+      }
+    }
+    expect(kotu).toEqual([]);
+  });
+
+  it("'Doğrusuyla geç' yanlış cevapta hemen, yakın (tanınamayan) cevapta aynı düğümde ikinci denemeden sonra", () => {
+    expect(dogrusuylaGecAcik({ i: null, kind: "wrong", best: "" }, 1)).toBe(true);
+    expect(dogrusuylaGecAcik({ i: 0, kind: "unchecked", best: "" }, 1)).toBe(false);
+    expect(dogrusuylaGecAcik({ i: 0, kind: "unchecked", best: "" }, 2)).toBe(true);
+    expect(dogrusuylaGecAcik({ i: 0, kind: "correct", best: "" }, 5)).toBe(false);
+    const p5 = hepsi.find((x) => x.day === 5)!.p, n2 = dugumBul(p5, "n2")!;
+    const i = dogruSecenek(n2)!;
+    expect(n2.secenekler[i]!.uygun && !telafiMi(n2, i)).toBe(true);
   });
 });

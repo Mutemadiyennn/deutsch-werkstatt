@@ -80,6 +80,7 @@ def main():
               "cevaptan önce Almanca ipucu yok: soru metni ve örnek gizli")
         check(pg.is_disabled("[data-test=serbest-bitirdim]"), "konuşmadan 'Bitirdim' kapalı")
         no_overflow(pg, "serbest konuşma (görev)")
+        check(pg.locator("[data-test=uydurma-not]").count() == 1, "kişisel bilgi isteyen görevde uydurma bilgi notu (inceleme #314 P1-2)")
         if shots: shot(pg, f"serbest-gorev-{sema}", full=False)
         # iki parça konuş
         pg.click("[data-test=mic]"); bekle_kosul(pg, "() => document.querySelectorAll('[data-test=serbest-dokum] [lang=de]').length >= 1")

@@ -30,6 +30,7 @@ import { kullanimIzle } from "./services/kullanim.ts";
 import { TabBar, Loading, ErrorPanel, sekme } from "./ui/components.tsx";
 import { ErrorBoundary, recordError } from "./ui/ErrorBoundary.tsx";
 import { ensurePersist } from "./services/storage.ts";
+import { tekrarOnarimiUygula } from "./services/tekrarOnarim.ts";
 import { Login } from "./screens/Login.tsx";
 import { Onboarding } from "./screens/Onboarding.tsx";
 import { Today } from "./screens/Today.tsx";
@@ -41,6 +42,7 @@ import { BreakOverlay, OdakEkrani } from "./screens/Today.tsx";
 import { AssessRun, AssessResult } from "./screens/Assess.tsx";
 import { Progress } from "./screens/Progress.tsx";
 import { BenEkrani } from "./screens/Ben.tsx";
+import { KursumEkrani } from "./screens/Kursum.tsx";
 import { HakkimdaEkrani } from "./screens/Hakkimda.tsx";
 import { hakkimdaYukle } from "./services/hakkimda.ts";
 import { serbestKonusAcik } from "./services/konusma.ts";
@@ -182,6 +184,8 @@ export function App() {
       setP(p);
       // veri güvenliği (A12): kurulum bittiyse tarayıcıdan kalıcı depolama iste (yer darlığında silinmesin)
       if (p.onboardedAt) void ensurePersist();
+      // D-1 P0-1 onarımı (PM kararı): eski koddaki sahte "doğru" tekrar kayıtlarının kartları tekrar sırasına; tek seferlik, sessiz, engellemez
+      void tekrarOnarimiUygula();
       setPlacement(await latestPlacement());
       await startFocus(p);
       // seri dondurma açılışta (Bugün açılmasa da; inceleme #108 P2): dün boş kaldıysa ve hak varsa seri korunur, söylenir
@@ -222,6 +226,7 @@ export function App() {
     // Ben (PM-084 md. 5); eski İlerlemem "Çalışma düzenim" olarak #/ben/duzen'de
     case "ben": screen = <BenEkrani />; break;
     case "benDuzen": screen = <Progress />; break;
+    case "benKurs": screen = <KursumEkrani />; break;
     // PM-135 ek 14: serbest konuşma bayrağıyla birlikte açılır (inceleme #286 P1-7)
     case "benHakkimda": screen = serbestKonusAcik() ? <HakkimdaEkrani /> : <BenEkrani />; break;
     case "profile": screen = <ProfileView />; break;

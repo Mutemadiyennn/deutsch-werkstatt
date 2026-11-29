@@ -19,7 +19,7 @@ import { loadDilNoktalari, loadIndex, loadLexicon, loadM1Gun, contentUrl, loadTe
 import { dersBitti, oncekiBilinen } from "../services/onceki.ts";
 import { addClaim, getMeta, itemsMap, setMeta } from "../data/db.ts";
 import { plain, Rich } from "../ui/rich.tsx";
-import { ADIM_TR, BASLANGIC, dikteSuz, adimlar, turaGore, ikinciTurVar, aralik, bolumCumleleri, dikteDegerlendir, eksikZorunlu, hedefSira, ileri, gecerliKonum, ilerlemeAnahtari, type MedyaIlerleme } from "../core/medya.ts";
+import { ADIM_TR, BASLANGIC, dikteSuz, adimlar, turaGore, ikinciTurVar, aralik, bolumCumleleri, dikteDegerlendir, eksikZorunlu, hedefSira, ileri, sikSirasi, soruTohumu, gecerliKonum, ilerlemeAnahtari, type MedyaIlerleme } from "../core/medya.ts";
 import { ruleVerdict } from "../core/answer.ts";
 import { scoreHeard } from "../core/grading.ts";
 import { baslangicYavas, konusanKimi, konusansiz, sahneHazirla, speak, stopSpeaking, sttAvailable } from "../services/speech.ts";
@@ -234,10 +234,10 @@ function Akis({ veri, p, setP }: { veri: { gun: Gun; m: Medya; lex: Lexeme[]; ba
       </div>
 
       {adim === "dinle" && <DinleAdimi key={`${p.b}d`} m={m} cs={cs} oy={oy} onNext={() => sonraki()} onOgretim={p.b === 0 ? m.video?.on_ogretim : undefined} />}
-      {adim === "ana" && <SecmeliSoru key={`${p.b}a`} q={b.ana_fikir} onNext={(ok) => sonraki(1, ok)} tekrar={() => void oy.bolum(cs, false)} />}
-      {adim === "ayrinti" && <SecmeliSoru key={`${p.b}y${p.k}`} q={b.ayrinti[p.k]!} sira={`${p.k + 1}/${b.ayrinti.length}`} onNext={(ok) => sonraki(b.ayrinti.length, ok)} tekrar={() => void oy.bolum(cs, false)} />}
+      {adim === "ana" && <SecmeliSoru key={`${p.b}a`} q={b.ana_fikir} tohum={soruTohumu(m, b, "ana", b.ana_fikir.id)} onNext={(ok) => sonraki(1, ok)} tekrar={() => void oy.bolum(cs, false)} />}
+      {adim === "ayrinti" && <SecmeliSoru key={`${p.b}y${p.k}`} q={b.ayrinti[p.k]!} tohum={soruTohumu(m, b, `y${p.k}`, b.ayrinti[p.k]!.id)} sira={`${p.k + 1}/${b.ayrinti.length}`} onNext={(ok) => sonraki(b.ayrinti.length, ok)} tekrar={() => void oy.bolum(cs, false)} />}
       {adim === "cumle" && <CumleAdimi cs={cs} oy={oy} onNext={() => sonraki()} />}
-      {adim === "dikte" && <DikteAdimi key={`${p.b}k${p.k}`} d={b.dikte[p.k]!} sira={`${p.k + 1}/${b.dikte.length}`} cs={cs} oy={oy} onNext={(ok) => sonraki(b.dikte.length, ok ?? undefined)} />}
+      {adim === "dikte" && <DikteAdimi key={`${p.b}k${p.k}`} d={b.dikte[p.k]!} tohum={soruTohumu(m, b, "dikte", b.dikte[p.k]!.id)} sira={`${p.k + 1}/${b.dikte.length}`} cs={cs} oy={oy} onNext={(ok) => sonraki(b.dikte.length, ok ?? undefined)} />}
       {adim === "transkript" && <TranskriptAdimi cs={cs} lex={lex} oy={oy} onNext={() => sonraki()} />}
       {adim === "golge" && <GolgeAdimi key={`${p.b}g${p.k}`} c={cs.find((c) => c.id === b.golge[p.k]) ?? cs[0]!} sira={`${p.k + 1}/${b.golge.length}`} oy={oy} onNext={(ok, xp) => sonraki(b.golge.length, ok, xp)} />}
       {adim === "cevapla" && b.cevapla && <CevaplaAdimi key={`${p.b}c`} d={b.cevapla} onNext={(ok, beyan) => sonraki(1, ok, ok && !beyan)} />}
@@ -321,14 +321,16 @@ function OnOgretim({ w }: { w: { de: string; tr: string }[] }) {
 }
 
 /* (a) ana fikir, (b) ayrıntı, eylem: seçmeli */
-function SecmeliSoru({ q, sira, onNext, tekrar }: { q: AnlamaQ | { q_tr: string; opts: string[]; ans: number; why_tr?: string }; sira?: string; onNext: (ok: boolean) => void; tekrar?: () => void }) {
+/* şıklar soru tohumuyla karışır (D-1 P1-2): `k` içerik indeksi, `ans` ile karşılaştırılır; ekrandaki sıra `sikSirasi` */
+function SecmeliSoru({ q, tohum, sira, onNext, tekrar }: { q: AnlamaQ | { q_tr: string; opts: string[]; ans: number; why_tr?: string }; tohum: string; sira?: string; onNext: (ok: boolean) => void; tekrar?: () => void }) {
   const [sec, setSec] = useState<number | null>(null);
+  const sirali = useMemo(() => sikSirasi(tohum, q.opts.length), [tohum, q.opts.length]);
   return (
     <section class="card stack fade" data-test="adim-soru">
       <div class="kicker">{sira ? `Soru ${sira}` : "Soru"}</div>
       <h3><Rich text={q.q_tr} /></h3>
-      <div role="group">{q.opts.map((o, k) => <button class={`opt${sec === null ? "" : k === q.ans ? " right" : k === sec ? " wrong" : ""}`} disabled={sec !== null} data-opt={k}
-        {...(E2E ? { "data-right": k === q.ans ? "1" : undefined } : {})} onClick={() => { setSec(k); haptic(k === q.ans ? "success" : "error"); }}><Rich text={o} /></button>)}</div>
+      <div role="group">{sirali.map((k) => { const o = q.opts[k]!; return <button class={`opt${sec === null ? "" : k === q.ans ? " right" : k === sec ? " wrong" : ""}`} disabled={sec !== null} data-opt={k}
+        {...(E2E ? { "data-right": k === q.ans ? "1" : undefined } : {})} onClick={() => { setSec(k); haptic(k === q.ans ? "success" : "error"); }}><Rich text={o} /></button>; })}</div>
       {sec === null && tekrar && <button class="btn sm ghost" onClick={tekrar}>Bir daha dinle</button>}
       {sec !== null && <ActionBar>
         <FeedbackBand kind={sec === q.ans ? "ok" : "bad"} title={sec === q.ans ? "Doğru." : `Doğrusu: ${plain(q.opts[q.ans])}`}>{"why_tr" in q && q.why_tr ? <Rich text={q.why_tr} /> : null}</FeedbackBand>
@@ -338,7 +340,7 @@ function SecmeliSoru({ q, sira, onNext, tekrar }: { q: AnlamaQ | { q_tr: string;
 }
 
 function EylemSoru({ m, onDone }: { m: Medya; onDone: (ok: boolean) => void }) {
-  return <SecmeliSoru q={{ ...m.eylem!, q_tr: m.eylem!.q_tr }} onNext={onDone} />;
+  return <SecmeliSoru q={{ ...m.eylem!, q_tr: m.eylem!.q_tr }} tohum={soruTohumu(m, null, "eylem", m.eylem!.id)} onNext={onDone} />;
 }
 
 /* (c) cümle cümle: her cümle tek dokunuşla, 0,75× */
@@ -363,7 +365,7 @@ function CumleAdimi({ cs, oy, onNext }: { cs: MedyaCumle[]; oy: OynaticiDurum; o
 }
 
 /* (d) dikte merdiveni */
-function DikteAdimi({ d, sira, cs, oy, onNext }: { d: Dikte; sira: string; cs: MedyaCumle[]; oy: OynaticiDurum; onNext: (ok: boolean | null) => void }) {
+function DikteAdimi({ d, tohum, sira, cs, oy, onNext }: { d: Dikte; tohum: string; sira: string; cs: MedyaCumle[]; oy: OynaticiDurum; onNext: (ok: boolean | null) => void }) {
   const c = "cumle" in d ? cs.find((x) => x.id === d.cumle) : undefined;
   const [res, setRes] = useState<{ ok: boolean; cevap: string; beklenen: string; not?: string } | null>(null);
   const [secim, setSecim] = useState<number[]>([]);
@@ -389,7 +391,7 @@ function DikteAdimi({ d, sira, cs, oy, onNext }: { d: Dikte; sira: string; cs: M
       {c && <div class="row"><button class="btn primary grow" data-test="dikte-dinle" onClick={() => void oy.cumle(c, yavas)}><Icon name="play" /> Cümleyi dinle</button>
         <button class={`btn${yavas ? " primary" : ""}`} aria-pressed={yavas} onClick={() => setYavas(!yavas)}>0,75×</button></div>}
       {c && (d.seviye === "orta" || d.seviye === "zor" || d.seviye === "usta") && (() => { const h = hedefSira(c.de, d.seviye === "orta" ? d.de.replace("___", d.accepted[0]!) : d.accepted[0]!); return h ? <p class="small" data-test="hedef-sira">Bu kayıtta {h.toplam} cümle var; {h.sira}. cümleyi yaz.</p> : null; })()}
-      {d.seviye === "kolay" && <DikteSec d={d} onPick={(ok, o) => goster(ok, o, d.opts[d.ans]!)} done={!!res} />}
+      {d.seviye === "kolay" && <DikteSec d={d} tohum={tohum} onPick={(ok, o) => goster(ok, o, d.opts[d.ans]!)} done={!!res} />}
       {d.seviye === "orta" && <div class="de-lg" lang="de">{d.de.split("___").map((part, j) => <>{j > 0 && <span class="gapblank" aria-label="boşluk" />}{part}</>)}</div>}
       {d.seviye === "zor" && !res && (
         <div class="stack">
@@ -409,10 +411,11 @@ function DikteAdimi({ d, sira, cs, oy, onNext }: { d: Dikte; sira: string; cs: M
     </section>
   );
 }
-function DikteSec({ d, onPick, done }: { d: Extract<Dikte, { seviye: "kolay" }>; onPick: (ok: boolean, o: string) => void; done: boolean }) {
+function DikteSec({ d, tohum, onPick, done }: { d: Extract<Dikte, { seviye: "kolay" }>; tohum: string; onPick: (ok: boolean, o: string) => void; done: boolean }) {
   const [sec, setSec] = useState<number | null>(null);
-  return <div role="group">{d.opts.map((o, k) => <button lang="de" class={`opt${sec === null ? "" : k === d.ans ? " right" : k === sec ? " wrong" : ""}`} disabled={done || sec !== null} data-opt={k}
-    {...(E2E ? { "data-right": k === d.ans ? "1" : undefined } : {})} onClick={() => { setSec(k); onPick(k === d.ans, o); }}>{o}</button>)}</div>;
+  const sirali = useMemo(() => sikSirasi(tohum, d.opts.length), [tohum, d.opts.length]);
+  return <div role="group">{sirali.map((k) => { const o = d.opts[k]!; return <button lang="de" class={`opt${sec === null ? "" : k === d.ans ? " right" : k === sec ? " wrong" : ""}`} disabled={done || sec !== null} data-opt={k}
+    {...(E2E ? { "data-right": k === d.ans ? "1" : undefined } : {})} onClick={() => { setSec(k); onPick(k === d.ans, o); }}>{o}</button>; })}</div>;
 }
 
 /* (e) metin açılır; kelimeye dokununca kart ve "bankaya ekle" */

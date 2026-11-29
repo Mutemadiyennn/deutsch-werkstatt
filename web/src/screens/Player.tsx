@@ -21,7 +21,9 @@ import { norm, numberWordHint, scoreHeard } from "../core/grading.ts";
 import type { Verdict } from "../core/answer.ts";
 import type { LocalEntry } from "../core/sayit.ts";
 import { ai, aiState, denemeSaglayici, onAiState, SOFT_WAIT_MS } from "../services/ai.ts";
-import { personalizeDeep, redact, unredact, type Persona } from "../core/persona.ts";
+import { personalizeDeep, unredact, type Persona } from "../core/persona.ts";
+import { aiGecmisi, UYDURMA_NOT } from "../core/gizlilik.ts";
+import { maskesiz } from "../core/serbestKonus.ts";
 import { ApiError } from "../services/api.ts";
 import { baslangicYavas, konusanAta, speak, speakDizi, stopSpeaking } from "../services/speech.ts";
 import { haptic } from "../services/haptics.ts";
@@ -493,6 +495,8 @@ function RoleplaySection({ ctx, finish, back, setRight }: SP) {
   const { api, profile } = useApp();
   const persona: Persona = { name: profile.displayName, address: profile.address };
   const s = ctx.s;
+  // sahnenin ve hedeflerin sözcükleri içeriktir: öğrenci satırında kişisel bilgi sayılmaz (O-1b, inceleme #314)
+  const sahneKoru = [s.roleplay.opener_de, s.roleplay.partner_de, ...s.roleplay.goals.map((g) => g.de)];
   const runs = ctx.prog.runs.filter((x) => x.section === "roleplay").length;
   const [level, setLevel] = useState<1 | 2 | 3>(Math.min(3, 1 + Math.floor(runs / 2)) as 1 | 2 | 3);
   const [mode, setMode] = useState<"ai" | "offline">(aiState(api).available ? "ai" : "offline");
@@ -547,7 +551,7 @@ function RoleplaySection({ ctx, finish, back, setRight }: SP) {
     setBusy(true); setErr(null); setSlow(null); setWaiting(false);
     const timer = window.setTimeout(() => { if (pendingRef.current === turn) setSlow("turn"); }, SOFT_WAIT_MS);
     try {
-      const o = await ai(api, "roleplay_turn", { partner_de: s.roleplay.partner_de, scene_tr: s.roleplay.scene_tr, goals_de: s.roleplay.goals.map((g) => g.de), level, style_de: lv?.style_de, surprise_de: surprise, history: hist.slice(-30).map((h) => ({ r: h.r, de: redact(h.de, persona) })), stuck: st, address_de: profile.address });
+      const o = await ai(api, "roleplay_turn", { partner_de: s.roleplay.partner_de, scene_tr: s.roleplay.scene_tr, goals_de: s.roleplay.goals.map((g) => g.de), level, style_de: lv?.style_de, surprise_de: surprise, history: aiGecmisi(hist.slice(-30), persona, sahneKoru), stuck: st, address_de: profile.address });
       if (pendingRef.current !== turn || (modeRef.current as string) === "offline" || phaseRef.current !== "talk") return; // eski tur ya da öğrenci yapay zekâsız devam etti
       pendingRef.current = null; setSlow(null); setWaiting(false);
       const reply = unredact(o.reply_de, persona);
@@ -576,13 +580,14 @@ function RoleplaySection({ ctx, finish, back, setRight }: SP) {
       setBusy(true); setErr(null); setSlow(null); setWaiting(false);
       const timer = window.setTimeout(() => setSlow("report"), SOFT_WAIT_MS);
       try {
-        const f = await ai(api, "feedback_tr", { scene_tr: s.roleplay.scene_tr, goals: s.roleplay.goals.map((g) => ({ id: g.id, de: g.de })), transcript: t.slice(-60).map((h) => ({ r: h.r, de: redact(h.de, persona) })) });
+        const f = await ai(api, "feedback_tr", { scene_tr: s.roleplay.scene_tr, goals: s.roleplay.goals.map((g) => ({ id: g.id, de: g.de })), transcript: aiGecmisi(t.slice(-60), persona, sahneKoru) });
         if (reportDoneRef.current || (modeRef.current as string) === "offline") return;   // "Tekrar dene" ile iki istek: önce gelen kullanılır; öğrenci kendisi değerlendirmeye geçtiyse geç rapor yok sayılır
         reportDoneRef.current = true;
         // önce ekran: hata ve yavaş kartı kalkar (yarış: Tekrar dene'nin hatası önce, ilk istek sonra gelebilir; inceleme #218 P1-1)
         setErr(null); setSlow(null); setWaiting(false); setBusy(false);
         setReport(f);
-        for (const g of f.gaps_de) await addPersonal({ id: `convo:${g}`, de: g, at: new Date().toISOString(), source: "sayit" });
+        // gizlenmiş kişisel bilgi ([…], [Name]) kişisel listeye girmez (inceleme #314 P2-1)
+        for (const g of f.gaps_de.filter((x) => !/\[/.test(x))) await addPersonal({ id: `convo:${g}`, de: g, at: new Date().toISOString(), source: "sayit" });
         const done = f.goals.filter((x) => x.done).length;
         await finish(done, s.roleplay.goals.length, { level, goalsDone: done, goalsTotal: s.roleplay.goals.length, englishFallbacks: f.english_fallbacks, mode: "ai" });
       } catch (e) { if (reportDoneRef.current || (modeRef.current as string) === "offline") return; reportRef.current = false; setErrYeniden(yenidenMi(e)); setErr(e instanceof ApiError ? e.message_tr : ERROR_TR.internal.message_tr); }
@@ -598,6 +603,7 @@ function RoleplaySection({ ctx, finish, back, setRight }: SP) {
         <div class="small">Görevin:</div>
         <ul class="small" style={{ margin: 0, paddingLeft: 20 }}>{s.roleplay.goals.map((g) => <li>{g.tr}</li>)}</ul>
         <p class="tiny muted">Konuşma sırasında düzeltme yok; sonunda Türkçe rapor alırsın. "Bu ne demek?" ve "Almanca nasıl derim?" puan düşürmez.</p>
+        {mode === "ai" && <p class="tiny muted" data-test="uydurma-not">{UYDURMA_NOT}</p>}
         <div class="kicker">Zorluk</div>
         <div class="seg" role="group">{([1, 2, 3] as const).map((n) => <button aria-pressed={level === n} onClick={() => setLevel(n)}>{n === 1 ? "Kolay" : n === 2 ? "Normal" : "Gerçekçi"}</button>)}</div>
         {mode === "offline" && <FeedbackBand kind="info" title="Karşındaki kişi dersin hazır cümleleriyle konuşur.">Anlamazsan <b>Noch mal, bitte</b> de; aynı cümleyi yavaşça tekrar eder. Sonunda görevi kendin değerlendirirsin.</FeedbackBand>}
@@ -643,11 +649,11 @@ function RoleplaySection({ ctx, finish, back, setRight }: SP) {
       {slow === "report" && !waiting && !report && <div class="card stack" role="status" data-test="rp-slow"><p style={{ margin: 0 }}><b>Rapor biraz uzun sürüyor.</b> <span class="small muted">Gelirse hemen gösterilir.</span></p><div class="row"><button class="btn sm" onClick={() => setWaiting(true)} data-test="rp-wait">Bekle</button><button class="btn sm" onClick={() => { reportRef.current = false; void endTalk(histRef.current); }} data-test="rp-retry">Tekrar dene</button><button class="btn sm" onClick={kendimDegerlendir} data-test="rp-self">Kendim değerlendireyim</button></div></div>}
       {err && !report && <div class="card err" role="alert"><p><b>Rapor şu an alınamadı.</b>{raporEk(err) && <> {raporEk(err)}</>}</p><div class="row">{errYeniden && <button class="btn sm" onClick={() => void endTalk()} data-test="rp-retry">Tekrar dene</button>}<button class="btn sm" onClick={kendimDegerlendir} data-test="rp-self">Kendim değerlendireyim</button></div></div>}
       {report && <>
-        <section class="card hero"><div class="kicker">Görev</div><div class="big">{report.goals.filter((g: any) => g.done).length}/{s.roleplay.goals.length}</div><p class="small">{report.summary_tr}</p></section>
+        <section class="card hero"><div class="kicker">Görev</div><div class="big">{report.goals.filter((g: any) => g.done).length}/{s.roleplay.goals.length}</div><p class="small">{maskesiz(report.summary_tr)}</p></section>
         <section class="card stack"><div class="kicker">Hedefler</div>{s.roleplay.goals.map((g) => <div class="row">{report.goals.find((x: any) => x.id === g.id)?.done ? <Icon name="check" size={18} label="yapıldı" /> : <span class="emptybox" aria-label="yapılmadı" />} <span>{g.tr}</span></div>)}</section>
-        {report.fixes.length > 0 && <section class="card stack"><div class="kicker">En önemli {report.fixes.length} düzeltme</div>{report.fixes.map((f: any) => <div><div class="small muted" lang="de"><s>{f.said}</s></div><div class="de" lang="de">{f.better}</div><div class="small">{f.why_tr}</div></div>)}</section>}
-        {report.strengths_tr.length > 0 && <section class="card"><div class="kicker">İyi yaptıkların</div><ul class="small" style={{ margin: 0, paddingLeft: 20 }}>{report.strengths_tr.map((x: string) => <li>{x}</li>)}</ul></section>}
-        <section class="card small">İngilizceye/Türkçeye kaçma: <b>{report.english_fallbacks}</b>{report.gaps_de.length > 0 && <> · listene eklenenler: <span lang="de">{report.gaps_de.join(", ")}</span></>}</section>
+        {report.fixes.length > 0 && <section class="card stack"><div class="kicker">En önemli {report.fixes.length} düzeltme</div>{report.fixes.map((f: any) => <div><div class="small muted" lang="de"><s>{maskesiz(f.said)}</s></div><div class="de" lang="de">{maskesiz(f.better)}</div><div class="small">{maskesiz(f.why_tr)}</div></div>)}</section>}
+        {report.strengths_tr.length > 0 && <section class="card"><div class="kicker">İyi yaptıkların</div><ul class="small" style={{ margin: 0, paddingLeft: 20 }}>{report.strengths_tr.map((x: string) => <li>{maskesiz(x)}</li>)}</ul></section>}
+        <section class="card small">İngilizceye/Türkçeye kaçma: <b>{report.english_fallbacks}</b>{report.gaps_de.length > 0 && <> · listene eklenenler: <span lang="de">{report.gaps_de.filter((x: string) => !/\[/.test(x)).join(", ")}</span></>}</section>
         <ActionBar><a class="btn primary block" href={back} data-test="back-to-scenario">Senaryoya dön</a></ActionBar>
       </>}
     </div>

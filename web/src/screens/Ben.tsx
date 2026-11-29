@@ -16,6 +16,8 @@ import { haftaCumlesi, haftaGunleri, haftaNo, haftaSatiri, haftaSayilari, noktal
 import { ErrorPanel, Loading } from "../ui/components.tsx";
 import { Icon } from "../ui/icons.tsx";
 import { usePlan } from "./Yol.tsx";
+import { useKursAyar } from "../services/kurs.ts";
+import { gunlerMetni, seciliUnite, uniteAdi } from "../core/kurs.ts";
 import { kabukBilgisi, kabukSatiri } from "../services/kabuk.ts";
 import { cihazSesleri, onSesler, sesYolu, sttYolu, taniOku } from "../services/speech.ts";
 import { almancaMi, KALITE_TR } from "../core/sesSec.ts";
@@ -28,6 +30,8 @@ export function BenEkrani() {
   const tespit = useTespitDurumu();
   const { index, indexError } = useApp();
   const { plan, err, yok } = usePlan();
+  const kursAyar = useKursAyar();
+  const kursUnite = kursAyar && index ? seciliUnite(kursAyar, index.kurs) : null;
   const [v, setV] = useState<BenVeri | null>(null);
   const [rafYok, setRafYok] = useState(false);
   useEffect(() => { void rafOku().then((r) => setRafYok(!r)).catch(() => setRafYok(false)); }, []);
@@ -105,6 +109,11 @@ export function BenEkrani() {
           <span class="grow"><b>Kendim hakkında</b><span>İsteğe bağlı; konuşma görevlerinde örnek cevap senin bilgilerinle</span></span>
           <span aria-hidden="true">›</span>
         </a>}
+        <a class="ben-satir" href="#/ben/kurs" data-test="kursum-ac">
+          <span class="ben-ic" style={{ background: "var(--m-atolye)" }} aria-hidden="true"><Icon name="kitap" size={22} /></span>
+          <span class="grow"><b>Kursum</b><span data-test="kursum-alt">{kursUnite ? `${uniteAdi(kursUnite)}${kursAyar?.gunler.length ? ` · ${gunlerMetni(kursAyar.gunler, true)}` : ""}` : "Kurstaki üniteyi seç; o hafta hemen açılır"}</span></span>
+          <span aria-hidden="true">›</span>
+        </a>
         <a class="ben-satir" href="#/ben/duzen" data-test="duzen-ac">
           <span class="ben-ic" style={{ background: "var(--m-radyo)" }} aria-hidden="true"><Icon name="clock" size={22} /></span>
           <span class="grow"><b>Çalışma düzenim</b><span>Odak süresi, seri, seviye ölçümü</span></span>

@@ -10,7 +10,7 @@ import { useApp } from "../state.ts";
 import { loadLexicon, loadM1Gun } from "../services/content.ts";
 import { adimXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep, profilGeriAl } from "../core/persona.ts";
-import { beyanSecenegi, dugumBul, eslestir, hazirlikCumleleri, rapor, sonMu, sonrakiDugum, type Eslesme, type Kayit, type ProvaT } from "../core/prova.ts";
+import { beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rapor, sonMu, sonrakiDugum, type Eslesme, type Kayit, type ProvaT } from "../core/prova.ts";
 import { addClaim, setMeta } from "../data/db.ts";
 import { konusanAta, speak, stopSpeaking } from "../services/speech.ts";
 import { ActionBar, AnswerField, FeedbackBand, KonusanAd, ListenButton, ProgressHeader } from "../ui/kit.tsx";
@@ -90,7 +90,9 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
   const [id, setId] = useState(p.baslangic);
   const [satirlar, setSatirlar] = useState<Satir[]>([]);
   const [kayitlar, setKayitlar] = useState<Kayit[]>([]);
-  const [cevap, setCevap] = useState<{ a: string; mode: "typed" | "voice"; e: Eslesme } | null>(null);
+  const [cevap, setCevap] = useState<{ a: string; mode: "typed" | "voice"; e: Eslesme; deneme: number } | null>(null);
+  /** düğüm başına tanınmayan cevap sayısı ("Doğrusuyla geç" ikinci denemeden sonra; D-1 P1-1) */
+  const taninmayan = useRef(new Map<string, number>());
   const [ipucu, setIpucu] = useState(false);
   const [ceviri, setCeviri] = useState(false);
   const ziyaret = useRef(new Map<string, number>());
@@ -131,9 +133,14 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
     } else setId(hedef);
     if (!dugumBul(p, hedef)) onBitti(yeni);
   };
-  const uygunI = () => Math.max(0, dugum?.secenekler.findIndex((x) => x.uygun) ?? 0);
+  const uygunI = () => (dugum ? dogruSecenek(dugum) : null) ?? 0;
   const beyanI = cevap && dugum ? beyanSecenegi(dugum, cevap.e, cevap.a, cevap.mode === "voice") : null;
-  const gonder = (a: string, mode: "typed" | "voice") => setCevap({ a, mode, e: eslestir(dugum!, a, mode === "typed", p.durum_tr) });
+  const gonder = (a: string, mode: "typed" | "voice") => {
+    const e = eslestir(dugum!, a, mode === "typed", p.durum_tr);
+    const deneme = e.kind === "correct" ? 0 : (taninmayan.current.get(id) ?? 0) + 1;
+    if (e.kind !== "correct") taninmayan.current.set(id, deneme);
+    setCevap({ a, mode, e, deneme });
+  };
 
   return (
     <>
@@ -172,7 +179,7 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
                 void addClaim({ at: new Date().toISOString(), scenarioId: "m1:prova", itemId: `${p.id}:${id}`, prompt: profilGeriAl(dugum!.de), answer: profilGeriAl(cevap.a), expected: (s.accepted.length ? s.accepted : [s.de]).map((x) => profilGeriAl(x)) });
                 ilerle(i, { dugum: id, cevap: cevap.a, secenek: i, uygun: s.uygun, beyan: true });
               }}>{cevap.mode === "voice" ? "Doğru söyledim" : "Benimki de doğru"}</button>}
-              {cevap.e.kind === "wrong" && <button class="btn block ghost" data-test="dogrusuyla-gec" onClick={() => {
+              {dogrusuylaGecAcik(cevap.e, cevap.deneme) && <button class="btn block ghost" data-test="dogrusuyla-gec" onClick={() => {
                 const i = uygunI();
                 ilerle(i, { dugum: id, cevap: cevap.a, secenek: null, uygun: false, dogrusu: dugum!.secenekler[i]!.de });
               }}>Doğrusunu söyleyip geç</button>}
@@ -194,7 +201,7 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
   );
 }
 
-function Sonuc({ d, c }: { d: NonNullable<ReturnType<typeof dugumBul>>; c: { a: string; mode: "typed" | "voice"; e: Eslesme } }) {
+function Sonuc({ d, c }: { d: NonNullable<ReturnType<typeof dugumBul>>; c: { a: string; mode: "typed" | "voice"; e: Eslesme; deneme: number } }) {
   const bas = c.mode === "voice" ? `Duyduğum: ${c.a}` : `Yazdığın: ${c.a}`;
   if (c.e.kind === "correct" && c.e.i !== null) {
     const s = d.secenekler[c.e.i]!;

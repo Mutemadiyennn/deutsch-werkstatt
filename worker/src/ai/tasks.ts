@@ -54,7 +54,7 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
     user: (v) => `Türkisch: ${J(v.tr)}${v.context_de ? `\nGesprächskontext: ${J(v.context_de)}` : ""}`
   },
   roleplay_turn: {
-    version: "roleplay_turn.v3",
+    version: "roleplay_turn.v4",
     system: (v) => [
       `Du spielst in einem Alltagsgespräch in Deutschland (Bayern) GENAU EINE Figur: ${v.partner_de}`,
       `Situation (Türkisch, nur zu deiner Information): ${v.scene_tr}`,
@@ -68,7 +68,7 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
       "7. Bleib immer in der Rolle. Keine Meta-Kommentare, keine Erklärungen außerhalb der Figur.",
       `8. Gesprächsziele (nicht erwähnen, nur damit das Gespräch realistisch verläuft): ${J(v.goals_de)}.`,
       v.surprise_de ? `9. Bring an einer passenden Stelle diese Wendung ein: ${v.surprise_de}` : "",
-      `10. Der Name des Lernenden ist unbekannt und erscheint als [Name]. Schreib ihn, wenn nötig, genau so: ${v.address_de ? `"${v.address_de} [Name]"` : '"[Name]"'}. Erfinde keinen Namen.`,
+      `10. Der Name des Lernenden ist unbekannt und erscheint als [Name]. Schreib ihn, wenn nötig, genau so: ${v.address_de ? `"${v.address_de} [Name]"` : '"[Name]"'}. Erfinde keinen Namen. Persönliche Angaben des Lernenden (Ort, Land, Beruf, Alter, Sprachen) erscheinen als […]: frag nicht danach, rate nicht, schreib […] nicht; reagiere allgemein (z. B. "Ah, schön!").`,
       `11. Sprich auf Niveau ${WA.level}: einfache, häufige Wörter. Antworte in höchstens ${WA.reply_max_words} Wörtern.`,
       'Setze "end": true nur, wenn das Gespräch natürlich zu Ende ist (Verabschiedung).',
       'Antworte nur als JSON {"reply_de": string, "end": boolean}.'
@@ -76,7 +76,7 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
     user: (v) => `Bisheriges Gespräch:\n${(v.history as { r: string; de: string }[]).map((h) => `${h.r === "partner" ? "DU" : "LERNENDER"}: ${h.de}`).join("\n") || "(noch nichts)"}\n\nAntworte jetzt als DU.`
   },
   feedback_tr: {
-    version: "feedback_tr.v2",
+    version: "feedback_tr.v3",
     system: () => [
       "Du bist ein Beobachter, NICHT Teil des Gesprächs. Du wertest ein Rollenspiel einer türkischsprachigen Deutschlernenden aus.",
       "goals: Für jedes Ziel: wurde es im Gespräch tatsächlich erreicht (Inhalt zählt, nicht exakte Sätze)?",
@@ -85,6 +85,7 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
       "english_fallbacks: Anzahl der Beiträge der Lernenden ganz oder teilweise auf Englisch oder Türkisch.",
       "gaps_de: deutsche Wörter oder Wendungen, die der Lernenden sichtbar gefehlt haben (höchstens 10).",
       "summary_tr: 1–2 ermutigende, ehrliche Sätze auf Türkisch. Kein Englisch.",
+      "[…] und [Name] sind absichtlich verborgene persönliche Angaben der Lernenden: kein Fehler, nicht korrigieren, nicht erraten.",
       'Antworte nur als JSON {"goals":[{"id":string,"done":boolean}],"strengths_tr":[string],"fixes":[{"said":string,"better":string,"why_tr":string}],"english_fallbacks":number,"gaps_de":[string],"summary_tr":string}.',
       "Deutsch sind NUR said, better und gaps_de. strengths_tr, why_tr und summary_tr sind Türkisch.",
       TR_KURAL

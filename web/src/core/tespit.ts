@@ -12,7 +12,8 @@
  */
 import { derinSec, type TespitBeceri, type TespitCozulen, type TespitPaket } from "@dw/shared";
 import POLICY from "../policy.json" with { type: "json" };
-import { redact, type Persona } from "./persona.ts";
+import type { Persona } from "./persona.ts";
+import { esdegerIstegi } from "./gizlilik.ts";
 
 export const TESPIT = POLICY.seviye_tespiti;
 export type TespitPolitika = typeof TESPIT;
@@ -236,7 +237,7 @@ export async function tespitDegerlendir(
   if (kural === "wrong") return "yanlis";
   if (!yz.available) return yz.openUntil ? "sayilmadi" : "yanlis";
   try {
-    const r = await sor({ prompt_tr: redact(x.istem, persona).slice(0, 300), expected: x.kabul.slice(0, 6).map((k) => redact(k, persona)), answer: redact(x.cevap, persona).slice(0, 300) });
+    const r = await sor(esdegerIstegi({ prompt_tr: x.istem, expected: x.kabul, answer: x.cevap }, persona));
     return r.ok ? "dogru" : "yanlis";
   } catch { return "sayilmadi"; }
 }

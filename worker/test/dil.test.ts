@@ -153,7 +153,12 @@ describe("istem sıkılaştı (PM-112 A.1)", () => {
     const v = { level: 1, partner_de: "x", scene_tr: "x", goals_de: [], stuck: 0 };
     for (const g of ["equiv_check", "explain_tr", "say_it_de", "feedback_tr"] as AiTaskName[]) expect(TEMPLATES[g].system(v), g).toContain("auf _tr endet, ist auf TÜRKISCH");
     expect(TEMPLATES.feedback_tr.system(v)).toContain("İsteğini açıkça söyledin.");
-    expect(TEMPLATES.feedback_tr.version).toBe("feedback_tr.v2");
+    expect(TEMPLATES.feedback_tr.version).toBe("feedback_tr.v3");
+  });
+  it("O-1b: gizlenen kişisel bilgi ([…], [Name]) rol oyununda sorulmaz, raporda hata sayılmaz", () => {
+    const v = { level: 1, partner_de: "x", scene_tr: "x", goals_de: [], stuck: 0 };
+    expect(TEMPLATES.roleplay_turn.system(v)).toContain("erscheinen als […]: frag nicht danach");
+    expect(TEMPLATES.feedback_tr.system(v)).toContain("[…] und [Name] sind absichtlich verborgene");
   });
 });
 
