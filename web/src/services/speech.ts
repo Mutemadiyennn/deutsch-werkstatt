@@ -284,6 +284,15 @@ export const YAVAS_FARK = 1.35;
 export const altKademe = (r: number): number => { const i = (YAVAS_SECENEK as readonly number[]).indexOf(r); return YAVAS_SECENEK[Math.min(i < 0 ? 1 : i + 1, YAVAS_SECENEK.length - 1)]!; };
 /** Oranın durak planı: oranın altında kalmayan en yakın kademe; hiçbiri değilse en alttaki (sözcük sözcük) */
 export const kademeOf = (r: number): number => (YAVAS_SECENEK as readonly number[]).find((k) => r >= k - 1e-9) ?? YAVAS_SECENEK[YAVAS_SECENEK.length - 1]!;
+/**
+ * Kabuk yolunda gerçek hızın okuma planı: kademenin parçaları; gerçek hız kademenin altındaysa (Yavaş = bir alt kademe, en altta
+ * RATE_TABAN'a inen hız) duraklar da aynı oranda uzar. Böylece Yavaş'ın süresi her yerde hızla birlikte uzar, durakla seyrelmez
+ * (inceleme #333 2. tur P1-2': en alt kademede cümle oranı 1,27 kalıyordu).
+ */
+export function yavasOkuma(t: string, yr: number): { parcalar: string[]; araMs: number } {
+  const k = kademeOf(yr), p = yavasParcalar(t, k);
+  return { parcalar: p.parcalar, araMs: Math.round(p.araMs * Math.max(1, k / yr)) };
+}
 /** Hoparlöre şimdi basılsa yavaş mı çalar (başlangıç hızı Yavaş ve bu metin bu oturumda henüz çalınmadı) */
 export const hoparlorYavasMi = (text: string): boolean => baslangic === "slow" && !calindi.has(sesMetni(text).trim());
 /**
@@ -339,7 +348,7 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
       if (y) v = y; else gruplu = true;
     }
     // kabuk yolunda yavaş her zaman kademenin planıyla (YAVAS_PLAN): aynı ses, duraklar
-    const plan = yt && de && speed === "slow" ? yavasParcalar(seg.text, kademeOf(yr)) : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
+    const plan = yt && de && speed === "slow" ? yavasOkuma(seg.text, yr) : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
     const parcalar = plan.parcalar;
     for (let i = 0; i < parcalar.length; i++) {
       if (iptalNo !== konusmaNo) return;
