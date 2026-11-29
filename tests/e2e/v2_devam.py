@@ -23,9 +23,14 @@ def main():
         pg.goto(base + "#/okuma/1"); pg.wait_for_selector("[data-test=okuma-metin]")
         pg.click("[data-test=next]"); pg.wait_for_selector("[data-test=okuma][data-asama=soru]")
         k1 = soru_no(pg)
-        if pg.locator("[data-test=drill-pick]").count(): pg.locator("button.opt[data-right]").first.click()
-        else: pg.fill("[data-test=answer]", (pg.locator("[data-test^=drill-]").first.get_attribute("data-cevap") or "").replace("{name}", "Ayşe")); pg.click("[data-test=submit]")
-        pg.wait_for_selector("[data-test=next]"); pg.click("[data-test=next]")
+        def cevapla():
+            if pg.locator("[data-test=drill-pick]").count(): pg.locator("button.opt[data-right]").first.click()
+            else: pg.fill("[data-test=answer]", (pg.locator("[data-test^=drill-]").first.get_attribute("data-cevap") or "").replace("{name}", "Ayşe")); pg.click("[data-test=submit]")
+            pg.wait_for_selector("[data-test=next]")
+        # inceleme #341 P1-1: doğru cevap → "İleri"ye basmadan yeniden yükle → aynı soru yeniden cevaplanır, iki kez sayılmaz
+        cevapla(); pg.wait_for_timeout(300); pg.reload(); pg.wait_for_selector("[data-test=okuma][data-asama=soru]", timeout=20000)
+        check(soru_no(pg) == k1, f"okuma: cevap sonrası yeniden yüklemede aynı soru ({k1})")
+        cevapla(); pg.click("[data-test=next]")
         pg.wait_for_function("(k) => { const x = document.querySelector('[data-test^=drill-] .kicker'); return !x || x.innerText !== k; }", arg=k1)
         konum = (pg.get_attribute("[data-test=okuma]", "data-asama"), soru_no(pg))
         pg.wait_for_timeout(300)
@@ -44,9 +49,17 @@ def main():
             for i in range(pg.locator("[data-test=kontrol-madde]").count()): pg.locator("[data-test=kontrol-madde]").nth(i).check()
             pg.click("[data-test=okuma-bitir]")
         pg.wait_for_selector("[data-test=okuma-bitti]")
+        import re as _re
+        m = _re.search(r"(\d+) soruda (\d+) doğru", pg.inner_text("[data-test=okuma-bitti]"))
+        check(bool(m) and int(m.group(2)) <= int(m.group(1)), f"okuma sonu: doğru sayısı soru sayısını aşmaz ({m.group(0) if m else 'yok'})")
         pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]")
         pg.goto(base + "#/okuma/1"); pg.wait_for_selector("[data-test=okuma-metin]", timeout=10000)
         check(True, "okuma bitince konum silindi: yeniden açılınca metinden başlar")
+        # bozuk devam kaydı: sessizce silinir, okuma metinden başlar, kısa bildirim (inceleme #341, PM kararı)
+        pg.evaluate("""async () => { const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
+          await new Promise((ok) => { const t = d.transaction('meta', 'readwrite'); t.objectStore('meta').put({ key: 'konum:okuma:1', value: { as: { a: 'soru', i: 99 }, dogru: 3 } }); t.oncomplete = ok; }); d.close(); }""")
+        pg.goto(base + "#/today"); pg.goto(base + "#/okuma/1"); pg.wait_for_selector("[data-test=okuma-metin]", timeout=10000)
+        check(pg.locator("[data-test=devam-bildirim]").count() == 1 and "Kaldığın yer bulunamadı" in pg.inner_text("[data-test=devam-bildirim]"), "bozuk kayıt: okuma baştan, bildirim görünüyor")
         # Prova: hazırlık bitti → konuşmada çık → yeniden aç: konuşmadan
         pg.goto(base + "#/prova/1"); pg.wait_for_selector("[data-test=prova-hazirlik]")
         for i in range(pg.locator("[data-test=hazirlik-dinle]").count()): pg.locator("[data-test=hazirlik-dinle]").nth(i).click()
