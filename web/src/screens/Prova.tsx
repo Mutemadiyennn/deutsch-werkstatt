@@ -11,7 +11,7 @@ import { loadLexicon, loadM1Gun } from "../services/content.ts";
 import { adimXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep, profilGeriAl } from "../core/persona.ts";
 import { beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rapor, sonMu, sonrakiDugum, type Eslesme, type Kayit, type ProvaT } from "../core/prova.ts";
-import { addClaim, setMeta } from "../data/db.ts";
+import { addClaimTekil, delMeta, getMeta, setMeta } from "../data/db.ts";
 import { konusanAta, speak, stopSpeaking } from "../services/speech.ts";
 import { ActionBar, AnswerField, FeedbackBand, KonusanAd, ListenButton, ProgressHeader } from "../ui/kit.tsx";
 import { ErrorPanel, FocusChip, Loading } from "../ui/components.tsx";
@@ -21,6 +21,8 @@ import { Icon } from "../ui/icons.tsx";
 
 const E2E = import.meta.env.MODE === "e2e";
 export const provaAnahtari = (day: number) => `m1:prova:${day}`;
+/** Kaldığı yerden devam (bölüm düzeyi): hazırlık bittiyse prova konuşmadan sürer */
+export const provaKonumAnahtari = (day: number) => `konum:prova:${day}`;
 
 export function ProvaEkrani({ day }: { day: number }) {
   const gunIzi = useGunIzi();
@@ -35,6 +37,9 @@ export function ProvaEkrani({ day }: { day: number }) {
       const [gun] = await Promise.all([loadM1Gun(day), loadLexicon().catch(() => null)]);
       const g = personalizeDeep(gun, { name: profile.displayName, address: profile.address });
       if (!g.prova) throw new Error("Bu günün konuşma provası henüz hazır değil.");
+      // devam kaydı yalnız "konusma" olabilir; başka bir değer bozuktur: sessizce silinir, prova baştan (inceleme #341)
+      const k = await getMeta<unknown>(provaKonumAnahtari(day)).catch(() => undefined);
+      if (k === "konusma") setAsama("konusma"); else if (k !== undefined) await delMeta(provaKonumAnahtari(day)).catch(() => undefined);
       setP(g.prova);
     })().catch((e) => setErr(String(e?.message || e)));
     return () => stopSpeaking();
@@ -46,9 +51,9 @@ export function ProvaEkrani({ day }: { day: number }) {
   return (
     <div class="stack" data-test="prova" data-asama={asama}>
       <ProgressHeader title={p.title_tr} back="#/today" right={<FocusChip />} sub={sub} ilerleme={{ n: sira, toplam: 3 }} gunIzi={gunIzi} />
-      {asama === "hazirlik" && <Hazirlik p={p} onBasla={() => setAsama("konusma")} />}
+      {asama === "hazirlik" && <Hazirlik p={p} onBasla={() => { setAsama("konusma"); void setMeta(provaKonumAnahtari(day), "konusma"); }} />}
       {asama === "konusma" && <Konusma p={p} onBitti={(k) => {
-        setKayitlar(k); setAsama("bitti");
+        setKayitlar(k); setAsama("bitti"); void delMeta(provaKonumAnahtari(day));
         void setMeta(provaAnahtari(day), { bitti: new Date().toISOString() }).then(() => adimXpVer(`prova:${day}`));
       }} />}
       {asama === "bitti" && <Rapor p={p} kayitlar={kayitlar} again={() => { setKayitlar([]); setAsama("konusma"); }} />}
@@ -176,7 +181,7 @@ function Konusma({ p, onBitti }: { p: ProvaT; onBitti: (k: Kayit[]) => void }) {
               {beyanI !== null && <button class="btn block" data-test="dogru-soyledim" onClick={() => {
                 const i = beyanI;
                 const s = dugum!.secenekler[i]!;
-                void addClaim({ at: new Date().toISOString(), scenarioId: "m1:prova", itemId: `${p.id}:${id}`, prompt: profilGeriAl(dugum!.de), answer: profilGeriAl(cevap.a), expected: (s.accepted.length ? s.accepted : [s.de]).map((x) => profilGeriAl(x)) });
+                void addClaimTekil({ at: new Date().toISOString(), scenarioId: "m1:prova", itemId: `${p.id}:${id}`, prompt: profilGeriAl(dugum!.de), answer: profilGeriAl(cevap.a), expected: (s.accepted.length ? s.accepted : [s.de]).map((x) => profilGeriAl(x)) });
                 ilerle(i, { dugum: id, cevap: cevap.a, secenek: i, uygun: s.uygun, beyan: true });
               }}>{cevap.mode === "voice" ? "Doğru söyledim" : "Benimki de doğru"}</button>}
               {dogrusuylaGecAcik(cevap.e, cevap.deneme) && <button class="btn block ghost" data-test="dogrusuyla-gec" onClick={() => {
