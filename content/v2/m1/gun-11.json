@@ -1337,7 +1337,7 @@
      }
     ]
    },
-   {"id": "n3x", "de": "Möchten Sie eine Tüte? Oder zwei?", "tr": "Poşet ister misiniz? Ya da iki tane?", "secenekler": [{"de": "Zwei Tüten, bitte.", "tr": "İki poşet, lütfen.", "accepted": ["Zwei Tüten, bitte.", "Ja, bitte, zwei Tüten.", "Nur eine Tüte, bitte.", "Nein, danke."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok: **Tüten**."}, {"de": "Zwei Tüte, bitte.", "tr": "İki poşet, lütfen.", "accepted": ["Zwei Tüte, bitte.", "Ja, zwei Tüte."], "sonraki": "n3x", "uygun": false, "geri_bildirim_tr": "Birden çok: **zwei Tüten**."}]},
+   {"id": "n3x", "de": "Möchten Sie eine Tüte? Oder zwei?", "tr": "Poşet ister misiniz? Ya da iki tane?", "secenekler": [{"de": "Zwei Tüten, bitte.", "tr": "İki poşet, lütfen.", "accepted": ["Zwei Tüten, bitte.", "Ja, bitte, zwei Tüten.", "Nur eine Tüte, bitte.", "Eine Tüte, bitte.", "Ja, eine Tüte, bitte.", "Nein, danke."], "sonraki": "n4", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok: **Tüten**."}, {"de": "Zwei Tüte, bitte.", "tr": "İki poşet, lütfen.", "accepted": ["Zwei Tüte, bitte.", "Ja, zwei Tüte."], "sonraki": "n3x", "uygun": false, "geri_bildirim_tr": "Birden çok: **zwei Tüten**."}]},
    {
     "id": "n3b",
     "de": "Acht Semmeln: vier Euro achtzig. Bar oder mit Karte?",
@@ -1416,8 +1416,8 @@
      3
     ]
    },
-   {"id": "m1:11:o3", "k": "guided_response", "situation_tr": "Tobi'ye ne istediğini söyle: bir ekmek ve iki küçük ekmek.", "prompt_de": "Brot oder Semmeln?", "accepted": ["Ich möchte ein Brot und zwei Semmeln.", "Ein Brot und zwei Semmeln, bitte.", "Ich möchte ein Brot und zwei Semmeln, bitte.", "Bitte ein Brot und zwei Semmeln."], "why_tr": "İkisini **und** ile bağla. Birden çok: **Semmeln**."},
-   {"id": "m1:11:o4", "k": "guided_response", "situation_tr": "Tobi ne istediğini soruyor. Sekiz küçük ekmek iste, kibarca.", "prompt_de": "Und? Was möchtest du?", "accepted": ["Ich möchte acht Semmeln, bitte.", "Acht Semmeln, bitte.", "Ich möchte acht Semmeln.", "Acht, bitte."], "why_tr": "Kibar istek: **Ich möchte**. Birden çok: **Semmeln**."}
+   {"id": "m1:11:o3", "k": "guided_response", "situation_tr": "Tobi'ye ne istediğini söyle: bir ekmek ve iki küçük ekmek.", "prompt_de": "Brot oder Semmeln?", "accepted": ["Ich möchte ein Brot und zwei Semmeln.", "Ein Brot und zwei Semmeln, bitte.", "Ich möchte ein Brot und zwei Semmeln, bitte.", "Bitte ein Brot und zwei Semmeln.", "Ein Brot und zwei Semmeln.", "Zwei Semmeln und ein Brot, bitte.", "Ich möchte zwei Semmeln und ein Brot."], "why_tr": "İkisini **und** ile bağla. Birden çok: **Semmeln**."},
+   {"id": "m1:11:o4", "k": "guided_response", "situation_tr": "Tobi ne istediğini soruyor. Sekiz küçük ekmek iste, kibarca.", "prompt_de": "Und? Was möchtest du?", "accepted": ["Ich möchte acht Semmeln, bitte.", "Acht Semmeln, bitte.", "Ich möchte acht Semmeln.", "Ich möchte bitte acht Semmeln.", "Acht Semmeln.", "Acht, bitte."], "why_tr": "Kibar istek: **Ich möchte**. Birden çok: **Semmeln**."}
   ],
   "yazma": {
    "gorev_tr": "Bu akşam misafirlerin var. Tobi'ye Almanca kısa bir cevap yaz. Ne istediğini ve kaç tane istediğini söyle. Sayıları kelimeyle yaz.",

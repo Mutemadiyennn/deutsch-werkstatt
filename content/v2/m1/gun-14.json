@@ -988,7 +988,11 @@
        "Guten Tag! Ich hätte gern zwei Semmeln und ein Brot.",
        "Guten Tag! Ich hätte gerne zwei Semmeln und ein Brot.",
        "Guten Tag, ich hätte gern zwei Semmeln und ein Brot.",
-       "Guten Tag! Zwei Semmeln und ein Brot, bitte."
+       "Guten Tag! Zwei Semmeln und ein Brot, bitte.",
+       "Grüß Gott! Ich hätte gern zwei Semmeln und ein Brot.",
+       "Grüß Gott, ich hätte gern zwei Semmeln und ein Brot.",
+       "Grüß Gott! Zwei Semmeln und ein Brot, bitte.",
+       "Guten Morgen! Ich hätte gern zwei Semmeln und ein Brot."
       ],
       "sonraki": "n2",
       "uygun": true,
@@ -1299,8 +1303,8 @@
      5
     ]
    },
-   {"id": "m1:14:o5", "k": "guided_response", "situation_tr": "Tobi saat on buçukta pasta almak istiyor. Nota göre söyle: olmaz.", "prompt_de": "Ich komme um halb elf. Gibt es noch Kuchen?", "accepted": ["Nein, Kuchen gibt es nur bis zehn Uhr.", "Nein, nur bis zehn.", "Leider nein. Nur bis zehn Uhr.", "Nein, Kuchen gibt es nur bis zehn."], "why_tr": "Pasta saat ona kadar: **nur bis zehn**."},
-   {"id": "m1:14:o6", "k": "guided_response", "situation_tr": "Tobi iki küçük ekmek ve bir ekmek istiyor. Nota göre hesapla: kaç tutar?", "prompt_de": "Zwei Semmeln und ein Brot: Was macht das?", "accepted": ["Fünf Euro zehn.", "Das macht fünf Euro zehn.", "Das sind fünf Euro zehn.", "Fünf Euro und zehn Cent."], "why_tr": "İki kere altmış sent ve üç doksan: **fünf Euro zehn**."}
+   {"id": "m1:14:o5", "k": "guided_response", "situation_tr": "Tobi saat on buçukta pasta almak istiyor. Nota göre söyle: olmaz.", "prompt_de": "Ich komme um halb elf. Gibt es noch Kuchen?", "accepted": ["Nein, Kuchen gibt es nur bis zehn Uhr.", "Nein, nur bis zehn.", "Leider nein. Nur bis zehn Uhr.", "Nein, Kuchen gibt es nur bis zehn.", "Nein, nur bis zehn Uhr.", "Nein, um halb elf gibt es keinen Kuchen."], "why_tr": "Pasta saat ona kadar: **nur bis zehn**."},
+   {"id": "m1:14:o6", "k": "guided_response", "situation_tr": "Tobi iki küçük ekmek ve bir ekmek istiyor. Nota göre hesapla: kaç tutar?", "prompt_de": "Zwei Semmeln und ein Brot: Was macht das?", "accepted": ["Fünf Euro zehn.", "Das macht fünf Euro zehn.", "Das sind fünf Euro zehn.", "Das kostet fünf Euro zehn.", "Fünf Euro und zehn Cent."], "why_tr": "İki kere altmış sent ve üç doksan: **fünf Euro zehn**."}
   ],
   "yazma": {
    "gorev_tr": "Derya'ya kısa bir mesaj yaz. Fırından on küçük ekmek aldın. Toplam altı avro tuttu.",
