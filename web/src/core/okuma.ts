@@ -61,18 +61,27 @@ export const kalipliMi = (cumle: string, kaliplar: string[]) => uyanKaliplar(cum
 export function kalipIcinde(metin: string, kalip: string): boolean {
   return kalipEslesmeleri(metin, kalip).length > 0;
 }
+/** cümle sonu işareti (`sinir` kipinde .!? bu sözcüğe döner; yuva onu içeremez) */
+const SINIR = "¶";
 /**
- * Dökümde kalıbın bütün eşleşmeleri (çakışmasız, soldan): sadeleştirilmiş metinde [bas, son) ve yuvaya düşen sözcükler.
- * `tembel`: yuva en kısa (noktalamasız dökümde sonraki cümleyi yutmasın; sayım için); değilse en uzun (gizleme için)
+ * Dökümde kalıbın bütün eşleşmeleri (çakışmasız, soldan): sadeleştirilmiş metinde [bas, son), yuvaya düşen sözcükler ve yuvaların yeri.
+ * `tembel`: yuva en kısa (noktalamasız dökümde sonraki cümleyi yutmasın; sayım için); değilse en uzun (gizleme için).
+ * `sinir` (O-1b md. 3): yuva cümle sonunu (.!?) geçmez; kalıbın kendi iç noktalaması ("Wie bitte? Ich verstehe nicht.") isteğe
+ * bağlıdır, noktalamasız ses tanıma dökümünde de eşleşir. Yer değerleri aynı `sinir` ile yapılan çağrılar arasında karşılaştırılır.
  */
-export function kalipEslesmeleri(metin: string, kalip: string, tembel = false): { bas: number; son: number; yuva: string[] }[] {
-  const parcalar = temiz(kalip).replace(/___/g, " ___ ").split(/\s+/).filter(Boolean);
+export function kalipEslesmeleri(metin: string, kalip: string, tembel = false, sinir = false): { bas: number; son: number; yuva: string[]; yuvaYer: [number, number][] }[] {
+  const isle = (x: string) => (sinir ? x.replace(/[.!?]+/g, ` ${SINIR} `) : x);
+  const parcalar = temiz(isle(kalip)).replace(/___/g, " ___ ").split(/\s+/).filter(Boolean);
+  while (parcalar[0] === SINIR) parcalar.shift();
+  while (parcalar.at(-1) === SINIR) parcalar.pop();
   if (!parcalar.length) return [];
-  const k = parcalar.map((t) => (t === "___" ? `(\\S+(?:\\s+\\S+){0,3}${tembel ? "?" : ""})` : kacis(t))).join("\\s+");
-  const t = temiz(metin), re = new RegExp(`(?:^|\\s)(${k})(?=\\s|$)`, "g"), out: { bas: number; son: number; yuva: string[] }[] = [];
+  const w = sinir ? `[^\\s${SINIR}]+` : "\\S+";
+  const k = parcalar.map((t, i) => (t === SINIR ? `(?:\\s+${SINIR})?` : (i ? "\\s+" : "") + (t === "___" ? `(${w}(?:\\s+${w}){0,3}${tembel ? "?" : ""})` : kacis(t)))).join("");
+  const t = temiz(isle(metin)), re = new RegExp(`(?:^|\\s)(${k})(?=\\s|$)`, "gd"), out: { bas: number; son: number; yuva: string[]; yuvaYer: [number, number][] }[] = [];
   for (let m = re.exec(t); m; m = re.exec(t)) {
     const bas = m.index + m[0].length - m[1]!.length;
-    out.push({ bas, son: bas + m[1]!.length, yuva: m.slice(2).filter((x): x is string => !!x) });
+    const yer = (m.indices ?? []).slice(2).filter((x): x is [number, number] => !!x);
+    out.push({ bas, son: bas + m[1]!.length, yuva: m.slice(2).filter((x): x is string => !!x), yuvaYer: yer });
     if (re.lastIndex === m.index) re.lastIndex++;
   }
   return out;

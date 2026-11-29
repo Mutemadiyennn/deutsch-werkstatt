@@ -15,7 +15,10 @@ export interface KonusSonuc { hedefler: HedefSonuc[]; cumle: number; /** en az c
  * ("Ich bin aus Polen": "Ich bin aus ___" nereli; "Ich bin ___" ad SAYILMAZ). Dönen: atanan yerler (hedef kimliğiyle).
  */
 function ata(k: SerbestKonus, parca: string): { hedef: string; bas: number; son: number }[] {
-  const aday = k.hedefler.flatMap((h) => h.kaliplar.flatMap((kp) => kalipEslesmeleri(parca, kp, true).map((m) => ({ hedef: h.id, bas: m.bas, son: m.son, w: kalipSabitSayisi(kp) }))));
+  // O-1b md. 3: yuva cümle sonunu geçmez (`sinir`); başka bir hedefin kalıbı yuvanın içinde başlıyorsa yuva onu yutmuştur, eşleşme
+  // sayılmaz ("das ist für dich möchtest du tee": "für dich, ___" + "Möchtest du Tee?" → yalnız ikincisi)
+  const ham = k.hedefler.flatMap((h) => h.kaliplar.flatMap((kp) => kalipEslesmeleri(parca, kp, true, true).map((m) => ({ hedef: h.id, bas: m.bas, son: m.son, yer: m.yuvaYer, w: kalipSabitSayisi(kp) }))));
+  const aday = ham.filter((a) => !a.yer.some(([ys]) => ham.some((b) => b.hedef !== a.hedef && b.bas >= ys && b.bas < a.son)));
   aday.sort((a, b) => b.w - a.w || b.son - b.bas - (a.son - a.bas) || a.bas - b.bas);
   const secilen: { hedef: string; bas: number; son: number }[] = [];
   for (const a of aday) if (!secilen.some((s) => a.bas < s.son && s.bas < a.son)) secilen.push({ hedef: a.hedef, bas: a.bas, son: a.son });
@@ -70,7 +73,7 @@ export function gizle(metin: string, p: ProfilDegerleri, k?: SerbestKonus): stri
   if (k) {
     const sabit = new Set([...BAGLAC, ...k.hedefler.flatMap((h) => h.kaliplar.flatMap((kp) => sade(kp.replace(/___/g, " "))))]);
     // yuva en uzun alınır (noktalamasız dökümde ad iki sözcük olabilir), ama kalıp sözcüğüne gelince durur: sonraki cümle maskelenmez
-    for (const h of k.hedefler) if (h.yuva) for (const kp of h.kaliplar) for (const m of kalipEslesmeleri(metin, kp))
+    for (const h of k.hedefler) if (h.yuva) for (const kp of h.kaliplar) for (const m of kalipEslesmeleri(metin, kp, false, true))
       for (const y of m.yuva) for (const w of y.split(/\s+/)) { if (ARTIKEL.has(w)) continue; if (sabit.has(w)) break; if (w.length >= 2 && !/^\d+$/.test(w)) maske(w); }
   }
   return out.replace(/\[Name\]/g, "[…]");
