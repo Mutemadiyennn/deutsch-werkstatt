@@ -67,7 +67,9 @@ def main():
         b, pg = ac(p, sema, "1")
         s, k = plan_serbest(pg)
         gs = [d for d in k["plan"]["duraklar"] if d["tur"] == "gunsonu"]
-        check(len(s) == 1 and gs and gs[0]["adimlar"][0]["tur"] == "serbest_konus", f"bayrak açık: gün sonu durağının ilk adımı serbest konuşma ({[a['id'] for a in s]})")
+        check(s and s[0]["id"] == "gunsonu:2:m1:02:k9" and gs and gs[0]["adimlar"][0]["tur"] == "serbest_konus", f"bayrak açık: gün sonu durağının ilk adımı serbest konuşma, önce fikstür ({[a['id'] for a in s]})")
+        gercek = [a for a in s if a["id"] != "gunsonu:2:m1:02:k9"]
+        check(len(gercek) >= 1, f"2. günün gerçek serbest konuşma maddesi de planda (inceleme #309 P2-2: {[a['id'] for a in gercek]})")
         gunsonu(pg)
         check(pg.get_attribute("[data-test=akis]", "data-tur") == "serbest_konus", "gün sonunda serbest konuşma adımı açılıyor")
         pg.wait_for_selector("[data-test=akis-serbest]")
@@ -78,6 +80,7 @@ def main():
               "cevaptan önce Almanca ipucu yok: soru metni ve örnek gizli")
         check(pg.is_disabled("[data-test=serbest-bitirdim]"), "konuşmadan 'Bitirdim' kapalı")
         no_overflow(pg, "serbest konuşma (görev)")
+        check(pg.locator("[data-test=uydurma-not]").count() == 1, "kişisel bilgi isteyen görevde uydurma bilgi notu (inceleme #314 P1-2)")
         if shots: shot(pg, f"serbest-gorev-{sema}", full=False)
         # iki parça konuş
         pg.click("[data-test=mic]"); bekle_kosul(pg, "() => document.querySelectorAll('[data-test=serbest-dokum] [lang=de]').length >= 1")
@@ -106,7 +109,19 @@ def main():
         adim = pg.get_attribute("[data-test=akis]", "data-adim")
         pg.click("[data-test=akis-devam]")
         bekle_kosul(pg, f"() => document.querySelector('[data-test=akis]')?.dataset.adim !== {json.dumps(adim)}")
-        check(pg.get_attribute("[data-test=akis]", "data-tur") != "serbest_konus", "Devam et: akış sonraki adıma geçer")
+        # sonraki adım 2. günün gerçek maddesi: görev Türkçe, ipucu yok; konuşunca yapay zekâya söylenen şehir yine gitmez (yuvasız madde)
+        check(pg.get_attribute("[data-test=akis]", "data-tur") == "serbest_konus" and pg.inner_text("[data-test=serbest-durum]").strip() != durum.strip(),
+              f"Devam et: akış gerçek maddeye geçer ({pg.inner_text('[data-test=serbest-durum]')[:60]!r})")
+        govde = pg.inner_text("[data-test=akis-serbest]")
+        check(not pg.locator("[data-test=akis-serbest] [lang=de]:not(input)").count(), "gerçek madde: cevaptan önce Almanca ipucu yok")
+        pg._ai.clear()
+        pg.click("[data-test=mic]"); bekle_kosul(pg, "() => document.querySelectorAll('[data-test=serbest-dokum] [lang=de]').length >= 1")
+        pg.click("[data-test=mic]"); bekle_kosul(pg, "() => document.querySelectorAll('[data-test=serbest-dokum] [lang=de]').length >= 2")
+        pg.click("[data-test=serbest-bitirdim]"); pg.wait_for_selector("[data-test=akis-serbest-sonuc]")
+        bekle_kosul(pg, "() => !!document.querySelector('[data-test=serbest-rapor], [data-test=serbest-ai-hata]')", timeout=8000)
+        giden = [x for x in pg._ai if "feedback_tr" in x]
+        check(giden and all("Rosenheim" not in x for x in giden), f"gerçek madde: yapay zekâya söylenen şehir gitmez ({[x[-120:] for x in giden]})")
+        no_overflow(pg, "serbest konuşma (gerçek madde, sonuç)")
         tarih = pg.evaluate(YEREL_TARIH)
         bekle_kosul(pg, f"async () => !!(await ({META})('konusma:{tarih}'))")
         kay = pg.evaluate(META, f"konusma:{tarih}")

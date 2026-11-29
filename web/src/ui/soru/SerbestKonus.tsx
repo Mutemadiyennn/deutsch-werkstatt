@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { ERROR_TR, type AiOutput, type SerbestKonus } from "@dw/shared";
 import { bosYuvalar, degerlendir, gizle, maskesiz, ornekCoz, type ProfilDegerleri } from "../../core/serbestKonus.ts";
+import { UYDURMA_NOT } from "../../core/gizlilik.ts";
 import { YuvaAlani } from "../hakkimda.tsx";
 import type { Hakkimda } from "../../core/persona.ts";
 import { ai, aiState, SOFT_WAIT_MS } from "../../services/ai.ts";
@@ -77,6 +78,7 @@ export function SerbestKonusAdimi({ k, profil: profil0, onBitti, onProfil }: { k
         <p class="small muted" style={{ margin: "4px 0 0" }} data-test="serbest-durum">{k.durum_tr}</p>
         <h2 style={{ margin: "6px 0 0" }} data-test="serbest-gorev">{k.gorev_tr}</h2>
         <p class="tiny muted" style={{ margin: "6px 0 0" }}>Hazırlık yok. Bildiğin gibi, en az {k.en_az_cumle} cümle söyle.</p>
+        {(k.hedefler.some((h) => h.yuva) || /\{/.test(k.ornek_de)) && <p class="tiny muted" style={{ margin: "4px 0 0" }} data-test="uydurma-not">{UYDURMA_NOT}</p>}
       </div>
       {k.soru_de && (
         <div class="row" style={{ justifyContent: "center", alignItems: "center", gap: 10 }} data-test="serbest-soru">

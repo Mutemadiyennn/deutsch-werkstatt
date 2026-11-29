@@ -241,6 +241,9 @@ def main():
         print("7) Aşama 6 · Rol oyunu (yapay zekâ ortak, sonunda rapor)")
         open_section(page, "roleplay")
         page.wait_for_selector("[data-test=rp-start]")
+        # O-1b (inceleme #314 P1-2): yapay zekâlı rol oyununda "uydurma bilgi kullanabilirsin" notu
+        check(page.locator("[data-test=uydurma-not]").count() == 1 and "uydurma" in page.inner_text("[data-test=uydurma-not]"), "rol oyunu: uydurma bilgi notu görünür")
+        shot(page, "p06-roleplay-intro", full=False)
         page.click("[data-test=rp-start]")
         page.wait_for_selector("[data-test=rp-chat] .bubble.them")
         for n, say in enumerate(["Guten Tag, ich brauche einen Termin.", "Ja, ich habe die Karte dabei.", "Ja, Dienstag passt gut."]):

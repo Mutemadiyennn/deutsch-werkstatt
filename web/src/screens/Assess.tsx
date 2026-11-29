@@ -226,7 +226,7 @@ function Speak({ it, onAnswer }: { it: Extract<AssessItem, { skill: "speaking" }
       setState("checking");
       try {
         // O-1b: cevap (ses tanıma) daha önce hiç maskelenmeden gidiyordu; ad, profil ve kişisel bilgi çerçeveleri gizlenir
-        const r = await ai(api, "equiv_check", esdegerIstegi({ prompt_tr: it.tr, expected: variants, answer: j.heard }, { name: profile.displayName, address: profile.address }));
+        const r = await ai(api, "equiv_check", esdegerIstegi({ prompt_tr: it.tr, expected: variants, answer: j.heard }, { name: profile.displayName }));
         setState("idle");
         return onAnswer({ ...base(it), correct: r.ok, given: j.heard, mode, aiAccepted: r.ok }, { ok: r.ok, right: it.de, tr: it.tr, note: r.reason_tr });
       } catch {
