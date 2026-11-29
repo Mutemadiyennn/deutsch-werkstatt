@@ -1357,7 +1357,7 @@
        "800 Euro? Das ist zu teuer!",
        "800? Zu teuer!"
       ],
-      "sonraki": "n2a",
+      "sonraki": "n3",
       "uygun": true,
       "geri_bildirim_tr": "Doğru. Sorun olduğu için **zu teuer** dedin."
      },
@@ -1369,7 +1369,7 @@
        "Sehr teuer, aber vielleicht okay.",
        "Das ist sehr teuer, aber okay."
       ],
-      "sonraki": "n2a",
+      "sonraki": "n3",
       "uygun": true,
       "geri_bildirim_tr": "Güzel. **sehr teuer** pahalı ama belki alınabilir demek."
      },
@@ -1387,7 +1387,6 @@
      }
     ]
    },
-   {"id": "n2a", "de": "800 Euro. Ist das zu viel für mich?", "tr": "800 avro. Bu benim için fazla mı?", "secenekler": [{"de": "Ja, das ist zu viel.", "tr": "Evet, bu fazla.", "accepted": ["Ja, das ist zu viel.", "Ja, ich finde das zu teuer.", "Ja, das ist zu teuer.", "Ja, das ist zu viel, Tobi."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. Fazla: **zu viel**."}, {"de": "Nein, das ist zu billig.", "tr": "Hayır, bu fazla ucuz.", "accepted": ["Nein, das ist zu billig.", "Das ist zu billig.", "Nein, zu billig."], "sonraki": "n2a", "uygun": false, "geri_bildirim_tr": "800 avro ucuz değil. **Das ist zu viel** de."}]},
    {
     "id": "n3",
     "de": "Die Küche ist ziemlich klein. Aber sie ist hell.",
@@ -1583,11 +1582,8 @@
    },
    {"id": "m1:24:o5", "k": "guided_response", "situation_tr": "Ioana soruyor: Tobi ne düşünüyor? Tobi'den bahset.", "prompt_de": "Was sagt Tobi?", "accepted": ["Er findet das nicht richtig.", "Tobi findet das nicht richtig.", "Er findet das nicht gut.", "Für ihn ist das nicht richtig."], "why_tr": "Tobi için **er findet** dersin, **ich finde** değil."},
    {"id": "m1:24:o6", "k": "guided_response", "situation_tr": "Tobi'nin istasyondaki evi 800 avro. Bunun fazla pahalı olduğunu söyle.", "prompt_de": "Die Wohnung kostet 800 Euro. Wie findest du das?", "accepted": ["Das ist zu teuer!", "Ich finde das zu teuer.", "800 Euro? Das ist zu teuer.", "Das ist zu teuer, Tobi."], "why_tr": "Fazla pahalı: **zu teuer**. **sehr teuer** sadece çok pahalı demek."},
-   {"id": "m1:24:o7", "k": "guided_response", "situation_tr": "Tobi soruyor: senin evinde de küf var mı? Kendi durumunu söyle.", "prompt_de": "Hast du auch Schimmel?", "accepted": ["Nein, ich habe keinen Schimmel.", "Nein, bei mir nicht.", "Ja, ich habe auch Schimmel.", "Ja, in der Küche."], "why_tr": "Yoksa **keinen Schimmel**, varsa **auch Schimmel**."},
-   {"id": "m1:24:o8", "k": "guided_response", "situation_tr": "Tobi'nin mutfağı onun için fazla küçük. Ioana soruyor, sen söyle.", "prompt_de": "Wie ist die Küche für Tobi?", "accepted": ["Sie ist zu klein.", "Für ihn ist sie zu klein.", "Die Küche ist zu klein für ihn.", "Sie ist zu klein für Tobi."], "why_tr": "Fazla küçük: **zu klein**. **Küche** için **sie**."},
-   {"id": "m1:24:o9", "k": "guided_response", "situation_tr": "Tobi'ye istasyondaki ev için iki şeyi tek cümlede söyle: pahalı ama güzel.", "prompt_de": "Und das Haus am Bahnhof?", "accepted": ["Es ist teuer, aber schön.", "Es ist zu teuer, aber schön.", "Das Haus ist teuer, aber schön.", "Es ist sehr teuer, aber sehr schön."], "why_tr": "İki bilgiyi **aber** ile bağla."},
-   {"id": "m1:24:o10", "k": "guided_response", "situation_tr": "Tobi soruyor: küf kötü mü? Çok kötü olduğunu söyle.", "prompt_de": "Ist Schimmel schlimm?", "accepted": ["Ja, das ist sehr schlimm.", "Ja, sehr schlimm.", "Ja, Schimmel ist sehr schlimm.", "Ja, das ist sehr schlimm, Tobi."], "why_tr": "Çok kötü: **sehr schlimm**."},
-   {"id": "m1:24:o11", "k": "guided_response", "situation_tr": "Tobi soruyor: senin evin pahalı mı? Kendi durumunu söyle.", "prompt_de": "Ist deine Wohnung teuer?", "accepted": ["Nein, sie ist nicht teuer.", "Ja, sie ist sehr teuer.", "Ja, sie ist zu teuer.", "Nein, sie ist ziemlich billig."], "why_tr": "**Wohnung** için **sie**."}
+   {"id": "m1:24:o8", "k": "guided_response", "situation_tr": "Tobi'nin mutfağı onun için fazla küçük. Ioana soruyor, sen söyle.", "prompt_de": "Wie ist die Küche für Tobi?", "accepted": ["Sie ist zu klein.", "Für ihn ist sie zu klein.", "Die Küche ist zu klein für ihn.", "Sie ist zu klein für Tobi.", "Zu klein."], "why_tr": "Fazla küçük: **zu klein**. **Küche** için **sie**."},
+   {"id": "m1:24:o9", "k": "guided_response", "situation_tr": "Tobi'ye istasyondaki ev için iki şeyi tek cümlede söyle: pahalı ama güzel.", "prompt_de": "Und das Haus am Bahnhof?", "accepted": ["Es ist teuer, aber schön.", "Es ist zu teuer, aber schön.", "Das Haus ist teuer, aber schön.", "Es ist sehr teuer, aber sehr schön.", "Teuer, aber schön."], "why_tr": "İki bilgiyi **aber** ile bağla."}
   ]
  },
  "gun_sinavi": {

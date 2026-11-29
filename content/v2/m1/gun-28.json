@@ -1244,7 +1244,7 @@
      }
     ]
    },
-   {"id": "n2a", "de": "Und Ihre Wohnung? Ist sie groß?", "tr": "Ya eviniz? Büyük mü?", "secenekler": [{"de": "Nein, sie ist klein, aber schön.", "tr": "Hayır, küçük ama güzel.", "accepted": ["Nein, sie ist klein, aber schön.", "Nein, sie ist klein.", "Ja, sie ist ziemlich groß.", "Nein, sie ist nicht groß, aber schön."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. **Wohnung** için **sie**."}, {"de": "Nein, er ist klein.", "tr": "Hayır, küçük.", "accepted": ["Nein, er ist klein.", "Nein, es ist klein."], "sonraki": "n2a", "uygun": false, "geri_bildirim_tr": "**Wohnung** için **sie** dersin."}]},
+   {"id": "n2a", "de": "Und Ihre Wohnung? Ist sie groß?", "tr": "Ya eviniz? Büyük mü?", "secenekler": [{"de": "Nein, sie ist klein, aber schön.", "tr": "Hayır, küçük ama güzel.", "accepted": ["Nein, sie ist klein, aber schön.", "Nein, sie ist klein.", "Ja, sie ist ziemlich groß.", "Nein, sie ist nicht groß, aber schön."], "sonraki": "n3", "uygun": true, "geri_bildirim_tr": "Doğru. **Wohnung** için **sie**."}]},
    {
     "id": "n3",
     "de": "Ich wohne im ersten Stock, neben dem Hausmeister. Und wie ist Ihre Küche? Groß?",
@@ -1301,7 +1301,7 @@
        "Ich finde es sehr schön, und die Leute sind lieb.",
        "Sehr gut! Die Nachbarn sind lieb."
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Sıcak bir cevap. Brandl Hanım çok sevindi."
      },
@@ -1313,7 +1313,7 @@
        "Schön, aber der Flur ist ziemlich lang.",
        "Es ist schön. Der Flur ist ziemlich lang."
       ],
-      "sonraki": "n4a",
+      "sonraki": "n5",
       "uygun": true,
       "geri_bildirim_tr": "Dürüst ve kibar. **ziemlich** ile yumuşattın."
      },
@@ -1331,7 +1331,6 @@
      }
     ]
    },
-   {"id": "n4a", "de": "Und der Flur? Wie finden Sie ihn?", "tr": "Ya koridor? Nasıl buluyorsunuz?", "secenekler": [{"de": "Er ist ziemlich lang, aber hell.", "tr": "Oldukça uzun ama aydınlık.", "accepted": ["Er ist ziemlich lang, aber hell.", "Er ist lang, aber hell.", "Ich finde ihn schön.", "Er ist sehr lang."], "sonraki": "n5", "uygun": true, "geri_bildirim_tr": "Doğru. **Flur** için **er**."}, {"de": "Sie ist lang, aber hell.", "tr": "Uzun ama aydınlık.", "accepted": ["Sie ist lang, aber hell.", "Es ist lang.", "Sie ist ziemlich lang."], "sonraki": "n4a", "uygun": false, "geri_bildirim_tr": "**Flur** için **er** dersin: **Er ist lang.**"}]},
    {
     "id": "n5",
     "de": "Und Ihr Fahrrad? Ist es im Flur?",
@@ -1375,7 +1374,7 @@
      }
     ]
    },
-   {"id": "n5a", "de": "Und Ihre Nachbarn? Wie finden Sie sie?", "tr": "Ya komşularınız? Onları nasıl buluyorsunuz?", "secenekler": [{"de": "Sie sind sehr lieb.", "tr": "Çok tatlılar.", "accepted": ["Sie sind sehr lieb.", "Ich finde sie sehr lieb.", "Sie sind lieb und jung.", "Sehr lieb!"], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok kişi için **sie sind**."}, {"de": "Er ist sehr lieb.", "tr": "Çok tatlı.", "accepted": ["Er ist sehr lieb.", "Sie ist sehr lieb."], "sonraki": "n5a", "uygun": false, "geri_bildirim_tr": "Komşular birden çok: **Sie sind sehr lieb.**"}]},
+   {"id": "n5a", "de": "Und Ihre Nachbarn? Wie finden Sie sie?", "tr": "Ya komşularınız? Onları nasıl buluyorsunuz?", "secenekler": [{"de": "Sie sind sehr lieb.", "tr": "Çok tatlılar.", "accepted": ["Sie sind sehr lieb.", "Ich finde sie sehr lieb.", "Sie sind lieb und jung.", "Sehr lieb!"], "sonraki": "n6", "uygun": true, "geri_bildirim_tr": "Doğru. Birden çok kişi için **sie sind**."}]},
    {
     "id": "n6",
     "de": "Gut! Dann kommen Sie doch mal zum Kuchen!",
