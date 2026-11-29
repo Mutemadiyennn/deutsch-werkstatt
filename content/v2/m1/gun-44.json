@@ -352,15 +352,15 @@
       },
       {
         "id": "n1e",
-        "de": "Wo arbeiten Sie?",
-        "tr": "Nerede çalışıyorsunuz?",
+        "de": "Möchten Sie lieber am Morgen oder am Nachmittag kommen?",
+        "tr": "Sabah mı gelmeyi tercih edersiniz, öğleden sonra mı?",
         "secenekler": [
-          { "de": "Ich arbeite in einer Firma.", "tr": "Bir şirkette çalışıyorum.",
-            "accepted": ["Ich arbeite in einer Firma.", "In einer Firma.", "Ich arbeite in einer Firma hier in der Nähe.", "Ich arbeite in einer Firma in der Nähe."],
-            "sonraki": "n1f", "uygun": true, "geri_bildirim_tr": "**in einer Firma** bir şirkette demek." },
-          { "de": "Ich arbeite in eine Firma.", "tr": "Bir şirkette çalışıyorum.",
-            "accepted": ["Ich arbeite in eine Firma.", "In eine Firma."],
-            "sonraki": "n1e", "uygun": false, "geri_bildirim_tr": "Nerede sorusunda **in einer Firma** dersin." }
+          { "de": "Lieber am Morgen, bitte.", "tr": "Sabah olsun, lütfen.",
+            "accepted": ["Lieber am Morgen, bitte.", "Am Morgen, bitte.", "Ich möchte lieber am Morgen kommen.", "Lieber am Nachmittag, bitte.", "Ich möchte lieber am Nachmittag kommen."],
+            "sonraki": "n1f", "uygun": true, "geri_bildirim_tr": "Tercihini **lieber** ile söyledin." },
+          { "de": "Ich möchte lieber kommen am Morgen.", "tr": "Sabah gelmeyi tercih ederim.",
+            "accepted": ["Ich möchte lieber kommen am Morgen.", "Ich möchte kommen lieber am Morgen."],
+            "sonraki": "n1e", "uygun": false, "geri_bildirim_tr": "**möchte** ile gelen ikinci fiil sona gider: **Ich möchte lieber am Morgen kommen.**" }
         ]
       },
       {
