@@ -1085,7 +1085,7 @@
  "prova": {
   "id": "m1:36:p1",
   "title_tr": "Tobi hafta sonunu soruyor",
-  "durum_tr": "Pazartesi molası. Tobi hafta sonunda ne yaptığını soruyor. Cumartesi Derya'nın partisindeydin. Geçmişte anlat.",
+  "durum_tr": "Pazartesi molası. Tobi hafta sonunda ne yaptığını soruyor. Cumartesi Derya'nın partisindeydin, saat on bire kadar kaldın. Geçmişte anlat.",
   "karsi": "ch:lechner",
   "baslangic": "n1",
   "dugumler": [
@@ -1230,7 +1230,11 @@
        "Wir haben Karten gespielt.",
        "Dann haben wir Karten gespielt.",
        "Wir haben viel gegessen und Karten gespielt.",
-       "Wir haben dann Karten gespielt."
+       "Wir haben dann Karten gespielt.",
+       "Wir haben getanzt.",
+       "Wir haben viel gegessen.",
+       "Wir haben gegessen und getrunken.",
+       "Wir haben Musik gehört."
       ],
       "sonraki": "n2b",
       "uygun": true,
@@ -1261,7 +1265,10 @@
        "Derya hat den Kuchen gemacht.",
        "Den Kuchen hat Derya gemacht.",
        "Derya hat ihn gemacht.",
-       "Derya. Sie hat den Kuchen gemacht."
+       "Derya. Sie hat den Kuchen gemacht.",
+       "Derya.",
+       "Derya hat ihn gebacken.",
+       "Derya hat den Kuchen gebacken."
       ],
       "sonraki": "n2c",
       "uygun": true,
@@ -1292,7 +1299,9 @@
        "Ich habe bis elf Uhr gefeiert.",
        "Bis elf Uhr.",
        "Ich habe bis elf gefeiert.",
-       "Bis elf. Dann war ich müde."
+       "Bis elf. Dann war ich müde.",
+       "Bis elf.",
+       "Bis elf Uhr. Dann bin ich nach Hause gegangen."
       ],
       "sonraki": "n2d",
       "uygun": true,
@@ -1313,28 +1322,30 @@
    },
    {
     "id": "n2d",
-    "de": "Und Tobi? Hat er auch Kuchen gegessen?",
-    "tr": "Ya Tobi? O da pasta yedi mi?",
+    "de": "Und Derya? Hat sie auch Kuchen gegessen?",
+    "tr": "Ya Derya? O da pasta yedi mi?",
     "secenekler": [
      {
-      "de": "Ja, er hat drei Stück gegessen!",
+      "de": "Ja, sie hat drei Stück gegessen!",
       "tr": "Evet, üç dilim yedi!",
       "accepted": [
-       "Ja, er hat drei Stück gegessen!",
-       "Ja, er hat viel Kuchen gegessen.",
+       "Ja, sie hat drei Stück gegessen!",
+       "Ja, sie hat viel Kuchen gegessen.",
        "Ja, drei Stück!",
-       "Ja, Tobi hat drei Stück gegessen."
+       "Ja, Derya hat drei Stück gegessen.",
+       "Ja, sie hat auch Kuchen gegessen.",
+       "Nein, sie hat keinen Kuchen gegessen."
       ],
       "sonraki": "n2e",
       "uygun": true,
-      "geri_bildirim_tr": "**Er hat gegessen** doğru."
+      "geri_bildirim_tr": "Başkası için **sie hat gegessen** doğru."
      },
      {
-      "de": "Ja, er hat drei Stück gegesst.",
+      "de": "Ja, sie hat drei Stück gegesst.",
       "tr": "Evet, üç dilim yedi.",
       "accepted": [
-       "Ja, er hat drei Stück gegesst.",
-       "Er hat Kuchen gegesst."
+       "Ja, sie hat drei Stück gegesst.",
+       "Sie hat Kuchen gegesst."
       ],
       "sonraki": "n2d",
       "uygun": false,
@@ -1354,7 +1365,13 @@
        "Am Sonntag habe ich Deutsch gelernt.",
        "Ich habe am Sonntag Deutsch gelernt.",
        "Am Sonntag habe ich einen Film gesehen.",
-       "Am Sonntag habe ich nichts gemacht."
+       "Am Sonntag habe ich nichts gemacht.",
+       "Ich habe geschlafen.",
+       "Am Sonntag habe ich geschlafen.",
+       "Am Sonntag war ich zu Hause.",
+       "Am Sonntag habe ich gekocht.",
+       "Ich habe Deutsch gelernt.",
+       "Am Sonntag bin ich zu Hause geblieben."
       ],
       "sonraki": "n2f",
       "uygun": true,
@@ -1385,7 +1402,10 @@
        "Ja, ich habe einen Film gesehen.",
        "Ja, am Abend habe ich einen Film gesehen.",
        "Nein, ich habe keinen Film gesehen.",
-       "Nein, keinen Film."
+       "Nein, keinen Film.",
+       "Ja, einen Film.",
+       "Nein, keinen.",
+       "Ja, am Sonntag habe ich einen Film gesehen."
       ],
       "sonraki": "n4",
       "uygun": true,
@@ -1520,13 +1540,13 @@
     "why_tr": "Teşekkür et, sonra **war** ile partiyi anlat: **Die Party war schön.**"
    },
    { "id": "m1:36:o5", "k": "guided_response", "situation_tr": "Partiye gelemeyen bir iş arkadaşın partinin nasıl geçtiğini soruyor. Sen de oradaydın. Partinin nasıl olduğunu ve orada ne yediğini kendi cümlenle söyle.", "prompt_de": "Wie war die Party?",
-        "accepted": ["Die Party war toll. Ich habe Kuchen gegessen.", "Die Party war super. Ich habe viel Kuchen gegessen.", "Sie war toll! Ich habe Kuchen gegessen.", "Die Party war schön. Ich habe zwei Stück Kuchen gegessen.", "Super! Ich habe viel Kuchen gegessen.", "Die Party war toll. Ich habe drei Stück Kuchen gegessen."],
+        "accepted": ["Die Party war toll. Ich habe Kuchen gegessen.", "Die Party war super. Ich habe viel Kuchen gegessen.", "Sie war toll! Ich habe Kuchen gegessen.", "Die Party war schön. Ich habe zwei Stück Kuchen gegessen.", "Super! Ich habe viel Kuchen gegessen.", "Die Party war toll. Ich habe drei Stück Kuchen gegessen.", "Die Party war schön. Ich habe Kuchen gegessen.", "Die Party war toll. Ich habe viel Kuchen gegessen.", "Die Party war super. Ich habe Kuchen gegessen."],
         "why_tr": "Kendi geçmişini **Ich habe Kuchen gegessen** diye anlatırsın." },
    { "id": "m1:36:o6", "k": "guided_response", "situation_tr": "Tobi partiye gelemedi ve pasta kalıp kalmadığını soruyor. Mesajdaki bilgiyi söyle, sonra onu yarın pastaya çağır: yarın o da geliyor mu?", "prompt_de": "Ist noch Kuchen da?",
-        "accepted": ["Ja, es ist noch viel Kuchen da. Kommst du morgen auch?", "Ja, noch viel Kuchen. Kommst du morgen?", "Ja, morgen gibt es Kuchen in der Firma. Kommst du auch?", "Ja! Morgen gibt es Kuchen. Kommst du auch?", "Ja, es ist noch viel Kuchen da. Kommst du morgen in die Firma?", "Ja, morgen gibt es Kuchen in der Firma. Kommst du morgen auch?"],
+        "accepted": ["Ja, es ist noch viel Kuchen da. Kommst du morgen auch?", "Ja, noch viel Kuchen. Kommst du morgen?", "Ja, morgen gibt es Kuchen in der Firma. Kommst du auch?", "Ja! Morgen gibt es Kuchen. Kommst du auch?", "Ja, es ist noch viel Kuchen da. Kommst du morgen in die Firma?", "Ja, morgen gibt es Kuchen in der Firma. Kommst du morgen auch?", "Ja, es ist noch viel Kuchen da. Kommst du morgen?", "Ja, es gibt noch viel Kuchen. Kommst du morgen?", "Ja, noch viel Kuchen. Kommst du morgen auch?"],
         "why_tr": "Bilgiyi verdin, sonra soruyu **Kommst du morgen auch?** diye kendin kurdun." },
    { "id": "m1:36:o7", "k": "guided_response", "situation_tr": "Arkadaşın partinin kaça kadar sürdüğünü soruyor. Derya ve Tobi on ikiye kadar kaldı, sen saat on birde gittin. İkisini birlikte söyle.", "prompt_de": "Wie lange habt ihr gefeiert?",
-        "accepted": ["Derya und Tobi haben bis zwölf Uhr gefeiert. Ich war nur bis elf Uhr da.", "Derya und Tobi haben bis zwölf gefeiert. Ich war nur bis elf da.", "Derya und Tobi haben bis zwölf Uhr gefeiert, aber ich nur bis elf.", "Ich war nur bis elf Uhr da. Derya und Tobi haben bis zwölf Uhr gefeiert.", "Ich habe bis elf Uhr gefeiert. Derya und Tobi haben bis zwölf gefeiert.", "Derya und Tobi haben bis zwölf Uhr gefeiert. Ich habe nur bis elf Uhr gefeiert."],
+        "accepted": ["Derya und Tobi haben bis zwölf Uhr gefeiert. Ich war nur bis elf Uhr da.", "Derya und Tobi haben bis zwölf gefeiert. Ich war nur bis elf da.", "Derya und Tobi haben bis zwölf Uhr gefeiert, aber ich nur bis elf.", "Ich war nur bis elf Uhr da. Derya und Tobi haben bis zwölf Uhr gefeiert.", "Ich habe bis elf Uhr gefeiert. Derya und Tobi haben bis zwölf gefeiert.", "Derya und Tobi haben bis zwölf Uhr gefeiert. Ich habe nur bis elf Uhr gefeiert.", "Derya und Tobi haben bis zwölf Uhr gefeiert. Ich bin um elf Uhr gegangen.", "Derya und Tobi haben bis zwölf gefeiert. Ich bin um elf gegangen."],
         "why_tr": "İki kişiyi **Derya und Tobi haben gefeiert** diye, kendini **ich war** ya da **ich habe** ile anlatırsın." }
   ],
   "yazma": {

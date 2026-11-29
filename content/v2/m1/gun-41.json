@@ -1114,7 +1114,8 @@
        "Ja, er hat eine Krankschreibung für drei Tage.",
        "Ja, für drei Tage.",
        "Ja, er hat eine Krankschreibung.",
-       "Ja, bis Mittwoch."
+       "Ja, bis Mittwoch.",
+       "Ja, er hat eine."
       ],
       "sonraki": "n3b",
       "uygun": true,
@@ -1176,7 +1177,9 @@
        "Nein, er hat mir eine Nachricht geschickt.",
        "Nein, er hat eine Nachricht geschickt.",
        "Nein, Tobi hat mir eine Nachricht geschickt.",
-       "Ja, er hat mich angerufen."
+       "Ja, er hat mich angerufen.",
+       "Nein, er hat mir eine Sprachnachricht geschickt.",
+       "Nein, er hat eine Sprachnachricht geschickt."
       ],
       "sonraki": "n3d",
       "uygun": true,
@@ -1207,7 +1210,9 @@
        "Ja, wir kaufen einen Kuchen für Tobi.",
        "Ja, einen Kuchen!",
        "Ja, wir kaufen einen Kuchen.",
-       "Ja, gern. Einen Kuchen für Tobi."
+       "Ja, gern. Einen Kuchen für Tobi.",
+       "Ja, gern.",
+       "Ja, wir kaufen ihm einen Kuchen."
       ],
       "sonraki": "n4",
       "uygun": true,
@@ -1341,10 +1346,10 @@
     "why_tr": "Mesajdaki gün: **am Donnerstag**."
    },
    { "id": "m1:41:o5", "k": "guided_response", "situation_tr": "Tobi'yi arıyorsun. Ona nasıl olduğunu sor, sonra doktora gidip gitmediğini sor.", "prompt_de": "Hallo, hier ist Tobi.",
-        "accepted": ["Hallo Tobi! Wie geht es dir? Warst du beim Doktor?", "Hallo Tobi! Wie geht's? Warst du schon beim Doktor?", "Hallo! Wie geht es dir, Tobi? Warst du beim Arzt?", "Hallo Tobi, wie geht es dir? Warst du beim Arzt?", "Hallo Tobi! Wie geht es dir? Und warst du beim Doktor?", "Wie geht es dir, Tobi? Warst du schon beim Doktor?"],
+        "accepted": ["Hallo Tobi! Wie geht es dir? Warst du beim Doktor?", "Hallo Tobi! Wie geht's? Warst du schon beim Doktor?", "Hallo! Wie geht es dir, Tobi? Warst du beim Arzt?", "Hallo Tobi, wie geht es dir? Warst du beim Arzt?", "Hallo Tobi! Wie geht es dir? Und warst du beim Doktor?", "Wie geht es dir, Tobi? Warst du schon beim Doktor?", "Hallo Tobi, wie geht's dir? Warst du schon beim Doktor?", "Hallo Tobi! Wie geht's dir? Warst du beim Arzt?"],
         "why_tr": "Geçmişi soruyla sorarken **Warst du beim Doktor?** dersin." },
    { "id": "m1:41:o6", "k": "guided_response", "situation_tr": "Şef çarşamba kimin çalışacağını soruyor. Tobi'nin perşembe döndüğünü söyle ve çarşamba senin çalışabileceğini söyle.", "prompt_de": "Und wer arbeitet am Mittwoch?",
-        "accepted": ["Tobi kommt am Donnerstag wieder. Am Mittwoch kann ich arbeiten.", "Tobi kommt erst am Donnerstag. Am Mittwoch kann ich arbeiten.", "Am Mittwoch kann ich arbeiten. Tobi kommt am Donnerstag wieder.", "Ich kann am Mittwoch arbeiten. Tobi kommt am Donnerstag wieder.", "Tobi kommt am Donnerstag. Ich kann am Mittwoch arbeiten.", "Am Mittwoch arbeite ich. Tobi kommt am Donnerstag wieder."],
+        "accepted": ["Tobi kommt am Donnerstag wieder. Am Mittwoch kann ich arbeiten.", "Tobi kommt erst am Donnerstag. Am Mittwoch kann ich arbeiten.", "Am Mittwoch kann ich arbeiten. Tobi kommt am Donnerstag wieder.", "Ich kann am Mittwoch arbeiten. Tobi kommt am Donnerstag wieder.", "Tobi kommt am Donnerstag. Ich kann am Mittwoch arbeiten.", "Am Mittwoch arbeite ich. Tobi kommt am Donnerstag wieder.", "Tobi kommt erst am Donnerstag wieder. Ich kann am Mittwoch arbeiten."],
         "why_tr": "Bilgiyi verdin, sonra kendi önerini **Am Mittwoch kann ich arbeiten** ile ekledin." }
   ],
   "yazma": {

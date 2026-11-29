@@ -1164,7 +1164,13 @@
        "Mein Rücken tut sehr weh.",
        "Mir tut der Rücken sehr weh.",
        "Der Rücken tut mir sehr weh.",
-       "Mein Kopf tut sehr weh."
+       "Mein Kopf tut sehr weh.",
+       "Mein Rücken tut weh.",
+       "Mein Kopf tut weh.",
+       "Mir tut der Rücken weh.",
+       "Ich habe Rückenschmerzen.",
+       "Ich habe Kopfschmerzen.",
+       "Der Rücken tut weh."
       ],
       "sonraki": "n3b",
       "uygun": true,
@@ -1195,7 +1201,8 @@
        "Ich bin um zehn nach drei da.",
        "Um zehn nach drei.",
        "Um fünfzehn Uhr zehn.",
-       "Ich komme um zehn nach drei."
+       "Ich komme um zehn nach drei.",
+       "Zehn nach drei."
       ],
       "sonraki": "n3c",
       "uygun": true,
@@ -1226,7 +1233,9 @@
        "Ich komme mit dem Bus.",
        "Mit dem Bus.",
        "Ich gehe zu Fuß.",
-       "Zu Fuß. Der Bus kommt nicht."
+       "Zu Fuß. Der Bus kommt nicht.",
+       "Zu Fuß.",
+       "Ich komme zu Fuß."
       ],
       "sonraki": "n3d",
       "uygun": true,
@@ -1258,7 +1267,9 @@
        "Nein, danke. Heute geht es.",
        "Nein, heute ist gut. Ich komme um zehn nach drei.",
        "Ja, lieber morgen um neun.",
-       "Ja, morgen um neun geht gut."
+       "Ja, morgen um neun geht gut.",
+       "Nein, heute ist gut.",
+       "Nein, danke. Heute ist gut."
       ],
       "sonraki": "n5",
       "uygun": true,
@@ -1349,8 +1360,8 @@
      4
     ]
    },
-   { "id": "m1:40:o4", "k": "guided_response", "situation_tr": "Derya cuma saat üçte birlikte çalışmayı öneriyor. Randevun yüzünden olmadığını söyle: neden?", "prompt_de": "Am Freitag um drei arbeiten wir zusammen. Geht das?",
-        "accepted": ["Nein, leider nicht. Am Freitag um drei habe ich einen Termin beim Hausarzt.", "Leider nicht. Am Freitag um fünfzehn Uhr habe ich einen Termin.", "Nein, am Freitag um drei habe ich einen Termin beim Hausarzt.", "Nein, das geht leider nicht. Ich habe einen Termin beim Hausarzt.", "Leider nicht. Ich habe am Freitag um drei einen Termin beim Hausarzt.", "Nein, am Freitag habe ich um drei einen Termin."],
+   { "id": "m1:40:o4", "k": "guided_response", "situation_tr": "Derya cuma saat üçte birlikte çalışmayı öneriyor. O saatte randevun var. Olmayacağını ve nedenini söyle.", "prompt_de": "Am Freitag um drei arbeiten wir zusammen. Geht das?",
+        "accepted": ["Nein, leider nicht. Am Freitag um drei habe ich einen Termin beim Hausarzt.", "Leider nicht. Am Freitag um fünfzehn Uhr habe ich einen Termin.", "Nein, am Freitag um drei habe ich einen Termin beim Hausarzt.", "Nein, das geht leider nicht. Ich habe einen Termin beim Hausarzt.", "Leider nicht. Ich habe am Freitag um drei einen Termin beim Hausarzt.", "Nein, am Freitag habe ich um drei einen Termin.", "Nein, leider nicht. Am Freitag um drei habe ich einen Termin.", "Leider nicht. Ich habe einen Termin beim Arzt.", "Leider nicht. Am Freitag um drei habe ich einen Termin beim Arzt."],
         "why_tr": "Mektup **Ihr Termin** diyor; sen kendin için **ich habe einen Termin** dersin." },
    { "id": "m1:40:o6", "k": "guided_response", "situation_tr": "Arkadaşın randevunun ne zaman olduğunu soruyor. Mesaja göre cevap ver.", "prompt_de": "Wann ist dein Termin?",
      "accepted": ["Am Freitag um fünfzehn Uhr.", "Mein Termin ist am Freitag um fünfzehn Uhr.", "Am Freitag um drei.", "Freitag um fünfzehn Uhr.", "Er ist am Freitag um drei Uhr."] },

@@ -1181,7 +1181,9 @@
        "Ich habe ihn in der Stadt gekauft.",
        "In der Stadt.",
        "Ich habe ihn in einem Laden in der Stadt gekauft.",
-       "In der Stadt habe ich ihn gekauft."
+       "In der Stadt habe ich ihn gekauft.",
+       "In einem Laden in der Stadt.",
+       "Im Laden in der Stadt."
       ],
       "sonraki": "n2b",
       "uygun": true,
@@ -1243,7 +1245,9 @@
        "Ja, ich habe ihn in der Umkleidekabine anprobiert.",
        "Ja, ich habe ihn anprobiert.",
        "Ja, in der Umkleidekabine.",
-       "Ja, natürlich habe ich ihn anprobiert."
+       "Ja, natürlich habe ich ihn anprobiert.",
+       "Ja, natürlich.",
+       "Nein, ich habe ihn nicht anprobiert."
       ],
       "sonraki": "n2d",
       "uygun": true,
@@ -1274,7 +1278,10 @@
        "Ich habe mit Karte bezahlt.",
        "Ich habe bar bezahlt.",
        "Mit Karte.",
-       "Bar."
+       "Bar.",
+       "Ich habe mit der Karte bezahlt.",
+       "Mit der Karte.",
+       "Ich habe mit Bargeld bezahlt."
       ],
       "sonraki": "n2e",
       "uygun": true,
@@ -1305,7 +1312,10 @@
        "Ja, ich habe auch ein Buch gekauft.",
        "Ja, ein Buch.",
        "Nein, nur den Pullover.",
-       "Nein, ich habe nur den Pullover gekauft."
+       "Nein, ich habe nur den Pullover gekauft.",
+       "Nein, nichts.",
+       "Nein, ich habe nichts gekauft.",
+       "Ja, ich habe auch Schuhe gekauft."
       ],
       "sonraki": "n2f",
       "uygun": true,
@@ -1336,7 +1346,10 @@
        "Ja, ich habe auch einen Rock gesehen.",
        "Ja, ich habe einen Rock gesehen.",
        "Nein, ich habe keinen Rock gesehen.",
-       "Ja, im Laden in der Stadt."
+       "Ja, im Laden in der Stadt.",
+       "Nein, keinen Rock.",
+       "Nein, ich habe keinen gesehen.",
+       "Nein, leider nicht."
       ],
       "sonraki": "n4",
       "uygun": true,
@@ -1473,10 +1486,10 @@
    { "id": "m1:37:o5", "k": "guided_response", "situation_tr": "Ioana, Derya'nın dükkânda ne aldığını soruyor. Mesaja göre cevap ver.", "prompt_de": "Was hat Derya gekauft?",
      "accepted": ["Sie hat einen Pullover gekauft.", "Einen Pullover.", "Sie hat einen schwarzen Pullover gekauft.", "Einen schwarzen Pullover für eine Freundin.", "Derya hat einen Pullover gekauft.", "Einen schwarzen Pullover.", "Sie hat einen Pullover für eine Freundin gekauft."] },
    { "id": "m1:37:o6", "k": "guided_response", "situation_tr": "Ioana bugün o dükkâna birlikte gidip gidemeyeceğinizi soruyor. Senin işin yedide bitiyor. Dükkânın kaça kadar açık olduğunu söyle ve saat yedide gidebileceğinizi söyle.", "prompt_de": "Können wir heute noch in den Laden gehen?",
-        "accepted": ["Ja, der Laden ist bis acht Uhr geöffnet. Wir können um sieben gehen.", "Ja, er ist bis acht Uhr geöffnet. Wir können um sieben Uhr gehen.", "Ja, bis acht Uhr. Wir können um sieben gehen.", "Ja, der Laden ist bis acht geöffnet. Um sieben können wir gehen.", "Ja, bis acht. Um sieben Uhr können wir gehen.", "Wir können um sieben gehen. Der Laden ist bis acht Uhr geöffnet."],
+        "accepted": ["Ja, der Laden ist bis acht Uhr geöffnet. Wir können um sieben gehen.", "Ja, er ist bis acht Uhr geöffnet. Wir können um sieben Uhr gehen.", "Ja, bis acht Uhr. Wir können um sieben gehen.", "Ja, der Laden ist bis acht geöffnet. Um sieben können wir gehen.", "Ja, bis acht. Um sieben Uhr können wir gehen.", "Wir können um sieben gehen. Der Laden ist bis acht Uhr geöffnet.", "Ja, der Laden ist bis acht geöffnet. Wir können um sieben gehen.", "Ja, er ist bis acht Uhr offen. Wir können um sieben Uhr gehen.", "Ja, der Laden ist bis acht Uhr offen. Wir können um sieben gehen."],
         "why_tr": "Bilgiyi verdin, sonra planı **Wir können um sieben gehen** diye kendin kurdun." },
    { "id": "m1:37:o7", "k": "guided_response", "situation_tr": "Ioana siyah kazağı soruyor. Kazağın nasıl olduğunu söyle ve senin de bir kazak almak istediğini söyle.", "prompt_de": "Wie ist der schwarze Pullover?",
-        "accepted": ["Er ist schön und billig. Ich möchte auch einen Pullover kaufen.", "Er ist schön und billig. Ich möchte auch einen kaufen.", "Schön und billig! Ich möchte auch einen Pullover kaufen.", "Der Pullover ist schön und billig. Ich möchte auch einen kaufen.", "Er ist schön und billig. Ich kaufe auch einen.", "Er ist schön und nicht teuer. Ich möchte auch einen Pullover kaufen."],
+        "accepted": ["Er ist schön und billig. Ich möchte auch einen Pullover kaufen.", "Er ist schön und billig. Ich möchte auch einen kaufen.", "Schön und billig! Ich möchte auch einen Pullover kaufen.", "Der Pullover ist schön und billig. Ich möchte auch einen kaufen.", "Er ist schön und billig. Ich kaufe auch einen.", "Er ist schön und nicht teuer. Ich möchte auch einen Pullover kaufen.", "Er ist schön und billig. Ich möchte auch einen.", "Er ist schön und billig. Ich will auch einen kaufen."],
         "why_tr": "Bilgiye kendi isteğini ekledin: **Ich möchte auch einen kaufen.**" }
   ],
   "yazma": {
