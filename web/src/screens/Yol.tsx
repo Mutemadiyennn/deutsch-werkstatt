@@ -281,14 +281,22 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
                 // akış gün sonu durağında BAŞLA bu uçta ve akışı açar (inceleme #282 P1-2)
                 const gsSimdi = plan.sonraki?.id === gunSonuId(g.day);
                 return (
-              <li class={`dugum-yer ${g.bitti ? "bitti" : gsSimdi ? "simdi" : "kilitli"} son`} style={{ "--kay": `${KAYMA[sira++ % KAYMA.length]}px` } as Record<string, string>}>
+              <li class={`dugum-yer ${g.bitti ? "bitti" : gsSimdi ? "simdi" : "kilitli"}${!hs && g.bitti && g.gunSonu === "bekliyor" ? " gs-bekliyor" : ""} son`} style={{ "--kay": `${KAYMA[sira++ % KAYMA.length]}px` } as Record<string, string>}>
                 {gsSimdi && <span class="basla-balon" aria-hidden="true">BAŞLA</span>}
                 {gsSimdi
                   ? <span data-test="next-activity" data-m1="1" data-seans={4}><a class="dugum" href={plan.sonraki!.href} aria-label="Kaldığın yerden sür: Gün sonu" aria-current="step" data-test="m1-devam" onClick={onBasla}><span class="dugum-yuz"><DugumSimge tur="gunsonu" /></span></a><span class="sr-only">{`${g.day}. gün · Gün sonu`}</span></span>
                   : hs && g.bitti && testAcik(gh)
                   ? <a class="dugum" href={testAdresi(gh)} data-test={`hafta-sonu-${gh}`} aria-label={`${gh}. hafta sonu testi${plan.sonuclar.get(gh) ? `: ${plan.sonuclar.get(gh)!.dogru}/${plan.sonuclar.get(gh)!.toplam}` : ""}`}><span class="dugum-yuz"><DugumSimge tur={son} /></span>{plan.sonuclar.get(gh) && <span class="dugum-onay" aria-hidden="true"><Icon name="check" size={14} stroke={3} /></span>}</a>
+                  // PM-191 md. 1 kararı: gün sonu ucu her zaman dokunulur; tik yalnız gün sonu gerçekten yapıldıysa. Akış gününde uç akışı açar
+                  // (yapıldıysa günün salt-okunur sonu; eski kuralla kapanmış günde "Gün sonunu yap", isteğe bağlı telafi). Akışsız eski günde Rehber.
+                  : !hs && g.bitti && g.gunSonu === "bekliyor"
+                  ? <a class="dugum" href={`#/akis/${g.day}`} data-test="gun-sonu-bekliyor" aria-label={`${g.day}. gün: gün sonunu yap`}><span class="dugum-yuz"><DugumSimge tur={son} /></span></a>
+                  : !hs && g.bitti
+                  ? <a class="dugum" href={g.gunSonu === "tamam" ? `#/akis/${g.day}` : `#/rehber/${g.day}`} data-test="gun-sonu-tamam" aria-label={g.gunSonu === "tamam" ? `${g.day}. gün tamam: günün sonu` : `${g.day}. gün tamam: günün rehberi`}><span class="dugum-yuz"><DugumSimge tur={son} /></span><span class="dugum-onay" aria-hidden="true"><Icon name="check" size={14} stroke={3} /></span></a>
+                  : hs && g.bitti
+                  ? <a class="dugum" href={`#/hafta/${gh}`} data-test={`hafta-sonu-${gh}`} aria-label={`${gh}. hafta sonu testi: henüz hazır değil`}><span class="dugum-yuz"><DugumSimge tur={son} /></span></a>
                   : <span class="dugum" role="img" aria-label={hs ? `Hafta sonu ${g.bitti ? "tamam" : "kilitli"}` : `Gün sonu ${g.bitti ? "tamam" : "kilitli"}`}><span class="dugum-yuz"><DugumSimge tur={son} /></span></span>}
-                <span class="dugum-ad tiny">{hs ? (plan.sonuclar.get(gh) ? `Hafta sonu · ${plan.sonuclar.get(gh)!.dogru}/${plan.sonuclar.get(gh)!.toplam}` : g.bitti && testAcik(gh) ? "Hafta sonu testi" : "Hafta sonu") : "Gün sonu"}</span>
+                <span class="dugum-ad tiny">{hs ? (plan.sonuclar.get(gh) ? `Hafta sonu · ${plan.sonuclar.get(gh)!.dogru}/${plan.sonuclar.get(gh)!.toplam}` : g.bitti && testAcik(gh) ? "Hafta sonu testi" : "Hafta sonu") : g.bitti && g.gunSonu === "bekliyor" ? "Gün sonunu yap" : "Gün sonu"}</span>
               </li>);
               })()}
             </ol>

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Gun } from "@dw/shared";
 import { akisAcik, akisGunleriOku, bayrakli, gunAdimlari, yol, siradaki, xpEkle, seri, XP_BOS, haftaOf, haftaSonuMu, yolGunleri, yuklenecekHafta, gunKilitli, haftaBitti, gunOzeti, haftalara } from "./gun.ts";
+import { gunSonuId } from "./gun.ts";
 
 const g1 = Gun.parse(JSON.parse(readFileSync(join(import.meta.dirname, "../../../content/tools/fixtures/m1/gun-01.json"), "utf8")));
 const g2 = { ...g1, id: "m1:gun:02", day: 2, title_tr: "İkinci gün" } as Gun;
@@ -144,6 +145,31 @@ describe("akış gününde ses düğümünün ✓'i bugünkü turdan (PM P0-1, g
   it("bugünkü ilk tur bitince düğüm ✓ (akışta tamam)", () => {
     const d = gunAdimlari(g, ilr([`${s1}:1`]), basliklar, [1]);
     expect(d.adimlar.find((a) => a.id === s1)!.akisTamam).toBe(true);
+  });
+});
+
+describe("PM-191 md. 1 kararı: gün, gün sonu durağı yapılmadan kapanmaz; eski kuralla kapanmış gün kapalı kalır (göç)", () => {
+  const halka = { id: "m1:01:h1", title_tr: "x", kartlar: ["lx:hallo"], kaliplar: [], gorev_cumleleri: [] };
+  const g = { ...g1, halkalar: [halka] } as typeof g1;
+  const basliklar = Object.fromEntries(g1.dersler.map((d) => [d, "Ders"]));
+  const durak = [{ id: "m1:01:h1", tur: "halka", title_tr: "x", tahmini_dk: 6 }, { id: "gunsonu:1", tur: "gunsonu", title_tr: "Gün sonu", tahmini_dk: 3 }];
+  // bütün ara adımlar bitti (Bahçe, ders, medya, prova, okuma): eski kural günü burada kapatıyordu
+  const hepsi = () => ({ ...bos(), bahceBitti: new Set([1]), dersBitti: new Set(g1.dersler), medyaBitti: new Set(g1.sesler.map((x) => x.id).concat(g1.video ? [g1.video.id] : [])), provaBitti: new Set([1]), okumaBitti: new Set([1]), akisBasladi: new Set([1]) });
+  it("son ara durak bitti, gün sonu bitmedi → gün bitmedi, BAŞLA gün sonu ucunda", () => {
+    const d = gunAdimlari(g, { ...hepsi(), akisOzet: new Map([[1, { durak: 1, biten: ["m1:01:h1"], duraklar: durak }]]) }, basliklar, [1]);
+    expect(d.bitti).toBe(false); expect(d.gunSonu).toBe("bekliyor"); expect(d.akisKonum?.adim).toBe(gunSonuId(1));
+  });
+  it("gün sonu bitti → gün bitti, gün sonu 'tamam'", () => {
+    const d = gunAdimlari(g, { ...hepsi(), akisOzet: new Map([[1, { durak: 2, biten: ["m1:01:h1", "gunsonu:1"], duraklar: durak }]]) }, basliklar, [1]);
+    expect(d.bitti).toBe(true); expect(d.gunSonu).toBe("tamam");
+  });
+  it("göç: eski kuralla kapanmış gün (m1:gun:1 var, gün sonu yapılmadı) kapalı kalır, gün sonu 'bekliyor' (tik yok, telafi)", () => {
+    const d = gunAdimlari(g, { ...hepsi(), gunBitti: new Set([1]), akisOzet: new Map([[1, { durak: 1, biten: ["m1:01:h1"], duraklar: durak }]]) }, basliklar, [1]);
+    expect(d.bitti).toBe(true); expect(d.gunSonu).toBe("bekliyor"); expect(d.akis).toBeUndefined();
+  });
+  it("akışsız eski gün: eski kural (gün sonu bilgisi yok)", () => {
+    const d = gunAdimlari(g, hepsi(), basliklar, []);
+    expect(d.bitti).toBe(true); expect(d.gunSonu).toBeUndefined();
   });
 });
 

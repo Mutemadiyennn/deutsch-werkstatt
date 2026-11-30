@@ -622,7 +622,9 @@ const cumleYap = (t: string) => { const x = t.trim(); return x ? x[0]!.toLocaleU
 const DURAK_CUMLE: Record<string, string> = {
   ses: "Bugünün kısa ses kayıtlarını dinleyeceksin.", video: "Günün kısa videosunu izleyeceksin.",
   prova: "Bugünkü kelimelerle kısa bir konuşma yapacaksın.", okuma: "Kısa bir metin okuyup birkaç cümle yazacaksın.",
-  dil: "Bugünün dil noktasını göreceksin.", gunsonu: "Günü kısa bir sınamayla bitireceksin."
+  dil: "Bugünün dil noktasını göreceksin.",
+  // geçiş adımı yalnız boş gün sonu durağında çizilir (sınama maddesi o güne kadar öğretilenler kapısından geçmedi): sınama vaat edilmez (PM-191 md. 1)
+  gunsonu: "Bugünün durakları bitti; günü kapatabilirsin."
 };
 
 function DurakGecis({ adim, tur, baslik, dk, hedef, bitir }: { adim: Adim; tur: string; baslik: string; dk: number; hedef: DurakHedef | null; bitir: () => void }) {
@@ -631,11 +633,11 @@ function DurakGecis({ adim, tur, baslik, dk, hedef, bitir }: { adim: Adim; tur: 
       <div class="kicker icerik">Sıradaki durak</div>
       <h2 style={{ margin: 0 }}>{baslik}</h2>
       {/* PM 7055715440 md. 4: tek cümle (büyük harfle başlar, noktayla biter) ve yaklaşık süre; iç not değil */}
-      <p class="small muted" style={{ margin: 0 }} data-test="durak-cumle">{DURAK_CUMLE[tur] ?? cumleYap(adim.neden)} Yaklaşık {Math.max(1, Math.round(dk))} dakika.</p>
+      <p class="small muted" style={{ margin: 0 }} data-test="durak-cumle">{DURAK_CUMLE[tur] ?? cumleYap(adim.neden)}{tur === "gunsonu" ? "" : ` Yaklaşık ${Math.max(1, Math.round(dk))} dakika.`}</p>
       <ActionBar>
         {hedef
           ? <a class="btn primary" style={{ width: "100%" }} href={hedef.href} data-test="akis-durak-basla">Başla</a>
-          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={bitir}>Devam et</button>}
+          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={bitir}>{tur === "gunsonu" ? "Günü bitir" : "Devam et"}</button>}
         {hedef && <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-durak-gec" onClick={bitir}>Bu durağı şimdi geç</button></div>}
       </ActionBar>
     </section>
