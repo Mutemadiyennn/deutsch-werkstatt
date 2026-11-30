@@ -544,7 +544,12 @@ describe("PM-204: örnekler tükenince cevap kartı çıplak kalmaz (1.–14. g�
  */
 describe("PM-202: 'anlıyorum' son değerlendirme penceresiyle — 7/8 günlük öğrenci modeli", () => {
   const sekizGun = [...gunler, gunVeri(8)];
-  const olc = (yanlis?: (g: number, n: number) => boolean) => ({ g7: simule({ ...(yanlis ? { yanlis } : {}) }).anliyorum(), g8: simule({ gunler: sekizGun, ...(yanlis ? { yanlis } : {}) }).anliyorum(gunler) });
+  const olc = (yanlis?: (g: number, n: number) => boolean, kayit?: string) => {
+    const s7 = simule({ ...(yanlis ? { yanlis } : {}) });
+    // ekran görüntüsü için 7 günü bitmiş öğrencinin kart kaydı (yalnız istenirse)
+    if (kayit) writeFileSync(kayit, JSON.stringify([...s7.items.values()]));
+    return { g7: s7.anliyorum(), g8: simule({ gunler: sekizGun, ...(yanlis ? { yanlis } : {}) }).anliyorum(gunler) };
+  };
   const tablo: Record<string, { g7: boolean[]; g8: boolean[] }> = {};
   it("karma gerçekten %15 / %30 (14 gün, 300 adım)", () => {
     for (const o of [0.15, 0.3]) {
@@ -559,7 +564,7 @@ describe("PM-202: 'anlıyorum' son değerlendirme penceresiyle — 7/8 günlük 
     expect(tablo.hatasiz.g8.filter(Boolean).length).toBe(7);
   }, 300_000);
   it("%15 yanlış: ölçülür (kabul ≥ 5/7 8. gün; tutmazsa eşik/pencereye dokunulmaz, PM karar verir)", () => {
-    tablo.y15 = olc(yuzde(0.15));
+    tablo.y15 = olc(yuzde(0.15), process.env.PM202_KAYIT);
     expect(tablo.y15.g7.filter(Boolean).length).toBe(OLCULEN.y15[0]);
     expect(tablo.y15.g8.filter(Boolean).length).toBe(OLCULEN.y15[1]);
   }, 300_000);

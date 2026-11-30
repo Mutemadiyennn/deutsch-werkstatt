@@ -115,7 +115,7 @@ describe("PM-201 planlayıcı: ertesi gün kotası", () => {
 });
 
 describe("PM-201 döngüsüzlük izi: akış kanıtı kartın son soru türünü ve gösterilen örneği yazar", () => {
-  it("halka adımı lastQ'yu, ertesi gün tekrarı lastQ + exSeen'i yazar; itiraz (kanıt yok) yazmaz", async () => {
+  it("halka adımı lastQ'yu, ertesi gün tekrarı lastQ + gösterilen örneği (exShown, gün) yazar; itiraz (kanıt yok) yazmaz", async () => {
     const { akisKanitiYaz } = await import("./akisKanit.ts");
     const id = onceki[0]!, m = new Map<string, LearnerItem>();
     const adim = (tur: "article" | "tekrar", ek = {}) => ({ id: `x:${tur}`, tur, kip: "gor" as const, kartlar: [id], kaynak: "halka" as const, sn: 10, neden: "", ...ek });
@@ -123,7 +123,10 @@ describe("PM-201 döngüsüzlük izi: akış kanıtı kartın son soru türünü
     expect(m.get(id)!.lastQ).toBe("article");
     akisKanitiYaz({ items: m, sonuclar: [{ adim: "x:tekrar", kart: id, dogru: true, yol: "passive", tip: "listen_meaning" }], adim: adim("tekrar", { tekrar: { yol: "passive", tip: "listen_meaning", ornekler: [2] } }), kartVar: () => true, oturum: "akis:2@1764658800000", simdi });
     expect(m.get(id)!.lastQ).toBe("listen_meaning");
-    expect(m.get(id)!.exSeen).toBe(3);
+    // #353 takip 2: gösterilen örnek kümede; Bahçe sayacı yalnız kesintisiz öneke ilerler (0 ve 1 gösterilmedi); PM-204: günü yazılır
+    expect(m.get(id)!.exShown).toEqual([2]);
+    expect(m.get(id)!.exSeen ?? 0).toBe(0);
+    expect(m.get(id)!.exShownAt?.["2"]).toBe(simdi.toLocaleDateString("sv-SE"));
     akisKanitiYaz({ items: m, sonuclar: [{ adim: "x:article", kart: id, dogru: false, kanit: false }], adim: adim("article"), kartVar: () => true, oturum: "akis:2@1764658800000", simdi });
     expect(m.get(id)!.lastQ).toBe("listen_meaning");
   });
