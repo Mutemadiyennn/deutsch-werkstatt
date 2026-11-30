@@ -138,3 +138,4 @@ body:has(.hr-bugun), body:has(.hr-yolsayfa), body:has(.hr-ds) { background: #F6F
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:has(.hr-bugun), :root:not([data-theme="light"]) body:has(.hr-yolsayfa), :root:not([data-theme="light"]) body:has(.hr-ds) { background: #0B1424; } }
 .hr-sahne-soz { white-space: nowrap; max-width: none; }
 .hr-sar { display: contents; }
+.hr-brezi-soz p { margin: 0; }

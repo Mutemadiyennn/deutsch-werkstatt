@@ -82,7 +82,7 @@ export function HaritaYolu({ satirlar, brezi, sahne, baslangic = 0, test }: { sa
     breziEl = (
       <div class={`hr-brezi ${sag ? "sag" : "sol"}`} style={st} data-test="harita-brezi" data-yan={sag ? "sag" : "sol"}>
         {brezi.acik && <Brezi poz="isaretEden" yon={sag ? "sol" : "sag"} boy={boy} />}
-        <p class="hr-brezi-soz" style={{ maxWidth: `${soz}px` }} data-test="brezi-soz">{brezi.soz}</p>
+        <div class="hr-brezi-soz" style={{ maxWidth: `${soz}px` }} data-test="brezi-soz"><p>{brezi.soz}</p></div>
       </div>);
   }
   return (

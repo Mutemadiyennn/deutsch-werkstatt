@@ -83,7 +83,8 @@ def main():
                 check("3/3" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] şerit: 3/3 görev, sandık bekliyor")
                 pg.click("[data-test=gorev-seridi]"); pg.wait_for_selector("[data-test=sandik-ac]")
                 check(pg.locator("[data-test=gorev][data-tamam='1']").count() == 3 and pg.locator("[data-test=sandik-ac]").count() == 3, f"[{tema}] üç görev tamam, üç sandık açılmaya hazır")
-                once = int(pg.inner_text("[data-test=durum-xp-sayi]"))
+                # PM-186 K1 / A1: üst şerit yalnız Bugün kökünde; Görevler sayfasında puan kayıttan okunur
+                once = (pg.evaluate(META_OKU, "xp") or {}).get("toplam", 0)
                 oduller = []
                 for k in range(3):
                     pg.locator("[data-test=sandik-ac]").first.click(); pg.wait_for_selector("[data-test=sandik-toreni] [data-test=sandik-odul]")
@@ -94,8 +95,11 @@ def main():
                         kare(pg, tema, 8)
                     pg.click("[data-test=toren-devam]"); pg.wait_for_selector("[data-test=sandik-toreni]", state="detached")
                 check(oduller[:2] == ["+10 XP", "+10 XP"] and "dondurma" in oduller[2], f"[{tema}] ilk iki sandık +10 XP, günün son sandığı seri dondurma ({oduller})")
-                pg.wait_for_function(f"() => Number(document.querySelector('[data-test=durum-xp-sayi]').innerText) >= {once + 20}", timeout=5000)
-                check(True, f"[{tema}] XP durum çubuğunda arttı ({once} → ≥ {once + 20})")
+                check(bekle_kosul(pg, f"async () => (((await ({META_OKU})('xp')) || {{}}).toplam || 0) >= {once + 20}"), f"[{tema}] puan arttı ({once} → ≥ {once + 20})")
+                pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=durum-xp-sayi]")
+                pg.wait_for_function(f"() => Number(document.querySelector('[data-test=durum-xp-sayi]')?.innerText) >= {once + 20}", timeout=5000)
+                check(True, f"[{tema}] Bugün'ün üst şeridinde puan arttı")
+                pg.goto(base + "#/gorevler"); pg.wait_for_selector("[data-test=sandik-ac], [data-test=gorev]")
                 if shots: shot(pg, f"g03-sandiklar-acik-{tema}", full=False)
                 kare(pg, tema, 6)
                 pg.reload(); pg.wait_for_selector("[data-test=gorevler]"); pg.wait_for_selector("[data-test=gorev-sandik]")
