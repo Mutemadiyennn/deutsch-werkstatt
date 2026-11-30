@@ -57,15 +57,21 @@ export interface Durak {
   ses_turu?: "ilk" | "ikinci";
   /** tahmini süre `durak_dk` üst sınırını aşıyor (yalnız rapor; K1 cihaz ölçümüne kadar) */
   asim?: true;
+  /** PM-192: uzun durağın parçası (`durakBol.ts`); `kaynak` bölünmeden önceki kimlik, son parça onu taşır */
+  bolum?: { kaynak: string; no: number; toplam: number };
 }
 export type GevsemeKurali =
   | "kip" | "tur" | "tanitim" | "kullanim" | "gosterim" | "cumle" | "yapboz"
   | "kalip_sira" | "kalip_yer" | "kalip_kullanim" | "kart_tur" | "kart_cumle" | "hata";
 export interface Gevseme { kural: GevsemeKurali; yer: string; kart?: string; adim?: string; not?: string }
-export interface GunPlani { gun: number; surum: 1; tohum: string; duraklar: Durak[]; toplam_dk: number; neden: string[]; gevseme: Gevseme[] }
+export interface GunPlani { gun: number; surum: 1; tohum: string; duraklar: Durak[]; toplam_dk: number; neden: string[]; gevseme: Gevseme[];
+  /** PM-192: uzun duraklar parçalara bölündü (`planBol`); yoksa cihazdaki eski kayıt göçle bölünür (`kayitBol`) */
+  bolum?: 1 }
 
 export interface AkisPolitikasi {
   seans_dk: [number, number]; durak_dk: [number, number]; gun_dk: [number, number]; halka_kart: [number, number];
+  /** PM-192 durak bölme (`durakBol.ts`): en çok madde, hedef dakika, en kısa parça, bölme noktası yoksa esneyen üst sınır */
+  durak_madde_max: number; durak_dk_hedef: [number, number]; durak_parca_min: number; durak_madde_esnek: number;
   /** halka sonu eşleştir adımı için kart sayısı (halka sınırından ayrı: 2–3 kartlık halkada eşleştirme yok; PM-098 md. 2, inceleme #234 P1-1) */
   eslestir_kart: [number, number];
   tanitim_art_arda: number; kelime_tur_min: number; kelime_cumle_min: number; kip_art_arda: number; isinma_dk: number;
@@ -83,7 +89,7 @@ export interface AkisPolitikasi {
 const ikili = (a: readonly number[]): [number, number] => [a[0] ?? NaN, a[1] ?? NaN];
 const PA = POLICY.akis;
 export const POLITIKA: AkisPolitikasi = {
-  ...PA, seans_dk: ikili(PA.seans_dk), durak_dk: ikili(PA.durak_dk), gun_dk: ikili(PA.gun_dk), halka_kart: ikili(PA.halka_kart), eslestir_kart: ikili(PA.eslestir_kart), halka_tekrar: ikili(PA.halka_tekrar)
+  ...PA, seans_dk: ikili(PA.seans_dk), durak_dk: ikili(PA.durak_dk), gun_dk: ikili(PA.gun_dk), halka_kart: ikili(PA.halka_kart), eslestir_kart: ikili(PA.eslestir_kart), halka_tekrar: ikili(PA.halka_tekrar), durak_dk_hedef: ikili(PA.durak_dk_hedef)
 };
 
 /** Politika girişte doğrulanır (bozuk eşik sonsuz döngü ya da boş plan üretmesin; BY-12) */
@@ -95,7 +101,9 @@ export function politikaHatalari(p: AkisPolitikasi): string[] {
   tam("kelime_tur_min", p.kelime_tur_min, 0); tam("kelime_cumle_min", p.kelime_cumle_min, 0); tam("cerceve_uretim_min", p.cerceve_uretim_min, 0);
   tam("gosterim_bilinmeyen_max", p.gosterim_bilinmeyen_max, 0); tam("gorev_bilinmeyen_max", p.gorev_bilinmeyen_max, 0);
   tam("halka_ders_madde", p.halka_ders_madde, 0); tam("yapboz_min_sozcuk", p.yapboz_min_sozcuk, 2);
-  for (const k of ["seans_dk", "durak_dk", "gun_dk", "halka_kart", "eslestir_kart", "halka_tekrar"] as const) aralik(k, p[k]);
+  for (const k of ["seans_dk", "durak_dk", "gun_dk", "halka_kart", "eslestir_kart", "halka_tekrar", "durak_dk_hedef"] as const) aralik(k, p[k]);
+  tam("durak_parca_min", p.durak_parca_min, 1); tam("durak_madde_max", p.durak_madde_max, 2 * (p.durak_parca_min || 1)); tam("durak_madde_esnek", p.durak_madde_esnek, p.durak_madde_max || 2);
+  if (!(p.durak_dk_hedef?.[1] > 0)) h.push("durak_dk_hedef üst sınırı > 0 olmalı");
   if (!(p.isinma_dk >= 0)) h.push("isinma_dk ≥ 0 olmalı");
   for (const t of ADIM_TURLERI) if (!(p.adim_sn?.[t]! > 0)) h.push(`adim_sn.${t} > 0 olmalı`);
   for (const k of ["ses", "prova", "okuma", "gunsonu_ek", "dil_noktasi"] as const) if (!(p.sabit_dk?.[k] >= 0)) h.push(`sabit_dk.${k} ≥ 0 olmalı`);

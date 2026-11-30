@@ -141,7 +141,7 @@ export function gunSonuDurumu(day: number, ilr: Ilerleme): "tamam" | "bekliyor" 
 export function durakDugumleri(day: number, d: AkisOzet["duraklar"][number], a: readonly Adim[]): string[] {
   if (d.tur === "halka" || d.tur === "isinma") return [`bahce:${day}`];
   if (d.tur === "dil") {
-    const ders = d.eski_anahtar?.startsWith("ders:") ? d.eski_anahtar.slice(5) : d.id.replace(/^dil:/, "").replace(/:[12]$/, "");
+    const ders = d.eski_anahtar?.startsWith("ders:") ? d.eski_anahtar.slice(5) : d.id.replace(/^dil:/, "").replace(/\/\d+$/, "").replace(/:[12]$/, "");   // PM-192 parça: dil:<id>[:2]/<n>
     return a.some((x) => x.id === ders) ? [ders] : [];
   }
   if (d.tur === "ses") return a.filter((x) => x.tur === "medya" && x.alt === "ses").map((x) => x.id);
@@ -294,6 +294,8 @@ export function xpEkle(x: XpKayit, n: number, now = new Date()): XpKayit {
   const g = yerelGun(now);
   return { toplam: x.toplam + n, gunler: { ...x.gunler, [g]: (x.gunler[g] ?? 0) + n } };
 }
+/** Göç payı (PM-192): tarihsiz — yalnız toplam; günlük puan ve seri değişmez (bkz. `gocXpVer`) */
+export const xpGocEkle = (x: XpKayit, n: number): XpKayit => ({ ...x, toplam: x.toplam + n });
 /** Seri: bugünden (bugün henüz çalışılmadıysa dünden) geriye kesintisiz çalışılan gün sayısı */
 export function seri(x: XpKayit, now = new Date()): number {
   const aktif = (g: string) => (x.gunler[g] ?? 0) > 0 || !!x.dondurulan?.includes(g);
