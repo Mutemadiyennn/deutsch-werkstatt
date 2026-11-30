@@ -40,6 +40,21 @@ const anahtarlar = (s: string) => [...new Set(saat12(esNorm(s)).split(" ").filte
  */
 /** Kapalı uçlu madde: cevap verilen parçalardan kurulur ya da duyulanın aynısıdır (sıraya koy, boşluk, dikte) */
 export const kapaliMi = (d: Drill): boolean => d.k === "order" || d.k === "gap" || d.k === "pick" || (d.k === "listen_and_respond" && d.accepted.some((a) => norm(a) === norm(d.audio_de)));
+/**
+ * PM-185 eki 5 md. 5 (P0-9): görev türü → izinli giriş kipi.
+ * | görev | giriş |
+ * |---|---|
+ * | dikte ("Duyduğunu yaz": cevap duyulanın aynısı) | yalnız yazı — duyduğunu yazma konuşarak yapılamaz |
+ * | söyle / gölge konuşma (Akış, Medya gölge) | yalnız mikrofon (kendi bileşenleri) |
+ * | cevap ver (guided_response, listen_and_respond yanıt), Türkçeden Almanca, dönüştür, boşluk | mikrofon + yazı |
+ * | sıraya koy, seçmeli | taş / seçenek |
+ */
+export const dikteMi = (d: Drill): boolean => d.k === "listen_and_respond" && d.accepted.some((a) => norm(a) === norm(d.audio_de));
+export function girisKipi(d: Drill): "yazi" | "ikisi" | "tas" | "secim" {
+  if (d.k === "pick") return "secim";
+  if (d.k === "order") return "tas";
+  return dikteMi(d) ? "yazi" : "ikisi";
+}
 export function drillVerdict(d: Drill, answer: string, typed = true, artikel?: { de: string; art: string }): { kind: "correct" | "wrong" | "unchecked"; best: string; note?: string } {
   if (d.k === "pick") return { kind: "wrong", best: d.opts[d.ans] ?? "" };
   const acc = d.accepted.map((a) => fillName(a, answer));
@@ -115,7 +130,7 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
     <section class="card stack fade" data-test={`drill-${d.k}`} {...(E2E ? { "data-cevap": cevap } : {})}>
       <div class="kicker">{kicker}</div>
       {prompt}
-      {!v && (d.k === "order" ? <OrderChips target={d.accepted[0]!} given={d.de} onSubmit={(a) => submit(a, "typed")} /> : <ActionBar><AnswerField onSubmit={submit} /></ActionBar>)}
+      {!v && (d.k === "order" ? <OrderChips target={d.accepted[0]!} given={d.de} onSubmit={(a) => submit(a, "typed")} /> : <ActionBar><AnswerField onSubmit={submit} voice={girisKipi(d) === "ikisi"} /></ActionBar>)}
       {v && <ActionBar>
         {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><span lang="de">{v.a}</span>{v.note && <div class="small" data-test="yazim-notu">{v.note}</div>}</FeedbackBand>
           : v.kind === "unchecked" ? <FeedbackBand kind="info" title="Uygulama bu cevabı denetleyemedi.">
