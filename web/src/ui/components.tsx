@@ -2,6 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sekme, type Route } from "../state.ts";
+import { SonucSatiri } from "./sonuc.tsx";
 import { cikisMi, donus, sekmeHref } from "../services/gezinme.ts";
 export { sekme };
 import { focus, subscribeFocus } from "../services/focusRuntime.ts";
@@ -41,11 +42,11 @@ function GeriDugme({ back }: { back: string }) {
 
 export function TopBar({ title, back, children }: { title: string; back?: string; children?: ComponentChildren }) {
   return (
-    <header class="topbar">
+    <><header class="topbar">
       {back && <GeriDugme back={back} />}
       <h1>{title}</h1>
       {children}
-    </header>
+    </header><SonucSatiri yer="bas" /></>
   );
 }
 

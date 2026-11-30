@@ -218,8 +218,8 @@ def main():
                 page.click("[data-test=next]"); continue
             if page.locator("text=Transkript").count():
                 page.locator("[data-test=rp-chat], .card .de-lg[lang=de] span").first.click()
-                page.wait_for_selector(".toast")
-                check("listene eklendi" in page.inner_text(".toast"), "transkriptte kelimeye dokununca kişisel listeye eklendi")
+                page.wait_for_selector("[data-test=sonuc]")  # #343: işlem sonucu satır içi (yüzen balon değil)
+                check("listene eklendi" in page.inner_text("[data-test=sonuc]"), "transkriptte kelimeye dokununca kişisel listeye eklendi")
                 li_i += 1
             page.click("[data-test=next]")
         done(page)

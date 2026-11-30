@@ -6,6 +6,7 @@
  *  - Karar uygulanınca (`uygulandi`) gün kilidi kalkar: "a2" → 9. hafta (#245 altyapısı: atlanan günler, "biliniyor" kartlar),
  *    "bastan" → 1. gün. "tamamla" A2'yi açmaz (plan ve çıkış yoklaması PR 3).
  */
+import { e2eKayitHatasi } from "./e2eHata.ts";
 import type { ContentIndex, Drill } from "@dw/shared";
 import { getMeta, itemsMap, putItems, setMeta } from "../data/db.ts";
 import { biliniyorKart, hemenTekrar, SEVIYE } from "../core/seviye.ts";
@@ -61,6 +62,7 @@ async function bahceyeKoy(kartlar: readonly string[]) {
  * "bastan" → 1. gün. Döner: uygulanan başlangıç günü.
  */
 export async function kararUygula(karar: "a2" | "bastan", index: ContentIndex, yanlis: readonly Drill[] = []): Promise<number> {
+  e2eKayitHatasi();
   const g = await baslangicYaz(karar === "a2" ? SEVIYE.a2_ilk_gun : 1, index, karar === "a2" ? yanlis : []);
   await degistir((k) => ({ ...k, uygulandi: karar }));
   return g;

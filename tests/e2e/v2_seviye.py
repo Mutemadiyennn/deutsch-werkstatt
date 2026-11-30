@@ -140,7 +140,7 @@ def main():
         check("Yine de" not in r["metin"] and pg.locator("[data-test=tespit-a2]").count() == 1, "tek birincil 'A2'ye başla'; 'yine de geç' yok")
         check(not API, f"yapay zekâya istek yok: kural tabanlı tamamlandı ({len(API)})")
         no_overflow(pg, "seviye raporu (A2)"); shot(pg, f"tespit-rapor-a2-{sema}", full=False); shot(pg, f"tespit-rapor-a2-tam-{sema}", full=True)
-        pg.click("[data-test=tespit-kopyala]"); pg.wait_for_selector(".toast", timeout=5000)
+        pg.click("[data-test=tespit-kopyala]"); pg.wait_for_selector("[data-test=sonuc]", timeout=5000)  # #343: işlem sonucu eylem çubuğunda
         # PM-148 karar 1 ("A1 tamam" kapısı, bayrak `policy.a1_tamam.acik`): kapalıyken yukarıdaki gibi; açıkken karar askıda, A2'ye geçiş yok
         check(r["metin"].count("askıda") == 0 and pg.locator("[data-test=tespit-a1-askida]").count() == 0, "a1_tamam bayrağı kapalı: rapor eskisi gibi")
         pg.evaluate("() => sessionStorage.setItem('e2e-a1-tamam', '1')"); pg.reload(); pg.wait_for_selector("[data-test=tespit-rapor]", timeout=20000)

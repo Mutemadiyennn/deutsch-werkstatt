@@ -13,7 +13,7 @@ const a2Hafta = haftaOf(SEVIYE.a2_ilk_gun);
 /* ---------- Ayarlar: başlangıç noktasını elle değiştir (sessiz) ---------- */
 export const baslangicAdi = (gun: number) => (gun <= 1 ? "Baştan (A1)" : gun >= SEVIYE.a2_ilk_gun ? `A2'den (${a2Hafta}. hafta)` : `A1'in ${haftaOf(gun)}. haftasından`);
 export function ElleBaslangic() {
-  const { index, toast } = useApp();
+  const { index, sonuc } = useApp();
   const [acik, setAcik] = useState(false);
   const [bas, setBas] = useState<number | null>(null);
   const [mesgul, setMesgul] = useState(false);
@@ -25,8 +25,8 @@ export function ElleBaslangic() {
   const a2 = a2Var(days);
   const uygula = async (g: number) => {
     if (mesgul) return; setMesgul(true);
-    try { const b = await elleUygula(g, index); setBas(b); setBekliyor(false); toast(b <= 1 ? "1. günden başlıyorsun" : `${haftaOf(b)}. haftadan başlıyorsun`); }
-    catch { toast("Kaydedilemedi; tekrar dene."); }
+    try { const b = await elleUygula(g, index); setBas(b); setBekliyor(false); sonuc(b <= 1 ? "1. günden başlıyorsun" : `${haftaOf(b)}. haftadan başlıyorsun`); }
+    catch { sonuc("Kaydedilemedi.", { hata: true, tekrar: () => { setMesgul(false); void uygula(g); } }); }
     setMesgul(false);
   };
   if (!acik) return <div class="tespit-orta"><button class="ikincil-eylem small" data-test="elle-baslangic" onClick={() => setAcik(true)}>Başlangıç noktasını elle değiştir</button></div>;
