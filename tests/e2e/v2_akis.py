@@ -201,6 +201,11 @@ def main():
                 m = re.fullmatch(r"Kelimeler (\d+)/(\d+) tamam!", bas)
                 if bas == "Durak tamam!" or (m and m.group(1) == m.group(2)): break
                 ara += 1; check(m is not None, f"ara parçanın sonu: '{bas}'")
+                # PM-205 md. 3: durağın kendi parçaları nokta olarak (günün toplamı yok)
+                pn = pg.locator("[data-test=halka-sonu-parcalar]")
+                check(m is not None and pn.count() == 1 and pn.get_attribute("data-toplam") == m.group(2) and pn.get_attribute("data-biten") == m.group(1)
+                      and pn.locator(".hr-ds-noktalar i").count() == int(m.group(2)) and pn.locator(".hr-ds-noktalar i.d").count() == int(m.group(1)),
+                      f"ara parça sonu: durağın parçaları nokta olarak ({bas}; {pn.count() and pn.get_attribute('data-biten')}/{pn.count() and pn.get_attribute('data-toplam')})")
                 pg.click("[data-test=halka-sonu-devam]"); pg.wait_for_selector("[data-test=akis]"); continue
             if kok(pg.get_attribute("[data-test=akis]", "data-durak")) != kok(durak0): break
             if i == 6 and not yeniden:
@@ -220,8 +225,15 @@ def main():
         check(puan > 0 and pg.inner_text("[data-test=halka-sonu-puan] b") == str(puan), f"durak sonu: bu durakta kazanılan puan sayıldı ({puan})")
         check(pg.evaluate("document.activeElement?.dataset.test") == "halka-sonu-devam", "durak sonu: odak 'Devam'da")
         check(pg.locator("[data-test=halka-sonu-sonraki]").count() == 1 and pg.locator("[data-test=halka-sonu-mola]").count() == 1, "halka sonu: sıradaki durak ve 'Bugünlük yeter'")
-        gs = pg.inner_text("[data-test=halka-sonu-gun]")
-        check("durak tamam" in gs and gs.startswith("Bugün:") and "seans" not in pg.inner_text("[data-test=halka-sonu]").lower(), f"halka sonu: tek sayaç 'Bugün: b/N durak', 'seans' yok (D1-13; {gs!r})")
+        hs = pg.inner_text("[data-test=halka-sonu]")
+        check("Bugün:" not in hs and not re.search(r"\d+/\d+ durak", hs) and "seans" not in hs.lower(), f"halka sonu: günün durak toplamı ve 'seans' yok (PM-205 md. 3, D1-13)")
+        son = re.fullmatch(r"Kelimeler (\d+)/(\d+) tamam!", pg.inner_text("[data-test=halka-sonu-baslik]"))
+        pn = pg.locator("[data-test=halka-sonu-parcalar]")
+        check((pn.count() == 0) if not son else (pn.count() == 1 and pn.locator(".hr-ds-noktalar i.d").count() == int(son.group(1)) == pn.locator(".hr-ds-noktalar i").count()),
+              f"halka sonu: parçalı durakta bütün parçaları dolu nokta, tek parçalıda nokta yok ({pn.count()})")
+        if pg.locator("[data-test=halka-sonu-basari]").count():
+            gn = pg.evaluate("() => [document.querySelector('[data-test=halka-sonu-basari]').getBoundingClientRect().width, document.querySelector('[data-test=halka-sonu-devam]').getBoundingClientRect().width]")
+            check(gn[0] < gn[1] * 0.8, f"başarı çipi içerik genişliğinde, tam satır değil ({gn[0]:.0f} < {gn[1]:.0f})")
         no_overflow(pg, "halka sonu"); shot(pg, f"akis-halka-sonu-{sema}", full=False)
         pg.click("[data-test=halka-sonu-devam]"); pg.wait_for_selector("[data-test=akis]")
         k2 = pg.evaluate(KAYIT)

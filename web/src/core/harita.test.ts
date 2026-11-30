@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { altinDuraklari, breziSozu, dugumEtiketi, gunSahnesi, haritaDugumleri, sahneYeri, ustUsteDogru } from "./harita.ts";
+import { altinDuraklari, breziSozu, dugumEtiketi, gunSahnesi, gunSuresi, haritaDugumleri, ilkKelimeler, kartKelimesi, sahneYeri, UST_USTE_SATIR, ustUsteDogru } from "./harita.ts";
+import { durakKelimeleri } from "../services/akisOzet.ts";
+import POLICY from "../policy.json" with { type: "json" };
 import type { Adim, AkisOzet } from "./gun.ts";
 
 const A = (id: string, tur: Adim["tur"], ek: Partial<Adim> = {}): Adim => ({ seans: 1, tur, id, title_tr: id, href: `#/${id}`, bitti: false, hazir: true, ...ek });
@@ -8,9 +10,9 @@ const ozet: AkisOzet = {
   durak: 2, adim: 3, biten: ["m1:2:ses", "m1:02:h1/1"], altin: ["m1:02:h1/1"],
   duraklar: [
     { id: "m1:2:ses", tur: "ses", title_tr: "Sesler", tahmini_dk: 3 },
-    { id: "m1:02:h1/1", tur: "halka", title_tr: "Gün ve saat 1/3", tahmini_dk: 4, bolum: { no: 1, toplam: 3 }, madde: 10 },
-    { id: "m1:02:h1/2", tur: "halka", title_tr: "Gün ve saat 2/3", tahmini_dk: 4, bolum: { no: 2, toplam: 3 }, madde: 10 },
-    { id: "m1:02:h1", tur: "halka", title_tr: "Gün ve saat 3/3", tahmini_dk: 4, bolum: { no: 3, toplam: 3 }, madde: 10 },
+    { id: "m1:02:h1/1", tur: "halka", title_tr: "Gün ve saat 1/3", tahmini_dk: 4, bolum: { no: 1, toplam: 3 }, madde: 10, kelimeler: ["Montag", "Dienstag", "Mittwoch", "Uhr"] },
+    { id: "m1:02:h1/2", tur: "halka", title_tr: "Gün ve saat 2/3", tahmini_dk: 4, bolum: { no: 2, toplam: 3 }, madde: 10, kelimeler: ["Donnerstag", "Freitag"] },
+    { id: "m1:02:h1", tur: "halka", title_tr: "Gün ve saat 3/3", tahmini_dk: 4.4, bolum: { no: 3, toplam: 3 }, madde: 10, kelimeler: ["Samstag", "Sonntag", "Woche", "heute", "morgen"] },
     { id: "m1:2:prova", tur: "prova", title_tr: "Prova", tahmini_dk: 5 },
     { id: "m1:2:gunsonu", tur: "gunsonu", title_tr: "Gün sonu", tahmini_dk: 2 }
   ]
@@ -27,8 +29,11 @@ describe("harita düğümleri (A1, PM-192 parçalar)", () => {
     expect(n.map((x) => x.durum)).toEqual(["tamam", "altin", "yarim", "gelmemis", "gelmemis"]);
     expect(n.filter((x) => x.adim.id === "bahce:2" && x.temsil).map((x) => x.durak?.id)).toEqual(["m1:02:h1/2"]);
     expect(n[2]!.oran).toBeCloseTo(0.3);
-    expect(dugumEtiketi(n[1]!)).toEqual({ ad: "Kelimeler 1/3", alt: "Gün ve saat" });
+    // PM-205 md. 2: biten = kendi ilk kelimeleri (Almanca); yarım = "M dk kaldı"; bekleyen = "N kelime · M dk"; alt satırlar yinelenmez
+    expect(dugumEtiketi(n[1]!)).toEqual({ ad: "Kelimeler 1/3", alt: "Montag, Dienstag, Mittwoch", de: true });
     expect(dugumEtiketi(n[2]!).alt).toBe("3 dk kaldı");
+    expect(dugumEtiketi(n[3]!).alt).toBe("5 kelime · 4 dk");
+    expect(new Set(n.slice(1, 4).map((x) => dugumEtiketi(x).alt)).size).toBe(3);
     expect(breziSozu(n[2], true)).toBe("Kaldığın yerden: 3 dk kaldı.");
   });
   it("adımın bütün parçaları bitmişse sözleşme düğümü son parça", () => {
@@ -36,6 +41,27 @@ describe("harita düğümleri (A1, PM-192 parçalar)", () => {
     const n = haritaDugumleri({ ...g, adimlar: g.adimlar.map((a) => (a.tur === "bahce" ? { ...a, akisTamam: true } : a)) }, o, "prova:2");
     expect(n.filter((x) => x.temsil && x.adim.tur === "bahce").map((x) => x.durak?.id)).toEqual(["m1:02:h1"]);
   });
+});
+
+describe("parça alt yazısı ve gün süresi (PM-205 md. 2, 6)", () => {
+  it("kart kimliğinden kelime; ilk kelimeler en çok 3 ve kısa; kelimesiz bekleyen parça yalnız süre, biten parça konusu", () => {
+    expect(["lx:Wie_spät_ist_es?", "lx:mögen#2", "lx:E-Mail"].map(kartKelimesi)).toEqual(["Wie spät ist es?", "mögen", "E-Mail"]);
+    expect(ilkKelimeler(["Januar", "Februar", "März", "April"])).toBe("Januar, Februar, März");
+    expect(ilkKelimeler(["Gute Besserung!", "Wie spät ist es?", "Hallo"])).toBe("Gute Besserung!");
+    expect(durakKelimeleri([{ kartlar: ["lx:Januar", "lx:Monat"] }, { kartlar: ["lx:Januar", "r0:x"] }, { kartlar: ["lx:passen#2"] }])).toEqual(["Januar", "Monat", "passen"]);
+    const yalin = { ...ozet, duraklar: ozet.duraklar.map((d) => { const { kelimeler: _k, ...x } = d; return x; }) };
+    const n = haritaDugumleri(g, yalin, "bahce:2");
+    expect(dugumEtiketi(n.find((x) => x.durak?.id === "m1:02:h1/1")!).alt).toBe("Gün ve saat");
+    expect(dugumEtiketi(n.find((x) => x.durak?.id === "m1:02:h1")!).alt).toBe("4 dk");
+  });
+  it("gün başında 'yaklaşık N dk' (kayıt yoksa paketteki tahmin), gün içinde biten duraklar düşülür ve 'kaldı'; bitmiş gün boş", () => {
+    expect(gunSuresi(undefined, 101)).toBe("yaklaşık 101 dk");
+    expect(gunSuresi(undefined, undefined)).toBe("");
+    expect(gunSuresi({ ...ozet, biten: [] }, 101)).toBe("yaklaşık 22 dk");
+    expect(gunSuresi(ozet, 101)).toBe("yaklaşık 15 dk kaldı");
+    expect(gunSuresi(ozet, 101, true)).toBe("");
+  });
+  it("başarı çipi eşiği politikadan (odul.ustuste_min)", () => expect(UST_USTE_SATIR).toBe(POLICY.odul.ustuste_min));
 });
 
 describe("yerleşim ve sahne", () => {

@@ -3,12 +3,14 @@
   - üst şerit (seri, puan, "Bugün X / Y dk") yalnız Bugün'de (PM-186 K1); Yol, Köy, Ben ve öğrenme ekranlarında yok
   - Bugün: gün kartı ("1. hafta · 1. gün", haftanın adı) + Rehber; her adım bir düğüm (türüne göre simge), gün sonu düğümü
   - durumlar: şimdiki düğüm "Başla" balonu + ilerleme halkası, bağlantı; kilitli düğüm bağlantı değil; dokunma hedefi ≥ 44 pt
-  - Yol: seviye başlığı + hafta kartları (7 gün hapı, etkin haftada "N. güne devam et")
+  - Yol: seviye başlığı + hafta kartları (7 gün hapı, etkin haftada "N. güne başla" / "devam et"; altında küçük kısa yol)
+  - PM-205: alt sekme çubuğu opak (içerik arkasından görünmez), simgeler hedefteki (güneş, yol, köy, kişi); gün kartı "yaklaşık N dk";
+    yapışkan gün kartının altında solma; Bugün'de "Bu haftayı biliyorum" yok (Yol'da)
   - Rehber: günün hedefi, kalıpları, kelimeleri (sayı = günün yeni kartları)
   - açık ve koyu tema ekran görüntüsü; --gif: 10 sn'lik GIF (PM-065 ölçüsü)
 python3 tests/e2e/v2_yol_harita.py [--browser webkit] [--device "iPhone 15 Pro Max"] [--shots DIR] [--gif DOSYA]
 """
-import io, json, os
+import io, json, os, re
 from playwright.sync_api import sync_playwright
 from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow
 
@@ -49,6 +51,16 @@ def main():
             pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=yol] [data-test=gun-1]")
             bant = pg.inner_text("[data-test=gun-1] .hr-gun-kart")
             check("1. hafta · 1. gün" in bant, f"[{tema}] gün kartı: hafta ve gün ({bant.splitlines()[0]!r})")
+            gk_alt = pg.inner_text("[data-test=gun-1] .hr-gk-alt")
+            check(re.search(r"· yaklaşık \d+ dk$", gk_alt) is not None, f"[{tema}] gün kartı gün başında 'yaklaşık N dk' (PM-205 md. 6; {gk_alt!r})")
+            check(pg.locator("[data-test=kisayol-simdi]").count() == 0 and "biliyorum" not in pg.inner_text("[data-test=yol]"), f"[{tema}] Bugün'de 'Bu haftayı biliyorum' yok (PM-205 md. 5)")
+            maske = pg.evaluate("() => { const e = document.querySelector('.hr-gun-kap'); const a = getComputedStyle(e, '::after'); return [getComputedStyle(e).backgroundColor, a.content, parseFloat(a.height), a.backgroundImage.startsWith('linear-gradient')]; }")
+            check(maske[1] != "none" and 16 <= maske[2] <= 40 and maske[3] and not maske[0].startswith("rgba"), f"[{tema}] yapışkan gün kartı düz zemin + altında kısa solma (PM-205 md. 7; {maske})")
+            cubuk = pg.evaluate("""() => { const t = document.querySelector('.tabbar'), s = getComputedStyle(t);
+              return { zemin: s.backgroundColor, bulanik: s.backdropFilter || s.webkitBackdropFilter || 'none', cizgi: parseFloat(s.borderTopWidth), simge: [...t.querySelectorAll('nav a svg')].map((x) => x.dataset.simge) }; }""")
+            check(not cubuk["zemin"].startswith("rgba") and cubuk["zemin"] not in ("transparent",) and cubuk["bulanik"] in ("none", "") and cubuk["cizgi"] >= 1,
+                  f"[{tema}] alt sekme çubuğu opak, bulanıklık yok, üstte ince çizgi (PM-205 md. 1; {cubuk})")
+            check(cubuk["simge"] == ["gunes", "yol", "koy", "kisi"], f"[{tema}] sekme simgeleri hedefteki: güneş, yol, köy, kişi ({cubuk['simge']})")
             # kontrast (inceleme #104 P1-1): yazı ≥ 4,5; simge ≥ 3
             for sel, esik, ad in [("[data-test=gun-1] .hr-gk-bas", 4.5, "haftanın adı"), ("[data-test=gun-1] .hr-gk-ust", 4.5, "hafta·gün satırı"),
                                   ("[data-test=gun-1] .hr-balon", 4.5, "Başla balonu"), ("[data-test=gun-1] .hr-dugum.gelmemis", 3, "gelmemiş düğüm simgesi"), (".hr-tik", 3, "onay işareti")]:
@@ -73,7 +85,12 @@ def main():
             pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol] [data-test=hafta-1]")
             check(pg.inner_text(".hr-seviye h1").startswith("A1") and "haftasındasın" in pg.inner_text(".hr-seviye"), f"[{tema}] Yol: seviye başlığı ({pg.inner_text('.hr-seviye')!r})")
             check(pg.locator("[data-test=hafta-1] .hr-hap").count() == 7 and pg.get_attribute("[data-test=hafta-1]", "data-durum") == "simdi", f"[{tema}] Yol: etkin hafta kartı 7 gün hapı")
-            check(pg.locator("[data-test=yol-devam]").inner_text() == "1. güne devam et", f"[{tema}] Yol: 'N. güne devam et'")
+            check(pg.locator("[data-test=yol-devam]").inner_text() == "1. güne başla", f"[{tema}] Yol: hiç gün yapılmamışken '1. güne başla' (PM-205 md. 4; {pg.locator('[data-test=yol-devam]').inner_text()!r})")
+            ks = pg.locator("[data-test=hafta-1] [data-test=kisayol-simdi] a")
+            check(ks.count() == 1 and ks.get_attribute("href") == "#/hafta/1/bil" and ks.inner_text() == "Bu haftayı biliyorum: sınavla geç",
+                  f"[{tema}] Yol: etkin hafta kartının altında kısa yol (PM-205 md. 5)")
+            kk = pg.locator(".hr-hk.kilitli [data-test^=kisayol-]")
+            check(kk.count() <= 1 and (kk.count() == 0 or "haftayı biliyorum: sınavla geç" in kk.inner_text()), f"[{tema}] Yol: kısa yol yalnız sıradaki kilitli haftada ({kk.count()})")
             hb = pg.locator("[data-test=gun-hap-1]").bounding_box()
             check(hb and hb["height"] >= 30, f"[{tema}] gün hapı görünür ({hb and round(hb['height'])} px; dokunma alanı ::before ile 44)")
             no_overflow(pg, f"[{tema}] Yol hafta kartları")

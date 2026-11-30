@@ -8,14 +8,15 @@ export { sekme };
 import { focus, subscribeFocus } from "../services/focusRuntime.ts";
 import { speak } from "../services/speech.ts";
 import type { Speed } from "@dw/shared";
-import { Icon, type IconName } from "./icons.tsx";
+import { Icon } from "./icons.tsx";
+import { Simge, type SimgeAd } from "./tasarim/simge.tsx";
 
-/** Hedef 3 sekmeleri (TARGET3; PM-084 md. 3): Bugün · Yol · Köy · Ben */
-const SEKMELER: [string, string, IconName, string][] = [
-  ["today", "#/today", "saat", "Bugün"],
+/** Hedef 3 sekmeleri (TARGET3; PM-084 md. 3): Bugün · Yol · Köy · Ben; simgeler TARGET4 G5 (güneş, yol, köy, kişi; PM-205 md. 1) */
+const SEKMELER: [string, string, SimgeAd, string][] = [
+  ["today", "#/today", "gunes", "Bugün"],
   ["yol", "#/yol", "yol", "Yol"],
   ["koy", "#/koy", "koy", "Köy"],
-  ["ben", "#/ben", "ben", "Ben"]
+  ["ben", "#/ben", "kisi", "Ben"]
 ];
 
 export function TabBar({ route }: { route: Route }) {
@@ -25,7 +26,7 @@ export function TabBar({ route }: { route: Route }) {
       <nav>
         {SEKMELER.map(([k, href, ic, label]) => (
           <a href={sekmeHref(k, href, tab === k)} aria-current={tab === k ? "page" : undefined} data-tab={k}>
-            <span class="ic" aria-hidden="true"><Icon name={ic} size={26} /></span>
+            <span class="ic" aria-hidden="true"><Simge ad={ic} boy={26} /></span>
             <span>{label}</span>
           </a>
         ))}

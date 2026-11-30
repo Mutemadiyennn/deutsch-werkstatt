@@ -28,7 +28,7 @@ export function DugumIci({ gorsel, simge, oran = 0 }: { gorsel: YolGorsel; simge
 export interface YolSatiri {
   anahtar: string; gorsel: YolGorsel;
   dugum: JSX.Element;
-  ad: string; alt?: string;
+  ad: string; alt?: string; /** alt satır Almanca kelimeler (biten parçanın ilk kelimeleri) */ altDe?: boolean;
   balon?: { metin: string; ac?: boolean };
   li?: Record<string, string | undefined>;
 }
@@ -100,7 +100,7 @@ export function HaritaYolu({ satirlar, brezi, sahne, baslangic = 0, test }: { sa
         <li key={s.anahtar} class={`hr-yer ${s.gorsel}`} style={{ top: `${ust[i]}px`, left: `calc(50% + ${kay[i]}px)` }} data-gorsel={s.gorsel} {...(s.li ?? {})}>
           {s.balon && <span class={`hr-balon${s.balon.ac ? " ac" : ""}`} aria-hidden="true">{s.balon.metin}</span>}
           {s.dugum}
-          <span class="hr-etiket"><b>{s.ad}</b>{s.alt && <span>{s.alt}</span>}</span>
+          <span class="hr-etiket"><b>{s.ad}</b>{s.alt && <span {...(s.altDe ? { lang: "de" } : {})}>{s.alt}</span>}</span>
         </li>))}
     </ol>
   );

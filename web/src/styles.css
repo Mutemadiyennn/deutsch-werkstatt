@@ -220,7 +220,8 @@ html { scroll-padding-top: calc(var(--safe-top) + 96px); }
 .actionbar .umlauts { margin-bottom: 0; }
 
 /* sekme çubuğu */
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--card) 97%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--card-edge); padding-bottom: var(--safe-bottom); }
+/* PM-205 md. 1: opak düz zemin + üstte ince çizgi (hedef TARGET4 G5); içerik arkasından görünmez (eski %97 zemin + bulanıklık düğüm simgesini "hayalet" gösteriyordu) */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--card); border-top: 1px solid var(--line); padding-bottom: var(--safe-bottom); }
 .tabbar nav { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 640px; margin: 0 auto; height: var(--tabbar-h); padding: 6px 8px; gap: 6px; }
 /* Hedef 3 (TARGET3): dört sekme; zemin hapı yok. Etkin sekme renkle ve (renk ayırt edemeyen göz için) kalın yazıyla ayrılır.
    line-height: %130 yazıda da hücre satırına sığar (inceleme #195). */
@@ -963,9 +964,6 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .hat-degis .grow > span { display: block; color: var(--muted); font-size: 0.85rem; }
 .bant-alti { margin: 10px 0 4px; }
 
-/* PM "Bu haftayı biliyorum" kısa yolu: küçük ikincil bağlantı (birincil eylem BAŞLA kalır) */
-.kisayol-satir { margin: 0; text-align: center; }
-.kisayol-bag { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 /* #345 P1-1: sınavla geçilen hafta/gün — dolu tik değil, çerçeveli işaret (gerçek bitişten ayrı durum) */
 .sinavla-isaret { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 2px dashed var(--vurgu, var(--accent)); border-radius: 50%; color: var(--vurgu, var(--accent)); flex: none; }
 /* #345 PM görünüm kararı: sınavla geçilen gün satırı — satırın tamamı dokunulur, Rehber küçük ikincil simge */

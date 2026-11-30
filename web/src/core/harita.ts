@@ -13,6 +13,7 @@ import type { Adim, AkisOzet, GunDurum } from "./gun.ts";
 import { durakDugumleri, gunSonuId } from "./gun.ts";
 import type { AkisKaydi, AdimSonucu } from "./akisKayit.ts";
 import { durakAdimlari } from "./akisKayit.ts";
+import POLICY from "../policy.json" with { type: "json" };
 
 export type GorselDurum = "tamam" | "altin" | "etkin" | "yarim" | "gelmemis";
 
@@ -23,7 +24,7 @@ export interface HaritaDugum {
   /** adımın sözleşme düğümü (`data-test=adim`): adımın birden çok parçası varsa yalnız biri */
   temsil: boolean;
   /** akış durağı (parça düğümü) */
-  durak?: { id: string; tur: string; title_tr: string; tahmini_dk: number; bolum?: { no: number; toplam: number } };
+  durak?: { id: string; tur: string; title_tr: string; tahmini_dk: number; bolum?: { no: number; toplam: number }; kelimeler?: readonly string[] };
   durum: GorselDurum;
   /** etkin/yarım düğümün ilerleme halkası (0–1) */
   oran: number;
@@ -50,7 +51,7 @@ export function haritaDugumleri(g: Pick<GunDurum, "day" | "adimlar">, ozet: Akis
       const simdi = i === ozet.durak && simdiId === a.id;
       const oran = simdi && d.madde ? Math.min(1, (ozet.adim ?? 0) / d.madde) : 0;
       const durum: GorselDurum = biten.has(d.id) ? (altin.has(d.id) ? "altin" : "tamam") : simdi ? (oran > 0 ? "yarim" : "etkin") : "gelmemis";
-      out.push({ anahtar: `${a.id}@${d.id}`, adim: a, temsil: false, durak: { id: d.id, tur: d.tur, title_tr: d.title_tr, tahmini_dk: d.tahmini_dk, ...(d.bolum ? { bolum: d.bolum } : {}) }, durum, oran });
+      out.push({ anahtar: `${a.id}@${d.id}`, adim: a, temsil: false, durak: { id: d.id, tur: d.tur, title_tr: d.title_tr, tahmini_dk: d.tahmini_dk, ...(d.bolum ? { bolum: d.bolum } : {}), ...(d.kelimeler?.length ? { kelimeler: d.kelimeler } : {}) }, durum, oran });
       gorulen.add(a.id);
       return;
     }
@@ -77,18 +78,47 @@ export function haritaDugumleri(g: Pick<GunDurum, "day" | "adimlar">, ozet: Akis
 /** Düğüm etiketinin iki satırı (PM-191 md. 2): tür adı (+ parça) ve güne özgü küçük satır. Terim, "=", "+", "→" yok. */
 const TUR_KISA: Record<Adim["tur"], string> = { bahce: "Kelimeler", ders: "Ders", medya: "Dinle", prova: "Prova", okuma: "Okuma", sinav: "Deneme sınavı" };
 const DURAK_KISA: Record<string, string> = { halka: "Kelimeler", isinma: "Isınma", dil: "Dil noktası" };
-export function dugumEtiketi(n: HaritaDugum): { ad: string; alt: string } {
+/** biten parçanın alt satırındaki ilk kelimeler: en çok 3, toplam ≤ `ILK_KELIME_MAX` karakter (en az 1) */
+const ILK_KELIME_MAX = 26;
+/** Kart kimliğinden görünen kelime (`lx:Wie_spät_ist_es?` → "Wie spät ist es?", `lx:mögen#2` → "mögen"); sözlük yüklenmez */
+export const kartKelimesi = (id: string) => id.replace(/^[a-z]+:/, "").replace(/#\d+$/, "").replace(/_/g, " ");
+export function ilkKelimeler(kelimeler: readonly string[]): string {
+  const out: string[] = [];
+  for (const k of kelimeler) { if (out.length === 3 || (out.length && [...out, k].join(", ").length > ILK_KELIME_MAX)) break; out.push(k); }
+  return out.join(", ");
+}
+/**
+ * PM-205 md. 2 (parça alt yazısı tekrar etmez): biten parça = kendi ilk kelimeleri (yoksa konusu); bekleyen (etkin ya da gelmemiş)
+ * parça = "N kelime · M dk"; yarım parça = "M dk kaldı". `de`: alt satır Almanca kelimeler.
+ */
+export function dugumEtiketi(n: HaritaDugum): { ad: string; alt: string; de?: boolean } {
   const a = n.adim;
   if (n.durak) {
     const bas = DURAK_KISA[n.durak.tur] ?? TUR_KISA[a.tur];
     const ad = n.durak.bolum && n.durak.bolum.toplam > 1 ? `${bas} ${n.durak.bolum.no}/${n.durak.bolum.toplam}` : bas;
     const dk = Math.max(1, Math.round(n.durak.tahmini_dk * (1 - n.oran)));
+    const kel = n.durak.kelimeler ?? [];
     // parçanın adı planda "Ad 2/3" biçiminde; kesir etiketin ilk satırında, alt satırda yinelenmez
-    const alt = n.durum === "yarim" ? `${dk} dk kaldı` : n.durum === "etkin" ? `${dk} dk` : n.durak.title_tr.replace(/ \d+\/\d+$/, "");
-    return { ad, alt: alt === ad || alt === bas ? "" : alt };
+    const konu = n.durak.title_tr.replace(/ \d+\/\d+$/, "");
+    if (n.durum === "yarim") return { ad, alt: `${dk} dk kaldı` };
+    if (n.durum === "tamam" || n.durum === "altin") return kel.length ? { ad, alt: ilkKelimeler(kel), de: true } : { ad, alt: konu === ad || konu === bas ? "" : konu };
+    return { ad, alt: kel.length ? `${kel.length} kelime · ${dk} dk` : `${dk} dk` };
   }
   const ad = a.tur === "medya" && a.alt === "video" ? "İzle" : TUR_KISA[a.tur];
   return { ad, alt: a.title_tr === ad ? "" : a.title_tr };
+}
+
+/**
+ * Gün kartının süresi (PM-205 md. 6): gün başında "yaklaşık N dk" (kayıt varsa planın toplamı, yoksa paketteki tahmin), gün içinde
+ * "yaklaşık N dk kaldı" (biten duraklar düşülür). Gün bitmişse ya da süre bilinmiyorsa boş.
+ */
+export function gunSuresi(ozet: Pick<AkisOzet, "biten" | "duraklar"> | undefined, tahmin: number | undefined, bitti = false): string {
+  if (bitti) return "";
+  if (!ozet) return tahmin ? `yaklaşık ${tahmin} dk` : "";
+  const biten = new Set(ozet.biten);
+  const kalan = Math.round(ozet.duraklar.filter((d) => !biten.has(d.id)).reduce((t, d) => t + d.tahmini_dk, 0));
+  if (!kalan) return "";
+  return biten.size ? `yaklaşık ${kalan} dk kaldı` : `yaklaşık ${kalan} dk`;
 }
 
 /** Yatay kayma döngüsü (px; hedef tabaka G5: 250, 320, 250, 150 / 430 genişlikte) */
@@ -149,8 +179,8 @@ export function ustUsteDogru(sonuclar: readonly AdimSonucu[], adimlar: ReadonlyS
   for (const r of sonuclar) { if (!adimlar.has(r.adim)) continue; n = r.dogru ? n + 1 : 0; en = Math.max(en, n); }
   return en;
 }
-/** PM-192 md. 3 örneği ("5 üst üste doğru"): satır bu sayıdan itibaren görünür */
-export const UST_USTE_SATIR = 5;
+/** Başarı çipi ("N cevap üst üste doğru") bu sayıdan itibaren görünür: `policy.odul.ustuste_min` (PM-205; PM-192 md. 3 örneği 5) */
+export const UST_USTE_SATIR: number = POLICY.odul.ustuste_min;
 
 /* ---------- Yol boyunca karakter (PM-191 eki md. 3) ---------- */
 const NESNE: Record<string, NonNullable<GunDurum["sahne"]>["nesne"]> = { "sesli-mesaj": "telefon", "bekleme-anonsu": "telefon", anons: "hoparlor", radyo: "dalga" };

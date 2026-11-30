@@ -30,9 +30,13 @@ def main():
     with sync_playwright() as p:
         b, ctx = launch(p, color_scheme=arg("--scheme") or "light"); pg = new_page(ctx); shots = arg("--shots")
         login_onboard(pg, PORT); pg.wait_for_selector("[data-tab=today]")
-        pg.wait_for_selector("[data-test=kisayol-simdi]", timeout=10000)
-        check(pg.get_attribute("[data-test=kisayol-simdi] a", "href") == "#/hafta/1/bil", "Bugün'de 1. hafta için kısa yol bağlantısı")
+        # PM-205 md. 5: bağlantı Bugün'de değil, Yol'da etkin hafta kartının altında (kısa yolun kendisi aynı)
+        pg.wait_for_selector("[data-test=yol] [data-test=gun-1]", timeout=10000)
+        check(pg.locator("[data-test=kisayol-simdi]").count() == 0, "Bugün'de kısa yol bağlantısı yok (Yol'da)")
+        pg.click("[data-tab=yol]"); pg.wait_for_selector("[data-test=hafta-1] [data-test=kisayol-simdi]", timeout=10000)
+        check(pg.get_attribute("[data-test=hafta-1] [data-test=kisayol-simdi] a", "href") == "#/hafta/1/bil", "Yol'da etkin 1. hafta kartının altında kısa yol bağlantısı")
         if shots: pg.evaluate("document.querySelector('[data-test=kisayol-simdi]').scrollIntoView({ block: 'center' })"); shot(pg, f"kisayol-bugun-{arg('--scheme') or 'light'}", full=False)
+        pg.goto(base + "#/today"); pg.wait_for_selector("[data-tab=today]")
         once = pg.evaluate(META, ILERLEME)
         # hata yolu: sınav içeriği yüklenemezse açık hata + "Tekrar dene"; hak yenmez
         bozuk = {"on": True}
@@ -103,6 +107,9 @@ def main():
               "yarım kalan geçiş açılışta tamamlandı (geçiş kaybolmadı)")
         check("Bu paketi sınavla bitirdin" in pg.inner_text("[data-test=hafta-bitti]") and pg.locator("[data-test=kisayol-simdi]").count() == 0,
               "paket sınavla bitince Bugün özet gösteriyor, kısa yol bağlantısı yok")
+        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol]", timeout=20000)
+        check(pg.locator("[data-test=kisayol-simdi]").count() == 0 and pg.locator("[data-test^=kisayol-]").count() == 0, "paket sınavla bitince Yol'da da kısa yol bağlantısı yok")
+        pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=hafta-bitti]")
         if shots: shot(pg, f"kisayol-paket-{arg('--scheme') or 'light'}", full=False)
         b.close()
     srv.shutdown()

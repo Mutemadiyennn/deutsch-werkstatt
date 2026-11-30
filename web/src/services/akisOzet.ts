@@ -2,7 +2,7 @@
 import type { Gun, LearnerItem } from "@dw/shared";
 import { getMeta, itemsMap } from "../data/db.ts";
 import { durakAdimlari, type AkisKaydi } from "../core/akisKayit.ts";
-import { altinDuraklari, type AltinPolitikasi } from "../core/harita.ts";
+import { altinDuraklari, kartKelimesi, type AltinPolitikasi } from "../core/harita.ts";
 import { kayitGoc } from "../core/durakBol.ts";
 import type { AkisOzet } from "../core/gun.ts";
 import POLICY from "../policy.json" with { type: "json" };
@@ -10,8 +10,12 @@ import POLICY from "../policy.json" with { type: "json" };
 export const akisOzeti = (k: AkisKaydi): AkisOzet => ({
   durak: k.durak, biten: k.biten, adim: k.adim, altin: altinDuraklari(k, altinPolitikasi()),
   duraklar: k.plan.duraklar.map((d) => ({ id: d.id, tur: d.tur, title_tr: d.title_tr, tahmini_dk: d.tahmini_dk, ...(d.eski_anahtar ? { eski_anahtar: d.eski_anahtar } : {}), ...(d.ses_turu ? { ses_turu: d.ses_turu } : {}),
-    ...(d.bolum ? { bolum: { no: d.bolum.no, toplam: d.bolum.toplam } } : {}), madde: d.adimlar.length ? durakAdimlari(k, d).length : 0 }))
+    ...(d.bolum ? { bolum: { no: d.bolum.no, toplam: d.bolum.toplam } } : {}), madde: d.adimlar.length ? durakAdimlari(k, d).length : 0,
+    ...(PARCA_TUR.has(d.tur) && d.adimlar.length ? { kelimeler: durakKelimeleri(d.adimlar) } : {}) }))
 });
+const PARCA_TUR = new Set(["halka", "isinma", "dil"]);
+/** durağın kelimeleri (PM-205 md. 2): adımların kartları sırayla, tekil; sözlük yüklenmez (kimlikten) */
+export const durakKelimeleri = (adimlar: readonly { kartlar: readonly string[] }[]) => [...new Set(adimlar.flatMap((a) => a.kartlar))].filter((id) => id.startsWith("lx:")).map(kartKelimesi);
 
 /**
  * Altın ustalığın eşiği (PM-191 eki md. 1): `policy.altin` (PM kararı bekliyor; yoksa altın yok). Yalnız e2e paketinde

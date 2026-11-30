@@ -99,8 +99,11 @@ export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, 
     const parca = d.bolum && d.bolum.toplam > 1 ? `${d.tur === "isinma" ? "Isınma" : "Kelimeler"} ${d.bolum.no}/${d.bolum.toplam}` : null;
     const baslik = parca ? `${parca} tamam!` : d.tur === "isinma" ? "Isınma tamam!" : "Durak tamam!";
     const ids = new Set(durakAdimlari(k, d).map((a) => a.id));
+    // PM-205 md. 3: günün toplamı yerine durağın kendi parçaları (aynı kaynaktan bölünenler; biten = kayıtta bitenler)
+    const kardes = d.bolum && d.bolum.toplam > 1 ? k.plan.duraklar.filter((x) => x.bolum?.kaynak === d.bolum!.kaynak) : [];
+    const parcalar = kardes.length > 1 ? { ad: d.tur === "isinma" ? "Isınma" : "Kelimeler", biten: kardes.filter((x) => k.biten.includes(x.id)).length, toplam: kardes.length } : undefined;
     return <DurakSonu baslik={baslik} puan={puanRef.current - durakBasi.current} ustUste={ustUsteDogru(k.sonuclar, ids)} simge={d.tur === "isinma" ? "yenile" : "filiz"}
-      gun={{ no: k.plan.gun, hafta: haftaOf(k.plan.gun), ...(haftaAdi ? { haftaAdi } : {}), title_tr: d.title_tr, biten: k.biten.length, toplam: k.plan.duraklar.length }}
+      gun={{ no: k.plan.gun, hafta: haftaOf(k.plan.gun), ...(haftaAdi ? { haftaAdi } : {}), title_tr: d.title_tr }} {...(parcalar ? { parcalar } : {})}
       {...(sonraki ? { sonraki: { title_tr: sonraki.title_tr, dk: sonraki.tahmini_dk, gunSonu: sonraki.tur === "gunsonu" } } : {})}
       devam={() => { durakBasi.current = puanRef.current; setOzet(null); }} mola={() => { durakBasi.current = puanRef.current; cik(); }} />;
   }

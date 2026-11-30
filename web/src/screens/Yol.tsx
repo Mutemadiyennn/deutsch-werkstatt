@@ -18,7 +18,7 @@ import { adimAdi, gunAdimlari, gunSonuId, gunOzeti, haftaBitti, haftaOf, haftala
 import { ErrorPanel, Loading, TopBar } from "../ui/components.tsx";
 import { Icon } from "../ui/icons.tsx";
 import POLICY from "../policy.json" with { type: "json" };
-import { breziSozu, dugumEtiketi, gunSahnesi, haritaDugumleri } from "../core/harita.ts";
+import { breziSozu, dugumEtiketi, gunSahnesi, gunSuresi, haritaDugumleri } from "../core/harita.ts";
 import { DugumIci, GunHaplari, GunKarti, HaritaYolu, type Hap, type HapDurum, type YolGorsel, type YolSatiri } from "../ui/harita.tsx";
 import { Simge, type SimgeAd } from "../ui/tasarim/index.ts";
 
@@ -144,6 +144,9 @@ export function useKursPlan(gunNo: readonly number[] | null): { plan: Plan | nul
   return { plan, err };
 }
 
+/** gün başlandı mı (akış kaydı ya da biten adım): Yol'daki birincil düğme "başla" / "devam et" (PM-205 md. 4) */
+const gunBaslandi = (g: GunDurum) => !!g.akisKonum?.baslandi || !!g.ozet || g.adimlar.some((a) => a.bitti || a.akisTamam);
+
 /** Haftanın vurgu rengi (PM-065 madde 4): hafta 1–4 döner; açık ve koyu temada doygun (CSS `--hafta-N`) */
 export const haftaRengi = (hafta: number) => `var(--hafta-${((hafta - 1) % 4) + 1})`;
 /** Açık (henüz yapılmamış) düğümün dolu açık tonu (PM 7015070303-C): `--hafta-N-acik` */
@@ -193,8 +196,6 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
   const { index: ix } = useApp();
   /** PM "Bu haftayı biliyorum": haftanın kapı sınavı pakette varsa kısa yol bağlantısı (kilitli ya da başlanmış, bitmemiş hafta) */
   const kisayolVar = (h: number) => !!ix?.files.hafta?.[String(h)];
-  // içinde bulunulan hafta "Bu haftayı…"; kilitli hafta satırları numaralı (aynı metin Yol'da 9 kez yinelenmesin: yerleşim bekçisi B3)
-  const kisayolBag = (h: number, bu = false) => <a class="kisayol-bag small" href={`#/hafta/${h}/bil`} data-test={`kisayol-${h}`}>{bu ? "Bu haftayı" : `${h}. haftayı`} biliyorum: sınavla geç</a>;
   // Bugün sekmesinde yalnızca bugünün günü (inceleme #108 2. tur P1-1): BAŞLA ilk ekranda; ekran dışındaysa ortaya kaydırılır
   const gosterilen = yalnizBugun ? plan.gunler.filter((g) => g.day === (plan.simdi?.day ?? plan.gunler.find((x) => x.durum !== "bitti")?.day ?? plan.gunler[plan.gunler.length - 1]?.day)) : plan.gunler;
   useEffect(() => {
@@ -258,7 +259,7 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
               : <a class={sinif} href={a.href} aria-label={ad} data-test={n.temsil ? undefined : "parca"}>{ic}</a>)
             : <span class={sinif} role="img" aria-label={ad}>{ic}</span>;
           const balon = n.temsil && simdi && !kilitli ? { metin: n.durum === "yarim" ? "Devam et" : "Başla" } : undefined;
-          satirlar.push({ anahtar: n.anahtar, gorsel: n.durum, dugum: el, ad: et.ad, alt: n.durum === "altin" ? "Altın seviye geçildi" : et.alt, ...(balon ? { balon } : {}),
+          satirlar.push({ anahtar: n.anahtar, gorsel: n.durum, dugum: el, ad: et.ad, alt: n.durum === "altin" ? "Altın seviye geçildi" : et.alt, ...(et.de && n.durum !== "altin" ? { altDe: true } : {}), ...(balon ? { balon } : {}),
             li: n.temsil ? { "data-test": "adim", "data-id": a.id, "data-tur": a.tur, "data-alt": a.alt, "data-bitti": a.bitti ? "1" : "0", "data-akis-tamam": a.akisTamam ? "1" : "0", "data-durum": durum, ...(n.durak ? { "data-durak": n.durak.id } : {}) }
               : { "data-test": "parca-yer", "data-id": a.id, "data-durak": n.durak?.id, "data-durum": n.durum } });
           const k = sandikSonra.get(ni);
@@ -304,11 +305,12 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
         const etkin = dugumler.find((n) => n.temsil && simdiId === n.adim.id && (n.durum === "etkin" || n.durum === "yarim"));
         const soz = gsSimdi ? "Günün sonu geldi. Hadi!" : breziSozu(etkin, !!g.akisKonum?.baslandi);
         const hd = dunya?.story.find((x) => x.week === gh);
-        const dk = g.ozet ? Math.round(g.ozet.duraklar.reduce((t, d) => t + d.tahmini_dk, 0)) : 0;
+        // PM-205 md. 6: gün başında "yaklaşık N dk" (kayıt yoksa paketteki planlayıcı tahmini), gün içinde "yaklaşık N dk kaldı"
+        const sure = gunSuresi(g.ozet, ix?.m1.find((x) => x.day === g.day)?.dk, g.bitti);
         const tumAltin = !!g.ozet && g.ozet.duraklar.some((d) => PARCALI_TUR.has(d.tur)) && g.ozet.duraklar.filter((d) => PARCALI_TUR.has(d.tur)).every((d) => altinlar.has(d.id));
         return (
           <section class={`yolgun hr-gun ${g.durum}`} data-hafta={((gh - 1) % 8) + 1} data-test={`gun-${g.day}`} data-durum={g.durum} aria-label={`${g.day}. gün: ${g.title_tr}, ${g.durum === "bitti" ? "bitti" : g.durum === "simdi" ? "şimdi" : "kilitli"}`}>
-            <GunKarti hafta={gh} gun={((g.day - 1) % 7) + 1} bas={hd?.title_de ?? g.title_tr} alt={`${g.title_tr}${dk ? ` · yaklaşık ${dk} dk` : ""}`} yapiskan={!!yalnizBugun} altinSerit={tumAltin}
+            <GunKarti hafta={gh} gun={((g.day - 1) % 7) + 1} bas={hd?.title_de ?? g.title_tr} alt={`${g.title_tr}${sure ? ` · ${sure}` : ""}`} yapiskan={!!yalnizBugun} altinSerit={tumAltin}
               rehber={{ href: `#/rehber/${g.day}`, etiket: `${g.day}. günün rehberi: hedef ve kelimeler`, test: `rehber-${g.day}` }}
               gorev={yalnizBugun && g.day === simdiGun ? gorev : undefined}
               cipler={ek && g.day === simdiGun ? ek : undefined} test="gun-karti" />
@@ -317,8 +319,6 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
               ? `Kaldığın yer: ${g.akisKonum.baslik} · durak ${g.akisKonum.sira}/${g.akisKonum.toplam}`
               : `Bugünün akışı ${g.akisKonum.baslik} ile başlar`}</p>}
             {bantAlti && yalnizBugun && <div class="bant-alti">{bantAlti}</div>}
-            {/* PM: Bugün'de "Bu haftayı biliyorum" gün kartının altında tek satır (BAŞLA birincil kalır) */}
-            {yalnizBugun && g.day === plan.simdi?.day && kisayolVar(haftaOf(g.day)) && <p class="kisayol-satir" data-test="kisayol-simdi">{kisayolBag(haftaOf(g.day), true)}</p>}
             <HaritaYolu satirlar={satirlar} test="dugumler" sahne={g.day === simdiGun || yalnizBugun ? g.sahne ?? null : null}
               brezi={(etkin || gsSimdi) && soz ? { soz, acik: breziAcik } : null} />
           </section>
@@ -346,7 +346,8 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
       <section class="hr-hk kilitli" data-test={`hafta-${h.hafta}`} data-durum="kilitli" data-hafta={tonu(h.hafta)}>
         {bas(<Simge ad="kilit" boy={18} />, ad?.title_tr ?? `${h.gunler.length} gün · önceki hafta bitince açılır`)}
         <span class="sr-only">Kilitli: önceki hafta bitince açılır.</span>
-        {h === ilkKilitli && kisayolVar(h.hafta) && <a class="hr-kisayol" href={`#/hafta/${h.hafta}/bil`} data-test={`kisayol-${h.hafta}`}>Bu haftayı biliyorum: sınavla geç</a>}
+        {/* etkin haftanın kısa yolu da Yol'da: metinler ayrı (aynı metin iki ayrı blokta olmasın: yerleşim bekçisi B3) */}
+        {h === ilkKilitli && kisayolVar(h.hafta) && <a class="hr-kisayol" href={`#/hafta/${h.hafta}/bil`} data-test={`kisayol-${h.hafta}`}>{`${h.hafta}. haftayı biliyorum: sınavla geç`}</a>}
       </section>);
     const gunAltin = (g: Plan["gunler"][number]) => { const o = g.ozet; const p = o?.duraklar.filter((d) => PARCALI_TUR.has(d.tur)) ?? []; return !!o && p.length > 0 && p.every((d) => o.altin?.includes(d.id)); };
     const hepsiAltin = h.gunler.length > 0 && h.gunler.every((g) => g.bitti && !g.sinavla && !g.atlandi && gunAltin(g));
@@ -393,8 +394,12 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
       <section class="hr-hk etkin" data-test={`hafta-${h.hafta}`} data-durum="simdi" data-hafta={tonu(h.hafta)}>
         {bas(h.hafta, altYazi, <span class="hr-hk-durum gun">{biten}/{h.gunler.length} gün</span>)}
         <GunHaplari haplar={h.gunler.map(hapOf)} />
-        {plan.simdi && <a class="hr-birincil" href="#/today" data-test="yol-devam">{`${((plan.simdi.day - 1) % 7) + 1}. güne devam et`}</a>}
+        {/* PM-205 md. 4: gün hiç başlanmamışsa "N. güne başla" */}
+        {plan.simdi && <a class="hr-birincil" href="#/today" data-test="yol-devam">{`${((plan.simdi.day - 1) % 7) + 1}. güne ${gunBaslandi(plan.simdi) ? "devam et" : "başla"}`}</a>}
         {!plan.simdi && testAcik(h.hafta) && <div class="row">{testDugum(h.hafta)}</div>}
+        {/* PM-205 md. 5: "Bu haftayı biliyorum" Bugün'den Yol'a, etkin hafta kartının altında küçük bağlantı (kısa yol aynı) */}
+        {plan.simdi && haftaOf(plan.simdi.day) === h.hafta && !(kurs && kurs.hafta === h.hafta) && kisayolVar(h.hafta)
+          && <p class="hr-kisayol-satir" data-test="kisayol-simdi"><a class="hr-kisayol kucuk" href={`#/hafta/${h.hafta}/bil`} data-test={`kisayol-${h.hafta}`}>Bu haftayı biliyorum: sınavla geç</a></p>}
       </section>
       {secili && <div class="hr-gun-secili" data-test="yol-secili-gun">{gunBolumu(secili)}</div>}
     </>);

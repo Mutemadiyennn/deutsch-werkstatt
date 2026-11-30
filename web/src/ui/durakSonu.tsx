@@ -1,7 +1,8 @@
 /**
  * Durak sonu (Aşama A1; PM-192 md. 3, PM-198 "durak sonu = haritada alt çekmece", hedef TARGET4 G6-2): arkada gün kartı ve biten
  * düğüm (tamam), önde kipli alt çekmece — Brezi sevinir, "Durak tamam!", kazanılan puan yukarı sayar, gerçek başarı varsa tek
- * çip, günün ilerlemesi ve sıradaki durak, tek birincil "Devam" ve "Bugünlük yeter". Metin duvarı yok; yarım durakta çıkmaz.
+ * çip (içerik genişliğinde), parçalı durakta durağın kendi parçaları nokta olarak (PM-205 md. 3: günün toplamı gösterilmez), sıradaki
+ * durak, tek birincil "Devam" ve "Bugünlük yeter". Metin duvarı yok; yarım durakta çıkmaz.
  * Puan: bu durakta gerçekten yazılan puan (`dw:xp` olayları; yanlış cevap puan vermez, tekrar çalışma ikinci kez vermez).
  * "Hareketi azalt"ta sayaç ve giriş hareketi yok (değer hemen).
  */
@@ -17,7 +18,9 @@ export interface DurakSonuProps {
   /** çekmece açıldığında bu durakta yazılmış puan; açıkken gelen `dw:xp` olayları eklenir (durak sonu adım puanı) */
   puan: number;
   ustUste: number;
-  gun: { no: number; hafta: number; haftaAdi?: string; title_tr: string; biten: number; toplam: number };
+  gun: { no: number; hafta: number; haftaAdi?: string; title_tr: string };
+  /** parçalı durağın kendi parçaları (PM-205 md. 3): ad ("Kelimeler"), biten ve toplam parça; tek parçalı durakta yok */
+  parcalar?: { ad: string; biten: number; toplam: number };
   /** sıradaki durak (yoksa ya da gün sonuysa günün kapanışı) */
   sonraki?: { title_tr: string; dk: number; gunSonu: boolean };
   simge: SimgeAd;
@@ -40,13 +43,7 @@ function useSayac(hedef: number): number {
   return n;
 }
 
-/** günün ilerleme noktaları (en çok 12): biten durak varsa en az bir nokta dolu, gün bitmeden hepsi dolmaz */
-export const doluNokta = (biten: number, toplam: number) => {
-  const n = Math.min(toplam, 12); if (!biten || !toplam) return 0;
-  return Math.min(biten >= toplam ? n : n - 1, Math.max(1, Math.round((biten / toplam) * n)));
-};
-
-export function DurakSonu({ baslik, puan, ustUste, gun, sonraki, simge, devam, mola, brezi = true }: DurakSonuProps) {
+export function DurakSonu({ baslik, puan, ustUste, gun, parcalar, sonraki, simge, devam, mola, brezi = true }: DurakSonuProps) {
   const [ek, setEk] = useState(0);
   useEffect(() => {
     const al = (e: Event) => setEk((x) => x + ((e as CustomEvent<{ n: number }>).detail?.n ?? 0));
@@ -72,7 +69,9 @@ export function DurakSonu({ baslik, puan, ustUste, gun, sonraki, simge, devam, m
         </div>
         {ustUste >= UST_USTE_SATIR && <p class="hr-ds-cip" data-test="halka-sonu-basari"><Simge ad="alev" boy={18} />{ustUste} cevap üst üste doğru</p>}
         <div>
-          <p class="hr-ds-ilerleme" data-test="halka-sonu-gun"><span class="hr-ds-noktalar" aria-hidden="true">{Array.from({ length: Math.min(gun.toplam, 12) }, (_, i) => <i class={i < doluNokta(gun.biten, gun.toplam) ? "d" : ""} />)}</span>Bugün: {gun.biten}/{gun.toplam} durak tamam.</p>
+          {parcalar && parcalar.toplam > 1 && <p class="hr-ds-ilerleme" data-test="halka-sonu-parcalar" data-biten={parcalar.biten} data-toplam={parcalar.toplam}>
+            <span class="hr-ds-noktalar" aria-hidden="true">{Array.from({ length: parcalar.toplam }, (_, i) => <i class={i < parcalar.biten ? "d" : ""} />)}</span>
+            <span class="sr-only">{`${parcalar.ad}: ${parcalar.toplam} parçadan ${parcalar.biten} tamam.`}</span></p>}
           {sonraki && <p class="hr-ds-sonraki" data-test="halka-sonu-sonraki">{sonraki.gunSonu ? <>Sıradaki: <b>günün kapanışı</b></> : <>Sıradaki: <b>{sonraki.title_tr}</b>, yaklaşık {Math.max(1, Math.round(sonraki.dk))} dk</>}</p>}
         </div>
         <div class="hr-ds-eylem">
