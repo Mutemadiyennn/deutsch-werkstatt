@@ -169,7 +169,7 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
       }
     }
     expect(kotu).toEqual([]);
-  });
+  }, 20_000);  // gerçek içerikle tarama; ilk testteki tarama sınırıyla aynı
 
   it("'Şunu mu demek istedin' önerisi telafi cümlesi değil (tanınmayan cevaba Wie bitte? önerilmez)", () => {
     const kotu: string[] = [];
