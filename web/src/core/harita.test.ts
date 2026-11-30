@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { altinDuraklari, breziSozu, dugumEtiketi, gunSahnesi, gunSuresi, haritaDugumleri, ilkKelimeler, kartKelimesi, sahneYeri, UST_USTE_SATIR, ustUsteDogru } from "./harita.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { genelAdlarAyikla, kumeDizini } from "@dw/shared";
+import { loadContent, ROOT } from "../../../content/tools/load.ts";
+import { planGun } from "./akis.ts";
+import { planBol } from "./durakBol.ts";
+import { yeniKayit } from "./akisKayit.ts";
+import { akisOzeti } from "../services/akisOzet.ts";
+import { altinDuraklari, breziSozu, dugumEtiketi, gunSahnesi, gunSuresi, haritaDugumleri, ilkKelimeler, sahneYeri, UST_USTE_SATIR, ustUsteDogru } from "./harita.ts";
 import { durakKelimeleri } from "../services/akisOzet.ts";
 import POLICY from "../policy.json" with { type: "json" };
 import type { Adim, AkisOzet } from "./gun.ts";
@@ -44,11 +52,14 @@ describe("harita düğümleri (A1, PM-192 parçalar)", () => {
 });
 
 describe("parça alt yazısı ve gün süresi (PM-205 md. 2, 6)", () => {
-  it("kart kimliğinden kelime; ilk kelimeler en çok 3 ve kısa; kelimesiz bekleyen parça yalnız süre, biten parça konusu", () => {
-    expect(["lx:Wie_spät_ist_es?", "lx:mögen#2", "lx:E-Mail"].map(kartKelimesi)).toEqual(["Wie spät ist es?", "mögen", "E-Mail"]);
+  it("kelime kartın görünen biçimi (planın `gorunen`ı; kimlikten değil); ilk kelimeler en çok 3 ve kısa; kelimesiz bekleyen parça yalnız süre, biten parça konusu", () => {
+    // inceleme #355 P1-1: `lx:mögen#2` "möchten" öğretir, `lx:sie#2` "Sie", `lx:leid` "leidtun"; biçimi planda olmayan kart gösterilmez
+    const gorunen = { "lx:mögen#2": "möchten", "lx:sie#2": "Sie", "lx:leid": "leidtun", "lx:Januar": "Januar" };
+    expect(durakKelimeleri([{ kartlar: ["lx:mögen#2", "lx:sie#2"] }, { kartlar: ["lx:leid", "lx:mögen#2", "r0:x", "lx:Januar", "lx:yok#3"] }], gorunen)).toEqual(["möchten", "Sie", "leidtun", "Januar"]);
+    // eski kayıt (alan yok): kelime yok, kimlikten biçim üretilmez
+    expect(durakKelimeleri([{ kartlar: ["lx:mögen#2"] }], undefined)).toEqual([]);
     expect(ilkKelimeler(["Januar", "Februar", "März", "April"])).toBe("Januar, Februar, März");
     expect(ilkKelimeler(["Gute Besserung!", "Wie spät ist es?", "Hallo"])).toBe("Gute Besserung!");
-    expect(durakKelimeleri([{ kartlar: ["lx:Januar", "lx:Monat"] }, { kartlar: ["lx:Januar", "r0:x"] }, { kartlar: ["lx:passen#2"] }])).toEqual(["Januar", "Monat", "passen"]);
     const yalin = { ...ozet, duraklar: ozet.duraklar.map((d) => { const { kelimeler: _k, ...x } = d; return x; }) };
     const n = haritaDugumleri(g, yalin, "bahce:2");
     expect(dugumEtiketi(n.find((x) => x.durak?.id === "m1:02:h1/1")!).alt).toBe("Gün ve saat");
@@ -90,5 +101,36 @@ describe("altın ve başarı (PM-191 eki, PM-192 md. 3)", () => {
   it("üst üste doğru yalnız durağın adımlarında sayılır", () => {
     expect(ustUsteDogru(k.sonuclar, new Set(["a1", "a2", "a3"]))).toBe(2);
     expect(ustUsteDogru(k.sonuclar, new Set(["a1"]))).toBe(1);
+  });
+});
+
+describe("içerik taraması: haritadaki her kelime kartın görünen biçimi (inceleme #355 P1-1)", () => {
+  // gerçek içerik, 1.–60. günün halkalı günleri; uygulamanın planı (planGun + planBol) ve Bugün/Yol özeti (`akisOzeti`)
+  const c = loadContent();
+  const genel = genelAdlarAyikla(readFileSync(join(ROOT, "docs/v2/reviews/genel-adlar.md"), "utf8"));
+  const temel = c.temel.map((t) => t.data);
+  const dn = (c.dn ?? []).flatMap((x) => x.data);
+  const dilNoktalari = new Map<string, any>([...c.grammar.map((x) => [x.id, x] as const), ...dn.map((d: any) => [d.id, d] as const)]);
+  const dizin = kumeDizini(c.lexemes, temel, c.world, genel, [...c.grammar, ...dn] as any);
+  const dersler = new Map(temel.map((t) => [t.id, t]));
+  const lex = new Map(c.lexemes.map((l) => [l.id, l]));
+  const gunler = c.m1.map((x) => x.data).filter((x) => x.day <= 60 && (x.halkalar?.length ?? 0) > 0).sort((a, b) => a.day - b.day);
+  it("1.–60. gün: parça kelimeleri = kartların `de`si, kimlikten türeyen yanlış biçim yok (ör. 19. gün möchten)", () => {
+    expect(gunler.length).toBeGreaterThan(40);
+    const tumu = new Set<string>();
+    for (const x of gunler) {
+      const onceK = new Set(gunler.filter((y) => y.day < x.day).flatMap((y) => y.yeni_kartlar));
+      const onceD = new Set(gunler.filter((y) => y.day < x.day).flatMap((y) => y.dersler));
+      const p = planBol(planGun({ gun: x, dersler, dizin, items: new Map(), oncekiKartlar: onceK, bitenDersler: onceD, dilNoktalari, tohum: `akis:${x.day}`, simdi: new Date("2026-12-01T08:00:00Z") })!);
+      const o = akisOzeti(yeniKayit(p));
+      p.duraklar.forEach((d, i) => {
+        const beklenen = [...new Set(d.adimlar.flatMap((a) => a.kartlar))].filter((k) => k.startsWith("lx:")).map((k) => lex.get(k)!.de);
+        if (!["halka", "isinma", "dil"].includes(d.tur)) { expect(o.duraklar[i]!.kelimeler, `${x.day}. gün ${d.id}`).toBeUndefined(); return; }
+        expect(o.duraklar[i]!.kelimeler ?? [], `${x.day}. gün ${d.id}`).toEqual(beklenen);
+        for (const k of beklenen) tumu.add(k);
+      });
+    }
+    // incelemenin örnekleri gerçekten tarandı ve doğru biçimle görünüyor
+    for (const k of ["möchten", "leidtun", "weh (tun)", "deutsch, Deutsch"]) expect(tumu.has(k), k).toBe(true);
   });
 });

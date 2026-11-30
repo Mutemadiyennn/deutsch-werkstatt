@@ -84,7 +84,10 @@ export type GevsemeKurali =
 export interface Gevseme { kural: GevsemeKurali; yer: string; kart?: string; adim?: string; not?: string }
 export interface GunPlani { gun: number; surum: 1; tohum: string; duraklar: Durak[]; toplam_dk: number; neden: string[]; gevseme: Gevseme[];
   /** PM-192: uzun duraklar parçalara bölündü (`planBol`); yoksa cihazdaki eski kayıt göçle bölünür (`kayitBol`) */
-  bolum?: number }
+  bolum?: number;
+  /** A1 harita (inceleme #355 P1-1): madde dizisi duraklarındaki sözlük kartlarının görünen biçimi (`lx:mögen#2` → "möchten"); Bugün/Yol
+   * sözlüğü yüklemeden biten parçanın kelimelerini buradan gösterir. Eski kayıtta yok: kelime yerine parçanın konusu. */
+  gorunen?: Record<string, string> }
 
 export interface AkisPolitikasi {
   seans_dk: [number, number]; durak_dk: [number, number]; gun_dk: [number, number]; halka_kart: [number, number];
@@ -885,7 +888,9 @@ class Planlayici {
     }
     for (const k of this.dersKalip) if (!k.yerlesti) this.gevseme.push({ kural: "kalip_yer", yer: `ders:${k.ders}`, not: `${k.oge}: hiçbir halkada parçaları bilinir olmadı` });
     this.neden.unshift(`${gun.day}. gün: ${halkalar.length} halka, ${duraklar.length} durak, ≈ ${Math.round(toplam)} dk`);
-    return { gun: gun.day, surum: 1, tohum: this.g.tohum, duraklar, toplam_dk: Math.round(toplam), neden: this.neden, gevseme: this.gevseme };
+    const gorunen: Record<string, string> = {};
+    for (const d of duraklar) if (d.tur === "halka" || d.tur === "isinma" || d.tur === "dil") for (const a of d.adimlar) for (const k of a.kartlar) { const de = this.lex.get(k)?.de; if (k.startsWith("lx:") && de) gorunen[k] = de; }
+    return { gun: gun.day, surum: 1, tohum: this.g.tohum, duraklar, toplam_dk: Math.round(toplam), neden: this.neden, gevseme: this.gevseme, gorunen };
   }
   private dilDus(id: string, x: DilOgesi[]): void {
     for (const o of x) this.gevseme.push({ kural: o.a.kosul ? "cumle" : GOSTERIM.has(o.a.tur) ? "gosterim" : "cumle", yer: `dil:${id}`, not: `${o.a.ders?.oge ?? o.a.tur}: gün içinde kapıdan geçmedi, düştü` });

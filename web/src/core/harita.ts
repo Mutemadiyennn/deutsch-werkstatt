@@ -80,8 +80,6 @@ const TUR_KISA: Record<Adim["tur"], string> = { bahce: "Kelimeler", ders: "Ders"
 const DURAK_KISA: Record<string, string> = { halka: "Kelimeler", isinma: "Isınma", dil: "Dil noktası" };
 /** biten parçanın alt satırındaki ilk kelimeler: en çok 3, toplam ≤ `ILK_KELIME_MAX` karakter (en az 1) */
 const ILK_KELIME_MAX = 26;
-/** Kart kimliğinden görünen kelime (`lx:Wie_spät_ist_es?` → "Wie spät ist es?", `lx:mögen#2` → "mögen"); sözlük yüklenmez */
-export const kartKelimesi = (id: string) => id.replace(/^[a-z]+:/, "").replace(/#\d+$/, "").replace(/_/g, " ");
 export function ilkKelimeler(kelimeler: readonly string[]): string {
   const out: string[] = [];
   for (const k of kelimeler) { if (out.length === 3 || (out.length && [...out, k].join(", ").length > ILK_KELIME_MAX)) break; out.push(k); }
