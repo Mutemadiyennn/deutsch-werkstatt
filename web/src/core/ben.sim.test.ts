@@ -12,6 +12,7 @@ import { bilinmeyenler, toks as toksS, kalipSecenekleri } from "@dw/shared";
 import { planGun, kayitCumleleri, POLITIKA, GUN_SINAVI, degerlendirmeGunleri, type Adim, type AkisPolitikasi, type GunPlani } from "./akis.ts";
 import { availableTypes, collocOf, pathOf } from "./garden.ts";
 import { boslukDoldur } from "./ikiParca.ts";
+import { gunFarki } from "./cevapOrnek.ts";
 import { ilerle, simdiki, yeniKayit, durakGecisi, type AdimSonucu } from "./akisKayit.ts";
 import { planBol } from "./durakBol.ts";
 import { akisKanitiYaz, akisOturumu } from "./akisKanit.ts";
@@ -57,7 +58,9 @@ function ekranModeli(a: Adim, gorselYok: boolean, eskiEkran = false): EkranGoste
     if (!a.tekrar || !l) return yok;
     const t = a.tekrar, bosluk = (t.tip === "gap" || t.tip === "sep_perfekt") && t.bicimler?.length ? t.bicimler[0] : undefined;
     const f = bosluk !== undefined ? l.forms[bosluk] : undefined;
-    return { cumleler: f ? [boslukDoldur(f.de, f.answer)!] : [], ...(bosluk !== undefined ? { bicim: bosluk } : {}), ...(t.ornekler.length ? { ornek: t.ornekler[0] } : {}), cevapKarti: true };
+    // PM-204: cevap kartının örneği de ekranda gösterilen cümledir (önceki sürümde listeye girmiyordu: tarama tekrarın örneğini görmüyordu)
+    const ex = t.ornekler.length ? l.examples[t.ornekler[0]!]?.de : undefined;
+    return { cumleler: [...(f ? [boslukDoldur(f.de, f.answer)!] : []), ...(ex ? [ex] : [])], ...(bosluk !== undefined ? { bicim: bosluk } : {}), ...(t.ornekler.length ? { ornek: t.ornekler[0] } : {}), cevapKarti: true };
   }
   const metin = [...(a.cumle ? [a.cumle] : []), ...(a.satirlar ?? [])];
   // dersin alıştırma maddesi: DrillView (kartın örneği yok)
@@ -77,7 +80,7 @@ function ekranModeli(a: Adim, gorselYok: boolean, eskiEkran = false): EkranGoste
 
 interface SimGun { gun: number; plan: GunPlani; bolunmus: GunPlani; kapali: GunPlani; tarih: string;
   /** plan anındaki durum: önceki günlerin planlarında gösterilen cümleler, kartların gösterim sayacı, K(t) girdileri */
-  gosterilen: Set<string>; exSeen: Map<string, number>; exShown: Map<string, Set<number>>; lastQ: Map<string, string | undefined>; onceki: Set<string>; biten: Set<string> }
+  gosterilen: Set<string>; gosterilenTarih: Map<string, string>; exSeen: Map<string, number>; exShown: Map<string, Set<number>>; exShownAt: Map<string, Record<string, string>>; lastQ: Map<string, string | undefined>; onceki: Set<string>; biten: Set<string> }
 /**
  * `yanlis(gun, adimNo)` doğruysa o adımın kartları yanlış cevaplanır; her adım 20 sn. `takvim`: akış gününün yerel takvim günü
  * (varsayılan: n. gün Aralık'ın n'i); aynı takvim gününe düşen akış günleri aynı sabah art arda yapılır (saat ilerler).
@@ -88,18 +91,19 @@ function simule(o: { gunler?: typeof gunler; yanlis?: (gun: number, n: number) =
   /** negatif kontrol: ekran halka cevap kartında eski kuralla gösterir */ eskiEkran?: boolean } = {}) {
   const yanlis = o.yanlis ?? (() => false), takvim = o.takvim ?? ((d) => d);
   const items = new Map<string, LearnerItem>();
-  const onceki = new Set<string>(), biten = new Set<string>(), gosterilen = new Set<string>();
+  const onceki = new Set<string>(), biten = new Set<string>(), gosterilen = new Set<string>(), gosterilenTarih = new Map<string, string>();
   const kayit: SimGun[] = [];
   let saat = 0, sonTakvim = -1;
   for (const g of o.gunler ?? gunler) {
     const t = takvim(g.day);
     if (t !== sonTakvim) { saat = 0; sonTakvim = t; }
     const sabah = Date.parse(`2026-12-${String(t).padStart(2, "0")}T08:00:00`) + saat;
-    const girdi = { gun: g, dersler, dizin, items, oncekiKartlar: onceki, bitenDersler: biten, tohum: `akis:${g.day}`, simdi: new Date(sabah), dilNoktalari, gorselli, serbestKonus, gosterilen };
+    const girdi = { gun: g, dersler, dizin, items, oncekiKartlar: onceki, bitenDersler: biten, tohum: `akis:${g.day}`, simdi: new Date(sabah), dilNoktalari, gorselli, serbestKonus, gosterilen, gosterilenTarih };
     const plan = planGun({ ...girdi, ...(o.politika ? { politika: o.politika } : {}) })!;
     const kapali = planGun({ ...girdi, politika: KAPALI })!;
     const bolunmus = planBol(plan);
-    kayit.push({ gun: g.day, plan, bolunmus, kapali, tarih: new Date(sabah).toLocaleDateString("sv-SE"), gosterilen: new Set(gosterilen),
+    kayit.push({ gun: g.day, plan, bolunmus, kapali, tarih: new Date(sabah).toLocaleDateString("sv-SE"), gosterilen: new Set(gosterilen), gosterilenTarih: new Map(gosterilenTarih),
+      exShownAt: new Map([...items.values()].map((x) => [x.itemId, { ...(x.exShownAt ?? {}) }] as const)),
       exSeen: new Map([...items.values()].map((x) => [x.itemId, x.exSeen ?? 0] as const)), exShown: new Map([...items.values()].map((x) => [x.itemId, new Set(x.exShown ?? [])] as const)), lastQ: new Map([...items.values()].map((x) => [x.itemId, x.lastQ] as const)), onceki: new Set(onceki), biten: new Set(biten) });
     let k = yeniKayit(bolunmus);
     const oturum = akisOturumu(g.day, sabah);
@@ -113,7 +117,8 @@ function simule(o: { gunler?: typeof gunler; yanlis?: (gun: number, n: number) =
       // ekranın gösterdiği örnek ve boşluk cümlesi sonuca yazılır (Akis.tsx: Question'ın bildirdiği gösterim); görsel yüklenmemiş sayılır
       const e = ekranModeli(s.adim, true, o.eskiEkran);
       o.izle?.(g.day, s.adim, e);
-      const gos: Pick<AdimSonucu, "ornekler" | "bicimler"> = { ...(e.ornek !== undefined ? { ornekler: [e.ornek] } : {}), ...(e.bicim !== undefined ? { bicimler: [e.bicim] } : {}) };
+      // negatif kontrol (eski kip, #353 takip 4): eski ekran gösterdiğini bildirmiyordu; sonuca yazılmaz (kümeye ertesi gün giremez)
+      const gos: Pick<AdimSonucu, "ornekler" | "bicimler"> = o.eskiEkran ? {} : { ...(e.ornek !== undefined ? { ornekler: [e.ornek] } : {}), ...(e.bicim !== undefined ? { bicimler: [e.bicim] } : {}) };
       const sonuc = durakGecisi(s.adim) || (s.adim.tur === "tekrar" && !tk) ? [] : s.adim.kartlar.map((kart, i) => ({ kart, dogru, ...(tk ? { yol: tk.yol, tip: tk.tip } : {}), ...(i === 0 ? gos : {}) }));
       const r = ilerle(k, sonuc);
       akisKanitiYaz({ items, sonuclar: r.kayit.sonuclar.slice(k.sonuclar.length), adim: s.adim, kartVar: (x) => lex.has(x), oturum, simdi: an });
@@ -121,7 +126,8 @@ function simule(o: { gunler?: typeof gunler; yanlis?: (gun: number, n: number) =
     }
     saat += n * 20_000 + 600_000;
     // uygulamadaki gibi (services/onceki.ts): günün kaydından (plan + sonuçlara yazılan gösterimler)
-    for (const de of kayitCumleleri(k, lexMap)) gosterilen.add(de);
+    // PM-204: cümlenin son gösterim günü planın günüyle (services/onceki.ts)
+    for (const de of kayitCumleleri(k, lexMap)) { gosterilen.add(de); gosterilenTarih.set(de, k.plan.tarih!); }
     for (const x of g.yeni_kartlar) onceki.add(x);
     for (const x of g.dersler) biten.add(x);
   }
@@ -179,27 +185,38 @@ describe("PM-201 ertesi gün tekrarı: 7 günlük öğrenci modeli → Ne kazand
       expect(new Set(kartlar).size).toBe(kartlar.length);
     }
   });
-  it("döngüsüzlük (H4 §4, #353 P1-2): gerçek içerikte tekrar, önceki günlerde gösterilmiş cümleyle gelmez; tür dünkü son türden başka", () => {
+  it("döngüsüzlük (H4 §4, #353 P1-2; PM-204): gerçek içerikte tekrar sorusu önceki günlerde gösterilmiş cümleyle gelmez, cevap kartı örneği yalnız ≥ ornek_yeniden_gun sonra yeniden; tür dünkü son türden başka", () => {
     // içerikte `ilk` yok: döngüsüzlük yalnız `exSeen` ve plan geçmişinden bilinir
     expect(c.lexemes.some((l) => l.examples.some((e) => e.ilk))).toBe(false);
-    let eskiSecimTekrar = 0, ornekli = 0, baskaTur = 0, turlu = 0;
+    let eskiSecimTekrar = 0, ornekli = 0, baskaTur = 0, turlu = 0, yeniden = 0;
     for (const g of yedi.kayit.slice(1)) for (const a of tekrarlar(g.plan)) {
       const l = lexMap.get(a.kartlar[0]!)!, sp = a.tekrar!, ex = g.exSeen.get(l.id) ?? 0, goster = g.exShown.get(l.id) ?? new Set<number>();
       // eski kural (gösterim sayacındaki örnek) önceki günlerde gösterilmiş cümleye düşüyordu: bu sayaç düzeltmenin gerçekten çalıştığını gösterir
       const eski = l.examples[ex % Math.max(1, l.examples.length)];
       if (eski && g.gosterilen.has(eski.de)) eskiSecimTekrar++;
-      for (const i of sp.ornekler) { expect(goster.has(i)).toBe(false); expect(anahtar(g.gosterilen).has(toksS(l.examples[i]!.de).join(" "))).toBe(false); }
+      // PM-204: önceden gösterilmiş örnek yalnız yeniden gösterim olarak gelir: listenin hepsi gösterilmiş ve her birinin son gösterimi
+      // (kartın `exShownAt`'ı ve önceki günlerin cümle günü) en az `ornek_yeniden_gun` gün önce
+      const once = (i: number) => goster.has(i) || anahtar(g.gosterilen).has(toksS(l.examples[i]!.de).join(" "));
+      if (sp.ornekler.some(once)) {
+        yeniden++;
+        expect(sp.ornekler.every(once)).toBe(true);
+        for (const i of sp.ornekler) {
+          const t = [g.exShownAt.get(l.id)?.[String(i)], g.gosterilenTarih.get(l.examples[i]!.de)].filter((x): x is string => !!x).sort().at(-1);
+          expect(t).toBeDefined();
+          expect(gunFarki(t!, g.tarih)).toBeGreaterThanOrEqual(POLITIKA.ornek_yeniden_gun);
+        }
+      }
       if (sp.ornekler.length) ornekli++;
       for (const fi of sp.bicimler ?? []) expect(anahtar(g.gosterilen).has(toksS(boslukDoldur(l.forms[fi]!.de, l.forms[fi]!.answer)!).join(" "))).toBe(false);
       // tür: kartın plan anındaki son türünden başka (tek türlü kartlar dışında)
-      const once = g.lastQ.get(l.id);
-      if (once && availableTypes(l, sp.yol).filter((t) => t !== "own_sentence" && t !== "photo_say").length > 1) { turlu++; if (sp.tip !== once) baskaTur++; }
+      const sonTur = g.lastQ.get(l.id);
+      if (sonTur && availableTypes(l, sp.yol).filter((t) => t !== "own_sentence" && t !== "photo_say").length > 1) { turlu++; if (sp.tip !== sonTur) baskaTur++; }
     }
     expect(eskiSecimTekrar).toBeGreaterThan(0);
     expect(ornekli).toBeGreaterThan(0);
     expect(turlu).toBeGreaterThan(0);
     expect(baskaTur / turlu).toBeGreaterThanOrEqual(0.8);
-    if (process.env.PM201_DONGU) writeFileSync(process.env.PM201_DONGU, JSON.stringify({ eskiSecimTekrar, ornekli, baskaTur, turlu }));
+    if (process.env.PM201_DONGU) writeFileSync(process.env.PM201_DONGU, JSON.stringify({ eskiSecimTekrar, ornekli, baskaTur, turlu, yeniden }));
   });
   it("süre: aynı durumda günlük plan PM-201 kapalıya göre ≤ +ek_dk_max; günün bütün tekrarları ≤ tekrar_dk_max (önce/sonra tablosu)", () => {
     const tablo = yedi.kayit.map((g, i) => ({ gun: g.gun, once: once.kayit[i]!.plan.toplam_dk, sonra: g.plan.toplam_dk, ayni_durum_fark: g.plan.toplam_dk - g.kapali.toplam_dk,
@@ -336,8 +353,12 @@ function kapiTaramasi(sim: ReturnType<typeof simule>) {
   }
   return { ihlal, tekrar, uretim, bosluk, trde, kapidan, ornekli, ornekYok, halkaKart, halkaOrneksiz };
 }
-/** belirlenimci "%15 yanlış": gün ve adım numarasından karma */
-const yuzde = (oran: number) => (gun: number, n: number) => { let h = Math.imul(gun * 7919 + n * 104729, 2654435761) >>> 0; h ^= h >>> 13; return (h % 1000) / 1000 < oran; };
+/**
+ * belirlenimci "%15 yanlış": gün ve adım numarasından karma. PM-202: eski karma `h ^= h >>> 13` sonrası işaretli tamsayı veriyordu
+ * (yarısı negatif → `% 1000 < oran` hep doğru): "%15" öğrenci gerçekte adımların ≈ %58'ini, "%30" ≈ %66'sını yanlış yapıyordu.
+ * İşaretsize çevrildi; oran testle sınanır.
+ */
+const yuzde = (oran: number) => (gun: number, n: number) => { let h = Math.imul(gun * 7919 + n * 104729, 2654435761) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return (h % 1000) / 1000 < oran; };
 
 describe("#353 P0-1/P1-1: tekrar adımlarında bilgi kapısı (gerçek içerik, gerçek planlayıcı, 1.–14. gün)", () => {
   for (const [ad, yanlis] of [["hatasız", undefined], ["%15 yanlış", yuzde(0.15)]] as const) {
@@ -362,33 +383,48 @@ describe("#353 P0-1/P1-1: tekrar adımlarında bilgi kapısı (gerçek içerik, 
  * planlayıcının `planCumleleri`'nden değil. Her gün oynanan her adımın ekranda gösterdiği cümleler o günün sonunda kümeye girer;
  * cevap kartının örneği ve tekrarın boşluk cümlesi önceki günlerin kümesinde olamaz (adımın kendi plan cümlesi hariç).
  */
-function donguTaramasi(yanlis?: (gun: number, n: number) => boolean, eskiEkran = false) {
+function donguTaramasi(yanlis?: (gun: number, n: number) => boolean, eskiEkran = false, gs: typeof gunler = gunler, politika?: AkisPolitikasi) {
   const anahtarOf = (de: string) => toksS(de).join(" ");
-  const onceki = new Set<string>(), bugun = new Set<string>();
+  // cümle → son gösterildiği gün (varsayılan takvim: n. akış günü = n. takvim günü); bugünküler gün bitince yazılır
+  const sonGun = new Map<string, number>(), bugun = new Set<string>();
   let gun = 0;
-  const tekrarlanan: string[] = [];
-  const say = { tekrarKart: 0, tekrarOrneksiz: 0, halkaKart: 0, halkaOrneksiz: 0, bosluk: 0 };
-  const sim = simule({ ...(yanlis ? { yanlis } : {}), eskiEkran, izle: (d, a, e) => {
-    if (d !== gun) { for (const x of bugun) onceki.add(x); bugun.clear(); gun = d; }
+  const tekrarlanan: string[] = [], govdeTekrar: string[] = [];
+  const say = { tekrarKart: 0, tekrarOrneksiz: 0, halkaKart: 0, halkaOrneksiz: 0, bosluk: 0, yeniden: 0 };
+  const pol = politika ?? POLITIKA;
+  const sim = simule({ gunler: gs, ...(yanlis ? { yanlis } : {}), ...(politika ? { politika } : {}), eskiEkran, izle: (d, a, e) => {
+    if (d !== gun) { for (const x of bugun) sonGun.set(x, gun); bugun.clear(); gun = d; }
     const l = lexMap.get(a.kartlar[0] ?? "");
     if (e.cevapKarti) {
       const t = a.tur === "tekrar";
       if (t) { say.tekrarKart++; if (e.ornek === undefined) say.tekrarOrneksiz++; } else { say.halkaKart++; if (e.ornek === undefined) say.halkaOrneksiz++; }
     }
     if (e.bicim !== undefined) say.bosluk++;
-    const secilen = [...(e.ornek !== undefined && l ? [l.examples[e.ornek]!.de] : []), ...(e.bicim !== undefined && l ? [boslukDoldur(l.forms[e.bicim]!.de, l.forms[e.bicim]!.answer)!] : [])];
-    for (const de of secilen) if (de !== a.cumle && onceki.has(anahtarOf(de))) tekrarlanan.push(`${d} ${a.kartlar[0]} ${a.tur}: "${de}"`);
+    // soru gövdesi (phases/10 §4): tekrarın boşluk cümlesi ve halka sorusunun cümlesi önceki bir günde gösterilmiş olamaz
+    if (e.bicim !== undefined && l) { const de = boslukDoldur(l.forms[e.bicim]!.de, l.forms[e.bicim]!.answer)!; if (sonGun.has(anahtarOf(de))) tekrarlanan.push(`${d} ${a.kartlar[0]} boşluk: "${de}"`); }
+    if (a.cumle && ["tr_de", "gap", "order", "soyle", "dikte"].includes(a.tur) && sonGun.has(anahtarOf(a.cumle))) govdeTekrar.push(`${d} ${a.tur}: "${a.cumle}"`);
+    // cevap kartı örneği (başvuru, PM-204): önceki günde gösterilmişse yalnız ≥ ornek_yeniden_gun gün sonra
+    if (e.ornek !== undefined && l) {
+      const de = l.examples[e.ornek]!.de, son = sonGun.get(anahtarOf(de));
+      if (de !== a.cumle && son !== undefined) { if (d - son < pol.ornek_yeniden_gun) tekrarlanan.push(`${d} ${a.kartlar[0]} ${a.tur}: "${de}" (${d - son} gün sonra)`); else say.yeniden++; }
+    }
     for (const de of e.cumleler) bugun.add(anahtarOf(de));
   } });
-  return { tekrarlanan, ...say, anliyorum: sim.anliyorum() };
+  return { tekrarlanan, govdeTekrar, ...say, anliyorum: sim.anliyorum(), sim };
 }
 
-describe("#353 2. tur P1-2: döngüsüzlük ekran modeliyle (planCumleleri'nden bağımsız), 1.–7. gün", () => {
+const yaz = (ad: string, r: ReturnType<typeof donguTaramasi>) => {
+  if (!process.env.PM201_DONGU2) return;
+  const { sim: _sim, ...x } = r;
+  writeFileSync(`${process.env.PM201_DONGU2}-${ad}.json`, JSON.stringify({ ...x, tekrarlanan: x.tekrarlanan.slice(0, 40), tekrarSay: x.tekrarlanan.length, govdeSay: x.govdeTekrar.length }, null, 1));
+};
+describe("#353 2. tur P1-2 + PM-204: döngüsüzlük ekran modeliyle (planCumleleri'nden bağımsız), 1.–7. gün", () => {
   for (const [ad, yanlis] of [["hatasız", undefined], ["%15 yanlış", yuzde(0.15)]] as const) {
-    it(`${ad} öğrenci: önceki günlerde ekranda gösterilmiş cümle cevap kartında ya da boşlukta yeniden gösterilmez (0)`, () => {
+    it(`${ad} öğrenci: soru gövdesi (boşluk) önceki günlerde gösterilmiş cümle olmaz; cevap kartı örneği en erken ornek_yeniden_gun sonra yeniden (ihlal 0)`, () => {
       const r = donguTaramasi(yanlis);
-      if (process.env.PM201_DONGU2) writeFileSync(`${process.env.PM201_DONGU2}-${ad === "hatasız" ? "0" : "15"}.json`, JSON.stringify({ ...r, tekrarlanan: r.tekrarlanan.slice(0, 40), tekrarSay: r.tekrarlanan.length }, null, 1));
+      yaz(ad === "hatasız" ? "0" : "15", r);
       expect(r.tekrarlanan).toEqual([]);
+      // halka sorusunun kendi cümlesi önceden görülmüş olabilir (içerik; bu işten önce de vardı, PM-204 taramasında önce/sonra aynı)
+      expect(r.govdeTekrar.length).toBeLessThanOrEqual(GOVDE_ONCEKI);
       // tarama gerçekten bir şey sayıyor: tekrar ve halka cevap kartları, örnekli olanlar ve boşluk soruları var
       expect(r.tekrarKart).toBeGreaterThan(50);
       expect(r.halkaKart).toBeGreaterThan(50);
@@ -405,9 +441,142 @@ describe("#353 2. tur P1-2: döngüsüzlük ekran modeliyle (planCumleleri'nden 
     expect(goster).not.toContain("Mittwochnachmittag ist die Praxis geschlossen.");
     expect(goster).not.toContain("Die Nummer fängt mit null eins sieben eins an.");
   }, 120_000);
-  it("negatif kontrol: ekran eski kuralla (`examples[max(0, cümlenin dizini)]`) gösterseydi tarama tekrarları bulurdu (kendini doğrulamıyor)", () => {
+  it("negatif kontrol (#353 takip 4): ekran eski kuralla (`examples[max(0, cümlenin dizini)]`) gösterip gösterdiğini bildirmeseydi tarama eski açığın tamamını bulurdu", () => {
     const r = donguTaramasi(undefined, true);
-    if (process.env.PM201_DONGU2) writeFileSync(`${process.env.PM201_DONGU2}-eski.json`, JSON.stringify({ ...r, tekrarlanan: r.tekrarlanan.slice(0, 40), tekrarSay: r.tekrarlanan.length }, null, 1));
+    yaz("eski", r);
+    // eski kipte gösterilen örnek artık sonuca yazılmıyor (#353 takip 4): eski açığın tamamı — önceki günlerde gösterilmiş örneğin
+    // cevap kartında her yinelenişi (3 günden erken olan PM-204 ihlali + 3 gün sonrası) 2. tur bağımsız ölçümüyle (≥ 41) aynı düzeyde
+    expect(r.tekrarlanan.length + r.yeniden).toBeGreaterThanOrEqual(NEGATIF_TEKRAR);
     expect(r.tekrarlanan.length).toBeGreaterThan(0);
   }, 120_000);
 });
+/** #353 takip 4: eski kipte (gösterilen örnek sonuca yazılmaz) 1.–7. gün hatasız öğrencide önceden gösterilmiş örneğin yinelenmesi (ölçülen 44; 2. tur ≥ 41) */
+const NEGATIF_TEKRAR = 41;
+/** 1.–7. gün: halka sorusunun kendi cümlesi önceki günde görülmüş (içerik kaynaklı; bu işten önce de 15) */
+const GOVDE_ONCEKI = 15;
+
+/**
+ * PM-204 (D-134 önerisi): 1.–14. gün, cevap kartı (tekrar + halka Bahçe sorusu) örneksiz kaldığında neden. K(t) ve "gösterilmiş"
+ * planlayıcıdan bağımsız (ekran modeli + kendi K'sı): kartın örneklerinden gösterim kapısından geçen ve soru gövdesi olmayanlar;
+ *  - içerik: hiçbiri yok (PM-203 içerik açığı) · bugünKartı: geçenler bugünün henüz tanıtılmamış kartını kullanıyor (PM-080)
+ *  - üçGün: geçenlerin hepsi bugün ya da son `ornek_yeniden_gun` günde gösterilmiş (kuralın engeli) · ihlal: kalan her durum
+ */
+function ornekTaramasi(sim: ReturnType<typeof simule>, pol: AkisPolitikasi = POLITIKA) {
+  const anahtarOf = (de: string) => toksS(de).join(" ");
+  const sonGun = new Map<string, number>();
+  const say = { kart: 0, ornekli: 0, orneksiz: 0, icerik: 0, bugunKarti: 0, bugun: 0, ucGun: 0, dilSirasi: 0, yeniden: 0 };
+  const ihlal: string[] = [];
+  for (const g of sim.kayit) {
+    const kart = new Set(g.onceki), biten = new Set(g.biten), kaliplar: string[][] = [], bugun = new Set<string>();
+    // günün bütün ekran cümleleri (planlayıcı aynı gün başka yerde gösterilecek cümleyi cevap kartında yinelemez)
+    const gunun = new Set(g.plan.duraklar.flatMap((d) => d.adimlar).flatMap((a) => ekranModeli(a, true).cumleler).map(anahtarOf));
+    const K = () => ({ kart, biten, kaliplar });
+    const yeni = gunler14.find((x) => x.day === g.gun)!.yeni_kartlar.filter((k) => lex.has(k));
+    // bugünün henüz tanıtılmamış kartının (artikel hariç) yüzeyi cümlede mi
+    const bekler = (de: string) => { const tt = toksS(de); return yeni.some((c) => !kart.has(c) && [...(dizin.yuzey.get(c) ?? [])].some((y) => !toksS(lexMap.get(c)!.art ?? "").includes(y) && tt.includes(y))); };
+    for (const d of g.plan.duraklar) { for (const a of d.adimlar as Adim[]) {
+      if (a.tur === "tanit") for (const k of a.kartlar) kart.add(k);
+      if (a.tur === "kalip" && a.cumle) kaliplar.push(...kalipSecenekleri(a.cumle));
+      const e = ekranModeli(a, true);
+      if (e.cevapKarti) {
+        const l = lexMap.get(a.kartlar[0]!)!;
+        say.kart++;
+        const govde = new Set([a.cumle, ...(e.bicim !== undefined ? [boslukDoldur(l.forms[e.bicim]!.de, l.forms[e.bicim]!.answer)] : [])].filter(Boolean).map((x) => anahtarOf(x!)));
+        if (e.ornek !== undefined) {
+          say.ornekli++;
+          const son = sonGun.get(anahtarOf(l.examples[e.ornek]!.de));
+          if (l.examples[e.ornek]!.de !== a.cumle && son !== undefined && son < g.gun) say.yeniden++;
+        } else {
+          say.orneksiz++;
+          const gecen = l.examples.map((x) => x.de).filter((de) => !govde.has(anahtarOf(de)) && bilinmeyenler(dizin, de, K()).length <= pol.gosterim_bilinmeyen_max);
+          const serbest = gecen.filter((de) => !bekler(de));
+          const bugunsuz = serbest.filter((de) => !gunun.has(anahtarOf(de)));
+          const uygun = bugunsuz.filter((de) => { const son = sonGun.get(anahtarOf(de)); return son === undefined || g.gun - son >= pol.ornek_yeniden_gun; });
+          if (!gecen.length) say.icerik++;
+          else if (!serbest.length) say.bugunKarti++;
+          else if (!bugunsuz.length) say.bugun++;
+          else if (!uygun.length) say.ucGun++;
+          // bugün sunulan dil noktası dersiyle geçen örnek: planlayıcı adımın örneğini durak sırası kesinleşmeden seçer (güvenli yön)
+          else if (uygun.every((de) => bilinmeyenler(dizin, de, { kart, biten: g.biten, kaliplar }).length > pol.gosterim_bilinmeyen_max)) say.dilSirasi++;
+          else ihlal.push(`${g.gun} ${l.id} ${a.tur}: ${uygun.slice(0, 2).join(" | ")}`);
+        }
+      }
+      for (const de of e.cumleler) bugun.add(anahtarOf(de));
+    }
+    // dil noktası dersi durağı bitince bilinir (tablo biçimleri durağın sonundan sonra)
+    if (d.tur === "dil") for (const a of d.adimlar) if (a.ders) biten.add(a.ders.id); }
+    for (const k of bugun) sonGun.set(k, g.gun);
+  }
+  return { ...say, ihlal };
+}
+const YENIDEN_YOK: AkisPolitikasi = { ...POLITIKA, ornek_yeniden_gun: 100_000 };
+
+describe("PM-204: örnekler tükenince cevap kartı çıplak kalmaz (1.–14. gün, gerçek içerik + gerçek planlayıcı)", () => {
+  for (const [ad, yanlis] of [["hatasız", undefined], ["%15 yanlış", yuzde(0.15)]] as const) {
+    it(`${ad}: kapıdan geçen örneği olduğu hâlde örneksiz kart 0; soru gövdesi tekrarı 0; kapı ihlali 0; önce/sonra örneksiz`, () => {
+      const y = yanlis ? { yanlis } : {};
+      const sonra = ornekTaramasi(simule({ gunler: gunler14, ...y }));
+      // önce: yeniden gösterim kapalı (eski davranış), aynı ölçüyle (3 gün kuralı) sınıflanır
+      const once = ornekTaramasi(simule({ gunler: gunler14, ...y, politika: YENIDEN_YOK }));
+      const dongu0 = donguTaramasi(yanlis, false, gunler14, YENIDEN_YOK);
+      const dongu = donguTaramasi(yanlis, false, gunler14);
+      const kapi = kapiTaramasi(dongu.sim);
+      if (process.env.PM204_ORNEK) writeFileSync(`${process.env.PM204_ORNEK}-${ad === "hatasız" ? "0" : "15"}.json`, JSON.stringify({ once, sonra, dongu: { tekrarlanan: dongu.tekrarlanan, govdeTekrar: dongu.govdeTekrar, govdeOnce: dongu0.govdeTekrar, yeniden: dongu.yeniden, bosluk: dongu.bosluk,
+        tekrarKart: dongu.tekrarKart, tekrarOrneksiz: dongu.tekrarOrneksiz, halkaKart: dongu.halkaKart, halkaOrneksiz: dongu.halkaOrneksiz, onceTekrarOrneksiz: dongu0.tekrarOrneksiz, onceHalkaOrneksiz: dongu0.halkaOrneksiz }, kapiIhlal: kapi.ihlal }, null, 1));
+      expect(sonra.ihlal).toEqual([]);
+      expect(dongu.tekrarlanan).toEqual([]);
+      // halka sorusunun kendi cümlesi (içerikteki görev cümlesi) önceki günde görülmüş olabilir: bu iş öncesinden var, bu iş yenisini eklemez
+      expect(dongu.govdeTekrar.filter((x) => !dongu0.govdeTekrar.includes(x))).toEqual([]);
+      expect(dongu0.tekrarlanan).toEqual([]);
+      expect(kapi.ihlal).toEqual([]);
+      // kural gerçekten çalışıyor: yeniden gösterim var, örneksiz kart azaldı; kuralsız ("önce") taramada aynı ölçü ihlal bulur
+      expect(sonra.yeniden).toBeGreaterThan(0);
+      expect(sonra.orneksiz).toBeLessThan(once.orneksiz);
+      expect(once.ihlal.length).toBeGreaterThan(0);
+      expect(once.kart).toBe(sonra.kart);
+    }, 300_000);
+  }
+});
+
+/**
+ * PM-202 (D-133 önerisi): "anlıyorum" kart düzeyinde son `ben.pencere` (4) değerlendirmeden. Eşikler aynen (0,8 kart oranı, 0,9 doğruluk,
+ * iki ayrı gün). Öğrenciler: hatasız, %15 ve %30 yanlış (adım başına, belirlenimci karma; adımın bütün kartları yanlış).
+ */
+describe("PM-202: 'anlıyorum' son değerlendirme penceresiyle — 7/8 günlük öğrenci modeli", () => {
+  const sekizGun = [...gunler, gunVeri(8)];
+  const olc = (yanlis?: (g: number, n: number) => boolean) => ({ g7: simule({ ...(yanlis ? { yanlis } : {}) }).anliyorum(), g8: simule({ gunler: sekizGun, ...(yanlis ? { yanlis } : {}) }).anliyorum(gunler) });
+  const tablo: Record<string, { g7: boolean[]; g8: boolean[] }> = {};
+  it("karma gerçekten %15 / %30 (14 gün, 300 adım)", () => {
+    for (const o of [0.15, 0.3]) {
+      const f = yuzde(o); let c = 0;
+      for (let g = 1; g <= 14; g++) for (let n = 0; n < 300; n++) if (f(g, n)) c++;
+      expect(Math.abs(c / 4200 - o)).toBeLessThan(0.01);
+    }
+  });
+  it("hatasız: 7. gün ≥ 6/7 (değişmez), 8. gün 7/7", () => {
+    tablo.hatasiz = olc();
+    expect(tablo.hatasiz.g7.filter(Boolean).length).toBeGreaterThanOrEqual(6);
+    expect(tablo.hatasiz.g8.filter(Boolean).length).toBe(7);
+  }, 300_000);
+  it("%15 yanlış: ölçülür (kabul ≥ 5/7 8. gün; tutmazsa eşik/pencereye dokunulmaz, PM karar verir)", () => {
+    tablo.y15 = olc(yuzde(0.15));
+    expect(tablo.y15.g7.filter(Boolean).length).toBe(OLCULEN.y15[0]);
+    expect(tablo.y15.g8.filter(Boolean).length).toBe(OLCULEN.y15[1]);
+  }, 300_000);
+  it("%30 yanlış: ölçülür", () => {
+    tablo.y30 = olc(yuzde(0.3));
+    expect(tablo.y30.g7.filter(Boolean).length).toBe(OLCULEN.y30[0]);
+    expect(tablo.y30.g8.filter(Boolean).length).toBe(OLCULEN.y30[1]);
+    if (process.env.PM202_TABLO) writeFileSync(process.env.PM202_TABLO, JSON.stringify(tablo));
+  }, 300_000);
+  it("her zaman yanlış yapan öğrenci: 8 gün sonunda hiçbir kart tanınmış değil, hiçbir nokta dolmaz", () => {
+    const s = simule({ gunler: sekizGun, yanlis: () => true });
+    expect(s.anliyorum(gunler).some(Boolean)).toBe(false);
+    expect([...s.items.values()].filter((it) => tanidi(it)).length).toBe(0);
+    expect([...s.items.values()].some((it) => it.passive.n >= 4)).toBe(true);
+  }, 300_000);
+});
+/** ölçülen (7. gün, 8. gün) "anlıyorum" sayıları; pencere 4, eşikler değişmeden */
+const OLCULEN = { y15: [2, 3], y30: [1, 0] } as const;
+
+
