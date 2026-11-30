@@ -7,6 +7,7 @@
  * `policy.akis.gunler` bayrağı ve Yol/Bugün bağlaması, kart kayıtları `srs.review` (source "drill", session "akis@…"),
  * halka sonu ekranı (TARGET3b 6), mini sahne (Ders `Diyalog`), seans halkası (K9).
  */
+import { cerceveIpucu, cerceveSozluk } from "../core/ipucu.ts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Rich } from "../ui/rich.tsx";
 import { hucreDili, sikTablo, tabloBol } from "../core/tablo.ts";
@@ -14,8 +15,8 @@ import { bilinmeyenler, kalipOrtu, kalipSecenekleri, kalipToks, kumeDizini, toks
 import { loadDilNoktalari, loadFoto, loadGenelAdlar, loadResim, loadLexicon, loadM1Gun, loadTemeller, loadWorld, type FotoKayit } from "../services/content.ts";
 import { oncekiBilinen } from "../services/onceki.ts";
 import { getMeta, itemsMap, putItems, setMeta } from "../data/db.ts";
-import { review } from "../core/srs.ts";
-import { adimXpVer, bahceTamam, gunBittiYaz, soruXpVer } from "../services/ilerleme.ts";
+import { review, yakinTekrar } from "../core/srs.ts";
+import { adimXpVer, bahceTamam, gocXpVer, gunBittiYaz, soruXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { useApp } from "../state.ts";
 import { akisGunu, DIL_NOKTASI, GUN_SINAVI, KIP, planGun, SERBEST_KONUS } from "../core/akis.ts";
@@ -32,6 +33,8 @@ import { durakGecisi, halkaOzeti, ilerle, simdiki, type AdimSonucu, type AkisKay
 import { tekrarSorusu } from "../core/tekrarSoru.ts";
 import { ESLESTIR_EN_AZ, resimSecenekleri, tohumluRng } from "../core/halkaTur.ts";
 import { ikinciTurVar, ilerlemeAnahtari } from "../core/medya.ts";
+import { gocYedekAnahtar, kayitGoc, parcaPayi, planBol } from "../core/durakBol.ts";
+import { XP } from "../core/gun.ts";
 import { ResimSec } from "../ui/soru/ResimdenSec.tsx";
 import { Eslestir } from "../ui/soru/Eslestir.tsx";
 import { ActionBar, ListenButton } from "../ui/kit.tsx";
@@ -66,7 +69,7 @@ export interface DurakHedef { href: string; /** hepsi bitince durak biter (ses d
 /** Dil noktası durağının gövdesi (grammar.json / dn-HH.json biçimi; PM-092 md. 1) */
 export interface DilNoktasiVeri { h_tr: string; tr: string; table?: { head: string[]; rows: string[][] }; ex: { de: string; tr: string }[] }
 
-export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undefined; gorev: (dersId: string) => string | undefined; hatirlatma: (dersId: string, adimId: string) => { de: string; tr: string }[]; adGerekli: (a: Adim) => boolean; tablo: (dersId: string) => { baslik_tr: string; sutunlar: string[]; satirlar: string[][] } | undefined; kalipOrnek: (kalip: string, d: Durak, adimId: string) => CumleBilgi[]; yakin: (adimId: string, d: Durak) => Yakinlik; teach: (dersId: string, oge: string) => { de: string; tr: string; ipucu?: string } | undefined; hedef: (d: Durak) => DurakHedef | null; cumle: (de: string) => CumleBilgi; sahne: (satirlar: string[]) => SahneVeri | undefined; isaretli: (de: string, adimId: string) => { sozcuk: string; tr?: string }[]; vurgu: (kart: string) => string[]; drill: (dersId: string, oge: string) => Drill | undefined; kalipTr: (de: string) => string; ipucu: (sozcuk: string) => string | undefined; gordu: (sozcukler: string[]) => void;
+export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undefined; gorev: (dersId: string) => string | undefined; hatirlatma: (dersId: string, adimId: string) => { de: string; tr: string }[]; adGerekli: (a: Adim) => boolean; tablo: (dersId: string) => { baslik_tr: string; sutunlar: string[]; satirlar: string[][] } | undefined; kalipOrnek: (kalip: string, d: Durak, adimId: string) => CumleBilgi[]; yakin: (adimId: string, d: Durak) => Yakinlik; teach: (dersId: string, oge: string) => { de: string; tr: string; ipucu?: string } | undefined; hedef: (d: Durak) => DurakHedef | null; cumle: (de: string) => CumleBilgi; sahne: (satirlar: string[]) => SahneVeri | undefined; isaretli: (de: string, adimId: string) => { sozcuk: string; tr?: string }[]; vurgu: (kart: string) => string[]; drill: (dersId: string, oge: string) => Drill | undefined; kalipTr: (de: string) => string; ipucu: (sozcuk: string, cumle?: { de: string; tr: string }, basta?: boolean, konum?: number) => string | undefined; gordu: (sozcukler: string[]) => void;
   /** PM-148 serbest konuşma: günün maddesi, profil yuvaları (yalnız cihazda) ve konuşma kaydı (karar 4) */
   serbest: (oge: string) => SerbestKonus | undefined; profil: ProfilDegerleri; konustu: (adimId: string, sesli: boolean) => void; profilKaydet: (v: Hakkimda) => Promise<void>;
   /** kartın cihazdaki kaydı (tekrar adımının soru türü vadesi gelen yoldan; D-1 P0-1) */
@@ -78,7 +81,7 @@ export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, 
   /** az önce biten halka (halka sonu ekranı; TARGET3b 6) */
   const [ozet, setOzet] = useState<{ durak: Durak; kayit: AkisKaydi } | null>(null);
   const s = simdiki(kayit);
-  if (ozet) return <HalkaSonu ozet={halkaOzeti(ozet.kayit, ozet.durak)} lex={lex} sonraki={ozet.kayit.plan.duraklar[ozet.kayit.durak]} gun={{ biten: ozet.kayit.biten.length, toplam: ozet.kayit.plan.duraklar.length }}
+  if (ozet) return <HalkaSonu parca={ozet.durak.bolum} ozet={halkaOzeti(ozet.kayit, ozet.durak)} lex={lex} sonraki={ozet.kayit.plan.duraklar[ozet.kayit.durak]} gun={{ biten: ozet.kayit.biten.length, toplam: ozet.kayit.plan.duraklar.length }}
     devam={() => setOzet(null)} mola={cik} />;
   // gün bitti: çıkmaz sayfa yok — tek birincil eylem Bugün'e döner; gün sonu özeti (kurduğun cümle, yeni kelimeler) orada (#58 B3)
   if (!s) return (
@@ -160,7 +163,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
   }
   // dersin alıştırma maddesi (K8 `kaynak: "ders"`): Ders oynatıcısının bileşeniyle, aynı denetimle
   const drill = adim.ders ? baglam.drill(adim.ders.id, adim.ders.oge) : undefined;
-  if (drill && adim.tur !== "kalip" && adim.tur !== "tanit") return <div class="akis-soru"><DrillView key={adim.id} d={drill} onDone={(r) => bitir(adim.kartlar.map((kart) => ({ kart, dogru: r !== "wrong" })))} /></div>;
+  if (drill && adim.tur !== "kalip" && adim.tur !== "tanit") return <div class="akis-soru"><DrillView key={adim.id} d={drill} onDone={(r) => bitir(adim.kartlar.map((kart) => (r === "claimed" ? { kart, dogru: false, kanit: false as const } : { kart, dogru: r === "correct" })))} /></div>;
   // halka cümlesiyle çalışan adımlar (TARGET3c 1–3): cümle planlayıcının kapıdan geçirdiği cümle
   const hepsi = (ok: boolean) => bitir(adim.kartlar.map((kart) => ({ kart, dogru: ok })));
   // halka cümlesi her zaman planın kapıdan geçirdiği cümledir; Bahçe sorusuna düşülmez (inceleme #184 P0: düşünce kendi cümlesini seçiyordu)
@@ -168,7 +171,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
   if (b && (adim.tur === "tr_de" || adim.tur === "soyle" || adim.tur === "dikte"))
     return <UretAdimi key={adim.id} bilgi={b} kip={adim.tur === "dikte" || !b.tr ? "duy" : adim.tur === "soyle" ? "soyle" : "yaz"} onBitti={hepsi} />;
   if (b && adim.tur === "order")
-    return <YapbozAdimi key={adim.id} bilgi={b} tohum={tohum} ipucu={baglam.ipucu} onBitti={(ok) => { baglam.gordu(b.de.split(/\s+/)); hepsi(ok); }} />;
+    return <YapbozAdimi key={adim.id} bilgi={b} tohum={tohum} ipucu={baglam.ipucu} onBitti={(ok, notr) => { baglam.gordu(b.de.split(/\s+/)); if (notr) bitir(adim.kartlar.map((kart) => ({ kart, dogru: false, kanit: false as const }))); else hepsi(ok); }} />;
   if (b && adim.tur === "gap") {
     const l0 = kartlar[0];
     return <BoslukAdimi key={adim.id} bilgi={b} bosluk={l0 ? [l0.de, ...(l0.forms ?? []).map((f) => f.answer)] : []} formlar={l0?.forms ?? []} onBitti={hepsi} />;
@@ -279,22 +282,30 @@ export function AkisEkrani({ day }: { day: number }) {
         // K(t): dosyalı önceki gün cihazda görülenle, dosyasız gün kesin tablodan (PM-100 md. 2); dil noktaları kume dizininde (PM-092 md. 1)
         const onceki = await oncekiBilinen(day, items);
         const dizin = kumeDizini(lexemes, temel, world, genel, [...dilNoktalari.values()]);
-        let kayit = await getMeta<AkisKaydi>(akisAnahtar(day));
-        if (!kayit || kayit.surum !== 1) {
+        // PM-192 göç (`kayitGoc`, istisna fırlatmaz): bölünmemiş eski kayıt parçalı olur (biten durağın parçaları biter, yarım durak
+        // kaldığı parçadan sürer); eskiden yarım olan durağın göçle biten parçaları puan payını bir kez, tarihsiz alır (seri ve bugünkü
+        // sayaçlar değişmez). Bozuk ya da tanınmayan kayıt yazılmadan önce bir kez yedeklenir (kanıt silinmez).
+        const ham = await getMeta<unknown>(akisAnahtar(day));
+        const g = kayitGoc(ham);
+        if (g.yedek && !(await getMeta(gocYedekAnahtar(day)))) await setMeta(gocYedekAnahtar(day), ham);
+        let kayit = g.kayit;
+        if (kayit && g.yaz) await setMeta(akisAnahtar(day), kayit);
+        for (const p of g.tamamlanan) void gocXpVer(`akis:${day}:${p.id}`, parcaPayi(p, XP.adim));
+        if (!kayit) {
           const plan = planGun({ gun, dersler: new Map(temel.map((t) => [t.id, t])), dizin, items, oncekiKartlar: onceki.kartlar, dilNoktalari,
             bitenDersler: onceki.dersler, tohum: `akis:${day}`, simdi: new Date(), serbestKonus: serbestKonusAcik(),
             gorselli: new Set([...Object.keys(harita), ...Object.keys(emojiHarita)].filter((k) => k.endsWith("#kart")).map((k) => k.slice(0, -"#kart".length))) });
           if (!plan) { setV("degil"); return; }
-          kayit = yeniKayit(plan); await setMeta(akisAnahtar(day), kayit);
+          kayit = yeniKayit(planBol(plan)); await setMeta(akisAnahtar(day), kayit);
         }
         // cümle bilgisi: halka görev cümleleri (Türkçe + kabul ≥ 3) → kart örnekleri; kalıp Türkçesi: halka kalıpları → ders teach
         const cumleler = new Map<string, CumleBilgi>();
-        for (const l of lexemes) for (const e of l.examples) if (!cumleler.has(e.de)) cumleler.set(e.de, { de: e.de, tr: e.tr, accepted: [e.de] });
+        for (const l of lexemes) for (const e of l.examples) if (!cumleler.has(e.de)) cumleler.set(e.de, { de: e.de, tr: e.tr, accepted: [e.de], dinamik: true });
         // kartın biçim cümleleri: planlayıcının boşluk adımı `form.de`yi cevabıyla doldurup sorar (inceleme #184 P0)
         // iki parçalı boşluk (DENETİM-A1 P1-1): her "___" kendi parçasıyla; cihazda kalmış eski plandaki hatalı cümle de doğrusuna bağlanır
         for (const l of lexemes) for (const f of l.forms ?? []) {
           const de = boslukDoldur(f.de, f.answer); if (de === null) continue;
-          const bilgi = cumleler.get(de) ?? { de, tr: f.tr ?? "", accepted: [de] };
+          const bilgi = cumleler.get(de) ?? { de, tr: f.tr ?? "", accepted: [de], dinamik: true };
           cumleler.set(de, bilgi);
           const eski = eskiDoldurma(f.de, f.answer); if (eski !== de && !cumleler.has(eski)) cumleler.set(eski, bilgi);
         }
@@ -303,7 +314,9 @@ export function AkisEkrani({ day }: { day: number }) {
         for (const t of temel) for (const x of t.teach) kaliplar.set(x.de, x.tr);
         for (const h of gun.halkalar) for (const k of h.kaliplar ?? []) { const de = k.de.split(/\s[–—]\s/), tr = k.tr.split(/\s[–—]\s/); de.forEach((d, i) => kaliplar.set(d, tr[i] ?? k.tr)); kaliplar.set(k.de, k.tr); }
         // K10: kartsız küçük sözcüğün Türkçesi yapbozda ilk iki görüşte (sayaç cihazda)
-        const cerceve = new Map(lexemes.filter((l) => l.card === false).map((l) => [l.de.toLowerCase(), l.tr]));
+        // eş yazılışlı çerçeve sözcüğü (als, denn, sie): harita büyük/küçük harfe duyarlı, anlam cümleye göre (D-2b P1-2, #332)
+        const cerceveS = cerceveSozluk(lexemes);
+        const cerceve = cerceveS.kucuk;
         const k10 = (await getMeta<Record<string, number>>("akis:k10")) ?? {};
         const kisi = { name: profile.displayName, address: profile.address };
         const hk = await hakkimdaYukle();
@@ -442,7 +455,7 @@ export function AkisEkrani({ day }: { day: number }) {
             return bilinmeyenler(dizin, de, { kart, biten: bitenOnce(adimId), kaliplar: kaliplarK }).map((u) => ({ sozcuk: u.sozcuk, tr: u.adaylar?.map((x) => lex.get(x)?.tr).find(Boolean) }));
           },
           // K10 ipucu tek ve kısa anlam: "veya, ya da, değil mi" → "veya" (PM 7055715440 md. 8)
-          ipucu: (w) => { const k = w.toLowerCase(); const tr = cerceve.get(k); return tr && (k10[k] ?? 0) < 2 ? ilkAnlam(tr) : undefined; },
+          ipucu: (w, cumle, basta, konum) => { const k = w.toLowerCase(); return (k10[k] ?? 0) < 2 ? cerceveIpucu(cerceveS, w, cumle, basta, konum) : undefined; },
           gordu: (ws) => { for (const w of ws) { const k = w.replace(/[.,!?;:]/g, "").toLowerCase(); if (cerceve.has(k)) k10[k] = (k10[k] ?? 0) + 1; } void setMeta("akis:k10", k10); },
           serbest: (oge) => gun.serbest_konus?.find((x) => x.id === oge),
           profil: { name: kisi.name, ...hk },
@@ -475,13 +488,15 @@ export function AkisEkrani({ day }: { day: number }) {
       // XP: her doğru cevap bir kez (akış adımı + kart); tanıtım değerlendirme değildir, kart kaydına yazılmaz (Bahçe gibi; inceleme #184 P1-5, P2)
       if (r.dogru && adim?.tur !== "tanit") void soruXpVer(`akis:${day}:${r.adim}:${r.kart}`);
       if (!v.lex.has(r.kart) || adim?.tur === "tanit") continue;
+      // itiraz: kanıt yok, yalnız yakın tekrar (PM-185 P0-6)
+      if (r.kanit === false) { const it = yakinTekrar(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol }); v.items.set(r.kart, it); degisen.push(it); continue; }
       const it = review(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol, outcome: r.dogru ? "correct" : "wrong", session: `akis@${day}`, source: "drill", ctx: adim?.tur });
       v.items.set(r.kart, it); degisen.push(it);
     }
     await putItems(degisen);
     await setMeta(akisAnahtar(day), k);
     // durak bitişi bir adım XP'si (Yol/Bugün'deki adım XP'siyle aynı ölçü; seri bugünkü etkinlikten sayılır)
-    if (k.durak !== v.kayit.durak && !atla) { const biten = v.kayit.plan.duraklar[v.kayit.durak]; if (biten) void adimXpVer(`akis:${day}:${biten.id}`); }
+    if (k.durak !== v.kayit.durak && !atla) { const biten = v.kayit.plan.duraklar[v.kayit.durak]; if (biten) void adimXpVer(`akis:${day}:${biten.id}`, parcaPayi(biten, XP.adim)); }
     // AK-6 uyumluluk: biten durağın eski anahtarı (Yol, Bugün, XP, seri, gün sonu değişmeden çalışsın)
     if (eski) {
       if (eski.startsWith("m1:bahce:")) await bahceTamam(day);
@@ -518,11 +533,11 @@ function DilNoktasiAdimi({ n, onBitti }: { n: DilNoktasiVeri; onBitti: () => voi
  * D1-13 (PM-148 [ANA-T] md. 2): akış "seans" saymaz (tek seans sayacı odak süresi); günün durakları "Bugün: b/N". PM-145 md. 2:
  * "Devam et" ya da "Bugünlük yeter" (zorlamadan; çıkınca akış kaldığı yerden sürer).
  */
-function HalkaSonu({ ozet, lex, sonraki, gun, devam, mola }: { ozet: ReturnType<typeof halkaOzeti>; lex: ReadonlyMap<string, Lexeme>; sonraki?: Durak; gun: { biten: number; toplam: number }; devam: () => void; mola: () => void }) {
+function HalkaSonu({ parca, ozet, lex, sonraki, gun, devam, mola }: { parca?: Durak["bolum"]; ozet: ReturnType<typeof halkaOzeti>; lex: ReadonlyMap<string, Lexeme>; sonraki?: Durak; gun: { biten: number; toplam: number }; devam: () => void; mola: () => void }) {
   return (
     <section class="stack fade" data-test="halka-sonu">
       <div class="row" style={{ justifyContent: "center", gap: 6 }} aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <i class="akis-elmas dolu" style={{ flex: "none", width: 18 }} />)}</div>
-      <h1 style={{ textAlign: "center", margin: 0 }}>Halka tamam</h1>
+      <h1 style={{ textAlign: "center", margin: 0 }} data-test="halka-sonu-baslik">{parca && parca.no < parca.toplam ? `${parca.no}/${parca.toplam} tamam` : "Halka tamam"}</h1>
       <p class="small muted" style={{ textAlign: "center", margin: 0 }}>Her nokta bir beceri: gördün, duydun, kurdun, söyledin.</p>
       <section class="card stack" style={{ gap: 0 }} data-test="halka-sonu-liste">
         {/* dört noktanın adı sütun başlığında (PM 7055715440 md. 12) */}
@@ -605,8 +620,7 @@ export function DilNoktasiVitrin({ id }: { id: string }) {
 /** dil noktası tablosunun örnek cümle sütunu ("örnek", "örnek cevap", "örnek (Wo?)"); yoksa undefined */
 export const ornekSutunu = (head: readonly string[]) => { const i = head.findIndex((h) => /^örnek/i.test(h.trim())); return i < 0 ? undefined : i; };
 
-/** "veya, ya da, değil mi" → "veya"; parantezli açıklama atılır */
-export const ilkAnlam = (tr: string) => tr.split(/[,;/]|\s\(/)[0]!.trim() || tr.trim();
+export { ilkAnlam } from "../core/ipucu.ts";
 
 /** gösterilecek bir şeyi olmayan adım: ekran çizmeden geçer */
 function Gec({ bitir }: { bitir: () => void }) { useEffect(() => { bitir(); }, []); return null; }
@@ -618,7 +632,9 @@ const cumleYap = (t: string) => { const x = t.trim(); return x ? x[0]!.toLocaleU
 const DURAK_CUMLE: Record<string, string> = {
   ses: "Bugünün kısa ses kayıtlarını dinleyeceksin.", video: "Günün kısa videosunu izleyeceksin.",
   prova: "Bugünkü kelimelerle kısa bir konuşma yapacaksın.", okuma: "Kısa bir metin okuyup birkaç cümle yazacaksın.",
-  dil: "Bugünün dil noktasını göreceksin.", gunsonu: "Günü kısa bir sınamayla bitireceksin."
+  dil: "Bugünün dil noktasını göreceksin.",
+  // geçiş adımı yalnız boş gün sonu durağında çizilir (sınama maddesi o güne kadar öğretilenler kapısından geçmedi): sınama vaat edilmez (PM-191 md. 1)
+  gunsonu: "Bugünün durakları bitti; günü kapatabilirsin."
 };
 
 function DurakGecis({ adim, tur, baslik, dk, hedef, bitir }: { adim: Adim; tur: string; baslik: string; dk: number; hedef: DurakHedef | null; bitir: () => void }) {
@@ -627,11 +643,11 @@ function DurakGecis({ adim, tur, baslik, dk, hedef, bitir }: { adim: Adim; tur: 
       <div class="kicker icerik">Sıradaki durak</div>
       <h2 style={{ margin: 0 }}>{baslik}</h2>
       {/* PM 7055715440 md. 4: tek cümle (büyük harfle başlar, noktayla biter) ve yaklaşık süre; iç not değil */}
-      <p class="small muted" style={{ margin: 0 }} data-test="durak-cumle">{DURAK_CUMLE[tur] ?? cumleYap(adim.neden)} Yaklaşık {Math.max(1, Math.round(dk))} dakika.</p>
+      <p class="small muted" style={{ margin: 0 }} data-test="durak-cumle">{DURAK_CUMLE[tur] ?? cumleYap(adim.neden)}{tur === "gunsonu" ? "" : ` Yaklaşık ${Math.max(1, Math.round(dk))} dakika.`}</p>
       <ActionBar>
         {hedef
           ? <a class="btn primary" style={{ width: "100%" }} href={hedef.href} data-test="akis-durak-basla">Başla</a>
-          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={bitir}>Devam et</button>}
+          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={bitir}>{tur === "gunsonu" ? "Günü bitir" : "Devam et"}</button>}
         {hedef && <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-durak-gec" onClick={bitir}>Bu durağı şimdi geç</button></div>}
       </ActionBar>
     </section>

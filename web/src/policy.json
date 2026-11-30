@@ -4,11 +4,15 @@
     "a2_ilk_gun": 57,
     "a1_hafta": 8,
     "biliniyor_gun": 21,
-    "yayilim_gun": 21
+    "yayilim_gun": 21,
+    "kisayol_yakin_gun_aciklama": "#345 PM: 'Bu haftayı biliyorum' kısa yolunda yanlış ya da itirazlı maddenin kartı bu kadar gün sonra tekrara düşer (yakın tekrar).",
+    "kisayol_yakin_gun": 1
   },
   "hafta_testi": {
     "aciklama": "PR B-3: hafta sonu testinin geçme oranı (hafta kapısı aracıyla aynı, 0.8). Sonraki haftayı kilitlemez; yalnız sonuç cümlesini seçer.",
-    "gecme_orani": 0.8
+    "gecme_orani": 0.8,
+    "kisayol_aciklama": "PM: 'Bu haftayı biliyorum' kısa yolu — haftanın mevcut hafta kapısı sınavı hemen açılır; gecme_orani'nı geçerse hafta sınavla geçilmiş sayılır (sıkı: itirazlı madde doğru sayılmaz, paydadan düşmez). Günde en çok kisayol_gunluk_deneme deneme; deneme ilk cevapta sayılır. Geçemezse ceza yok; sonuç gerçek hafta sonu testi kaydına yazılmaz.",
+    "kisayol_gunluk_deneme": 2
   },
   "own_sentence": {
     "aciklama": "PM 7030294523 P0: 'Bu kelimeyle kendi cümleni kur' yalnızca üç koşul birlikte sağlanınca seçilir (öğretmeden isteme yok).",
@@ -33,6 +37,14 @@
       5,
       9
     ],
+    "durak_bolme_aciklama": "PM-192 md. 2: madde dizisi durağı (halka, dil, ısınma) en çok `durak_madde_max` madde ve hedef `durak_dk_hedef` dakika; uzun durak planlayıcıda art arda parçalara bölünür ('Ad 1/3'). Son parça `durak_parca_min` maddeden kısa kalmaz; bölme noktası bulunamazsa parça `durak_madde_esnek`e kadar esner. İçerik silinmez.",
+    "durak_madde_max": 12,
+    "durak_dk_hedef": [
+      4,
+      6
+    ],
+    "durak_parca_min": 4,
+    "durak_madde_esnek": 14,
     "seans_dk": [
       20,
       27

@@ -232,8 +232,10 @@ export function App() {
     if (!t) { kok.style.removeProperty("--bildirim-h"); return; }
     const olc = () => kok.style.setProperty("--bildirim-h", `${Math.ceil(t.getBoundingClientRect().height) + 8}px`);
     olc();
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(olc) : null; ro?.observe(t);
-    return () => ro?.disconnect();
+    // gözlemci içinden ölçü yazmak WebKit'te "ResizeObserver loop" sayfa hatası verir (KAPI toplu u): bir sonraki karede, kare başına bir kez
+    let kare = 0;
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => { if (!kare) kare = requestAnimationFrame(() => { kare = 0; olc(); }); }) : null; ro?.observe(t);
+    return () => { ro?.disconnect(); cancelAnimationFrame(kare); };
   }, [bildirim, route]);
 
   if (!authReady) return <main class="app notabs">{authSlow
@@ -279,7 +281,7 @@ export function App() {
     case "gorevler": screen = <GorevlerRota />; break;
     case "odak": screen = <OdakEkrani />; break;
     case "akis": screen = <GunKapisi key={location.hash} day={route.day}><AkisRota key={route.day} day={route.day} /></GunKapisi>; break;
-    case "hafta": screen = <HaftaTestiEkrani key={route.hafta} hafta={route.hafta} />; break;
+    case "hafta": screen = <HaftaTestiEkrani key={`${route.hafta}${route.kisayol ? "b" : ""}`} hafta={route.hafta} kisayol={route.kisayol} />; break;
     case "haftaSonuc": screen = <HaftaSonucEkrani key={route.hafta} hafta={route.hafta} />; break;
     case "sinav": screen = <GunKapisi key={location.hash} day={route.day}><SinavRota key={location.hash} day={route.day} bolum={route.bolum} /></GunKapisi>; break;
     case "haftaTekrar": screen = <HaftaTekrarEkrani key={location.hash} hafta={route.hafta} gunler={route.gunler} />; break;

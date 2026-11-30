@@ -254,7 +254,8 @@ export function LearnSection({ ctx, finish, back, setSub }: SP & { setSub: (n: p
   const next = () => setI(i + 1);
   if (st.t === "card") return <IfadeCard key={`c${i}`} c={st.c} accent={accentOf(s.domain)} onPass={(how) => { cardMs.current.push(Date.now() - stepT.current); void rec(st.c.id, st.c.kind, "passive", how === "known" ? "correct" : "hinted"); next(); }} />;
   if (st.t === "mean") return <MeaningQ key={`m${i}`} card={st.c} pool={cards} onDone={(r) => { setRecall((x) => ({ ok: x.ok + (r ? 1 : 0), n: x.n + 1 })); void rec(st.c.id, st.c.kind, "passive", r ? "correct" : "wrong"); next(); }} />;
-  return <SayQ key={`s${i}`} card={st.c} onDone={(r) => { setRecall((x) => ({ ok: x.ok + (r ? 1 : 0), n: x.n + 1 })); void rec(st.c.id, st.c.kind, "active", r ? "correct" : "wrong"); next(); }} />;
+  // itiraz ("Benim cevabım da doğru"): sayılmaz, kanıtsız yakın tekrar (PM-185 P0-6)
+  return <SayQ key={`s${i}`} card={st.c} onDone={(r, itiraz) => { if (!itiraz) setRecall((x) => ({ ok: x.ok + (r ? 1 : 0), n: x.n + 1 })); void rec(st.c.id, st.c.kind, "active", itiraz ? "itiraz" : r ? "correct" : "wrong"); next(); }} />;
 }
 
 /** İfade kartı (DESIGN §4, TARGET 2): sahne, büyük Almanca ifade, Türkçesi, büyük yuvarlak dinle + "Yavaş", gündelik dil paneli, aile çipleri; tek ana eylem "Sesli söyle". */
@@ -331,7 +332,7 @@ function IfadeCard({ c, accent, onPass }: { c: Card; accent: string; onPass: (ho
 }
 
 /** Türkçe → Almanca söyle ya da yaz */
-function SayQ({ card, onDone }: { card: Card; onDone: (ok: boolean) => void }) {
+function SayQ({ card, onDone }: { card: Card; onDone: (ok: boolean, itiraz?: boolean) => void }) {
   const grade = useGrader();
   const [v, setV] = useState<{ v: Verdict; a: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -341,7 +342,7 @@ function SayQ({ card, onDone }: { card: Card; onDone: (ok: boolean) => void }) {
     <div class="stack fade" data-test="say-q">
       <section class="card stack"><div class="kicker">Almancası ne? Söyle ya da yaz</div><div class="de-lg">{card.tr}</div></section>
       {!v && <ActionBar><AnswerField onSubmit={async (a) => { setBusy(true); const r = await grade(accepted, a, card.tr); setBusy(false); setV({ v: r, a }); }} disabled={busy} /></ActionBar>}
-      {v && <VerdictView v={v.v} answer={v.a} itemId={card.id} prompt={card.tr} accepted={accepted} onClaim={() => setClaimed(true)} onNext={() => onDone(countsAsCorrect(v.v.kind, claimed))} />}
+      {v && <VerdictView v={v.v} answer={v.a} itemId={card.id} prompt={card.tr} accepted={accepted} onClaim={() => setClaimed(true)} onNext={() => onDone(countsAsCorrect(v.v.kind) && !claimed, claimed)} />}
     </div>
   );
 }

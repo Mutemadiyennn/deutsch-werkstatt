@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from "preact/hooks";
 import { getMeta } from "../data/db.ts";
-import type { AkisKaydi } from "../core/akisKayit.ts";
+import { kayitGoc } from "../core/durakBol.ts";
 import { parseHash } from "../state.ts";
 import { akisaDonus } from "../services/gezinme.ts";
 
@@ -13,7 +13,7 @@ export function useGunIzi(): { sira: number; toplam: number } | null {
   useEffect(() => {
     const r = parseHash(akisaDonus(""));
     if (r.name !== "akis") return;
-    void getMeta<AkisKaydi>(`akis:${r.day}`).then((k) => { if (k?.plan?.duraklar?.length) setIz({ sira: Math.min(k.durak + 1, k.plan.duraklar.length), toplam: k.plan.duraklar.length }); });
+    void getMeta<unknown>(`akis:${r.day}`).then((h) => { const k = kayitGoc(h).kayit; if (k) setIz({ sira: Math.min(k.durak + 1, k.plan.duraklar.length), toplam: k.plan.duraklar.length }); });
   }, []);
   return iz;
 }

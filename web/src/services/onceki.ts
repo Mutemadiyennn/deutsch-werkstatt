@@ -6,7 +6,7 @@
  */
 import type { LearnerItem } from "@dw/shared";
 import { getMeta } from "../data/db.ts";
-import type { AkisKaydi } from "../core/akisKayit.ts";
+import { kayitGoc } from "../core/durakBol.ts";
 import { akisAnahtar } from "../core/akisKayit.ts";
 import { akisDersBitti, oncekiKume, type OncekiKume } from "../core/onceki.ts";
 import { loadIndex, loadKesin, loadM1Gun } from "./content.ts";
@@ -24,12 +24,13 @@ export async function oncekiBilinen(day: number, items: ReadonlyMap<string, Lear
   const hepsi = hepsiOynandi();
   const biten: string[] = [];
   // PM-114 B: atlanan günün dosyası yüklenmez (A2'den başlayan öğrencinin 57. günü 56 dosya indirmez); kesin tablo + kartlar
-  const { atlanan } = await gecilenGunler(idx.m1.map((g) => g.day)).catch(() => ({ atlanan: new Set<number>() }));
+  // sınavla geçilen gün (#345) atlanan gibi: dosyası yüklenmez, kartları kesin tablodan bilinir
+  const { atlanan } = await gecilenGunler(idx.m1.map((g) => g.day)).then((x) => ({ atlanan: new Set([...x.atlanan, ...x.sinavla]) })).catch(() => ({ atlanan: new Set<number>() }));
   for (const g of dosyali) {
     if (atlanan.has(g.day)) continue;
     try {
       const d = await loadM1Gun(g.day);
-      const akis = await getMeta<AkisKaydi>(akisAnahtar(g.day));
+      const akis = kayitGoc(await getMeta<unknown>(akisAnahtar(g.day))).kayit;   // PM-192: göçlü ve güvenli (bozuk kayıt patlatmaz)
       for (const id of d.dersler) if (hepsi || (await dersBitti(id)) || (akis && akisDersBitti(akis, id))) biten.push(id);
     } catch { /* gün yüklenemedi: dersleri bilinmez sayılır */ }
   }

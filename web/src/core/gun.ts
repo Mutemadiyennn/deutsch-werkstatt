@@ -18,7 +18,10 @@ export interface Adim { seans: SeansNo; tur: "bahce" | "ders" | "medya" | "prova
   /** akış gününde düğümün durakları akışta bitti (✓ gösterimi; günün bitişini değiştirmez; PM-148 [ANA-T] md. 2, DENETİM-1 P1-4) */
   akisTamam?: boolean }
 /** `akis`: bayraklı günde akış bitmeden "BAŞLA" bu adrese gider (akış durakları sırayla açar; öğrenci simülasyonu P1-1) */
-export interface GunDurum { day: number; title_tr: string; adimlar: Adim[]; bitti: boolean; akis?: string; /** PM-114 B: başlangıçtan önceki, bitmemiş gün (yolda geçilmiş sayılır, "tamam" değil) */ atlandi?: boolean;
+export interface GunDurum { day: number; title_tr: string; adimlar: Adim[]; bitti: boolean; akis?: string;
+  /** akış gününün gün sonu durağı (PM-191 md. 1 kararı): "tamam" yapıldı; "bekliyor" yapılmadı (eski kuralla kapanmış günde isteğe bağlı telafi) */
+  gunSonu?: "tamam" | "bekliyor"; /** PM-114 B: başlangıçtan önceki, bitmemiş gün (yolda geçilmiş sayılır, "tamam" değil) */ atlandi?: boolean;
+  /** #345: "Bu haftayı biliyorum" ile sınavla geçilen, gerçekten bitmemiş gün (yolda geçilmiş sayılır; tik değil, ayrı işaret) */ sinavla?: boolean;
   /** akış gününde öğrencinin akıştaki yeri (BAŞLA bu düğümde durur, akışı açar; PM-148 [ANA-T] md. 2, DENETİM-1 P1-5) */
   akisKonum?: AkisKonum }
 /** Akış kaydının Bugün/Yol için özeti (cihazdaki `akis:<gün>`; plan bütünüyle yüklenmez, durakların kimliği ve türü yeter) */
@@ -116,11 +119,20 @@ export function gunAdimlari(g: Gun, ilr: Ilerleme, temelBasliklari: Record<strin
   // prova, okuma ve medya kendi ekranlarında kalır: akışta "şimdi geç" denen durağa Yol'dan yine ulaşılır (inceleme #184 P1-2)
   const akis = akisGunu;
   if (akis) for (const x of a) if (x.tur === "bahce") x.href = `#/akis/${g.day}`;
-  // gün, hazır olan bütün adımlar bitince biter (hazırlanmakta olan adım öğrenciyi bekletmez)
-  const bitti = !!ilr.gunBitti?.has(g.day) || a.filter((x) => x.hazir).every((x) => x.bitti);
+  // gün, hazır olan bütün adımlar bitince biter (hazırlanmakta olan adım öğrenciyi bekletmez).
+  // PM-191 md. 1 kararı: akış gününde GÜN, GÜN SONU DURAĞI YAPILMADAN KAPANMAZ (son ara durak bitince BAŞLA gün sonuna gelir).
+  // Göç: eski kuralla kapanmış gün (`m1:gun:<g>` yazılmış) kapalı kalır; gün sonu "bekliyor" (isteğe bağlı telafi, akışı engellemez).
+  const gs = akisGunu ? gunSonuDurumu(g.day, ilr) : undefined;
+  const bitti = !!ilr.gunBitti?.has(g.day) || (a.filter((x) => x.hazir).every((x) => x.bitti) && gs !== "bekliyor");
   if (akis) { akisIsaretle(g, a, ilr); akisSirasi(g, a, ilr); }
   const konum = akis && !bitti ? akisKonumu(g, a, ilr) : undefined;
-  return { day: g.day, title_tr: isaretsiz(g.title_tr), adimlar: a, bitti, ...(akis && !bitti ? { akis: `#/akis/${g.day}`, ...(konum ? { akisKonum: konum } : {}) } : {}) };
+  return { day: g.day, title_tr: isaretsiz(g.title_tr), adimlar: a, bitti, ...(gs ? { gunSonu: gs } : {}), ...(akis && !bitti ? { akis: `#/akis/${g.day}`, ...(konum ? { akisKonum: konum } : {}) } : {}) };
+}
+/** Akış kaydında gün sonu durağı bitti mi; kayıt ya da gün sonu durağı yoksa bilinmez (undefined: eski kural) */
+export function gunSonuDurumu(day: number, ilr: Ilerleme): "tamam" | "bekliyor" | undefined {
+  const o = ilr.akisOzet?.get(day); if (!o) return undefined;
+  const d = o.duraklar.find((x) => x.tur === "gunsonu"); if (!d) return undefined;
+  return o.biten.includes(d.id) ? "tamam" : "bekliyor";
 }
 
 /**
@@ -130,7 +142,7 @@ export function gunAdimlari(g: Gun, ilr: Ilerleme, temelBasliklari: Record<strin
 export function durakDugumleri(day: number, d: AkisOzet["duraklar"][number], a: readonly Adim[]): string[] {
   if (d.tur === "halka" || d.tur === "isinma") return [`bahce:${day}`];
   if (d.tur === "dil") {
-    const ders = d.eski_anahtar?.startsWith("ders:") ? d.eski_anahtar.slice(5) : d.id.replace(/^dil:/, "").replace(/:[12]$/, "");
+    const ders = d.eski_anahtar?.startsWith("ders:") ? d.eski_anahtar.slice(5) : d.id.replace(/^dil:/, "").replace(/\/\d+$/, "").replace(/:[12]$/, "");   // PM-192 parça: dil:<id>[:2]/<n>
     return a.some((x) => x.id === ders) ? [ders] : [];
   }
   if (d.tur === "ses") return a.filter((x) => x.tur === "medya" && x.alt === "ses").map((x) => x.id);
@@ -250,8 +262,10 @@ export function haftaBitti(hafta: number, days: number[], gunBitti: ReadonlySet<
   return g.length > 0 && g.every((d) => gunBitti.has(d));
 }
 /** Yolda yüklenmemiş günün yerine geçen özet (önceki hafta: bitti; sonraki hafta: kilitli). Adımı yoktur.
- *  `atlandi` (PM-114 B): başlangıçtan önceki bitmemiş gün yolda geçilmiş sayılır (`bitti`), ekranda "atlandı" yazar. */
-export const gunOzeti = (day: number, title_tr: string, bitti: boolean, atlandi = false): GunDurum => ({ day, title_tr: isaretsiz(title_tr), adimlar: [], bitti: bitti || atlandi, ...(atlandi ? { atlandi } : {}) });
+ *  `atlandi` (PM-114 B): başlangıçtan önceki bitmemiş gün yolda geçilmiş sayılır (`bitti`), ekranda "atlandı" yazar.
+ *  `sinavla` (#345): sınavla geçilen bitmemiş gün de yolda geçilmiş sayılır, ekranda "sınavla geçildi" yazar (gerçek bitiş önce gelir). */
+export const gunOzeti = (day: number, title_tr: string, bitti: boolean, atlandi = false, sinavla = false): GunDurum => ({ day, title_tr: isaretsiz(title_tr), adimlar: [], bitti: bitti || atlandi || sinavla,
+  ...(!bitti && sinavla ? { sinavla: true } : atlandi ? { atlandi } : {}) });
 /** Haftalara böl: her haftanın günleri ve durumu (`simdi`: şimdiki günün haftası) */
 export function haftalara<T extends { day: number; durum: "bitti" | "simdi" | "kilitli" }>(gunler: T[]): { hafta: number; gunler: T[]; durum: "bitti" | "simdi" | "kilitli" }[] {
   const m = new Map<number, T[]>();
@@ -283,6 +297,8 @@ export function xpEkle(x: XpKayit, n: number, now = new Date()): XpKayit {
   const g = yerelGun(now);
   return { toplam: x.toplam + n, gunler: { ...x.gunler, [g]: (x.gunler[g] ?? 0) + n } };
 }
+/** Göç payı (PM-192): tarihsiz — yalnız toplam; günlük puan ve seri değişmez (bkz. `gocXpVer`) */
+export const xpGocEkle = (x: XpKayit, n: number): XpKayit => ({ ...x, toplam: x.toplam + n });
 /** Seri: bugünden (bugün henüz çalışılmadıysa dünden) geriye kesintisiz çalışılan gün sayısı */
 export function seri(x: XpKayit, now = new Date()): number {
   const aktif = (g: string) => (x.gunler[g] ?? 0) > 0 || !!x.dondurulan?.includes(g);

@@ -237,6 +237,20 @@ export function kelimeGruplari(t: string, enCok = 3): string[] {
   return out;
 }
 export const GRUP_ARA_MS = 350;
+/** Kabuk yolunda tek çağrının en uzun metni (harf); normal hızda ≈ 14 sn */
+export const PARCA_EN_COK = 200;
+/** Cümle sınırlarında (. ! ?) böler; sınırı aşan uzun cümle virgüllerden, o da yetmezse sözcük sınırından bölünür */
+export function cumleParcalari(t: string, enCok = PARCA_EN_COK): string[] {
+  const out: string[] = []; let c: string[] = [];
+  const bitir = () => { if (c.length) out.push(c.join(" ")); c = []; };
+  for (const k of t.split(/\s+/).filter(Boolean)) {
+    c.push(k);
+    const uzun = c.join(" ").length;
+    if ((/[!?]$/.test(k) || (k.endsWith(".") && !NOKTA_SINIR_DEGIL.test(k))) || (uzun >= enCok * 0.6 && /[,;:]$/.test(k)) || uzun >= enCok) bitir();
+  }
+  bitir();
+  return out;
+}
 /**
  * PM 7061304527, 7061337043: kabukta (AVSpeechSynthesizer; eklenti rate × 0,5 gönderir) yerel hız 0,30'un altında premium
  * seslerde doyuyor; üç kademe cihazda ayırt edilmiyordu. Kabuk yolunda kademeyi duraklar ayırır: Biraz yavaş yalnız noktalamada,
@@ -334,9 +348,12 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
   if (lang === "de" && !kesin) speed = ilkHiz(text, speed);
   const yt = sesYolu() === "yerel" ? yerelTts() : undefined;
   if (!yt) speechSynthesis.cancel();
+  // konuşma kimliği beklemeden önce alınır: tanıma kapanırken gelen durdurma bu konuşmayı da iptal eder (inceleme #335 P2)
   const iptalNo = ++konusmaNo;
   // yavaşın gerçek hızı: düğmenin istediği oran (dugmeHizi) ya da seçili kademe
   const yr = speed === "slow" ? (oran ?? RATE.slow) : RATE[speed];
+  // açık kalmış tanıma oturumu seslendirmeyi susturur (PM P0-8)
+  if (yt && sttYolu() === "yerel" && !listening) { await tanimaKapat(); if (iptalNo !== konusmaNo) return; }
   for (const seg of splitForSpeech(text, lang)) {
     const de = seg.lang === "de";
     const av = de && atama?.ses ? sesBul(atama.ses) : undefined;
@@ -348,7 +365,8 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
       if (y) v = y; else gruplu = true;
     }
     // kabuk yolunda yavaş her zaman kademenin planıyla (YAVAS_PLAN): aynı ses, duraklar
-    const plan = yt && de && speed === "slow" ? yavasOkuma(seg.text, yr) : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
+    // kabukta yavaş olmayan hızda da uzun metin cümle cümle (inceleme #335 3. tur): hiçbir tek çağrı ~20 sn'yi geçmez, her parça bitişi ilerleme olayıdır
+    const plan = yt && de && speed === "slow" ? yavasOkuma(seg.text, yr) : yt ? { parcalar: cumleParcalari(seg.text), araMs: 0 } : { parcalar: gruplu ? kelimeGruplari(seg.text) : [seg.text], araMs: GRUP_ARA_MS };
     const parcalar = plan.parcalar;
     for (let i = 0; i < parcalar.length; i++) {
       if (iptalNo !== konusmaNo) return;
@@ -358,7 +376,7 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
         if (iptalNo !== konusmaNo) return;
       }
       const dil = de ? "de-DE" : "tr-TR", hiz = de ? yr : 1, perde = de && atama ? atama.pitch : undefined;
-      if (yt) await soyleYerel(yt, parcalar[i]!, dil, v, hiz, perde);
+      if (yt) { if (await soyleYerel(yt, parcalar[i]!, dil, v, hiz, perde)) ilerle(); }
       else await soyle(parcalar[i]!, dil, v, hiz, perde);
     }
   }
@@ -371,11 +389,52 @@ async function soyleYerel(yt: YerelTts, text: string, lang: string, v: SpeechSyn
   const sira = (v as unknown as { sira?: number } | undefined)?.sira;
   const isaret = Symbol("tts"); yerelAktif.add(isaret);
   // eklenti bitişi bildirmezse de akış kilitlenmez: web yoluyla aynı güvenlik zaman aşımı (inceleme #164 P2)
-  const sure = Math.min(30000, 1500 + (text.length * 120) / Math.min(1, rate));
+  // tek kural (inceleme #335 3. tur): her yerel çağrının sınırı da beklenen süre × 2 + 4 sn (metin uzunluğu ve hızdan)
+  const sure = 2 * ((text.length * MS_HARF) / Math.min(1, rate)) + 4000;
   try {
     const konus = yt.speak({ text, lang, rate, pitch: pitch ?? 1, volume: 1, ...(sira !== undefined ? { voice: sira } : {}), category: "playback", queueStrategy: 0 }).then(() => true, () => false);
     return await Promise.race([konus, new Promise<boolean>((r) => setTimeout(() => r(false), sure))]);
   } finally { yerelAktif.delete(isaret); }
+}
+/**
+ * PM P0-8 / inceleme #335 P1-1 (PM kararı): Dinle düğmesinin gözcüsü. Sabit 8 sn yok: sınır = beklenen süre × 2 + 4 sn; beklenen süre
+ * speak'in gerçekten kullanacağı hızdan (ilk dinlemede başlangıç Yavaş ise yavaş) ve durak planından. Çalma ilerledikçe (tarayıcıda
+ * başlangıç/sözcük/bitiş olayı, kabukta parça bitişi) sınır yenilenir. Sınır dolarsa çalma durdurulur: hiç ilerleme olayı gelmediyse
+ * "calinamadi", geldiyse yalnız düğme sıfırlanır ("sifirlandi"). Başka bir çalma ya da durdurma gelirse gözcü bırakır ("durdu").
+ */
+const ilerlemeDinle = new Set<() => void>();
+const ilerle = () => { for (const f of ilerlemeDinle) f(); };
+export const MS_HARF = 70;
+export function beklenenSureMs(text: string, speed: Speed = "normal", kesin = false, oran?: number): number {
+  const t = sesMetni(text);
+  const s: Speed = !kesin && speed === "normal" && baslangic === "slow" && !calindi.has(t.trim()) ? "slow" : speed;
+  // yavaşın gerçek hızı: düğmenin oranı (dugmeHizi, D-129) ya da seçili kademe
+  const r = s === "slow" ? Math.min(oran ?? RATE.slow, RATE.slow) : RATE[s];
+  const plan = s === "slow" ? yavasParcalar(t, RATE.slow) : { parcalar: [t], araMs: 0 };
+  // tarayıcı yolunda yavaşlamayan seste gruplu okuma: en kötü durumda her sözcük arası bir durak
+  const duraklar = s === "slow" ? Math.max(plan.parcalar.length - 1, t.split(/\s+/).length - 1) * Math.max(plan.araMs, GRUP_ARA_MS) : 0;
+  return 2 * ((t.length * MS_HARF) / Math.min(1, r) + duraklar) + 4000;
+}
+export type GozcuSonuc = "bitti" | "calinamadi" | "sifirlandi" | "durdu";
+export function gozcuyleCal(text: string, speed: Speed = "normal", kim?: string | Atama, sinir?: number, kesin = false, oran?: number): Promise<GozcuSonuc> {
+  const sn = sinir ?? beklenenSureMs(text, speed, kesin, oran);
+  return new Promise<GozcuSonuc>((res) => {
+    let ilerledi = false, bitti = false, t: ReturnType<typeof setTimeout> | undefined;
+    const kapat = (x: GozcuSonuc) => { if (bitti) return; bitti = true; clearTimeout(t); ilerlemeDinle.delete(f); res(x); };
+    const kur = () => { clearTimeout(t); t = setTimeout(() => { if (konusmaNo !== no) return kapat("durdu"); stopSpeaking(); kapat(ilerledi ? "sifirlandi" : "calinamadi"); }, sn); };
+    // KAPI toplu t: WebKit konuşma olaylarını eşzamanlı yayar (cancel → süren sözün end'i, speak → yeni sözün start'ı), yani f
+    // speak() dönmeden çağrılabilir. `no` o an henüz yok (eskiden const: TDZ, "Cannot access before initialization"); speak'in
+    // kimliği öncekinin bir fazlasıdır: arttırmadan önceki olay (eski sözün iptali) sayılmaz, sonraki (yeni sözün başlangıcı) sayılır.
+    const once = konusmaNo;
+    let no: number | undefined;
+    const f = () => { if (konusmaNo !== (no ?? once + 1)) return; ilerledi = true; kur(); };
+    ilerlemeDinle.add(f);
+    const p = speak(text, "de", speed, kesin, kim, undefined, oran);
+    no = konusmaNo;   // speak kimliğini ilk await'ten önce alır
+    kur();
+    // parça güvenliği (soyleYerel) asılı parçayı bırakınca speak biter: hiçbir parça çalmadıysa yine "calinamadi"
+    void p.then(() => kapat(konusmaNo !== no ? "durdu" : ilerledi ? "bitti" : "calinamadi"), () => kapat("calinamadi"));
+  });
 }
 /** `speak` ya da `stopSpeaking` yeniden çağrılınca süren gruplu okuma kesilir */
 let konusmaNo = 0;
@@ -389,7 +448,8 @@ function soyle(text: string, lang: string, v: SpeechSynthesisVoice | undefined, 
     speakingN++;
     let fin = false;
     const done = () => { if (fin) return; fin = true; speakingN = Math.max(0, speakingN - 1); res(); };
-    u.onend = done; u.onerror = done;
+    u.onend = () => { ilerle(); done(); }; u.onerror = done;
+    u.onstart = ilerle; u.onboundary = ilerle;
     speechSynthesis.speak(u);
     // bazı tarayıcılar onend göndermez: güvenlik zaman aşımı (yavaşta süre uzar)
     setTimeout(done, Math.min(30000, 1500 + (text.length * 120) / Math.min(1, rate)));
@@ -433,6 +493,11 @@ export const STT_HATA_TR: Record<SttHata, string> = {
 /** Öğrenciye görünen metin; "diger"de ham metin de yazılır (ekran görüntüsüyle iletilebilsin; PM-137 md. 1) */
 export const sttHataMetni = (e: unknown) => { const t = sttHataTuru(e); return t === "diger" ? `${STT_HATA_TR.diger} (Kod: ${hamHata(e).slice(0, 100)})` : STT_HATA_TR[t]; };
 
+/** Kabukta açık kalmış konuşma tanımayı kapatır (seslendirmeden önce ve tanıma bitince; PM P0-8). Eski eklentide sessizce geçer. */
+async function tanimaKapat(N: any = NATIVE_SR()): Promise<void> {
+  if (!N?.stop) return;
+  try { const d = await N.isListening?.(); if (d && d.listening === false) return; await N.stop(); } catch { /* eklenti yok ya da eski */ }
+}
 /** Almanca konuşma tanıma: olası metinleri döndürür (en iyi ilk). Desteklenmiyorsa hata fırlatır; arayüz yazarak cevaba geçer. */
 export function listenOnce(lang = "de-DE", maxMs = 9000): { result: Promise<string[]>; stop: () => void } {
   if (sttYolu() === "yerel") {
@@ -459,7 +524,12 @@ export function listenOnce(lang = "de-DE", maxMs = 9000): { result: Promise<stri
         try {
           const r: any = await Promise.race([bas, sure]);
           return ((r && r.matches) || []) as string[];
-        } finally { clearTimeout(zaman); }
+        } finally {
+          clearTimeout(zaman);
+          // PM P0-8: eklenti ilk sonuçta çözülür ama ses motoru ve playAndRecord oturumu açık kalır; açık kalınca sonraki seslendirme
+          // duyulmuyordu. Sonuç ya da hata gelir gelmez tanıma durdurulur ve bitişi beklenir.
+          await tanimaKapat(N);
+        }
       } catch (e) { taniYaz("hata", `${new Date().toISOString().slice(5, 16)} UTC yerel: ${hamHata(e)}`); throw e; } finally { listening = false; }
     })();
     return { result, stop: () => { try { N.stop?.(); } catch {} } };

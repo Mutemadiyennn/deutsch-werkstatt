@@ -61,3 +61,22 @@ describe("akış kaydı (AK-6, AK-10 4. adım iskeleti)", () => {
     expect(halkaOzeti(k, t.duraklar[0]!)).toEqual([{ kart: "lx:a", kip: { gor: true, duy: true, kur: false, soyle: false } }]);
   });
 });
+
+describe("PM-191 md. 1 kararı: boş gün sonu durağı kalmaz — 5 maddelik kısa tekrar, o gün yanlış yapılanlar önce", () => {
+  const T = (id: string, kartlar: string[]): Adim => ({ id, tur: "tanit", kip: "gor", kartlar, kaynak: "halka", sn: 10, neden: "" });
+  const D = (id: string, tur: Durak["tur"], adimlar: Adim[]): Durak => ({ id, tur, seans: 1, title_tr: id, tahmini_dk: 3, adimlar, neden: "" });
+  const p: GunPlani = { gun: 1, surum: 1, tohum: "t", toplam_dk: 20, neden: [], gevseme: [], duraklar: [
+    D("h1", "halka", [T("h1:1", ["lx:a", "lx:b", "lx:c"]), T("h1:2", ["lx:d", "lx:e", "lx:f"])]), D("gs", "gunsonu", [])] };
+  it("yanlışlar önce, en çok 5; gün sonunun kendi cevabı sırayı değiştirmez", () => {
+    let k = yeniKayit(p);
+    k = ilerle(k, [{ kart: "lx:e", dogru: false }]).kayit;
+    k = ilerle(k, [{ kart: "lx:a", dogru: true }]).kayit;
+    const a = durakAdimlari(k, p.duraklar[1]!);
+    expect(a.map((x) => x.kartlar[0])).toEqual(["lx:e", "lx:a", "lx:b", "lx:c", "lx:d"]);
+    expect(a.every((x) => x.id.startsWith("gs:tekrar"))).toBe(true);
+    while (simdiki(k) && simdiki(k)!.durak.tur !== "gunsonu") k = ilerle(k, []).kayit;   // halkanın kalanı (geri adımı dahil) geçilir
+    expect(simdiki(k)!.adim.id).toBe("gs:tekrar0");
+    const k2 = ilerle(k, [{ kart: "lx:e", dogru: false }]).kayit;   // gün sonunun ilk adımında yanlış
+    expect(durakAdimlari(k2, p.duraklar[1]!).map((x) => x.kartlar[0])).toEqual(["lx:e", "lx:a", "lx:b", "lx:c", "lx:d"]);
+  });
+});

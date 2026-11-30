@@ -332,6 +332,8 @@ html { scroll-padding-top: calc(var(--safe-top) + 96px); }
 /* klavye açıkken eylem çubuğu akışa döner: iOS odaklanan alanı kendisi görünür kaydırır, alan ve düğme klavyenin üstünde kalır */
 body.kb .actionbar { position: static; padding: 8px 0 0; background: none; }
 body.kb .app.hasbar { --actionbar-h: 0px !important; }
+/* P0-9 md. 4: klavye açıkken formu görünür alana kaydırmak için altta yer (Safari / resize yok yolu) */
+body.kb .app { padding-bottom: 60vh; }
 
 /* ---------- v1 görünüm dili: renkli kahraman kartlar, istatistik kutuları, renk tonlu bölüm kartları ---------- */
 .chiprow { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -674,6 +676,8 @@ a.dugum:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--vurgu-koy
 /* açık (henüz yapılmamış) düğüm: kart zemininde vurgu renkli simge ve halka (simge ≥ 3:1, inceleme #104 P1-1) */
 .dugum-yer.acik .dugum { background: var(--vurgu-acik, var(--card)); color: var(--vurgu-yazi); box-shadow: 0 0 0 3px var(--vurgu) inset, 0 7px 0 var(--vurgu-koyu); }
 .dugum-yer.bitti .dugum { background: var(--vurgu); }
+/* PM-191 md. 1: eski kuralla kapanmış günün yapılmamış gün sonu — tamam görünmez (yeşil yok), dokunulur telafi */
+.dugum-yer.bitti.gs-bekliyor .dugum { background: var(--card); color: var(--vurgu); box-shadow: 0 7px 0 var(--line); outline: 3px dashed var(--vurgu); outline-offset: -3px; }
 .dugum-onay { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--vurgu-koyu); color: #fff; box-shadow: 0 0 0 2px var(--card); }
 .dugum-ad { margin-top: 13px; max-width: min(220px, 58vw); color: var(--muted); font-weight: 700; text-align: center; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .dugum-yer.simdi .dugum-ad { color: var(--ink); }
@@ -945,7 +949,8 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .konusan-ad i { width: 9px; height: 9px; }
 .bubble.me .konusan-ad { color: rgba(255, 255, 255, 0.9); }
 /* PM-137 md. 3: satır içi mikrofon düğmesinin hata kutusu iki kenara bağlı (sağdan taşmaz) */
-.mic-hata-in { position: absolute; left: 16px; right: 16px; margin-top: 60px; }
+/* P0-9: mikrofon uyarısı akışta, yer kaplayan not; hiçbir giriş alanını ya da düğmeyi örtmez */
+.mic-not { position: static; margin: 0; }
 .tanilama { margin-top: 12px; } .tanilama p { margin: 8px 0 0; overflow-wrap: anywhere; }
 
 /* ---------- Kurs kipi (K-02): Ben → Kursum, Bugün'de hat satırı ---------- */
@@ -964,3 +969,20 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .hat-degis { display: flex; align-items: center; gap: 12px; min-height: 56px; width: 100%; padding: 10px 14px; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 18px; cursor: pointer; }
 .hat-degis .grow > span { display: block; color: var(--muted); font-size: 0.85rem; }
 .bant-alti { margin: 10px 0 4px; }
+
+/* PM "Bu haftayı biliyorum" kısa yolu: küçük ikincil bağlantı (birincil eylem BAŞLA kalır) */
+.kisayol-satir { margin: 0; text-align: center; }
+.kisayol-bag { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* #345 P1-1: sınavla geçilen hafta/gün — dolu tik değil, çerçeveli işaret (gerçek bitişten ayrı durum) */
+.sinavla-isaret { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 2px dashed var(--vurgu, var(--accent)); border-radius: 50%; color: var(--vurgu, var(--accent)); flex: none; }
+/* #345 PM görünüm kararı: sınavla geçilen gün satırı — satırın tamamı dokunulur, Rehber küçük ikincil simge */
+.gun-sinavla { gap: 8px; flex-wrap: nowrap; }
+.gun-sinavla .gun-ac { display: flex; align-items: center; gap: 12px; min-height: 52px; min-width: 0; color: inherit; text-decoration: none; }
+.gun-sinavla .gun-metin { display: flex; flex-direction: column; min-width: 0; }
+.gun-sinavla .gun-baslik { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.rehber-ikon { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; color: var(--muted); }
+/* kısa yol sonucu: büyük başlık, tek cümle, simgeli iki satır */
+.kisayol-sonuc h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; }
+.kisayol-sonuc .kisayol-sayi { font-size: 1.25rem; margin: 8px 0 0; }
+.kisayol-satirlar { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kisayol-satirlar li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
