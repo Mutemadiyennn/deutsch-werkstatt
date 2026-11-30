@@ -4,8 +4,8 @@
  * Gün bitişi (`m1:gun:<g>`), XP ve seri buradan YAZILMAZ: atlanan gün "tamam" değildir.
  */
 import type { ContentIndex, Drill } from "@dw/shared";
-import { db, getMeta, itemsMap, putItems, setMeta } from "../data/db.ts";
-import { atlananlar, biliniyorKart, dokunulmamis, etkinBaslangic, gecilenler, hemenTekrar, maddeKartlari, SEVIYE} from "../core/seviye.ts";
+import { db, delMeta, getMeta, itemsMap, metaPrefix, putItems, setMeta } from "../data/db.ts";
+import { atlananlar, biliniyorKart, dokunulmamis, etkinBaslangic, gecilenler, hemenTekrar, maddeKartlari, sinavlaGunler, yakinTekrar, SEVIYE } from "../core/seviye.ts";
 import { gunBitisleri } from "./ilerleme.ts";
 import { loadKesin } from "./content.ts";
 
@@ -16,11 +16,22 @@ export async function baslangicOku(): Promise<number> {
   return v && Number.isInteger(v.gun) && v.gun >= 1 ? v.gun : 1;
 }
 
-/** Gün kilidi ve plan için: biten, atlanan ve geçilen (biten ∪ atlanan) günler */
-export async function gecilenGunler(days: readonly number[]): Promise<{ bitenler: Set<number>; atlanan: Set<number>; gecilen: Set<number>; bas: number }> {
+const SINAVLA = "m1:sinavla:";
+/** "Bu haftayı biliyorum" ile sınavla geçilen ve gerçekten bitmemiş günler */
+export async function sinavlaOku(bitenler?: ReadonlySet<number>): Promise<Set<number>> {
+  const [k, b] = await Promise.all([metaPrefix<unknown>(SINAVLA), bitenler ? Promise.resolve(bitenler) : gunBitisleri()]);
+  return sinavlaGunler(k.map((x) => Number(x.key.slice(SINAVLA.length))).filter((n) => Number.isInteger(n)), b);
+}
+
+/**
+ * Gün kilidi ve plan için: biten, atlanan, sınavla geçilen ve geçilen (biten ∪ atlanan ∪ sınavla) günler. Sınavla geçilen gün
+ * atlanan sayılmaz (ayrı durum; #345 P1-1); ikisi de "tamam" değildir: gün sayacı, seri ve hafta sonu testi yalnız gerçek bitişten.
+ */
+export async function gecilenGunler(days: readonly number[]): Promise<{ bitenler: Set<number>; atlanan: Set<number>; sinavla: Set<number>; gecilen: Set<number>; bas: number }> {
   const [bitenler, bas] = await Promise.all([gunBitisleri(), baslangicOku()]);
-  const atlanan = atlananlar(days, bas, bitenler);
-  return { bitenler, atlanan, gecilen: gecilenler(bitenler, atlanan), bas: etkinBaslangic(days, bas) };
+  const sinavla = await sinavlaOku(bitenler);
+  const atlanan = new Set([...atlananlar(days, bas, bitenler)].filter((d) => !sinavla.has(d)));
+  return { bitenler, atlanan, sinavla, gecilen: gecilenler(bitenler, new Set([...atlanan, ...sinavla])), bas: etkinBaslangic(days, bas) };
 }
 
 /** Günlerin kartları: dosyalı gün indeksten, dosyasız gün kesin tablodan */
@@ -62,30 +73,79 @@ export async function baslangicYaz(gun: number, index: ContentIndex, yanlisMadde
 }
 
 /**
- * PM "Bu haftayı biliyorum" kısa yolu: hafta kapısı sınavı eşiği geçilince haftanın bitmemiş günleri "sınavla geçildi" olur.
- * Gün bitişi (`m1:gun:<g>`) yazılır (gün kilidi ve hafta tamam bununla), ayrıca `m1:sinavla:<g>` (Yol'da "sınavla geçildi").
- * Günlerin kartları cihazda kaydı yoksa "biliniyor" diye girer (seyrek tekrar; atlanan günlerle aynı kural); kaydı olan kart değişmez.
- * XP ve seri yazılmaz (gerçekten yapılmayan iş için puan yok, PM-188 ilke 6).
+ * PM "Bu haftayı biliyorum" kısa yolu (#345): eşik geçilince haftanın bitmemiş günleri "sınavla geçildi" olur (`m1:sinavla:<g>`).
+ * Gün bitişi (`m1:gun:<g>`), XP ve seri YAZILMAZ: gün sayacına, seriye ve "tamamlanan gün"e girmez; gün kilidi ve plan sınavla
+ * geçilen günü geçilmiş sayar (`gecilenGunler`). Öğrenci o günü yine açıp gerçekten yapabilir (yapınca normal tik).
+ * Kartlar: cihazda kaydı yoksa "biliniyor" (seyrek tekrar, `kaynak: "sinavla"`: sonradan seviye tespiti silmez); yanlış ya da itirazlı
+ * maddenin kartları yakın tekrara (ertesi gün; kaydı olan kartın kanıt sayacı değişmez). Kaydı olan, maddede geçmeyen kart değişmez.
  */
-export async function haftaSinavlaGec(hafta: number, index: ContentIndex, haftaOf: (g: number) => number): Promise<number[]> {
+export async function haftaSinavlaGec(hafta: number, index: ContentIndex, haftaOf: (g: number) => number, zayifMaddeler: readonly Drill[] = []): Promise<number[]> {
   const bitenler = await gunBitisleri();
   const gunler = index.m1.map((g) => g.day).filter((d) => haftaOf(d) === hafta && !bitenler.has(d));
   const kartlar = await gunKartlari(index, gunler);
   const now = new Date();
   const varolan = await itemsMap(kartlar);
-  await putItems(kartlar.filter((k) => !varolan.has(k)).map((k) => biliniyorKart(k, now)));
-  for (const d of gunler) { await setMeta(`m1:sinavla:${d}`, now.toISOString()); await setMeta(`m1:gun:${d}`, now.toISOString()); }
+  const zayif = new Set(zayifMaddeler.flatMap((d) => maddeKartlari(d, kartlar)));
+  const yeni = kartlar.filter((k) => !varolan.has(k) && !zayif.has(k)).map((k) => biliniyorKart(k, now, "sinavla"));
+  const yakin = [...zayif].map((k) => yakinTekrar(varolan.get(k) ?? biliniyorKart(k, now, "sinavla"), now));
+  await putItems([...yeni, ...yakin]);
+  for (const d of gunler) await setMeta(`${SINAVLA}${d}`, now.toISOString());
   return gunler;
 }
-/** Kısa yol deneme sayacı: bugünkü deneme sayısı (yerel tarih) */
+
+/* ---------- Kısa yol denemesi: hak sayacı, kaldığı yer, ayrı sonuç (gerçek hafta sonu testi kaydına yazılmaz; #345 P1-2) ---------- */
 const denemeAnahtari = (hafta: number) => `kisayol:hafta:${hafta}`;
+const konumAnahtari = (hafta: number) => `kisayol:konum:${hafta}`;
+const sonucAnahtari = (hafta: number) => `kisayol:sonuc:${hafta}`;
 const bugunStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-export async function kisayolDenemeOku(hafta: number): Promise<number> {
+/** Bugünkü deneme sayısı (yerel tarih) */
+export async function kisayolDenemeOku(hafta: number, now = new Date()): Promise<number> {
   const v = await getMeta<{ gun: string; n: number }>(denemeAnahtari(hafta));
-  return v && v.gun === bugunStr() ? v.n : 0;
+  return v && v.gun === bugunStr(now) ? v.n : 0;
 }
-export async function kisayolDenemeYaz(hafta: number): Promise<number> {
-  const n = (await kisayolDenemeOku(hafta)) + 1;
-  await setMeta(denemeAnahtari(hafta), { gun: bugunStr(), n });
+/** Deneme ilk cevapta sayılır (ekran açılınca değil: yeniden yükleme, çıkış ve "Tekrar dene" hak yemez) */
+export async function kisayolDenemeYaz(hafta: number, now = new Date()): Promise<number> {
+  const n = (await kisayolDenemeOku(hafta, now)) + 1;
+  await setMeta(denemeAnahtari(hafta), { gun: bugunStr(now), n });
   return n;
+}
+/** Süren deneme: ilk cevaptan sonra çıkılırsa deneme kullanılmış sayılır ve kaldığı maddeden sürer */
+export interface KisayolKonum { q: number; dogru: number; yanlis: string[]; itiraz: string[] }
+export const kisayolKonumOku = async (hafta: number) => {
+  const v = await getMeta<KisayolKonum>(konumAnahtari(hafta));
+  return v && Number.isInteger(v.q) && v.q >= 0 && Array.isArray(v.yanlis) && Array.isArray(v.itiraz) ? v : null;
+};
+export const kisayolKonumYaz = (hafta: number, k: KisayolKonum) => setMeta(konumAnahtari(hafta), k);
+export const kisayolKonumSil = (hafta: number) => delMeta(konumAnahtari(hafta));
+/** Hak geri verilir: sonuç yerel depoya yazılamadıysa deneme sayılmaz (#345 T2) */
+export async function kisayolDenemeGeriAl(hafta: number, now = new Date()): Promise<void> {
+  const n = await kisayolDenemeOku(hafta, now);
+  if (n > 0) await setMeta(denemeAnahtari(hafta), { gun: bugunStr(now), n: n - 1 });
+}
+/**
+ * Kısa yol sonucu ayrı anahtarda (Yol ve hafta sonu testi bunu okumaz). Geçişte ÖNCE bu kayıt yazılır (`uygulandi: false`,
+ * zayıf maddelerin kimlikleri), sonra günler ve kartlar (`haftaSinavlaGec`), en son `uygulandi: true` (#345 T2): arada uygulama
+ * kapanırsa ya da yazım yarım kalırsa geçiş kaybolmaz, bir sonraki açılışta `kisayolBekleyenleriUygula` tamamlar.
+ */
+export interface KisayolSonuc { dogru: number; toplam: number; gecti: boolean; zayif?: string[]; uygulandi?: boolean; at: string }
+export const kisayolSonucYaz = (hafta: number, dogru: number, toplam: number, gecti: boolean, zayif: string[] = []) =>
+  setMeta(sonucAnahtari(hafta), { dogru, toplam, gecti, zayif, uygulandi: !gecti, at: new Date().toISOString() } satisfies KisayolSonuc);
+export async function kisayolUygulandi(hafta: number): Promise<void> {
+  const v = await getMeta<KisayolSonuc>(sonucAnahtari(hafta));
+  if (v) await setMeta(sonucAnahtari(hafta), { ...v, uygulandi: true });
+}
+/** Yazılmış ama uygulanmamış geçişleri tamamlar (açılışta, plan kurulmadan önce). Döner: tamamlanan haftalar */
+export async function kisayolBekleyenleriUygula(index: ContentIndex, haftaOf: (g: number) => number, maddeler: (hafta: number) => Promise<readonly Drill[]>): Promise<number[]> {
+  const out: number[] = [];
+  for (const { key, value: v } of await metaPrefix<KisayolSonuc>("kisayol:sonuc:")) {
+    if (!v?.gecti || v.uygulandi) continue;
+    const h = Number(key.slice("kisayol:sonuc:".length));
+    if (!Number.isInteger(h)) continue;
+    const z = new Set(v.zayif ?? []);
+    const zayif = z.size ? (await maddeler(h).catch(() => [] as readonly Drill[])).filter((d) => z.has(d.id)) : [];
+    await haftaSinavlaGec(h, index, haftaOf, zayif);
+    await kisayolUygulandi(h);
+    out.push(h);
+  }
+  return out;
 }

@@ -75,7 +75,9 @@ function GardenTur({ day, again }: { day?: number; again: () => void }) {
       // yeni kart sırası: önce M1 gününün yeni kartları (A5b), sonra K1 derin kartlar sıklık sırasıyla
       const k1 = lexemes.filter((l) => l.tier === "K1" && isCard(l)).sort((a, b) => (a.freqRank ?? 9e9) - (b.freqRank ?? 9e9)).map((l) => l.id);
       // PM-114 B: atlanan günlerin kartları "biliniyor" diye cihazda; o günlerin dosyaları yüklenmez (A2'nin 57. günü 56 dosya indirmez)
-      const atl = day ? (await gecilenGunler((await loadIndex()).m1.map((g) => g.day)).catch(() => null))?.atlanan ?? new Set<number>() : new Set<number>();
+      // sınavla geçilen gün (#345) atlanan gibi: kartları "biliniyor" girdi, boş tur Bahçe'yi bitmiş saymaz
+      const gc = day ? await gecilenGunler((await loadIndex()).m1.map((g) => g.day)).catch(() => null) : null;
+      const atl = gc ? new Set([...gc.atlanan, ...gc.sinavla]) : new Set<number>();
       const gunler = day ? await Promise.all(Array.from({ length: day }, (_, k) => (atl.has(k + 1) ? Promise.resolve(null) : loadM1Gun(k + 1).catch(() => null)))) : [];
       const gunKartlari = [...new Set(gunler.flatMap((g) => g?.yeni_kartlar ?? []))].filter((id) => lex.has(id) && isCard(lex.get(id)!));
       const kalan = gunKartlari.filter((id) => !items.has(id));

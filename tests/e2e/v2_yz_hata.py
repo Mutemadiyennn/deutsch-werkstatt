@@ -262,7 +262,8 @@ def equiv_check(ctx, durum):
     pg = sayfa(ctx, srv)
     pg.goto(f"http://127.0.0.1:{PORT}/#/scenario/{SC}/build"); pg.wait_for_selector("[data-test=item-count]")
     def cevapla():
-        if not pg.locator("[data-test=answer]").count(): pg.click("text=Yaz / söyle")
+        # #344: mikrofonsuz (WebKit) kip düğmesi "Yaz"; mikrofonla "Yaz / söyle"
+        if not pg.locator("[data-test=answer]").count(): pg.locator(".seg button", has_text=re.compile(r"^Yaz( / söyle)?$")).click()
         pg.fill("[data-test=answer]", "Ich will einen Termin machen."); pg.click("[data-test=submit]")
     cevapla()
     dt = bekle_secenek(pg, "[data-test=verdict]", ad, 12.0)
@@ -301,7 +302,8 @@ def tespit_denetim(ctx):
         pg.wait_for_selector("[data-test=feedback], button.opt[data-opt], [data-chip], [data-test=answer], [data-test=overall]")
         if pg.locator("[data-test=overall]").count(): break
         if not pg.locator("[data-test=feedback]").count():
-            konusma = pg.locator("text=Almanca söyle").count() > 0
+            # konuşma maddesi: başlık mikrofon varsa "Almanca söyle", yoksa "Almanca yaz" (#344 başlık–yönerge)
+            konusma = pg.locator(".kicker", has_text=re.compile(r"^Almanca (söyle|yaz)$")).count() > 0
             if konusma and pg.locator("[data-test=answer]").count():
                 pg.fill("[data-test=answer]", "Ich habe einen Termin"); pg.locator("form button[type=submit]").click()
             else: pg.click("[data-test=dunno]")

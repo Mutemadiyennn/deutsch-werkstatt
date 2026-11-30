@@ -37,14 +37,26 @@ const karma = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h =
  * n/ok/durable/firstAt yazılmaz (Ben'deki noktalar ve günlük yeni kart sayısı uydurma dolmaz); `kaynak: "atlandi"` geri dönüşte
  * dokunulmamış kartı ayırır. Üretim yolu, ilk doğru tanımadan sonra Bahçe'nin olağan kuralıyla açılır.
  */
-export function biliniyorKart(id: string, now = new Date()): LearnerItem {
+export function biliniyorKart(id: string, now = new Date(), kaynak: "atlandi" | "sinavla" = "atlandi"): LearnerItem {
   const it = emptyItem(id, "lexeme");
   const gun = SEVIYE.biliniyor_gun + (karma(id) % Math.max(1, SEVIYE.yayilim_gun));
   const fs = biliniyorFsrs(now, gun);
   it.passive = { ...it.passive, due: fs.due, fsrs: fs };
-  it.kaynak = "atlandi";
+  it.kaynak = kaynak;
   return it;
 }
+/** Kısa yolda yanlış ya da itirazlı maddenin kartı yakın tekrara: ertesi gün vadeli (kanıt sayacı değişmez; PM #345) */
+export function yakinTekrar(it: LearnerItem, now = new Date()): LearnerItem {
+  const fs = biliniyorFsrs(now, SEVIYE.kisayol_yakin_gun);
+  return { ...it, passive: { ...it.passive, due: fs.due, fsrs: { ...(it.passive.fsrs ?? fs), due: fs.due } } };
+}
+/**
+ * "Bu haftayı biliyorum" kısa yolunda geçme (PM #345): SIKI ölçüt — itiraz edilen madde doğru sayılmaz ve paydadan düşmez
+ * (kısa yol "biliyorum" iddiasıdır). Normal hafta sonu testinde #334 kuralı (payda düşer) aynen kalır.
+ */
+export const kisayolGecti = (dogru: number, toplam: number, oran: number) => toplam > 0 && dogru / toplam >= oran;
+/** Sınavla geçilen gün: `m1:sinavla:<g>` kaydı olan ve gerçekten bitmemiş gün (gerçekten yapılınca normal tik) */
+export const sinavlaGunler = (kayitli: Iterable<number>, gunBitti: ReadonlySet<number>) => new Set([...kayitli].filter((d) => !gunBitti.has(d)));
 /** Yoklamada yanlış yapılan maddenin kartı hemen tekrara düşer (tanıma yolu şimdi vadeli; kanıt sayacı değişmez) */
 export function hemenTekrar(it: LearnerItem, now = new Date()): LearnerItem {
   const fs = biliniyorFsrs(now, 0);

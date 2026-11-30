@@ -830,10 +830,8 @@ html:has(.actionbar) .toast { bottom: calc(var(--tabbar-h) + var(--safe-bottom) 
 .kk-baslik { white-space: nowrap; hyphens: none; -webkit-hyphens: none; overflow: hidden; }
 .kelime-kare { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; align-items: start; }
 .kelime-kare .kk-sol > * + * { margin-top: 8px; }
-/* görsel sağ sütunda; atıf satırı ızgaranın altında tam genişlikte tek satır (figure kutusu açılır) */
-.kelime-kare figure { display: contents; }
-.kelime-kare figure img { grid-column: 2; grid-row: 1; }
-.kelime-kare figcaption { grid-column: 1 / -1; grid-row: 2; margin-top: -4px; }
+/* görsel sağ sütunda (atıf satırı yok: Kaynaklar'da; inceleme #351 P2-3: yer ayrılır, figure kutusu sağ sütunun kendisi) */
+.kelime-kare figure { grid-column: 2; grid-row: 1; }
 /* kare düzende kart içi aralık biraz sıkı (yalnızca sığmayan uzun kartlar) */
 section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 
@@ -968,6 +966,19 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 /* PM "Bu haftayı biliyorum" kısa yolu: küçük ikincil bağlantı (birincil eylem BAŞLA kalır) */
 .kisayol-satir { margin: 0; text-align: center; }
 .kisayol-bag { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* #345 P1-1: sınavla geçilen hafta/gün — dolu tik değil, çerçeveli işaret (gerçek bitişten ayrı durum) */
+.sinavla-isaret { display: inline-grid; place-items: center; width: 24px; height: 24px; border: 2px dashed var(--vurgu, var(--accent)); border-radius: 50%; color: var(--vurgu, var(--accent)); flex: none; }
+/* #345 PM görünüm kararı: sınavla geçilen gün satırı — satırın tamamı dokunulur, Rehber küçük ikincil simge */
+.gun-sinavla { gap: 8px; flex-wrap: nowrap; }
+.gun-sinavla .gun-ac { display: flex; align-items: center; gap: 12px; min-height: 52px; min-width: 0; color: inherit; text-decoration: none; }
+.gun-sinavla .gun-metin { display: flex; flex-direction: column; min-width: 0; }
+.gun-sinavla .gun-baslik { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: none; }
+.rehber-ikon { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; color: var(--muted); }
+/* kısa yol sonucu: büyük başlık, tek cümle, simgeli iki satır */
+.kisayol-sonuc h1 { font-size: 1.75rem; line-height: 1.2; margin: 0; }
+.kisayol-sonuc .kisayol-sayi { font-size: 1.25rem; margin: 8px 0 0; }
+.kisayol-satirlar { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.kisayol-satirlar li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 
 /* ---------- Aşama A tasarım temeli (A0; PM-198, D-131; hedef docs/v2/design/TARGET4) ----------
    Yalnız ekleme: var olan değişkenlerin değeri değişmez. Yeni adlar kökte. Adı eskiyle aynı olup taslakta değeri değişen
@@ -1074,16 +1085,32 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .bilmiyorum-satir .ikincil-eylem { align-self: center; }
 /* G-11: Almanca tablo hücresi dinleme düğmesi; satır kartı (üstte anahtar, altta söyleyişler) */
 .tablo-kap { width: 100%; max-width: 100%; }
-.tablo-dinle { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.tablo-dinle > span { text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
-.tablo-dinle > .ic, .tablo-dinle > svg { display: inline-block; vertical-align: -2px; margin-left: 4px; color: var(--accent); }
+/* PM 7268208867 md. 2: alt çizgi yok; simge son sözcüğe yapışık (nowrap), dokunma alanı ≥ 44 × 44 pt (satır yüksekliği + dolgu) */
+.tablo-dinle { display: inline-block; min-height: 44px; min-width: 44px; padding: 10px 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.5; text-align: left; text-decoration: none; cursor: pointer; }
+.tablo-dinle-son { white-space: nowrap; }
+.tablo-dinle .ic, .tablo-dinle svg { display: inline-block; vertical-align: -2px; margin-left: 4px; color: var(--accent); }
 .akis-tablo-t td { padding-top: 0; padding-bottom: 0; height: 44px; vertical-align: middle; }
 .akis-tablo-t tr.alt td { padding-bottom: 4px; }
 .tablo-kartlar { gap: 8px; }
 .tablo-kart { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
 .tablo-anahtar { font-weight: 800; font-size: 1.1rem; }
-.tablo-soyleyis { display: grid; grid-template-columns: minmax(88px, 36%) 1fr; align-items: baseline; gap: 10px; }
-.tablo-soyleyis.ornek { grid-template-columns: 1fr; gap: 0; }
+/* PM 7268208867 md. 1: kartta etiket değerin üstünde (dar sütunda "Vedalaş|ma" bölünüyordu); etiket ve değer tam genişlikte */
+.tablo-soyleyis { display: flex; flex-direction: column; gap: 0; }
 .tablo-kart { gap: 4px; }
 /* Y1-4: ekranda tek birincil düğme — açık/kapalı düğme (0,75×) seçiliyken birincil gibi boyanmaz, çerçeveyle ayrılır */
 .btn.secili { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+/* inceleme #351 P2-3: fotoğrafın yeri önceden ayrılır ama boş gri kutu görünmez (saydam); görsel yüklenince yumuşakça belirir */
+.foto-yer { background: transparent; }
+.foto-img { opacity: 0; transition: opacity 220ms ease-out; }
+.foto-img.yuklu { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .foto-img { transition: none; } }
+/* inceleme #351 P1-1: tabloda Almanca sözcük ortadan bölünmez. [lang="de"] { overflow-wrap: anywhere } düğmede ve içindeki metinde
+   yeniden devreye girip en küçük içerik genişliğini tek harfe indiriyordu (tablo hiç taşmıyor, karta dönülmüyordu). Sığmayan tablo karta döner. */
+.akis-tablo-t [lang], .akis-tablo-t .tablo-dinle, .akis-tablo-t .tablo-dinle span { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+/* P2-11: kart düzeni tanım listesi */
+.tablo-dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.tablo-dl dt, .tablo-dl dd { margin: 0; }
+/* hiçbir dilde sözcük içi bölünme yok (PM 7268208867 md. 1): .card { overflow-wrap: anywhere } kart düzeninin içinde geçersiz; etiket de değer de */
+.tablo-kart, .tablo-kart * { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+.tablo-kart .sigmaz, .tablo-kart .sigmaz * { overflow-wrap: break-word; }
+.tablo-kart .tablo-dinle { max-width: 100%; }
