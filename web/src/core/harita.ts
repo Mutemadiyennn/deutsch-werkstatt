@@ -83,8 +83,9 @@ export function dugumEtiketi(n: HaritaDugum): { ad: string; alt: string } {
     const bas = DURAK_KISA[n.durak.tur] ?? TUR_KISA[a.tur];
     const ad = n.durak.bolum && n.durak.bolum.toplam > 1 ? `${bas} ${n.durak.bolum.no}/${n.durak.bolum.toplam}` : bas;
     const dk = Math.max(1, Math.round(n.durak.tahmini_dk * (1 - n.oran)));
-    const alt = n.durum === "yarim" ? `${dk} dk kaldı` : n.durum === "etkin" ? `${dk} dk` : n.durak.title_tr;
-    return { ad, alt: alt === ad ? "" : alt };
+    // parçanın adı planda "Ad 2/3" biçiminde; kesir etiketin ilk satırında, alt satırda yinelenmez
+    const alt = n.durum === "yarim" ? `${dk} dk kaldı` : n.durum === "etkin" ? `${dk} dk` : n.durak.title_tr.replace(/ \d+\/\d+$/, "");
+    return { ad, alt: alt === ad || alt === bas ? "" : alt };
   }
   const ad = a.tur === "medya" && a.alt === "video" ? "İzle" : TUR_KISA[a.tur];
   return { ad, alt: a.title_tr === ad ? "" : a.title_tr };

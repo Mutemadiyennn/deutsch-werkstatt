@@ -36,6 +36,7 @@ export interface YolSatiri {
 export interface YanSahne { kim: string; soz?: string; nesne?: SimgeAd }
 
 const UST = 60;
+const BALON_EK = 40;
 
 /**
  * Yol yerleşimi (G5-1/2): satırlar zikzakta (`KAYMA`), arkada çizgi (tamamlanan kısım dolu ton, kalan gri kesik), Brezi etkin
@@ -52,9 +53,12 @@ export function HaritaYolu({ satirlar, brezi, sahne, baslangic = 0, test }: { sa
     const r = new ResizeObserver(olc); r.observe(el); return () => r.disconnect();
   }, []);
   const kay = satirlar.map((_, i) => KAYMA[(i + baslangic) % KAYMA.length]!);
-  const yuk = UST + satirlar.length * SATIR;
+  // balonlu satırın üstünde ek boşluk: "Başla"/"Devam et" balonu üstteki etiketi örtmez (hedef G5-1: 142 px)
+  const ust: number[] = [];
+  satirlar.forEach((s, i) => ust.push(i === 0 ? UST : ust[i - 1]! + SATIR + (s.balon ? BALON_EK : 0)));
+  const yuk = (ust[ust.length - 1] ?? 0) + SATIR;
   const x = (i: number) => w / 2 + kay[i]!;
-  const y = (i: number) => UST + i * SATIR + 33;
+  const y = (i: number) => ust[i]! + 33;
   const bitti = (g: YolGorsel) => g === "tamam" || g === "altin" || g === "sandik-acik";
   let yol = "";
   const cizgiler: JSX.Element[] = [];
@@ -72,7 +76,7 @@ export function HaritaYolu({ satirlar, brezi, sahne, baslangic = 0, test }: { sa
     const k = kay[bSatir]!, sag = k < 0;
     const alan = sag ? w / 2 - k - 44 : w / 2 + k - 44;
     const boy = 72, soz = Math.max(90, Math.min(150, alan - boy - 6));
-    const st: Record<string, string> = { top: `${UST + bSatir * SATIR - 4}px` };
+    const st: Record<string, string> = { top: `${ust[bSatir]! - 4}px` };
     if (sag) st.left = `${w / 2 + k + 42}px`; else st.right = `${w - (w / 2 + k - 42)}px`;
     breziEl = (
       <div class={`hr-brezi ${sag ? "sag" : "sol"}`} style={st} data-test="harita-brezi" data-yan={sag ? "sag" : "sol"}>
@@ -85,14 +89,14 @@ export function HaritaYolu({ satirlar, brezi, sahne, baslangic = 0, test }: { sa
       <svg class="hr-cizgi" width={w} height={yuk} aria-hidden="true">{cizgiler}</svg>
       {sYer && sahne && (
         <li class={`hr-sahne ${sYer.yan}`} aria-hidden="true" data-test="yan-sahne" data-kim={sahne.kim}
-          style={{ top: `${UST + sYer.satir * SATIR + SATIR / 2 - 40}px`, ...(sYer.yan === "sol" ? { left: "4px" } : { right: "4px" }) }}>
+          style={{ top: `${(ust[sYer.satir]! + ust[sYer.satir + 1]!) / 2 - 33}px`, ...(sYer.yan === "sol" ? { left: "4px" } : { right: "4px" }) }}>
           <KarakterYuzu kim={sahne.kim} boy={96} hal="gulumsuyor" susle />
           {sahne.nesne && <span class="hr-sahne-nesne"><Simge ad={sahne.nesne} boy={26} /></span>}
           {sahne.soz && <p class="hr-sahne-soz" lang="de">{sahne.soz}</p>}
         </li>)}
       {breziEl && <li style={{ display: "contents" }}>{breziEl}</li>}
       {satirlar.map((s, i) => (
-        <li key={s.anahtar} class={`hr-yer ${s.gorsel}`} style={{ top: `${UST + i * SATIR}px`, left: `calc(50% + ${kay[i]}px)` }} data-gorsel={s.gorsel} {...(s.li ?? {})}>
+        <li key={s.anahtar} class={`hr-yer ${s.gorsel}`} style={{ top: `${ust[i]}px`, left: `calc(50% + ${kay[i]}px)` }} data-gorsel={s.gorsel} {...(s.li ?? {})}>
           {s.balon && <span class={`hr-balon${s.balon.ac ? " ac" : ""}`} aria-hidden="true">{s.balon.metin}</span>}
           {s.dugum}
           <span class="hr-etiket"><b>{s.ad}</b>{s.alt && <span>{s.alt}</span>}</span>

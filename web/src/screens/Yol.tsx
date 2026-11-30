@@ -270,7 +270,7 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
           const ac = async () => { if (await yolSandigiAc(g.day, k)) setAcik(new Set([...acik, anahtar])); };
           const gorsel: YolGorsel = sd === "acik" ? "sandik-acik" : sd === "hazir" ? "sandik" : "sandik-gelmemis";
           void adimSirasi;
-          satirlar.push({ anahtar: `sandik:${anahtar}`, gorsel, ad: "Sandık", alt: sd === "acik" ? `${YOL_SANDIK_XP} puan alındı` : sd === "hazir" ? "Açılmaya hazır" : "Önceki duraklardan sonra",
+          satirlar.push({ anahtar: `sandik:${anahtar}`, gorsel, ad: "Sandık", alt: sd === "acik" ? `${YOL_SANDIK_XP} puan alındı` : sd === "hazir" ? "Açılmaya hazır" : "Duraklardan sonra",
             ...(sd === "hazir" ? { balon: { metin: "Aç", ac: true } } : {}),
             dugum: sd === "hazir"
               ? <button type="button" class={`hr-dugum ${gorsel}`} onClick={() => void ac()} aria-label={`Sandığı aç: ${YOL_SANDIK_XP} puan`}><Simge ad="sandik" boy={30} /></button>

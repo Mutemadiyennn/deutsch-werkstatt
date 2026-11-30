@@ -55,7 +55,7 @@ a.hr-dugum:active, button.hr-dugum:active { transform: translateY(5px); }
 .hr-etiket { position: relative; z-index: 2; margin-top: 12px; width: 156px; text-align: center; pointer-events: none; }
 .hr-etiket b, .hr-etiket span { display: table; margin: 0 auto; max-width: 156px; background: var(--papier); padding: 0 6px; border-radius: 6px; }
 .hr-etiket b { font: 700 14px/1.25 var(--font-display, inherit); color: var(--ink); }
-.hr-etiket span { font-size: 12.5px; line-height: 1.3; color: var(--muted); margin-top: 1px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.hr-etiket span { font-size: 12.5px; line-height: 1.3; color: var(--muted); margin-top: 1px; width: fit-content; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .hr-yer.gelmemis .hr-etiket b, .hr-yer.sandik-gelmemis .hr-etiket b { color: var(--muted); }
 .hr-balon { position: absolute; z-index: 4; top: -52px; left: 50%; transform: translateX(-50%); min-width: 100px; height: 36px; padding: 0 14px; border-radius: 12px; background: var(--card); color: var(--ton-ink); font: 800 15px var(--font-display, inherit); display: grid; place-items: center; white-space: nowrap; box-shadow: var(--golge-2), inset 0 0 0 2px var(--ton); pointer-events: none; }
 .hr-balon::after { content: ""; position: absolute; bottom: -7px; left: 50%; margin-left: -7px; width: 14px; height: 14px; background: var(--card); transform: rotate(45deg); box-shadow: 2px 2px 0 0 var(--ton); }
@@ -133,6 +133,8 @@ a.hr-hap::before { content: ""; position: absolute; inset: -7px -4px; }
 @keyframes hr-ds-gir { from { transform: translateY(24px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .hr-ds-giris { animation: none; } .hr-dugum { transition: none; } a.hr-dugum:active, button.hr-dugum:active { transform: none; } }
 /* Bugün ve Yol düz zemin (hedef: ışıltısız --paper) */
-body:has(.hr-bugun), body:has(.hr-yolsayfa) { background: var(--paper); }
+body:has(.hr-bugun), body:has(.hr-yolsayfa), body:has(.hr-ds) { background: #F6F7FB; }
+:root[data-theme="dark"] body:has(.hr-bugun), :root[data-theme="dark"] body:has(.hr-yolsayfa), :root[data-theme="dark"] body:has(.hr-ds) { background: #0B1424; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:has(.hr-bugun), :root:not([data-theme="light"]) body:has(.hr-yolsayfa), :root:not([data-theme="light"]) body:has(.hr-ds) { background: #0B1424; } }
 .hr-sahne-soz { white-space: nowrap; max-width: none; }
 .hr-sar { display: contents; }
