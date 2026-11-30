@@ -16,7 +16,7 @@ import { tekrarAdresi, tekrarMaddeleri, zayiflar } from "../core/haftaTesti.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { loadHaftaTesti, loadM1Gun, type HaftaTesti } from "../services/content.ts";
 import { gunBitisleri, haftaSonOku, haftaSonucYaz, type HaftaSon } from "../services/ilerleme.ts";
-import { gecilenGunler } from "../services/seviye.ts";
+import { gecilenGunler, haftaSinavlaGec, kisayolDenemeOku, kisayolDenemeYaz } from "../services/seviye.ts";
 import { tespitBekliyor } from "../services/tespit.ts";
 import { kursAyarOku } from "../services/kurs.ts";
 import { kursGunuAcik } from "../core/kurs.ts";
@@ -128,9 +128,11 @@ export function GunKapisi({ day, children }: { day: number; children: ComponentC
   return <>{children}</>;
 }
 
-export function HaftaTestiEkrani({ hafta }: { hafta: number }) {
+/** `kisayol`: "Bu haftayı biliyorum: sınavla geç" (PM) — hafta bitmeden açılır; eşik geçilince hafta sınavla geçilir; günde en çok 2 deneme */
+export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; kisayol?: boolean }) {
   const { index, profile } = useApp();
-  const [test, setTest] = useState<HaftaTesti | null | "yok" | "kilitli">(null);
+  const [test, setTest] = useState<HaftaTesti | null | "yok" | "kilitli" | "hak-yok">(null);
+  const [kisa, setKisa] = useState<null | { gecti: boolean; gunler: number[] }>(null);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState(0);
   const [dogru, setDogru] = useState(0);
@@ -143,13 +145,24 @@ export function HaftaTestiEkrani({ hafta }: { hafta: number }) {
     setErr(null);
     (async () => {
       const b = await gunBitisleri();
-      if (!haftaBitti(hafta, index.m1.map((g) => g.day), b)) return setTest("kilitli");
+      const bittiMi = haftaBitti(hafta, index.m1.map((g) => g.day), b);
+      if (!bittiMi && !kisayol) return setTest("kilitli");
+      if (!bittiMi && kisayol) { if ((await kisayolDenemeOku(hafta)) >= POLICY.hafta_testi.kisayol_gunluk_deneme) return setTest("hak-yok"); await kisayolDenemeYaz(hafta); }
       const t = await loadHaftaTesti(hafta);
       setTest(t ? personalizeDeep(t, { name: profile.displayName, address: profile.address }) : "yok");
     })().catch((e) => setErr(String(e?.message || e)));
   }, [index?.version, hafta, n]);
   if (err) return <div class="stack"><ProgressHeader title={`${hafta}. hafta sonu testi`} back="#/today" /><ErrorPanel message={err} onRetry={() => setN((x) => x + 1)} /></div>;
   if (!test) return <Loading />;
+  if (test === "hak-yok") return <Kilitli ust={`${hafta}. hafta · sınavla geç`} baslik="Bugünlük deneme hakkın doldu" metin={`Yarın yeniden deneyebilirsin. Bu arada kaldığın günden devam et.`} />;
+  if (kisa) return (
+    <div class="stack" data-test="kisayol-sonuc" data-gecti={kisa.gecti ? "1" : "0"}>
+      <ProgressHeader title={`${hafta}. hafta · sınavla geç`} back="#/today" />
+      <section class="card stack">{kisa.gecti
+        ? <><h2>{hafta}. hafta sınavla geçildi</h2><p>{kisa.gunler.length} gün tamam sayıldı. Kelimeleri seyrek tekrarda karşına çıkacak.</p></>
+        : <><h2>Bu kez olmadı</h2><p>Ceza yok: kaldığın günden devam ediyorsun. İstersen yarın yeniden dene.</p></>}</section>
+      <ActionBar><a class="btn primary block" href="#/today" data-test="kisayol-bugun">Bugün'e dön</a></ActionBar>
+    </div>);
   if (test === "kilitli") return <Kilitli ust={`${hafta}. hafta sonu testi`} baslik="Test henüz kilitli" metin={`Test, ${hafta}. haftanın bütün günleri bitince açılır.`} />;
   if (test === "yok") return <Kilitli ust={`${hafta}. hafta sonu testi`} baslik="Test hazırlanıyor" metin="Bu haftanın testi henüz hazır değil." />;
   const toplam = test.maddeler.length;
@@ -162,7 +175,15 @@ export function HaftaTestiEkrani({ hafta }: { hafta: number }) {
     if (r === "wrong") setYanlis((y) => new Set([...y, d.id]));
     const yeniYanlis = r === "wrong" ? [...yanlis, d.id] : [...yanlis];
     setHaric(yeniHaric);
-    if (q + 1 >= toplam) { setDogru(yeni); setBitti(true); void haftaSonucYaz(hafta, yeni, toplam - yeniHaric, yeniYanlis); window.scrollTo(0, 0); }
+    if (q + 1 >= toplam) {
+      setDogru(yeni); setBitti(true); void haftaSonucYaz(hafta, yeni, toplam - yeniHaric, yeniYanlis); window.scrollTo(0, 0);
+      if (kisayol && index) {
+        const pay = toplam - yeniHaric;
+        const gecti = (pay ? yeni / pay : 0) >= POLICY.hafta_testi.gecme_orani;
+        if (gecti) void haftaSinavlaGec(hafta, index, haftaOf).then((gunler) => setKisa({ gecti, gunler }));
+        else setKisa({ gecti, gunler: [] });
+      }
+    }
     else { setDogru(yeni); setQ(q + 1); window.scrollTo(0, 0); }
   };
   return (

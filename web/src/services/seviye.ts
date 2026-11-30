@@ -60,3 +60,32 @@ export async function baslangicYaz(gun: number, index: ContentIndex, yanlisMadde
   await setMeta(ANAHTAR, { gun: bas, at: now.toISOString() } satisfies Baslangic);
   return bas;
 }
+
+/**
+ * PM "Bu haftayı biliyorum" kısa yolu: hafta kapısı sınavı eşiği geçilince haftanın bitmemiş günleri "sınavla geçildi" olur.
+ * Gün bitişi (`m1:gun:<g>`) yazılır (gün kilidi ve hafta tamam bununla), ayrıca `m1:sinavla:<g>` (Yol'da "sınavla geçildi").
+ * Günlerin kartları cihazda kaydı yoksa "biliniyor" diye girer (seyrek tekrar; atlanan günlerle aynı kural); kaydı olan kart değişmez.
+ * XP ve seri yazılmaz (gerçekten yapılmayan iş için puan yok, PM-188 ilke 6).
+ */
+export async function haftaSinavlaGec(hafta: number, index: ContentIndex, haftaOf: (g: number) => number): Promise<number[]> {
+  const bitenler = await gunBitisleri();
+  const gunler = index.m1.map((g) => g.day).filter((d) => haftaOf(d) === hafta && !bitenler.has(d));
+  const kartlar = await gunKartlari(index, gunler);
+  const now = new Date();
+  const varolan = await itemsMap(kartlar);
+  await putItems(kartlar.filter((k) => !varolan.has(k)).map((k) => biliniyorKart(k, now)));
+  for (const d of gunler) { await setMeta(`m1:sinavla:${d}`, now.toISOString()); await setMeta(`m1:gun:${d}`, now.toISOString()); }
+  return gunler;
+}
+/** Kısa yol deneme sayacı: bugünkü deneme sayısı (yerel tarih) */
+const denemeAnahtari = (hafta: number) => `kisayol:hafta:${hafta}`;
+const bugunStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export async function kisayolDenemeOku(hafta: number): Promise<number> {
+  const v = await getMeta<{ gun: string; n: number }>(denemeAnahtari(hafta));
+  return v && v.gun === bugunStr() ? v.n : 0;
+}
+export async function kisayolDenemeYaz(hafta: number): Promise<number> {
+  const n = (await kisayolDenemeOku(hafta)) + 1;
+  await setMeta(denemeAnahtari(hafta), { gun: bugunStr(), n });
+  return n;
+}
