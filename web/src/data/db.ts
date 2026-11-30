@@ -165,6 +165,11 @@ export async function saveScenarioProgress(p: ScenarioProgress) { await db.scena
 export async function getItem(id: string) { return db.items.get(id); }
 export async function putItem(it: LearnerItem) { await db.items.put(structuredClone(it)); }
 export async function addClaim(c: AnswerClaim) { await db.claims.add(c); }
+/** Aynı madde ve aynı cevap için tek itiraz kaydı (devam eden provada önceki düğümlerin itirazı yeniden yazılmaz; inceleme #341) */
+export async function addClaimTekil(c: AnswerClaim) {
+  const var_ = (await db.claims.toArray()).some((x) => x.scenarioId === c.scenarioId && x.itemId === c.itemId && x.answer === c.answer);
+  if (!var_) await db.claims.add(c);
+}
 export async function addPersonal(w: PersonalWord) { await db.personal.put(w); }
 export async function personalWords() { return (await db.personal.toArray()).sort((a, b) => (a.at < b.at ? 1 : -1)); }
 export async function dueItems(path: "passive" | "active", now = new Date(), limit = 50): Promise<LearnerItem[]> {
