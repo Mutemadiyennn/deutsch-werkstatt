@@ -120,4 +120,22 @@ describe("Y3-4 (PM-199): açık uçlu maddede kesin yanlış 'denetleyemedi' yol
     expect(h(["Wohnst du hier?", "Wohnst du auch hier?"], "Wohnst du Haus?")?.kind).toBe("wrong");
     expect(h(["Ich wohne in München."], "Ich wohne Nähe München.")?.kind).toBe("wrong");  // edat takası
   });
+  it("inceleme #352 2. tur takip: edatın yerine edat işlevli isim (Punkt, Anfang, Ende, Mitte, Richtung) hüküm almaz; Nähe ve isim takası kesin yanlış kalır", () => {
+    const h = (acc: string[], c: string) => kabaDenetim(acc, c, acc[0]!);
+    expect(h(["Ich komme um acht."], "Ich komme Punkt acht.")).toBeNull();
+    expect(h(["Ich komme gegen acht."], "Ich komme Punkt acht.")).toBeNull();
+    expect(h(["Wir treffen uns um drei Uhr."], "Wir treffen uns Punkt drei Uhr.")).toBeNull();
+    expect(h(["Der Kurs beginnt im Januar."], "Der Kurs beginnt Anfang Januar.")).toBeNull();
+    expect(h(["Der Kurs beginnt im Januar."], "Der Kurs beginnt Ende Januar.")).toBeNull();
+    expect(h(["Der Kurs beginnt im Januar."], "Der Kurs beginnt Mitte Januar.")).toBeNull();
+    expect(h(["Ich komme im Mai."], "Ich komme Ende Mai.")).toBeNull();
+    expect(h(["Ich fahre im Sommer nach Italien."], "Ich fahre Mitte Sommer nach Italien.")).toBeNull();
+    expect(h(["Ich fahre nach München."], "Ich fahre Richtung München.")).toBeNull();
+    // kesin yanlışlar yerinde
+    expect(h(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.")?.kind).toBe("wrong");
+    expect(h(["Wohnst du hier?", "Wohnst du auch hier?"], "Wohnst du Haus?")?.kind).toBe("wrong");
+    expect(h(["Ich wohne in München."], "Ich wohne Nähe München.")?.kind).toBe("wrong");
+    // edat işlevli isim edatın değil yer zarfının yerine gelirse kural yine işler
+    expect(h(["Ich wohne hier."], "Ich wohne Ende.")?.kind).toBe("wrong");
+  });
 });

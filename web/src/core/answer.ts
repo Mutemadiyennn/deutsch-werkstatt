@@ -237,6 +237,10 @@ function edatTakas(kw: string[], aw: string[]): boolean {
  *  DIŞARIDA (inceleme #352 2. tur takip): zamirin yerine istemdeki kişinin adı gelebilir ("Kommt er heute?" → "Kommt Tobi heute?") */
 const KAPALI = new Set(["hier", "da", "dort", "drüben",
   "in", "im", "an", "am", "auf", "aus", "bei", "mit", "nach", "von", "vom", "zu", "zum", "zur", "bis", "um", "für", "gegen", "ohne", "über", "unter", "vor", "hinter", "neben", "zwischen", "seit", "ab", "durch"]);
+/** edat işlevli isimler (inceleme #352 2. tur takip): edatın yerine gelince doğru olabilir ("um acht" → "Punkt acht",
+ *  "im Januar" → "Anfang/Ende/Mitte Januar", "nach München" → "Richtung München"): hüküm yok. "Nähe" BİLEREK dışarıda:
+ *  "Ich wohne Nähe München." yazı dilinde yanlış (doğrusu "in der Nähe von München"), kesin yanlış kalır */
+const EDAT_ISIM = new Set(["Punkt", "Anfang", "Ende", "Mitte", "Richtung", "Ecke", "Höhe"].map((w) => norm(w)));
 /** yüklem konumunu açan fiiller: ardındaki sözcük isim de olabilir ("Das ist Klasse.", "Ich bin Patient.") */
 const YUKLEM_ONU = new Set(["bin", "bist", "ist", "sind", "seid", "war", "warst", "waren", "habe", "hast", "hat", "haben", "habt", "werde", "wirst", "wird", "werden", "bleibe", "bleibt", "heiße", "heißt"]);
 /** büyük harfle yazılan nezaket zamirleri ve iyelikleri (isim değildir) */
@@ -264,6 +268,7 @@ function tekSozcukTakasi(accepted: string[], answer: string, aw: string[]): { a:
     // inceleme #352 P1-2: değişen sözcük KAPALI sınıftan (yer zarfı, edat; zamir değil); yüklem konumu (bin/ist/habe … ardı) dışarıda.
     // Açık sınıf takası ("frei" → "Urlaub", "super" → "Klasse", "gleich" → "Sofort", "krank" → "Patient") eş anlamlı olabilir: hüküm yok
     if (!KAPALI.has(eski) || (i > 0 && YUKLEM_ONU.has(k.w[i - 1]!)) || !isim(ha[i]!) || /^\p{Lu}/u.test(hk[i]!)) continue;
+    if (EDAT.has(eski) && EDAT_ISIM.has(yeni)) continue; // edatın yerine edat işlevli isim: hüküm yok (inceleme #352 2. tur takip)
     return { a: k.a, eski: hk[i]!, yeni: ha[i]! };
   }
   return null;
