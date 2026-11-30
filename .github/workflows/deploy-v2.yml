@@ -54,8 +54,13 @@ jobs:
           fi
           git add -A v2
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
-          git commit -m "$MSG"
           D=$(date -u +%Y%m%d); N=1; while git rev-parse -q --verify "refs/tags/v2-$D-$N" >/dev/null; do N=$((N+1)); done
+          # yayın adı uygulamaya: sw-assets.json "surum" (Ayarlar altı sürüm satırı); geri almada eski yayının adı kalır
+          if [ -z "$ROLLBACK" ]; then
+            python3 -c 'import json,sys;p="v2/sw-assets.json";d=json.load(open(p));d["surum"]=sys.argv[1];json.dump(d,open(p,"w"),separators=(",",":"))' "v2-$D-$N"
+            git add v2/sw-assets.json
+          fi
+          git commit -m "$MSG"
           git tag -a "v2-$D-$N" -m "$MSG (kaynak ${GITHUB_SHA::7})"
           git push origin HEAD:gh-pages "v2-$D-$N"
           echo "### Yayın etiketi: v2-$D-$N" >> "$GITHUB_STEP_SUMMARY"

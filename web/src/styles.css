@@ -99,6 +99,8 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; margin: 0 0 8px
 h1 { font-size: 1.55rem; } h2 { font-size: 1.22rem; } h3 { font-size: 1.05rem; }
 p { margin: 0 0 8px; }
 .muted { color: var(--muted); } .small { font-size: 0.9rem; } .tiny { font-size: 0.78rem; }
+/* Ayarlar altı uygulama sürümü (M1): ortalı, sessiz; derleme damgası küçük ve soluk (.tiny .muted; karşıtlık korunur) */
+.surum-satir { text-align: center; padding: 4px 0 8px; } .surum-satir p { margin: 0; }
 .de { font-weight: 700; }
 .de-lg { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; line-height: 1.25; }
 .de-xl { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; line-height: 1.15; }
@@ -1089,7 +1091,9 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .tablo-dinle .ic, .tablo-dinle svg { display: inline-block; vertical-align: -2px; margin-left: 4px; color: var(--accent); }
 .akis-tablo-t td { padding-top: 0; padding-bottom: 0; height: 44px; vertical-align: middle; }
 .akis-tablo-t tr.alt td { padding-bottom: 4px; }
-.tablo-kartlar { gap: 8px; }
+.tablo-kartlar { gap: 8px; position: relative; }
+/* ölçü öğesi (ui/tablo.tsx): kap genişliği × 1em; yazı ölçeği ya da genişlik değişince kart yazısı boyamadan önce yeniden sığdırılır */
+.tablo-olcu { position: absolute; left: 0; top: 0; width: 100%; height: 1em; visibility: hidden; pointer-events: none; }
 .tablo-kart { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
 .tablo-anahtar { font-weight: 800; font-size: 1.1rem; }
 /* PM 7268208867 md. 1: kartta etiket değerin üstünde (dar sütunda "Vedalaş|ma" bölünüyordu); etiket ve değer tam genişlikte */
@@ -1111,4 +1115,5 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 /* hiçbir dilde sözcük içi bölünme yok (PM 7268208867 md. 1): .card { overflow-wrap: anywhere } kart düzeninin içinde geçersiz; etiket de değer de */
 .tablo-kart, .tablo-kart * { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
 .tablo-kart .sigmaz, .tablo-kart .sigmaz * { overflow-wrap: break-word; }
+.tablo-kart .sigmaz .tablo-dinle-son { white-space: normal; }
 .tablo-kart .tablo-dinle { max-width: 100%; }

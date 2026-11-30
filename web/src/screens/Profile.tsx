@@ -14,12 +14,15 @@ import { aiState, onAiState } from "../services/ai.ts";
 import { TopBar } from "../ui/components.tsx";
 import { ElleBaslangic } from "../ui/tespitDurum.tsx";
 import { Kaynaklar } from "../ui/kaynaklar.tsx";
+import { surumOku, type SurumBilgi } from "../services/surum.ts";
 
 const ACTS = Activity.options.filter((a) => a !== "assess" && a !== "other");
 
 export function ProfileView() {
   const [persist, setPersist] = useState<PersistState | undefined>();
   useEffect(() => { void persistState().then(setPersist).catch(() => {}); }, []);
+  const [surum, setSurum] = useState<SurumBilgi>({ surum: null, damga: __BUILD__ });
+  useEffect(() => { void surumOku(__BUILD__).then(setSurum); }, []);
   const [, tick] = useState(0);
   useEffect(() => onAiState(() => tick((n) => n + 1)), []); // sağlayıcı yoklaması sonrası yeniden çiz
   const { profile, setProfile, index, api, sonuc, user, route } = useApp();
@@ -202,6 +205,11 @@ export function ProfileView() {
       </section>
       {/* PM-115 md. 3: görünür akışta değil; dipte sessiz elle değiştirme (tespit önerilir) */}
       <ElleBaslangic />
+      {/* M1: uygulama sürümü (iOS Ayarlar › Hakkında gibi); yayın adı yoksa yalnız derleme damgası (services/surum.ts) */}
+      <div class="surum-satir" data-test="surum">
+        {surum.surum && <p class="small muted" data-test="surum-ad">Sürüm {surum.surum}</p>}
+        <p class="tiny muted" data-test="surum-damga">derleme {surum.damga}</p>
+      </div>
     </div>
   );
 }

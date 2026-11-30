@@ -146,6 +146,9 @@ git add -A v2
 if git diff --cached --quiet; then echo "Değişiklik yok; yayın gerekmiyor"; exit 0; fi
 D=$(date -u +%Y%m%d); N=1; while git rev-parse -q --verify "refs/tags/v2-$D-$N" >/dev/null || git log -1 --basic-regexp --format=%H --grep="^\[v2-$D-$N\]" origin/gh-pages | grep -q .; do N=$((N+1)); done
 AD="v2-$D-$N"; MSG="[$AD] v2 yayın: $K7 (damga $DAMGA)"
+# yayın adı uygulamaya: sw-assets.json "surum" (Ayarlar altı sürüm satırı, web/src/services/surum.ts)
+python3 -c 'import json,sys;p="v2/sw-assets.json";d=json.load(open(p));d["surum"]=sys.argv[1];json.dump(d,open(p,"w"),separators=(",",":"))' "$AD"
+git add v2/sw-assets.json
 git commit -q -m "$MSG"
 ONCEKI=$(git rev-parse --short=12 HEAD~1)   # geri alma: önceki gh-pages commit'i
 if [ "$ETIKET_AT" = 1 ]; then

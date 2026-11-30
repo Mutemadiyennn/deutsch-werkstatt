@@ -112,7 +112,7 @@ export function TespitEkrani() {
         <ActionBar><div class="stack" style={{ gap: 6 }}>
           <button class="btn primary block" data-test={yanit ? "tespit-surdur" : "tespit-basla"} onClick={() => { setGorunum("madde"); window.scrollTo(0, 0); }}>{yanit ? "Sürdür" : "Başla"}</button>
           {ilkKurulum && <div class="tespit-orta"><button class="ikincil-eylem" data-test="tespit-bastan" disabled={mesgul}
-            onClick={bastan}>Almancaya yeni başlıyorum → Baştan başla</button></div>}
+            onClick={bastan}>Almancaya yeni başlıyorum: Baştan başla</button></div>}
         </div></ActionBar>
       </div>
     );
@@ -395,7 +395,7 @@ export function TespitRaporu() {
         <summary><b>Dil noktaları ({r.zayifDilNoktasi.length})</b></summary>
         {r.zayifDilNoktasi.length ? <ul class="small">{r.zayifDilNoktasi.map((z) => <li>{z.ad_tr || "Dil noktası"} <span class="muted">· {z.hafta}. hafta · {z.dogru}/{z.toplam}</span></li>)}</ul> : <p class="small muted">Zorlandığın dil noktası yok.</p>}
       </details>
-      <p class="small tespit-kelime-satir" data-test="tespit-bilinmeyen">Bilmediğin kelimeler: <b>{r.bilinmeyenKelime.length}</b>{r.bilinmeyenKelime.length > 0 && (r.karar === "bastan" ? " · günlerinde öğreneceksin" : <> → <a href="#/garden">Kelime Bahçesi'nde</a></>)}</p>
+      <p class="small tespit-kelime-satir" data-test="tespit-bilinmeyen">Bilmediğin kelimeler: <b>{r.bilinmeyenKelime.length}</b>{r.bilinmeyenKelime.length > 0 && (r.karar === "bastan" ? " · günlerinde öğreneceksin" : <> · <a href="#/garden">Kelime Bahçesi'nde çalış</a></>)}</p>
       <div class="tespit-orta"><button class="ikincil-eylem" data-test="tespit-kopyala" onClick={() => void kopyala()}>Raporu kopyala</button></div>
       <ActionBar>
         {eksik
