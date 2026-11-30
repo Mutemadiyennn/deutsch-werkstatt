@@ -195,6 +195,11 @@ class Planlayici {
    * Boşluğa giren her sözcük bunlardan biri olmalı: Perfekt ortacı, çekim, çoğul, ayrılan fiilin bölünmüş hâli gösterilmeden sorulmaz.
    */
   private readonly gorulenSozcuk = new Set<string>();
+  /** tablosu plana konmuş dersler (D-2a P1-2): tablolu dersin alıştırması tablodan önce gelmez (önce öğret, sonra iste) */
+  private readonly tabloYer = new Set<string>();
+  /** halka havuzuna alınmış ders tabloları (yerleşmemiş olabilir) */
+  private readonly tabloHavuz = new Set<string>();
+  private tabloBekler(ders: string): boolean { return !!this.g.dersler.get(ders)?.table && !this.tabloYer.has(ders); }
 
   constructor(private readonly g: PlanGirdi, private readonly H: Halka[], private readonly pol: AkisPolitikasi) {
     this.lex = g.dizin.kartlar;
@@ -282,6 +287,9 @@ class Planlayici {
   private hazir(a: Aday, bekleyenKalip: Set<string>): boolean {
     if (a.kosul && !a.kosul()) return false;
     if (a.tur === "tanit") return true;
+    // dersin tablosu öğretim adımıdır: gösterdiği biçimleri (harfler, çekimler) bilinmeyen sözcük diye düşürülmez; yalnız bugünün
+    // kartı önce tanıtılmış olmalı (D-2a P1-2: 16. günde harf tablosu düşüyor, okunuş tablosuz soruluyordu)
+    if (a.tur === "tablo" && a.ders?.oge === "tablo") return !(a.satirlar ?? []).some((de) => this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip));
     if (a.tur === "kalip") return this.kalipParcaBilinir(a.kalip!, a.bekle) && this.gosterimGecer(a.cumle!, a.kalip!);
     if (a.kartlar.some((c) => this.yeni.has(c) && !this.tanitilan.has(c))) return false;
     // cümlesinde bugünün tanıtılmamış kartı geçen adım (ders maddesi, sahne gibi kartsız adımlar dahil) bekler
@@ -308,6 +316,7 @@ class Planlayici {
     }
     if (a.tur === "tanit") for (const c of a.kartlar) for (const w of toks(`${this.lex.get(c)?.art ?? ""} ${this.lex.get(c)?.de ?? ""}`)) this.gorulenSozcuk.add(w);
     if (a.tur === "tanit" || a.tur === "kalip" || a.tur === "sahne") for (const de of [cumle, ...(a.satirlar ?? [])]) for (const w of toks(de)) this.gorulenSozcuk.add(w);
+    if (a.tur === "tablo" && a.ders?.oge === "tablo") this.tabloYer.add(a.ders.id);
     if (a.tur === "kalip") { this.ogretilenKalip.push(...a.kalip!); for (const o of a.ders?.ogeler ?? (a.ders ? [a.ders.oge] : [])) this.kalipYerlesti.add(o); }
     const id = `${yer}:a${++this.adimNo}`;
     if (a !== a0) this.gevseme.push({ kural: "yapboz", kart: a.kartlar[0], yer, adim: id });
@@ -512,7 +521,7 @@ class Planlayici {
     const kalipBirim: { tanit: Aday; kullan: Aday[] }[] = [];
     const tumCumle = [...h.gorev_cumleleri.map((x) => x.de), ...kartlar.flatMap((c) => this.kartCumleleri(h, c))].filter((de, i, a) => a.indexOf(de) === i);
     const kalipKullanim = (kp: string[][], tr: string): Aday[] => {
-      const dm = this.dersMadde.find((m) => !m.kullanildi && !GOSTERIM.has(m.a.tur) && m.a.cumle && kp.some((s) => tamEsles(toks(m.a.cumle), s)) && gecerSim(m.a.cumle));
+      const dm = this.dersMadde.find((m) => !m.kullanildi && !this.tabloBekler(m.ders) && !GOSTERIM.has(m.a.tur) && m.a.cumle && kp.some((s) => tamEsles(toks(m.a.cumle), s)) && gecerSim(m.a.cumle));
       if (dm) { dm.kullanildi = true; return [{ ...dm.a, neden: `${dm.a.neden} (yeni kalıpla)` }]; }
       const uyar = (x: string) => toks(x).length >= pol.yapboz_min_sozcuk && kp.some((s) => kalipOrtu(toks(x), s).length > 0) && bilinmeyenler(this.g.dizin, x, { ...simK, kaliplar: [...simK.kaliplar!, ...kp] }).length <= pol.gorev_bilinmeyen_max;
       const de = tumCumle.find((x) => !kullanilan.has(x) && uyar(x)) ?? tumCumle.find((x) => !yapbozCumle.has(x) && uyar(x));
@@ -550,9 +559,16 @@ class Planlayici {
     for (const b of sira) havuz.push(b.tanit, ...b.kullan, ...ara.splice(0, pay));
     havuz.push(...ara);
     // dersin alıştırmaları (K8.3): sözcükleri bu halkada K(t) içinde olanlar; önce konuşma (P1-5)
-    const dm = this.dersMadde.filter((m) => !m.kullanildi && (!m.a.cumle || gecerSim(m.a.cumle)) && (m.a.satirlar ?? []).every(gosterSim))
+    // tablolu dersin alıştırması halkaya alınırsa tablo da halkaya, ondan önce girer; alıştırma tablo yerleşince hazır olur (D-2a P1-2)
+    const tabloSimHazir = (id: string) => { const t = this.tabloAday(id, this.g.dersler.get(id)!); return !!t && !(t.satirlar ?? []).some(bekler); };
+    const dm = this.dersMadde.filter((m) => !m.kullanildi && (!this.tabloBekler(m.ders) || this.tabloHavuz.has(m.ders) || tabloSimHazir(m.ders)) && (!m.a.cumle || gecerSim(m.a.cumle)) && (m.a.satirlar ?? []).every(gosterSim))
       .sort((a, b) => Number(b.a.tur === "soyle") - Number(a.a.tur === "soyle")).slice(0, pol.halka_ders_madde);
-    for (const m of dm) { m.kullanildi = true; havuz.push({ ...m.a, neden: `${m.a.neden}: bildiğin sözcüklerle` }); }
+    for (const m of dm) {
+      m.kullanildi = true;
+      if (this.tabloBekler(m.ders) && !this.tabloHavuz.has(m.ders)) { this.tabloHavuz.add(m.ders); havuz.push(this.tabloAday(m.ders, this.g.dersler.get(m.ders)!)!); }
+      const k0 = m.a.kosul, id = m.ders;
+      havuz.push({ ...m.a, neden: `${m.a.neden}: bildiğin sözcüklerle`, ...(this.g.dersler.get(id)?.table ? { kosul: () => this.tabloYer.has(id) && (!k0 || k0()) } : {}) });
+    }
     // halka sonu: eşleştir sondan bir önce, mini sahne en son (AK-2 kural 4–5; K6 önce ses)
     const son: Aday[] = [];
     if (kartlar.length >= pol.eslestir_kart[0]) son.push({ tur: "eslestir", kartlar: kartlar.slice(0, pol.eslestir_kart[1]), kaynak: "halka", neden: "halkanın kelimelerini anlamlarıyla eşleştir" });
@@ -572,12 +588,16 @@ class Planlayici {
   }
 
   // ---------- dil durağı (K8): tablo + kalan alıştırmalar + diyalog + dinleme + görev; yeri K(t)'den ----------
+  private tabloAday(id: string, d: TemelDers): Aday | null {
+    if (!d.table) return null;
+    const s = Math.max(0, d.table.sutunlar.findIndex((x) => /almanca|deutsch/i.test(x)));
+    return { tur: "tablo", kartlar: [], satirlar: [d.table.satirlar.map((r) => r[s] ?? "").filter(Boolean).join(", ")], kaynak: "ders", ders: { id, oge: "tablo" }, neden: "tablo: kuralı bir bakışta gör" };
+  }
   private dilOgeleri(id: string, d: TemelDers): DilOgesi[] {
     const o: DilOgesi[] = [];
-    if (d.table) {
-      const s = Math.max(0, d.table.sutunlar.findIndex((x) => /almanca|deutsch/i.test(x)));
-      o.push({ ders: id, drill: false, a: { tur: "tablo", kartlar: [], satirlar: [d.table.satirlar.map((r) => r[s] ?? "").filter(Boolean).join(", ")], kaynak: "ders", ders: { id, oge: "tablo" }, neden: "tablo: kuralı bir bakışta gör" } });
-    }
+    // tablo halkada gösterildiyse (alıştırması halkaya alınan ders, D-2a P1-2) dil durağında yinelenmez
+    const t = this.tabloYer.has(id) ? null : this.tabloAday(id, d);
+    if (t) o.push({ ders: id, drill: false, a: t });
     o.push(...this.dersMadde.filter((m) => m.ders === id && !m.kullanildi).map((m) => { m.kullanildi = true; return { ders: id, drill: true, a: m.a }; }));
     if (d.dialogue) o.push({ ders: id, drill: false, a: { tur: "sahne", kartlar: [], cumle: d.dialogue.lines.map((l) => l.de).join(" "), satirlar: d.dialogue.lines.map((l) => l.de), kaynak: "ders", ders: { id, oge: "diyalog" }, neden: "diyalog: önce dinle" } });
     d.listening.forEach((x, i) => o.push({ ders: id, drill: false, a: { tur: "listen_meaning", kartlar: [], satirlar: x.script.map((s) => s.de), kaynak: "ders", ders: { id, oge: `dinleme:${i}` }, neden: `dinleme: ${x.title_tr}` } }));
@@ -646,7 +666,9 @@ class Planlayici {
         const ogeler = this.dilOgeleri(id, this.g.dersler.get(id)!);
         // dilOgeleri alıştırmaları "kullanıldı" işaretler; konmayanlar geri bırakılır
         const birak = (x: DilOgesi[]) => { for (const o of x) { const m = this.dersMadde.find((y) => y.a === o.a); if (m) m.kullanildi = false; } };
-        const hazir = ogeler.filter((o) => this.hazir(o.a, new Set()));
+        // tablolu dersin alıştırması tablo yerleşmeden (ya da bu durakta tablo da hazır olmadan) gelmez (D-2a P1-2)
+        const tabloHazir = ogeler.some((o) => o.a.tur === "tablo" && this.hazir(o.a, new Set()));
+        const hazir = ogeler.filter((o) => this.hazir(o.a, new Set()) && (!o.drill || !this.tabloBekler(id) || tabloHazir));
         const sure = (x: DilOgesi[]) => dk(x.map((o) => ({ sn: pol.adim_sn[o.a.tur] }) as Adim));
         const ekle = (d: Durak) => (sonra.get(hi) ?? sonra.set(hi, []).get(hi)!).push(d);
         const tumu = hazir.length === ogeler.length;
