@@ -94,7 +94,7 @@ export function Today() {
       </button>
     : uniteBitti
       ? <a class="hat-degis" href="#/ben/kurs" data-test="kurs-unite-bitti" style={{ textDecoration: "none" }}>
-          <span class="grow"><b>Kurs · Ünite {kursUnite.unite} bitti</b><span>Ben → Kursum'dan yeni üniteyi seç</span></span><span aria-hidden="true">›</span>
+          <span class="grow"><b>Kurs · Ünite {kursUnite.unite} bitti</b><span>Ben sekmesinde Kursum'dan yeni üniteyi seç</span></span><span aria-hidden="true">›</span>
         </a>
       : <button type="button" class="hat-degis" data-test="hat-kurs" onClick={() => hatDegis("kurs")}>
           <span class="grow"><b>Kurs · Ünite {kursUnite.unite}</b><span>{kursPlan.plan?.simdi ? `${kursPlan.plan.simdi.day}. gün · ${kursPlan.plan.simdi.title_tr}` : kursUnite.konu_tr}</span></span><span aria-hidden="true">›</span>

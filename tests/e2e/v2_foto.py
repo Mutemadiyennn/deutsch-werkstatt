@@ -1,7 +1,9 @@
 """
 B12 3. parça: seçilmiş açık fotoğraf (content/v2/media/foto/acik.json → paket foto.json) kartta atıfla görünür.
   - foto.json yönlendirmeyle 1. günün ilk kartına ("der Montag") bir kayıt verir; görsel isteği sahte JPEG'le cevaplanır
-  - tanıtım kartında fotoğraf `data-kaynak=secim`, altında yazar ve lisans (Pexels yazmaz)
+  - tanıtım kartında fotoğraf `data-kaynak=secim`; kartta atıf satırı yok, yazar + lisans + kaynak sayfası Ayarlar › Kaynaklar'da
+    (PM #351 bakışı md. 1; lisans gereği her gösterilen görselin ve klibin atfı Kaynaklar listesinde)
+  - görsel yüklenene kadar ve yüklenemezse fotoğraf alanı yer kaplamaz (boş gri kutu yok; PM #351 bakışı md. 2)
   - medya dalının fotoğrafı yerel yoldan (content/<sürüm>/media/<ad>) gelir (PM 7055725467 md. 4)
   - kayıt yoksa (boş foto.json) fotoğraf alanı yok (sunucu yapılandırılmamış e2e'de arama da yok)
 python3 tests/e2e/v2_foto.py [--browser webkit] [--device "iPhone 15"]
@@ -13,6 +15,16 @@ from common import serve, launch, new_page, login_onboard, check, finish, raf_ba
 PORT = 4214
 JPEG = base64.b64decode("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=")
 KAYIT = {"lx:Montag#kart": {"src": "https://foto.example/montag.jpg", "sinif": "acik", "yazar": "Örnek Yazar, çok uzun bir yazar adı ki satıra sığmasın diye uzatıldı", "lisans": "CC BY 2.0", "lisans_url": "https://creativecommons.org/licenses/by/2.0", "sayfa": "https://commons.wikimedia.org/wiki/File:X.jpg"}}
+
+def kaynaklar(pg, base):
+    """Ayarlar › Kaynaklar listesinin satırları: [{metin, hrefs, tur}]"""
+    pg.goto(base + "#/ben/ayarlar"); pg.wait_for_selector("[data-test=kaynaklar-gorsel]", timeout=15000)
+    pg.evaluate("() => { const d = document.querySelector('[data-test=kaynaklar-gorsel]'); d.open = true; d.dispatchEvent(new Event('toggle')); }")
+    pg.wait_for_selector("[data-test=kaynak-satir]")
+    return pg.evaluate("() => [...document.querySelectorAll('[data-test=kaynak-satir]')].map((li) => ({ metin: li.innerText, tur: li.dataset.tur, hrefs: [...li.querySelectorAll('a')].map((a) => a.href) }))")
+
+def kaynakta(satirlar, yazar, lisans, sayfa):
+    return any(yazar in r["metin"] and lisans in r["metin"] and any(sayfa in h for h in r["hrefs"]) for r in satirlar)
 
 def main():
     srv = serve(PORT); base = f"http://127.0.0.1:{PORT}/"
@@ -30,16 +42,33 @@ def main():
                 pg.wait_for_selector("[data-test=garden-intro] [data-test=foto]")
                 f = pg.locator("[data-test=garden-intro] [data-test=foto]")
                 cap = f.inner_text()
-                check(f.get_attribute("data-kaynak") == "secim" and "Örnek Yazar" in cap and "CC BY 2.0" in cap and "Pexels" not in cap, f"seçilmiş açık fotoğraf atıfla ({cap!r})")
-                hrefs = f.locator("figcaption a").evaluate_all("(xs) => xs.map((x) => x.href)")
-                check(any("commons.wikimedia.org" in h for h in hrefs) and any("creativecommons.org" in h for h in hrefs), f"atıfta kaynak sayfa ve lisans bağlantısı ({hrefs})")
+                check(f.get_attribute("data-kaynak") == "secim" and cap.strip() == "" and f.locator("figcaption").count() == 0, f"seçilmiş açık fotoğraf kartta, atıf satırı yok ({cap!r}; PM #351 md. 1)")
+                check(pg.locator("[data-test=garden-intro] [data-test=foto-atif], [data-test=garden-intro] figcaption").count() == 0 and "CC BY" not in pg.inner_text("[data-test=garden-intro]"), "tanıtım ekranında lisans/atıf metni yok")
                 check(bool(f.locator("img").get_attribute("alt")), "fotoğrafta Türkçe alt metin")
-                h = f.locator("[data-test=foto-atif]").evaluate("(e) => { const r = e.getBoundingClientRect(); return [Math.round(r.height), parseFloat(getComputedStyle(e).lineHeight) || 16]; }")
-                check(h[0] <= h[1] * 1.3 and cap.startswith("Fotoğraf:"), f"atıf tek satır, 'Fotoğraf:' ({h}; PM 7022084920)")
+                sat = kaynaklar(pg, base)
+                check(kaynakta(sat, "Örnek Yazar", "CC BY 2.0", "commons.wikimedia.org/wiki/File:X.jpg") and any("creativecommons.org" in h for r in sat if "Örnek Yazar" in r["metin"] for h in r["hrefs"]),
+                      f"gösterilen fotoğrafın atfı (yazar, lisans bağlantısı, kaynak sayfa) Ayarlar › Kaynaklar'da ({len(sat)} satır)")
             else:
                 pg.wait_for_timeout(800)
                 check(pg.locator("[data-test=garden-intro] [data-test=foto]").count() == 0, "kayıt yoksa fotoğraf alanı yok")
             b.close()
+        # PM #351 bakışı md. 2: görsel yanıtı gecikirken fotoğraf alanı görünmez ve yer kaplamaz (boş gri kutu yok); gelince görünür
+        b, ctx = launch(p); pg = new_page(ctx)
+        bekleyen = []
+        pg.route("**/foto.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"surum": 1, "foto": KAYIT})))
+        pg.route("https://foto.example/**", lambda r: bekleyen.append(r))
+        login_onboard(pg, PORT); pg.wait_for_selector("[data-tab=today]")
+        pg.goto(base + "#/garden/1"); pg.wait_for_selector("[data-test=garden-intro]")
+        pg.wait_for_selector("[data-test=garden-intro] [data-test=foto]", state="attached", timeout=8000)
+        pg.wait_for_timeout(600)
+        r = pg.evaluate("() => { const f = document.querySelector('[data-test=garden-intro] [data-test=foto]'); const b = f.getBoundingClientRect(); return { h: Math.round(b.height), hazir: f.dataset.hazir, gor: getComputedStyle(f).display }; }")
+        check(bool(bekleyen) and r["h"] == 0 and r["hazir"] == "0" and r["gor"] == "none", f"görsel yüklenirken fotoğraf alanı yer kaplamaz ({r}, istek {len(bekleyen)})")
+        for x in bekleyen: x.fulfill(status=200, content_type="image/jpeg", body=JPEG)
+        pg.wait_for_function("() => document.querySelector('[data-test=garden-intro] [data-test=foto]')?.dataset.hazir === '1'", timeout=8000)
+        h = pg.evaluate("() => Math.round(document.querySelector('[data-test=garden-intro] [data-test=foto] img').getBoundingClientRect().height)")
+        check(h > 40, f"görsel gelince alan görünür ({h} px)")
+        b.close()
+        # md. 1 video kolu (klibin atfı Kaynaklar'da) örnek gün paketine bağlı: v2_medya.py sınar
         # #137 P2-2: "Fotoğraftaki ne?" sorusunda seçilmiş fotoğraf görünür; P2-1: görsel yüklenemezse başlık fotoğrafsız biçime döner
         for bozuk in (False, True):
             b, ctx = launch(p); pg = new_page(ctx)
@@ -107,8 +136,11 @@ def main():
             src = f.locator("img").get_attribute("src") if f.count() else None
             cap = f.inner_text() if f.count() else ""
             if durum in ("raf", "raf-cachesiz"):
-                check(f.get_attribute("data-kaynak") == "raf" and (src or "").startswith("blob:") and "Raf Yazarı" in cap and "Pixabay İçerik Lisansı" in cap and cap.startswith("Fotoğraf:"),
-                      f"{durum} açık: kartın fotoğrafı raftan, atıf rafın ({f.get_attribute('data-kaynak') if f.count() else None}, {src}, {cap!r})")
+                check(f.get_attribute("data-kaynak") == "raf" and (src or "").startswith("blob:") and cap.strip() == "",
+                      f"{durum} açık: kartın fotoğrafı raftan, kartta atıf satırı yok ({f.get_attribute('data-kaynak') if f.count() else None}, {src}, {cap!r})")
+                sat = kaynaklar(pg, base)
+                check(kaynakta(sat, "Raf Yazarı", "Pixabay İçerik Lisansı", "raf-kaynak.example/1"), f"{durum}: raf fotoğrafının atfı Kaynaklar'da")
+                pg.goto(base + "#/garden/1"); pg.wait_for_selector("[data-test=garden-intro]")
                 check(yetkiler and all(y == f"Bearer {RAF_PAROLA}" for y in yetkiler), f"{durum}: raf istekleri parolayla ({len(yetkiler)})")
                 # çevrimdışı: raf ulaşılamazken bir kez görülen fotoğraf ve kayıt kapalı önbellekten
                 pg.unroute(f"{rafk}/**"); pg.route(f"{rafk}/**", lambda r: r.abort())
@@ -120,8 +152,9 @@ def main():
                 src = f.locator("img").get_attribute("src") if f.count() else None
                 check(f.count() == 1 and f.get_attribute("data-kaynak") == "raf" and (src or "").startswith("blob:"), f"{durum}: raf ulaşılamazken görülmüş fotoğraf cihazdan, yeniden yüklemeden sonra ({src})")
             else:
-                check(f.count() == 1 and f.get_attribute("data-kaynak") == "secim" and (src or "").startswith("https://foto.example/") and "Örnek Yazar" in cap,
-                      f"{durum}: açık fotoğrafa düştü, atıf açık kaydın ({src}, {cap[:40]!r})")
+                check(f.count() == 1 and f.get_attribute("data-kaynak") == "secim" and (src or "").startswith("https://foto.example/"),
+                      f"{durum}: açık fotoğrafa düştü ({src})")
+                check(kaynakta(kaynaklar(pg, base), "Örnek Yazar", "CC BY 2.0", "commons.wikimedia.org"), f"{durum}: düşülen açık fotoğrafın atfı Kaynaklar'da")
             b.close()
         # inceleme #150 P2: artikel sorusu başlığı büyük harfte "DIE" (Almanca kısım lang="de"; Türkçe yerelde "DİE" olmaz)
         b, ctx = launch(p); pg = new_page(ctx)

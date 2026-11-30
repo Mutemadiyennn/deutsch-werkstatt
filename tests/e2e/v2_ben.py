@@ -86,7 +86,7 @@ def main():
                     pg.click("[data-test=ayarlar-ac]"); pg.wait_for_selector("#goal")
                     check(pg.evaluate("location.hash") == "#/ben/ayarlar" and pg.locator("[data-test=medya-rafi]").count() == 1 and pg.locator("[data-test=ses-deneme-ac]").count() == 1 and "Giriş yapılan hesap" in pg.inner_text("main"),
                           "Ben → Ayarlar (1 dokunuş): günlük hedef, sesler, medya rafı, hesap aynı sayfada")
-                    print("5b: 'Fotoğraf rafı bağlı değil → bağla' doğrudan Medya rafı kartına iner (#208 PM finali takip d)")
+                    print("5b: 'Fotoğraf rafı bağlı değil. Bağla' doğrudan Medya rafı kartına iner (#208 PM finali takip d)")
                     # üstteki "Kullanımım" sonradan dolar: 7 günlük kullanım kaydıyla ve kaydırma çapası kapalıyken (WebKit'te yok)
                     # kart oturmuş hâlde de yerinde kalmalı (inceleme #224 P1-1)
                     gunler7 = pg.evaluate("(() => { const o=[]; for (let i=0;i<7;i++){ const d=new Date(); d.setDate(d.getDate()-i); o.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); } return o; })()")

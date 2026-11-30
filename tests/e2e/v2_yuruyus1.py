@@ -8,6 +8,7 @@ Yürüyüş düzeltmeleri 1 (PM-199, eki, eki 2; yürüyüş 7263569990): geri b
   G-6   ekranda "Devam et" yok
   G-10  üretim görevinde giriş alanı ve "Bilmiyorum" eylem çubuğunda, Bilmiyorum girişin altında
   Y4-1  Almanca metin tireyle bölünmez (hesaplanan hyphens: none)
+  #351 PM md. 4  Ben ve Ayarlar'da öğrenci metninde "→" yok; raf satırı "Fotoğraf rafı bağlı değil. Bağla"
   Y4-3  mikrofondan "Yazarak cevapla"ya geçince mikrofon düğmesi yazı kutusunun yanında
 python3 tests/e2e/v2_yuruyus1.py [--browser webkit] [--device "iPhone 15"] [--scheme dark] [--shots DIR] [--gun N]
 """
@@ -56,6 +57,13 @@ def main():
             r = pg.evaluate(ALT_JS)
             check(r is not None and not r["kotu"], f"{h}: en alta kaydırınca hiçbir metin sekme çubuğunun altında değil ({(r or {}).get('kotu', [])[:3]})")
             if h == "#/ben": shot(pg, f"yd1-ben-alt-{SEMA}", full=False)
+            if h in ("#/ben", "#/ben/ayarlar"):
+                # PM #351 bakışı md. 4: öğrenci metninde "→" yok; raf satırı "Fotoğraf rafı bağlı değil. Bağla"
+                ok = pg.evaluate("() => [...document.querySelectorAll('.app *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.includes('→'))).map((e) => e.textContent.trim().slice(0, 40))")
+                check(not ok, f"{h}: ekranda '→' yok ({ok[:3]})")
+                if h == "#/ben" and pg.locator("[data-test=raf-bagla]").count():
+                    t = pg.inner_text("[data-test=raf-bagla]").strip()
+                    check(t == "Fotoğraf rafı bağlı değil. Bağla", f"raf satırı 'Fotoğraf rafı bağlı değil. Bağla' ({t!r})")
         print("2) G-7 Kaynaklar yalnız Ayarlar'da")
         pg.goto(base + "#/ben/ayarlar"); pg.wait_for_selector("[data-test=kaynaklar]")
         check(pg.locator("[data-test=kaynaklar]").count() == 1, "Ayarlar'da 'Kaynaklar' bölümü var")

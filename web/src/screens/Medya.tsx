@@ -17,6 +17,7 @@ import { XP, bayrakli } from "../core/gun.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { loadDilNoktalari, loadIndex, loadLexicon, loadM1Gun, contentUrl, loadTemeller, loadWorld, loadGenelAdlar } from "../services/content.ts";
 import { dersBitti, oncekiBilinen } from "../services/onceki.ts";
+import { atifEkle } from "../services/atifKayit.ts";
 import { addClaim, getMeta, itemsMap, setMeta } from "../data/db.ts";
 import { plain, Rich } from "../ui/rich.tsx";
 import { ADIM_TR, BASLANGIC, dikteSuz, adimlar, turaGore, ikinciTurVar, aralik, bolumCumleleri, dikteDegerlendir, eksikZorunlu, hedefSira, ileri, sikSirasi, soruTohumu, gecerliKonum, ilerlemeAnahtari, type MedyaIlerleme } from "../core/medya.ts";
@@ -169,6 +170,8 @@ function Akis({ veri, p, setP }: { veri: { gun: Gun; m: Medya; lex: Lexeme[]; ba
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [vidHata, setVidHata] = useState(false);
   const oy = useOynatici(m, video, base);
+  // PM #351 bakışı md. 1: video ekranında atıf satırı yok; klip açıldığı an atfı Ayarlar › Kaynaklar listesine yazılır (CC BY)
+  useEffect(() => { const k = m.kind === "video" ? m.video?.kaynak : undefined; if (k) void atifEkle({ yazar: k.atif, lisans: k.lisans, sayfa: k.url, tur: "video" }); }, [m.id]);
   // sabit video başlık çubuğunun hemen altında durur: çubuk yüksekliği ölçülür (yazı boyutuyla değişir; inceleme #60 P1-6)
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>("[data-test=medya] .pbar");
@@ -225,7 +228,6 @@ function Akis({ veri, p, setP }: { veri: { gun: Gun; m: Medya; lex: Lexeme[]; ba
                 <div class="row"><button class="btn sm" onClick={() => { setVidHata(false); location.reload(); }}>Tekrar dene</button>
                   <a class="btn sm ghost" href={m.video.kaynak.url} target="_blank" rel="noopener">Kaynakta izle</a></div></div>
             )}
-            <div class="tiny muted" data-test="atif">{m.video.kaynak.atif} · {m.video.kaynak.lisans}</div>
             {m.ortam_tr && adim === "dinle" && <p class="small" style={{ margin: 0 }} data-test="video-ortam"><Rich text={m.ortam_tr} /></p>}
           </>
         ) : (
