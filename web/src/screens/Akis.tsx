@@ -15,7 +15,7 @@ import { bilinmeyenler, kalipOrtu, kalipSecenekleri, kalipToks, kumeDizini, toks
 import { loadDilNoktalari, loadFoto, loadGenelAdlar, loadResim, loadLexicon, loadM1Gun, loadTemeller, loadWorld, type FotoKayit } from "../services/content.ts";
 import { oncekiBilinen } from "../services/onceki.ts";
 import { getMeta, itemsMap, putItems, setMeta } from "../data/db.ts";
-import { review } from "../core/srs.ts";
+import { review, yakinTekrar } from "../core/srs.ts";
 import { adimXpVer, bahceTamam, gunBittiYaz, soruXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { useApp } from "../state.ts";
@@ -161,7 +161,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
   }
   // dersin alıştırma maddesi (K8 `kaynak: "ders"`): Ders oynatıcısının bileşeniyle, aynı denetimle
   const drill = adim.ders ? baglam.drill(adim.ders.id, adim.ders.oge) : undefined;
-  if (drill && adim.tur !== "kalip" && adim.tur !== "tanit") return <div class="akis-soru"><DrillView key={adim.id} d={drill} onDone={(r) => bitir(adim.kartlar.map((kart) => ({ kart, dogru: r !== "wrong" })))} /></div>;
+  if (drill && adim.tur !== "kalip" && adim.tur !== "tanit") return <div class="akis-soru"><DrillView key={adim.id} d={drill} onDone={(r) => bitir(adim.kartlar.map((kart) => (r === "claimed" ? { kart, dogru: false, kanit: false as const } : { kart, dogru: r === "correct" })))} /></div>;
   // halka cümlesiyle çalışan adımlar (TARGET3c 1–3): cümle planlayıcının kapıdan geçirdiği cümle
   const hepsi = (ok: boolean) => bitir(adim.kartlar.map((kart) => ({ kart, dogru: ok })));
   // halka cümlesi her zaman planın kapıdan geçirdiği cümledir; Bahçe sorusuna düşülmez (inceleme #184 P0: düşünce kendi cümlesini seçiyordu)
@@ -169,7 +169,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
   if (b && (adim.tur === "tr_de" || adim.tur === "soyle" || adim.tur === "dikte"))
     return <UretAdimi key={adim.id} bilgi={b} kip={adim.tur === "dikte" || !b.tr ? "duy" : adim.tur === "soyle" ? "soyle" : "yaz"} onBitti={hepsi} />;
   if (b && adim.tur === "order")
-    return <YapbozAdimi key={adim.id} bilgi={b} tohum={tohum} ipucu={baglam.ipucu} onBitti={(ok) => { baglam.gordu(b.de.split(/\s+/)); hepsi(ok); }} />;
+    return <YapbozAdimi key={adim.id} bilgi={b} tohum={tohum} ipucu={baglam.ipucu} onBitti={(ok, notr) => { baglam.gordu(b.de.split(/\s+/)); if (notr) bitir(adim.kartlar.map((kart) => ({ kart, dogru: false, kanit: false as const }))); else hepsi(ok); }} />;
   if (b && adim.tur === "gap") {
     const l0 = kartlar[0];
     return <BoslukAdimi key={adim.id} bilgi={b} bosluk={l0 ? [l0.de, ...(l0.forms ?? []).map((f) => f.answer)] : []} formlar={l0?.forms ?? []} onBitti={hepsi} />;
@@ -290,12 +290,12 @@ export function AkisEkrani({ day }: { day: number }) {
         }
         // cümle bilgisi: halka görev cümleleri (Türkçe + kabul ≥ 3) → kart örnekleri; kalıp Türkçesi: halka kalıpları → ders teach
         const cumleler = new Map<string, CumleBilgi>();
-        for (const l of lexemes) for (const e of l.examples) if (!cumleler.has(e.de)) cumleler.set(e.de, { de: e.de, tr: e.tr, accepted: [e.de] });
+        for (const l of lexemes) for (const e of l.examples) if (!cumleler.has(e.de)) cumleler.set(e.de, { de: e.de, tr: e.tr, accepted: [e.de], dinamik: true });
         // kartın biçim cümleleri: planlayıcının boşluk adımı `form.de`yi cevabıyla doldurup sorar (inceleme #184 P0)
         // iki parçalı boşluk (DENETİM-A1 P1-1): her "___" kendi parçasıyla; cihazda kalmış eski plandaki hatalı cümle de doğrusuna bağlanır
         for (const l of lexemes) for (const f of l.forms ?? []) {
           const de = boslukDoldur(f.de, f.answer); if (de === null) continue;
-          const bilgi = cumleler.get(de) ?? { de, tr: f.tr ?? "", accepted: [de] };
+          const bilgi = cumleler.get(de) ?? { de, tr: f.tr ?? "", accepted: [de], dinamik: true };
           cumleler.set(de, bilgi);
           const eski = eskiDoldurma(f.de, f.answer); if (eski !== de && !cumleler.has(eski)) cumleler.set(eski, bilgi);
         }
@@ -478,6 +478,8 @@ export function AkisEkrani({ day }: { day: number }) {
       // XP: her doğru cevap bir kez (akış adımı + kart); tanıtım değerlendirme değildir, kart kaydına yazılmaz (Bahçe gibi; inceleme #184 P1-5, P2)
       if (r.dogru && adim?.tur !== "tanit") void soruXpVer(`akis:${day}:${r.adim}:${r.kart}`);
       if (!v.lex.has(r.kart) || adim?.tur === "tanit") continue;
+      // itiraz: kanıt yok, yalnız yakın tekrar (PM-185 P0-6)
+      if (r.kanit === false) { const it = yakinTekrar(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol }); v.items.set(r.kart, it); degisen.push(it); continue; }
       const it = review(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol, outcome: r.dogru ? "correct" : "wrong", session: `akis@${day}`, source: "drill", ctx: adim?.tur });
       v.items.set(r.kart, it); degisen.push(it);
     }
