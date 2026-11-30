@@ -62,6 +62,13 @@
     "kelime_cumle_min": 2,
     "kip_art_arda": 2,
     "isinma_dk": 5,
+    "ertesi_gun_aciklama": "PM-201 (PR #352 PM kararı md. 2): ilk gördüğü günden sonra ikinci bir günde hiç değerlendirilmemiş kart (dünün kartı; ara verilince birikenler) Isınma'da hızlı tekrar olarak gelir. En çok `ek_dk_max` dakikalık kota (adim_sn.tekrar ile kart sayısına çevrilir), taşan kart sonraki güne; sıra en gecikmiş önce. Her `uretim_her` karttan biri (iki yolda da ilk gün kanıtı varsa) kısa üretim, ötekiler tanıma; soru kartın başka örnek cümlesiyle ve dünkünden başka türde. Isınma ≤ durak_madde_max'lık parçalara bölünür (PM-192). `tekrar_dk_max`: günün bütün tekrar adımlarının üst sınırı (PEDAGOGY §1: tekrarlar en fazla 25 dk); aşılırsa önce halka içi vadeli tekrarlar kısılır.",
+    "ertesi_gun": {
+      "acik": true,
+      "ek_dk_max": 10,
+      "uretim_her": 2,
+      "tekrar_dk_max": 25
+    },
     "eslestir_kart": [
       4,
       6

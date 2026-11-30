@@ -35,6 +35,7 @@ import { TabBar, Loading, KabukYukleniyor, ErrorPanel, sekme } from "./ui/compon
 import { ErrorBoundary, recordError } from "./ui/ErrorBoundary.tsx";
 import { ensurePersist } from "./services/storage.ts";
 import { tekrarOnarimiUygula } from "./services/tekrarOnarim.ts";
+import { kaliciGocUygula } from "./services/kaliciGoc.ts";
 import { Login } from "./screens/Login.tsx";
 import { Onboarding } from "./screens/Onboarding.tsx";
 import { Today } from "./screens/Today.tsx";
@@ -185,6 +186,10 @@ export function App() {
     (async () => {
       const p = await getProfile();
       applyTheme(p);
+      // #352 takip notu (7267606202): eski `akis@<gün>` girdileriyle yanlış "kalıcı" işaretlenen kartların işareti kalkar; tek seferlik,
+      // sürümlü, sessiz. #353 P2-4: ekranlar (Akış, Bahçe) kartları yüklemeden ÖNCE beklenir; göç bitmeden bellekte eski kart kopyası
+      // olamaz, sonradan yazılıp `durable: true`yu geri getiremez. Göç tek IndexedDB işlemi, hata fırlatmaz (hata olursa sonraki açılışta)
+      await kaliciGocUygula();
       setP(p);
       // veri güvenliği (A12): kurulum bittiyse tarayıcıdan kalıcı depolama iste (yer darlığında silinmesin)
       if (p.onboardedAt) void ensurePersist();

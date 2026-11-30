@@ -45,6 +45,12 @@ export interface GardenQ {
   retry?: number;
   /** B16: yeni kart "Biliyorum, sına beni" — tanıtım yok; tek üretim sorusu (TR→DE, ipucusuz, isimde artikel) */
   sina?: boolean;
+  /**
+   * #353 (akış tekrar adımı): planlayıcının bilgi kapısından geçmiş cümleler. `ornekler`: cevap kartında gösterilebilecek örnekler
+   * (`examples` dizini; boşsa örnek yok, "Başka cümle" yalnız bunlar arasında); `bicimler`: boşluk sorusunda sorulabilecek biçimler
+   * (`forms` dizini). Verilince soru türü yeniden seçilmez (planlayıcı seçti).
+   */
+  kapi?: { ornekler: number[]; bicimler?: number[] };
 }
 
 /** B16 sına kabulü: isimde artikel zorunlu (artikelsiz kabul edilmez), öteki türlerde TR→DE kabulü */

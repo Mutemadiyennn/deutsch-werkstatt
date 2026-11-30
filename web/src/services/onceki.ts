@@ -4,7 +4,8 @@
  * (Ders ekranı ya da akışın dil noktası durağı) ya da o günün akış kaydında dersin dil durağı (`dil:<id>`, `dil:<id>:2`) bitmiş.
  * Dosyasız gün: kesin tablo.
  */
-import type { LearnerItem } from "@dw/shared";
+import type { LearnerItem, Lexeme } from "@dw/shared";
+import { kayitCumleleri } from "../core/akis.ts";
 import { getMeta } from "../data/db.ts";
 import { kayitGoc } from "../core/durakBol.ts";
 import { akisAnahtar } from "../core/akisKayit.ts";
@@ -41,4 +42,19 @@ export async function oncekiBilinen(day: number, items: ReadonlyMap<string, Lear
 export async function dersBitti(id: string): Promise<boolean> {
   const m = await getMeta<{ bitti?: unknown; ilkBitti?: unknown }>(`ders:${id}`);
   return !!(m && (m.bitti || m.ilkBitti));
+}
+
+/**
+ * #353 P1-2 (H4 §4): önceki günlerin akışında gösterilmiş cümleler (plan + öğrencinin "Başka cümle" ile gördükleri) (cihazdaki `akis:<gün>` kayıtları; kaydı olmayan gün
+ * katkı vermez). Planlayıcının tekrar adımı bunları yeniden göstermez. Bozuk kayıt patlatmaz.
+ */
+export async function oncekiGosterilen(day: number, lex: ReadonlyMap<string, Lexeme>): Promise<Set<string>> {
+  const out = new Set<string>();
+  for (let d = 1; d < day; d++) {
+    try {
+      const k = kayitGoc(await getMeta<unknown>(akisAnahtar(d))).kayit;
+      if (k) for (const de of kayitCumleleri(k, lex)) out.add(de);
+    } catch { /* okunamayan gün: katkı yok */ }
+  }
+  return out;
 }
