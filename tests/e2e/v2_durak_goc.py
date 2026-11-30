@@ -2,7 +2,7 @@
 PM-192 durak bölme — göç (sahibin telefonundaki gerçek ilerleme): 1. gün kapalı, 2. günün ortasında, uzun halkanın içinde yarım.
 Cihazda BÖLÜNMEMİŞ (eski biçim) akış kaydı varken yeni kod açılır:
   - akış, kaldığı maddenin düştüğü parçadan sürer (aynı madde; parça kimliği `<halka>/<n>`); önceki parçalar biter
-  - kayıt bir kez çevrilir (plan.bolum = 1); hiçbir sonuç silinmez; puan yalnız göçle biten parçaların payı kadar artar, ikinci açılışta artmaz
+  - kayıt bir kez çevrilir (plan.bolum = BOLME_SURUM, şu an 2: #352 Y7-1 gevşeyen bağ); hiçbir sonuç silinmez; puan yalnız göçle biten parçaların payı kadar artar, ikinci açılışta artmaz
   - Bugün: kaldığın yer parçanın adıyla ("Ad 2/3"), durak sayacı parçalı plandan; 1. gün kapalı kalır
   - PM P2-c: Akış'a GİRMEDEN Bugün aynı parçayı ve doğru "durak k/N"yi gösterir (özet saf göçle; Bugün kaydı yazmaz)
   - PM P2-b: göç seriyi, bugünkü puanı, bugünkü dakikayı ve bugünkü adım kaydını değiştirmez (pay tarihsiz, yalnız toplamda)
@@ -15,6 +15,9 @@ from common import serve, launch, new_page, login_onboard, check, finish, shot, 
 from ogrenci_devam import tohumla
 
 PORT = 4257
+# bölme kuralının sürümü (plan.bolum) tek kaynaktan: web/src/core/durakBol.ts BOLME_SURUM (#352 Y7-1 ile 2)
+import pathlib
+BOLME_SURUM = int(re.search(r"export const BOLME_SURUM = (\d+);", (pathlib.Path(__file__).resolve().parents[2] / "web/src/core/durakBol.ts").read_text(encoding="utf-8")).group(1))
 OKU = """async (k) => { const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
   const m = await new Promise((ok) => { const t = d.transaction('meta').objectStore('meta').get(k); t.onsuccess = () => ok(t.result && t.result.value); }); d.close(); return m ?? null; }"""
 YAZ = """async ([k, v]) => { const d = await new Promise((ok) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); });
@@ -88,7 +91,7 @@ def main():
         tohumla(pg, 2, 0)   # 1. gün kapalı (m1:gun:1), 2. günün başı
         pg.goto(base + "#/akis/2"); pg.wait_for_selector("[data-test=akis]", timeout=20000)
         yeni = pg.evaluate(OKU, "akis:2")
-        check(yeni and yeni["plan"].get("bolum") == 1, "yeni plan parçalı kuruldu (plan.bolum = 1)")
+        check(yeni and yeni["plan"].get("bolum") == BOLME_SURUM, f"yeni plan parçalı kuruldu (plan.bolum = {BOLME_SURUM})")
         uzun = [d for d in yeni["plan"]["duraklar"] if d["tur"] in ("halka", "dil", "isinma") and len(d["adimlar"]) > 14]
         check(not uzun, f"yeni planda 14 maddeden uzun madde dizisi durağı yok ({[(d['id'], len(d['adimlar'])) for d in uzun]})")
         s = pg.evaluate(ESKI, yeni)
@@ -106,7 +109,7 @@ def main():
         dr, ad = pg.get_attribute("[data-test=akis]", "data-durak"), pg.get_attribute("[data-test=akis]", "data-adim")
         check(dr == s["hedefDurak"] and ad == s["hedefAdim"], f"göç: kaldığı maddeden, o maddenin parçasında sürer ({dr} · {ad}; beklenen {s['hedefDurak']} · {s['hedefAdim']})")
         k = pg.evaluate(OKU, "akis:2")
-        check(k["plan"].get("bolum") == 1 and len(k["plan"]["duraklar"]) == s["toplam"], f"göç: kayıt bir kez parçalı plana çevrildi ({len(k['plan']['duraklar'])} durak)")
+        check(k["plan"].get("bolum") == BOLME_SURUM and len(k["plan"]["duraklar"]) == s["toplam"], f"göç: kayıt bir kez parçalı plana çevrildi ({len(k['plan']['duraklar'])} durak)")
         check(s["ilkParca"] in k["biten"] and s["kaynak"] not in k["biten"] and all(x in k["biten"] for x in s["eski"]["biten"]), "göç: önceki duraklar ve yarım halkanın önceki parçası bitti; yarım parça bitmedi")
         check(k["sonuclar"] == s["eski"]["sonuclar"], "göç: sonuçlar aynen (silinmedi, iki kez yazılmadı)")
         pg.wait_for_timeout(600)
