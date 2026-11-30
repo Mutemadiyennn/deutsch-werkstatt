@@ -343,7 +343,7 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
     if (h.durum === "kilitli" && !h.gunler.every((g) => g.bitti)) return (
       <section class="hr-hk kilitli" data-test={`hafta-${h.hafta}`} data-durum="kilitli" data-hafta={tonu(h.hafta)}>
         {bas(<Simge ad="kilit" boy={18} />, ad?.title_tr ?? `${h.gunler.length} gün · önceki hafta bitince açılır`)}
-        <span class="sr-only">Önceki hafta bitince açılır.</span>
+        <span class="sr-only">Kilitli: önceki hafta bitince açılır.</span>
         {h === ilkKilitli && kisayolVar(h.hafta) && <a class="hr-kisayol" href={`#/hafta/${h.hafta}/bil`} data-test={`kisayol-${h.hafta}`}>Bu haftayı biliyorum: sınavla geç</a>}
       </section>);
     const gunAltin = (g: Plan["gunler"][number]) => { const o = g.ozet; const p = o?.duraklar.filter((d) => PARCALI_TUR.has(d.tur)) ?? []; return !!o && p.length > 0 && p.every((d) => o.altin?.includes(d.id)); };

@@ -42,7 +42,7 @@ def main():
             gun = pg.evaluate("() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }")
             ids = pg.evaluate("(g) => globalThis.__gunGorevleri(g)", gun)
             # Bugün: yalnızca kompakt şerit (PM 7015070303-A); tam liste ayrı sayfada
-            check(pg.locator("[data-test=gorev]").count() == 0 and "0/3 görev" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] Bugün: kompakt görev şeridi '0/3 görev' ({ids})")
+            check(pg.locator("[data-test=gorev]").count() == 0 and "0/3" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] Bugün: kompakt görev şeridi '0/3 görev' ({ids})")
             check(pg.locator("[data-test=xp-seri]:not(.sr-only)").count() == 0, f"[{tema}] Bugün'de görünür XP/seri tekrarı yok (durum çubuğu var)")
             if shots: shot(pg, f"g00-bugun-{tema}", full=False)
             if GIF and tema == "light": pg.locator("[data-test=gorev-seridi]").scroll_into_view_if_needed(); kare(pg, tema, 6)
@@ -80,7 +80,7 @@ def main():
                 x["gunler"][gun] = max(60, x["gunler"].get(gun, 0)); x["toplam"] = max(x["toplam"], 60)
                 pg.evaluate(META_YAZ, ["xp", x])
                 pg.goto(base + "#/ben/duzen"); pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=gorev-seridi].hazir")
-                check("3/3 görev" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] şerit: 3/3 görev, sandık bekliyor")
+                check("3/3" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] şerit: 3/3 görev, sandık bekliyor")
                 pg.click("[data-test=gorev-seridi]"); pg.wait_for_selector("[data-test=sandik-ac]")
                 check(pg.locator("[data-test=gorev][data-tamam='1']").count() == 3 and pg.locator("[data-test=sandik-ac]").count() == 3, f"[{tema}] üç görev tamam, üç sandık açılmaya hazır")
                 once = int(pg.inner_text("[data-test=durum-xp-sayi]"))

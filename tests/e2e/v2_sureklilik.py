@@ -21,7 +21,7 @@ def basla(pg):
     pg.wait_for_selector("[data-test=m1-devam]", timeout=15000)
     return pg.evaluate("""() => { const a = document.querySelector('[data-test=m1-devam]'); const li = a.closest('[data-test=adim]');
       return { tur: li.dataset.tur, id: li.dataset.id, href: a.getAttribute('href'), konum: document.querySelector('[data-test=akis-konum]')?.textContent || '',
-        adlar: [...document.querySelectorAll('[data-test=adim] .dugum')].map((x) => x.getAttribute('aria-label') || '') }; }""")
+        adlar: [...document.querySelectorAll('[data-test=adim] .hr-dugum')].map((x) => x.getAttribute('aria-label') || '') }; }""")
 
 
 def main():
@@ -54,7 +54,7 @@ def main():
         check(k2["durak"] >= 1, f"ses ilk turu bitince akış sıradaki durağa geçti (durak {k2['durak']})")
         pg.click("[data-test=akis-cik]"); pg.wait_for_selector("[data-test=m1-devam]", timeout=15000)
         s2 = basla(pg)
-        tamam = pg.evaluate("""() => [...document.querySelectorAll('[data-test=adim][data-alt=ses]')].filter((x) => x.dataset.akisTamam === '1' && x.querySelector('.dugum-onay')).length""")
+        tamam = pg.evaluate("""() => [...document.querySelectorAll('[data-test=adim][data-alt=ses]')].filter((x) => x.dataset.akisTamam === '1' && x.querySelector('.hr-tik')).length""")
         check(len(ses_id) >= 1 and tamam == len(ses_id), f"D1-4: ses ilk turu bitince Bugün'de ses düğümlerinde ✓ ({tamam}/{len(ses_id)})")
         sira = pg.evaluate("""() => [...document.querySelectorAll('[data-test=gun-1] [data-test=adim]')].map((x) => x.dataset.tur)""")
         check(sira[:len(ses_id)] == ["medya"] * len(ses_id) and sira[len(ses_id)] == "bahce", f"düğümler akışın sırasıyla: önce sesler, sonra Bahçe ({sira})")

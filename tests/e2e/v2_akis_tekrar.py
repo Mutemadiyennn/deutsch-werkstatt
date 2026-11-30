@@ -94,8 +94,8 @@ def main():
             if pg.locator("[data-test=halka-sonu]").count():
                 bas = pg.inner_text("[data-test=halka-sonu-baslik]"); sonlar.append(bas)
                 if len(sonlar) == 1:
-                    satir = pg.locator("[data-test=halka-sonu-liste] [data-kart]").count()
-                    check(satir > 0 and pg.locator("[data-test=halka-sonu-sonraki]").count() == 1, f"ısınma parça sonu: tekrar edilen kartlar ({satir}) ve sıradaki durak")
+                    # A1 (G6-2): ısınma parçası da aynı alt çekmece (başlık, sıradaki durak)
+                    check(pg.locator("[data-test=halka-sonu] [data-test=alt-cekmece]").count() == 1 and pg.locator("[data-test=halka-sonu-sonraki]").count() == 1, f"ısınma parça sonu: alt çekmece ve sıradaki durak ({bas!r})")
                     shot(pg, f"isinma-parca-sonu-{'acik' if sema == 'light' else 'koyu'}", full=False)
                 pg.click("[data-test=halka-sonu-devam]"); pg.wait_for_selector("[data-test=akis]", timeout=8000); continue
             if pg.get_attribute("[data-test=akis]", "data-tur") != "tekrar": break

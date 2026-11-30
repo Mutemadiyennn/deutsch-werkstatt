@@ -57,19 +57,24 @@ def main():
         pg.evaluate("() => { sessionStorage.setItem('e2e-gun-kilidi', 'acik'); sessionStorage.setItem('e2e-akis-gunler', '\"hepsi\"'); }")
         istek = []
         pg.on("request", lambda r: istek.append(r.url) if "/m1/gun-" in r.url else None)
-        pg.goto(base + "#/yol"); pg.reload(); pg.wait_for_selector("[data-test=yol] [data-test=gun-8]", timeout=20000)
+        pg.goto(base + "#/yol"); pg.reload(); pg.wait_for_selector("[data-test=yol] [data-test=gun-hap-8]", timeout=20000)
         yuklenen = sorted({u.rsplit("/", 1)[-1] for u in istek})
         # 2. haftanın pakette olan günleri (8–14) yüklenir; 1. haftanınki (1–7) ve 3. haftanınki (15+) yüklenmez.
         # Fikstürde yalnız 8–9 var, gerçek 2. hafta gelince 8–14 (PM-127 md. 2.2: iki ağaçta da geçer).
         hafta2 = {f"gun-{g:02d}.json" for g in range(8, 15)}
         check("gun-08.json" in yuklenen and set(yuklenen) <= hafta2, f"Yol açılışında yalnız 2. haftanın gün dosyaları yüklendi ({yuklenen})")
         y = pg.evaluate("""() => { const q = (s) => document.querySelector(s);
-          return { h1: q('[data-test=hafta-1]')?.dataset.durum, h1gun: document.querySelectorAll('[data-test=hafta-1] [data-test^=gun-]').length,
-            g8: q('[data-test=gun-8]')?.dataset.durum, g9: q('[data-test=gun-9]')?.dataset.durum, bant: q('[data-test=gun-8] .gun-bant-ust')?.innerText,
-            dugum1: !!q('section.yolgun[data-test=gun-1]'), baslik: q('.topbar h1, header h1, h1')?.innerText, hafta: q('[data-test=yol]')?.dataset.hafta }; }""")
-        check(y["h1"] == "bitti" and y["h1gun"] == 0 and not y["dugum1"], f"1. hafta tek satır 'tamam', günleri kapalı ({y})")
-        check(y["g8"] == "simdi" and y["g9"] == "kilitli" and (y["bant"] or "").upper().startswith("2. HAFTA · GÜN 8"), f"2. hafta açık: 8. gün şimdi, 9. gün kilitli, bant '2. HAFTA · GÜN 8' ({y['bant']})")
-        check(y["hafta"] == "2" and (y["baslik"] or "") == "Yol", f"Yol başlığı 'Yol', hafta rengi 2. haftanın ({y['baslik']}, hafta {y['hafta']})")
+          return { h1: q('[data-test=hafta-1]')?.dataset.durum, h1gun: document.querySelectorAll('[data-test=hafta-1] [data-test^=gun-]:not([data-test^=gun-hap])').length,
+            g8: q('[data-test=gun-hap-8]')?.dataset.durum, g9: q('[data-test=gun-hap-9]')?.dataset.durum, h2: q('[data-test=hafta-2]')?.dataset.durum,
+            dugum1: !!q('section.yolgun[data-test=gun-1]'), baslik: q('.hr-seviye h1')?.innerText, hafta: q('[data-test=yol]')?.dataset.hafta }; }""")
+        check(y["h1"] == "bitti" and y["h1gun"] == 0 and not y["dugum1"], f"1. hafta tek kart 'tamam', günleri kapalı ({y})")
+        # A1 (G5-3): Yol hafta kartları; bugünkü gün hapı çerçeveli (e), gelmemiş gri (g)
+        check(y["h2"] == "simdi" and y["g8"] == "e" and y["g9"] == "g", f"2. hafta açık: 8. gün bugün, 9. gün gelmemiş ({y})")
+        check(y["hafta"] == "2" and (y["baslik"] or "").startswith("A1"), f"Yol başlığı seviye ('A1 · Başlangıç'), hafta tonu 2. haftanın ({y['baslik']}, hafta {y['hafta']})")
+        pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=gun-8] .hr-gk-ust", timeout=20000)
+        bant = pg.inner_text("[data-test=gun-8] .hr-gk-ust")
+        check(bant.startswith("2. hafta · 1. gün"), f"Bugün gün kartı '2. hafta · 1. gün' ({bant!r})")
+        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=hafta-1]")
         check(pg.locator("[data-test=hafta-testi-hazir] [data-test=hafta-testi-1]").count() == 1, "çözülmemiş 1. hafta testi 2. haftanın başında tek satır (Yol)")
         no_overflow(pg, "çok haftalı Yol")
         shot(pg, f"yol-hafta-2-{sema}", full=False)
@@ -177,7 +182,7 @@ def main():
         check(bugun == ["gun-8"], f"Bugün yalnız bugünün günü ({bugun})")
         pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=hafta-1]")
         t = pg.inner_text("[data-test=hafta-1]")
-        check(f"test {r['d']}/{r['t']}" in t, f"Yol'da 1. hafta satırı test sonucunu gösterir ({t!r})")
+        check(f"testi: {r['d']}/{r['t']}" in t, f"Yol'da 1. hafta kartı test sonucunu gösterir ({t!r})")
         check(pg.locator("[data-test=hafta-testi-hazir]").count() == 0, "çözülen testin satırı kalktı")
         b.close()
     srv.shutdown()

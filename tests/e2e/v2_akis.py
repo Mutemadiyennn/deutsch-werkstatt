@@ -198,8 +198,9 @@ def main():
         for i in range(120):
             if pg.locator("[data-test=halka-sonu]").count():
                 bas = pg.inner_text("[data-test=halka-sonu-baslik]")
-                if bas == "Halka tamam": break
-                ara += 1; check(re.fullmatch(r"\d+/\d+ tamam", bas) is not None, f"ara parçanın sonu: '{bas}'")
+                m = re.fullmatch(r"Kelimeler (\d+)/(\d+) tamam!", bas)
+                if bas == "Durak tamam!" or (m and m.group(1) == m.group(2)): break
+                ara += 1; check(m is not None, f"ara parçanın sonu: '{bas}'")
                 pg.click("[data-test=halka-sonu-devam]"); pg.wait_for_selector("[data-test=akis]"); continue
             if kok(pg.get_attribute("[data-test=akis]", "data-durak")) != kok(durak0): break
             if i == 6 and not yeniden:
@@ -211,12 +212,13 @@ def main():
             ilk_yanlis = yanlis_kart is None and pg.locator("[data-test=akis-bilmiyorum]").count() > 0
             if ilk_yanlis: yanlis_kart = pg.get_attribute("[data-test=akis]", "data-adim")
             if adim_gec(pg, yanlis=ilk_yanlis) is None: check(False, f"halka adımı geçilemedi: {tur}"); break
-        # halka sonu (TARGET3b 6): kelime başına dört nokta, sıradaki durak, Devam/Mola
+        # durak sonu (A1, TARGET4 G6-2): alt çekmece, kazanılan puan, sıradaki durak, Devam/Bugünlük yeter (nokta tablosu kalktı)
         pg.wait_for_selector("[data-test=halka-sonu]", timeout=5000)
-        satir = pg.locator("[data-test=halka-sonu-liste] [data-kart]")
-        check(satir.count() >= 3 and pg.locator("[data-test=halka-sonu-liste] .kip-nokta").count() == satir.count() * 4, f"halka sonu: {satir.count()} kelime × 4 nokta")
-        check(pg.locator("[data-test=halka-sonu-liste] .kip-nokta.dolu").count() >= satir.count(), "halka sonu: her kelimede en az bir dolu nokta (gördün)")
-        check(pg.locator("[data-test=halka-sonu-basliklar] .kip-hucre").all_inner_texts() == ["gör", "duy", "kur", "söyle"], "halka sonu: dört noktanın adı sütun başlığında (PM 7055715440 md. 12)")
+        check(pg.locator("[data-test=halka-sonu] [data-test=alt-cekmece] [role=dialog][aria-modal=true]").count() == 1, "durak sonu: kipli alt çekmece")
+        pg.wait_for_timeout(700)
+        puan = int(pg.get_attribute("[data-test=halka-sonu]", "data-puan") or "0")
+        check(puan > 0 and pg.inner_text("[data-test=halka-sonu-puan] b") == str(puan), f"durak sonu: bu durakta kazanılan puan sayıldı ({puan})")
+        check(pg.evaluate("document.activeElement?.dataset.test") == "halka-sonu-devam", "durak sonu: odak 'Devam'da")
         check(pg.locator("[data-test=halka-sonu-sonraki]").count() == 1 and pg.locator("[data-test=halka-sonu-mola]").count() == 1, "halka sonu: sıradaki durak ve 'Bugünlük yeter'")
         gs = pg.inner_text("[data-test=halka-sonu-gun]")
         check("durak tamam" in gs and gs.startswith("Bugün:") and "seans" not in pg.inner_text("[data-test=halka-sonu]").lower(), f"halka sonu: tek sayaç 'Bugün: b/N durak', 'seans' yok (D1-13; {gs!r})")
