@@ -18,7 +18,7 @@ import { focusPause, focusResume, focusSkipBreak, focusStart } from "../services
 import { Art, ErrorPanel, Ring, SpeakBtn, TopBar, minLeft, useFocusTick } from "../ui/components.tsx";
 import { Icon } from "../ui/icons.tsx";
 import { Avatar, RauteRow, SkyBand, accentOf, type RState } from "../ui/raute.tsx";
-import { GorevSeridi } from "../ui/gorev.tsx";
+import { GorevSatiri } from "../ui/gorev.tsx";
 import { GunSonu } from "../ui/gunsonu.tsx";
 
 const breakOnNow = (e: { rt: { phase: string } }) => e.rt.phase === "break";
@@ -108,9 +108,8 @@ export function Today() {
       {!kursta && <TespitDavet d={tespit} />}
       {kursta && kursPlan.err && <ErrorPanel message={`Ünitenin planı yüklenemedi. ${kursPlan.err}`} onRetry={() => location.reload()} />}
       {kursta && !aktif && !kursPlan.err && <LoadingCard lines={2} />}
-      {!gizle && aktif && <GorevSeridi plan={aktif} />}
-      {!gizle && aktif && <YolHarita yalnizBugun plan={aktif} selam={`${greetDe} ${greetTr}${profile.displayName ? `, ${profile.displayName}` : ""}.`}
-        ek={<>{kursta && <span class="gun-bant-kurs" data-test="kurs-rozet">Kurs · Ünite {kursUnite!.unite}</span>}{examOn && <span class="gun-bant-sinav" data-test="exam-badge">B1{exam !== null ? `: ${exam} gün` : ""}</span>}</>} onBasla={devam} bantAlti={hatSatiri} />}
+      {!gizle && aktif && <YolHarita yalnizBugun plan={aktif} gorev={<GorevSatiri plan={aktif} />}
+        ek={kursta || examOn ? <>{kursta && <span class="hr-gk-cip" data-test="kurs-rozet">Kurs · Ünite {kursUnite!.unite}</span>}{examOn && <span class="hr-gk-cip" data-test="exam-badge">B1{exam !== null ? `: ${exam} gün` : ""}</span>}</> : undefined} onBasla={devam} bantAlti={hatSatiri} />}
       {gizle && hatSatiri}
       {!gizle && aktif && <GunSonu plan={aktif} />}
     </div>

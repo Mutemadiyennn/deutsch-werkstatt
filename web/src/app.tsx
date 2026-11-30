@@ -302,7 +302,7 @@ export function App() {
   const tabs = !!profile.onboardedAt && !(import.meta.env.MODE === "e2e" && (location.hash.startsWith("#/__halka-turleri") || location.hash.startsWith("#/__dil-noktasi/"))) && !tamEkran(route.name);
   return (
     <Ctx.Provider value={ctx}>
-      <main class={`app${tabs ? "" : " notabs"}`}>{tabs && (sekme(route.name) === "today" || sekme(route.name) === "yol") && <DurumCubugu />}<SonucSatiri yer="kok" /><ErrorBoundary resetKey={location.hash}>{screen}</ErrorBoundary></main>
+      <main class={`app${tabs ? "" : " notabs"}`}>{tabs && route.name === "today" && <DurumCubugu />}<SonucSatiri yer="kok" /><ErrorBoundary resetKey={location.hash}>{screen}</ErrorBoundary></main>
       {tabs && <TabBar route={route} />}
       <LongPressExplain />
       {LEARNING_ROUTES.has(route.name) && <BreakOverlay />}

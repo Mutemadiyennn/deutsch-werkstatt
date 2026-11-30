@@ -8,6 +8,7 @@
  *    `policy.altin` yoksa hiçbir durak altın değildir (görsel durum hazır, kural PM kararını bekler).
  * Yerleşim: düğümler dikey sırada, yatay kayma `KAYMA` döngüsü (hedefteki zikzak); yan sahne ve Brezi boş tarafta.
  */
+import type { Gun } from "@dw/shared";
 import type { Adim, AkisOzet, GunDurum } from "./gun.ts";
 import { durakDugumleri, gunSonuId } from "./gun.ts";
 import type { AkisKaydi, AdimSonucu } from "./akisKayit.ts";
@@ -149,3 +150,22 @@ export function ustUsteDogru(sonuclar: readonly AdimSonucu[], adimlar: ReadonlyS
 }
 /** PM-192 md. 3 örneği ("5 üst üste doğru"): satır bu sayıdan itibaren görünür */
 export const UST_USTE_SATIR = 5;
+
+/* ---------- Yol boyunca karakter (PM-191 eki md. 3) ---------- */
+const NESNE: Record<string, NonNullable<GunDurum["sahne"]>["nesne"]> = { "sesli-mesaj": "telefon", "bekleme-anonsu": "telefon", anons: "hoparlor", radyo: "dalga" };
+/** söz balonu yalnız kısa satırda (Almanca metin kısaltılmaz; uzun satırda balon yok) */
+export const SAHNE_SOZ_MAX = 30;
+/**
+ * Günün sahnesi: o gün konuşan kişi = günün ilk ses kaydının konuşanı (içerikten); sözü o kaydın ilk satırı (aynı kişiyse ve
+ * kısaysa); nesnesi kaydın türünden. Ses kaydı yoksa günün ilk karakteri, sözsüz. Karakter yoksa null.
+ */
+export function gunSahnesi(g: Pick<Gun, "sesler" | "characters">): GunDurum["sahne"] | undefined {
+  const s = g.sesler.find((x) => x.speaker);
+  if (s) {
+    const ilk = s.script[0];
+    const soz = ilk && (!ilk.speaker || ilk.speaker === s.speaker) && ilk.de.length <= SAHNE_SOZ_MAX ? ilk.de : undefined;
+    const nesne = NESNE[s.tur ?? ""];
+    return { kim: s.speaker!, ...(soz ? { soz } : {}), ...(nesne ? { nesne } : {}) };
+  }
+  return g.characters[0] ? { kim: g.characters[0] } : undefined;
+}

@@ -29,6 +29,7 @@ const GOREV_SIMGE: Record<Olcu, string> = {
   sesli: "M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"         // mikrofon
 };
 const GOREV_RENK: Record<Olcu, string> = { xp: "var(--gorev-xp)", dakika: "var(--gorev-dk)", bahceIpucusuz: "var(--gorev-filiz)", tur90: "var(--gorev-hedef)", ustuste5: "var(--gorev-alev)", dikteUsta: "var(--gorev-dikte)", sesli: "var(--gorev-ses)" };
+import { Simge } from "./tasarim/index.ts";
 export function GorevSimge({ olcu, boy = 28 }: { olcu: Olcu; boy?: number }) {
   return <svg width={boy} height={boy} viewBox="0 0 24 24" aria-hidden="true" {...CIZGI}><path d={GOREV_SIMGE[olcu]} /></svg>;
 }
@@ -85,6 +86,19 @@ export function GorevSeridi({ plan }: { plan?: Plan | null }) {
       <span class="gorev-seridi-simgeler" aria-hidden="true">{satirlar.map((x) => <span class={`gs-simge${x.tamam ? " tamam" : ""}`} style={{ color: GOREV_RENK[x.g.olcu] }}><GorevSimge olcu={x.g.olcu} boy={20} /></span>)}</span>
       <span class="grow"><b>{biten}/{satirlar.length} görev</b></span>
       <Sandik durum={hazirSandik ? "hazir" : biten === satirlar.length && !hazirSandik ? "acik" : "kilitli"} boy={34} />
+    </a>
+  );
+}
+
+/** A1 (G5-1): gün kartındaki tek satır "Bugünkü görevler: a/b" (hedef simgesi); sandık bekliyorsa satır onu söyler. Dokununca Görevler. */
+export function GorevSatiri({ plan }: { plan?: Plan | null }) {
+  const { hazir, satirlar } = useGorevler(plan);
+  if (!hazir) return null;
+  const biten = satirlar.filter((x) => x.tamam).length;
+  const hazirSandik = satirlar.some((x) => x.sandik === "hazir");
+  return (
+    <a class={`hr-gk-gorev${hazirSandik ? " hazir" : ""}`} href="#/gorevler" data-test="gorev-seridi" aria-label={`Günlük görevler: ${biten}/${satirlar.length} tamam${hazirSandik ? ", açılmayı bekleyen sandık var" : ""}`}>
+      <Simge ad={hazirSandik ? "sandik" : "hedef"} boy={14} /><span>Bugünkü görevler: {biten}/{satirlar.length}{hazirSandik ? " · sandık hazır" : ""}</span>
     </a>
   );
 }

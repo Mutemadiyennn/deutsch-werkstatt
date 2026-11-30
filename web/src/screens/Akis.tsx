@@ -29,12 +29,14 @@ import { akisAnahtar, yeniKayit } from "../core/akisKayit.ts";
 import { ProgressHeader } from "../ui/kit.tsx";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
 import type { Adim, Durak } from "../core/akis.ts";
-import { durakGecisi, halkaOzeti, ilerle, isinmaMetni, simdiki, type AdimSonucu, type AkisKaydi } from "../core/akisKayit.ts";
+import { durakAdimlari, durakGecisi, ilerle, simdiki, type AdimSonucu, type AkisKaydi } from "../core/akisKayit.ts";
+import { DurakSonu } from "../ui/durakSonu.tsx";
+import { ustUsteDogru } from "../core/harita.ts";
 import { KAPI_YOK, tekrarSorusu } from "../core/tekrarSoru.ts";
 import { ESLESTIR_EN_AZ, resimSecenekleri, tohumluRng } from "../core/halkaTur.ts";
 import { ikinciTurVar, ilerlemeAnahtari } from "../core/medya.ts";
 import { gocYedekAnahtar, kayitGoc, parcaPayi, planBol } from "../core/durakBol.ts";
-import { XP } from "../core/gun.ts";
+import { XP, haftaOf } from "../core/gun.ts";
 import { ResimSec } from "../ui/soru/ResimdenSec.tsx";
 import { Eslestir } from "../ui/soru/Eslestir.tsx";
 import { ActionBar, ListenButton } from "../ui/kit.tsx";
@@ -61,6 +63,8 @@ export interface AkisOynaticiProps {
   /** kayıt değişti (çağıran `akis:<gün>`e yazar); `eski`: biten durağın eski ilerleme anahtarı (AK-6) */
   kaydet: (k: AkisKaydi, eski: string | null, atla: boolean) => void;
   cik: () => void;
+  /** haftanın Almanca adı (durak sonu çekmecesinin arkasındaki gün kartı; WORLD hikâyesi) */
+  haftaAdi?: string;
 }
 
 /** Adımsız durağın var olan ekranı ve bitiş anahtarı (AK-6): ses/video → medya, prova, okuma */
@@ -76,14 +80,30 @@ export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undef
   /** kartın cihazdaki kaydı (tekrar adımının soru türü vadesi gelen yoldan; D-1 P0-1) */
   kartKaydi: (id: string) => LearnerItem | undefined }
 
-export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, cik }: AkisOynaticiProps) {
+export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, cik, haftaAdi }: AkisOynaticiProps) {
   const [neden, setNeden] = useState(false);
   const son = useRef<string | null>(null);
   /** az önce biten halka (halka sonu ekranı; TARGET3b 6) */
   const [ozet, setOzet] = useState<{ durak: Durak; kayit: AkisKaydi } | null>(null);
+  /** bu oturumda yazılan puan (`dw:xp`) ve durağın başındaki değeri: durak sonu çekmecesi gerçekten kazanılanı gösterir */
+  const puanRef = useRef(0), durakBasi = useRef(0);
+  useEffect(() => {
+    const al = (e: Event) => { puanRef.current += (e as CustomEvent<{ n: number }>).detail?.n ?? 0; };
+    window.addEventListener("dw:xp", al);
+    return () => window.removeEventListener("dw:xp", al);
+  }, []);
   const s = simdiki(kayit);
-  if (ozet) return <HalkaSonu isinma={ozet.durak.tur === "isinma"} parca={ozet.durak.bolum} ozet={halkaOzeti(ozet.kayit, ozet.durak)} lex={lex} sonraki={ozet.kayit.plan.duraklar[ozet.kayit.durak]} gun={{ biten: ozet.kayit.biten.length, toplam: ozet.kayit.plan.duraklar.length }}
-    devam={() => setOzet(null)} mola={cik} />;
+  if (ozet) {
+    // A1 (G6-2): durak sonu alt çekmecesi; parça başlığı, günün ilerlemesi ve sıradaki durak; puan bu durakta yazılan
+    const d = ozet.durak, k = ozet.kayit, sonraki = k.plan.duraklar[k.durak];
+    const parca = d.bolum && d.bolum.toplam > 1 ? `${d.tur === "isinma" ? "Isınma" : "Kelimeler"} ${d.bolum.no}/${d.bolum.toplam}` : null;
+    const baslik = parca ? `${parca} tamam!` : d.tur === "isinma" ? "Isınma tamam!" : "Durak tamam!";
+    const ids = new Set(durakAdimlari(k, d).map((a) => a.id));
+    return <DurakSonu baslik={baslik} puan={puanRef.current - durakBasi.current} ustUste={ustUsteDogru(k.sonuclar, ids)} simge={d.tur === "isinma" ? "yenile" : "filiz"}
+      gun={{ no: k.plan.gun, hafta: haftaOf(k.plan.gun), ...(haftaAdi ? { haftaAdi } : {}), title_tr: d.title_tr, biten: k.biten.length, toplam: k.plan.duraklar.length }}
+      {...(sonraki ? { sonraki: { title_tr: sonraki.title_tr, dk: sonraki.tahmini_dk, gunSonu: sonraki.tur === "gunsonu" } } : {})}
+      devam={() => { durakBasi.current = puanRef.current; setOzet(null); }} mola={() => { durakBasi.current = puanRef.current; cik(); }} />;
+  }
   // gün bitti: çıkmaz sayfa yok — tek birincil eylem Bugün'e döner; gün sonu özeti (kurduğun cümle, yeni kelimeler) orada (#58 B3)
   if (!s) return (
     <section class="stack fade" data-test="akis-bitti">
@@ -282,7 +302,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
  */
 export function AkisEkrani({ day }: { day: number }) {
   const { profile } = useApp();
-  const [v, setV] = useState<{ kayit: AkisKaydi; lex: Map<string, Lexeme>; harita: Record<string, FotoKayit>; emojiHarita: Record<string, FotoKayit>; items: Map<string, LearnerItem>; baglam: AkisBaglam } | null | "degil">(null);
+  const [v, setV] = useState<{ kayit: AkisKaydi; lex: Map<string, Lexeme>; harita: Record<string, FotoKayit>; emojiHarita: Record<string, FotoKayit>; items: Map<string, LearnerItem>; baglam: AkisBaglam; haftaAdi?: string } | null | "degil">(null);
   const [hata, setHata] = useState<string | null>(null);
   /** akış oturumunun başladığı an (G-12: kanıt günü buradan) */
   const basladi = useRef(Date.now());
@@ -478,7 +498,7 @@ export function AkisEkrani({ day }: { day: number }) {
           profilKaydet: async (v) => { Object.assign(hk, await hakkimdaKaydet({ ...hk, ...v })); },
           konustu: (adimId, sesli) => { void konusmaYaz({ id: adimId, gun: day, sesli }); }
         };
-        setV({ kayit, lex, harita, emojiHarita, items, baglam });
+        setV({ kayit, lex, harita, emojiHarita, items, baglam, ...(world?.story.find((x) => x.week === haftaOf(day)) ? { haftaAdi: world!.story.find((x) => x.week === haftaOf(day))!.title_de } : {}) });
       } catch (e) { setHata(e instanceof Error ? e.message : String(e)); }
     })();
   }, [day]);
@@ -516,7 +536,7 @@ export function AkisEkrani({ day }: { day: number }) {
     setV({ ...v, kayit: k });
   };
   // Y1-2: çıkışta "Kaldığın yerden sürer." balonu yok — Bugün/Yol düğüm etiketini örtüyordu; Bugün kartı zaten "Kaldığın yer: …" yazar
-  return <AkisOynatici kayit={v.kayit} lex={v.lex} harita={v.harita} emojiHarita={v.emojiHarita} baglam={v.baglam} kaydet={(k, e, a) => void kaydet(k, e, a)} cik={() => { location.hash = donus("#/today"); }} />;
+  return <AkisOynatici {...(v.haftaAdi ? { haftaAdi: v.haftaAdi } : {})} kayit={v.kayit} lex={v.lex} harita={v.harita} emojiHarita={v.emojiHarita} baglam={v.baglam} kaydet={(k, e, a) => void kaydet(k, e, a)} cik={() => { location.hash = donus("#/today"); }} />;
 }
 
 /**
@@ -535,42 +555,6 @@ function DilNoktasiAdimi({ n, onBitti }: { n: DilNoktasiVeri; onBitti: () => voi
         {n.ex.map((o) => <div class="row" data-test="dil-noktasi-ornek" style={{ flexWrap: "nowrap", gap: 10, alignItems: "center" }}><span class="grow"><b lang="de">{o.de}</b><br /><span class="small muted">{o.tr}</span></span><ListenButton text={o.de} small slowToggle={false} /></div>)}
       </section>}
       <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={onBitti}>Anladım</button></ActionBar>
-    </section>
-  );
-}
-
-/**
- * Halka sonu (TARGET3b 6): beş elmas dolu, başlık, kelime başına dört nokta; sıradaki durak ve günün durak satırı; Filiz yok.
- * D1-13 (PM-148 [ANA-T] md. 2): akış "seans" saymaz (tek seans sayacı odak süresi); günün durakları "Bugün: b/N". PM-145 md. 2:
- * "Devam" ya da "Bugünlük yeter" (zorlamadan; çıkınca akış kaldığı yerden sürer).
- */
-function HalkaSonu({ isinma, parca, ozet, lex, sonraki, gun, devam, mola }: { /** Isınma parçasının sonu (#353 P2-7) */ isinma?: boolean; parca?: Durak["bolum"]; ozet: ReturnType<typeof halkaOzeti>; lex: ReadonlyMap<string, Lexeme>; sonraki?: Durak; gun: { biten: number; toplam: number }; devam: () => void; mola: () => void }) {
-  return (
-    <section class="stack fade" data-test="halka-sonu">
-      <div class="row" style={{ justifyContent: "center", gap: 6 }} aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <i class="akis-elmas dolu" style={{ flex: "none", width: 18 }} />)}</div>
-      <h1 style={{ textAlign: "center", margin: 0 }} data-test="halka-sonu-baslik">{isinma ? (parca && parca.no < parca.toplam ? `Isınma ${parca.no}/${parca.toplam} tamam` : "Isınma tamam") : parca && parca.no < parca.toplam ? `${parca.no}/${parca.toplam} tamam` : "Halka tamam"}</h1>
-      <p class="small muted" style={{ textAlign: "center", margin: 0 }} data-test="halka-sonu-alt">{isinma ? isinmaMetni(ozet) : "Her nokta bir beceri: gördün, duydun, kurdun, söyledin."}</p>
-      <section class="card stack" style={{ gap: 0 }} data-test="halka-sonu-liste">
-        {/* dört noktanın adı sütun başlığında (PM 7055715440 md. 12) */}
-        <div class="row" style={{ flexWrap: "nowrap", gap: 8 }} aria-hidden="true" data-test="halka-sonu-basliklar">
-          <span class="grow" />
-          <span class="row" style={{ gap: 0 }}>{["gör", "duy", "kur", "söyle"].map((x) => <span class="kip-hucre tiny muted">{x}</span>)}</span>
-        </div>
-        {ozet.map((o) => { const l = lex.get(o.kart); return (
-          <div class="row" style={{ flexWrap: "nowrap", alignItems: "center", minHeight: 44, gap: 8 }} data-kart={o.kart}>
-            <span class="grow"><b lang="de">{l ? (l.art && l.pos === "noun" ? `${l.art} ${l.de}` : l.de) : o.kart}</b> <span class="small muted">{l?.tr}</span></span>
-            <span class="row" style={{ gap: 0 }} aria-label={`gördün ${o.kip.gor ? "evet" : "henüz değil"}, duydun ${o.kip.duy ? "evet" : "henüz değil"}, kurdun ${o.kip.kur ? "evet" : "henüz değil"}, söyledin ${o.kip.soyle ? "evet" : "henüz değil"}`}>
-              {(["gor", "duy", "kur", "soyle"] as const).map((k) => <span class="kip-hucre"><i class={`kip-nokta${o.kip[k] ? " dolu" : ""}`} data-kip={k} /></span>)}
-            </span>
-          </div>); })}
-      </section>
-      {!isinma && <p class="tiny muted" style={{ margin: 0 }}>Boş kalan nokta bugün sonraki duraklarda dolacak.</p>}
-      {sonraki && <section class="card row" style={{ flexWrap: "nowrap", gap: 10 }} data-test="halka-sonu-sonraki"><span class="grow"><b>Sıradaki durak: {sonraki.title_tr}</b><br /><span class="small muted">Yaklaşık {Math.max(1, Math.round(sonraki.tahmini_dk))} dakika.</span></span></section>}
-      <p class="small muted" style={{ margin: 0 }} data-test="halka-sonu-gun">Bugün: {gun.biten}/{gun.toplam} durak tamam.</p>
-      <ActionBar>
-        <button class="btn primary" style={{ width: "100%" }} data-test="halka-sonu-devam" onClick={devam}>Devam</button>
-        <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="halka-sonu-mola" onClick={mola}>Bugünlük yeter</button></div>
-      </ActionBar>
     </section>
   );
 }

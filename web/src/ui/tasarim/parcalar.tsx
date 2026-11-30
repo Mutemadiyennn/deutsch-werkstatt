@@ -94,7 +94,9 @@ export function GeriBildirimPaneli({ tur, baslik, dogrusu, neden, ek, children }
  *  kapatır (onKapat). Kipli hâlde (`yerinde` değilken) açılınca odak çekmecenin ilk düğmesine geçer, Tab içeride döner,
  *  kapanınca odak açan öğeye döner (`useKatman`). Ad başlıktan (`aria-labelledby`). Katalogdaki `yerinde` örnek kipli değildir. */
 let kimlikSayac = 0;
-export function AltCekmece({ baslik, onKapat, children, yerinde = false }: { baslik: string; onKapat?: () => void; children?: ComponentChildren; yerinde?: boolean }) {
+export function AltCekmece({ baslik, onKapat, children, yerinde = false, gizliBaslik = false }: { baslik: string; onKapat?: () => void; children?: ComponentChildren; yerinde?: boolean;
+  /** A1 durak sonu (G6-2): başlık görünür içerikte (çocuklarda) çizilir; burada yalnız erişilebilir ad, Kapat düğmesi yok (Esc/örtü/geri yine onKapat) */
+  gizliBaslik?: boolean }) {
   const kok = useKatman<HTMLDivElement>(!yerinde, onKapat);
   const id = useRef(`ds-cekmece-${++kimlikSayac}`).current;
   return (
@@ -102,7 +104,8 @@ export function AltCekmece({ baslik, onKapat, children, yerinde = false }: { bas
       <div class="ds-cekmece-ort" aria-hidden="true" onClick={onKapat} />
       <div class="ds-cekmece" role="dialog" aria-modal={yerinde ? undefined : "true"} aria-labelledby={id} tabIndex={-1} ref={kok}>
         <span class="ds-tutamak" aria-hidden="true" />
-        <div class="ds-cekmece-bas"><h2 id={id}>{baslik}</h2>{onKapat && <button type="button" class="ds-ikon-dugme" aria-label="Kapat" onClick={onKapat}><Simge ad="kapat" boy={22} /></button>}</div>
+        {gizliBaslik ? <h2 id={id} class="sr-only">{baslik}</h2>
+          : <div class="ds-cekmece-bas"><h2 id={id}>{baslik}</h2>{onKapat && <button type="button" class="ds-ikon-dugme" aria-label="Kapat" onClick={onKapat}><Simge ad="kapat" boy={22} /></button>}</div>}
         {children}
       </div>
     </div>
