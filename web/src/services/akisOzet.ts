@@ -1,15 +1,27 @@
 /** Akış kayıtlarının Bugün/Yol özeti (PM-148 [ANA-T] md. 2): `akis:<gün>` kaydından durakların kimliği, türü, adı ve süresi */
 import type { Gun, LearnerItem } from "@dw/shared";
 import { getMeta, itemsMap } from "../data/db.ts";
-import type { AkisKaydi } from "../core/akisKayit.ts";
+import { durakAdimlari, type AkisKaydi } from "../core/akisKayit.ts";
+import { altinDuraklari, type AltinPolitikasi } from "../core/harita.ts";
 import { kayitGoc } from "../core/durakBol.ts";
 import type { AkisOzet } from "../core/gun.ts";
 import POLICY from "../policy.json" with { type: "json" };
 
 export const akisOzeti = (k: AkisKaydi): AkisOzet => ({
-  durak: k.durak, biten: k.biten,
-  duraklar: k.plan.duraklar.map((d) => ({ id: d.id, tur: d.tur, title_tr: d.title_tr, tahmini_dk: d.tahmini_dk, ...(d.eski_anahtar ? { eski_anahtar: d.eski_anahtar } : {}), ...(d.ses_turu ? { ses_turu: d.ses_turu } : {}) }))
+  durak: k.durak, biten: k.biten, adim: k.adim, altin: altinDuraklari(k, altinPolitikasi()),
+  duraklar: k.plan.duraklar.map((d) => ({ id: d.id, tur: d.tur, title_tr: d.title_tr, tahmini_dk: d.tahmini_dk, ...(d.eski_anahtar ? { eski_anahtar: d.eski_anahtar } : {}), ...(d.ses_turu ? { ses_turu: d.ses_turu } : {}),
+    ...(d.bolum ? { bolum: { no: d.bolum.no, toplam: d.bolum.toplam } } : {}), madde: d.adimlar.length ? durakAdimlari(k, d).length : 0 }))
 });
+
+/**
+ * Altın ustalığın eşiği (PM-191 eki md. 1): `policy.altin` (PM kararı bekliyor; yoksa altın yok). Yalnız e2e paketinde
+ * `sessionStorage["e2e-altin"]` (JSON `{ uretim_min, hata_max }`) görsel durumu sınamak için geçersiz kılar; üretimde okunmaz.
+ */
+export function altinPolitikasi(): AltinPolitikasi | null {
+  if (import.meta.env.MODE === "e2e") { try { const x = JSON.parse(sessionStorage.getItem("e2e-altin") ?? "null") as AltinPolitikasi | null; if (x && typeof x.uretim_min === "number") return x; } catch { /* yok */ } }
+  const p = (POLICY as { altin?: AltinPolitikasi }).altin;
+  return p && typeof p.uretim_min === "number" && typeof p.hata_max === "number" ? p : null;
+}
 
 /**
  * PM-192 (PM P2-c): özet kaydın göçlü hâlinden (`kayitGoc`, saf; yazmaz): güncellemeden sonraki ilk açılışta Bugün ve Yol, Akış
