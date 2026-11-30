@@ -120,7 +120,7 @@ export function PlayerHome({ id }: { id: string }) {
           {s.missions[0].escape_de.length > 0 && <><div class="tiny muted">Kaçış cümlelerin:</div>{s.missions[0].escape_de.map((e) => <DeLine de={e} size="md" />)}</>}
         </section>
       )}
-      {next && <ActionBar><a class="btn primary block" href={`#/scenario/${encodeURIComponent(s.id)}/${next.k}`} data-test="continue">{prog.done.length ? "Devam et" : "Başla"}: {next.title}</a></ActionBar>}
+      {next && <ActionBar><a class="btn primary block" href={`#/scenario/${encodeURIComponent(s.id)}/${next.k}`} data-test="continue">{prog.done.length ? "Devam" : "Başla"}: {next.title}</a></ActionBar>}
     </div>
   );
 }

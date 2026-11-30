@@ -13,7 +13,7 @@ import { fillName } from "../core/persona.ts";
 import { addClaim } from "../data/db.ts";
 import { haptic } from "../services/haptics.ts";
 import { sttAvailable } from "../services/speech.ts";
-import { ActionBar, AnswerField, FeedbackBand, ListenButton, YanlisIci } from "./kit.tsx";
+import { ActionBar, AnswerField, BilmiyorumSatiri, FeedbackBand, ListenButton, YanlisIci } from "./kit.tsx";
 import { Rich } from "./rich.tsx";
 
 const E2E = import.meta.env.MODE === "e2e";
@@ -55,6 +55,25 @@ export function girisKipi(d: Drill): "yazi" | "ikisi" | "tas" | "secim" {
   if (d.k === "order") return "tas";
   return dikteMi(d) ? "yazi" : "ikisi";
 }
+/**
+ * Geri bildirimde basılan Almanca cümle (PM-199 G-1/G-2): her zaman içerikteki tam hâliyle (büyük harf, son noktalama).
+ * Doğru cevapta öğrencinin cevabına denk gelen kabul biçimi (boşlukta cümleye yerleşmiş hâli); denk gelen yoksa ilk kabul.
+ * Sıraya koy taşları noktalamasız birleşir; bant onu değil içerikteki cümleyi yazar.
+ */
+export function bantCumlesi(d: Exclude<Drill, { k: "pick" }>, answer: string): string {
+  const acc = d.accepted.map((a) => fillName(a, answer));
+  const tam = (x: string) => norm(x) === norm(answer) || esEsit(x, answer);
+  if (d.k === "gap") {
+    const kisa = acc.find(tam);
+    if (kisa) return d.de.replace("___", kisa);
+    const uzun = acc.find((a) => tam(d.de.replace("___", a)));
+    return d.de.replace("___", uzun ?? acc[0]!);
+  }
+  return acc.find(tam) ?? acc[0]!;
+}
+/** Bantta Almanca cümlenin altındaki Türkçesi (içerikte varsa) */
+export const bantTr = (d: Drill): string | undefined => (d.k === "gap" || d.k === "order" || d.k === "tr_de" ? d.tr : undefined);
+
 export function drillVerdict(d: Drill, answer: string, typed = true, artikel?: { de: string; art: string }): { kind: "correct" | "wrong" | "unchecked"; best: string; note?: string } {
   if (d.k === "pick") return { kind: "wrong", best: d.opts[d.ans] ?? "" };
   const acc = d.accepted.map((a) => fillName(a, answer));
@@ -126,17 +145,24 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
   const prompt = <DrillIstem d={d} />;
   const cevap = d.k === "gap" ? d.accepted[0] : d.accepted[0];
   const submit = (a: string, mode: "typed" | "voice") => { const r = drillVerdict(d, a, mode === "typed", artikel); setV({ ...r, a }); haptic(r.kind === "correct" ? "success" : r.kind === "wrong" ? "error" : "selection"); };
+  /** "Bilmiyorum": yanlış sayılır, doğrusu gösterilir (PM-199 G-10: her üretim görevinde girişin altında aynı yerde) */
+  const bilmiyorum = () => { setV({ kind: "wrong", best: bantCumlesi(d, ""), a: "" }); haptic("error"); };
+  const tr = bantTr(d);
   return (
     <section class="card stack fade" data-test={`drill-${d.k}`} {...(E2E ? { "data-cevap": cevap } : {})}>
       <div class="kicker">{kicker}</div>
       {prompt}
-      {!v && (d.k === "order" ? <OrderChips target={d.accepted[0]!} given={d.de} onSubmit={(a) => submit(a, "typed")} /> : <ActionBar><AnswerField onSubmit={submit} voice={girisKipi(d) === "ikisi"} /></ActionBar>)}
+      {/* PM-199 G-3: cevaptan sonra öğrencinin dizdiği taşlar / yazdığı cevap yerinde kalır */}
+      {d.k === "order"
+        ? <OrderChips target={d.accepted[0]!} given={d.de} bitti={!!v} altta bilmiyorum={bilmiyorum} onSubmit={(a) => submit(a, "typed")} />
+        : !v ? <ActionBar><AnswerField onSubmit={submit} voice={girisKipi(d) === "ikisi"} /><BilmiyorumSatiri test="drill-bilmiyorum" onClick={bilmiyorum} /></ActionBar>
+          : v.a && <div class="cevap-izi" lang="de" data-test="cevap-izi"><span class="tiny muted">Senin cevabın</span>{v.a}</div>}
       {v && <ActionBar>
-        {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><span lang="de">{v.a}</span>{v.note && <div class="small" data-test="yazim-notu">{v.note}</div>}</FeedbackBand>
+        {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><div class="fb-dogrusu" lang="de" data-test="fb-dogrusu">{bantCumlesi(d, v.a)}</div>{tr && <div class="fb-tr" data-test="fb-tr">{tr}</div>}{v.note && <div class="small" data-test="yazim-notu">{v.note}</div>}</FeedbackBand>
           : v.kind === "unchecked" ? <FeedbackBand kind="info" title="Uygulama bu cevabı denetleyemedi.">
               <div class="small">Senin cevabın: <span lang="de">{v.a}</span></div><div>Örnek: <b lang="de">{v.best}</b></div>
               <div class="small">Senin cümlen ile örnek aynı şeyi söylüyor mu? Emin değilsen örneği öğren.</div></FeedbackBand>
-          : <FeedbackBand kind="bad" title="Doğrusu:"><YanlisIci dogrusu={v.best} cevap={v.a}>
+          : <FeedbackBand kind="bad" title={v.a ? "Doğrusu:" : "Şöyle denir:"}><YanlisIci dogrusu={v.best} cevap={v.a} tr={tr}>
               {v.note && <div class="small">{v.note}</div>}{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
         {v.kind === "unchecked"
           ? <><button class="btn primary block" data-test="next" onClick={() => done("wrong")}>Örneği öğrendim, devam</button>
@@ -148,7 +174,9 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
 }
 
 /** Sıraya koy: içerik karışık sırayı "a / b / c" olarak verir (d.de); vermezse hedef cümle karıştırılır */
-export function OrderChips({ target, given, onSubmit }: { target: string; given?: string; onSubmit: (s: string) => void }) {
+export function OrderChips({ target, given, onSubmit, bitti = false, altta = false, bilmiyorum }: { target: string; given?: string; onSubmit: (s: string) => void;
+  /** cevaplandı: dizilen taşlar yerinde kalır, dokunulmaz; havuz ve "Kontrol et" kalkar (PM-199 G-3) */ bitti?: boolean;
+  /** "Kontrol et" (ve "Bilmiyorum") alttaki eylem çubuğunda (öbür üretim görevleriyle aynı yer; G-10) */ altta?: boolean; bilmiyorum?: () => void }) {
   const chips = useMemo(() => {
     if (given && given.includes(" / ")) return given.split(" / ").map((w) => w.trim()).filter(Boolean);
     const t = target.split(/\s+/).map((w) => w.replace(/[.,!?;:„“"]/g, "")).filter(Boolean);
@@ -156,11 +184,12 @@ export function OrderChips({ target, given, onSubmit }: { target: string; given?
     return t.map((w, i) => ({ w, k: ((h ^ (i * 2654435761)) >>> 0) % 997 })).sort((x, y) => x.k - y.k).map((x) => x.w);
   }, [target, given]);
   const [sel, setSel] = useState<number[]>([]);
+  const kontrol = <button class="btn primary block" disabled={sel.length !== chips.length} onClick={() => onSubmit(sel.map((k) => chips[k]).join(" "))} data-test="submit">Kontrol et</button>;
   return (
     <div class="stack">
-      <div class="slot" aria-label="Kurduğun cümle" lang="de">{sel.map((k, p) => <button class="wchip" onClick={() => setSel(sel.filter((_, j) => j !== p))}>{chips[k]}</button>)}</div>
-      <div class="row" lang="de">{chips.map((c, k) => <button class={`wchip${sel.includes(k) ? " used" : ""}`} disabled={sel.includes(k)} data-chip={c} onClick={() => { haptic("selection"); setSel([...sel, k]); }}>{c}</button>)}</div>
-      <button class="btn primary block" disabled={sel.length !== chips.length} onClick={() => onSubmit(sel.map((k) => chips[k]).join(" "))} data-test="submit">Kontrol et</button>
+      <div class={`slot${bitti ? " kilitli" : ""}`} aria-label="Kurduğun cümle" lang="de" data-test="order-cumle">{sel.map((k, p) => <button class="wchip" disabled={bitti} onClick={() => setSel(sel.filter((_, j) => j !== p))}>{chips[k]}</button>)}</div>
+      {!bitti && <div class="row" lang="de">{chips.map((c, k) => <button class={`wchip${sel.includes(k) ? " used" : ""}`} disabled={sel.includes(k)} data-chip={c} onClick={() => { haptic("selection"); setSel([...sel, k]); }}>{c}</button>)}</div>}
+      {!bitti && (altta ? <ActionBar>{kontrol}{bilmiyorum && <BilmiyorumSatiri test="drill-bilmiyorum" onClick={bilmiyorum} />}</ActionBar> : kontrol)}
     </div>
   );
 }

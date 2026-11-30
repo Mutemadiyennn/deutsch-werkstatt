@@ -11,21 +11,6 @@ import { duyulan, kartGorsel, type ResimSoru } from "../../core/halkaTur.ts";
 
 const E2E = import.meta.env.MODE === "e2e";
 
-/** Görsellerin atfı (CC BY/BY-SA): soru anında Almanca metin olmasın diye yazar ve lisans tek satır, ad yok */
-function Atiflar({ kayitlar: hepsi }: { kayitlar: FotoKayit[] }) {
-  // aynı kaynak ve lisans tek satır (dört Noto Emoji çizimi tek atıf; PM-081 B)
-  const kayitlar = hepsi.filter((a, i) => hepsi.findIndex((b) => b.yazar === a.yazar && b.lisans === a.lisans && b.sayfa === a.sayfa) === i);
-  const emoji = kayitlar.every((a) => a.emoji);
-  return (
-    <details class="tiny muted" data-test="resim-atif">
-      <summary class="ikincil-eylem tiny">{emoji ? "Görsel kaynağı" : "Fotoğraf kaynakları"}</summary>
-      <ul style={{ margin: "4px 0 0", paddingLeft: 18 }} data-sira="yazar">
-        {[...kayitlar].sort((x, y) => (x.yazar ?? "").localeCompare(y.yazar ?? "", "tr")).map((a) => <li>{a.sayfa && /^https:\/\//.test(a.sayfa) ? <a href={a.sayfa} target="_blank" rel="noopener noreferrer">{a.yazar || "kaynak"}</a> : (a.yazar || "kaynak")} · {a.lisans_url && /^https:\/\//.test(a.lisans_url) ? <a href={a.lisans_url} target="_blank" rel="noopener noreferrer">{a.lisans}</a> : a.lisans}{a.emoji ? "" : " · kırpıldı"}</li>)}
-      </ul>
-    </details>
-  );
-}
-
 /**
  * Resimden seç (TARGET3b 3): kelime duyulur, dört görselden doğrusu seçilir. Cevaptan önce ekranda Almanca metin yok.
  * Görsellerden biri yüklenemezse `onYok` (çağıran başka türe düşer; tek doğru cevap kuralı bozulmasın).
@@ -83,11 +68,11 @@ export function ResimSec({ soru, lex, harita, onBitti, onYok }: { soru: ResimSor
           </FeedbackBand>
         </div>
       )}
-      <Atiflar kayitlar={(gorseller ?? []).map((g) => g.atif).filter((x): x is FotoKayit => !!x)} />
+      {/* PM-199 G-7 (PM-194 eki 3): görev ekranında kaynak bağlantısı yok; atıflar Ben › Ayarlar › Kaynaklar'da tek yerde */}
       <ActionBar>
         {!bitti
           ? <button class="btn primary" style={{ width: "100%" }} data-test="resim-kontrol" disabled={secim === null} onClick={kontrol}>Kontrol et</button>
-          : <button class="btn primary" style={{ width: "100%" }} data-test="resim-devam" onClick={() => onBitti(sonuc === "dogru")}>Devam et</button>}
+          : <button class="btn primary" style={{ width: "100%" }} data-test="resim-devam" onClick={() => onBitti(sonuc === "dogru")}>Devam</button>}
         {!bitti && <div class="row" style={{ justifyContent: "center", gap: 24 }}>
           <button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="resim-yeniden" onClick={() => void speak(metin, "de", "normal")}>Yeniden dinle</button>
           <button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="resim-bilmiyorum" onClick={() => { setSecim(null); setSonuc("bilmiyorum"); }}>Bilmiyorum</button>

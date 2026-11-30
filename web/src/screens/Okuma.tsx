@@ -89,7 +89,7 @@ export function OkumaEkrani({ day }: { day: number }) {
   return (
     <div class="stack" data-test="okuma" data-asama={as.a}>
       {bildirim && <p class="small muted" role="status" data-test="devam-bildirim">{bildirim}</p>}
-      <ProgressHeader title={o.title_tr} back="#/today" right={<FocusChip />} sub={etiket[as.a]} ilerleme={{ n: as.a === "bitti" ? adimlar : Math.min(sira, adimlar) - 1, toplam: adimlar }} gunIzi={gunIzi} />
+      <ProgressHeader title={o.title_tr} back="#/today" right={<FocusChip seans={gunIzi?.seans} />} sub={etiket[as.a]} ilerleme={{ n: as.a === "bitti" ? adimlar : Math.min(sira, adimlar) - 1, toplam: adimlar }} gunIzi={gunIzi} />
       {(as.a === "metin" || as.a === "soru") && o.metin_de && <Metin key={as.a} o={o} lex={lex} kisa={as.a === "soru"} />}
       {as.a === "metin" && <ActionBar><button class="btn primary block" data-test="next" onClick={() => (o.sorular.length ? git({ a: "soru", i: 0 }) : sorulardanSonra())}>{o.sorular.length ? "Sorulara geç" : "Devam"}</button></ActionBar>}
       {as.a === "soru" && (() => {

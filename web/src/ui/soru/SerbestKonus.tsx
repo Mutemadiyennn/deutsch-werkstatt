@@ -174,7 +174,7 @@ export function SerbestKonusAdimi({ k, profil: profil0, onBitti, onProfil }: { k
       <ActionBar>
         <div class="row" style={{ gap: 8, flexWrap: "nowrap", width: "100%" }}>
           <button class="btn" style={{ flex: 1 }} data-test="serbest-yeniden" onClick={yeniden}>Bir daha dene</button>
-          <button class="btn primary" style={{ flex: 1 }} data-test="akis-devam" onClick={() => { deneme.current++; onBitti(!yazili && sonuc.yeter); }}>Devam et</button>
+          <button class="btn primary" style={{ flex: 1 }} data-test="akis-devam" onClick={() => { deneme.current++; onBitti(!yazili && sonuc.yeter); }}>Devam</button>
         </div>
       </ActionBar>
     </section>

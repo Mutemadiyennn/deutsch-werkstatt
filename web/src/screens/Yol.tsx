@@ -324,8 +324,8 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
       {/* önceki haftaların çözülmemiş testleri şimdiki haftanın başında tek satır (inceleme #243 P1-2): 7. gün biter bitmez yol yeni haftaya geçer */}
       {bekleyenTest.map((h) => (
         <section class="card row hafta-satir" data-test="hafta-testi-hazir" data-hafta={h} style={{ "--vurgu": haftaRengi(h) } as Record<string, string>}>
-          <span class="grow"><b>{h === 1 ? "İlk Hafta" : `${h}. hafta`} sonu testi hazır</b></span>
-          <a class="btn sm" href={`#/hafta/${h}`} data-test={`hafta-testi-${h}`} aria-label={`${h === 1 ? "İlk Hafta" : `${h}. hafta`} sonu testini çöz`}>Çöz</a>
+          <span class="grow"><b>{`${h}. hafta`} sonu testi hazır</b></span>
+          <a class="btn sm" href={`#/hafta/${h}`} data-test={`hafta-testi-${h}`} aria-label={`${h}. hafta sonu testini çöz`}>Çöz</a>
         </section>))}
       {/* içinde bulunulan hafta bitmediyse kısa yol tek satır (Bugün'de gün kartının altında, Yol'da haftanın başında) */}
       {!yalnizBugun && plan.simdi && kisayolVar(hafta) && <p class="kisayol-satir" data-test="kisayol-simdi">{kisayolBag(hafta)}</p>}

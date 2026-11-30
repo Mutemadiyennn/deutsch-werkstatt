@@ -55,7 +55,7 @@ export function ProvaEkrani({ day }: { day: number }) {
   const sira = asama === "hazirlik" ? 0 : asama === "konusma" ? 1 : 3; // geri bildirim: iki aşama bitti, çubuk dolu
   return (
     <div class="stack" data-test="prova" data-asama={asama}>
-      <ProgressHeader title={p.title_tr} back="#/today" right={<FocusChip />} sub={sub} ilerleme={{ n: sira, toplam: 3 }} gunIzi={gunIzi} />
+      <ProgressHeader title={p.title_tr} back="#/today" right={<FocusChip seans={gunIzi?.seans} />} sub={sub} ilerleme={{ n: sira, toplam: 3 }} gunIzi={gunIzi} />
       {asama === "hazirlik" && <Hazirlik p={p} onBasla={() => { setAsama("konusma"); void setMeta(provaKonumAnahtari(day), "konusma"); }} />}
       {asama === "konusma" && <Konusma p={p} izinli={izinli} onBitti={(k) => {
         setKayitlar(k); setAsama("bitti"); void delMeta(provaKonumAnahtari(day));

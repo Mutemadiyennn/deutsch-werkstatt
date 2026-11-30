@@ -239,13 +239,20 @@ export function FeedbackBand({ kind, title, children, xp, sayac = true }: { kind
   );
 }
 
-/** Yanlış cevap bandının içi (PM-059 madde 1): önce doğrusu (metin renginde, büyük), sonra açıklama, en sonda öğrencinin cevabı */
-export function YanlisIci({ dogrusu, cevap, children }: { dogrusu: string; cevap?: string; children?: ComponentChildren }) {
+/** Yanlış cevap bandının içi (PM-059 madde 1): önce doğrusu (metin renginde, büyük) ve Türkçesi, sonra açıklama, en sonda öğrencinin cevabı.
+ * `cevap === ""`: öğrenci "Bilmiyorum" dedi; "Senin cevabın" satırı yok. */
+export function YanlisIci({ dogrusu, cevap, tr, children }: { dogrusu: string; cevap?: string; tr?: string; children?: ComponentChildren }) {
   return <>
     <div class="fb-dogrusu" lang="de" data-test="fb-dogrusu">{dogrusu}</div>
+    {tr && <div class="fb-tr" data-test="fb-tr">{tr}</div>}
     {children}
-    <div class="fb-seninki">Senin cevabın: <span lang="de">{cevap || "—"}</span></div>
+    {cevap !== "" && <div class="fb-seninki">Senin cevabın: <span lang="de">{cevap || "—"}</span></div>}
   </>;
+}
+
+/** "Bilmiyorum" (PM-199 G-10): her üretim görevinde aynı yer — eylem çubuğunda, birincil düğmenin altında, ortada */
+export function BilmiyorumSatiri({ onClick, test = "akis-bilmiyorum" }: { onClick: () => void; test?: string }) {
+  return <div class="bilmiyorum-satir"><button type="button" class="ikincil-eylem" data-test={test} onClick={onClick}>Bilmiyorum</button></div>;
 }
 
 /* ---------- Üst ilerleme: aşama x/6 · seans x/4 · kalan süre ---------- */

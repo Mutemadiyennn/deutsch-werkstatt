@@ -72,7 +72,9 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
 [lang="de"] { -webkit-touch-callout: none; }
 /* Almanca bileşik kelimeler taşmaz */
-[lang="de"] { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; word-break: normal; }
+/* Y4-1 (PM-199 eki): Almanca sözcük tireyle bölünmez ("einund-zwanzig" iki sözcük gibi görünüyordu); sözcük boşlukta satır atlar,
+   tek başına satıra sığmayan sözcük yalnız son çare olarak tiresiz kırılır */
+[lang="de"] { hyphens: none; -webkit-hyphens: none; overflow-wrap: anywhere; word-break: normal; }
 /* yerleşim B7 (PM 7049695521 C): gövdede kısa sözcük (< 10 harf) hecelenmez ("ein-facher" A1 öğrencisine iki sözcük gibi görünür);
    başlık boyundaki Almanca hiç hecelenmez, sözcük yalnız boşlukta satır atlar (sığmazsa kademe küçülür: IFADE_KADEME / BASLIK_KADEME) */
 [lang="de"] { hyphenate-limit-chars: 10 5 5; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; }
@@ -889,16 +891,14 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 [data-test=akis] > .akis-soru { flex: 1 1 auto; display: flex; flex-direction: column; }
 .akis-soru > .stack { flex: 1 1 auto; display: flex; flex-direction: column; }
 .akis-soru > .stack > [role=group] { margin-top: auto; padding-top: 14px; }
-.akis-tablo-t { border-collapse: collapse; width: 100%; font-size: 1rem; overflow-wrap: normal; hyphens: manual; }
-.akis-tablo-t th, .akis-tablo-t td { white-space: nowrap; }
+.akis-tablo-t { border-collapse: collapse; width: 100%; font-size: 1rem; overflow-wrap: normal; hyphens: none; -webkit-hyphens: none; }
+/* G-11: hücre satır kırar (sözcük içinden değil); yine sığmazsa tablo karta döner (ui/tablo.tsx) */
+.akis-tablo-t th, .akis-tablo-t td { white-space: normal; vertical-align: top; }
 .akis-tablo-t th, .akis-tablo-t td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .akis-tablo-t th { color: var(--muted); font-weight: 700; font-size: 0.85rem; }
 /* dil noktası: örnek cümle satırın altında, tam genişlikte, satır kırar */
 .akis-tablo-t.dar th { white-space: normal; vertical-align: bottom; }
-.akis-tablo-t.dar th, .akis-tablo-t.dar td { padding-left: 6px; padding-right: 6px; white-space: normal; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
-.akis-tablo-t.dar.genis { font-size: 0.85rem; }
-.akis-tablo-t.dar.kir th, .akis-tablo-t.dar.kir td { overflow-wrap: anywhere; }
-.akis-tablo-t.dar.genis th, .akis-tablo-t.dar.genis td { padding-left: 4px; padding-right: 4px; }
+.akis-tablo-t.dar th, .akis-tablo-t.dar td { padding-left: 6px; padding-right: 6px; white-space: normal; overflow-wrap: normal; }
 .akis-tablo-t tr.ust td { border-bottom: 0; padding-bottom: 2px; }
 .akis-tablo-t tr.alt td { white-space: normal; padding-top: 0; color: var(--muted); font-size: 0.9rem; font-style: italic; }
 /* PM 7059008858 md. 1: tablo telefonda sığar; geniş tabloda sütun seçici (çipler satır kırar, kaydırma yok) */
@@ -1063,3 +1063,32 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .ds[data-hafta="6"], .ds [data-hafta="6"] { --ton: var(--hafta-6); --ton-acik: var(--hafta-6-acik); --ton-ink: var(--hafta-6-ink); }
 .ds[data-hafta="7"], .ds [data-hafta="7"] { --ton: var(--hafta-7); --ton-acik: var(--hafta-7-acik); --ton-ink: var(--hafta-7-ink); }
 .ds[data-hafta="8"], .ds [data-hafta="8"] { --ton: var(--hafta-8); --ton-acik: var(--hafta-8-acik); --ton-ink: var(--hafta-8-ink); }
+
+/* ---------- Yürüyüş düzeltmeleri 1 (PM-199) ---------- */
+/* G-4: akış üst çubuğu (X, ilerleme, Neden bu?) kaydırmada sabit; durum çubuğunun altında, opak */
+.akis-ust { position: sticky; top: 0; z-index: 15; margin: calc(-1 * var(--safe-top) - 12px) -16px 0; padding: calc(var(--safe-top) + 8px) 16px 8px; background: var(--paper); }
+/* G-1/G-2: bantta içerikteki tam cümle ve altında Türkçesi */
+.fb .fb-tr { color: var(--ink); opacity: 0.8; font-size: 0.95rem; margin: 0 0 2px; }
+.fb.ok .fb-dogrusu { margin-top: 2px; }
+/* G-3: cevaptan sonra öğrencinin yazdığı cevap yerinde kalır; dizdiği taşlar sabitlenir */
+.cevap-izi { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); font-size: 1.1rem; font-weight: 600; }
+.slot.kilitli { border-style: solid; }
+.slot.kilitli .wchip:disabled { opacity: 1; }
+/* G-10: "Bilmiyorum" her üretim görevinde eylem çubuğunda, birincil düğmenin altında, ortada */
+.bilmiyorum-satir { display: flex; justify-content: center; gap: 24px; }
+.bilmiyorum-satir .ikincil-eylem { align-self: center; }
+/* G-11: Almanca tablo hücresi dinleme düğmesi; satır kartı (üstte anahtar, altta söyleyişler) */
+.tablo-kap { width: 100%; max-width: 100%; }
+.tablo-dinle { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tablo-dinle > span { text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
+.tablo-dinle > .ic, .tablo-dinle > svg { display: inline-block; vertical-align: -2px; margin-left: 4px; color: var(--accent); }
+.akis-tablo-t td { padding-top: 0; padding-bottom: 0; height: 44px; vertical-align: middle; }
+.akis-tablo-t tr.alt td { padding-bottom: 4px; }
+.tablo-kartlar { gap: 8px; }
+.tablo-kart { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
+.tablo-anahtar { font-weight: 800; font-size: 1.1rem; }
+.tablo-soyleyis { display: grid; grid-template-columns: minmax(88px, 36%) 1fr; align-items: baseline; gap: 10px; }
+.tablo-soyleyis.ornek { grid-template-columns: 1fr; gap: 0; }
+.tablo-kart { gap: 4px; }
+/* Y1-4: ekranda tek birincil düğme — açık/kapalı düğme (0,75×) seçiliyken birincil gibi boyanmaz, çerçeveyle ayrılır */
+.btn.secili { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }

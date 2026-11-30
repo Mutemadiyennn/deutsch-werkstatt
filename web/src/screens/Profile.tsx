@@ -13,6 +13,7 @@ import { ApiError } from "../services/api.ts";
 import { aiState, onAiState } from "../services/ai.ts";
 import { TopBar } from "../ui/components.tsx";
 import { ElleBaslangic } from "../ui/tespitDurum.tsx";
+import { Kaynaklar } from "../ui/kaynaklar.tsx";
 
 const ACTS = Activity.options.filter((a) => a !== "assess" && a !== "other");
 
@@ -169,6 +170,8 @@ export function ProfileView() {
         <h2 ref={rafBaslik} tabIndex={-1} style={{ outline: "none" }}>Medya rafı</h2>
         <MedyaRafi />
       </section>
+
+      <Kaynaklar />
 
       <section class="card">
         <h2>Sunucu ve veriler</h2>

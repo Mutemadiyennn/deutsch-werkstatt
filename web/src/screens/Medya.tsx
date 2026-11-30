@@ -20,7 +20,7 @@ import { dersBitti, oncekiBilinen } from "../services/onceki.ts";
 import { addClaim, getMeta, itemsMap, setMeta } from "../data/db.ts";
 import { plain, Rich } from "../ui/rich.tsx";
 import { ADIM_TR, BASLANGIC, dikteSuz, adimlar, turaGore, ikinciTurVar, aralik, bolumCumleleri, dikteDegerlendir, eksikZorunlu, hedefSira, ileri, sikSirasi, soruTohumu, gecerliKonum, ilerlemeAnahtari, type MedyaIlerleme } from "../core/medya.ts";
-import { drillVerdict, girisKipi } from "../ui/drill.tsx";
+import { bantCumlesi, drillVerdict, girisKipi } from "../ui/drill.tsx";
 import { scoreHeard } from "../core/grading.ts";
 import { baslangicYavas, konusanKimi, konusansiz, sahneHazirla, speak, stopSpeaking, sttAvailable } from "../services/speech.ts";
 import type { Atama } from "../core/sesSec.ts";
@@ -188,7 +188,7 @@ function Akis({ veri, p, setP }: { veri: { gun: Gun; m: Medya; lex: Lexeme[]; ba
 
   if (p.bitti) return (
     <div class="stack" data-test="medya">
-      <ProgressHeader title={plain(m.title_tr)} back={geri} right={<FocusChip />} sub={baslik} gunIzi={gunIzi} />
+      <ProgressHeader title={plain(m.title_tr)} back={geri} right={<FocusChip seans={gunIzi?.seans} />} sub={baslik} gunIzi={gunIzi} />
       {m.eylem && !p.eylem ? <EylemSoru m={m} onDone={(ok) => setP({ ...p, eylem: true, dogru: p.dogru + (ok ? 1 : 0), toplam: p.toplam + 1 })} />
         : <section class="card stack" data-test="medya-bitti"><h2>Bitti</h2>
             <p>{p.toplam} soruda {p.dogru} doğru. {m.bolumler.length > 1 ? `${m.bolumler.length} bölümün hepsini çalıştın.` : ""}</p>
@@ -210,7 +210,7 @@ function Akis({ veri, p, setP }: { veri: { gun: Gun; m: Medya; lex: Lexeme[]; ba
   // doğru cevabın XP'si cevap anında uçar (ilk çalışmada; tekrar çalışmada XP yok — inceleme #87 P1-2)
   return (<CevapXp.Provider value={p.ilkBitti ? 0 : XP.dogru}>
     <div class="stack" data-test="medya" data-adim={adim} data-pos={`${p.b}.${p.s}.${p.k}`}>
-      <ProgressHeader title={plain(m.title_tr)} back={geri} right={<FocusChip />} sub={`Bölüm ${p.b + 1}/${m.bolumler.length} · ${ADIM_TR[adim]}`} gunIzi={gunIzi} />
+      <ProgressHeader title={plain(m.title_tr)} back={geri} right={<FocusChip seans={gunIzi?.seans} />} sub={`Bölüm ${p.b + 1}/${m.bolumler.length} · ${ADIM_TR[adim]}`} gunIzi={gunIzi} />
       {/* PM-053 §4: video üstte sabit, sorular altta akar */}
       <div class="medya-ust" data-test="medya-ust">
         {m.kind === "video" && m.video ? (
@@ -350,7 +350,7 @@ function CumleAdimi({ cs, oy, onNext }: { cs: MedyaCumle[]; oy: OynaticiDurum; o
   return (
     <section class="card stack fade" data-test="adim-cumle">
       <div class="row"><div class="kicker grow">Cümle cümle dinle</div>
-        <button class={`btn sm${yavas ? " primary" : ""}`} aria-pressed={yavas} data-test="yavas" onClick={() => setYavas(!yavas)}>0,75×</button></div>
+        <button class={`btn sm${yavas ? " secili" : ""}`} aria-pressed={yavas} data-test="yavas" onClick={() => setYavas(!yavas)}>0,75×</button></div>
       <p class="small muted">Cümleye dokun: o cümle çalar. Anlamadığın cümleyi yavaş dinle; metni birazdan göreceksin.</p>
       {!konusansiz(oy.kimler) && <KonusanRozet kim={oy.kim} kimler={oy.kimler} gizle={oy.gizle} />}
       <ol class="list cumleler">{cs.map((c, i) => (
@@ -388,8 +388,8 @@ function DikteAdimi({ d, tohum, sira, cs, oy, onNext }: { d: Dikte; tohum: strin
   return (
     <section class="card stack fade" data-test={`dikte-${d.seviye}`} {...(E2E ? { "data-cevap": d.seviye === "kolay" ? d.opts[d.ans] : d.seviye === "gercek" ? d.ornek_de : d.accepted[0] } : {})}>
       <div class="kicker">Dikte {sira} · {seviyeTr}</div>
-      {c && <div class="row"><button class="btn primary grow" data-test="dikte-dinle" onClick={() => void oy.cumle(c, yavas)}><Icon name="play" /> Cümleyi dinle</button>
-        <button class={`btn${yavas ? " primary" : ""}`} aria-pressed={yavas} onClick={() => setYavas(!yavas)}>0,75×</button></div>}
+      {c && <div class="row"><button class="btn grow" data-test="dikte-dinle" onClick={() => void oy.cumle(c, yavas)}><Icon name="play" /> Cümleyi dinle</button>
+        <button class={`btn${yavas ? " secili" : ""}`} aria-pressed={yavas} onClick={() => setYavas(!yavas)}>0,75×</button></div>}
       {c && (d.seviye === "orta" || d.seviye === "zor" || d.seviye === "usta") && (() => { const h = hedefSira(c.de, d.seviye === "orta" ? d.de.replace("___", d.accepted[0]!) : d.accepted[0]!); return h ? <p class="small" data-test="hedef-sira">Bu kayıtta {h.toplam} cümle var; {h.sira}. cümleyi yaz.</p> : null; })()}
       {d.seviye === "kolay" && <DikteSec d={d} tohum={tohum} onPick={(ok, o) => goster(ok, o, d.opts[d.ans]!)} done={!!res} />}
       {d.seviye === "orta" && <div class="de-lg" lang="de">{d.de.split("___").map((part, j) => <>{j > 0 && <span class="gapblank" aria-label="boşluk" />}{part}</>)}</div>}
@@ -447,7 +447,7 @@ function GolgeAdimi({ c, sira, oy, onNext }: { c: MedyaCumle; sira: string; oy: 
     <section class="card stack fade" data-test="adim-golge">
       <div class="kicker">Gölge konuşma {sira}: dinle, hemen aynısını söyle</div>
       <div class="de-lg" lang="de">{c.de}</div><p class="small muted"><Rich text={c.tr} /></p>
-      <div class="row"><button class="btn primary grow" data-test="golge-dinle" onClick={() => void oy.cumle(c, false)}><Icon name="play" /> Dinle</button>
+      <div class="row"><button class="btn grow" data-test="golge-dinle" onClick={() => void oy.cumle(c, false)}><Icon name="play" /> Dinle</button>
         <button class="btn grow" onClick={() => void oy.cumle(c, true)}>0,75×</button></div>
       {duydum !== null && skor && (
         <FeedbackBand kind={skor.score >= 0.8 ? "ok" : "info"} title={`Duyduğum: ${duydum}`} xp={iyiSayisi > 1 ? 0 : undefined}>
@@ -476,8 +476,9 @@ function CevaplaAdimi({ d, onNext }: { d: NonNullable<Bolum["cevapla"]>; onNext:
       {prompt && <div class="row"><button class="btn sm" onClick={() => void speak(prompt, "de", "normal")}><Icon name="play" /> Dinle</button>{d.k === "guided_response" && <span class="de" lang="de">„{prompt}“</span>}</div>}
       {/* ortak karar (drillVerdict): kapalı uçlu madde (dikte) panele düşmez, serbest üretimde önce kaba denetim (inceleme #334 P2-3, P1-4) */}
       {!v && <ActionBar><AnswerField submitLabel="Söyle" voice={girisKipi(d as Drill) === "ikisi"} onSubmit={(a, m) => { const r = drillVerdict(d as Drill, a, m === "typed"); setV({ kind: r.kind, a, best: r.best || d.accepted[0]!, ...(r.note ? { note: r.note } : {}) }); haptic(r.kind === "correct" ? "success" : "error"); }} /></ActionBar>}
+      {v && <div class="cevap-izi" lang="de" data-test="cevap-izi"><span class="tiny muted">Senin cevabın</span>{v.a}</div>}
       {v && <ActionBar>
-        {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><span lang="de">{v.a}</span></FeedbackBand>
+        {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><div class="fb-dogrusu" lang="de" data-test="fb-dogrusu">{bantCumlesi(d as Exclude<Drill, { k: "pick" }>, v.a)}</div>{d.k === "tr_de" && <div class="fb-tr" data-test="fb-tr">{d.tr}</div>}</FeedbackBand>
           : v.kind === "unchecked" ? <FeedbackBand kind="info" title="Uygulama bu cevabı denetleyemedi.">
               <div class="small">Senin cümlen: <span lang="de">{v.a}</span></div>
               <div>Örnek cevap: <b lang="de">{v.best.replace(/\.+$/, ".")}</b></div>

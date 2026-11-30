@@ -78,7 +78,7 @@ def main():
         check(n == 7, f"1. hafta satırı dokununca 7 günü açtı ({n})")
         check(pg.locator("[data-test=hafta-1] [data-test=hafta-testi-1]").count() == 0 and pg.locator("[data-test=hafta-testi-1]").count() == 1,
               "üstte 'Çöz' satırı dururken açık hafta satırında aynı teste ikinci giriş yok (takip b)")
-        check(pg.get_attribute("[data-test=hafta-testi-hazir] [data-test=hafta-testi-1]", "aria-label") == "İlk Hafta sonu testini çöz", "'Çöz' düğmesinin erişilebilir adı testi söyler")
+        check(pg.get_attribute("[data-test=hafta-testi-hazir] [data-test=hafta-testi-1]", "aria-label") == "1. hafta sonu testini çöz", "'Çöz' düğmesinin erişilebilir adı testi söyler")
         k3 = pg.evaluate("() => { const s = document.querySelector('[data-test=hafta-3]'); return s ? { d: s.dataset.durum, t: s.innerText } : null; }")
         check(bool(k3) and k3["d"] == "kilitli" and "önceki hafta bitince açılır" in k3["t"], f"3. hafta kilitli tek satır (takip c; {k3})")
         shot(pg, f"yol-hafta-1-acik-{sema}", full=False)
