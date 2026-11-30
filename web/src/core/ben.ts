@@ -1,8 +1,8 @@
 /**
  * Ben (Hedef 3, PM-084 md. 5; hedef design/TARGET3 "Ben"): "Ne kazandım". Saf hesaplar; ekran `screens/Ben.tsx`.
  * Yapabildiklerim: içinde bulunulan haftanın günlerinin `can_do` cümleleri; her birinde üç nokta (OGRETIM_DONGUSU OD-8):
- *   1. anlıyorum (K1–K2): günün kartlarının en az `nokta_oran`'ı iki ayrı günde, doğruluğu ≥ `tanima_dogruluk` tanınmış (PM-202:
- *      son yanlıştan sonra `ben.dogru_gun_min` ayrı günde doğru);
+ *   1. anlıyorum (K1–K2): günün kartlarının en az `nokta_oran`'ı tanınmış: son yanlış tanımadan sonra en az `ben.dogru_gun_min`
+ *      ayrı günde doğru tanıma (PM-202, D-133; ömür boyu doğruluk oranı kullanılmaz; yalnız iz tutulmayan eski kayıtta eski kural);
  *   2. söyleyebiliyorum (K3): aynı oran iki ayrı günde ipucusuz doğru üretilmiş (aktif yolun doğru oturumları);
  *   3. kendiliğimden kullanıyorum (K4–K5): serbest üretim kanıtı (karakter sohbeti, sesli günlük) cihazda henüz
  *      tutulmuyor; kanıt olmadan nokta dolmaz (elle doldurma yok).
@@ -10,7 +10,7 @@
  */
 import type { LearnerItem } from "@dw/shared";
 import POLICY from "../policy.json" with { type: "json" };
-import { oturumAni } from "./srs.ts";
+import { eskiKuralTanidi, oturumAni } from "./srs.ts";
 
 export const HAFTA_GUN = 7;
 export const haftaNo = (gun: number) => Math.max(1, Math.ceil(gun / HAFTA_GUN));
@@ -30,15 +30,16 @@ export const soyledi = (it: LearnerItem | undefined) =>
  * K1–K2 (PM-202, #354 PM kararı, D-133): kart "anlıyorum" sayılır ⇔ son yanlış tanıma değerlendirmesinden SONRA en az
  * `ben.dogru_gun_min` ayrı yerel günde doğru tanıma var (hiç yanlışı yoksa: o kadar ayrı günde doğru). Son değerlendirmesi yanlış ya
  * da hiç doğrusu olmayan kart sayılmaz. Üretimde iki günde doğru olan kart tanınmış sayılır. Değerlendirme izi (`passive.son`) olmayan
- * eski kayıtta eski kural: doğruluk ≥ `tanima_dogruluk`, ilk ve son değerlendirme ayrı günlerde (uydurma yok).
+ * eski kayıtta eski kural: doğruluk ≥ `tanima_dogruluk`, ilk ve son değerlendirme ayrı günlerde (uydurma yok). #354 P2-1: iz başlarken
+ * eski kuralı sağlayan kart (`passive.sonEski`) yeni bir yanlış alana kadar sayılır.
  */
 export const tanidi = (it: LearnerItem | undefined, gunMin = POLICY.ben.dogru_gun_min) => {
   if (!it) return false;
   if (soyledi(it)) return true;
   const son = it.passive.son;
-  if (Array.isArray(son)) return yanlistanSonraGun(son) >= Math.max(1, gunMin);
-  const ilk = yerelGun(it.firstAt?.passive);
-  return it.passive.n >= 2 && it.passive.ok > 0 && it.passive.ok / it.passive.n >= POLICY.ben.tanima_dogruluk && !!ilk && ilk !== yerelGun(it.passive.last);
+  if (!Array.isArray(son)) return eskiKuralTanidi(it);
+  if (it.passive.sonEski === true && son.every((x) => x.ok)) return true;
+  return yanlistanSonraGun(son) >= Math.max(1, gunMin);
 };
 /** izde son yanlıştan sonraki doğruların ayrı yerel gün sayısı; son değerlendirme yanlışsa ya da doğru yoksa 0 */
 export function yanlistanSonraGun(son: readonly { at: string; ok: boolean }[]): number {

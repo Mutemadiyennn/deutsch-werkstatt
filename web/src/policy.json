@@ -156,7 +156,7 @@
     "acik_uclu_dogru": 0.6
   },
   "ben": {
-    "aciklama": "PM-084 md. 5: Ben → Yapabildiklerim noktaları. Günün kartlarının nokta_oran'ı kanıt düzeyine ulaşınca nokta dolar; tanımada doğruluk en az tanima_dogruluk, her düzey en az iki ayrı günde (OD-4, OD-8).",
+    "aciklama": "PM-084 md. 5: Ben → Yapabildiklerim noktaları. Günün kartlarının nokta_oran'ı kanıt düzeyine ulaşınca nokta dolar; her düzey en az iki ayrı günde (OD-4, OD-8). Anlıyorum: son yanlış tanımadan sonra en az dogru_gun_min ayrı günde doğru (PM-202, D-133; ömür boyu oran kullanılmaz). tanima_dogruluk yalnız değerlendirme izi olmayan eski kayıtta (eski kural) ve iz başlarken eski sonucu korumak için (#354 P2-1: sonEski, yeni yanlışa kadar).",
     "nokta_oran": 0.8,
     "tanima_dogruluk": 0.9,
     "dogru_gun_aciklama": "PM-202 (#354 PM kararı, D-133): kart düzeyinde tanıma ölçümü 'şimdi biliyor mu'. Kart anlıyorum sayılır ⇔ son yanlış tanıma değerlendirmesinden SONRA en az `dogru_gun_min` ayrı yerel günde doğru tanıma var (hiç yanlışı yoksa: bu kadar ayrı günde doğru). Son değerlendirmesi yanlış ya da hiç doğrusu olmayan kart sayılmaz. Kayıt yalnız gereken kadarını tutar (`Strength.son`: son yanlış + gün başına bir doğru). Bu izi olmayan eski kayıtta eski kural (tanima_dogruluk, iki ayrı gün). nokta_oran aynen.",

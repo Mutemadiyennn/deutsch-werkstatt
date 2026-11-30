@@ -122,7 +122,12 @@ export interface Strength { s: number; n: number; ok: number; last?: string; due
    * tane, en çok `policy.ben.dogru_gun_min` gün. Doğru = `ok` sayacıyla aynı (ipuçlu doğru da). "Anlıyorum" buradan ölçülür; yoksa
    * (eski kayıt) eski kural.
    */
-  son?: { at: string; ok: boolean }[] }
+  son?: { at: string; ok: boolean }[];
+  /**
+   * #354 P2-1: iz başlarken kart eski kurala göre "anlıyorum" sayılıyordu (yalnız tanıma yolu; uydurma yok: bayrak yalnız eski kuralın
+   * gerçekten sağlandığı kartta). Kart YENİ bir yanlış alana kadar "anlıyorum" sayılır; ilk yanlışta silinir, sonra normal kural.
+   */
+  sonEski?: true }
 export interface LearnerItem {
   itemId: string;
   kind: "lexeme" | "chunk" | "pattern";

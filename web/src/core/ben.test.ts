@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import type { LearnerItem } from "@dw/shared";
 import { haftaAdi, haftaCumlesi, haftaGunleri, haftaNo, haftaSatiri, haftaSayilari, noktalar, soyledi, tanidi, taninanKelime, yanlistanSonraGun } from "./ben.ts";
-import { review } from "./srs.ts";
+import { hizliGecis, review } from "./srs.ts";
 import POLICY from "../policy.json" with { type: "json" };
 
 const oge = (id: string, p: Partial<LearnerItem> & { pOk?: number; pN?: number; ilk?: string; son?: string; uretim?: string[] } = {}): LearnerItem => ({
@@ -107,6 +107,54 @@ describe("PM-202 (#354 PM kararı, D-133): 'anlıyorum' = son yanlıştan sonra 
     expect(tanidi(it)).toBe(false);   // izde tek gün
     it = review(it, { itemId: "a", path: "passive", outcome: "correct", session: "x" }, new Date(`${G(4)}T08:00:00`));
     expect(tanidi(it)).toBe(true);
+  });
+});
+
+describe("#354 P2-1: eski kurala göre 'anlıyorum' olan kart güncelleme günü sönmez (sonEski bayrağı)", () => {
+  const r = (it: LearnerItem, ok: boolean, gun: string, saat = "08:00") => review(it, { itemId: it.itemId, path: "passive", outcome: ok ? "correct" : "wrong", session: "x" }, new Date(`${gun}T${saat}:00`));
+  it("5/5 doğru eski kayıt + bir doğru: hâlâ sayılır; + yanlış: sayılmaz; sonra iki ayrı günde doğru: yeniden sayılır", () => {
+    let it = oge("a", { pOk: 5, pN: 5, ilk: GUN1, son: GUN2 });
+    expect(tanidi(it)).toBe(true);
+    it = r(it, true, G(3));
+    expect(it.passive.sonEski).toBe(true);
+    expect(tanidi(it)).toBe(true);                 // eskiden false (iz tek günle başlıyordu)
+    it = r(it, true, G(3), "09:00");
+    expect(tanidi(it)).toBe(true);                 // aynı gün bir doğru daha: bayrak duruyor
+    it = r(it, false, G(4));
+    expect(it.passive.sonEski).toBeUndefined();
+    expect(tanidi(it)).toBe(false);
+    it = r(it, true, G(4), "09:00");
+    expect(tanidi(it)).toBe(false);                // yanlıştan sonra tek gün
+    it = r(it, true, G(5));
+    expect(tanidi(it)).toBe(true);                 // normal kural: son yanlıştan sonra 2 ayrı gün
+    it = r(it, true, G(6));
+    expect(it.passive.sonEski).toBeUndefined();    // bayrak geri gelmez
+  });
+  it("eski kayıt, ilk yeni değerlendirme yanlış: bayrak yok, sayılmaz", () => {
+    const it = r(oge("a", { pOk: 5, pN: 5, ilk: GUN1, son: GUN2 }), false, G(3));
+    expect(it.passive.sonEski).toBeUndefined();
+    expect(tanidi(it)).toBe(false);
+  });
+  it("uydurma yok: eski kuralı sağlamayan eski kart bayrak almaz", () => {
+    for (const o of [oge("a", { pOk: 8, pN: 10, ilk: GUN1, son: GUN2 }), oge("a", { pOk: 3, pN: 3, ilk: GUN1, son: GUN1 }), oge("a", { pOk: 1, pN: 1, ilk: GUN1, son: GUN1 }), oge("a")]) {
+      expect(tanidi(o)).toBe(false);
+      const it = r(o, true, G(3));
+      expect(it.passive.sonEski).toBeUndefined();
+      expect(tanidi(it)).toBe(false);
+    }
+  });
+  it("izi olan (yeni) kart bayrak almaz; aktif yol değerlendirmesi bayrak koymaz", () => {
+    expect(r(gecmis([G(1), true], [G(2), true]), true, G(3)).passive.sonEski).toBeUndefined();
+    const a = review(oge("a", { pOk: 5, pN: 5, ilk: GUN1, son: GUN2 }), { itemId: "a", path: "active", outcome: "correct", session: "x" }, new Date(`${G(3)}T08:00:00`));
+    expect(a.passive.sonEski).toBeUndefined();
+    expect(a.passive.son).toBeUndefined();
+    expect(tanidi(a)).toBe(true);                  // tanıma yolu dokunulmadı: eski kural
+  });
+  it("hızlı geçiş (B16) de izi başlatır: eski kuralı sağlayan kartta bayrak, sağlamayanda yok", () => {
+    const now = new Date(`${G(3)}T08:00:00`);
+    expect(hizliGecis(oge("lx:a", { pOk: 5, pN: 5, ilk: GUN1, son: GUN2 }), "lx:a", "g@1", now).passive.sonEski).toBe(true);
+    expect(hizliGecis(oge("lx:a", { pOk: 8, pN: 10, ilk: GUN1, son: GUN2 }), "lx:a", "g@1", now).passive.sonEski).toBeUndefined();
+    expect(hizliGecis(undefined, "lx:a", "g@1", now).passive.sonEski).toBeUndefined();
   });
 });
 

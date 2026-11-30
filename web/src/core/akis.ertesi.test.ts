@@ -131,3 +131,26 @@ describe("PM-201 döngüsüzlük izi: akış kanıtı kartın son soru türünü
     expect(m.get(id)!.lastQ).toBe("listen_meaning");
   });
 });
+
+describe("#354 P2-2: cümlesiz tanıtım adımında örnek yeniden gösterilmez (PM-204 yalnız cevap kartı)", () => {
+  // kartın tek örneği kendi sözcüğünü içermez (tanıtım cümlesi olamaz → cümlesiz tanıtım) ama gösterim kapısından geçer; örnek
+  // ≥ ornek_yeniden_gun önce gösterilmiş. Eskiden tanıtım kartı onu `ornekYeniden` ile yeniden gösteriyordu.
+  const id = "lx:gehen", de = "Danke, Frau Huber.", eski = "2026-11-01";
+  const l0 = lexMap.get(id)!;
+  const kartlar = new Map(dizin.kartlar); kartlar.set(id, { ...l0, examples: [{ ...l0.examples[0]!, de }] });
+  const gunX = { ...gun, halkalar: gun.halkalar.map((h) => ({ ...h, gorev_cumleleri: h.gorev_cumleleri.filter((x) => x.kart !== id) })) };
+  const items = new Map<string, LearnerItem>([[id, { itemId: id, kind: "lexeme", passive: { s: 0, n: 0, ok: 0 }, active: { s: 0, n: 0, ok: 0, sessions: [] },
+    durable: false, gaps: [], inBank: false, u: 0, exShown: [0], exShownAt: { 0: eski } } as unknown as LearnerItem]]);
+  const plan = () => planGun(girdi(items, { gun: gunX, dizin: { ...dizin, kartlar } }))!.duraklar.flatMap((d) => d.adimlar);
+  it("cümlesiz tanıtım örneği yeniden göstermez (her zaman gösterilmemiş örnek ya da hiç)", () => {
+    const t = plan().find((a) => a.tur === "tanit" && a.kartlar[0] === id)!;
+    expect(t).toBeDefined();
+    expect(t.cumle).toBeUndefined();
+    expect(t.ornekler).toEqual([]);
+  });
+  it("negatif kontrol: aynı örnek gösterilmemişse cümlesiz tanıtım onu gösterir", () => {
+    const y = new Map(items); y.set(id, { ...items.get(id)!, exShown: [], exShownAt: {} });
+    const t = planGun(girdi(y, { gun: gunX, dizin: { ...dizin, kartlar } }))!.duraklar.flatMap((d) => d.adimlar).find((a) => a.tur === "tanit" && a.kartlar[0] === id)!;
+    expect(t.ornekler).toEqual([0]);
+  });
+});

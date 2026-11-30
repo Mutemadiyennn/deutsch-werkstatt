@@ -624,12 +624,15 @@ class Planlayici {
    * #353 2. tur takip 1: Bahçe sorusuna düşen halka adımının cevap kartı da bilgi kapısından geçer. Adımın kendi cümlesi kartın
    * örneğiyse o (plan kapısından zaten geçti); değilse bugün tanıtılmamış kartı kullanmayan ve önceki günlerde gösterilmemiş,
    * gösterim kapısından geçen örnekler (bugün gösterilmiş olabilir: aynı gün pekiştirme). Hiçbiri yoksa örnek yok.
+   * #354 P2-2: PM-204 yeniden gösterimi yalnız cevap kartında (başvuru); cümlesiz tanıtım bir cevap kartı değildir, orada her zaman
+   * gösterilmemiş örnek ya da hiç.
    */
   private halkaOrnek(a: Adim): number[] {
     const l = this.lex.get(a.kartlar[0]!); if (!l) return [];
     const kendi = a.cumle ? l.examples.findIndex((e) => e.de === a.cumle) : -1;
     if (kendi >= 0) return [kendi];
-    return this.ornekSec(l, this.g.items.get(l.id), (de) => !this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip) && !this.oncekiGosterilen?.has(cumleAnahtar(de)), (de) => de !== a.cumle);
+    const yeniden = a.tur === "tanit" ? undefined : (de: string) => de !== a.cumle;
+    return this.ornekSec(l, this.g.items.get(l.id), (de) => !this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip) && !this.oncekiGosterilen?.has(cumleAnahtar(de)), yeniden);
   }
 
   // ---------- halka ----------
