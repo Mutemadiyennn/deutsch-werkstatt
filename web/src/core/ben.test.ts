@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import type { LearnerItem } from "@dw/shared";
-import { haftaCumlesi, haftaGunleri, haftaNo, haftaSatiri, haftaSayilari, noktalar, soyledi, tanidi, taninanKelime } from "./ben.ts";
+import { haftaAdi, haftaCumlesi, haftaGunleri, haftaNo, haftaSatiri, haftaSayilari, noktalar, soyledi, tanidi, tanimaDogrulugu, taninanKelime } from "./ben.ts";
+import { review } from "./srs.ts";
+import POLICY from "../policy.json" with { type: "json" };
 
 const oge = (id: string, p: Partial<LearnerItem> & { pOk?: number; pN?: number; ilk?: string; son?: string; uretim?: string[] } = {}): LearnerItem => ({
   itemId: id, kind: "lexeme", inBank: false, gaps: [], u: 0, durable: p.durable ?? false,
@@ -53,5 +55,84 @@ describe("Ben: noktalar kanıttan (PM-084 md. 5.2, OD-4/OD-8)", () => {
     expect(haftaSatiri("A1", 1)).toBe("A1 yolunun 1. haftasındasın.");
     expect(haftaSatiri(null, 3)).toBe("Yolun 3. haftasındasın.");
     expect(taninanKelime([oge("a", { pOk: 1 }), oge("b"), { ...oge("c", { pOk: 2 }), kind: "pattern" }])).toBe(1);
+  });
+});
+
+/** PM-202: kartın tanıma geçmişi gerçek `review` ile (gün, doğru mu); her değerlendirme ayrı an */
+function gecmis(...g: [string, boolean][]): LearnerItem {
+  let it: LearnerItem | undefined;
+  g.forEach(([gun, ok], i) => { it = review(it, { itemId: "lx:p", path: "passive", outcome: ok ? "correct" : "wrong", session: `s@${Date.parse(gun) + i}` }, new Date(Date.parse(`${gun}T08:00:00`) + i * 60_000)); });
+  return it!;
+}
+const G = (d: number) => `2026-12-${String(d).padStart(2, "0")}`;
+
+describe("PM-202: 'anlıyorum' son `ben.pencere` değerlendirmeden (D-133 önerisi)", () => {
+  it("policy: pencere 4, eşikler değişmedi", () => {
+    expect(POLICY.ben.pencere).toBe(4);
+    expect(POLICY.ben.tanima_dogruluk).toBe(0.9);
+    expect(POLICY.ben.nokta_oran).toBe(0.8);
+  });
+  it("kart kaydı en çok `pencere` değerlendirme saklar (eskiden yeniye)", () => {
+    const it = gecmis([G(1), false], [G(1), true], [G(2), true], [G(2), true], [G(3), true], [G(3), true]);
+    expect(it.passive.son!.map((x) => x.ok)).toEqual([true, true, true, true]);
+    expect(it.passive.son!.length).toBe(POLICY.ben.pencere);
+  });
+  it("ilk gün yanlış, sonra iki ayrı günde dört doğru: ömür boyu %83 olsa da dolar", () => {
+    const it = gecmis([G(1), false], [G(1), true], [G(2), true], [G(2), true], [G(3), true]);
+    expect(it.passive.ok / it.passive.n).toBeLessThan(0.9);
+    expect(tanimaDogrulugu(it)).toBe(1);
+    expect(tanidi(it)).toBe(true);
+  });
+  it("son değerlendirmesi yanlış olan kart dolmaz; penceresinde yanlış olan dolmaz (4'lükte 0,9 = dördü de doğru)", () => {
+    expect(tanidi(gecmis([G(1), true], [G(2), true], [G(3), true], [G(4), false]))).toBe(false);
+    expect(tanidi(gecmis([G(1), true], [G(2), false], [G(3), true], [G(4), true]))).toBe(false);
+    // yanlış pencereden çıkınca dolar
+    expect(tanidi(gecmis([G(1), true], [G(2), false], [G(3), true], [G(4), true], [G(4), true], [G(5), true]))).toBe(true);
+  });
+  it("hiç doğru bilinmeyen kart asla dolmaz (ne kadar çok değerlendirme olursa olsun)", () => {
+    const g: [string, boolean][] = Array.from({ length: 12 }, (_, i) => [G(1 + i), false]);
+    const it = gecmis(...g);
+    expect(tanimaDogrulugu(it)).toBe(0);
+    expect(tanidi(it, 0)).toBe(false);   // eşik sıfıra inse bile: son değerlendirme yanlış
+    expect(tanidi(it)).toBe(false);
+  });
+  it("pencere dolmadıysa eldekiler: en az 2 değerlendirme ve iki ayrı gün şartı aynen", () => {
+    expect(tanidi(gecmis([G(1), true]))).toBe(false);
+    expect(tanidi(gecmis([G(1), true], [G(1), true], [G(1), true]))).toBe(false);   // tek gün
+    expect(tanidi(gecmis([G(1), true], [G(2), true]))).toBe(true);
+    expect(tanidi(gecmis([G(1), false], [G(2), true]))).toBe(false);                 // %50
+  });
+  it("eski kayıt (pencere alanı yok): ömür boyu ölçü; alan sonradan dolunca pencere geçerli", () => {
+    expect(tanidi(oge("a", { pOk: 9, pN: 10, ilk: GUN1, son: GUN2 }))).toBe(true);
+    expect(tanidi(oge("a", { pOk: 8, pN: 10, ilk: GUN1, son: GUN2 }))).toBe(false);
+    // eski kayda yeni değerlendirmeler eklendi: pencere dolana kadar ömür boyu, son değerlendirme yanlışsa dolmaz
+    let it = oge("a", { pOk: 8, pN: 10, ilk: GUN1, son: GUN2 });
+    it = review(it, { itemId: "a", path: "passive", outcome: "wrong", session: "x" }, new Date(`${G(3)}T08:00:00`));
+    expect(tanidi(it)).toBe(false);
+    for (let i = 0; i < 4; i++) it = review(it, { itemId: "a", path: "passive", outcome: "correct", session: "x" }, new Date(`${G(4 + i)}T08:00:00`));
+    expect(it.passive.son!.length).toBe(4);
+    expect(tanidi(it)).toBe(true);
+  });
+});
+
+describe("D: kullanıcıya görünen hafta adı", () => {
+  it("her hafta '<n>. hafta'; 'İlk Hafta' yok", () => {
+    expect(haftaAdi(1)).toBe("1. hafta");
+    expect(haftaAdi(2)).toBe("2. hafta");
+    expect(`${haftaAdi(1)} sınavla geçildi`).toBe("1. hafta sınavla geçildi");
+  });
+  it("web/src ekranlarında kullanıcıya görünen 'İlk Hafta' metni kalmadı (yorumlar hariç)", async () => {
+    const { readdirSync, readFileSync, statSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const kok = join(__dirname, "..");
+    const dosyalar: string[] = [];
+    const gez = (d: string) => { for (const f of readdirSync(d)) { const y = join(d, f); if (statSync(y).isDirectory()) gez(y); else if (/\.(tsx?|json)$/.test(f) && !/\.test\./.test(f)) dosyalar.push(y); } };
+    gez(kok);
+    const bulgu: string[] = [];
+    for (const y of dosyalar) readFileSync(y, "utf8").split("\n").forEach((satir, i) => {
+      const kod = satir.replace(/\/\/.*$/, "").replace(/^\s*\*.*$/, "").replace(/\/\*.*?(\*\/|$)/g, "");
+      if (/İlk Hafta/i.test(kod)) bulgu.push(`${y}:${i + 1}`);
+    });
+    expect(bulgu).toEqual([]);
   });
 });

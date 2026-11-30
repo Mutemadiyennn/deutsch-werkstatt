@@ -78,6 +78,8 @@
       2
     ],
     "gosterim_bilinmeyen_max": 1,
+    "ornek_yeniden_aciklama": "PM-204 (D-134 önerisi): cevap kartında gösterilmemiş ve gösterim kapısından geçen örnek kalmadıysa, kapıdan geçen ve en uzun süre önce gösterilmiş örnek yeniden gösterilir; son gösteriminden en az `ornek_yeniden_gun` takvim günü geçmiş olmalı (son gösterim günü bilinmiyorsa yeniden gösterilmez; eski kayıtta gün ilk dokunuşta bugünden başlar). Soru gövdesi ve boşluk cümlesi asla yeniden kullanılmaz (phases/10 §4). Kapıdan geçen örnek yoksa örnek gösterilmez.",
+    "ornek_yeniden_gun": 3,
     "gorev_bilinmeyen_max": 0,
     "cerceve_uretim_min": 2,
     "sinav_gecme": 0.9,
@@ -156,7 +158,9 @@
   "ben": {
     "aciklama": "PM-084 md. 5: Ben → Yapabildiklerim noktaları. Günün kartlarının nokta_oran'ı kanıt düzeyine ulaşınca nokta dolar; tanımada doğruluk en az tanima_dogruluk, her düzey en az iki ayrı günde (OD-4, OD-8).",
     "nokta_oran": 0.8,
-    "tanima_dogruluk": 0.9
+    "tanima_dogruluk": 0.9,
+    "pencere_aciklama": "PM-202 (D-133 önerisi): kart düzeyinde tanıma doğruluğu ömür boyu değil, kartın SON `pencere` tanıma değerlendirmesi üzerinden ölçülür ('şimdi biliyor mu'). Pencere dolmadıysa eldeki değerlendirmeler (en az 2); son değerlendirme yanlışsa kart dolmaz; 'iki ayrı gün' ve nokta_oran aynen. Kart kaydı en çok `pencere` değerlendirme saklar (`Strength.son`).",
+    "pencere": 4
   },
   "serbest_konus": {
     "aciklama": "PM-148 karar 3-4, [ANA-V] md. 1: serbest sesli konuşma adımı. `acik`: bayrak (PM-135 ek 14; kapalı iner, o haftanın yürüyüşü açık ve kapalı iki kez koşunca açılır). Açıkken planlayıcı günün `serbest_konus` maddelerini gün sonu durağının başına koyar. Adım yalnız mikrofonla yapılınca 'konuşuldu' sayılır.",

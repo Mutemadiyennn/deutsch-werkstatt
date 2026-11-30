@@ -7,6 +7,7 @@
 import { fsrs, createEmptyCard, generatorParameters, Rating, State, type Card, type Grade } from "ts-fsrs";
 import type { FsrsState, LearnerItem } from "@dw/shared";
 import { emptyItem } from "./learner.ts";
+import POLICY from "../policy.json" with { type: "json" };
 
 const F = fsrs(generatorParameters({ enable_fuzz: false, maximum_interval: 365 }));
 export const DURABLE_GAP_MS = 3 * 3600_000;
@@ -25,6 +26,10 @@ export function kaliciKanitli(sessions: unknown): boolean {
     .map(oturumAni).filter((x): x is number => x !== null).sort((a, b) => a - b);
   return t.length >= 2 && t[t.length - 1]! - t[0]! >= DURABLE_GAP_MS;
 }
+
+/** PM-202: yolun son değerlendirmeleri penceresine bir değerlendirme ekler (en çok `policy.ben.pencere`; eskiden yeniye) */
+export const sonaEkle = (st: { son?: { at: string; ok: boolean }[] }, at: string, ok: boolean, pencere = POLICY.ben.pencere) =>
+  [...(Array.isArray(st.son) ? st.son : []), { at, ok }].slice(-Math.max(1, pencere));
 
 const toState = (c: Card): FsrsState => ({ due: c.due.toISOString(), stability: c.stability, difficulty: c.difficulty, scheduled_days: c.scheduled_days, reps: c.reps, lapses: c.lapses, learning_steps: c.learning_steps, state: c.state, ...(c.last_review ? { last_review: new Date(c.last_review).toISOString() } : {}) });
 const toCard = (s: FsrsState): Card => ({ ...s, due: new Date(s.due), last_review: s.last_review ? new Date(s.last_review) : undefined } as unknown as Card);
@@ -54,6 +59,7 @@ export function review(prev: LearnerItem | undefined, r: Review, now = new Date(
   st.due = st.fsrs.due;
   st.n++; st.last = now.toISOString();
   const ok = r.outcome === "correct" || r.outcome === "hinted";
+  st.son = sonaEkle(st, st.last, ok);
   if (ok) { st.ok++; st.s = Math.min(1, st.s + (r.outcome === "correct" ? 0.25 : 0.12)); }
   else {
     st.s = Math.max(0, st.s - 0.15);
@@ -96,7 +102,7 @@ export function hizliGecis(prev: LearnerItem | undefined, itemId: string, sessio
   c.state = State.Review; c.stability = HIZLI_GUN; c.difficulty = 4; c.scheduled_days = HIZLI_GUN; c.reps = 1; c.last_review = now;
   c.due = new Date(now.getTime() + HIZLI_GUN * 86400_000);
   const fs = toState(c);
-  it.passive = { ...it.passive, s: Math.max(it.passive.s, 0.75), n: it.passive.n + 1, ok: it.passive.ok + 1, last: now.toISOString(), due: fs.due, fsrs: fs };
+  it.passive = { ...it.passive, s: Math.max(it.passive.s, 0.75), n: it.passive.n + 1, ok: it.passive.ok + 1, last: now.toISOString(), due: fs.due, fsrs: fs, son: sonaEkle(it.passive, now.toISOString(), true) };
   it.firstAt = { ...it.firstAt, passive: it.firstAt?.passive ?? now.toISOString() };
   return it;
 }

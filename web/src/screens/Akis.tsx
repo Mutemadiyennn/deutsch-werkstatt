@@ -307,8 +307,8 @@ export function AkisEkrani({ day }: { day: number }) {
         if (kayit && g.yaz) await setMeta(akisAnahtar(day), kayit);
         for (const p of g.tamamlanan) void gocXpVer(`akis:${day}:${p.id}`, parcaPayi(p, XP.adim));
         if (!kayit) {
-          const gosterilen = await oncekiGosterilen(day, lex);
-          const plan = planGun({ gun, dersler: new Map(temel.map((t) => [t.id, t])), dizin, items, oncekiKartlar: onceki.kartlar, dilNoktalari, gosterilen,
+          const { kume: gosterilen, tarih: gosterilenTarih } = await oncekiGosterilen(day, lex);
+          const plan = planGun({ gun, dersler: new Map(temel.map((t) => [t.id, t])), dizin, items, oncekiKartlar: onceki.kartlar, dilNoktalari, gosterilen, gosterilenTarih,
             bitenDersler: onceki.dersler, tohum: `akis:${day}`, simdi: new Date(), serbestKonus: serbestKonusAcik(),
             gorselli: new Set([...Object.keys(harita), ...Object.keys(emojiHarita)].filter((k) => k.endsWith("#kart")).map((k) => k.slice(0, -"#kart".length))) });
           if (!plan) { setV("degil"); return; }

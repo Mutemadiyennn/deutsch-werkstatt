@@ -1,7 +1,7 @@
 """
 Köy listeleri haftaya göre katlanır (PM-122 md. 2.1, KAPI-İŞ 7122131212; Yol #243 gibi). e2e fikstürü 8. ve 9. günle
 (content/tools/fixtures/m1); 1.–7. gün bitmiş öğrenci (ogrenci_devam.tohumla), 8. gün şimdi, 9. gün kilitli:
-  - Radyo ve Sinema: 2. hafta açık (8. gün kartı, "2. hafta" başlığı); 1. hafta tek satır ("İlk Hafta · 7 gün · N kayıt",
+  - Radyo ve Sinema: 2. hafta açık (8. gün kartı, "2. hafta" başlığı); 1. hafta tek satır ("1. hafta · 7 gün · N kayıt",
     aria-expanded=false, günleri çizilmez); dokununca 1.–7. gün kartları açılır, yeniden dokununca kapanır; 9. gün (kilitli) hiç yok
   - Kütüphane (okuma) ve Pazar meydanı (prova): aynı katlama kartın listesinde (plan önceki haftaların adımlarını taşımadığı
     için bugün yalnız içinde bulunulan hafta görünür; katlama koy.test.ts'te sınanır)
@@ -37,7 +37,7 @@ def main():
 
         tohumla(pg, 8, 0)
         for m, tur in (("radyo", lambda k: k == "ses"), ("sinema", lambda k: k != "ses")):
-            print(f"{m}: 2. hafta açık, İlk Hafta tek satır")
+            print(f"{m}: 2. hafta açık, 1. hafta tek satır")
             pg.goto(base + f"#/koy/{m}"); pg.reload(); pg.wait_for_selector(f"[data-test=mekan-{m}] [data-test=kat-1]", timeout=20000)
             hafta2 = [d for d in (8, 9) if d == 8 and any(tur(x["kind"]) for x in gun[d]["medya"])]
             hafta1 = [d for d in range(1, 8) if any(tur(x["kind"]) for x in gun[d]["medya"])]
@@ -46,7 +46,7 @@ def main():
             check(pg.evaluate(GUNLER) == hafta2 and pg.locator("[data-test=kat-acik-2]").inner_text().strip() == "2. hafta",
                   f"{m}: açık hafta 2 ({pg.evaluate(GUNLER)}); 9. gün (kilitli) yok; başlık '2. hafta'")
             yazi = " ".join(satir.inner_text().split())
-            check(satir.get_attribute("aria-expanded") == "false" and yazi == f"İlk Hafta · {len(hafta1)} gün · {n1} kayıt", f"{m}: 1. hafta tek satır, kapalı ({yazi!r})")
+            check(satir.get_attribute("aria-expanded") == "false" and yazi == f"1. hafta · {len(hafta1)} gün · {n1} kayıt", f"{m}: 1. hafta tek satır, kapalı ({yazi!r})")
             n = pg.locator(TAP).count()
             check(n < 80, f"{m}: ekranda {n} dokunulabilir öğe (gezgin sınırı 80)")
             check(pg.evaluate(KUCUK) == [], f"{m}: satırlar en az 44 px ({pg.evaluate(KUCUK)[:3]})")

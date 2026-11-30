@@ -6,7 +6,8 @@
  */
 import type { LearnerItem, Lexeme } from "@dw/shared";
 import { kayitCumleleri } from "../core/akis.ts";
-import { getMeta } from "../data/db.ts";
+import { getMeta, setMeta } from "../data/db.ts";
+import { yerelGunu } from "../core/cevapOrnek.ts";
 import { kayitGoc } from "../core/durakBol.ts";
 import { akisAnahtar } from "../core/akisKayit.ts";
 import { akisDersBitti, oncekiKume, type OncekiKume } from "../core/onceki.ts";
@@ -44,17 +45,28 @@ export async function dersBitti(id: string): Promise<boolean> {
   return !!(m && (m.bitti || m.ilkBitti));
 }
 
+/** PM-204: tarihsiz eski akış kayıtlarının (plan `tarih` alanından önceki) gösterim günü; ilk okunduğu gün yazılır */
+export const ESKI_GUN_ANAHTAR = "akis:eski-gun";
+
 /**
  * #353 P1-2 (H4 §4): önceki günlerin akışında gösterilmiş cümleler (plan + öğrencinin "Başka cümle" ile gördükleri) (cihazdaki `akis:<gün>` kayıtları; kaydı olmayan gün
  * katkı vermez). Planlayıcının tekrar adımı bunları yeniden göstermez. Bozuk kayıt patlatmaz.
+ * PM-204: her cümlenin son gösterim günü (`tarih`; planın `tarih` alanı). Alanı olmayan eski kayıtta gün bilinmez: "yeterince eski"
+ * sayılmaz, ilk okunduğu gün (bugün) `akis:eski-gun` kaydına yazılır ve yeniden gösterim aralığı oradan başlar.
  */
-export async function oncekiGosterilen(day: number, lex: ReadonlyMap<string, Lexeme>): Promise<Set<string>> {
-  const out = new Set<string>();
+export async function oncekiGosterilen(day: number, lex: ReadonlyMap<string, Lexeme>, simdi = new Date()): Promise<{ kume: Set<string>; tarih: Map<string, string> }> {
+  const kume = new Set<string>(), tarih = new Map<string, string>();
+  const eski = { ...((await getMeta<Record<string, string>>(ESKI_GUN_ANAHTAR).catch(() => null)) ?? {}) };
+  let yaz = false;
   for (let d = 1; d < day; d++) {
     try {
       const k = kayitGoc(await getMeta<unknown>(akisAnahtar(d))).kayit;
-      if (k) for (const de of kayitCumleleri(k, lex)) out.add(de);
+      if (!k) continue;
+      let t = typeof k.plan.tarih === "string" ? k.plan.tarih : typeof eski[d] === "string" ? eski[d] : undefined;
+      if (!t) { t = yerelGunu(simdi); eski[d] = t; yaz = true; }
+      for (const de of kayitCumleleri(k, lex)) { kume.add(de); const o = tarih.get(de); if (!o || t > o) tarih.set(de, t); }
     } catch { /* okunamayan gün: katkı yok */ }
   }
-  return out;
+  if (yaz) await setMeta(ESKI_GUN_ANAHTAR, eski).catch(() => undefined);
+  return { kume, tarih };
 }
