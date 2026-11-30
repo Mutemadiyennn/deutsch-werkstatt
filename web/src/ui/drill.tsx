@@ -5,7 +5,7 @@
  */
 import { useMemo, useState } from "preact/hooks";
 import type { Drill } from "@dw/shared";
-import { countsAsCorrect, isSameAsGiven, ruleVerdict } from "../core/answer.ts";
+import { isSameAsGiven, kabaDenetim, kapaliYanlis, ruleVerdict } from "../core/answer.ts";
 import { esEsit, esNorm, saat12, yazimNotu } from "../core/esdeger.ts";
 import { judgeWord, norm, numberWordHint } from "../core/grading.ts";
 import { dinleBasligi } from "../core/dinle.ts";
@@ -17,6 +17,7 @@ import { ActionBar, AnswerField, FeedbackBand, ListenButton, YanlisIci } from ".
 import { Rich } from "./rich.tsx";
 
 const E2E = import.meta.env.MODE === "e2e";
+/** "claimed": öğrenci "Benimki de aynı anlamda" dedi — madde sayılmaz (ne doğru ne yanlış), kanıt yazılmaz, kart yakın tekrara girer (PM-185 P0-6) */
 export type DrillSonuc = "correct" | "wrong" | "claimed";
 
 /**
@@ -37,6 +38,23 @@ const anahtarlar = (s: string) => [...new Set(saat12(esNorm(s)).split(" ").filte
  *    cevabında sayı kelimesi ve rakam yoksa kendiliğinden) — yalnızca yazıda
  *  - sayı/gün/ay kelimesi farklıysa "kontrol edemedim" değil yanlış
  */
+/** Kapalı uçlu madde: cevap verilen parçalardan kurulur ya da duyulanın aynısıdır (sıraya koy, boşluk, dikte) */
+export const kapaliMi = (d: Drill): boolean => d.k === "order" || d.k === "gap" || d.k === "pick" || (d.k === "listen_and_respond" && d.accepted.some((a) => norm(a) === norm(d.audio_de)));
+/**
+ * PM-185 eki 5 md. 5 (P0-9): görev türü → izinli giriş kipi.
+ * | görev | giriş |
+ * |---|---|
+ * | dikte ("Duyduğunu yaz": cevap duyulanın aynısı) | yalnız yazı — duyduğunu yazma konuşarak yapılamaz |
+ * | söyle / gölge konuşma (Akış, Medya gölge) | yalnız mikrofon (kendi bileşenleri) |
+ * | cevap ver (guided_response, listen_and_respond yanıt), Türkçeden Almanca, dönüştür, boşluk | mikrofon + yazı |
+ * | sıraya koy, seçmeli | taş / seçenek |
+ */
+export const dikteMi = (d: Drill): boolean => d.k === "listen_and_respond" && d.accepted.some((a) => norm(a) === norm(d.audio_de));
+export function girisKipi(d: Drill): "yazi" | "ikisi" | "tas" | "secim" {
+  if (d.k === "pick") return "secim";
+  if (d.k === "order") return "tas";
+  return dikteMi(d) ? "yazi" : "ikisi";
+}
 export function drillVerdict(d: Drill, answer: string, typed = true, artikel?: { de: string; art: string }): { kind: "correct" | "wrong" | "unchecked"; best: string; note?: string } {
   if (d.k === "pick") return { kind: "wrong", best: d.opts[d.ans] ?? "" };
   const acc = d.accepted.map((a) => fillName(a, answer));
@@ -55,7 +73,12 @@ export function drillVerdict(d: Drill, answer: string, typed = true, artikel?: {
   const v = ruleVerdict(list, answer);
   if (v.kind === "correct") return { kind: "correct", best, note: v.note };
   if (v.kind === "wrong" && v.note) return { kind: "wrong", best: v.best, note: v.note };
+  // PM P0-6: kapalı uçlu madde (sıraya koy, boşluk, dikte) "denetleyemedi"ye düşmez: kurallar tanımadıysa yanlış
+  if (v.kind === "ask_ai" && kapaliMi(d)) { const y = kapaliYanlis(list, answer, best); return { kind: "wrong", best, ...(y.kind === "wrong" && y.note ? { note: y.note } : {}) }; }
   if (v.kind === "ask_ai") {
+    // PM-185 P0-6: serbest üretimde önce cihaz içi kaba denetim (aynı sözcükler başka sıra, eksik ya da fazla sözcük)
+    const kaba = kabaDenetim(list, answer, best);
+    if (kaba?.kind === "wrong") return { kind: "wrong", best: kaba.best, ...(kaba.note ? { note: kaba.note } : {}) };
     // anahtar kelime (sayı, gün, ay) kümesi hiçbir kabul biçimininkiyle aynı değilse açık bir yanlıştır
     const k = anahtarlar(answer);
     if (!list.some((x) => anahtarlar(x) === k)) return { kind: "wrong", best, note: undefined };
@@ -107,7 +130,7 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
     <section class="card stack fade" data-test={`drill-${d.k}`} {...(E2E ? { "data-cevap": cevap } : {})}>
       <div class="kicker">{kicker}</div>
       {prompt}
-      {!v && (d.k === "order" ? <OrderChips target={d.accepted[0]!} given={d.de} onSubmit={(a) => submit(a, "typed")} /> : <ActionBar><AnswerField onSubmit={submit} /></ActionBar>)}
+      {!v && (d.k === "order" ? <OrderChips target={d.accepted[0]!} given={d.de} onSubmit={(a) => submit(a, "typed")} /> : <ActionBar><AnswerField onSubmit={submit} voice={girisKipi(d) === "ikisi"} /></ActionBar>)}
       {v && <ActionBar>
         {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><span lang="de">{v.a}</span>{v.note && <div class="small" data-test="yazim-notu">{v.note}</div>}</FeedbackBand>
           : v.kind === "unchecked" ? <FeedbackBand kind="info" title="Uygulama bu cevabı denetleyemedi.">
@@ -117,7 +140,7 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
               {v.note && <div class="small">{v.note}</div>}{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
         {v.kind === "unchecked"
           ? <><button class="btn primary block" data-test="next" onClick={() => done("wrong")}>Örneği öğrendim, devam</button>
-              <button class="btn block" data-test="claim" onClick={() => { void addClaim({ at: new Date().toISOString(), scenarioId: "temel", itemId: d.id, prompt: d.k === "tr_de" ? d.tr : d.k === "transform" ? d.instr_tr : d.k === "gap" || d.k === "order" ? d.tr : d.situation_tr ?? "", answer: v.a, expected: d.accepted }); done(countsAsCorrect("unchecked", true) ? "claimed" : "wrong"); }}>Benimki de aynı anlamda</button></>
+              <button class="btn block" data-test="claim" onClick={() => { void addClaim({ at: new Date().toISOString(), scenarioId: "temel", itemId: d.id, prompt: d.k === "tr_de" ? d.tr : d.k === "transform" ? d.instr_tr : d.k === "gap" || d.k === "order" ? d.tr : d.situation_tr ?? "", answer: v.a, expected: d.accepted }); done("claimed"); }}>Benimki de aynı anlamda</button></>
           : <button class="btn primary block" data-test="next" onClick={() => done(v.kind === "correct" ? "correct" : "wrong")}>Devam</button>}
       </ActionBar>}
     </section>

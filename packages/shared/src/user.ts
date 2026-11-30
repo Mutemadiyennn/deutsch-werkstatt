@@ -137,8 +137,9 @@ export interface LearnerItem {
    * boşluklar) kendi uzunluğuna göre döner; aynı kart art arda iki oturumda aynı cümleyle açılmaz.
    */
   exSeen?: number;
-  /** PM-114 B: "atlandi" — atlanan A1 gününün kartı "biliniyor" diye girdi (kanıt değil; geri dönüşte dokunulmamışsa çıkar) */
-  kaynak?: "atlandi";
+  /** PM-114 B: "atlandi" — atlanan A1 gününün kartı "biliniyor" diye girdi (kanıt değil; geri dönüşte dokunulmamışsa çıkar).
+   *  "sinavla" — "Bu haftayı biliyorum" kısa yolunda sınavla geçilen haftanın kartı (seviye tespiti silmez; #345) */
+  kaynak?: "atlandi" | "sinavla";
 }
 
 export interface ScenarioProgress {

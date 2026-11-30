@@ -458,6 +458,37 @@ describe("boşluğa yalnız gösterilmiş biçim (D-2a/D-2b P0, PM 7255116461, 7
     });
 });
 
+describe("tablolu ders: önce tablo, sonra alıştırma (D-2a P1-2)", () => {
+  // gerçek içerik, halkası olan bütün günler; 16. günde harf okunuşu (V, J, Z) tablosuz soruluyordu
+  const dn = (c.dn ?? []).flatMap((x) => x.data);
+  const dilNoktalari = new Map<string, any>([...c.grammar.map((g) => [g.id, g] as const), ...dn.map((d: any) => [d.id, d] as const)]);
+  const dizinDn = kumeDizini(c.lexemes, c.temel.map((t) => t.data), c.world, genel, [...c.grammar, ...dn] as any);
+  const gunler = c.m1.map((x) => x.data).filter((g) => (g.halkalar?.length ?? 0) > 0).sort((a, b) => a.day - b.day);
+  const sonuc = gunler.map((g) => {
+    const onceK = new Set(gunler.filter((x) => x.day < g.day).flatMap((x) => x.yeni_kartlar));
+    const onceD = new Set(gunler.filter((x) => x.day < g.day).flatMap((x) => x.dersler));
+    const p = planGun({ gun: g, dersler, dizin: dizinDn, items: new Map(), oncekiKartlar: onceK, bitenDersler: onceD, dilNoktalari, tohum: `akis:${g.day}`, simdi })!;
+    const adim = p.duraklar.flatMap((d) => d.adimlar);
+    const tablolu = g.dersler.filter((id) => dersler.get(id)?.table);
+    const ti = (id: string) => adim.findIndex((a) => a.tur === "tablo" && a.ders?.id === id && a.ders.oge === "tablo");
+    const sorun = tablolu.flatMap((id) => [
+      ...(ti(id) < 0 ? [`${g.day}. gün ${id}: tablo planda yok`] : []),
+      ...adim.map((a, i) => ({ a, i })).filter(({ a, i }) => a.ders?.id === id && /:d\d+$/.test(a.ders.oge) && (ti(id) < 0 || i < ti(id))).map(({ a }) => `${g.day}. gün ${a.id} ${a.ders!.oge}: tablodan önce`)
+    ]);
+    return { gun: g.day, adim, sorun, tablolu };
+  });
+  it("tablolu dersin tablosu planda ve hiçbir alıştırması tablodan önce değil", () => {
+    expect(sonuc.filter((x) => x.tablolu.length).length).toBeGreaterThanOrEqual(8);
+    expect(sonuc.flatMap((x) => x.sorun)).toEqual([]);
+  });
+  it("16. gün: harf tablosu, V/J/Z okunuş sorularından önce", () => {
+    const a = sonuc.find((x) => x.gun === 16)!.adim;
+    const t = a.findIndex((x) => x.tur === "tablo" && x.ders?.id === "r0:10-buchstabieren");
+    expect(t).toBeGreaterThanOrEqual(0);
+    for (const o of ["r0:10:d08", "r0:10:d09", "r0:10:d10"]) { const i = a.findIndex((x) => x.ders?.oge === o); if (i >= 0) expect(i, o).toBeGreaterThan(t); }
+  });
+});
+
 describe("iki parçalı fiil boşluğu (DENETİM-A1 P1-1, PM-148 [ANA-T] md. 1)", () => {
   // denetimin girdisi (docs/v2/qa/a1-denetim/sayim.ts): önceki günlerin kartları ve dersleri bilinir, dil noktaları planda
   const dn = (c.dn ?? []).flatMap((x) => x.data);

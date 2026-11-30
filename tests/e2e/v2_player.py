@@ -153,7 +153,8 @@ def main():
         page.wait_for_selector("[data-test=answer], [data-chip]")
         if page.locator("[data-chip]").count():
             shot(page, "p03-build-chips", full=False)
-            page.click("text=Yaz / söyle")
+            # #344: kip düğmesi mikrofon varsa "Yaz / söyle", yoksa "Yaz" (WebKit'te konuşma tanıma yok); ikisi de yazma kipi
+            page.locator(".seg button", has_text=re.compile(r"^Yaz( / söyle)?$")).click()
         a = page.locator("[data-test=answer]")
         attrs = a.evaluate("e => [e.lang, e.getAttribute('autocorrect'), e.getAttribute('autocapitalize'), e.spellcheck, e.autocomplete]")
         check(attrs == ["de", "off", "off", False, "off"], f"cevap alanı: lang=de, otomatik düzeltme/büyük harf kapalı, yazım denetimi yok ({attrs})")

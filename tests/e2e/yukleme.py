@@ -8,6 +8,10 @@ DN-2 §4 (PM-030) — yükleme bütçesi:
 CI makinesi gerçek iPhone değildir; sınırlar bu yüzden CI için de geçerli üst sınırdır (gerçek cihaz kontrol listesi ayrıca).
 """
 import json, os, time
+# Boyanmış ekranın görüntüsü JS beklerken alınır. Playwright ekran görüntüsünden önce document.fonts.ready'yi bekler; WebKit bu sözü
+# belge yüklenince (bekletilen modül betiği inince) çözer, yani görüntü bekleme bitene dek alınamaz (KAPI toplu u: "0 görüntü").
+# Uygulamada web yazı tipi yok (sistem yazı tipi), bekleme ölçülen pikselleri değiştirmez; sürücü süreci bu ortamı başlarken okur.
+os.environ.setdefault("PW_TEST_SCREENSHOT_NO_FONTS_READY", "1")
 from playwright.sync_api import sync_playwright
 from common import sekme_kok, serve, launch, new_page, login_onboard, check, finish
 
