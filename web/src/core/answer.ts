@@ -5,7 +5,7 @@
  *  3) Yapay zekâ hata verirse: "kontrol edilemedi" — öğrenci cezalandırılmaz (yanlış sayılmaz).
  *  4) "Benim cevabım da doğru" her zaman vardır; kayıt içerik iyileştirme kuyruğuna gider.
  */
-import { judge, norm, scoreHeard } from "./grading.ts";
+import { judge, lev, norm, scoreHeard } from "./grading.ts";
 import { esEsit, heceEsit, rakamEsit, umlautEksik, v2Sira, yazimNotu } from "./esdeger.ts";
 
 /**
@@ -233,6 +233,31 @@ function edatTakas(kw: string[], aw: string[]): boolean {
   const k = sonra(kw), c = sonra(aw);
   return k.length >= 2 && c.some(([p, n]) => k.some(([q, m]) => q !== p && m === n));
 }
+/** büyük harfle yazılan nezaket zamirleri ve iyelikleri (isim değildir) */
+const NEZAKET = new Set(["sie", "ihnen", "ihr", "ihre", "ihren", "ihrem", "ihrer", "ihres", "du", "dich", "dir", "dein", "deine", "deinen", "deinem", "deiner", "deines", "euch", "euer", "eure", "euren", "eurem", "eurer"]);
+/** yazım hatası sayılacak kadar yakın mı (iki yönlü: kısa sözcükte 1, uzunda 2 harf) ya da aynı kökten mi (ilk 4 harf ortak) */
+const yakinYazim = (x: string, y: string) => lev(x, y) <= (Math.max(x.length, y.length) >= 7 ? 2 : 1) || (x.length >= 4 && y.length >= 4 && x.slice(0, 4) === y.slice(0, 4));
+/** c kuralı: kabul biçimiyle aynı uzunlukta, yalnız bir konumda farklı; o konumdaki sözcük her kabulde geçer, yenisi hiçbirinde geçmez */
+function tekSozcukTakasi(accepted: string[], answer: string, aw: string[]): { a: string; eski: string; yeni: string } | null {
+  const kabul = accepted.map((a) => ({ a, w: sozcukler(a) }));
+  const hepsinde = (x: string) => kabul.every((k) => k.w.includes(x));
+  const hicbirinde = (x: string) => !kabul.some((k) => k.w.includes(x));
+  for (const k of kabul) {
+    if (k.w.length !== aw.length || k.w.length < 2) continue;
+    const fark = k.w.flatMap((x, i) => (x !== aw[i] ? [i] : []));
+    if (fark.length !== 1) continue;
+    const eski = k.w[fark[0]!]!, yeni = aw[fark[0]!]!;
+    if (!hepsinde(eski) || !hicbirinde(yeni) || yakinYazim(eski, yeni) || /\d/.test(yeni + eski)) continue;
+    // kesinlik: eş anlamlı takası (schon/bereits, Adresse/Anschrift, an/zu) hüküm değildir. Yalnız İSİM olmayan zorunlu sözcüğün
+    // (küçük harfli, ör. "hier") yerine bir İSİM (cümle başı değil, büyük harfli, işlev sözcüğü değil: "Haus") gelmişse kesin
+    const ha = hamSoz(answer), hk = hamSoz(k.a), i = fark[0]!;
+    if (ha.length !== aw.length || hk.length !== k.w.length || i === 0) continue;
+    const isim = (w: string) => /^\p{Lu}/u.test(w) && !ISLEV.has(norm(w)) && !NEZAKET.has(norm(w));
+    if (!isim(ha[i]!) || isim(hk[i]!) || /^\p{Lu}/u.test(hk[i]!)) continue;
+    return { a: k.a, eski: hk[i]!, yeni: ha[i]! };
+  }
+  return null;
+}
 export function kabaDenetim(accepted: string[], answer: string, _best: string): Verdict | null {
   const aw = sozcukler(answer);
   if (aw.length < 2) return null;
@@ -241,6 +266,11 @@ export function kabaDenetim(accepted: string[], answer: string, _best: string): 
   const icNoktalama = /[,;:]/.test(answer.trim().replace(/[.!?]+$/, ""));
   // tek parça cevap (iç noktalama, birden çok cümle yok); öbür her durumda hüküm yok
   if (icNoktalama || /[.!?]\s*\S/.test(answer.trim()) || aw.length > 8) return null;
+  // c. Y3-4 (PM-199): tek sözcük değişmiş; değişen sözcük kabullerin HEPSİNDE var, yerine gelen hiçbirinde yok, yazım hatası
+  //    değil, ve isim olmayan sözcüğün yerine isim gelmiş ("Ich wohne hier." → "Ich wohne Haus."; "Wohnst du hier?" → "Wohnst du
+  //    Haus?"). İsim yerine isim ("Urlaub" → "Haus") eş anlamlıdan ayrılamadığı için hüküm değildir (nötr panel sürer).
+  const takas = tekSozcukTakasi(accepted, answer, aw);
+  if (takas) return yanlis(takas.a, `„${takas.yeni}“ burada olmaz; bu cümlede „${takas.eski}“ gerekir.`);
   for (const a of accepted.filter((x) => bag(x) === bag(answer))) {
     const kw = sozcukler(a);
     if (/[,;:]/.test(a.trim().replace(/[.!?]+$/, "")) || /[.!?]\s*\S/.test(a.trim())) continue;

@@ -81,3 +81,23 @@ describe("kapalı uçlu görev 'denetleyemedi'ye düşmez (P0-6)", () => {
     expect(r.kayit.geri["h1"]).toEqual(["lx:a"]);
   });
 });
+
+describe("Y3-4 (PM-199): açık uçlu maddede kesin yanlış 'denetleyemedi' yolunu açmaz", () => {
+  const trde = d({ id: "r0:11:d18", k: "tr_de", tr: "Burada oturuyorum.", accepted: ["Ich wohne hier.", "Hier wohne ich.", "Ich wohn hier.", "Hier wohn ich."] });
+  const tf = d({ id: "t", k: "transform", instr_tr: "Tobi'ye burada oturup oturmadığını sor (du ile).", from_de: "Ich wohne hier.", accepted: ["Wohnst du hier?", "Wohnst du auch hier?", "Du wohnst hier?"] });
+  it("kök: kaba denetim yalnız sıra kurallarını biliyordu; tek sözcük takası anahtar kümesini değiştirmediği için 'unchecked' oluyordu", () => {
+    const v = drillVerdict(trde, "Ich wohne Haus.");
+    expect(v.kind).toBe("wrong"); expect(v.best).toBe("Ich wohne hier."); expect(v.note).toBe("„Haus“ burada olmaz; bu cümlede „hier“ gerekir.");
+    expect(drillVerdict(tf, "Wohnst du Haus?").kind).toBe("wrong");
+  });
+  it("aynı kural yapay zekâ/denetleyemedi yolunda da (verdict)", async () => {
+    expect((await verdict(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.", "Burada oturuyorum.")).kind).toBe("wrong");
+  });
+  it("kesin olmayan durumda susar: eş anlamlı, isim yerine isim, yazım hatası, doğru cevap", () => {
+    expect(drillVerdict(trde, "Ich wohne da.").kind).toBe("unchecked");        // işlev sözcüğü takası: hüküm yok
+    expect(drillVerdict(trde, "Ich wohne hir.").kind).not.toBe("wrong");        // yazım hatası
+    expect(drillVerdict(trde, "Hier wohne ich.").kind).toBe("correct");
+    const gr = d({ id: "g", k: "guided_response", situation_tr: "İznin temmuzda.", prompt_de: "Wann hast du Urlaub?", accepted: ["Ich habe im Juli Urlaub.", "Im Juli habe ich Urlaub.", "Im Juli."] });
+    expect(drillVerdict(gr, "Ich habe im Juli Haus.").kind).toBe("unchecked");  // isim yerine isim: eş anlamlıdan ayrılamaz
+  });
+});

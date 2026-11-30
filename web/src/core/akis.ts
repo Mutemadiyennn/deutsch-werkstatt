@@ -66,7 +66,7 @@ export type GevsemeKurali =
 export interface Gevseme { kural: GevsemeKurali; yer: string; kart?: string; adim?: string; not?: string }
 export interface GunPlani { gun: number; surum: 1; tohum: string; duraklar: Durak[]; toplam_dk: number; neden: string[]; gevseme: Gevseme[];
   /** PM-192: uzun duraklar parçalara bölündü (`planBol`); yoksa cihazdaki eski kayıt göçle bölünür (`kayitBol`) */
-  bolum?: 1 }
+  bolum?: number }
 
 export interface AkisPolitikasi {
   seans_dk: [number, number]; durak_dk: [number, number]; gun_dk: [number, number]; halka_kart: [number, number];

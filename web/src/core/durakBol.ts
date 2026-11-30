@@ -29,15 +29,22 @@ const dk = (a: readonly Adim[]) => Math.round((a.reduce((s, x) => s + x.sn, 0) /
 const paylasir = (o: Adim, a: Adim) => o.kartlar.some((k) => a.kartlar.includes(k)) || (!!o.ders && o.ders.id === a.ders?.id);
 
 /** Her adım için aynı parçada kalması gereken son adımın dizini (öğretim → ilk alıştırması; eşleştir → sahne) */
-export function baglar(a: readonly Adim[]): number[] {
+/**
+ * Bağ sıkılığı (Y7-1, PM-199): "tam" öğretimi aynı kartı ya da aynı dersi paylaşan alıştırmaya bağlar; "kart" ders ortaklığını
+ * saymaz (dersin bütün kalıpları dersin herhangi bir alıştırmasına zincirlenmez); "yakin" öğretimi yalnız hemen ardındaki adıma
+ * bağlar (öğretim hiçbir parçanın son adımı olmaz). Bölme önce tam bağla denenir; sığmazsa gevşer.
+ */
+export type BagSikilik = "tam" | "kart" | "yakin";
+export function baglar(a: readonly Adim[], sik: BagSikilik = "tam"): number[] {
   return a.map((x, t) => {
     if (x.tur === "eslestir" && a[t + 1]?.tur === "sahne") return t + 1;
     if (!OGRETIM.has(x.tur)) return t;
+    if (sik === "yakin") return Math.min(t + 1, a.length - 1);
     let ilk = -1;
     for (let p = t + 1; p < a.length && p <= t + BAG_ARALIK; p++) {
       if (OGRETIM.has(a[p]!.tur)) continue;
       if (ilk < 0) ilk = p;
-      if (paylasir(x, a[p]!)) return p;
+      if (sik === "tam" ? paylasir(x, a[p]!) : x.kartlar.some((k) => a[p]!.kartlar.includes(k))) return p;
     }
     if (ilk >= 0) return ilk;
     const sonraki = a.findIndex((y, p) => p > t && !OGRETIM.has(y.tur));
@@ -45,20 +52,32 @@ export function baglar(a: readonly Adim[]): number[] {
   });
 }
 
-/** Bölme noktaları (her parçanın ilk adımının dizini, 0 hariç) ya da null: bu durak bölünmez */
+/**
+ * Bölme noktaları (her parçanın ilk adımının dizini, 0 hariç) ya da null: bu durak bölünmez.
+ * Y7-1 (PM-199): `m1:07:h1` (44 adım) dersin dokuz kalıbını art arda öğreten halkaydı; tam bağda "haben-sie" kalıbı aynı dersin
+ * altı adım ötedeki söyle maddesine bağlanıyor, 24–38 arası tek bloğa (15 > esnek 14) dönüşüyor, hiçbir bölüş sığmadığı için
+ * durak HİÇ bölünmüyordu. Artık bağ sırayla gevşer (tam → kart → yakın) ve her sıkılıkta önce `durak_madde_max`, sonra esnek
+ * sınır denenir; uzun durak bölünmeden kalmaz (öğretim adımı yine parçanın sonunda kalmaz).
+ */
 export function bolmeNoktalari(a: readonly Adim[], pol: BolmePolitikasi = BOLME): number[] | null {
+  return bolmeSonucu(a, pol)?.kes ?? null;
+}
+/** bölme noktaları ve bölüşü mümkün kılan bağ sıkılığı (testler bağı bu sıkılıkla doğrular) */
+export function bolmeSonucu(a: readonly Adim[], pol: BolmePolitikasi = BOLME): { kes: number[]; sik: BagSikilik } | null {
   const n = a.length, enAz = pol.durak_parca_min, enCok = pol.durak_madde_max;
   const k0 = Math.min(Math.floor(n / enAz), Math.max(Math.ceil(n / enCok), Math.ceil(dk(a) / pol.durak_dk_hedef[1])));
   if (k0 < 2) return null;
-  // j'de bölünebilir mi: j'den önceki hiçbir öğretim adımı alıştırmasını j'ye ya da sonrasına bırakmıyor
-  const bag = baglar(a), gecer: boolean[] = [];
-  let enUzak = -1;
-  for (let j = 0; j <= n; j++) { gecer[j] = j > 0 && j < n && enUzak < j; if (j < n) enUzak = Math.max(enUzak, bag[j]!); }
-  for (const ust of [enCok, Math.max(enCok, pol.durak_madde_esnek)]) {
-    for (const k of [k0, k0 + 1]) {
-      if (k * enAz > n || k * ust < n) continue;
-      const r = dengeli(a.map((x) => x.sn), k, enAz, ust, gecer);
-      if (r) return r;
+  for (const sik of ["tam", "kart", "yakin"] as const) {
+    // j'de bölünebilir mi: j'den önceki hiçbir öğretim adımı alıştırmasını j'ye ya da sonrasına bırakmıyor
+    const bag = baglar(a, sik), gecer: boolean[] = [];
+    let enUzak = -1;
+    for (let j = 0; j <= n; j++) { gecer[j] = j > 0 && j < n && enUzak < j; if (j < n) enUzak = Math.max(enUzak, bag[j]!); }
+    for (const ust of [enCok, Math.max(enCok, pol.durak_madde_esnek)]) {
+      for (const k of [k0, k0 + 1, k0 + 2]) {
+        if (k * enAz > n || k * ust < n) continue;
+        const r = dengeli(a.map((x) => x.sn), k, enAz, ust, gecer);
+        if (r) return { kes: r, sik };
+      }
     }
   }
   return null;
@@ -108,10 +127,15 @@ export function durakParcalari(d: Durak, pol: BolmePolitikasi = BOLME): Durak[] 
   return parcalar;
 }
 
-/** Planın bütün uzun durakları parçalı (bir kez; `bolum: 1` işaretli plan yeniden bölünmez) */
+/**
+ * Bölme kuralının sürümü (plan.bolum). 1: PM-192 ilk kural. 2: Y7-1 gevşeyen bağ; 1. sürümde bölünemeyip tek parça kalan uzun
+ * durak (ör. `m1:07:h1`) göçte bölünür, zaten bölünmüş parçalara dokunulmaz. Daha yeni sürümlü plan olduğu gibi kalır.
+ */
+export const BOLME_SURUM = 2;
+/** Planın bütün uzun durakları parçalı (sürüm başına bir kez; parçalanmış durak yeniden bölünmez) */
 export function planBol(plan: GunPlani, pol: BolmePolitikasi = BOLME): GunPlani {
-  if (plan.bolum) return plan;
-  return { ...plan, bolum: 1, duraklar: plan.duraklar.flatMap((d) => durakParcalari(d, pol)) };
+  if ((plan.bolum ?? 0) >= BOLME_SURUM) return plan;
+  return { ...plan, bolum: BOLME_SURUM, duraklar: plan.duraklar.flatMap((d) => durakParcalari(d, pol)) };
 }
 
 /**
@@ -119,12 +143,11 @@ export function planBol(plan: GunPlani, pol: BolmePolitikasi = BOLME): GunPlani 
  * bunların puan payını bir kez yazar; eskiden biten durağın parçaları puan almaz, puanı zaten yazılmıştı).
  */
 export function kayitBol(k: AkisKaydi, pol: BolmePolitikasi = BOLME): { kayit: AkisKaydi; tamamlanan: Durak[]; degisti: boolean } {
-  if (k.plan.bolum) return { kayit: k, tamamlanan: [], degisti: false };
-  const plan = planBol(k.plan, pol);
-  const parca = new Map<string, Durak[]>();
-  for (const d of plan.duraklar) { const id = d.bolum?.kaynak ?? d.id; parca.set(id, [...(parca.get(id) ?? []), d]); }
-  const bas = new Map<string, number>();
-  plan.duraklar.forEach((d, i) => { const id = d.bolum?.kaynak ?? d.id; if (!bas.has(id)) bas.set(id, i); });
+  if ((k.plan.bolum ?? 0) >= BOLME_SURUM) return { kayit: k, tamamlanan: [], degisti: false };
+  // eski planın her durağı → yeni parçaları (eski kimlikle; 1. sürümde zaten parça olan durak kendisi kalır)
+  const parca = new Map<string, Durak[]>(), bas = new Map<string, number>(), duraklar: Durak[] = [];
+  for (const d of k.plan.duraklar) { const ps = durakParcalari(d, pol); bas.set(d.id, duraklar.length); parca.set(d.id, ps); duraklar.push(...ps); }
+  const plan: GunPlani = { ...k.plan, bolum: BOLME_SURUM, duraklar };
   const biten = [...new Set(k.biten.flatMap((id) => (parca.get(id) ?? [{ id }]).map((x) => x.id)))];
   const geri: Record<string, string[]> = {};
   const eski = k.plan.duraklar[k.durak];
@@ -198,8 +221,8 @@ export function kayitGoc(ham: unknown, pol: BolmePolitikasi = BOLME): Goc {
     let adim = ham.adim === undefined ? 0 : sayi(ham.adim) && (ham.adim as number) <= Math.max(sinir, 0) ? (ham.adim as number) : -1;
     if (adim < 0) { bozuk = true; adim = 0; }
     const k: AkisKaydi = { ...(ham as unknown as AkisKaydi), plan, durak, adim, biten, geri, sonuclar };
-    if (plan.bolum) {
-      // zaten parçalı (ya da daha yeni bir bölme sürümü): göç dokunmaz; bozuksa konum parça başına
+    if ((plan.bolum ?? 0) >= BOLME_SURUM) {
+      // güncel bölme sürümüyle parçalı (ya da daha yeni bir sürüm): göç dokunmaz; bozuksa konum parça başına
       return { durum: bozuk ? "bozuk" : "bolunmus", kayit: bozuk ? { ...k, adim: 0 } : k, tamamlanan: [], yaz: false, yedek: bozuk };
     }
     const g = kayitBol(k, pol);
