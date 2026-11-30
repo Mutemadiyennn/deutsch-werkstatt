@@ -6,7 +6,15 @@ import { RootBoundary } from "./ui/ErrorBoundary.tsx";
 // D-130: index.html'deki kabuk iskeleti ilk çizimle aynı görevde kalkar (arada boş kare yok)
 const kok = document.getElementById("app")!;
 kok.replaceChildren();
-render(<RootBoundary><App /></RootBoundary>, kok);
+// Tasarım kataloğu (A0, PM-198): yalnız geliştirme ve e2e derlemesinde `#/tasarim`; ayrı parça. Koşul satır içinde kalmalı:
+// üretimde derleyici dalı (ve parçayı) ancak böyle atar.
+if ((import.meta.env.DEV || import.meta.env.MODE === "e2e") && location.hash === "#/tasarim") {
+  void import("./screens/TasarimKatalog.tsx").then((m) => render(<m.TasarimKatalog />, kok));
+} else render(<RootBoundary><App /></RootBoundary>, kok);
+if (import.meta.env.DEV || import.meta.env.MODE === "e2e") {
+  const ilk = location.hash === "#/tasarim";
+  window.addEventListener("hashchange", () => { if ((location.hash === "#/tasarim") !== ilk) location.reload(); });
+}
 
 // PM 7061304527 Bulgu 2: kaydırılınca içerik durum çubuğunun (üst güvenli alan) altından okunmasın: opak şerit (styles.css
 // `html.kaydi .app::before`). Yalnız kaydırılmışken: Bugün'ün gökyüzü başlığı ilk konumda durum çubuğunun arkasına uzanır.
