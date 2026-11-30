@@ -57,7 +57,7 @@ a.hr-dugum:active, button.hr-dugum:active { transform: translateY(5px); }
 .hr-halka .iz { stroke: var(--gri-zemin); }
 .hr-halka .dolu { stroke: var(--ton); }
 /* inceleme #355 P2-10: zemin etiketin bütününde (iki satır arasında yol çizgisi görünmez); genişlik içerik kadar */
-.hr-etiket { position: relative; z-index: 2; margin: 17px auto 0; width: fit-content; max-width: 156px; text-align: center; pointer-events: none; background: var(--papier); padding: 0 6px; border-radius: 6px; }
+.hr-etiket { position: relative; z-index: 2; margin-top: 17px; width: max-content; max-width: 156px; box-sizing: border-box; text-align: center; pointer-events: none; background: var(--papier); padding: 0 6px; border-radius: 6px; }
 .hr-etiket b, .hr-etiket span { display: table; margin: 0 auto; max-width: 144px; }
 .hr-etiket b { font: 700 14px/1.25 var(--font-display, inherit); color: var(--ink); }
 .hr-etiket span { font-size: 12.5px; line-height: 1.3; color: var(--muted); margin-top: 1px; width: fit-content; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
