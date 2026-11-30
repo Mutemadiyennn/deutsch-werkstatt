@@ -8,9 +8,9 @@
  * halka sonu ekranı (TARGET3b 6), mini sahne (Ders `Diyalog`), seans halkası (K9).
  */
 import { cerceveIpucu, cerceveSozluk } from "../core/ipucu.ts";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Rich } from "../ui/rich.tsx";
-import { hucreDili, sikTablo, tabloBol } from "../core/tablo.ts";
+import { AkisTablo } from "../ui/tablo.tsx";
 import { bilinmeyenler, kalipOrtu, kalipSecenekleri, kalipToks, kumeDizini, toks, YUVA, type Drill, type Lexeme, type LearnerItem, type SerbestKonus } from "@dw/shared";
 import { loadDilNoktalari, loadFoto, loadGenelAdlar, loadResim, loadLexicon, loadM1Gun, loadTemeller, loadWorld, type FotoKayit } from "../services/content.ts";
 import { oncekiBilinen } from "../services/onceki.ts";
@@ -102,7 +102,8 @@ export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, 
   };
   return (
     <section class="stack" data-test="akis" data-durak={s.durak.id} data-adim={s.adim.id} data-tur={s.adim.tur}>
-      <header class="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "center" }}>
+      {/* PM-199 G-4: üst çubuk kaydırmada sabit (geri bildirimden sonra sayfa kaysa da X, ilerleme ve "Neden bu?" görünür) */}
+      <header class="row akis-ust" data-test="akis-ust" style={{ gap: 10, flexWrap: "nowrap", alignItems: "center" }}>
         <button class="iconbtn plain" aria-label="Kapat" data-test="akis-cik" onClick={cik}><Icon name="x" /></button>
         {/* PM 7055715440 md. 1: en çok 8 adımda elmas, fazlasında dolan çubuk (yapılanla kalan ayırt edilsin) */}
         {s.toplam <= 8
@@ -213,7 +214,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
         <div class="kicker icerik" style={{ color: "var(--accent)" }}>Hatırla</div>
         <h2 style={{ margin: 0 }}>İlk parçada bunları gördün</h2>
         <section class="card stack" style={{ gap: 6 }}>{h.map((x) => <div><b lang="de">{x.de}</b><br /><span class="small muted">{x.tr}</span></div>)}</section>
-        <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Devam et</button></ActionBar>
+        <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Devam</button></ActionBar>
       </section>);
   }
   if (adim.tur === "tablo" || adim.tur === "hatirlat") {
@@ -257,7 +258,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     <section class="card stack" data-test="akis-yer-tutucu">
       <div class="kicker icerik">{adim.kaynak === "ders" ? "Dil noktası" : "Sıradaki adım"}</div>
       {adim.cumle && <div class="de-lg" lang="de">{adim.cumle}</div>}
-      <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Devam et</button></ActionBar>
+      <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Devam</button></ActionBar>
     </section>
   );
 }
@@ -268,7 +269,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
  * 4a: eski ilerleme anahtarları (Yol, Bugün) ve Bugün/Yol bağlaması 4b'de.
  */
 export function AkisEkrani({ day }: { day: number }) {
-  const { profile, toast } = useApp();
+  const { profile } = useApp();
   const [v, setV] = useState<{ kayit: AkisKaydi; lex: Map<string, Lexeme>; harita: Record<string, FotoKayit>; emojiHarita: Record<string, FotoKayit>; items: Map<string, LearnerItem>; baglam: AkisBaglam } | null | "degil">(null);
   const [hata, setHata] = useState<string | null>(null);
   useEffect(() => {
@@ -505,7 +506,8 @@ export function AkisEkrani({ day }: { day: number }) {
     }
     setV({ ...v, kayit: k });
   };
-  return <AkisOynatici kayit={v.kayit} lex={v.lex} harita={v.harita} emojiHarita={v.emojiHarita} baglam={v.baglam} kaydet={(k, e, a) => void kaydet(k, e, a)} cik={() => { if (v.kayit.durak > 0 || v.kayit.adim > 0) toast("Kaldığın yerden sürer."); location.hash = donus("#/today"); }} />;
+  // Y1-2: çıkışta "Kaldığın yerden sürer." balonu yok — Bugün/Yol düğüm etiketini örtüyordu; Bugün kartı zaten "Kaldığın yer: …" yazar
+  return <AkisOynatici kayit={v.kayit} lex={v.lex} harita={v.harita} emojiHarita={v.emojiHarita} baglam={v.baglam} kaydet={(k, e, a) => void kaydet(k, e, a)} cik={() => { location.hash = donus("#/today"); }} />;
 }
 
 /**
@@ -531,7 +533,7 @@ function DilNoktasiAdimi({ n, onBitti }: { n: DilNoktasiVeri; onBitti: () => voi
 /**
  * Halka sonu (TARGET3b 6): beş elmas dolu, başlık, kelime başına dört nokta; sıradaki durak ve günün durak satırı; Filiz yok.
  * D1-13 (PM-148 [ANA-T] md. 2): akış "seans" saymaz (tek seans sayacı odak süresi); günün durakları "Bugün: b/N". PM-145 md. 2:
- * "Devam et" ya da "Bugünlük yeter" (zorlamadan; çıkınca akış kaldığı yerden sürer).
+ * "Devam" ya da "Bugünlük yeter" (zorlamadan; çıkınca akış kaldığı yerden sürer).
  */
 function HalkaSonu({ parca, ozet, lex, sonraki, gun, devam, mola }: { parca?: Durak["bolum"]; ozet: ReturnType<typeof halkaOzeti>; lex: ReadonlyMap<string, Lexeme>; sonraki?: Durak; gun: { biten: number; toplam: number }; devam: () => void; mola: () => void }) {
   return (
@@ -557,55 +559,10 @@ function HalkaSonu({ parca, ozet, lex, sonraki, gun, devam, mola }: { parca?: Du
       {sonraki && <section class="card row" style={{ flexWrap: "nowrap", gap: 10 }} data-test="halka-sonu-sonraki"><span class="grow"><b>Sıradaki durak: {sonraki.title_tr}</b><br /><span class="small muted">Yaklaşık {Math.max(1, Math.round(sonraki.tahmini_dk))} dakika.</span></span></section>}
       <p class="small muted" style={{ margin: 0 }} data-test="halka-sonu-gun">Bugün: {gun.biten}/{gun.toplam} durak tamam.</p>
       <ActionBar>
-        <button class="btn primary" style={{ width: "100%" }} data-test="halka-sonu-devam" onClick={devam}>Devam et</button>
+        <button class="btn primary" style={{ width: "100%" }} data-test="halka-sonu-devam" onClick={devam}>Devam</button>
         <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="halka-sonu-mola" onClick={mola}>Bugünlük yeter</button></div>
       </ActionBar>
     </section>
-  );
-}
-
-/** Adımsız durak (AK-6): var olan ekrana gider; o ekran bitince (`bitti`/`ilkBitti`) akış dönüşte kendiliğinden ilerler */
-/**
- * Dil noktası tablosu (PM 7059008858 md. 1): 4 sütundan genişse sabit sütunlar + seçilen tek sütun; üstte sütun seçici.
- * Telefonda yatay kaydırma gerekmez; başlıklar ve "Türkçe" sütunu Türkçe, öteki hücreler Almanca.
- */
-function AkisTablo({ sutunlar, satirlar, alt, dar }: { sutunlar: string[]; satirlar: string[][]; /** dil noktası: başlık satır kırar, hücre boşluğu dar */ dar?: boolean; /** bu sütun (dil noktasının "örnek" cümlesi) satırın altında tam genişlikte */ alt?: number }) {
-  const ana = sutunlar.map((_, i) => i).filter((i) => i !== alt);
-  // dil noktası tablosu bölünmez (5 sütunlu cümle dizilişi tek bakışta okunmalı; inceleme #231 P1-2): hücre satır kırar
-  const bol0 = dar ? null : tabloBol(ana.map((i) => sutunlar[i]!));
-  const bol = bol0 && { sabit: bol0.sabit.map((i) => ana[i]!), secilebilir: bol0.secilebilir.map((i) => ana[i]!) };
-  const [sec, setSec] = useState(bol?.secilebilir[0] ?? -1);
-  const goster = bol ? [...bol.sabit, sec] : ana;
-  // dil noktası tablosu büyük yazıda ya da dar ekranda (320 pt, %130) yine taşarsa sözcük içinden de kırılır (inceleme #231 2. tur P1-1);
-  // normal durumda sözcükler bütün kalır ("fern." bölünmesin)
-  const tref = useRef<HTMLTableElement>(null);
-  const [kir, setKir] = useState(false);
-  useLayoutEffect(() => {
-    const t = tref.current; const ust = t?.parentElement;
-    if (!dar || !t || !ust || typeof ResizeObserver === "undefined") return;
-    const tasar = () => t.getBoundingClientRect().width > ust.getBoundingClientRect().width + 0.5;
-    if (tasar()) { setKir(true); return; }
-    // gözlemci içinden sınıf değiştirmek WebKit'te "ResizeObserver loop" hatası verir (KAPI-İŞ 7118350740: iPhone 15, %130):
-    // ölçüm bir sonraki kareye ertelenir, kare başına tek ölçüm; "kir" tek yönlü, bir kez kurulunca gözlemci bırakılır (titreme yok)
-    let kare = 0;
-    const ro = new ResizeObserver(() => {
-      if (kare) return;
-      kare = requestAnimationFrame(() => { kare = 0; if (tasar()) { ro.disconnect(); setKir(true); } });
-    });
-    ro.observe(t); ro.observe(ust);
-    return () => { ro.disconnect(); cancelAnimationFrame(kare); };
-  }, [dar]);
-  return (
-    <>
-      {bol && <div class="row akis-tablo-sec" role="group" aria-label="Sütun seç" data-test="akis-tablo-sec">
-        {bol.secilebilir.map((i) => <button type="button" lang="de" class={`chip${i === sec ? " on" : ""}`} aria-pressed={i === sec} data-sutun={i} onClick={() => setSec(i)}>{sutunlar[i]}</button>)}
-      </div>}
-      <table ref={tref} class={`akis-tablo-t${dar ? " dar" : ""}${dar && sikTablo(sutunlar, satirlar, ana) ? " genis" : ""}${kir ? " kir" : ""}`} data-test="akis-tablo-t"><thead><tr>{goster.map((i) => <th lang={bol && !bol.sabit.includes(i) ? "de" : undefined}>{sutunlar[i]}</th>)}</tr></thead>
-        <tbody>{satirlar.map((r) => alt !== undefined && r[alt]
-          ? <><tr class="ust">{goster.map((i) => <td lang={hucreDili(sutunlar[i] ?? "")}>{r[i]}</td>)}</tr>
-              <tr class="alt"><td colSpan={goster.length} lang="de" data-test="akis-tablo-ornek">{r[alt]}</td></tr></>
-          : <tr>{goster.map((i) => <td lang={hucreDili(sutunlar[i] ?? "")}>{r[i]}</td>)}</tr>)}</tbody></table>
-    </>
   );
 }
 
@@ -637,6 +594,7 @@ const DURAK_CUMLE: Record<string, string> = {
   gunsonu: "Bugünün durakları bitti; günü kapatabilirsin."
 };
 
+/** Adımsız durak (AK-6): var olan ekrana gider; o ekran bitince (`bitti`/`ilkBitti`) akış dönüşte kendiliğinden ilerler */
 function DurakGecis({ adim, tur, baslik, dk, hedef, bitir }: { adim: Adim; tur: string; baslik: string; dk: number; hedef: DurakHedef | null; bitir: () => void }) {
   return (
     <section class="card stack" data-test="akis-durak-gecis" data-hedef={hedef?.href} data-neden={adim.neden}>
@@ -647,7 +605,7 @@ function DurakGecis({ adim, tur, baslik, dk, hedef, bitir }: { adim: Adim; tur: 
       <ActionBar>
         {hedef
           ? <a class="btn primary" style={{ width: "100%" }} href={hedef.href} data-test="akis-durak-basla">Başla</a>
-          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={bitir}>{tur === "gunsonu" ? "Günü bitir" : "Devam et"}</button>}
+          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={bitir}>{tur === "gunsonu" ? "Günü bitir" : "Devam"}</button>}
         {hedef && <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-durak-gec" onClick={bitir}>Bu durağı şimdi geç</button></div>}
       </ActionBar>
     </section>

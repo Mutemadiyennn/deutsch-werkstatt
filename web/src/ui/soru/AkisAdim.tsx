@@ -10,7 +10,7 @@ import { tohumluRng } from "../../core/halkaTur.ts";
 import { boslukGorunumu } from "../../core/ikiParca.ts";
 import { speak, speakDizi, stopSpeaking, sttAvailable } from "../../services/speech.ts";
 import { haptic } from "../../services/haptics.ts";
-import { ActionBar, AnswerField, FeedbackBand, KonusanAd, KonusanRozet, ListenButton, MicButton } from "../kit.tsx";
+import { ActionBar, AnswerField, BilmiyorumSatiri, FeedbackBand, KonusanAd, KonusanRozet, ListenButton, MicButton } from "../kit.tsx";
 import { Icon } from "../icons.tsx";
 import { YuvaAlani } from "../hakkimda.tsx";
 import { yapbozSozcukleri, yapbozYuvalari, yuvaCoz } from "../../core/yapbozYuva.ts";
@@ -24,21 +24,27 @@ export interface CumleBilgi { de: string; tr: string; accepted: string[]; /** ka
 
 const sozcukler = (de: string) => de.replace(/[.,!?;:„“"»«]/g, " ").split(/\s+/).filter(Boolean);
 
-/** Sonuç bandı + Devam: cevap doğruysa yeşil, değilse doğrusu yan yana */
-function Sonuc({ v, cevap, bilgi, onDevam }: { v: Verdict | "bilmiyorum"; cevap: string; bilgi: CumleBilgi; onDevam: () => void }) {
+/**
+ * Sonuç bandı + Devam: doğru da yanlış da aynı kalıp (PM-199 G-1): içerikteki tam cümle + Türkçesi; yanlışta öğrencinin cevabı.
+ * `iz`: öğrencinin yazdığı cevap gövdede yerinde kalır (G-3; yapbozda taşlar zaten yerinde kalır, iz verilmez).
+ */
+function Sonuc({ v, cevap, bilgi, iz = false, onDevam }: { v: Verdict | "bilmiyorum"; cevap: string; bilgi: CumleBilgi; iz?: boolean; onDevam: () => void }) {
   const ok = v !== "bilmiyorum" && v.kind === "correct";
   // nötr (dinamik yapbozda başka sıra): yanlış denmez, beklenen sıra gösterilir
   const notr = v !== "bilmiyorum" && v.kind === "unchecked";
   return (
-    <div class="stack" style={{ gap: 8 }} data-test="akis-sonuc" data-dogru={ok ? "1" : "0"} {...(notr ? { "data-notr": "1" } : {})}>
-      <FeedbackBand kind={ok ? "ok" : notr ? "info" : "bad"} title={ok ? "Doğru" : notr ? "Beklenen sıra şu:" : v === "bilmiyorum" ? "Şöyle denir" : "Doğrusu"}>
-        <div class="row" style={{ flexWrap: "nowrap", gap: 10, alignItems: "center" }}>
-          <span class="grow"><b lang="de">{bilgi.de}</b>{!ok && cevap && <><br /><span class="small">Senin cevabın: <span lang="de">{cevap}</span></span></>}</span>
-          <ListenButton text={bilgi.de} small slowToggle={false} />
-        </div>
-      </FeedbackBand>
-      <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={onDevam}>Devam et</button></ActionBar>
-    </div>
+    <>
+      {iz && v !== "bilmiyorum" && cevap && <div class="cevap-izi" lang="de" data-test="cevap-izi"><span class="tiny muted">Senin cevabın</span>{cevap}</div>}
+      <ActionBar><div data-test="akis-sonuc" data-dogru={ok ? "1" : "0"} {...(notr ? { "data-notr": "1" } : {})}>
+        <FeedbackBand kind={ok ? "ok" : notr ? "info" : "bad"} title={ok ? "Doğru" : notr ? "Beklenen sıra şu:" : v === "bilmiyorum" ? "Şöyle denir" : "Doğrusu"}>
+          <div class="row" style={{ flexWrap: "nowrap", gap: 10, alignItems: "center" }}>
+            <span class="grow"><b lang="de" class="fb-dogrusu" data-test="fb-dogrusu">{bilgi.de}</b>{bilgi.tr && <><br /><span class="fb-tr" data-test="fb-tr">{bilgi.tr}</span></>}{!ok && v !== "bilmiyorum" && cevap && <><br /><span class="small">Senin cevabın: <span lang="de">{cevap}</span></span></>}</span>
+            <ListenButton text={bilgi.de} small slowToggle={false} />
+          </div>
+        </FeedbackBand>
+        <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={onDevam}>Devam</button>
+      </div></ActionBar>
+    </>
   );
 }
 
@@ -53,7 +59,7 @@ export function UretAdimi({ bilgi, kip, onBitti }: { bilgi: CumleBilgi; /** yaz:
   // dikte yalnız duyulan cümleyi kabul eder; görev cümlesinin öbür kabulleri ve eşdeğerlikler dikte cevabı değildir (PM-102 md. 4, İÇ-4 U-1)
   const kontrol = (s: string) => { const r = kip === "duy" ? dikteKarar(bilgi.de, s) : ruleVerdict(bilgi.accepted, s); setCevap(s); setV(r); haptic(r.kind === "correct" ? "success" : "error"); };
   return (
-    <section class="stack fade" data-test={kip === "duy" ? "akis-dikte" : sesli ? "akis-soyle" : "akis-tr-de"}>
+    <section class="stack fade" data-test={kip === "duy" ? "akis-dikte" : sesli ? "akis-soyle" : "akis-tr-de"} {...(import.meta.env.MODE === "e2e" ? { "data-cevap": kip === "duy" ? bilgi.de : bilgi.accepted[0] } : {})}>
       <div>
         <div class="kicker icerik" style={{ color: "var(--accent)" }}>{kip === "duy" ? "Duyduğunu yaz" : sesli ? "Sen söyle" : "Almanca yaz"}</div>
         {kip === "duy"
@@ -66,9 +72,9 @@ export function UretAdimi({ bilgi, kip, onBitti }: { bilgi: CumleBilgi; /** yaz:
           <button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-yazarak" onClick={() => setYazarak(true)}>Yazarak cevapla</button>
         </div>
       )}
-      {v === null && yazarak && <AnswerField onSubmit={(s) => kontrol(s)} voice={false} />}
-      {v === null && <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-bilmiyorum" onClick={() => setV("bilmiyorum")}>Bilmiyorum</button></div>}
-      {v !== null && <Sonuc v={v} cevap={cevap} bilgi={bilgi} onDevam={() => onBitti(v !== "bilmiyorum" && v.kind === "correct")} />}
+      {/* PM-199 G-10: giriş alanı ve "Bilmiyorum" her üretim görevinde altta, eylem çubuğunda */}
+      {v === null && <ActionBar>{yazarak && <AnswerField onSubmit={(s) => kontrol(s)} voice={sesli} />}<BilmiyorumSatiri onClick={() => setV("bilmiyorum")} /></ActionBar>}
+      {v !== null && <Sonuc v={v} cevap={cevap} bilgi={bilgi} iz onDevam={() => onBitti(v !== "bilmiyorum" && v.kind === "correct")} />}
     </section>
   );
 }
@@ -86,16 +92,15 @@ export function BoslukAdimi({ bilgi, bosluk, formlar = [], onBitti }: { bilgi: C
   const iki = parca.dogru.length > 1;
   const kontrol = (s: string) => { const r = ruleVerdict(parca.kabul, s.trim()); setCevap(s); setV(r); haptic(r.kind === "correct" ? "success" : "error"); };
   return (
-    <section class="stack fade" data-test="akis-bosluk">
+    <section class="stack fade" data-test="akis-bosluk" {...(import.meta.env.MODE === "e2e" ? { "data-cevap": parca.dogru.join(" ") } : {})}>
       <div>
         <div class="kicker icerik" style={{ color: "var(--accent)" }}>{iki ? "Boşlukları doldur" : "Boşluğu doldur"}</div>
         <div class="de-lg" lang="de">{parca.metin.flatMap((m, n) => (n < parca.metin.length - 1 ? [m, <span key={n} class="bosluk" aria-label="boşluk">____</span>] : [m]))}</div>
         {bilgi.tr && <p class="small muted" style={{ margin: 0 }}>{bilgi.tr}</p>}
         {iki && <p class="small muted" style={{ margin: 0 }} data-test="bosluk-iki">İki boşluk var: iki kelimeyi sırayla yaz.</p>}
       </div>
-      {v === null && <AnswerField onSubmit={(s) => kontrol(s)} voice={false} placeholder={iki ? "Eksik kelimeler…" : "Eksik kelime…"} />}
-      {v === null && <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-bilmiyorum" onClick={() => setV("bilmiyorum")}>Bilmiyorum</button></div>}
-      {v !== null && <Sonuc v={v} cevap={cevap} bilgi={bilgi} onDevam={() => onBitti(v !== "bilmiyorum" && v.kind === "correct")} />}
+      {v === null && <ActionBar><AnswerField onSubmit={(s) => kontrol(s)} voice={false} placeholder={iki ? "Eksik kelimeler…" : "Eksik kelime…"} /><BilmiyorumSatiri onClick={() => setV("bilmiyorum")} /></ActionBar>}
+      {v !== null && <Sonuc v={v} cevap={cevap} bilgi={bilgi} iz onDevam={() => onBitti(v !== "bilmiyorum" && v.kind === "correct")} />}
     </section>
   );
 }
@@ -169,9 +174,9 @@ export function YapbozAdimi({ bilgi: ham, tohum, ipucu, onBitti }: { bilgi: Cuml
       </div>
       {v === null && <ActionBar>
         <button class="btn primary" style={{ width: "100%" }} data-test="akis-kontrol" disabled={secilen.length !== taslar.length} onClick={kontrol}>Kontrol et</button>
-        <div class="row" style={{ justifyContent: "center", gap: 24 }}>
-          <button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-dinle" onClick={() => void speak(bilgi.de, "de", "normal")}>Dinle</button>
-          <button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="akis-bilmiyorum" onClick={() => setV("bilmiyorum")}>Bilmiyorum</button>
+        <div class="bilmiyorum-satir">
+          <button class="ikincil-eylem" data-test="akis-dinle" onClick={() => void speak(bilgi.de, "de", "normal")}>Dinle</button>
+          <button class="ikincil-eylem" data-test="akis-bilmiyorum" onClick={() => setV("bilmiyorum")}>Bilmiyorum</button>
         </div>
       </ActionBar>}
       {v !== null && <Sonuc v={v} cevap={cumle} bilgi={bilgi} onDevam={() => onBitti(v !== "bilmiyorum" && v.kind === "correct", v !== "bilmiyorum" && v.kind === "unchecked")} />}
@@ -280,7 +285,7 @@ export function SahneAdimi({ sahne, onBitti }: { sahne: SahneVeri; onBitti: (dog
       <ActionBar>
         {!bitti
           ? <button class="btn primary" style={{ width: "100%" }} data-test="sahne-kontrol" disabled={secim === null} onClick={() => { setBitti(true); setMetin(true); haptic(ok ? "success" : "error"); }}>Kontrol et</button>
-          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => onBitti(ok)}>Devam et</button>}
+          : <button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => onBitti(ok)}>Devam</button>}
       </ActionBar>
     </section>
   );

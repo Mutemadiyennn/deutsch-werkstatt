@@ -9,13 +9,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/ho
 import type { Lexeme } from "@dw/shared";
 import { XP } from "../../core/gun.ts";
 import { review, type Outcome } from "../../core/srs.ts";
-import { accepted, availableTypes, collocOf, synonymHit, collocQuestion, formFor, boslukSecimi, esdizimler, gosterilenCogul, isNoun, meaningOptions, ownSentenceCheck, type Yakinlik, sinaKabul, type GardenQ, type QType } from "../../core/garden.ts";
+import { accepted, availableTypes, collocOf, synonymHit, collocQuestion, formFor, boslukDolu, boslukSecimi, esdizimler, gosterilenCogul, isNoun, meaningOptions, ownSentenceCheck, type Yakinlik, sinaKabul, type GardenQ, type QType } from "../../core/garden.ts";
 import { ruleVerdict } from "../../core/answer.ts";
 import { umlautEksik } from "../../core/esdeger.ts";
 import { judgeWord, numberWordHint } from "../../core/grading.ts";
 import { speak, sttAvailable } from "../../services/speech.ts";
 import { haptic } from "../../services/haptics.ts";
-import { ActionBar, AnswerField, FeedbackBand, ListenButton, MicButton, YanlisIci } from "../kit.tsx";
+import { ActionBar, AnswerField, BilmiyorumSatiri, FeedbackBand, ListenButton, MicButton, YanlisIci } from "../kit.tsx";
 import { Art } from "../components.tsx";
 import { Photo } from "../learn.tsx";
 import { Rich } from "../rich.tsx";
@@ -196,10 +196,10 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
       {sina ? (res.ok && !hinted
           ? <FeedbackBand kind="ok" title="Bildin!" xp={XP.bilinen}><span lang="de">{res.expected}</span><div class="small">Bu kelime tanıma basamağını atladı; bundan sonra Almancasını hep sen kuracaksın.</div></FeedbackBand>
           : <FeedbackBand kind="info" title="Sorun değil, birlikte bakalım."><div class="fb-dogrusu" lang="de" data-test="fb-dogrusu">{res.expected}</div><div class="small">Şimdi kelimeyi tanıyalım.</div></FeedbackBand>)
-        : res.ok ? <FeedbackBand kind="ok" title="Doğru." xp={hinted ? 0 : XP.dogru}>{res.expected && <span lang="de">{res.expected}</span>}</FeedbackBand>
+        : res.ok ? <FeedbackBand kind="ok" title="Doğru." xp={hinted ? 0 : XP.dogru}>{form ? <><div class="fb-dogrusu" lang="de" data-test="fb-dogrusu">{boslukDolu(form)}</div>{form.tr && <div class="fb-tr" data-test="fb-tr">{form.tr}</div>}</> : res.expected && <span lang="de">{res.expected}</span>}</FeedbackBand>
         : <FeedbackBand kind={res.yazim ? "info" : "bad"} title={res.yazim ? "Kelime doğru, yazımı eksik." : "Doğrusu:"}>
             {/* PM-059 madde 1: önce doğrusu; örnek cümle hemen üstteki kartta (dinlenebilir) */}
-            <YanlisIci dogrusu={res.expected ?? ""} cevap={res.answer}>{res.note && <div class="small">{res.note}</div>}
+            <YanlisIci dogrusu={form && !res.yazim ? boslukDolu(form) : res.expected ?? ""} tr={form && !res.yazim ? form.tr : undefined} cevap={res.answer}>{res.note && <div class="small">{res.note}</div>}
               {/* ipucu yanlış cevaptan sonra açıklama olarak (PM 7004537514-2) */}
               {form?.hint_tr && <div class="small" data-test="ipucu-sonra"><Rich text={form.hint_tr} /></div>}</YanlisIci>
           </FeedbackBand>}
@@ -221,6 +221,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
     : qe.type === "gap" || qe.type === "sep_perfekt" ? <><div class="kicker">Boşluğu doldur: boşluğa gelen kelimeyi ya da bütün cümleyi yaz</div><div class="de-lg" lang="de" data-test="gap-cumle">{form?.de}</div>{form?.tr && <p class="small muted">{form.tr}</p>}{form?.hint_tr && !res && <IpucuDugmesi metin={form.hint_tr} onAc={() => setHinted(true)} />}{!res && bs.sorulabilir > 1 && <button class="btn sm ghost" data-test="baska-cumle" onClick={() => setExi(fi + 1)}>Başka cümle</button>}</>
     : <><div class="kicker">Bu kelimeyle kendi cümleni kur</div><div class="de-lg" lang="de"><Art art={l.art} de={l.de} /></div><p class="small muted">{l.tr}{ex ? ` · Örnek: ` : ""}{ex && <span lang="de" data-test="own-ex">{ex.de}</span>}</p>{!selfCheck && baska(l.examples.length)}</>;
 
+  const bilmezse = akis && !sina && qe.type !== "own_sentence" ? () => show({ ok: false, answer: "", expected: accepted(l, qe.type, fi)[0] }) : undefined;
   const submit = (a: string, mode: "typed" | "voice") => {
     if (qe.type === "own_sentence") {
       const c = ownSentenceCheck(l, a);
@@ -268,10 +269,13 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   return (
     <div class="stack fade" data-test={`gq-${qe.type}`} data-lex={l.id} {...(E2E ? { "data-kopru": availableTypes(l, "passive").some((t) => t !== "listen_meaning") ? "1" : "0" } : {})}>
       <section class="card stack">{prompt}{shortNote && <p class="small" data-test="own-short">En az üç kelimelik bir cümle kur.</p>}{synNote && <p class="small" data-test="syn-note">{synNote}</p>}</section>
+      {/* Y4-3 (PM-192: söyle/yaz ikisi birden): "Yazarak cevapla"dan sonra mikrofon yazı kutusunun yanında geri gelir.
+          G-10: "Bilmiyorum" her üretim görevinde eylem çubuğunda, girişin altında (kendi cümlesi ve "sına beni" hariç: onların kendi yolu var) */}
       {!res && (akis && mic && !yazarak
-        ? <div class="stack" style={{ alignItems: "center", gap: 8 }} data-test="akis-mikrofon"><MicButton wide onText={(t) => submit(t, "voice")} label="Dokun ve konuş" />
+        ? <><div class="stack" style={{ alignItems: "center", gap: 8 }} data-test="akis-mikrofon"><MicButton wide onText={(t) => submit(t, "voice")} label="Dokun ve konuş" />
             <button class="ikincil-eylem" data-test="akis-yazarak" onClick={() => setYazarak(true)}>Yazarak cevapla</button></div>
-        : <ActionBar><AnswerField onSubmit={submit} voice={!akis} /></ActionBar>)}
+            {bilmezse && <ActionBar><BilmiyorumSatiri test="gq-bilmiyorum" onClick={bilmezse} /></ActionBar>}</>
+        : <ActionBar><AnswerField onSubmit={submit} voice={!akis || yazarak} />{bilmezse && <BilmiyorumSatiri test="gq-bilmiyorum" onClick={bilmezse} />}</ActionBar>)}
       {verdict}
     </div>
   );

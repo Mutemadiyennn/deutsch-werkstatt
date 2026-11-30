@@ -149,7 +149,7 @@ export function SerbestKonusAdimi({ k, profil: profil0, onBitti, onProfil }: { k
         <section class="card stack" style={{ gap: 6 }} data-test="serbest-rapor">
           <div class="tiny muted">Öğretmen notu</div>
           {rapor.summary_tr && <p class="small" style={{ margin: 0 }}>{maskesiz(rapor.summary_tr)}</p>}
-          {rapor.fixes.map((f) => <div class="small"><span lang="de" class="muted">{maskesiz(f.said)}</span> → <b lang="de">{maskesiz(f.better)}</b><br /><span class="tiny muted">{maskesiz(f.why_tr)}</span></div>)}
+          {rapor.fixes.map((f) => <div class="small"><span lang="de" class="muted">{maskesiz(f.said)}</span> yerine <b lang="de">{maskesiz(f.better)}</b><br /><span class="tiny muted">{maskesiz(f.why_tr)}</span></div>)}
         </section>
       )}
       <section class="card stack" style={{ gap: 6 }} data-test="serbest-ornek">
@@ -174,7 +174,7 @@ export function SerbestKonusAdimi({ k, profil: profil0, onBitti, onProfil }: { k
       <ActionBar>
         <div class="row" style={{ gap: 8, flexWrap: "nowrap", width: "100%" }}>
           <button class="btn" style={{ flex: 1 }} data-test="serbest-yeniden" onClick={yeniden}>Bir daha dene</button>
-          <button class="btn primary" style={{ flex: 1 }} data-test="akis-devam" onClick={() => { deneme.current++; onBitti(!yazili && sonuc.yeter); }}>Devam et</button>
+          <button class="btn primary" style={{ flex: 1 }} data-test="akis-devam" onClick={() => { deneme.current++; onBitti(!yazili && sonuc.yeter); }}>Devam</button>
         </div>
       </ActionBar>
     </section>

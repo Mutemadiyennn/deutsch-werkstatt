@@ -395,6 +395,11 @@ export function accepted(l: Lexeme, t: QType, formIdx = 0): string[] {
     default: return [l.de];
   }
 }
+/** Boşluk biçiminin cevabıyla doldurulmuş tam cümlesi ("sage … ab" → "Ich sage den Termin ab."); geri bildirim bandı bunu basar (PM-199 G-1) */
+export function boslukDolu(f: { de: string; answer: string }): string {
+  const parts = f.answer.trim().split(/\s*…\s*/); let k = 0;
+  return f.de.replace(/___/g, () => parts[k++] ?? parts[parts.length - 1] ?? "").replace(/\s+/g, " ").trim();
+}
 export function formFor(l: Lexeme, t: QType, i = 0) { const list = t === "gap" ? otherForms(l) : verbForms(l); return list.length ? list[i % list.length] : undefined; }
 
 /**

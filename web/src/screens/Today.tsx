@@ -69,7 +69,7 @@ export function Today() {
     : cur ? `Seans ${sn(cur.n)} sürüyor · ${minLeft(e.focusLeftSec())} kaldı${e.rt.paused ? " (duraklatıldı)" : ""}`
     : yarida ? `Seans ${sn(yarida.n)} yarıda kaldı · ${minLeft(e.cfg.workMin * 60 - yarida.focusSec)} kaldı`
     : done >= 4 && min >= goal ? "Bugünkü dört seans tamam" : `Sırada seans ${sn(e.nextN)} · ${e.cfg.workMin} dk`;
-  /** "Devam et" süreyi başlatır (#58 A6): yarıda kalan seans sürer, yoksa yeni seans; mola sürüyorsa mola biter */
+  /** "Devam" süreyi başlatır (#58 A6): yarıda kalan seans sürer, yoksa yeni seans; mola sürüyorsa mola biter */
   const devam = () => { if (!e) return; if (cur) { if (e.rt.paused) focusPause(false); return; } if (yarida) focusResume(); else focusStart(); };
   const accent = accentOf(scen?.domain);
   const who = scen?.dialogues[0]?.roles.A;
@@ -94,7 +94,7 @@ export function Today() {
       </button>
     : uniteBitti
       ? <a class="hat-degis" href="#/ben/kurs" data-test="kurs-unite-bitti" style={{ textDecoration: "none" }}>
-          <span class="grow"><b>Kurs · Ünite {kursUnite.unite} bitti</b><span>Ben → Kursum'dan yeni üniteyi seç</span></span><span aria-hidden="true">›</span>
+          <span class="grow"><b>Kurs · Ünite {kursUnite.unite} bitti</b><span>Ben sekmesinde Kursum'dan yeni üniteyi seç</span></span><span aria-hidden="true">›</span>
         </a>
       : <button type="button" class="hat-degis" data-test="hat-kurs" onClick={() => hatDegis("kurs")}>
           <span class="grow"><b>Kurs · Ünite {kursUnite.unite}</b><span>{kursPlan.plan?.simdi ? `${kursPlan.plan.simdi.day}. gün · ${kursPlan.plan.simdi.title_tr}` : kursUnite.konu_tr}</span></span><span aria-hidden="true">›</span>
@@ -151,7 +151,7 @@ export function Today() {
         <p class="small muted" style={{ margin: 0 }}>{rec.why_tr}</p>
         {rec.kind === "scenario" && rec.draft && <p class="tiny" style={{ margin: 0 }}><span class="chip">Deneme dersi</span></p>}
         {rec.kind === "assess" && <a class="btn primary block" href="#/assess"><Icon name="play" size={18} /> Seviye tespitine başla</a>}
-        {rec.kind === "scenario" && <a class="btn primary block" href={`#/scenario/${encodeURIComponent(rec.scenarioId)}`}><Icon name="play" size={18} /> Devam et</a>}
+        {rec.kind === "scenario" && <a class="btn primary block" href={`#/scenario/${encodeURIComponent(rec.scenarioId)}`}><Icon name="play" size={18} /> Devam</a>}
         {e && !breakOn && <FocusPanel />}
         {placement && <a class="small" href={`#/assess/result/${placement.id}`}>Seviye tespiti sonucun: {placement.overall === "below-A1" ? "A1 öncesi" : placement.overall}</a>}
       </section>
@@ -223,7 +223,7 @@ export function TekrarListesi() {
   return (
       <section class="plainsec" data-test="weak">
         <h2 class="sectitle">Tekrar edilecekler</h2>
-        {/* PM-049: kartlar soru olarak döner. EK1: ekranda tek ana eylem "Devam et"; bu ikincil (yeni Bugün A6'da seans 1 olur) */}
+        {/* PM-049: kartlar soru olarak döner. EK1: ekranda tek ana eylem "Devam"; bu ikincil (yeni Bugün A6'da seans 1 olur) */}
         <a class="btn block" href="#/garden" data-test="tekrar-bahce">Kelime Bahçesi: tekrar et</a>
         <div class="row" style={{ marginTop: 16 }}><HeardWordBox /></div>
         {bank.length ? (
@@ -276,7 +276,7 @@ export function OdakEkrani() {
             <span class="tiny muted" data-test="hedefe">{min < goal ? `Bugünkü hedefe ${goal - min} dk` : "Bugünkü hedef tamam"}</span>
           </div>
         </div>
-        {/* süre "Devam et" ile başlar (yoldaki sıradaki düğüm); burada yalnızca süren ya da yarıda kalan seans yönetilir */}
+        {/* süre "Devam" ile başlar (yoldaki sıradaki düğüm); burada yalnızca süren ya da yarıda kalan seans yönetilir */}
         {e && e.rt.phase !== "break" && (cur || yarida) && <FocusPanel />}
       </section>
       <p class="small muted">{profile.focus.workMin} dk çalışma, {profile.focus.breakMin} dk mola. Süre yalnızca öğrenirken sayılır.</p>
@@ -311,7 +311,7 @@ function FocusPanel() {
     return (
       <div class="focusrow" data-test="focus-running">
         <span class="small grow"><b>Seans {s.n} sürüyor</b> · {ACTIVITY_TR[s.plannedActivity]} · <span class="num">{minLeft(e.focusLeftSec())} kaldı</span></span>
-        <button class="btn sm ghost" onClick={() => focusPause(!e.rt.paused)}>{e.rt.paused ? "Devam et" : "Duraklat"}</button>
+        <button class="btn sm ghost" onClick={() => focusPause(!e.rt.paused)}>{e.rt.paused ? "Devam" : "Duraklat"}</button>
       </div>
     );
   }
@@ -320,7 +320,7 @@ function FocusPanel() {
     return (
       <div class="stack" data-test="interrupted" style={{ gap: 8 }}>
         <div class="small"><b>Seans {s?.n} yarıda kaldı</b>. {Math.floor((s?.focusSec || 0) / 60)} dakika çalışmıştın.</div>
-        <div class="row"><button class="btn sm grow" onClick={focusResume}>Devam et</button><button class="btn sm ghost grow" onClick={() => focusStart()}>Yeni seans</button></div>
+        <div class="row"><button class="btn sm grow" onClick={focusResume}>Devam</button><button class="btn sm ghost grow" onClick={() => focusStart()}>Yeni seans</button></div>
       </div>
     );
   }

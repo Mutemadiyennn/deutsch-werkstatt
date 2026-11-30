@@ -19,7 +19,7 @@ export function Eslestir({ kartlar, tohum, onBitti }: { kartlar: readonly Lexeme
   // 4'ten az uygun kart: eşleştirme kurulamaz; ekran takılmasın, adım geçilir (sonuç yok; inceleme #183 P2)
   if (!d) return (
     <section class="stack" data-test="eslestir-yok"><p class="small muted" style={{ margin: 0 }}>Bu halkada eşleştirme için yeterli kelime yok.</p>
-      <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="esles-devam" onClick={() => onBitti([])}>Devam et</button></ActionBar></section>);
+      <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="esles-devam" onClick={() => onBitti([])}>Devam</button></ActionBar></section>);
   const dokun = (yan: "sol" | "sag", kart: string) => {
     const l = lex.get(kart)!;
     if (yan === "sol" && !d.bitti.includes(kart)) void speak(duyulan(l), "de", "normal");
@@ -55,7 +55,7 @@ export function Eslestir({ kartlar, tohum, onBitti }: { kartlar: readonly Lexeme
         {d.yanlis.length ? `${d.yanlis.length} kelime bu halkada bir kez daha gelecek.` : `${d.sol.length} kelimenin hepsini anlamıyla buluşturdun.`}</FeedbackBand>}
       <ActionBar>
         {tamam
-          ? <button class="btn primary" style={{ width: "100%" }} data-test="esles-devam" onClick={() => onBitti(eslestirSonuc(d))}>Devam et</button>
+          ? <button class="btn primary" style={{ width: "100%" }} data-test="esles-devam" onClick={() => onBitti(eslestirSonuc(d))}>Devam</button>
           : <div style={{ textAlign: "center" }}><button class="ikincil-eylem" style={{ alignSelf: "center" }} data-test="esles-goster" onClick={() => setD(eslestirGoster(d))}>Bilmiyorum, göster</button></div>}
       </ActionBar>
     </section>

@@ -1,5 +1,6 @@
 import { fotoHaritasi, loadFoto, type FotoKayit } from "../services/content.ts";
 import { ilkFoto } from "../services/kartFoto.ts";
+import { atifEkle } from "../services/atifKayit.ts";
 /** Oynatıcının ortak parçaları: cevap kutusu, karar gösterimi, "Bu ne demek?", "Almanca nasıl derim?", "Duyduğum kelime", fotoğraf */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Chunk, Lexeme, Pattern, PhotoResult } from "@dw/shared";
@@ -169,6 +170,8 @@ export function Photo({ q, sira, yer, alt = "", enCok = 200, oran = "3 / 2", onY
   const setP = (x: PhotoResult | null) => { setP0(x); if (!x) yokRef.current?.(); };
   // seçilmiş fotoğrafın atfı (CC BY/BY-SA: yazar + kaynak sayfa + lisans bağlantısı; inceleme #121 P1-1)
   const [atif, setAtif] = useState<FotoKayit | null>(null);
+  // yüklenmiş görselin adresi: alan yalnız görsel yüklenince görünür (yüklenirken ve yüklenemezse yer kaplamaz)
+  const [hazir, setHazir] = useState<string | null>(null);
   useEffect(() => {
     // yenisi seçilene kadar eskisi kalır: cümle değişirken alan boşalıp dolmaz (düzen kayması yok)
     let live = true;
@@ -192,12 +195,15 @@ export function Photo({ q, sira, yer, alt = "", enCok = 200, oran = "3 / 2", onY
     return () => { live = false; };
   }, [q, sira, yer?.join("|")]);
   if (!p) return null;
-  // yüklenemezse (çevrimdışı, kaldırılmış dosya) alan tümden kalkar; yer ayrılır, düzen kaymaz (inceleme #121 P1-3)
-  return <figure style={{ margin: 0 }} data-test="foto" data-kaynak={atif ? (atif.sinif === "kapali" ? "raf" : "secim") : "arama"}>
-    <img src={p.src} alt={alt || p.alt} onError={() => setP(null)} style={{ width: "100%", aspectRatio: oran, maxHeight: enCok, objectFit: "cover", borderRadius: 12, background: "var(--soft)" }} loading="lazy" />
-    {atif
-      ? <figcaption class="tiny muted foto-atif" data-test="foto-atif">Fotoğraf: {atif.sayfa && /^https:\/\//.test(atif.sayfa) ? <a class="foto-yazar" href={atif.sayfa} target="_blank" rel="noopener noreferrer">{atif.yazar || "kaynak"}</a> : <span class="foto-yazar">{atif.yazar}</span>} · {atif.lisans_url && /^https:\/\//.test(atif.lisans_url) ? <a class="foto-lisans" href={atif.lisans_url} target="_blank" rel="noopener noreferrer">{atif.lisans}</a> : <span class="foto-lisans">{atif.lisans}</span>} · kırpıldı</figcaption>
-      : <figcaption class="tiny muted">Foto: {p.credit} · Pexels</figcaption>}
+  // inceleme #351 P2-3 (#121 P1-3 ile PM #351 bakışı md. 2 birlikte): yer önceden ayrılır (en-boy oranı + en çok yükseklik), görsel
+  // gelince altındaki cümle ve düğmeler kaymaz; ama boş gri kutu yok: yer tutucu saydam (zemin rengi), görsel yüklenince yumuşakça belirir.
+  // Yüklenemezse alan tümden kalkar. `loading=lazy` yok. md. 1: atıf satırı yok, atıf Ayarlar › Kaynaklar'da
+  // (haritadaki kayıt oradan listelenir; aramadan gelen fotoğrafın atfı yüklendiği an `atifEkle` ile yazılır)
+  const yuklu = hazir === p.src;
+  return <figure class="foto-yer" style={{ margin: 0, width: "100%", aspectRatio: oran, maxHeight: enCok, borderRadius: 12, overflow: "hidden" }} data-test="foto" data-hazir={yuklu ? "1" : "0"} data-kaynak={atif ? (atif.sinif === "kapali" ? "raf" : "secim") : "arama"}>
+    <img key={p.src} src={p.src} alt={alt || p.alt} onError={() => setP(null)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && hazir !== p.src) setHazir(p.src); }}
+      onLoad={() => { setHazir(p.src); if (!atif) void atifEkle({ yazar: p.credit || "Pexels", lisans: "Pexels Lisansı", lisans_url: "https://www.pexels.com/license/", sayfa: p.url || null, tur: "foto" }); }}
+      class={yuklu ? "foto-img yuklu" : "foto-img"} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
   </figure>;
 }
 

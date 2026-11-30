@@ -120,7 +120,7 @@ export function PlayerHome({ id }: { id: string }) {
           {s.missions[0].escape_de.length > 0 && <><div class="tiny muted">Kaçış cümlelerin:</div>{s.missions[0].escape_de.map((e) => <DeLine de={e} size="md" />)}</>}
         </section>
       )}
-      {next && <ActionBar><a class="btn primary block" href={`#/scenario/${encodeURIComponent(s.id)}/${next.k}`} data-test="continue">{prog.done.length ? "Devam et" : "Başla"}: {next.title}</a></ActionBar>}
+      {next && <ActionBar><a class="btn primary block" href={`#/scenario/${encodeURIComponent(s.id)}/${next.k}`} data-test="continue">{prog.done.length ? "Devam" : "Başla"}: {next.title}</a></ActionBar>}
     </div>
   );
 }
@@ -341,7 +341,7 @@ function ListeningSection({ ctx, finish, back, setSub }: SP) {
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => { if (i >= steps.length && steps.length) void finish(score, total); }, [i]);
   if (!steps.length) return <Empty title="Bu senaryoda dinleme yok" />;
-  if (i >= steps.length) return <Done score={score} total={total} back={back} ctx={ctx} title="Dinleme" note="İlk dinlemede anlama oranı Ben → Çalışma düzenim'de hıza göre izlenir." />;
+  if (i >= steps.length) return <Done score={score} total={total} back={back} ctx={ctx} title="Dinleme" note="İlk dinlemede anlama oranı Ben › Çalışma düzenim'de hıza göre izlenir." />;
   const st = steps[i]!;
   useEffect(() => { setSub?.(<Count i={i} n={steps.length} />); }, [i]);
   const progress = null;
@@ -390,7 +390,7 @@ function ListeningItem({ li, progress, onDone }: { li: Scenario["listening"][num
   }
   return (
     <div class="stack fade">{progress}
-      <section class="card stack"><div class="kicker">Transkript · bilmediğin kelimeye dokun → listene eklenir</div>
+      <section class="card stack"><div class="kicker">Transkript · bilmediğin kelimeye dokun, listene eklenir</div>
         {li.script.map((l) => <div><KonusanAd kim={l.r} kimler={li.script.map((x) => x.r)} /><TapLine de={l.de} /><div class="row" style={{ marginTop: 4 }}><ListenButton text={l.de} speed={li.speed} kim={l.r} sahne={li.script.map((x) => x.r)} /><ShadowBtn de={l.de} /></div>{l.tr && <div class="tr2">{l.tr}</div>}</div>)}
       </section>
       <ActionBar><button class="btn primary block" onClick={() => onDone(ok, li.qs.length)} data-test="next">Devam</button></ActionBar>

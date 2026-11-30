@@ -72,7 +72,9 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
 input, textarea, .selectable { -webkit-user-select: text; user-select: text; }
 [lang="de"] { -webkit-touch-callout: none; }
 /* Almanca bileşik kelimeler taşmaz */
-[lang="de"] { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; word-break: normal; }
+/* Y4-1 (PM-199 eki): Almanca sözcük tireyle bölünmez ("einund-zwanzig" iki sözcük gibi görünüyordu); sözcük boşlukta satır atlar,
+   tek başına satıra sığmayan sözcük yalnız son çare olarak tiresiz kırılır */
+[lang="de"] { hyphens: none; -webkit-hyphens: none; overflow-wrap: anywhere; word-break: normal; }
 /* yerleşim B7 (PM 7049695521 C): gövdede kısa sözcük (< 10 harf) hecelenmez ("ein-facher" A1 öğrencisine iki sözcük gibi görünür);
    başlık boyundaki Almanca hiç hecelenmez, sözcük yalnız boşlukta satır atlar (sığmazsa kademe küçülür: IFADE_KADEME / BASLIK_KADEME) */
 [lang="de"] { hyphenate-limit-chars: 10 5 5; -webkit-hyphenate-limit-before: 5; -webkit-hyphenate-limit-after: 5; }
@@ -782,11 +784,6 @@ svg.sandik { overflow: visible; }
 .esdizim-liste { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
 /* kısa öbekler (eşdizim listesi, çoğul satırı) hecelenmez: WebKit'te her lang="de" öğesi için heceleme düzeni "Başka cümle" karesini 150 ms üstüne çıkarıyordu (#122 CI) */
 .esdizim-liste [lang="de"], .cogul-satir [lang="de"] { hyphens: manual; -webkit-hyphens: manual; }
-/* fotoğraf atfı: tek satır, soluk, altı çizgisiz; yazar "…" ile kısalır, lisans bölünmez (PM 7022084920) */
-.foto-atif { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; overflow: hidden; }
-.foto-atif a { color: inherit; text-decoration: none; }
-.foto-yazar { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.foto-lisans { flex: none; white-space: nowrap; }
 /* açılır bölüm başlığı: bütün satır dokunulur, en az 44 pt (inceleme #124 P1-1) */
 summary.ac-baslik { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
 summary.ac-baslik::-webkit-details-marker { display: none; }
@@ -833,10 +830,8 @@ html:has(.actionbar) .toast { bottom: calc(var(--tabbar-h) + var(--safe-bottom) 
 .kk-baslik { white-space: nowrap; hyphens: none; -webkit-hyphens: none; overflow: hidden; }
 .kelime-kare { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; align-items: start; }
 .kelime-kare .kk-sol > * + * { margin-top: 8px; }
-/* görsel sağ sütunda; atıf satırı ızgaranın altında tam genişlikte tek satır (figure kutusu açılır) */
-.kelime-kare figure { display: contents; }
-.kelime-kare figure img { grid-column: 2; grid-row: 1; }
-.kelime-kare figcaption { grid-column: 1 / -1; grid-row: 2; margin-top: -4px; }
+/* görsel sağ sütunda (atıf satırı yok: Kaynaklar'da; inceleme #351 P2-3: yer ayrılır, figure kutusu sağ sütunun kendisi) */
+.kelime-kare figure { grid-column: 2; grid-row: 1; }
 /* kare düzende kart içi aralık biraz sıkı (yalnızca sığmayan uzun kartlar) */
 section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 
@@ -889,16 +884,14 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 [data-test=akis] > .akis-soru { flex: 1 1 auto; display: flex; flex-direction: column; }
 .akis-soru > .stack { flex: 1 1 auto; display: flex; flex-direction: column; }
 .akis-soru > .stack > [role=group] { margin-top: auto; padding-top: 14px; }
-.akis-tablo-t { border-collapse: collapse; width: 100%; font-size: 1rem; overflow-wrap: normal; hyphens: manual; }
-.akis-tablo-t th, .akis-tablo-t td { white-space: nowrap; }
+.akis-tablo-t { border-collapse: collapse; width: 100%; font-size: 1rem; overflow-wrap: normal; hyphens: none; -webkit-hyphens: none; }
+/* G-11: hücre satır kırar (sözcük içinden değil); yine sığmazsa tablo karta döner (ui/tablo.tsx) */
+.akis-tablo-t th, .akis-tablo-t td { white-space: normal; vertical-align: top; }
 .akis-tablo-t th, .akis-tablo-t td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .akis-tablo-t th { color: var(--muted); font-weight: 700; font-size: 0.85rem; }
 /* dil noktası: örnek cümle satırın altında, tam genişlikte, satır kırar */
 .akis-tablo-t.dar th { white-space: normal; vertical-align: bottom; }
-.akis-tablo-t.dar th, .akis-tablo-t.dar td { padding-left: 6px; padding-right: 6px; white-space: normal; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
-.akis-tablo-t.dar.genis { font-size: 0.85rem; }
-.akis-tablo-t.dar.kir th, .akis-tablo-t.dar.kir td { overflow-wrap: anywhere; }
-.akis-tablo-t.dar.genis th, .akis-tablo-t.dar.genis td { padding-left: 4px; padding-right: 4px; }
+.akis-tablo-t.dar th, .akis-tablo-t.dar td { padding-left: 6px; padding-right: 6px; white-space: normal; overflow-wrap: normal; }
 .akis-tablo-t tr.ust td { border-bottom: 0; padding-bottom: 2px; }
 .akis-tablo-t tr.alt td { white-space: normal; padding-top: 0; color: var(--muted); font-size: 0.9rem; font-style: italic; }
 /* PM 7059008858 md. 1: tablo telefonda sığar; geniş tabloda sütun seçici (çipler satır kırar, kaydırma yok) */
@@ -1076,3 +1069,48 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .ds[data-hafta="6"], .ds [data-hafta="6"] { --ton: var(--hafta-6); --ton-acik: var(--hafta-6-acik); --ton-ink: var(--hafta-6-ink); }
 .ds[data-hafta="7"], .ds [data-hafta="7"] { --ton: var(--hafta-7); --ton-acik: var(--hafta-7-acik); --ton-ink: var(--hafta-7-ink); }
 .ds[data-hafta="8"], .ds [data-hafta="8"] { --ton: var(--hafta-8); --ton-acik: var(--hafta-8-acik); --ton-ink: var(--hafta-8-ink); }
+
+/* ---------- Yürüyüş düzeltmeleri 1 (PM-199) ---------- */
+/* G-4: akış üst çubuğu (X, ilerleme, Neden bu?) kaydırmada sabit; durum çubuğunun altında, opak */
+.akis-ust { position: sticky; top: 0; z-index: 15; margin: calc(-1 * var(--safe-top) - 12px) -16px 0; padding: calc(var(--safe-top) + 8px) 16px 8px; background: var(--paper); }
+/* G-1/G-2: bantta içerikteki tam cümle ve altında Türkçesi */
+.fb .fb-tr { color: var(--ink); opacity: 0.8; font-size: 0.95rem; margin: 0 0 2px; }
+.fb.ok .fb-dogrusu { margin-top: 2px; }
+/* G-3: cevaptan sonra öğrencinin yazdığı cevap yerinde kalır; dizdiği taşlar sabitlenir */
+.cevap-izi { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); font-size: 1.1rem; font-weight: 600; }
+.slot.kilitli { border-style: solid; }
+.slot.kilitli .wchip:disabled { opacity: 1; }
+/* G-10: "Bilmiyorum" her üretim görevinde eylem çubuğunda, birincil düğmenin altında, ortada */
+.bilmiyorum-satir { display: flex; justify-content: center; gap: 24px; }
+.bilmiyorum-satir .ikincil-eylem { align-self: center; }
+/* G-11: Almanca tablo hücresi dinleme düğmesi; satır kartı (üstte anahtar, altta söyleyişler) */
+.tablo-kap { width: 100%; max-width: 100%; }
+/* PM 7268208867 md. 2: alt çizgi yok; simge son sözcüğe yapışık (nowrap), dokunma alanı ≥ 44 × 44 pt (satır yüksekliği + dolgu) */
+.tablo-dinle { display: inline-block; min-height: 44px; min-width: 44px; padding: 10px 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.5; text-align: left; text-decoration: none; cursor: pointer; }
+.tablo-dinle-son { white-space: nowrap; }
+.tablo-dinle .ic, .tablo-dinle svg { display: inline-block; vertical-align: -2px; margin-left: 4px; color: var(--accent); }
+.akis-tablo-t td { padding-top: 0; padding-bottom: 0; height: 44px; vertical-align: middle; }
+.akis-tablo-t tr.alt td { padding-bottom: 4px; }
+.tablo-kartlar { gap: 8px; }
+.tablo-kart { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
+.tablo-anahtar { font-weight: 800; font-size: 1.1rem; }
+/* PM 7268208867 md. 1: kartta etiket değerin üstünde (dar sütunda "Vedalaş|ma" bölünüyordu); etiket ve değer tam genişlikte */
+.tablo-soyleyis { display: flex; flex-direction: column; gap: 0; }
+.tablo-kart { gap: 4px; }
+/* Y1-4: ekranda tek birincil düğme — açık/kapalı düğme (0,75×) seçiliyken birincil gibi boyanmaz, çerçeveyle ayrılır */
+.btn.secili { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+/* inceleme #351 P2-3: fotoğrafın yeri önceden ayrılır ama boş gri kutu görünmez (saydam); görsel yüklenince yumuşakça belirir */
+.foto-yer { background: transparent; }
+.foto-img { opacity: 0; transition: opacity 220ms ease-out; }
+.foto-img.yuklu { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .foto-img { transition: none; } }
+/* inceleme #351 P1-1: tabloda Almanca sözcük ortadan bölünmez. [lang="de"] { overflow-wrap: anywhere } düğmede ve içindeki metinde
+   yeniden devreye girip en küçük içerik genişliğini tek harfe indiriyordu (tablo hiç taşmıyor, karta dönülmüyordu). Sığmayan tablo karta döner. */
+.akis-tablo-t [lang], .akis-tablo-t .tablo-dinle, .akis-tablo-t .tablo-dinle span { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+/* P2-11: kart düzeni tanım listesi */
+.tablo-dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.tablo-dl dt, .tablo-dl dd { margin: 0; }
+/* hiçbir dilde sözcük içi bölünme yok (PM 7268208867 md. 1): .card { overflow-wrap: anywhere } kart düzeninin içinde geçersiz; etiket de değer de */
+.tablo-kart, .tablo-kart * { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+.tablo-kart .sigmaz, .tablo-kart .sigmaz * { overflow-wrap: break-word; }
+.tablo-kart .tablo-dinle { max-width: 100%; }

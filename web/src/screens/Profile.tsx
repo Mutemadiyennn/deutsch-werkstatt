@@ -13,6 +13,7 @@ import { ApiError } from "../services/api.ts";
 import { aiState, onAiState } from "../services/ai.ts";
 import { TopBar } from "../ui/components.tsx";
 import { ElleBaslangic } from "../ui/tespitDurum.tsx";
+import { Kaynaklar } from "../ui/kaynaklar.tsx";
 
 const ACTS = Activity.options.filter((a) => a !== "assess" && a !== "other");
 
@@ -22,7 +23,7 @@ export function ProfileView() {
   const [, tick] = useState(0);
   useEffect(() => onAiState(() => tick((n) => n + 1)), []); // sağlayıcı yoklaması sonrası yeniden çiz
   const { profile, setProfile, index, api, sonuc, user, route } = useApp();
-  // Ben'deki "Fotoğraf rafı bağlı değil → bağla" satırı (`#/ben/ayarlar/raf`) uzun sayfanın başına değil, doğrudan
+  // Ben'deki "Fotoğraf rafı bağlı değil. Bağla" satırı (`#/ben/ayarlar/raf`) uzun sayfanın başına değil, doğrudan
   // Medya rafı kartına iner (#208 PM finali takip d). Üstteki kartlar (Kullanımım) sonradan dolar; iOS WebKit'te kaydırma
   // çapası olmadığından kart aşağı itilir (inceleme #224 P1-1): sayfa boyu değiştikçe 2 sn boyunca yeniden hizalanır,
   // öğrenci kendisi kaydırınca ya da dokununca bırakılır. Odak kartın başlığına gider (EK2; #224 P2-6).
@@ -169,6 +170,8 @@ export function ProfileView() {
         <h2 ref={rafBaslik} tabIndex={-1} style={{ outline: "none" }}>Medya rafı</h2>
         <MedyaRafi />
       </section>
+
+      <Kaynaklar />
 
       <section class="card">
         <h2>Sunucu ve veriler</h2>

@@ -210,7 +210,7 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
     ? <section class="card stack" data-test="hafta-bitti" data-sinavla="1"><h2>Bu paketi sınavla bitirdin</h2>
         <p>{plan.gunler.length - sinavlaSay ? `${plan.gunler.length - sinavlaSay} gün bitti, ` : ""}{sinavlaSay} gün sınavla geçildi. Sıradaki günler hazırlanıyor; bu arada Kelime Bahçesi'nde tekrar yapabilirsin.</p></section>
     : sonGun && haftaSonuMu(sonGun.day)
-    ? <section class="card stack" data-test="hafta-bitti" data-hafta={tamamHafta}><h2>{tamamHafta === 1 ? "İlk Hafta tamam" : `${tamamHafta}. hafta tamam`}</h2>
+    ? <section class="card stack" data-test="hafta-bitti" data-hafta={tamamHafta}><h2>{`${tamamHafta}. hafta tamam`}</h2>
         <p>{tamamHafta === 1 ? "Bütün günleri bitirdin. Kendini tanıtabilir ve basit bir randevu cümlesi kurabilirsin." : "Bu haftanın bütün günlerini bitirdin. Sıradaki hafta hazırlanıyor; bu arada Kelime Bahçesi'nde tekrar yapabilirsin."}</p>
         {testAcik(tamamHafta) && <div class="row">{testDugum(tamamHafta)}</div>}</section>
     : <section class="card" data-test="hafta-bitti"><h2>Hazır günlerin hepsi bitti</h2><p>Sıradaki günler hazırlanıyor. Bu arada Kelime Bahçesi'nde tekrar yapabilirsin.</p></section>;
@@ -326,7 +326,7 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
     return (
       <section class={`card stack hafta-satir bitti${atl ? " atlandi" : ""}${sin ? " sinavla" : ""}`} data-test={`hafta-${h.hafta}`} data-durum="bitti" data-atlandi={atl ? "1" : "0"} data-sinavla={sin ? "1" : "0"} data-acik={ac ? "1" : "0"} style={{ "--vurgu": haftaRengi(h.hafta) } as Record<string, string>}>
         <button class="row hafta-satir-btn" aria-expanded={ac} onClick={() => { const x = new Set(acikHafta); ac ? x.delete(h.hafta) : x.add(h.hafta); setAcikHafta(x); }}>
-          <span class="grow"><b>{h.hafta === 1 ? "İlk Hafta" : `${h.hafta}. hafta`}</b> <span class="small muted">· {ozet}{plan.sonuclar.get(h.hafta) ? ` · test ${plan.sonuclar.get(h.hafta)!.dogru}/${plan.sonuclar.get(h.hafta)!.toplam}` : ""}</span></span>
+          <span class="grow"><b>{`${h.hafta}. hafta`}</b> <span class="small muted">· {ozet}{plan.sonuclar.get(h.hafta) ? ` · test ${plan.sonuclar.get(h.hafta)!.dogru}/${plan.sonuclar.get(h.hafta)!.toplam}` : ""}</span></span>
           {sin ? <span class="sinavla-isaret" role="img" aria-label="sınavla geçildi" data-test={`sinavla-${h.hafta}`}><Icon name="check" size={14} stroke={2} /></span>
             : atl === h.gunler.length ? <Icon name="next" size={18} stroke={2.5} label="atlandı" /> : <Icon name="check" size={18} stroke={3} />}
         </button>
@@ -356,8 +356,8 @@ export function YolHarita({ plan, selam, ek, onBasla, yalnizBugun, kurs, bantAlt
       {/* önceki haftaların çözülmemiş testleri şimdiki haftanın başında tek satır (inceleme #243 P1-2): 7. gün biter bitmez yol yeni haftaya geçer */}
       {bekleyenTest.map((h) => (
         <section class="card row hafta-satir" data-test="hafta-testi-hazir" data-hafta={h} style={{ "--vurgu": haftaRengi(h) } as Record<string, string>}>
-          <span class="grow"><b>{h === 1 ? "İlk Hafta" : `${h}. hafta`} sonu testi hazır</b></span>
-          <a class="btn sm" href={`#/hafta/${h}`} data-test={`hafta-testi-${h}`} aria-label={`${h === 1 ? "İlk Hafta" : `${h}. hafta`} sonu testini çöz`}>Çöz</a>
+          <span class="grow"><b>{`${h}. hafta`} sonu testi hazır</b></span>
+          <a class="btn sm" href={`#/hafta/${h}`} data-test={`hafta-testi-${h}`} aria-label={`${h}. hafta sonu testini çöz`}>Çöz</a>
         </section>))}
       {/* içinde bulunulan hafta bitmediyse kısa yol tek satır (Bugün'de gün kartının altında, Yol'da haftanın başında) */}
       {!yalnizBugun && plan.simdi && kisayolVar(hafta) && <p class="kisayol-satir" data-test="kisayol-simdi">{kisayolBag(hafta, true)}</p>}
@@ -379,8 +379,8 @@ export function YolEkrani() {
   const kursAyar = useKursAyar();
   const kurs = kursAyar && index ? seciliUnite(kursAyar, index.kurs) : null;
   if (err) return <div class="stack"><TopBar title="Yol" /><ErrorPanel message={err} onRetry={yenile} /></div>;
-  if (yok) return <div class="stack"><TopBar title="Yol" /><section class="card"><p>İlk Hafta'nın günleri hazırlanıyor.</p></section></div>;
+  if (yok) return <div class="stack"><TopBar title="Yol" /><section class="card"><p>1. haftanın günleri hazırlanıyor.</p></section></div>;
   if (!plan) return <Loading />;
   const h = haftaOf(plan.simdi?.day ?? plan.gunler[plan.gunler.length - 1]?.day ?? 1);
-  return <div class="stack"><TopBar title={h === 1 ? "İlk Hafta" : "Yol"} /><YolHarita plan={plan} kurs={kurs} /></div>;
+  return <div class="stack"><TopBar title={h === 1 ? "1. hafta" : "Yol"} /><YolHarita plan={plan} kurs={kurs} /></div>;
 }

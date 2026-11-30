@@ -63,13 +63,14 @@ export const mmss = (sec: number) => `${String(Math.floor(sec / 60)).padStart(2,
 
 /** Öğrenme ekranlarındaki küçük odak göstergesi: seans x/4 ve kalan süre */
 /** Başlıktaki seans çipi (#58 A6: "ders başlığında seans ve kalan dakika"); mola sürerken kalan mola */
-export function FocusChip() {
+/** `seans`: ekran akıştan açıldıysa durağın gerçek seansı (Y1-1; akış planından, `useGunIzi`); yoksa odak sayacının seansı */
+export function FocusChip({ seans }: { seans?: { n: number; toplam: number } | null } = {}) {
   const e = useFocusTick();
   if (!e) return null;
   const now = Date.now();
-  const sn = (n: number) => (n <= 4 ? `${n}/4` : `${n}`);
+  const sn = (n: number) => (seans ? `${seans.n}/${seans.toplam}` : n <= 4 ? `${n}/4` : `${n}`);
   if (e.rt.phase === "break") return <span class="focuschip" data-test="focus-chip" title="Mola">Mola · {minLeft(e.breakLeftSec(now))}</span>;
-  if (e.rt.phase === "focus" && e.current) return <span class="focuschip" data-test="focus-chip" title={`Seans ${e.current.n}`}>Seans {sn(e.current.n)} · {e.rt.paused ? "duraklatıldı" : minLeft(e.focusLeftSec())}</span>;
+  if (e.rt.phase === "focus" && e.current) return <span class="focuschip" data-test="focus-chip" title={`Seans ${seans?.n ?? e.current.n}`}>Seans {sn(e.current.n)} · {e.rt.paused ? "duraklatıldı" : minLeft(e.focusLeftSec())}</span>;
   return <span class="focuschip" data-test="focus-chip">{e.focusMin()}/{e.cfg.dailyGoalMin} dk</span>;
 }
 

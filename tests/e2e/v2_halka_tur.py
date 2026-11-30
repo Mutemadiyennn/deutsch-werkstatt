@@ -82,11 +82,9 @@ def resim_akisi(pg, sema):
     check("der Winter" in dogru_alt and "kış" in dogru_alt, f"cevaptan sonra görselin alt metni Almanca + Türkçe ({dogru_alt!r})")
     shot(pg, f"halka-resim-cevap-{sema}", full=False)
     yerlesim(pg, "[data-test=resim-devam]", f"resimden seç cevap [{sema}]")
-    atif = pg.locator("[data-test=resim-atif]")
-    atif.locator("summary").click()
-    check("CC BY 2.0" in atif.inner_text() and atif.locator("a[href*='creativecommons.org']").count() == 4, "atıf: dört görselin yazarı ve lisansı 'Fotoğraf kaynakları'nda")
-    yazarlar = atif.locator("li").all_inner_texts()
-    check(yazarlar == sorted(yazarlar, key=lambda x: x.lower()) and not any(t[:2].strip().rstrip(".").isdigit() for t in yazarlar), f"atıf listesi ızgara sırasını ele vermez: yazara göre sıralı, numarasız ({yazarlar})")
+    # PM-199 G-7 (PM-194 eki 3): görev ekranında "Görsel kaynağı / Fotoğraf kaynakları" yok; atıflar yalnız Ayarlar › Kaynaklar'da
+    metin = pg.inner_text("[data-test=resim-sec]")
+    check(pg.locator("[data-test=resim-atif]").count() == 0 and "kaynağı" not in metin and "kaynakları" not in metin, "görev ekranında kaynak bağlantısı yok")
     pg.click("[data-test=resim-devam]")
 
 def esles_akisi(pg, sema):
@@ -178,8 +176,10 @@ def main():
         pg.wait_for_function("() => [...document.querySelectorAll('[data-test=resim-secenek] img')].length === 4 && [...document.querySelectorAll('[data-test=resim-secenek] img')].every((i) => i.complete && i.naturalWidth > 0)", timeout=8000)
         dogru = pg.locator("[data-test=resim-secenek][data-right] img").get_attribute("src") or ""
         check(dogru.startswith("blob:"), f"resimden seç: doğru kartın görseli raftan ({dogru[:20]})")
-        pg.click("[data-test=resim-atif] summary"); atif = pg.inner_text("[data-test=resim-atif]")
-        check("Raf Yazarı H" in atif and "Pixabay İçerik Lisansı" in atif, f"resimden seç: atıfta rafın yazarı ve lisansı ({atif[:80]!r})")
+        # atıf görev ekranında değil, Ayarlar › Kaynaklar'da (PM-199 G-7): rafın yazarı ve lisansı orada
+        pg.goto(base + "#/ben/ayarlar"); pg.wait_for_selector("[data-test=kaynaklar-gorsel]", timeout=8000)
+        pg.click("[data-test=kaynaklar-gorsel] summary"); pg.wait_for_selector("[data-test=kaynaklar-gorsel] li"); atif = pg.inner_text("[data-test=kaynaklar-gorsel]")
+        check("Raf Yazarı H" in atif and "Pixabay İçerik Lisansı" in atif, f"Kaynaklar: rafın yazarı ve lisansı ({atif[:80]!r})")
         b.close()
     srv.shutdown()
     finish()

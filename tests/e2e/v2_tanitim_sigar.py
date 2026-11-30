@@ -59,7 +59,7 @@ def olc(pg):
       const ust = Math.min(...[...document.querySelectorAll('[data-test=garden-intro] .actionbar button')].map((b) => b.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.top));
       const img = k.querySelector('[data-test=foto] img');
       return { alt: Math.round(k.getBoundingClientRect().bottom + scrollY), ust: Math.round(ust), duzen: k.dataset.duzen,
-        img: Math.round(img?.getBoundingClientRect().height || 0), atif: !!k.querySelector('[data-test=foto-atif]'), ...baslik() };
+        img: Math.round(img?.getBoundingClientRect().height || 0), atif: !!k.querySelector('[data-test=foto-atif], figcaption'), ...baslik() };
       // PM 7041856903: başlık (artikel + kelime) tek satır, taşmaz, hecelenmez
       function baslik() { const e = k.querySelector('[data-test=kelime-baslik]'); if (!e) return { satir: 0 };
         const cs = getComputedStyle(e); const fs = parseFloat(cs.fontSize); const lh = parseFloat(cs.lineHeight) || fs * 1.15;
@@ -75,7 +75,7 @@ def main():
     srv = serve(PORT); base = f"http://127.0.0.1:{PORT}/"
     shots = arg("--shots")
     aday = adaylar(); l = en_uzun()
-    # her adaya seçilmiş açık fotoğraf (gerçek düzen: görsel + atıf); görsel isteği sahte JPEG
+    # her adaya seçilmiş açık fotoğraf (gerçek düzen: görsel; atıf Kaynaklar'da); görsel isteği sahte JPEG
     kayit = {f"{x['id']}#kart": {"src": f"https://foto.example/{i}.jpg", "sinif": "acik", "yazar": "Örnek Yazar", "lisans": "CC BY 2.0",
              "lisans_url": "https://creativecommons.org/licenses/by/2.0", "sayfa": "https://commons.wikimedia.org/wiki/File:X.jpg"} for i, x in enumerate(aday + [{"id": "lx:Montag"}])}
     with sync_playwright() as p:
@@ -90,8 +90,11 @@ def main():
             ac(pg, base, x["id"]); r = olc(pg); sonuc.append((x["id"], r))
         tasan = [(i, r["alt"] + pay(r) - r["ust"]) for i, r in sonuc if r["alt"] + pay(r) > r["ust"]]
         check(not tasan, f"en uzun {len(aday)} aday kart düğmelere en az {PAY} px (kare düzende {PAY_KARE}) kala sığıyor (taşan: {tasan[:6]})")
-        gorselsiz = [i for i, r in sonuc if not r["img"] or not r["atif"]]
-        check(not gorselsiz, f"görsel ve atıf hiçbir kartta gizlenmiyor (görselsiz: {gorselsiz[:6]})")
+        gorselsiz = [i for i, r in sonuc if not r["img"]]
+        check(not gorselsiz, f"görsel hiçbir kartta gizlenmiyor (görselsiz: {gorselsiz[:6]})")
+        # PM #351 bakışı md. 1: kartta atıf satırı yok (atıf Ayarlar › Kaynaklar'da; v2_foto sınar)
+        atifli = [i for i, r in sonuc if r["atif"]]
+        check(not atifli, f"tanıtım kartında atıf satırı yok (atıflı: {atifli[:6]})")
         kare = [i for i, r in sonuc if r["duzen"] == "kare"]
         check(all(r["img"] <= (104 if r["duzen"] == "kare" else 160) + 1 for _, r in sonuc), "görsel boyu düzenin sınırında (tam 160, kare 104)")
         print(f"  · düzen: tam {len(aday) - len(kare)}, kare {len(kare)} {kare[:8]}")

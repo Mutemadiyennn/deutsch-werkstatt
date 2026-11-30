@@ -140,7 +140,7 @@ type KisaSonuc = { gecti: boolean; dogru: number; toplam: number; gunler: number
 function KisayolSonucu({ hafta, k }: { hafta: number; k: KisaSonuc }) {
   const ad = hafta === 1 ? "İlk Hafta" : `${hafta}. hafta`;
   if (!k.gecti) return (
-    <div class="stack" data-test="kisayol-sonuc" data-gecti="0">
+    <div class="stack" data-test="kisayol-sonuc" data-gecti="0" data-dogru={k.dogru} data-pay={k.toplam}>
       <ProgressHeader title={`${hafta}. hafta · sınavla geç`} back="#/today" />
       <section class="card stack kisayol-sonuc">
         <h1>Bu hafta henüz tam değil</h1>
@@ -150,7 +150,7 @@ function KisayolSonucu({ hafta, k }: { hafta: number; k: KisaSonuc }) {
       <ActionBar><a class="btn primary block" href="#/today" data-test="kisayol-bugun">Kaldığın günden devam et</a></ActionBar>
     </div>);
   return (
-    <div class="stack" data-test="kisayol-sonuc" data-gecti="1">
+    <div class="stack" data-test="kisayol-sonuc" data-gecti="1" data-dogru={k.dogru} data-pay={k.toplam}>
       <ProgressHeader title={`${hafta}. hafta · sınavla geç`} back="#/today" />
       <Kutlama>
         <section class="card stack kisayol-sonuc">

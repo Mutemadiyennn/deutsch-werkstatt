@@ -71,21 +71,22 @@ def adim_gec(pg, yanlis=False):
     pg.wait_for_timeout(250)
     return tur
 
-TABLO = []  # görülen tabloların seçici düğme sayısı
+TABLO = []  # görülen tabloların dinleme düğmesi sayısı (G-11)
 RESIM = []  # resimden seç görüldü mü
 YUVA_TAS = []  # yapboz ekranları (taş sayısı)
 
 def ekran_denetle(pg, kalip_ornek):
     """her akış ekranında: çıplak yer tutucu, iskelet, <3 şık, ilerleme türü, kalıp örneği sayısı, durak girişi (inceleme #186)"""
     metin = pg.inner_text("[data-test=akis]") if pg.locator("[data-test=akis]").count() else ""
-    if pg.locator("[data-test=akis-tablo-t]").count():
-        # PM 7059008858 md. 1: dil noktası tablosu ekrana sığar (kaydırma yok); seçici varsa her sütun seçilince de sığar
-        sig = lambda: pg.evaluate("() => { const t = document.querySelector('[data-test=akis-tablo-t]').getBoundingClientRect(); return t.right <= innerWidth - 8 && t.left >= 8; }")
-        if not sig(): check(False, f"dil noktası tablosu ekrana sığmıyor: {metin[:60]!r}")
-        for k in range(pg.locator("[data-test=akis-tablo-sec] button").count()):
-            pg.locator("[data-test=akis-tablo-sec] button").nth(k).click()
-            if not sig(): check(False, f"tablo seçicide {k}. sütun sığmıyor")
-        TABLO.append(pg.locator("[data-test=akis-tablo-sec] button").count())
+    if pg.locator("[data-test=akis-tablo-t], [data-test=akis-tablo-kart]").count():
+        # PM-199 G-11 (Y5-1): tablo hiçbir zaman yatay kesilmez — tablo ya da kartları görüş alanının içinde; genişlik > görüş alanı = kırmızı
+        r = pg.evaluate("""() => { const t = document.querySelector('[data-test=akis-tablo-t], [data-test=akis-tablo-kart]'); const b = t.getBoundingClientRect();
+          const hucre = [...t.querySelectorAll('td, th, [data-test=tablo-kart]')].some((x) => x.getBoundingClientRect().right > innerWidth - 8 + 0.5);
+          return { sig: b.right <= innerWidth - 8 + 0.5 && b.left >= 8 - 0.5 && b.width <= innerWidth && !hucre && document.documentElement.scrollWidth <= innerWidth,
+            dinle: t.querySelectorAll('[data-test=tablo-dinle]').length, deHucre: t.querySelectorAll('td[lang=de]').length + t.querySelectorAll('[data-test=tablo-kart]').length }; }""")
+        if not r["sig"]: check(False, f"dil noktası tablosu ekrana sığmıyor (G-11): {metin[:60]!r}")
+        if r["dinle"] == 0: check(False, f"tabloda dinleme düğmesi yok (G-11): {metin[:60]!r}")
+        TABLO.append(r["dinle"])
     if "**" in metin: check(False, f"ekranda ham ** işareti (fark doğrulaması #186 Y-P1-1): {metin[:80]!r}")
     if "{" in metin and "}" in metin: check(False, f"ekranda çıplak yer tutucu: {metin[:80]!r}")
     if pg.locator("[data-test=akis-yer-tutucu]").count(): check(False, f"iskelet ekran (akis-yer-tutucu) görünüyor: {metin[:80]!r}")
@@ -285,7 +286,7 @@ def main():
                 halkaUret: say((x) => ['tr_de', 'soyle', 'dikte'].includes(x.tur) && !x.ders && x.cumle), dersUret: say((x) => ['tr_de', 'soyle', 'dikte'].includes(x.tur) && x.ders),
                 kendiniDene: (m.plan.duraklar.find((x) => x.tur === 'gunsonu')?.adimlar ?? []).filter((x) => x.ders && x.ders.id === 'gun_sinavi').length }; }""")
             if plan["r0"]: check("akis-tablo" in govdeler, "dil noktasının tablosu gerçek gövdeyle (PM md. 4)")
-            if plan["r0"] or plan["dn"]: check(bool(TABLO), f"dil noktası tablosu görüldü ve ekrana sığdı; seçicili tablolar {TABLO} (PM 7059008858 md. 1)")
+            if plan["r0"] or plan["dn"]: check(bool(TABLO), f"dil noktası tablosu görüldü, ekrana sığdı, dinlenir; dinleme düğmeleri {TABLO} (PM-199 G-11)")
             if plan["dn"]:
                 check("akis-dil-noktasi" in govdeler, f"dil noktası durağı çizildi: {plan['dn']} (PM-098 md. 4)")
                 check(all(plan["dnBitti"]), f"dil noktası durağının bitişi ders:<id> olarak yazıldı (sonraki günlerin bitenDersler'i): {plan['dnBitti']}")
