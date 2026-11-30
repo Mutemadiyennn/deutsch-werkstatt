@@ -10,7 +10,7 @@ python3 tests/e2e/v2_gorev.py [--browser webkit] [--device "iPhone 15 Pro Max"] 
 """
 import datetime as dt
 from playwright.sync_api import sync_playwright
-from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, tanitim_gec, bekle_kosul
+from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, tanitim_gec, bekle_kosul, yol_gun_durumu, gun_haritasi
 
 PORT = 4210
 GIF = arg("--gif"); KARELER = []
@@ -114,7 +114,7 @@ def main():
             pg.wait_for_function("() => document.querySelector('[data-test=durum-seri]').innerText.trim() === '2'", timeout=5000)
             check((pg.evaluate(META_OKU, "dondurma") or {}).get("hak") == 0, f"[{tema}] dün dondurularak seri korundu (2 gün), hak 0")
             # 4) yol sandığı
-            pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=gun-1]")
+            gun_haritasi(pg, base, 1)
             n = pg.locator("[data-test=gun-1] [data-test=yol-sandik]").count()
             adim = pg.locator("[data-test=gun-1] [data-test=adim]").count()
             check(n == max(0, (adim - 1) // 3), f"[{tema}] yolda her 3 düğümde bir sandık ({n} sandık, {adim} adım)")

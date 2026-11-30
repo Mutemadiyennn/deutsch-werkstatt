@@ -270,7 +270,9 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
           const ac = async () => { if (await yolSandigiAc(g.day, k)) setAcik(new Set([...acik, anahtar])); };
           const gorsel: YolGorsel = sd === "acik" ? "sandik-acik" : sd === "hazir" ? "sandik" : "sandik-gelmemis";
           void adimSirasi;
-          satirlar.push({ anahtar: `sandik:${anahtar}`, gorsel, ad: "Sandık", alt: sd === "acik" ? `${YOL_SANDIK_XP} puan alındı` : sd === "hazir" ? "Açılmaya hazır" : "Duraklardan sonra",
+          // gelmemiş sandığın alt satırı yalnız sıradakinde (aynı metin yolda yinelenmesin: Y5)
+          const ilkGelmemis = sd === "kilitli" && !satirlar.some((x) => x.gorsel === "sandik-gelmemis");
+          satirlar.push({ anahtar: `sandik:${anahtar}`, gorsel, ad: "Sandık", alt: sd === "acik" ? `${YOL_SANDIK_XP} puan alındı` : sd === "hazir" ? "Açılmaya hazır" : ilkGelmemis ? "Bu duraklardan sonra" : "",
             ...(sd === "hazir" ? { balon: { metin: "Aç", ac: true } } : {}),
             dugum: sd === "hazir"
               ? <button type="button" class={`hr-dugum ${gorsel}`} onClick={() => void ac()} aria-label={`Sandığı aç: ${YOL_SANDIK_XP} puan`}><Simge ad="sandik" boy={30} /></button>
@@ -368,13 +370,20 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
           <GunHaplari haplar={h.gunler.map(hapOf)} />
           {not && <p class="hr-hk-not">{not}</p>}
           {plan.sonuclar.get(h.hafta) && <p class="hr-hk-not">{`Hafta sonu testi: ${plan.sonuclar.get(h.hafta)!.dogru}/${plan.sonuclar.get(h.hafta)!.toplam} doğru`}</p>}
-          {ac && <ol class="hafta-gunler" data-test={`hafta-${h.hafta}-gunler`}>{h.gunler.map((g) => (
-            <li class="row" data-test={`gun-${g.day}`} data-durum={g.sinavla ? "sinavla" : g.atlandi ? "atlandi" : "bitti"}>
-              <a class="gun-ac grow" href={`#/akis/${g.day}`} data-test={`gir-${g.day}`} aria-label={`${g.day}. güne gir: ${g.title_tr}${g.sinavla ? ", sınavla geçildi" : g.atlandi ? ", atlandı" : ""}`}>
-                <span class="gun-metin"><span class="tiny muted">{g.day}. gün{g.sinavla ? " · sınavla geçildi" : g.atlandi ? " · atlandı" : ""}</span><span class="gun-baslik">{g.title_tr}</span></span>
+          {ac && <ol class="hafta-gunler" data-test={`hafta-${h.hafta}-gunler`}>{h.gunler.map((g) => g.sinavla ? (
+            // #345 PM görünüm kararı: satırın tamamı güne girer; solda çerçeveli işaret, üstte küçük "Gün N", altta başlık (≤ 2 satır);
+            // "sınavla geçildi" yazısı yalnız hafta başlığında; Rehber sağda küçük ikincil simge
+            <li class="row gun-sinavla" data-test={`gun-${g.day}`} data-durum="sinavla">
+              <a class="gun-ac grow" href={`#/akis/${g.day}`} data-test={`gir-${g.day}`} aria-label={`${g.day}. gün, sınavla geçildi: ${g.title_tr}. Güne gir`}>
+                <span class="sinavla-isaret" aria-hidden="true"><Icon name="check" size={14} stroke={2} /></span>
+                <span class="gun-metin"><span class="tiny muted">Gün {g.day}</span><span class="gun-baslik">{g.title_tr}</span></span>
               </a>
               <a class="rehber-ikon" href={`#/rehber/${g.day}`} aria-label={`${g.day}. günün rehberi`}><Icon name="kitap" size={18} /></a>
-            </li>))}</ol>}
+            </li>) : (
+            <li class="row" data-test={`gun-${g.day}`} data-durum={g.sinavla ? "sinavla" : g.atlandi ? "atlandi" : "bitti"}><span class="grow"><span class="tiny muted">GÜN {g.day}{g.sinavla ? " · SINAVLA GEÇİLDİ" : g.atlandi ? " · ATLANDI" : ""}</span> {g.title_tr}</span>
+              {/* atlanan ve sınavla geçilen gün halka biçiminde akışla açılır (inceleme #245 P1-1); gün kilidi ikisini de açık tutar; yapılınca normal tik */}
+              {(g.atlandi || g.sinavla) && <a class="rehber-btn" href={`#/akis/${g.day}`} data-test={`gir-${g.day}`} aria-label={`${g.day}. güne gir`}>Gir</a>}
+              <a class="rehber-btn" href={`#/rehber/${g.day}`} aria-label={`${g.day}. günün rehberi`}>Rehber</a></li>))}</ol>}
           {ac && testAcik(h.hafta) && !bekleyenTest.includes(h.hafta) && <div class="row">{testDugum(h.hafta)}</div>}
         </section>);
     }

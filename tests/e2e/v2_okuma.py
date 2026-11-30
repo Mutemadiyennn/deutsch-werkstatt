@@ -6,7 +6,7 @@
   python3 tests/e2e/v2_okuma.py [--browser webkit] [--device "iPhone 15"] [--shots /tmp/shots]
 """
 from playwright.sync_api import sync_playwright
-from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow
+from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, yol_gun_durumu, gun_haritasi
 
 PORT = 4199
 
@@ -87,7 +87,7 @@ def main():
         pg.click("[data-test=okuma-bitir]"); pg.wait_for_selector("[data-test=okuma-bitti]")
         check(True, "yazma bitti")
 
-        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol]")
+        gun_haritasi(pg, base, 1)
         check(pg.get_attribute("[data-test=gun-1] [data-test=adim][data-tur=okuma]", "data-bitti") == "1", "yol: 1. günün okuması bitti olarak kaydedildi")
         b.close()
     srv.shutdown()

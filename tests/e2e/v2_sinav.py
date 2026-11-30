@@ -11,7 +11,7 @@ deneme `assess:e2e-deneme:1` (content/tools/fixtures/assess).
 python3 tests/e2e/v2_sinav.py [--browser webkit] [--device "iPhone 15"] [--scheme dark] [--shots DIR]
 """
 from playwright.sync_api import sync_playwright
-from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, SHOTS
+from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, SHOTS, yol_gun_durumu, gun_haritasi
 
 PORT = 4261
 DENEME = "assess:e2e-deneme:1"
@@ -56,7 +56,7 @@ def main():
 
         # 1.–54. gün bitti: Yol'da 55. gün tek düğüm "Deneme sınavı"
         pg.evaluate(BITIR, 54)
-        pg.goto(base + "#/yol"); pg.reload(); pg.wait_for_selector("[data-test=yol] [data-test=gun-55]", timeout=20000)
+        pg.goto(base + "#/today"); pg.reload(); pg.wait_for_selector("[data-test=yol] [data-test=gun-55]", timeout=20000)
         y = pg.evaluate("""() => { const g = document.querySelector('[data-test=gun-55]');
           return { durum: g?.dataset.durum, turler: [...g.querySelectorAll('[data-test=adim]')].map((x) => x.dataset.tur),
             href: g.querySelector('[data-test=m1-devam]')?.getAttribute('href'), ad: g.querySelector('[data-test=m1-devam]')?.getAttribute('aria-label') }; }""")
@@ -102,8 +102,7 @@ def main():
         check(bool(xp), "adım XP'si bir kez (xp:adim:sinav:55)")
 
         # Yol: 56. gün şimdi
-        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=gun-56]")
-        d = pg.evaluate("() => [document.querySelector('[data-test=gun-55]')?.dataset.durum, document.querySelector('[data-test=gun-56]')?.dataset.durum]")
+        d = [yol_gun_durumu(pg, base, 55), yol_gun_durumu(pg, base, 56)]
         check(d == ["bitti", "simdi"], f"55 bitti, 56 şimdi ({d})")
 
         # 56. gün: yazma

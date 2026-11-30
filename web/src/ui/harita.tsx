@@ -75,7 +75,8 @@ export function HaritaYolu({ satirlar, brezi, sahne, baslangic = 0, test }: { sa
   if (brezi && bSatir >= 0) {
     const k = kay[bSatir]!, sag = k < 0;
     const alan = sag ? w / 2 - k - 44 : w / 2 + k - 44;
-    const boy = 72, soz = Math.max(90, Math.min(150, alan - boy - 6));
+    // dar ekranda (390) Brezi küçülür: söz balonu en çok iki satır kalır (TS-4 Y6)
+    const boy = alan < 200 ? 56 : 72, soz = Math.max(100, Math.min(150, alan - boy - 4));
     const st: Record<string, string> = { top: `${ust[bSatir]! - 4}px` };
     if (sag) st.left = `${w / 2 + k + 42}px`; else st.right = `${w - (w / 2 + k - 42)}px`;
     breziEl = (

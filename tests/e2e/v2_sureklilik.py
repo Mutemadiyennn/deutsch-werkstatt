@@ -69,7 +69,7 @@ def main():
         k3 = pg.evaluate(META, ["akis:1"])
         k3["durak"] = next(i for i, d in enumerate(k3["plan"]["duraklar"]) if d["tur"] == "gunsonu"); k3["adim"] = 0
         pg.evaluate(META, ["akis:1", k3]); pg.reload(); pg.wait_for_selector("[data-test=m1-devam]", timeout=15000)
-        uc = pg.evaluate("""() => { const a = document.querySelector('[data-test=m1-devam]'); return { son: !!a.closest('li.son'), href: a.getAttribute('href'), konum: document.querySelector('[data-test=akis-konum]')?.textContent || '' }; }""")
+        uc = pg.evaluate("""() => { const a = document.querySelector('[data-test=m1-devam]'); return { son: !!a.closest('[data-test=gun-sonu-yer]'), href: a.getAttribute('href'), konum: document.querySelector('[data-test=akis-konum]')?.textContent || '' }; }""")
         check(uc["son"] and uc["href"] == "#/akis/1" and "Gün sonu" in uc["konum"], f"gün sonu durağında BAŞLA yolun 'Gün sonu' ucunda ({uc})")
         # P2-7 (#275): Köy → günün kayıtları → kayıt (bitmiş) → "Sıradaki adım" günün kayıtlarına döner, Bugün sekmesine taşımaz
         sid = (video_id or ses_id)[0]
