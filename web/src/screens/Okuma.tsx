@@ -13,7 +13,8 @@ import { adimXpVer, soruXpAlindi, soruXpVer } from "../services/ilerleme.ts";
 import { XP } from "../core/gun.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { cumleler, yazmaKontrol, type OkumaYazmaT, type YazmaSonuc } from "../core/okuma.ts";
-import { getMeta, setMeta } from "../data/db.ts";
+import { delMeta, getMeta, setMeta } from "../data/db.ts";
+import { dogruIsle, okumaKonumGecerli, type OkumaKonum } from "../core/devam.ts";
 import { stopSpeaking } from "../services/speech.ts";
 import { DrillView } from "../ui/drill.tsx";
 import { ActionBar, CevapXp, FeedbackBand, ListenButton, ProgressHeader } from "../ui/kit.tsx";
@@ -26,6 +27,8 @@ export const okumaAnahtari = (day: number) => `m1:okuma:${day}`;
 const soruKimligi = (o: OkumaYazmaT, i: number) => { const q = o.sorular[i]!; return "k" in q ? q.id : q.id ?? `${o.title_tr}:${i}`; };
 type Asama = { a: "metin" } | { a: "soru"; i: number } | { a: "yaz" } | { a: "ornek" } | { a: "kontrol" } | { a: "bitti" };
 
+/** Kaldığı yerden devam (PM-185, md. 5): okuma durağının adımı (metin/soru i/yaz/örnek/kontrol), doğru sayısı ve yazılan metin */
+export const okumaKonumAnahtari = (day: number) => `konum:okuma:${day}`;
 export function OkumaEkrani({ day }: { day: number }) {
   const gunIzi = useGunIzi();
   const { profile } = useApp();
@@ -34,7 +37,10 @@ export function OkumaEkrani({ day }: { day: number }) {
   const [once, setOnce] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [as, setAs] = useState<Asama>({ a: "metin" });
-  const [dogru, setDogru] = useState(0);
+  // doğru cevaplanan soruların kimlikleri: aynı soru bir kez sayılır, son cevap geçerli (inceleme #341 P1-1)
+  const [dogruIds, setDogruIds] = useState<string[]>([]);
+  const dogru = dogruIds.length;
+  const [bildirim, setBildirim] = useState<string | null>(null);
   const [yazi, setYazi] = useState("");
   const [kontrol, setKontrol] = useState<YazmaSonuc | null>(null);
   // doğru cevabın XP'si cevap anında uçar; soru XP'si daha önce alındıysa uçuş yok (D-102, inceleme #87 P1-2)
@@ -50,12 +56,25 @@ export function OkumaEkrani({ day }: { day: number }) {
     (async () => {
       const g = personalizeDeep(await loadM1Gun(day), { name: profile.displayName, address: profile.address });
       if (!g.okuma_yazma) throw new Error("Bu günün okuma/yazma bölümü henüz hazır değil.");
+      // X, yeniden yükleme ya da uygulama kapanmasından sonra aynı adımdan (soru düzeyinde) sürer
+      // bozuk ya da içerikle uyuşmayan kayıt sessizce silinir, durak baştan başlar, kısa bildirim (inceleme #341, PM kararı)
+      const ham = await getMeta<unknown>(okumaKonumAnahtari(day)).catch(() => undefined);
+      const ow = g.okuma_yazma;
+      const k = ham === undefined ? null : okumaKonumGecerli(ham, { soruIdleri: ow.sorular.map((_, i) => soruKimligi(ow, i)), yazmaVar: !!ow.yazma });
+      if (k) { setAs(k.as as Asama); setDogruIds(k.dogruIds); setYazi(k.yazi); }
+      else if (ham !== undefined) { await delMeta(okumaKonumAnahtari(day)).catch(() => undefined); setBildirim("Kaldığın yer bulunamadı, baştan başlıyoruz."); setTimeout(() => setBildirim(null), 3000); }
       setO(g.okuma_yazma);
       setOnce(!!(await getMeta<{ bitti?: string }>(okumaAnahtari(day)))?.bitti);
       setLex((await loadLexicon()).lexemes);
     })().catch((e) => setErr(String(e?.message || e)));
     return () => stopSpeaking();
   }, [day]);
+  // her adım geçişinde konum yazılır; bitince silinir
+  useEffect(() => {
+    if (!o) return;
+    if (as.a === "bitti") void delMeta(okumaKonumAnahtari(day));
+    else if (as.a !== "metin" || dogruIds.length || yazi) void setMeta(okumaKonumAnahtari(day), { as, dogruIds, yazi } satisfies OkumaKonum);
+  }, [o, as, dogruIds, yazi]);
   if (err) return <div class="stack"><ProgressHeader title="Okuma ve yazma" back="#/today" /><ErrorPanel message={err} onRetry={() => location.reload()} /></div>;
   if (!o) return <Loading />;
 
@@ -69,6 +88,7 @@ export function OkumaEkrani({ day }: { day: number }) {
 
   return (
     <div class="stack" data-test="okuma" data-asama={as.a}>
+      {bildirim && <p class="small muted" role="status" data-test="devam-bildirim">{bildirim}</p>}
       <ProgressHeader title={o.title_tr} back="#/today" right={<FocusChip />} sub={etiket[as.a]} ilerleme={{ n: as.a === "bitti" ? adimlar : Math.min(sira, adimlar) - 1, toplam: adimlar }} gunIzi={gunIzi} />
       {(as.a === "metin" || as.a === "soru") && o.metin_de && <Metin key={as.a} o={o} lex={lex} kisa={as.a === "soru"} />}
       {as.a === "metin" && <ActionBar><button class="btn primary block" data-test="next" onClick={() => (o.sorular.length ? git({ a: "soru", i: 0 }) : sorulardanSonra())}>{o.sorular.length ? "Sorulara geç" : "Devam"}</button></ActionBar>}
@@ -76,7 +96,8 @@ export function OkumaEkrani({ day }: { day: number }) {
         const q = o.sorular[as.i]!;
         const d: Drill = "k" in q ? q : { id: soruKimligi(o, as.i), k: "pick", q_tr: q.q_tr, opts: q.opts, ans: q.ans };
         return <CevapXp.Provider value={soruXp}><DrillView key={`s${as.i}`} d={d} sira={`${as.i + 1}/${o.sorular.length}`} onDone={(r) => {
-          if (r === "correct") { setDogru(dogru + 1); void soruXpVer(`okuma:${day}:${d.id}`); }
+          setDogruIds((x) => dogruIsle(x, soruKimligi(o, as.i), r === "correct"));
+          if (r === "correct") void soruXpVer(`okuma:${day}:${d.id}`);
           if (as.i + 1 < o.sorular.length) git({ a: "soru", i: as.i + 1 }); else bitirSonra();
         }} /></CevapXp.Provider>;
       })()}
@@ -98,7 +119,7 @@ export function OkumaEkrani({ day }: { day: number }) {
           {o.sorular.length > 0 && <p>{o.sorular.length} soruda {dogru} doğru.</p>}
           {yazmaVar && kontrol && <p class="small">{kontrol.tamam ? "Gereken kelimeleri ve kalıpları kullandın." : kontrol.eksik.length ? "Bir dahaki sefere gereken kelimelerin hepsini kullanmayı dene." : "Kelimeleri kullandın; bir dahaki sefere onları öğrendiğin kalıplarla kur."}</p>}
           <div class="row"><a class="btn primary grow" href={akisaDonus("#/today")} data-test="okuma-sonraki">Sıradaki adım</a>
-            <button class="btn grow" onClick={() => { setDogru(0); setYazi(""); setKontrol(null); setOnce(true); git({ a: "metin" }); }}>Baştan</button></div>
+            <button class="btn grow" onClick={() => { setDogruIds([]); setYazi(""); setKontrol(null); setOnce(true); git({ a: "metin" }); }}>Baştan</button></div>
         </section>
       )}
     </div>
