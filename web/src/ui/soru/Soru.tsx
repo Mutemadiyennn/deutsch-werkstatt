@@ -51,7 +51,9 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   // B16: sına sorusu; bilemezse "Sorun değil, birlikte bakalım" → tanıtım ve normal tanıma sorusu (PM-066 madde 1)
   const [sina, setSina] = useState(!!q.sina);
   // PM-069 P0: cevabı öğrenciye gösterilmemiş boşluk sorulmaz; sorulabilir biçim yoksa Türkçeden Almancaya (kartın kendi kelimesi)
-  const [tip, setTip] = useState<QType>(() => boslukSecimi(l, q.type, q.ex, gorulen ?? new Set()).tip);
+  // #353: planlayıcının kapısından gelen soru (`q.kapi`) türünü yeniden seçmez
+  const kapi = q.kapi;
+  const [tip, setTip] = useState<QType>(() => kapi ? q.type : boslukSecimi(l, q.type, q.ex, gorulen ?? new Set()).tip);
   const basla = useMemo(() => ({ t: Date.now() }), []);
   useEffect(() => { if (!intro) basla.t = Date.now(); }, [intro]);
   // öneri süresi cevap anında ölçülür; cevap kartını okumak süreye girmez (inceleme #113 P1-4)
@@ -71,10 +73,15 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   // PM-062: cümle sırası kartın gösterim sayacından gelir; "Başka cümle" havuzdaki sıradakine geçer (ipucu değil, XP etkilenmez)
   const [exi, setExi] = useState(q.ex);
   const [fotoYok, setFotoYok] = useState(false);
-  const ex = l.examples[exi % Math.max(1, l.examples.length)];
+  // kapılı soruda örnek yalnız kapıdan geçenlerden (`kapi.ornekler`; boşsa örnek yok) ve boşluk biçimi yalnız `kapi.bicimler`den
+  const [ks, setKs] = useState(0), [bk, setBk] = useState(0);
+  const kapiEx = kapi?.ornekler.length ? kapi.ornekler[ks % kapi.ornekler.length]! : undefined;
+  const ex = kapi ? (kapiEx !== undefined ? l.examples[kapiEx] : undefined) : l.examples[exi % Math.max(1, l.examples.length)];
   const show = (r: Result) => { if (sure.current === null) sure.current = Date.now() - basla.t; onCevap?.(); setRes(r); haptic(r.ok ? "success" : "error"); };
-  const next = (o: Outcome | null) => onDone(res || { ok: false }, o, exi);
-  const baska = (n: number) => n > 1 ? <button class="ikincil-eylem" data-test="baska-cumle" onClick={() => setExi((x) => x + 1)}>Başka cümle</button> : null;
+  const next = (o: Outcome | null) => onDone(res || { ok: false }, o, kapi ? kapiEx ?? q.ex : exi);
+  const baska = (n: number) => kapi
+    ? (kapi.ornekler.length > 1 ? <button class="ikincil-eylem" data-test="baska-cumle" onClick={() => setKs((x) => x + 1)}>Başka cümle</button> : null)
+    : n > 1 ? <button class="ikincil-eylem" data-test="baska-cumle" onClick={() => setExi((x) => x + 1)}>Başka cümle</button> : null;
 
   // önce duy (PM-049 tanıtım): kelime ekrana gelince bir kez okunur (inceleme #59 P2-8)
   useEffect(() => { if (intro) void speak(isNoun(l) ? `${l.art} ${l.de}` : l.de, "de", "normal"); }, [intro]);
@@ -175,7 +182,8 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
 
   // ipucu ve boşluk cümlesi yalnızca boşluk sorularında (başka türde öğrencinin görmediği cümlenin ipucu çıkmasın; inceleme #85 P1-1)
   const bs = boslukSecimi(l, qe.type, exi, gorulen ?? new Set());
-  const fi = bs.fi;
+  const kb = kapi?.bicimler;
+  const fi = kapi ? (kb?.length ? kb[bk % kb.length]! : 0) : bs.fi;
   const form = qe.type === "gap" || qe.type === "sep_perfekt" ? formFor(l, qe.type, fi) : undefined;
   // PM (#59 yorumu): cevaptan sonra, doğru ya da yanlış, kelime cümlesiyle görünür — örnek cümle (dinle), fotoğraf, eşdizim
   const colAfter = collocOf(l);
@@ -218,7 +226,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   const prompt = qe.type === "photo_say" ? <><div class="kicker" data-test="foto-soru-baslik">{fotoYok ? "Almanca söyle ya da yaz" : "Fotoğraftaki ne? Artikeliyle söyle ya da yaz"}</div><Photo q={l.img} sira={exi} yer={[`${l.id}#kart`]} onYok={() => setFotoYok(true)} />{fotoYok ? <div class="de-lg">{l.tr}{isNoun(l) ? " (der, die ya da das ile)" : ""}</div> : <p class="small muted">{l.tr}</p>}</>
     : qe.type === "tr_de" && sina ? <><div class="kicker" data-test="sina-soru" {...(E2E ? { "data-cevap": sinaKabul(l)[0] } : {})}>Biliyorum, sına beni · ipucu yok</div><div class="de-lg">{l.tr}{isNoun(l) ? " (der, die ya da das ile)" : ""}</div>{ex?.tr && <p class="small" data-test="sina-baglam">Cümlede: <span class="muted">{ex.tr}</span></p>}<p class="small muted">Almanca yaz ya da söyle. Bilirsen bu kelime ileri basamaklardan devam eder.</p>{!res && <button class="btn ghost" data-test="sina-bilmiyorum" onClick={() => show({ ok: false, expected: sinaKabul(l)[0] })}>Bilmiyorum, tanıt</button>}</>
     : qe.type === "tr_de" ? <><div class="kicker">{!mic ? "Almanca yaz" : "Almanca söyle ya da yaz"}</div><div class="de-lg">{l.tr}{isNoun(l) ? " (der, die ya da das ile)" : ""}</div></>
-    : qe.type === "gap" || qe.type === "sep_perfekt" ? <><div class="kicker">Boşluğu doldur: boşluğa gelen kelimeyi ya da bütün cümleyi yaz</div><div class="de-lg" lang="de" data-test="gap-cumle">{form?.de}</div>{form?.tr && <p class="small muted">{form.tr}</p>}{form?.hint_tr && !res && <IpucuDugmesi metin={form.hint_tr} onAc={() => setHinted(true)} />}{!res && bs.sorulabilir > 1 && <button class="btn sm ghost" data-test="baska-cumle" onClick={() => setExi(fi + 1)}>Başka cümle</button>}</>
+    : qe.type === "gap" || qe.type === "sep_perfekt" ? <><div class="kicker">Boşluğu doldur: boşluğa gelen kelimeyi ya da bütün cümleyi yaz</div><div class="de-lg" lang="de" data-test="gap-cumle">{form?.de}</div>{form?.tr && <p class="small muted">{form.tr}</p>}{form?.hint_tr && !res && <IpucuDugmesi metin={form.hint_tr} onAc={() => setHinted(true)} />}{!res && (kapi ? (kb?.length ?? 0) > 1 : bs.sorulabilir > 1) && <button class="btn sm ghost" data-test="baska-cumle" onClick={() => (kapi ? setBk((x) => x + 1) : setExi(fi + 1))}>Başka cümle</button>}</>
     : <><div class="kicker">Bu kelimeyle kendi cümleni kur</div><div class="de-lg" lang="de"><Art art={l.art} de={l.de} /></div><p class="small muted">{l.tr}{ex ? ` · Örnek: ` : ""}{ex && <span lang="de" data-test="own-ex">{ex.de}</span>}</p>{!selfCheck && baska(l.examples.length)}</>;
 
   const bilmezse = akis && !sina && qe.type !== "own_sentence" ? () => show({ ok: false, answer: "", expected: accepted(l, qe.type, fi)[0] }) : undefined;

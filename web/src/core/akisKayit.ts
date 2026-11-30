@@ -91,6 +91,17 @@ export function seansDurumu(k: AkisKaydi): { seans: number; biten: number; topla
 
 /** Halka sonu (TARGET3b 6): halkanın her kartı için dört kip noktası (gördün, duydun, kurdun, söyledin) — doğru yapılan adımlardan */
 export function halkaOzeti(k: AkisKaydi, d: Durak): { kart: string; kip: Record<"gor" | "duy" | "kur" | "soyle", boolean> }[] {
+  // #353 P2-7 (PM-192 md. 3): Isınma parçasının sonu: bu parçada tekrar edilen kartlar; nokta sorulan türün becerisi
+  // (dinle-anlam → duy, öteki tanıma → gör, üretim → kur), yalnız doğru cevapta dolu
+  if (d.tur === "isinma") {
+    const ids = new Set(d.adimlar.map((a) => a.id));
+    const kartlar = [...new Set(d.adimlar.filter((a) => a.tur === "tekrar").flatMap((a) => a.kartlar))];
+    return kartlar.map((kart) => {
+      const kip = { gor: false, duy: false, kur: false, soyle: false };
+      for (const r of k.sonuclar) if (ids.has(r.adim) && r.kart === kart && r.dogru) kip[r.yol === "active" ? "kur" : r.tip === "listen_meaning" ? "duy" : "gor"] = true;
+      return { kart, kip };
+    });
+  }
   // PM-192: parçalı halkada bu parçaya kadarki bütün parçalar (sonraki parçada tanıtım olmasa da halkanın kartları görünür)
   const i = k.plan.duraklar.findIndex((x) => x.id === d.id);
   const ds = d.bolum && i >= 0 ? k.plan.duraklar.slice(0, i + 1).filter((x) => x.bolum?.kaynak === d.bolum!.kaynak) : [d];

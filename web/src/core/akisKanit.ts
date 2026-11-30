@@ -42,7 +42,9 @@ export function akisKanitiYaz(v: {
       // PM-201 döngüsüzlük: sorulan tür ve (ertesi gün tekrarında) gösterilen örnek kartta kalır; sonraki tekrar başka tür ve cümleyle
       const tip = r.tip ?? (v.adim && SORU_TURU.has(v.adim.tur) ? v.adim.tur : undefined);
       if (tip) it.lastQ = tip;
-      if (v.adim?.tur === "tekrar" && v.adim.tekrar) it.exSeen = sonrakiExSeen(it, v.adim.tekrar.ornek);
+      // cevap kartında gösterilen örnek (kapıdan geçen ilk örnek); örneksiz soruda sayaç değişmez
+      const ex = v.adim?.tur === "tekrar" ? v.adim.tekrar?.ornekler?.[0] : undefined;
+      if (ex !== undefined) it.exSeen = sonrakiExSeen(it, ex);
     }
     v.items.set(r.kart, it); degisen.push(it);
   }

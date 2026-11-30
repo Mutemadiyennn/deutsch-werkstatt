@@ -16,7 +16,8 @@
  */
 import POLICY from "../policy.json" with { type: "json" };
 import { ikinciTurVar } from "./medya.ts";
-import { availableTypes } from "./garden.ts";
+import { availableTypes, cevapGosterildi, type QType } from "./garden.ts";
+import { tekrarSorusu, type TekrarKapisi } from "./tekrarSoru.ts";
 import { boslukDoldur } from "./ikiParca.ts";
 import { bilinmeyenler, kalipOrtu, kartsizMi, kalipSecenekleri, toks, YUVA, type Bilinen, type Drill, type Gun, type Halka, type KumeDizini, type LearnerItem, type Lexeme, type TemelDers } from "@dw/shared";
 
@@ -46,10 +47,15 @@ export interface Adim {
   /** dersin öğesi (K8): kelime/kalıp `teach` ya da `drills` maddesi; birleşen kalıpta bütün `teach` kimlikleri `ogeler`de */
   ders?: { id: string; oge: string; ogeler?: string[] };
   /**
-   * PM-201 ertesi gün tekrarı: ilk gününden sonra ikinci günde ilk kez sorulan kartın tercih edilen yolu (tanıma ya da kısa üretim)
-   * ve örnek cümlesi (`examples` sırası; dünkü tanıtım cümlesi değil). Yalnız `tekrar` adımında; yoksa soru vadesi gelen yoldan.
+   * Her `tekrar` adımının sorusu planlayıcıdan (#353 P0-1/P1-1/P1-2, PM 7269990410 md. 1–2): yol, soru türü, boşluk sorusunda kapıdan
+   * geçen biçimler (`forms` dizini) ve cevap kartında gösterilebilecek örnekler (`examples` dizini; gösterim kapısından geçen VE daha
+   * önce gösterilmemiş; boşsa cevap kartında örnek yok). `yedek`: dinle-anlam şıkları ekranda kurulamazsa sorulan tanıma türü.
+   * `kota`: PM-201 ertesi gün tekrarı (dünün kartı; yol planın tercihi).
    */
-  tekrar?: { yol: "passive" | "active"; ornek: number };
+  tekrar?: AdimTekrar;
+}
+export interface AdimTekrar {
+  yol: "passive" | "active"; tip: QType; ornekler: number[]; bicimler?: number[]; yedek?: QType; kota?: true;
 }
 /** gün sonu "kendini dene" maddeleri dersin değil günün sınavından gelir (`Adim.ders.id`) */
 export const GUN_SINAVI = "gun_sinavi";
@@ -138,6 +144,11 @@ export interface PlanGirdi {
   dilNoktalari?: ReadonlyMap<string, { h_tr: string }>;
   /** PM-148 serbest konuşma bayrağı (`policy.serbest_konus.acik`; PM-135 ek 14): açıksa günün maddeleri gün sonunun başına */
   serbestKonus?: boolean;
+  /**
+   * #353 P1-2 (H4 §4 döngüsüzlük): önceki günlerin planlarında gösterilmiş cümleler (`planCumleleri`). Tekrar adımının boşluk
+   * cümlesi ve cevap kartındaki örnek bunlardan biri olamaz (kartın gösterim sayacı `exSeen` ile birlikte).
+   */
+  gosterilen?: ReadonlySet<string>;
 }
 
 /** Dil noktası kimliği mi (`gr:` / `dn:`; tam temel ders `r0:` değil) */
@@ -178,8 +189,8 @@ interface Aday {
   bekle?: ReadonlySet<string>;
   /** dersin görevi gibi ek koşul */
   kosul?: () => boolean;
-  /** PM-201: ertesi gün tekrarının yolu ve örneği */
-  tekrar?: Adim["tekrar"];
+  /** PM-201: ertesi gün tekrarında planın tercih ettiği yol */
+  tercih?: "passive" | "active";
 }
 
 interface DilOgesi { a: Aday; ders: string; drill: boolean }
@@ -210,6 +221,10 @@ class Planlayici {
   /** günün tekrar adımı sayacı ve tavanı (`ertesi_gun.tekrar_dk_max`; PEDAGOGY §1) */
   private tekrarSay = 0;
   private tekrarTavan = Infinity;
+  /** bugün plana konmuş (gösterilecek) cümleler; önceki günlerinkiyle birlikte döngüsüzlük kümesi (`gosterilmis`) */
+  private readonly bugunGosterilen = new Set<string>();
+  private gosterilmis(de: string): boolean { const k = cumleAnahtar(de); return this.bugunGosterilen.has(k) || !!this.oncekiGosterilen?.has(k); }
+  private readonly oncekiGosterilen: Set<string> | null;
   /** biten dersler: önceki günler + bugün sunulan dil noktaları (durağından sonra tablo biçimleri bilinir; PM-092 md. 1) */
   private readonly biten: Set<string>;
   /**
@@ -233,6 +248,7 @@ class Planlayici {
     this.yeni = new Set([...g.gun.yeni_kartlar, ...H.flatMap((h) => h.kartlar)].filter((c) => this.lex.has(c)));
     this.tanitilan = new Set(g.oncekiKartlar);
     this.biten = new Set(g.bitenDersler);
+    this.oncekiGosterilen = g.gosterilen ? new Set([...g.gosterilen].map(cumleAnahtar)) : null;
     for (const k of g.oncekiKartlar) for (const w of toks(this.lex.get(k)?.de)) if (!ARTIKEL.has(w)) this.gorulenSozcuk.add(w);
   }
   /** boşluğun cevabındaki her sözcük ekranda gösterilmiş mi (`ek`: henüz yerleşmemiş ama ondan önce gösterilecek tanıtım cümlesi) */
@@ -348,7 +364,8 @@ class Planlayici {
     if (cumle) out.cumle = cumle;
     if (a.satirlar?.length) out.satirlar = a.satirlar;
     if (a.ders) out.ders = a.ders;
-    if (a.tekrar) out.tekrar = a.tekrar;
+    if (a.tur === "tekrar" && a.kartlar[0]) { const t = this.tekrarSec(a.kartlar[0], a.tercih); if (t) out.tekrar = t; }
+    for (const de of [cumle, ...(a.satirlar ?? [])]) if (de) this.bugunGosterilen.add(cumleAnahtar(de));
     this.say(out);
     return out;
   }
@@ -488,7 +505,7 @@ class Planlayici {
    * Sıra vadeli tekrarlarla aynı: en gecikmiş önce, eşitlikte kimlik (belirlenimci). Kotaya giren kart halka tekrarından çıkarılır
    * (aynı gün aynı kart iki kez tekrar edilmez).
    * Yol: iki yolda da ilk gün kanıtı varsa her `uretim_her` karttan biri kısa üretim, öteki tanıma (karışık); tek yolda kanıt varsa o yol.
-   * Örnek: kartın gösterim sayacından (`exSeen`) başlayarak tanıtım cümlesi (`ilk`) olmayan ilk örnek (H4 §4: aynı cümleyle gelmez).
+   * Soru türü, boşluk cümlesi ve cevap kartının örneği yerleşince `tekrarSec`ten (bilgi kapısı + döngüsüzlük).
    */
   private ertesiGun(): Aday[] {
     const eg = this.pol.ertesi_gun;
@@ -510,13 +527,45 @@ class Planlayici {
       const tanima = !!it.firstAt?.passive && availableTypes(l, "passive").length > 0;
       const uretim = it.active.sessions.length > 0 && availableTypes(l, "active").length > 0;
       const yol: "passive" | "active" = tanima && uretim ? (ikiYol++ % eg.uretim_her === eg.uretim_her - 1 ? "active" : "passive") : uretim ? "active" : "passive";
-      const ex = l.examples ?? [];
-      const bas = it.exSeen ?? 0;
-      let ornek = bas;
-      for (let k = 0; k < ex.length; k++) { const i = (bas + k) % ex.length; if (!ex[i]!.ilk) { ornek = i; break; } }
-      return { tur: "tekrar" as const, kartlar: [it.itemId], kaynak: "bahce" as const, tekrar: { yol, ornek },
+      return { tur: "tekrar" as const, kartlar: [it.itemId], kaynak: "bahce" as const, tercih: yol,
         neden: `${l.de}: ilk gördüğün günden sonra bir kez daha ${yol === "active" ? "kendin söyle" : "tanı"}; iki ayrı günde hatırlamak kalıcılaştırır` };
     });
+  }
+
+  /**
+   * #353 P0-1 + P1-1 + P1-2 (PM 7269990410 md. 1–2): tekrar adımının sorusu, adım yerleştiği anki K(t) ile. Halkadaki görevlerle aynı kapı:
+   *  - boşluk / ayrılan fiil cümlesi görev kapısından geçer (bilinmeyen ≤ `gorev_bilinmeyen_max`, cevabın sözcükleri hariç), cevabı
+   *    gösterilmiş (kartta ya da ekranda görülen sözcük), bugünün tanıtılmamış kartını kullanmıyor ve daha önce gösterilmemiş;
+   *    geçen biçim yoksa üretim cümlesiz TR→DE (`tekrarSorusu`)
+   *  - eşdizim sorusunun eşdizimi gösterim kapısından geçer, yoksa başka tanıma türü
+   *  - cevap kartındaki örnek: kartın gösterim sayacından (`exSeen`; Bahçe'de gösterilenler) sonraki, önceki günlerin planlarında ve
+   *    bugün gösterilmemiş, gösterim kapısından geçen örnekler (≤ `gosterim_bilinmeyen_max`); hiçbiri yoksa örneksiz
+   * Tür seçimi kartın kendi tohumuyla (planın öteki rastgele seçimleri değişmez); vadeli tekrarda yol vadesi gelen yoldur.
+   */
+  private tekrarSec(c: string, tercih?: "passive" | "active"): AdimTekrar | undefined {
+    const l = this.lex.get(c); if (!l) return undefined;
+    const it = this.g.items.get(c);
+    const temiz = (de: string) => !this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip) && !this.gosterilmis(de);
+    const kapi: TekrarKapisi = {
+      bicim: (l2, _t, fi) => {
+        const f = l2.forms[fi]; if (!f) return false;
+        const de = boslukDoldur(f.de, f.answer); if (!de) return false;
+        const cevap = toks(f.answer.replace(/…/g, " "));
+        return temiz(de) && cevapGosterildi(l2, f.answer, this.gorulenSozcuk) && this.gorevGecer(de, cevap);
+      },
+      esdizim: (de) => !this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip) && this.gosterimGecer(de)
+    };
+    const r = rng(`${this.g.tohum}:tekrar:${c}`);
+    const q = tekrarSorusu(l, it, this.g.simdi, r, { kapi, ...(tercih ? { tercih } : {}) });
+    if (!q) return undefined;
+    const yedek = q.tip === "listen_meaning" ? tekrarSorusu(l, it, this.g.simdi, r, { kapi, tercih: "passive", anlamYok: true })?.tip : undefined;
+    const bicimDe = q.bicimler?.length ? boslukDoldur(l.forms[q.bicimler[0]!]!.de, l.forms[q.bicimler[0]!]!.answer) : null;
+    const bas = it?.exSeen ?? 0;
+    const ornekler = l.examples.map((e, i) => ({ e, i })).filter(({ e, i }) => i >= bas && temiz(e.de) && this.gosterimGecer(e.de)
+      && (!bicimDe || cumleAnahtar(bicimDe) !== cumleAnahtar(e.de))).map(({ i }) => i);
+    if (bicimDe) this.bugunGosterilen.add(cumleAnahtar(bicimDe));
+    if (ornekler.length) this.bugunGosterilen.add(cumleAnahtar(l.examples[ornekler[0]!]!.de));
+    return { yol: q.yol, tip: q.tip, ornekler, ...(q.bicimler ? { bicimler: q.bicimler } : {}), ...(yedek ? { yedek } : {}), ...(tercih ? { kota: true as const } : {}) };
   }
 
   // ---------- halka ----------
@@ -854,6 +903,25 @@ function tamEsles(tt: readonly string[], kp: readonly string[]): boolean {
     return j < tt.length && tt[j] === kp[i] && es(j + 1, i + 1);
   };
   return es(0, 0);
+}
+/** döngüsüzlük karşılaştırması: yazım farkı (büyük harf, noktalama) aynı cümleyi ayrı saymasın */
+const cumleAnahtar = (de: string) => toks(de).join(" ");
+/**
+ * #353 P1-2: bir günün planında gösterilen cümleler (adımların `cumle`/`satirlar`ı; tekrar adımında sorulan boşluk cümlesi ve cevap
+ * kartının örneği). Sonraki günlerin planlayıcısına `PlanGirdi.gosterilen` olarak verilir.
+ */
+export function planCumleleri(p: GunPlani, lex: ReadonlyMap<string, Lexeme>): string[] {
+  const out: string[] = [];
+  for (const d of p.duraklar) for (const a of d.adimlar) {
+    if (a.cumle) out.push(a.cumle);
+    out.push(...(a.satirlar ?? []));
+    const l = a.tekrar && lex.get(a.kartlar[0]!);
+    if (!l || !a.tekrar) continue;
+    const fi = a.tekrar.bicimler?.[0]; const f = fi !== undefined ? l.forms[fi] : undefined;
+    const de = f && boslukDoldur(f.de, f.answer); if (de) out.push(de);
+    const ex = a.tekrar.ornekler?.[0]; if (ex !== undefined && l.examples[ex]) out.push(l.examples[ex]!.de);
+  }
+  return out;
 }
 /** kartın iki yolundan en erken vadesi (ms; vadesiz kart sonsuz) */
 const vadeOf = (it: LearnerItem) => { const d = [it.passive.fsrs?.due, it.active.fsrs?.due].filter((x): x is string => !!x).map((x) => +new Date(x)); return d.length ? Math.min(...d) : Infinity; };

@@ -10,7 +10,7 @@ import { Halka, genelAdlarAyikla, kumeDizini, type LearnerItem } from "@dw/share
 import { loadContent, ROOT } from "../../../content/tools/load.ts";
 import { planGun, politikaHatalari, POLITIKA, type GunPlani, type PlanGirdi } from "./akis.ts";
 import { planBol } from "./durakBol.ts";
-import { tekrarSorusu } from "./tekrarSoru.ts";
+import { pathOf } from "./garden.ts";
 
 const c = loadContent();
 const genel = genelAdlarAyikla(readFileSync(join(ROOT, "docs/v2/reviews/genel-adlar.md"), "utf8"));
@@ -44,7 +44,7 @@ describe("PM-201 planlayıcı: ertesi gün kotası", () => {
     else if (i < 30) items.set(id, kart(id, `2026-12-0${1 + (i % 4)}T00:00:00Z`, ["2026-12-02", "2026-12-03"]));
   });
   const p = planGun(girdi(items))!;
-  const kota = isinma(p).filter((a) => a.tekrar);
+  const kota = isinma(p).filter((a) => a.tekrar?.kota);
 
   it("yalnız tek günlü (bugünden önce) kartlar kotaya girer; iki günlü ve hiç görülmemiş kart girmez", () => {
     expect(new Set(kota.map((a) => a.kartlar[0]))).toEqual(new Set(onceki.slice(0, 20)));
@@ -54,46 +54,57 @@ describe("PM-201 planlayıcı: ertesi gün kotası", () => {
     const vs = isinma(p).map((a) => v(a.kartlar[0]!));
     expect(vs).toEqual([...vs].sort((a, b) => a - b));
     // vadeli (iki günlü) kartlar ısınmada kotalılardan önce: onların vadesi geçmiş
-    expect(isinma(p)[0]!.tekrar).toBeUndefined();
+    expect(isinma(p)[0]!.tekrar?.kota).toBeUndefined();
   });
   it("tanıma + kısa üretim karışık: iki yolda ilk gün kanıtı olanlarda her uretim_her'den biri üretim; yalnız tanıması olan tanıma", () => {
     const iki = kota.filter((a) => items.get(a.kartlar[0]!)!.active.sessions.length > 0);
     expect(iki.filter((a) => a.tekrar!.yol === "active").length).toBe(Math.floor(iki.length / POLITIKA.ertesi_gun.uretim_her));
     for (const a of kota.filter((x) => !items.get(x.kartlar[0]!)!.active.sessions.length)) expect(a.tekrar!.yol).toBe("passive");
-    // soru planın yolundan (vadeden bağımsız: kotalı kart vadeli değil)
-    for (const a of kota) expect(tekrarSorusu(lexMap.get(a.kartlar[0]!)!, items.get(a.kartlar[0]!), simdi, () => 0.5, { tercih: a.tekrar!.yol })!.yol).toBe(a.tekrar!.yol);
+    // soru planın yolundan (vadeden bağımsız: kotalı kart vadeli değil); planın seçtiği tür o yolun türü
+    for (const a of kota) expect(pathOf(a.tekrar!.tip)).toBe(a.tekrar!.yol);
   });
-  it("örnek cümle tanıtım cümlesi (`ilk`) değil; kartın gösterim sayacından başlar", () => {
-    for (const a of kota) { const l = lexMap.get(a.kartlar[0]!)!; if (l.examples.some((e) => !e.ilk)) expect(l.examples[a.tekrar!.ornek]!.ilk).toBeFalsy(); }
-    const id = onceki[0]!, l = lexMap.get(id)!;
-    const ileri = new Map(items); ileri.set(id, { ...items.get(id)!, exSeen: l.examples.length - 1 });
-    const a = isinma(planGun(girdi(ileri))!).find((x) => x.kartlar[0] === id)!;
-    const beklenen = [...Array(l.examples.length).keys()].map((k) => (l.examples.length - 1 + k) % l.examples.length).find((i) => !l.examples[i]!.ilk);
-    expect(a.tekrar!.ornek).toBe(beklenen);
+  it("#353 P1-2: cevap kartının örnekleri gösterim sayacından (exSeen) sonra ve önceki planlarda gösterilmemiş; hiçbiri yoksa örneksiz", () => {
+    // gerçek içerikte `ilk` bayrağı yok: döngüsüzlük `exSeen` ve plan geçmişinden bilinir (kendini doğrulayan koşul yok)
+    expect(c.lexemes.some((l) => l.examples.some((e) => e.ilk))).toBe(false);
+    for (const a of kota) for (const i of a.tekrar!.ornekler) expect(i).toBeGreaterThanOrEqual(items.get(a.kartlar[0]!)!.exSeen ?? 0);
+    const a0 = kota.find((a) => a.tekrar!.ornekler.length >= 2)!;
+    expect(a0).toBeDefined();
+    const id = a0.kartlar[0]!, l = lexMap.get(id)!, ilk = a0.tekrar!.ornekler[0]!;
+    // (a) sayaç ilerleyince önceki örnekler bir daha seçilmez
+    const ileri = new Map(items); ileri.set(id, { ...items.get(id)!, exSeen: ilk + 1 });
+    const b = isinma(planGun(girdi(ileri))!).find((x) => x.kartlar[0] === id)!;
+    expect(b.tekrar!.ornekler).not.toContain(ilk);
+    expect(b.tekrar!.ornekler.every((i) => i > ilk)).toBe(true);
+    // (b) önceki bir günün planında gösterilmiş cümle (yazım farkıyla da) seçilmez
+    const g = isinma(planGun(girdi(items, { gosterilen: new Set([l.examples[ilk]!.de.toUpperCase()]) }))!).find((x) => x.kartlar[0] === id)!;
+    expect(g.tekrar!.ornekler).not.toContain(ilk);
+    // (c) bütün örnekler gösterilmişse cevap kartında örnek yok
+    const hepsi = new Map(items); hepsi.set(id, { ...items.get(id)!, exSeen: l.examples.length });
+    expect(isinma(planGun(girdi(hepsi))!).find((x) => x.kartlar[0] === id)!.tekrar!.ornekler).toEqual([]);
   });
   it("kotalı kart gün içinde ikinci tekrar adımı almaz; bugün görülmüş kart kotaya girmez", () => {
     const k = tekrarlar(p).map((a) => a.kartlar[0]);
     expect(new Set(k).size).toBe(k.length);
     const bugun = new Map(items); bugun.set(onceki[0]!, kart(onceki[0]!, "2026-12-09T00:00:00Z", "2026-12-05"));
-    expect(isinma(planGun(girdi(bugun))!).some((a) => a.kartlar[0] === onceki[0] && a.tekrar)).toBe(false);
+    expect(isinma(planGun(girdi(bugun))!).some((a) => a.kartlar[0] === onceki[0] && a.tekrar?.kota)).toBe(false);
   });
   it("kota ek_dk_max ile sınırlı; taşan kart nedene yazılır; Isınma parçaları ≤ durak_madde_max", () => {
     const cok = new Map<string, LearnerItem>();
     onceki.forEach((id, i) => cok.set(id, kart(id, `2026-12-${String(6 + (i % 9)).padStart(2, "0")}T00:00:00Z`, "2026-12-04")));
     const q = planGun(girdi(cok))!;
-    expect(isinma(q).filter((a) => a.tekrar).length).toBe(N);
+    expect(isinma(q).filter((a) => a.tekrar?.kota).length).toBe(N);
     expect(q.neden).toContain(`ertesi gün tekrarı: ${onceki.length - N} kart yarına kaldı (günlük +${POLITIKA.ertesi_gun.ek_dk_max} dk sınırı)`);
     for (const d of planBol(q).duraklar.filter((x) => x.tur === "isinma")) expect(d.adimlar.length).toBeLessThanOrEqual(POLITIKA.durak_madde_max);
     // aynı durumda kapalı plana göre artış ≤ ek_dk_max
     const kapali = planGun(girdi(cok, { politika: { ...POLITIKA, ertesi_gun: { ...POLITIKA.ertesi_gun, acik: false } } }))!;
     expect(q.toplam_dk - kapali.toplam_dk).toBeLessThanOrEqual(POLITIKA.ertesi_gun.ek_dk_max);
-    expect(tekrarlar(kapali).some((a) => a.tekrar)).toBe(false);
+    expect(tekrarlar(kapali).some((a) => a.tekrar?.kota)).toBe(false);
   });
   it("günün tekrar tavanı (tekrar_dk_max): kota önce, vadeli tekrarlar kısılır; belirlenimci", () => {
     const dar = { ...POLITIKA, ertesi_gun: { ...POLITIKA.ertesi_gun, tekrar_dk_max: 5 } };
     const q = planGun(girdi(items, { politika: dar }))!;
     expect(tekrarlar(q).length).toBe(Math.max(kota.length, Math.floor((5 * 60) / POLITIKA.adim_sn.tekrar)));
-    expect(tekrarlar(q).filter((a) => a.tekrar).length).toBe(kota.length);
+    expect(tekrarlar(q).filter((a) => a.tekrar?.kota).length).toBe(kota.length);
     expect(JSON.stringify(planGun(girdi(items))!)).toBe(JSON.stringify(p));
   });
   it("bozuk ertesi_gun politikası girişte reddedilir", () => {
@@ -110,7 +121,7 @@ describe("PM-201 döngüsüzlük izi: akış kanıtı kartın son soru türünü
     const adim = (tur: "article" | "tekrar", ek = {}) => ({ id: `x:${tur}`, tur, kip: "gor" as const, kartlar: [id], kaynak: "halka" as const, sn: 10, neden: "", ...ek });
     akisKanitiYaz({ items: m, sonuclar: [{ adim: "x:article", kart: id, dogru: true }], adim: adim("article"), kartVar: () => true, oturum: "akis:1@1764572400000", simdi });
     expect(m.get(id)!.lastQ).toBe("article");
-    akisKanitiYaz({ items: m, sonuclar: [{ adim: "x:tekrar", kart: id, dogru: true, yol: "passive", tip: "listen_meaning" }], adim: adim("tekrar", { tekrar: { yol: "passive", ornek: 2 } }), kartVar: () => true, oturum: "akis:2@1764658800000", simdi });
+    akisKanitiYaz({ items: m, sonuclar: [{ adim: "x:tekrar", kart: id, dogru: true, yol: "passive", tip: "listen_meaning" }], adim: adim("tekrar", { tekrar: { yol: "passive", tip: "listen_meaning", ornekler: [2] } }), kartVar: () => true, oturum: "akis:2@1764658800000", simdi });
     expect(m.get(id)!.lastQ).toBe("listen_meaning");
     expect(m.get(id)!.exSeen).toBe(3);
     akisKanitiYaz({ items: m, sonuclar: [{ adim: "x:article", kart: id, dogru: false, kanit: false }], adim: adim("article"), kartVar: () => true, oturum: "akis:2@1764658800000", simdi });

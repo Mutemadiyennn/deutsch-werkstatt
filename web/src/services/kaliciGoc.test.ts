@@ -1,9 +1,9 @@
-/** PM-201 md. 4: yanlış `durable` işaretlerinin sürümlü, tek seferlik göçü — eski (#352 öncesi) kayıtla */
+/** #352 inceleme takip notu (7267606202), PM-201 PR'ında: yanlış `durable` işaretlerinin sürümlü, tek seferlik göçü — eski (#352 öncesi) kayıtla */
 import { describe, it, expect, beforeEach } from "vitest";
 import type { LearnerItem } from "@dw/shared";
 import { DwDB, useDb, putItems, getItem, getMeta, setMeta } from "../data/db.ts";
-import { KALICI_GOC_ANAHTARI, KALICI_GOC_SURUM, kaliciDuzelt, kaliciKanitli } from "../core/kaliciGoc.ts";
-import { review } from "../core/srs.ts";
+import { KALICI_GOC_ANAHTARI, KALICI_GOC_SURUM, kaliciDuzelt, kaliciKanitliKart as kaliciKanitli } from "../core/kaliciGoc.ts";
+import { review, kaliciKanitli as kural } from "../core/srs.ts";
 import { kaliciGocUygula } from "./kaliciGoc.ts";
 
 let n = 0;
@@ -24,7 +24,7 @@ const gercek = (id: string): LearnerItem => {
   return it;
 };
 
-describe("PM-201 md. 4: yanlış durable göçü", () => {
+describe("#352 takip (PM-201 PR'ında): yanlış durable göçü", () => {
   it("kural srs.review ile aynı: yalnız gerçek ms damgalı iki oturum ≥ 3 sa", () => {
     expect(kaliciKanitli(eski("lx:a"))).toBe(false);
     expect(gercek("lx:b").durable).toBe(true);
@@ -33,12 +33,21 @@ describe("PM-201 md. 4: yanlış durable göçü", () => {
     let it = review(undefined, { itemId: "lx:c", path: "active", outcome: "correct", session: `s@${G(0).getTime()}` }, G(0));
     it = review(it, { itemId: "lx:c", path: "active", outcome: "correct", session: `s@${G(0, 10).getTime()}` }, G(0, 10));
     expect(kaliciKanitli({ ...it, durable: true })).toBe(false);
+    // #353 P2-2: kural tek yerde; göç srs'in fonksiyonunu kullanır, review de aynı fonksiyonla işaretler
+    for (const k of [eski("lx:a"), gercek("lx:b"), it]) expect(kaliciKanitli(k)).toBe(kural(k.active.sessions));
+    expect(kural("x")).toBe(false); expect(kural([null, 5])).toBe(false);
   });
 
-  it("kaliciDuzelt: yalnız durable + kanıtsız kart değişir; değişen yalnız durable ve inBank", () => {
+  it("kaliciDuzelt: yalnız durable + kanıtsız kart değişir; değişen yalnız durable ve inBank; bankaya yalnız yanlışı olan kart döner (#353 P2-1)", () => {
     const e = eski("lx:a");
-    const y = kaliciDuzelt(e)!;
-    expect(y).toEqual({ ...e, durable: false, inBank: true });
+    expect(e.gaps).toEqual([]);
+    // hiç yanlışı olmayan kart bankaya girmez (srs.review inBank'ı yalnız yanlışta açar)
+    expect(kaliciDuzelt(e)).toEqual({ ...e, durable: false, inBank: false });
+    // yanlışı olan kart bankaya döner; zaten bankadaki kart bankada kalır
+    const yanlisli = review(e, { itemId: "lx:a", kind: "lexeme", path: "passive", outcome: "wrong", session: `garden@${G(2).getTime()}` }, G(2));
+    const y = kaliciDuzelt({ ...yanlisli, durable: true, inBank: false })!;
+    expect(y).toEqual({ ...yanlisli, durable: false, inBank: true });
+    expect(kaliciDuzelt({ ...e, inBank: true })).toEqual({ ...e, durable: false, inBank: true });
     expect(kaliciDuzelt(gercek("lx:b"))).toBeNull();
     expect(kaliciDuzelt({ ...e, durable: false })).toBeNull();
     for (const b of [undefined, null, 3, "x", {}, { durable: true }, { durable: true, active: { sessions: "x" } }, { durable: true, active: { sessions: [null, 5] } }]) {
@@ -47,7 +56,7 @@ describe("PM-201 md. 4: yanlış durable göçü", () => {
     }
   });
 
-  it("eski kayıtla: yanlış işaret kalkar ve kart bankaya döner; gerçek kalıcı kart, puan, seri ve tamamlanan duraklar değişmez; bir kez çalışır", async () => {
+  it("eski kayıtla: yanlış işaret kalkar (yanlışı yoksa bankaya girmez); gerçek kalıcı kart, puan, seri ve tamamlanan duraklar değişmez; bir kez çalışır", async () => {
     const A = eski("lx:A"), B = gercek("lx:B"), C = { ...eski("lx:C"), durable: false, inBank: false };
     await putItems([A, B, C]);
     const xp = { toplam: 120, gunler: { "2026-11-02": 40 } }, seri = { n: 3, son: "2026-11-03" };
@@ -55,7 +64,7 @@ describe("PM-201 md. 4: yanlış durable göçü", () => {
     await setMeta("xp", xp); await setMeta("seri", seri); await setMeta("akis:3", akis); await setMeta("ilerleme:m1:gun:2", { bitti: true });
     const r = await kaliciGocUygula(G(10));
     expect(r).toEqual({ uygulandi: true, kart: 1 });
-    expect(await getItem("lx:A")).toEqual({ ...A, durable: false, inBank: true });
+    expect(await getItem("lx:A")).toEqual({ ...A, durable: false, inBank: false });
     expect(await getItem("lx:B")).toEqual(B);
     expect(await getItem("lx:C")).toEqual(C);
     expect(await getMeta("xp")).toEqual(xp);

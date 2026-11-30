@@ -6,11 +6,14 @@ cevabından yazılır. İskelet kart ("Sıradaki adım / Devam et") hiçbir tür
   - ilk `tekrar` adımı yanlış cevaplanır → kartın kaydına "wrong" yazılır (kanıt öğrencinin cevabı; sahte "doğru" yok)
   - ikinci `tekrar` adımı doğru cevaplanır → "correct"
   - bilinmeyen türde bir adım (kayda elle konur) iskelete düşer; "Devam et" kart kaydına hiçbir şey yazmaz
-python3 tests/e2e/v2_akis_tekrar.py [--browser webkit] [--device "iPhone 15"]
+  - #353 P0-1/P1-1: cevap kartındaki örnek yalnız planın kapıdan geçirdiği örneklerden (`tekrar.ornekler`; boşsa örnek yok), soru türü
+    planın türü (`tekrar.tip`)
+  - #353 P2-7 (PM-192 md. 3): parçalara bölünmüş Isınma'nın her parçasından sonra durak sonu ekranı ("Isınma 1/3 tamam")
+python3 tests/e2e/v2_akis_tekrar.py [--browser webkit] [--device "iPhone 15"] [--scheme dark] [--shots DIR]
 """
 from playwright.sync_api import sync_playwright
 import re
-from common import serve, launch, new_page, login_onboard, check, finish, content_file
+from common import serve, launch, new_page, login_onboard, check, finish, content_file, shot, arg
 from ogrenci_devam import tohumla
 
 PORT = 4251
@@ -49,22 +52,32 @@ def yazili_dogru_bilinir(pg):
     return not pg.locator("[data-test=gap-cumle]").count() and not pg.locator("[data-test=akis] [data-test=foto-soru-baslik]").count()
 
 
+ORNEK = []   # cevap kartında görülen örnek cümle (yoksa None), adım sırasıyla
+
+
+def ornek_oku(pg):
+    pg.wait_for_selector("[data-test=after-card]", timeout=5000)
+    e = pg.locator("[data-test=after-card] [data-test=after-ex]")
+    ORNEK.append(e.inner_text().strip() if e.count() else None)
+
+
 def cevapla(pg, dogru, kart=None):
     """Bahçe soru bileşeni: şık (e2e derlemesinde doğru şık data-right) ya da yazma alanı"""
     if pg.locator("[data-test=akis-yazarak]").count(): pg.click("[data-test=akis-yazarak]"); pg.wait_for_timeout(100)
     if pg.locator("[data-test=akis] button.opt[data-right]").count():
         pg.click("[data-test=akis] button.opt[data-right]" if dogru else "[data-test=akis] button.opt:not([data-right])")
-        pg.wait_for_timeout(150); pg.locator(".actionbar .btn.primary").first.click(); return "şık"
+        pg.wait_for_timeout(150); ornek_oku(pg); pg.locator(".actionbar .btn.primary").first.click(); return "şık"
     if pg.locator("[data-test=answer]").count():
         pg.fill("[data-test=answer]", tr_de_cevap(kart) if dogru else "xyzq"); pg.click("[data-test=submit]")
-        pg.wait_for_selector("[data-test=next]", timeout=5000); pg.click("[data-test=next]"); return "yazı"
+        pg.wait_for_selector("[data-test=next]", timeout=5000); ornek_oku(pg); pg.click("[data-test=next]"); return "yazı"
     return None
 
 
 def main():
     serve(PORT); base = f"http://127.0.0.1:{PORT}/"
     with sync_playwright() as p:
-        b, ctx = launch(p); pg = new_page(ctx)
+        sema = arg("--scheme") or "light"
+        b, ctx = launch(p, color_scheme=sema); pg = new_page(ctx)
         login_onboard(pg, PORT); pg.wait_for_selector("[data-tab=today]")
         pg.evaluate("() => sessionStorage.setItem('e2e-akis-gunler', '\"hepsi\"')")
         tohumla(pg, 2, 0)
@@ -75,10 +88,24 @@ def main():
         ilk = k["plan"]["duraklar"][k["durak"]]["adimlar"][k["adim"]] if k["plan"]["duraklar"][k["durak"]]["adimlar"] else None
         check(bool(ilk) and ilk["tur"] == "tekrar", f"akış ısınmanın tekrar adımıyla açılıyor ({ilk and ilk['tur']})")
         bos, sorulu, sonuc, denetlenen = 0, 0, [], {"yanlis": False, "dogru": False}
-        for n in range(len(tekrarlar)):
+        isinma_parca = [d for d in k["plan"]["duraklar"] if d["tur"] == "isinma"]
+        sonlar, adimlar_sirali = [], []
+        for n in range(len(tekrarlar) + len(isinma_parca)):
+            if pg.locator("[data-test=halka-sonu]").count():
+                bas = pg.inner_text("[data-test=halka-sonu-baslik]"); sonlar.append(bas)
+                if len(sonlar) == 1:
+                    satir = pg.locator("[data-test=halka-sonu-liste] [data-kart]").count()
+                    check(satir > 0 and pg.locator("[data-test=halka-sonu-sonraki]").count() == 1, f"ısınma parça sonu: tekrar edilen kartlar ({satir}) ve sıradaki durak")
+                    shot(pg, f"isinma-parca-sonu-{'acik' if sema == 'light' else 'koyu'}", full=False)
+                pg.click("[data-test=halka-sonu-devam]"); pg.wait_for_selector("[data-test=akis]", timeout=8000); continue
             if pg.get_attribute("[data-test=akis]", "data-tur") != "tekrar": break
             aid = pg.get_attribute("[data-test=akis]", "data-adim")
             kart = next(a["kartlar"][0] for a in tekrarlar if a["id"] == aid)
+            adimlar_sirali.append(next(a for a in tekrarlar if a["id"] == aid))
+            if pg.locator("[data-test^=gq-]").count():
+                tur = (pg.get_attribute("[data-test^=gq-]", "data-test") or "")[3:]
+                sp = adimlar_sirali[-1].get("tekrar") or {}
+                check(tur == sp.get("tip") or (sp.get("tip") == "listen_meaning" and tur == sp.get("yedek")), f"tekrar {n + 1}: soru türü planın türü ({tur} / {sp.get('tip')})")
             once = pg.evaluate(KART, kart)
             if pg.locator("[data-test=akis-yer-tutucu]").count():
                 bos += 1
@@ -88,8 +115,9 @@ def main():
                 sorulu += 1
                 sik = pg.locator("[data-test=akis] button.opt[data-right]").count() > 0
                 # ilk soru yanlış; doğru cevabı testte bilinen ilk sonraki soru doğru cevaplanır (yanlışlar halkada geri gelmez: ısınma halka değil)
-                dogru = denetlenen["yanlis"] and not denetlenen["dogru"] and (sik or yazili_dogru_bilinir(pg))
-                denetle = not denetlenen["yanlis"] or dogru
+                # (denetimden sonra da doğrusu bilinen sorular doğru cevaplanır: ısınma parça sonu dolu noktalarla görünsün)
+                dogru = denetlenen["yanlis"] and (sik or yazili_dogru_bilinir(pg))
+                denetle = not denetlenen["yanlis"] or (dogru and not denetlenen["dogru"])
                 yol = cevapla(pg, dogru, kart)
                 if n < 2: check(yol is not None, f"tekrar {n + 1}: Bahçe soru bileşeni (şık ya da yazma) var ({yol})")
                 if yol is None: break
@@ -103,6 +131,17 @@ def main():
                       f"tekrar {n + 1}: kart kaydı öğrencinin cevabından ({'doğru' if beklenen else 'yanlış'}; n {n0}→{n1}, ok {ok0}→{ok1}, {g})")
                 sonuc.append((kart, ok1 - ok0))
         check(bos == 0, f"tekrar adımlarında boş iskelet kart yok ({bos} boş, {sorulu} sorulu)")
+        # #353 P1-1/P1-2: cevap kartındaki örnek yalnız planın kapıdan geçirdiği örneklerden; planda örnek yoksa kartta örnek yok
+        uyan, ornekyok = 0, 0
+        for a, ex in zip(adimlar_sirali, ORNEK):
+            izin = [LEX[a["kartlar"][0]]["examples"][i]["de"] for i in (a.get("tekrar") or {}).get("ornekler", [])]
+            if ex is None: ornekyok += 1; continue
+            if "{" in "".join(izin) or ex in izin: uyan += 1
+            else: check(False, f"cevap kartındaki örnek planın kapıdan geçirdiği örneklerden değil ({a['kartlar'][0]}: {ex!r} ∉ {izin})")
+        bos_plan = sum(1 for a, ex in zip(adimlar_sirali, ORNEK) if not (a.get("tekrar") or {}).get("ornekler"))
+        check(len(ORNEK) > 0 and ornekyok == bos_plan, f"cevap kartı örneği planla uyumlu ({uyan} kapılı örnek, {ornekyok} örneksiz; planda örneksiz {bos_plan})")
+        if len(isinma_parca) > 1:
+            check(len(sonlar) >= 1 and all(s.startswith("Isınma") for s in sonlar), f"ısınma parçaları arasında durak sonu ekranı ({sonlar}; {len(isinma_parca)} parça)")
         check(denetlenen["yanlis"] and denetlenen["dogru"], f"yanlış ve doğru cevabın ikisi de kart kaydında denetlendi ({denetlenen})")
         # bilinmeyen tür: iskelet kanıt yazmaz
         pg.goto(base + "#/today"); pg.wait_for_timeout(300)

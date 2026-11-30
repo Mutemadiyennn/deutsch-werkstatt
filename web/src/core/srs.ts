@@ -16,6 +16,16 @@ export const DURABLE_GAP_MS = 3 * 3600_000;
  */
 export const oturumAni = (s: string): number | null => { const m = /@(\d{12,})$/.exec(s); return m ? Number(m[1]) : null; };
 
+/**
+ * Kalıcılık kuralı — TEK yer (`review` ve `core/kaliciGoc.ts` göçü; #353 P2-2): üretim yolunun doğru oturumlarından gerçek ms
+ * damgalıları (`oturumAni`) en az iki ve ilk ile son arası ≥ `DURABLE_GAP_MS`. Bozuk girdi (dizi değil, metin olmayan öğe) yetmez sayılır.
+ */
+export function kaliciKanitli(sessions: unknown): boolean {
+  const t = (Array.isArray(sessions) ? sessions : []).filter((s): s is string => typeof s === "string")
+    .map(oturumAni).filter((x): x is number => x !== null).sort((a, b) => a - b);
+  return t.length >= 2 && t[t.length - 1]! - t[0]! >= DURABLE_GAP_MS;
+}
+
 const toState = (c: Card): FsrsState => ({ due: c.due.toISOString(), stability: c.stability, difficulty: c.difficulty, scheduled_days: c.scheduled_days, reps: c.reps, lapses: c.lapses, learning_steps: c.learning_steps, state: c.state, ...(c.last_review ? { last_review: new Date(c.last_review).toISOString() } : {}) });
 const toCard = (s: FsrsState): Card => ({ ...s, due: new Date(s.due), last_review: s.last_review ? new Date(s.last_review) : undefined } as unknown as Card);
 
@@ -53,8 +63,7 @@ export function review(prev: LearnerItem | undefined, r: Review, now = new Date(
   if (r.path === "active" && r.outcome === "correct") {
     const a = it.active;
     if (!a.sessions.includes(r.session)) a.sessions.push(r.session);
-    const times = a.sessions.map(oturumAni).filter((t): t is number => t !== null).sort((x, y) => x - y);
-    if (times.length >= 2 && times[times.length - 1]! - times[0]! >= DURABLE_GAP_MS) it.durable = true;
+    if (kaliciKanitli(a.sessions)) it.durable = true;
   }
   // bankadan çıkış: aktif yolda kalıcı olunca ya da son 2 değerlendirme doğruysa
   if (it.inBank && it.durable) it.inBank = false;
