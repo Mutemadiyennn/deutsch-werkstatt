@@ -973,3 +973,93 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 /* PM "Bu haftayı biliyorum" kısa yolu: küçük ikincil bağlantı (birincil eylem BAŞLA kalır) */
 .kisayol-satir { margin: 0; text-align: center; }
 .kisayol-bag { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Aşama A tasarım temeli (A0; PM-198, D-131; hedef docs/v2/design/TARGET4) ----------
+   Yalnız ekleme: var olan değişkenlerin değeri değişmez. Yeni adlar kökte. Adı eskiyle aynı olup taslakta değeri değişen
+   belirteçler (hafta 1–4, ok/bad/warn, zemin, çizgi, mavi yüzey) yalnız `.ds` kapsamında: yeni bileşenler (ui/tasarim/) kökünde
+   `.ds` taşır, eski ekranlar etkilenmez; aileler A1… ile geçtikçe kapsam genişler. Hafta tonu: `.ds[data-hafta="1..8"]`
+   ya da `.ds` içindeki öğe; kökte hafta 1; `--ton`, `--ton-acik` (zemin), `--ton-ink` (açık zeminde yazı). Değerler taslağın AA denetiminden. */
+:root {
+  --y-dev: 30px; --y-bas: 22px; --y-govde: 17px; --y-kucuk: 15px; --y-not: 13px;
+  --r-kucuk: 12px; --r-orta: 18px; --r-tam: 999px;
+  --golge-1: 0 1px 2px rgba(16,28,48,.06), 0 2px 8px rgba(16,28,48,.06);
+  --golge-2: 0 1px 2px rgba(16,28,48,.05), 0 8px 24px rgba(16,28,48,.10);
+  --golge-pul: 0 5px 0 rgba(0,0,0,.18);
+  --dugme: #1C6FD6; --himmel-alt: #1257AE;
+  --gri: #C9D2DF; --gri-ink: #5C6B80; --gri-zemin: #E9EDF3;
+  --ok-ink: #1F7A52; --ok-alt: #1C6E49; --bad-ink: #B4322B; --bad-alt: #A52A24;
+  --altin: #F2B705; --altin-ink: #7A5A00; --altin-soft: #FFF5D1; --altin-alt: #C99300;
+  --kehribar: #D9822B; --kehribar-ink: #8F4F12; --kehribar-soft: #FCEEDF; --kehribar-alt: #A9611B; --kehribar-yazi: #2A1400;
+  --brezel-koyu: #7A4614;
+  --hafta-1-ink: #0F6142; --hafta-2-ink: #92232E; --hafta-3-ink: #1B4FA6; --hafta-4-ink: #5F35A8;
+  --hafta-5: #B05A14; --hafta-5-acik: #F8E9DA; --hafta-5-ink: #8C460C;
+  --hafta-6: #0E7A8A; --hafta-6-acik: #DDF1F3; --hafta-6-ink: #0A5F6C;
+  --hafta-7: #B0306F; --hafta-7-acik: #F9E3EE; --hafta-7-ink: #8E2158;
+  --hafta-8: #5E6E12; --hafta-8-acik: #EDF1D9; --hafta-8-ink: #4A570C;
+  --ton: #157F55; --ton-acik: #E1F3EA; --ton-ink: #0F6142;
+}
+.ds {
+  --papier: #F6F7FB; --line: #E3E8F1; --soft: #EEF2F8;
+  --ok: #2F9E6B; --ok-soft: #E2F4EA; --bad: #D6453D; --bad-soft: #FCE9E7; --warn: #9A5B00; --warn-soft: #FFF3DC;
+  --hafta-1: #157F55; --hafta-1-acik: #E1F3EA; --hafta-2: #B4343F; --hafta-2-acik: #FBE6E8;
+  --hafta-3: #2563C9; --hafta-3-acik: #E3ECFB; --hafta-4: #7A4CC9; --hafta-4-acik: #EEE6FA;
+  --muted: var(--tinte-2); --paper: var(--papier);
+}
+:root[data-theme="dark"] {
+  --golge-1: 0 1px 0 rgba(255,255,255,.04) inset, 0 2px 8px rgba(0,0,0,.3);
+  --golge-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.4);
+  --golge-pul: 0 5px 0 rgba(0,0,0,.45);
+  --dugme: #2B6CD0; --himmel-alt: #1B4C9A;
+  --gri: #34425C; --gri-ink: #8D9BB1; --gri-zemin: #1D2940;
+  --ok-ink: #6FD9A6; --ok-alt: #1F7A52; --bad-ink: #FF9C94; --bad-alt: #A9322B;
+  --altin: #F5C534; --altin-ink: #FFD866; --altin-soft: #3A2F0C; --altin-alt: #B48600;
+  --kehribar: #E89540; --kehribar-ink: #FFB46B; --kehribar-soft: #3A2612; --kehribar-alt: #A9611B;
+  --brezel-koyu: #5A3410;
+  --hafta-1-ink: #6ED3A4; --hafta-2-ink: #FF9AA3; --hafta-3-ink: #8DB6FA; --hafta-4-ink: #C3A6F5;
+  --hafta-5: #A8581A; --hafta-5-acik: #36230F; --hafta-5-ink: #F2B072;
+  --hafta-6: #0F7A89; --hafta-6-acik: #0D2E33; --hafta-6-ink: #6ED5E2;
+  --hafta-7: #BA3878; --hafta-7-acik: #3A1729; --hafta-7-ink: #F79BC6;
+  --hafta-8: #5F6F14; --hafta-8-acik: #262C0E; --hafta-8-ink: #C9DB6B;
+  --ton: #1A7F55; --ton-acik: #12301F; --ton-ink: #6ED3A4;
+}
+:root[data-theme="dark"] .ds {
+  --himmel-ink: #8DBBF7; --himmel-2: #18294A; --tinte-2: #9EAEC4; --card: #131E33; --line: #22304A; --soft: #1A2640; --papier: #0B1424;
+  --ok: #3FBF85; --ok-soft: #0F3A2A; --bad: #EF6A62; --bad-soft: #3D1D1C; --warn: #FFC566; --warn-soft: #3A2C12;
+  --brezel: #D9964A;
+  --hafta-1: #1A7F55; --hafta-1-acik: #12301F; --hafta-2: #BE3E49; --hafta-2-acik: #3A1A1E;
+  --hafta-3: #2E6BD3; --hafta-3-acik: #16264A; --hafta-4: #8156D0; --hafta-4-acik: #261C42;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --golge-1: 0 1px 0 rgba(255,255,255,.04) inset, 0 2px 8px rgba(0,0,0,.3);
+    --golge-2: 0 1px 0 rgba(255,255,255,.04) inset, 0 8px 24px rgba(0,0,0,.4);
+    --golge-pul: 0 5px 0 rgba(0,0,0,.45);
+    --dugme: #2B6CD0; --himmel-alt: #1B4C9A;
+    --gri: #34425C; --gri-ink: #8D9BB1; --gri-zemin: #1D2940;
+    --ok-ink: #6FD9A6; --ok-alt: #1F7A52; --bad-ink: #FF9C94; --bad-alt: #A9322B;
+    --altin: #F5C534; --altin-ink: #FFD866; --altin-soft: #3A2F0C; --altin-alt: #B48600;
+    --kehribar: #E89540; --kehribar-ink: #FFB46B; --kehribar-soft: #3A2612; --kehribar-alt: #A9611B;
+    --brezel-koyu: #5A3410;
+    --hafta-1-ink: #6ED3A4; --hafta-2-ink: #FF9AA3; --hafta-3-ink: #8DB6FA; --hafta-4-ink: #C3A6F5;
+    --hafta-5: #A8581A; --hafta-5-acik: #36230F; --hafta-5-ink: #F2B072;
+    --hafta-6: #0F7A89; --hafta-6-acik: #0D2E33; --hafta-6-ink: #6ED5E2;
+    --hafta-7: #BA3878; --hafta-7-acik: #3A1729; --hafta-7-ink: #F79BC6;
+    --hafta-8: #5F6F14; --hafta-8-acik: #262C0E; --hafta-8-ink: #C9DB6B;
+  --ton: #1A7F55; --ton-acik: #12301F; --ton-ink: #6ED3A4;
+  }
+  :root:not([data-theme="light"]) .ds {
+    --himmel-ink: #8DBBF7; --himmel-2: #18294A; --tinte-2: #9EAEC4; --card: #131E33; --line: #22304A; --soft: #1A2640; --papier: #0B1424;
+    --ok: #3FBF85; --ok-soft: #0F3A2A; --bad: #EF6A62; --bad-soft: #3D1D1C; --warn: #FFC566; --warn-soft: #3A2C12;
+    --brezel: #D9964A;
+    --hafta-1: #1A7F55; --hafta-1-acik: #12301F; --hafta-2: #BE3E49; --hafta-2-acik: #3A1A1E;
+    --hafta-3: #2E6BD3; --hafta-3-acik: #16264A; --hafta-4: #8156D0; --hafta-4-acik: #261C42;
+  }
+}
+.ds[data-hafta="1"], .ds [data-hafta="1"] { --ton: var(--hafta-1); --ton-acik: var(--hafta-1-acik); --ton-ink: var(--hafta-1-ink); }
+.ds[data-hafta="2"], .ds [data-hafta="2"] { --ton: var(--hafta-2); --ton-acik: var(--hafta-2-acik); --ton-ink: var(--hafta-2-ink); }
+.ds[data-hafta="3"], .ds [data-hafta="3"] { --ton: var(--hafta-3); --ton-acik: var(--hafta-3-acik); --ton-ink: var(--hafta-3-ink); }
+.ds[data-hafta="4"], .ds [data-hafta="4"] { --ton: var(--hafta-4); --ton-acik: var(--hafta-4-acik); --ton-ink: var(--hafta-4-ink); }
+.ds[data-hafta="5"], .ds [data-hafta="5"] { --ton: var(--hafta-5); --ton-acik: var(--hafta-5-acik); --ton-ink: var(--hafta-5-ink); }
+.ds[data-hafta="6"], .ds [data-hafta="6"] { --ton: var(--hafta-6); --ton-acik: var(--hafta-6-acik); --ton-ink: var(--hafta-6-ink); }
+.ds[data-hafta="7"], .ds [data-hafta="7"] { --ton: var(--hafta-7); --ton-acik: var(--hafta-7-acik); --ton-ink: var(--hafta-7-ink); }
+.ds[data-hafta="8"], .ds [data-hafta="8"] { --ton: var(--hafta-8); --ton-acik: var(--hafta-8-acik); --ton-ink: var(--hafta-8-ink); }
