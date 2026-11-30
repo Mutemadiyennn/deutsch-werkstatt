@@ -8,9 +8,14 @@ Dil noktası durağı (PM-092 md. 1, PM 7087668356 md. 7; inceleme #231 P1-1/P1-
   - "örnek…" sütunu satırın altında; başlık, açıklama, her örnekte dinle düğmesi, tek birincil "Anladım", soru yok
   - ekranda ham ** ya da çıplak yer tutucu yok
 Gövde e2e paketinin `#/__dil-noktasi/<id>` rotasıyla tek başına çizilir (planlayıcıdaki yeri akis.test.ts sınar).
-python3 tests/e2e/v2_dil_noktasi.py [--browser webkit] [--device "iPhone 15"] [--scheme dark] [--shots DIR] [--seviye A1] [--ts 1.3] [--genislik 320]  (CI: dördü de; %130 + 320 pt ölçüm döngüsünü yakalar)
+python3 tests/e2e/v2_dil_noktasi.py [--browser webkit] [--device "iPhone 15"] [--scheme dark] [--shots DIR] [--seviye A1] [--ts 1.3] [--genislik 320]
+    [--donus] [--zor 6]  (CI: dördü de; %130 + 320 pt ölçüm döngüsünü yakalar; 320/%150 ve 393/%130 köşeleri --donus ile)
+Tablo → kart kararı (KAPI-İŞ 7286930541): ölçüm sabit bir beklemeden sonra değil, değişiklikten (yazı ölçeği, genişlik) sonraki İLK boyamanın
+hemen ardından alınır: taşan tablo bir kare bile görünmez. --donus: konu yatay (geniş) açılır, sonra hedef genişliğe döner (yönlendirme);
+dönüşten sonraki ilk karede de taşma yok. --zor N: (Chromium) CDP ile işlemci N kat kısılır ve her değişiklikten sonra ana iş parçacığı
+40 ms meşgul edilir (WebKit'in geç yerleşimini taklit eder).
 """
-import json, os
+import json, os, sys
 from playwright.sync_api import sync_playwright
 from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, DIST
 
@@ -18,6 +23,12 @@ PORT = 4251
 SEVIYE = (arg("--seviye") or "").lower()
 TS = float(arg("--ts") or 1)
 GENISLIK = int(arg("--genislik") or 0)
+DONUS = "--donus" in sys.argv
+ZOR = float(arg("--zor") or 0)
+# değişiklikten sonraki ilk boyamanın ardı: rAF (o karenin yerleşim + ResizeObserver + boyamasından önce) → setTimeout 0 (boyamadan sonra)
+KARE = "() => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0)))"
+MESGUL = "setTimeout(() => { const t = performance.now(); while (performance.now() - t < 40); }, 0);" if ZOR else ""
+ILK_KARE = "() => ({ w: innerWidth, sw: document.documentElement.scrollWidth, t: [...document.querySelectorAll('[data-test=akis-tablo-t]')].map((t) => Math.round(t.getBoundingClientRect().right)) })"
 
 def notlar():
     v = json.load(open(os.path.join(DIST, "content", "current.json")))["version"]
@@ -38,6 +49,8 @@ def main():
     tablolu = 0
     with sync_playwright() as p:
         b, ctx = launch(p, color_scheme=sema, viewport={"width": GENISLIK, "height": 568} if GENISLIK else None); pg = new_page(ctx)
+        hedef = dict(pg.viewport_size)
+        if ZOR: ctx.new_cdp_session(pg).send("Emulation.setCPUThrottlingRate", {"rate": ZOR})
         # ResizeObserver döngüsü (KAPI-İŞ 7118350740): WebKit sayfa hatası verir, Chromium yalnız pencereye 'error' olayı yollar; ikisinde de sayılır
         pg.add_init_script("window.__roDongu = 0; addEventListener('error', (e) => { if (/ResizeObserver loop/.test(e.message || '')) window.__roDongu++; });")
         login_onboard(pg, PORT); pg.wait_for_selector("[data-tab=today]")
@@ -45,9 +58,16 @@ def main():
             # seçici o konunun kimliğini taşır: rota her konuda yeniden kurulur (key = adres), önceki konunun gövdesi yeni konu
             # yerine yakalanmasın (WebKit'te bekleme eski gövdeyi bulup evaluate'te null'a düşüyordu; KAPI-İŞ 7114613762)
             sec = '[data-dil-noktasi="%s"] [data-test=akis-dil-noktasi]' % n["id"]
+            if DONUS: pg.set_viewport_size({"width": max(hedef["height"], 700), "height": hedef["width"]})
             pg.goto(base + "#/__dil-noktasi/" + n["id"]); pg.wait_for_selector(sec, timeout=15000)
-            # uygulamanın yazı boyutu ayarı (--ts; v2_baslik/v2_ders ile aynı yöntem): EK2 md. 3 büyük yazıda da taşma yok
-            if TS != 1: pg.evaluate("(ts) => { document.documentElement.classList.remove('dyn'); document.documentElement.style.setProperty('--ts', String(ts)); }", TS); pg.wait_for_timeout(80)
+            pg.evaluate(KARE)
+            if DONUS:
+                # yönlendirme: geniş açılan tablo dar ekrana döner; dönüşten sonraki ilk karede taşan tablo yok (karar boyamadan önce)
+                pg.set_viewport_size(hedef); pg.evaluate("() => { " + MESGUL + " }"); pg.evaluate(KARE); k = pg.evaluate(ILK_KARE)
+                if k["sw"] > k["w"] or any(x > k["w"] for x in k["t"]): tasan.append(f"{n['id']} dönüşte ({max(k['t'] or [0])}/{k['w']})")
+            # uygulamanın yazı boyutu ayarı (--ts; v2_baslik/v2_ders ile aynı yöntem): EK2 md. 3 büyük yazıda da taşma yok.
+            # Ölçüm değişiklikten sonraki ilk boyamanın ardında (eskiden 80 ms bekleniyordu: karar geç verilirse koşu şansına kalıyordu)
+            if TS != 1: pg.evaluate("(ts) => { document.documentElement.classList.remove('dyn'); document.documentElement.style.setProperty('--ts', String(ts)); " + MESGUL + " }", TS); pg.evaluate(KARE)
             r = pg.evaluate("""(sec) => { const s = document.querySelector(sec); const t = s.querySelector('[data-test=akis-tablo-t], [data-test=akis-tablo-kart]'); const kart = !!s.querySelector('[data-test=akis-tablo-kart]');
               const tr = t ? t.getBoundingClientRect() : null;
               return { w: innerWidth, sw: document.documentElement.scrollWidth, sol: tr ? tr.left : null, sag: tr ? tr.right : null,
@@ -110,7 +130,7 @@ def main():
                 pg.evaluate("(sec) => document.querySelector(sec).querySelector('[data-test=akis-tablo-t], [data-test=akis-tablo-kart]')?.scrollIntoView({ block: 'start' })", sec); pg.evaluate("window.scrollBy(0, -12)")
                 shot(pg, f"tablo-{n['id'].replace(':', '-')}-{GENISLIK or 'cihaz'}-{round(TS * 100)}-{sema}", full=False)
         b.close()
-    check(not tasan, f"yazı %{round(TS * 100)}{f', {GENISLIK} pt' if GENISLIK else ''}: {tablolu} tablonun hepsi ekrana sığar, sayfa yatay kaymaz (taşan {len(tasan)}: {tasan[:8]})")
+    check(not tasan, f"yazı %{round(TS * 100)}{f', {GENISLIK} pt' if GENISLIK else ''}{', dönüşle' if DONUS else ''}{f', işlemci /{ZOR:g}' if ZOR else ''}: {tablolu} tablonun hepsi ekrana sığar, sayfa yatay kaymaz (taşan {len(tasan)}: {tasan[:8]})")
     check(not bolunen, f"tablo bölünmez: sütun seçici yok, bütün sütunlar ya da satır kartları görünür, Almanca hücre dinlenir (bölünen {len(bolunen)}: {bolunen[:8]})")
     print(f"   {tablolu} tablo: {kartlar} kart düzeninde, {dugme} dinleme düğmesi")
     check(not kirik, f"tabloda hiçbir sözcük (Almanca, Türkçe, başlık, kart etiketi) birden çok satıra yayılmaz (bölünen {len(kirik)}: {kirik[:8]})")
