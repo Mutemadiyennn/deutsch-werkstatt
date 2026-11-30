@@ -11,6 +11,10 @@ import type { LearnerItem } from "@dw/shared";
 import { KIP, type Adim } from "./akis.ts";
 import type { AdimSonucu } from "./akisKayit.ts";
 import { review, sessionKey, yakinTekrar } from "./srs.ts";
+import { sonrakiExSeen, type QType } from "./garden.ts";
+
+/** halka adımlarından Bahçe soru türüyle aynı olanlar: kartın son sorulduğu tür (`lastQ`) yazılır, ertesi gün başka tür gelir (H4 §4) */
+const SORU_TURU = new Set<string>(["listen_meaning", "article", "colloc", "tr_de", "gap"] satisfies QType[]);
 
 /** Akış oturumu: gün + oturumun (ekranın açıldığı) an; aynı gün ekrana her dönüş ayrı oturumdur */
 export const akisOturumu = (gun: number, basladi: number) => sessionKey(`akis:${gun}`, basladi);
@@ -34,6 +38,12 @@ export function akisKanitiYaz(v: {
     const it = r.kanit === false
       ? yakinTekrar(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol }, v.simdi)
       : review(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol, outcome: r.dogru ? "correct" : "wrong", session: v.oturum, source: "drill", ctx: v.adim?.tur }, v.simdi);
+    if (r.kanit !== false) {
+      // PM-201 döngüsüzlük: sorulan tür ve (ertesi gün tekrarında) gösterilen örnek kartta kalır; sonraki tekrar başka tür ve cümleyle
+      const tip = r.tip ?? (v.adim && SORU_TURU.has(v.adim.tur) ? v.adim.tur : undefined);
+      if (tip) it.lastQ = tip;
+      if (v.adim?.tur === "tekrar" && v.adim.tekrar) it.exSeen = sonrakiExSeen(it, v.adim.tekrar.ornek);
+    }
     v.items.set(r.kart, it); degisen.push(it);
   }
   return degisen;

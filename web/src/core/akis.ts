@@ -16,6 +16,7 @@
  */
 import POLICY from "../policy.json" with { type: "json" };
 import { ikinciTurVar } from "./medya.ts";
+import { availableTypes } from "./garden.ts";
 import { boslukDoldur } from "./ikiParca.ts";
 import { bilinmeyenler, kalipOrtu, kartsizMi, kalipSecenekleri, toks, YUVA, type Bilinen, type Drill, type Gun, type Halka, type KumeDizini, type LearnerItem, type Lexeme, type TemelDers } from "@dw/shared";
 
@@ -44,6 +45,11 @@ export interface Adim {
   kaynak: "halka" | "ders" | "bahce" | "klip"; sn: number; neden: string;
   /** dersin öğesi (K8): kelime/kalıp `teach` ya da `drills` maddesi; birleşen kalıpta bütün `teach` kimlikleri `ogeler`de */
   ders?: { id: string; oge: string; ogeler?: string[] };
+  /**
+   * PM-201 ertesi gün tekrarı: ilk gününden sonra ikinci günde ilk kez sorulan kartın tercih edilen yolu (tanıma ya da kısa üretim)
+   * ve örnek cümlesi (`examples` sırası; dünkü tanıtım cümlesi değil). Yalnız `tekrar` adımında; yoksa soru vadesi gelen yoldan.
+   */
+  tekrar?: { yol: "passive" | "active"; ornek: number };
 }
 /** gün sonu "kendini dene" maddeleri dersin değil günün sınavından gelir (`Adim.ders.id`) */
 export const GUN_SINAVI = "gun_sinavi";
@@ -75,6 +81,8 @@ export interface AkisPolitikasi {
   /** halka sonu eşleştir adımı için kart sayısı (halka sınırından ayrı: 2–3 kartlık halkada eşleştirme yok; PM-098 md. 2, inceleme #234 P1-1) */
   eslestir_kart: [number, number];
   tanitim_art_arda: number; kelime_tur_min: number; kelime_cumle_min: number; kip_art_arda: number; isinma_dk: number;
+  /** PM-201 ertesi gün tekrarı: kota (dakika → kart), üretim sıklığı, günün bütün tekrarlarının üst sınırı (PEDAGOGY §1: ≤ 25 dk) */
+  ertesi_gun: { acik: boolean; ek_dk_max: number; uretim_her: number; tekrar_dk_max: number };
   halka_tekrar: [number, number]; gosterim_bilinmeyen_max: number; gorev_bilinmeyen_max: number; cerceve_uretim_min: number;
   /** sıralayıcının baktığı aday sayısı (girdi sırasından) */
   pencere: number;
@@ -105,6 +113,8 @@ export function politikaHatalari(p: AkisPolitikasi): string[] {
   tam("durak_parca_min", p.durak_parca_min, 1); tam("durak_madde_max", p.durak_madde_max, 2 * (p.durak_parca_min || 1)); tam("durak_madde_esnek", p.durak_madde_esnek, p.durak_madde_max || 2);
   if (!(p.durak_dk_hedef?.[1] > 0)) h.push("durak_dk_hedef üst sınırı > 0 olmalı");
   if (!(p.isinma_dk >= 0)) h.push("isinma_dk ≥ 0 olmalı");
+  const eg = p.ertesi_gun;
+  if (!eg || typeof eg.acik !== "boolean" || !(eg.ek_dk_max >= 0) || !Number.isInteger(eg.uretim_her) || eg.uretim_her < 1 || !(eg.tekrar_dk_max >= 0)) h.push(`ertesi_gun {acik, ek_dk_max ≥ 0, uretim_her ≥ 1 tam sayı, tekrar_dk_max ≥ 0} olmalı (${JSON.stringify(eg)})`);
   for (const t of ADIM_TURLERI) if (!(p.adim_sn?.[t]! > 0)) h.push(`adim_sn.${t} > 0 olmalı`);
   for (const k of ["ses", "prova", "okuma", "gunsonu_ek", "dil_noktasi"] as const) if (!(p.sabit_dk?.[k] >= 0)) h.push(`sabit_dk.${k} ≥ 0 olmalı`);
   if (!(p.video?.kat > 0) || !(p.video.min_dk <= p.video.max_dk)) h.push("video {kat > 0, min_dk ≤ max_dk} olmalı");
@@ -168,6 +178,8 @@ interface Aday {
   bekle?: ReadonlySet<string>;
   /** dersin görevi gibi ek koşul */
   kosul?: () => boolean;
+  /** PM-201: ertesi gün tekrarının yolu ve örneği */
+  tekrar?: Adim["tekrar"];
 }
 
 interface DilOgesi { a: Aday; ders: string; drill: boolean }
@@ -195,6 +207,9 @@ class Planlayici {
   private readonly kalipYerlesti = new Set<string>();
   private vadeli: string[] = [];
   private vadeSira = 0;
+  /** günün tekrar adımı sayacı ve tavanı (`ertesi_gun.tekrar_dk_max`; PEDAGOGY §1) */
+  private tekrarSay = 0;
+  private tekrarTavan = Infinity;
   /** biten dersler: önceki günler + bugün sunulan dil noktaları (durağından sonra tablo biçimleri bilinir; PM-092 md. 1) */
   private readonly biten: Set<string>;
   /**
@@ -333,6 +348,7 @@ class Planlayici {
     if (cumle) out.cumle = cumle;
     if (a.satirlar?.length) out.satirlar = a.satirlar;
     if (a.ders) out.ders = a.ders;
+    if (a.tekrar) out.tekrar = a.tekrar;
     this.say(out);
     return out;
   }
@@ -454,15 +470,53 @@ class Planlayici {
 
   // ---------- tekrar (AK-2.6: FSRS vadesine göre, en gecikmiş önce) ----------
   private vadeHazirla(): void {
-    const vade = (it: LearnerItem) => Math.min(...[it.passive.fsrs?.due, it.active.fsrs?.due].filter((d): d is string => !!d).map((d) => +new Date(d)));
     this.vadeli = [...this.g.items.values()]
-      .filter((it) => it.kind === "lexeme" && this.g.oncekiKartlar.has(it.itemId) && vade(it) <= +this.g.simdi)
-      .sort((a, b) => vade(a) - vade(b) || (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0)).map((it) => it.itemId);
+      .filter((it) => it.kind === "lexeme" && this.g.oncekiKartlar.has(it.itemId) && vadeOf(it) <= +this.g.simdi)
+      .sort((a, b) => vadeOf(a) - vadeOf(b) || (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0)).map((it) => it.itemId);
   }
   private tekrar(yer: string): Aday | null {
-    if (this.vadeSira >= this.vadeli.length) return null;
+    if (this.vadeSira >= this.vadeli.length || this.tekrarSay >= this.tekrarTavan) return null;
     const c = this.vadeli[this.vadeSira++]!;
+    this.tekrarSay++;
     return { tur: "tekrar", kartlar: [c], kaynak: "bahce", neden: `${this.lex.get(c)?.de ?? c}: tekrar zamanı geldi (${yer})` };
+  }
+
+  /**
+   * PM-201 ertesi gün tekrarı (PR #352 PM kararı md. 2): "anlıyorum" ve "söyleyebiliyorum" iki ayrı günde kanıt ister (OD-4, `ben.ts`).
+   * Bütün değerlendirmeleri tek bir geçmiş günde kalmış kart (dünün kartı; ara verilince birikenler) bugün Isınma'da bir kez sorulur.
+   * Kota `ek_dk_max` dakika (adım süresiyle kart sayısı); taşan kart yarına kalır (kart hâlâ tek günlüdür, kendiliğinden yeniden aday).
+   * Sıra vadeli tekrarlarla aynı: en gecikmiş önce, eşitlikte kimlik (belirlenimci). Kotaya giren kart halka tekrarından çıkarılır
+   * (aynı gün aynı kart iki kez tekrar edilmez).
+   * Yol: iki yolda da ilk gün kanıtı varsa her `uretim_her` karttan biri kısa üretim, öteki tanıma (karışık); tek yolda kanıt varsa o yol.
+   * Örnek: kartın gösterim sayacından (`exSeen`) başlayarak tanıtım cümlesi (`ilk`) olmayan ilk örnek (H4 §4: aynı cümleyle gelmez).
+   */
+  private ertesiGun(): Aday[] {
+    const eg = this.pol.ertesi_gun;
+    if (!eg.acik || eg.ek_dk_max <= 0) return [];
+    const bugun = yerelGun(this.g.simdi.getTime());
+    const sec: { it: LearnerItem; v: number }[] = [];
+    for (const it of this.g.items.values()) {
+      if (it.kind !== "lexeme" || !this.g.oncekiKartlar.has(it.itemId) || this.yeni.has(it.itemId) || !this.lex.has(it.itemId)) continue;
+      const g = degerlendirmeGunleri(it);
+      if (g.size !== 1 || g.has(bugun)) continue;
+      sec.push({ it, v: vadeOf(it) });
+    }
+    sec.sort((a, b) => a.v - b.v || (a.it.itemId < b.it.itemId ? -1 : a.it.itemId > b.it.itemId ? 1 : 0));
+    const n = Math.floor((eg.ek_dk_max * 60) / this.pol.adim_sn.tekrar);
+    if (sec.length > n) this.neden.push(`ertesi gün tekrarı: ${sec.length - n} kart yarına kaldı (günlük +${eg.ek_dk_max} dk sınırı)`);
+    let ikiYol = 0;
+    return sec.slice(0, n).map(({ it }) => {
+      const l = this.lex.get(it.itemId)!;
+      const tanima = !!it.firstAt?.passive && availableTypes(l, "passive").length > 0;
+      const uretim = it.active.sessions.length > 0 && availableTypes(l, "active").length > 0;
+      const yol: "passive" | "active" = tanima && uretim ? (ikiYol++ % eg.uretim_her === eg.uretim_her - 1 ? "active" : "passive") : uretim ? "active" : "passive";
+      const ex = l.examples ?? [];
+      const bas = it.exSeen ?? 0;
+      let ornek = bas;
+      for (let k = 0; k < ex.length; k++) { const i = (bas + k) % ex.length; if (!ex[i]!.ilk) { ornek = i; break; } }
+      return { tur: "tekrar" as const, kartlar: [it.itemId], kaynak: "bahce" as const, tekrar: { yol, ornek },
+        neden: `${l.de}: ilk gördüğün günden sonra bir kez daha ${yol === "active" ? "kendin söyle" : "tanı"}; iki ayrı günde hatırlamak kalıcılaştırır` };
+    });
   }
 
   // ---------- halka ----------
@@ -647,11 +701,20 @@ class Planlayici {
     const pol = this.pol, gun = this.g.gun;
     this.sinifla();
     this.vadeHazirla();
+    // PM-201: dünün kartları için ayrılan kota; bu kartlar halka tekrarından çıkar (aynı gün iki kez değil)
+    const ertesi = this.ertesiGun();
+    const kotali = new Set(ertesi.map((a) => a.kartlar[0]!));
+    this.vadeli = this.vadeli.filter((c) => !kotali.has(c));
+    // günün tekrar tavanı (PEDAGOGY §1: tekrarlar en fazla 25 dk): kota önce, kalan vadeli tekrarlara (halka içi olanlar önce kısılır)
+    this.tekrarTavan = Math.max(0, Math.floor((pol.ertesi_gun.tekrar_dk_max * 60) / pol.adim_sn.tekrar) - ertesi.length);
     // ısınma önce: en gecikmiş tekrarlar (AK-2.6)
     const isinmaHavuz: Aday[] = [];
     const halkaPayi = this.H.length * pol.halka_tekrar[0];
-    while (this.vadeli.length - this.vadeSira > halkaPayi && (isinmaHavuz.length + 1) * pol.adim_sn.tekrar <= pol.isinma_dk * 60) isinmaHavuz.push(this.tekrar("ısınma")!);
-    const isinma = isinmaHavuz.map((a) => this.cik(a, "isinma"));
+    while (this.vadeli.length - this.vadeSira > halkaPayi && (isinmaHavuz.length + 1) * pol.adim_sn.tekrar <= pol.isinma_dk * 60) { const t = this.tekrar("ısınma"); if (!t) break; isinmaHavuz.push(t); }
+    // "en gecikmiş önce" sırası korunur: kotalı kartlar vadeli ısınma kartlarıyla vadesine göre birleşir
+    const vadeSirasi = new Map([...this.g.items.values()].map((it) => [it.itemId, vadeOf(it)] as const));
+    const isinma = [...isinmaHavuz, ...ertesi].map((a, i) => ({ a, i, v: vadeSirasi.get(a.kartlar[0]!) ?? Infinity }))
+      .sort((x, y) => x.v - y.v || x.i - y.i).map(({ a }) => this.cik(a, "isinma"));
 
     // dil öğeleri derse göre (halkalar alıştırma çektikçe azalır)
     const dilDurum = new Map<string, { parca1?: number; bitti: boolean }>();
@@ -706,7 +769,7 @@ class Planlayici {
     // duraklar (K1 örnek dizi): ① ısınma · ses · h1 · (dil) ② h2 · video · h3 · (dil) ③ h4 · prova ④ h5 · okuma · gün sonu
     const sabit = (tur: DurakTuru, id: string, title: string, dkk: number, eski: string | undefined, n: string): Durak => ({ id, tur, seans: 0, title_tr: title, tahmini_dk: dkk, adimlar: [], ...(eski ? { eski_anahtar: eski } : {}), neden: n });
     const duraklar: Durak[] = [];
-    if (isinma.length) duraklar.push({ ...sabit("isinma", `m1:${gun.day}:isinma`, "Isınma", dk(isinma), undefined, "dünden kalanlar: kısa tekrar"), adimlar: isinma });
+    if (isinma.length) duraklar.push({ ...sabit("isinma", `m1:${gun.day}:isinma`, "Isınma", dk(isinma), undefined, ertesi.length ? "dünün kartları ve vadesi gelenler: kısa tekrar" : "dünden kalanlar: kısa tekrar"), adimlar: isinma });
     if (gun.sesler.length) duraklar.push({ ...sabit("ses", `m1:${gun.day}:ses`, "Sesler", pol.sabit_dk.ses, undefined, "önce duy: kelimelerden önce sesleri ayırt et"), ses_turu: "ilk" });
     // PM-097 md. 1: sesin üretim basamakları (dikte, gölge, "Sen ne derdin?") günün kartları bilinince: son halkadan sonra, provadan önce
     const ses2: Durak | null = halkalar.length && gun.sesler.some((s) => ikinciTurVar(s))
@@ -791,5 +854,12 @@ function tamEsles(tt: readonly string[], kp: readonly string[]): boolean {
     return j < tt.length && tt[j] === kp[i] && es(j + 1, i + 1);
   };
   return es(0, 0);
+}
+/** kartın iki yolundan en erken vadesi (ms; vadesiz kart sonsuz) */
+const vadeOf = (it: LearnerItem) => { const d = [it.passive.fsrs?.due, it.active.fsrs?.due].filter((x): x is string => !!x).map((x) => +new Date(x)); return d.length ? Math.min(...d) : Infinity; };
+const yerelGun = (t: string | number) => new Date(t).toLocaleDateString("sv-SE");
+/** kartın değerlendirildiği yerel günler (ilk ve son tanıma, ilk ve son üretim; Ben'in "iki ayrı gün" kuralıyla aynı alanlar) */
+export function degerlendirmeGunleri(it: LearnerItem): Set<string> {
+  return new Set([it.firstAt?.passive, it.passive.last, it.firstAt?.active, it.active.last].filter((x): x is string => !!x).map(yerelGun));
 }
 const dk = (a: Pick<Adim, "sn">[]) => Math.round((a.reduce((s, x) => s + x.sn, 0) / 60) * 10) / 10;

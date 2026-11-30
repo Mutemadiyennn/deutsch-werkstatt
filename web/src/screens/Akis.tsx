@@ -136,8 +136,9 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     if (adim.tur !== "tekrar" || !l0) return null;
     const yakin = baglam.yakin(adim.id, durakOf(adim)), it = baglam.kartKaydi(l0.id);
     const anlamYok = meaningOptions(l0, [...lex.values()], () => 0.5, yakin).opts.length < 3;
-    const q = tekrarSorusu(l0, it, new Date(), tohumluRng(tohum), { anlamYok });
-    return q && { ...q, l: l0, yakin, ex: siradakiEx(it) };
+    // PM-201 ertesi gün tekrarı: yol ve örnek cümle planlayıcıdan (dünkü cümle değil)
+    const q = tekrarSorusu(l0, it, new Date(), tohumluRng(tohum), { anlamYok, ...(adim.tekrar ? { tercih: adim.tekrar.yol } : {}) });
+    return q && { ...q, l: l0, yakin, ex: adim.tekrar ? adim.tekrar.ornek : siradakiEx(it) };
   }, [adim.id]);
   // PM 7055715440 md. 3 (D-122): ad girilmemişse adlı cümle sorulmaz/gösterilmez; `_adsiz` biçimi gelene kadar o madde geçilir (sonuç yazılmaz)
   const adli = baglam.adGerekli(adim);
@@ -160,7 +161,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     if (!tekrar) return <Gec bitir={() => bitir([])} />;
     const t = tekrar;
     return <div class="akis-soru" data-test="akis-tekrar" data-tekrar-yol={t.yol}><Question key={adim.id} akis q={{ lexId: t.l.id, type: t.tip, ex: t.ex }} l={t.l} all={[...lex.values()]} yakin={t.yakin}
-      onDone={(r, _o, _e, m) => bitir([{ kart: t.l.id, dogru: r.ok, yol: m?.tip ? pathOf(m.tip) : t.yol }])} /></div>;
+      onDone={(r, _o, _e, m) => bitir([{ kart: t.l.id, dogru: r.ok, yol: m?.tip ? pathOf(m.tip) : t.yol, tip: m?.tip ?? t.tip }])} /></div>;
   }
   // dersin alıştırma maddesi (K8 `kaynak: "ders"`): Ders oynatıcısının bileşeniyle, aynı denetimle
   const drill = adim.ders ? baglam.drill(adim.ders.id, adim.ders.oge) : undefined;

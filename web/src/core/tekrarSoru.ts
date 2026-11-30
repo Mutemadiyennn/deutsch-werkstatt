@@ -5,6 +5,7 @@
  *    akışta sorulmaz (kendi cümlesinin koşulları ve fotoğraf kümesi Bahçe'de)
  *  - yoksa tanıma (dinle-anlam, artikel, eşdizim); `anlamYok` (akışta 3 şıklık anlam sorusu kurulamıyor) ise dinle-anlam dışı tanıma
  * Sonuç bu yola yazılır (`yol`); kart hiç sorulamıyorsa `null` (çağıran kanıt yazmaz).
+ * PM-201: ertesi gün tekrarında (`Adim.tekrar`) yol planlayıcıdan gelir (`tercih`); tür yine dünkünden (`lastQ`) başka seçilir.
  */
 import type { LearnerItem, Lexeme } from "@dw/shared";
 import { availableTypes, pathOf, pickType, type QType } from "./garden.ts";
@@ -12,8 +13,10 @@ import { isDue } from "./srs.ts";
 
 export interface TekrarSorusu { tip: QType; yol: "passive" | "active" }
 
-export function tekrarSorusu(l: Lexeme, it: LearnerItem | undefined, simdi: Date, rng: () => number, o: { anlamYok?: boolean } = {}): TekrarSorusu | null {
-  const uretim = !!it && isDue(it, "active", simdi) && availableTypes(l, "active").length > 0;
+export function tekrarSorusu(l: Lexeme, it: LearnerItem | undefined, simdi: Date, rng: () => number, o: { anlamYok?: boolean; tercih?: "passive" | "active" } = {}): TekrarSorusu | null {
+  // PM-201 ertesi gün tekrarı: planlayıcının seçtiği yol (vadeden bağımsız; kart ikinci gün kanıtını o yolda alır)
+  const uretimVar = availableTypes(l, "active").length > 0;
+  const uretim = o.tercih ? o.tercih === "active" && !!it && uretimVar : !!it && isDue(it, "active", simdi) && uretimVar;
   if (uretim) {
     const t = pickType(l, "active", it?.lastQ, rng, ["own_sentence", "photo_say"]);
     if (t && t !== "own_sentence" && t !== "photo_say") return { tip: t, yol: "active" };
