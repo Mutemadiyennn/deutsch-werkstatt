@@ -101,10 +101,11 @@ describe("PM-137: kabukta tanıma", () => {
     const { listenOnce } = await import("./speech.ts");
     dinliyor = true; sr.length = 0; basHata = null;
     expect(await listenOnce("de-DE", 5000).result).toEqual(["Frau"]);
-    expect(sr).toEqual(["isListening", "stop", "start"]);
+    // sonuçtan sonra tanıma açık mı diye sorulur (PM P0-8; açıksa kapatılır)
+    expect(sr).toEqual(["isListening", "stop", "start", "isListening"]);
     sr.length = 0;
     expect(await listenOnce("de-DE", 5000).result).toEqual(["Frau"]);
-    expect(sr).toEqual(["isListening", "start"]);
+    expect(sr).toEqual(["isListening", "start", "isListening"]);
   });
   it("hata: ham metin tanılamaya yazılır", async () => {
     const { listenOnce, taniOku } = await import("./speech.ts");
