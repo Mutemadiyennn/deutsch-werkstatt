@@ -3,14 +3,14 @@ B12 3. parça: seçilmiş açık fotoğraf (content/v2/media/foto/acik.json → 
   - foto.json yönlendirmeyle 1. günün ilk kartına ("der Montag") bir kayıt verir; görsel isteği sahte JPEG'le cevaplanır
   - tanıtım kartında fotoğraf `data-kaynak=secim`; kartta atıf satırı yok, yazar + lisans + kaynak sayfası Ayarlar › Kaynaklar'da
     (PM #351 bakışı md. 1; lisans gereği her gösterilen görselin ve klibin atfı Kaynaklar listesinde)
-  - görsel yüklenene kadar ve yüklenemezse fotoğraf alanı yer kaplamaz (boş gri kutu yok; PM #351 bakışı md. 2)
+  - görsel yüklenirken yer ayrılır ama boş gri kutu görünmez (saydam), gelince düzen kaymaz; yüklenemezse alan kalkar (inceleme #351 P2-3)
   - medya dalının fotoğrafı yerel yoldan (content/<sürüm>/media/<ad>) gelir (PM 7055725467 md. 4)
   - kayıt yoksa (boş foto.json) fotoğraf alanı yok (sunucu yapılandırılmamış e2e'de arama da yok)
 python3 tests/e2e/v2_foto.py [--browser webkit] [--device "iPhone 15"]
 """
 import base64, json, os
 from playwright.sync_api import sync_playwright
-from common import serve, launch, new_page, login_onboard, check, finish, raf_bagla, RAF_PAROLA
+from common import serve, launch, new_page, login_onboard, check, finish, shot, raf_bagla, RAF_PAROLA
 
 PORT = 4214
 JPEG = base64.b64decode("/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=")
@@ -52,7 +52,8 @@ def main():
                 pg.wait_for_timeout(800)
                 check(pg.locator("[data-test=garden-intro] [data-test=foto]").count() == 0, "kayıt yoksa fotoğraf alanı yok")
             b.close()
-        # PM #351 bakışı md. 2: görsel yanıtı gecikirken fotoğraf alanı görünmez ve yer kaplamaz (boş gri kutu yok); gelince görünür
+        # inceleme #351 P2-3 (PM #351 bakışı md. 2 + #121 P1-3): görsel yanıtı gecikirken yer ayrılır (gelince düzen kaymaz) ama boş gri
+        # kutu görünmez (yer tutucu saydam, görsel görünmez); gelince yumuşakça belirir, alanın yüksekliği ve altındaki öğenin yeri değişmez
         b, ctx = launch(p); pg = new_page(ctx)
         bekleyen = []
         pg.route("**/foto.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"surum": 1, "foto": KAYIT})))
@@ -61,12 +62,38 @@ def main():
         pg.goto(base + "#/garden/1"); pg.wait_for_selector("[data-test=garden-intro]")
         pg.wait_for_selector("[data-test=garden-intro] [data-test=foto]", state="attached", timeout=8000)
         pg.wait_for_timeout(600)
-        r = pg.evaluate("() => { const f = document.querySelector('[data-test=garden-intro] [data-test=foto]'); const b = f.getBoundingClientRect(); return { h: Math.round(b.height), hazir: f.dataset.hazir, gor: getComputedStyle(f).display }; }")
-        check(bool(bekleyen) and r["h"] == 0 and r["hazir"] == "0" and r["gor"] == "none", f"görsel yüklenirken fotoğraf alanı yer kaplamaz ({r}, istek {len(bekleyen)})")
+        OLC = """() => { const f = document.querySelector('[data-test=garden-intro] [data-test=foto]'); const i = f.querySelector('img'); const b = f.getBoundingClientRect();
+          const sonra = f.nextElementSibling || f.parentElement.nextElementSibling; const fs = getComputedStyle(f), is = getComputedStyle(i);
+          return { h: Math.round(b.height), hazir: f.dataset.hazir, gor: fs.display, zemin: fs.backgroundColor, izemin: is.backgroundColor, opak: +is.opacity, alt: sonra ? Math.round(sonra.getBoundingClientRect().top) : null }; }"""
+        r = pg.evaluate(OLC)
+        saydam = lambda c: c in ("rgba(0, 0, 0, 0)", "transparent")
+        check(bool(bekleyen) and r["hazir"] == "0" and r["h"] > 40 and saydam(r["zemin"]) and saydam(r["izemin"]) and r["opak"] == 0,
+              f"görsel yüklenirken yer ayrılır, boş gri kutu yok (saydam, görsel görünmez) ({r}, istek {len(bekleyen)})")
+        shot(pg, "foto-yuklenirken", full=False)
         for x in bekleyen: x.fulfill(status=200, content_type="image/jpeg", body=JPEG)
         pg.wait_for_function("() => document.querySelector('[data-test=garden-intro] [data-test=foto]')?.dataset.hazir === '1'", timeout=8000)
-        h = pg.evaluate("() => Math.round(document.querySelector('[data-test=garden-intro] [data-test=foto] img').getBoundingClientRect().height)")
-        check(h > 40, f"görsel gelince alan görünür ({h} px)")
+        pg.wait_for_timeout(400)
+        r2 = pg.evaluate(OLC)
+        check(r2["opak"] == 1 and r2["h"] == r["h"] and r2["alt"] == r["alt"], f"görsel gelince belirir; alan yüksekliği ve altındaki öğenin yeri değişmez (önce {r['h']}/{r['alt']}, sonra {r2['h']}/{r2['alt']})")
+        shot(pg, "foto-yuklu", full=False)
+        b.close()
+        # inceleme #351 P2-4: sunucu aramasından gelen (haritada olmayan) fotoğraf gösterilince atfı (yazar, Pexels lisansı, kaynak sayfa) Kaynaklar'da
+        b, ctx = launch(p); pg = new_page(ctx)
+        pg.route("**/foto.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"surum": 1, "foto": {}})))
+        ARAMA = {"id": 4242, "src": "https://images.pexels.example/4242.jpg", "w": 600, "h": 400, "alt": "", "credit": "Arama Fotoğrafçısı", "url": "https://www.pexels.com/photo/4242/"}
+        CORS = {"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}
+        pg.route("**/v1/photos**", lambda r: r.fulfill(status=200, headers=CORS, body=json.dumps({"q": "x", "photos": [ARAMA]})) if r.request.method != "OPTIONS" else r.fulfill(status=204, headers={**CORS, "Access-Control-Allow-Headers": "Authorization, Content-Type"}))
+        pg.route("https://images.pexels.example/**", lambda r: r.fulfill(status=200, content_type="image/jpeg", body=JPEG))
+        login_onboard(pg, PORT); pg.wait_for_selector("[data-tab=today]")
+        # haritada kaydı olmayan, arama sözcüğü (img) olan kart: "Fotoğraftaki ne?" sorusu sunucu aramasıyla fotoğraf getirir
+        pg.evaluate("() => { sessionStorage.setItem('e2e-kart', 'lx:Haus'); sessionStorage.setItem('e2e-tur', 'photo_say'); }")
+        pg.goto(base + "#/garden/1"); pg.wait_for_selector("[data-test=gq-photo_say]", timeout=15000)
+        pg.wait_for_function("() => document.querySelector('[data-test=gq-photo_say] [data-test=foto]')?.dataset.hazir === '1'", timeout=10000)
+        f = pg.locator("[data-test=gq-photo_say] [data-test=foto]")
+        check(f.get_attribute("data-kaynak") == "arama" and f.locator("figcaption").count() == 0, "aramadan gelen fotoğraf kartta, atıf satırı yok")
+        sat = kaynaklar(pg, base)
+        check(kaynakta(sat, "Arama Fotoğrafçısı", "Pexels Lisansı", "pexels.com/photo/4242") and any("pexels.com/license" in h for r in sat if "Arama Fotoğrafçısı" in r["metin"] for h in r["hrefs"]),
+              f"aramadan gelen fotoğrafın atfı Kaynaklar'da, lisans bağlantısıyla ({[r['metin'][:50] for r in sat if 'Arama' in r['metin']]})")
         b.close()
         # md. 1 video kolu (klibin atfı Kaynaklar'da) örnek gün paketine bağlı: v2_medya.py sınar
         # #137 P2-2: "Fotoğraftaki ne?" sorusunda seçilmiş fotoğraf görünür; P2-1: görsel yüklenemezse başlık fotoğrafsız biçime döner

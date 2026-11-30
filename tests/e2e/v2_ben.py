@@ -56,7 +56,12 @@ def main():
                 check(pg.locator("[data-test=raf-bagla]").count() == 1 and pg.get_attribute("[data-test=raf-bagla]", "href") == "#/ben/ayarlar/raf", f"{ad} raf bağlı değil → tek satır 'bağla' (PM-099)")
                 check(pg.locator("[data-test=durum-cubugu]").count() == 0, f"{ad} Ben'de üst durum çubuğu yok (PM #200 finali takip b)")
                 check(pg.inner_text("[data-test=ben-bu-hafta] p") == "İlk günün bitince burada göreceksin.", f"{ad} Bu hafta: veri yokken dürüst tek cümle")
-                check(pg.locator("[data-test=kelime-haritam]").count() == 1 and pg.get_attribute("[data-test=kelime-haritam]", "href") == "#/sozluk", f"{ad} Kelime haritam → Sözlük")
+                # #339 (PM P0-5 geri gezinme): "Kelime haritam" #/harita'ya gider = Sözlük'ün kendisi, sabit üstü Köy (tek basış; v2_geri_grafik.py)
+                check(pg.locator("[data-test=kelime-haritam]").count() == 1 and pg.get_attribute("[data-test=kelime-haritam]", "href") == "#/harita", f"{ad} Kelime haritam → #/harita")
+                if tema == "light" and vp["width"] == 390:
+                    pg.click("[data-test=kelime-haritam]"); pg.wait_for_selector("[data-test=sozluk-q]")
+                    check(pg.evaluate("location.hash") == "#/harita", f"{ad} Kelime haritam dokununca Sözlük açılır (#/harita)")
+                    ben(pg, base)
                 metin = pg.inner_text("[data-test=ben]")
                 check("Sesli günlü" not in metin, f"{ad} sesli günlük özelliği yok → kutu çizilmez")
                 check(not re.search(r"(^|\s)0(\s|$)", metin) and not re.search(r"\b(undefined|null|NaN|can_do|lx:)\b", metin), f"{ad} ekranda '0' yığını, İngilizce ya da iç ad yok")

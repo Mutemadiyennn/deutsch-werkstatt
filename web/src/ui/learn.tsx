@@ -195,13 +195,15 @@ export function Photo({ q, sira, yer, alt = "", enCok = 200, oran = "3 / 2", onY
     return () => { live = false; };
   }, [q, sira, yer?.join("|")]);
   if (!p) return null;
-  // PM #351 bakışı md. 2: görsel yüklenene kadar alan yer kaplamaz (boş gri kutu yok); yüklenemezse alan tümden kalkar.
-  // `loading=lazy` yok: gizli görsel tembel yüklemede hiç istenmezdi. md. 1: atıf satırı yok, atıf Ayarlar › Kaynaklar'da
+  // inceleme #351 P2-3 (#121 P1-3 ile PM #351 bakışı md. 2 birlikte): yer önceden ayrılır (en-boy oranı + en çok yükseklik), görsel
+  // gelince altındaki cümle ve düğmeler kaymaz; ama boş gri kutu yok: yer tutucu saydam (zemin rengi), görsel yüklenince yumuşakça belirir.
+  // Yüklenemezse alan tümden kalkar. `loading=lazy` yok. md. 1: atıf satırı yok, atıf Ayarlar › Kaynaklar'da
   // (haritadaki kayıt oradan listelenir; aramadan gelen fotoğrafın atfı yüklendiği an `atifEkle` ile yazılır)
-  return <figure style={{ margin: 0, display: hazir === p.src ? undefined : "none" }} data-test="foto" data-hazir={hazir === p.src ? "1" : "0"} data-kaynak={atif ? (atif.sinif === "kapali" ? "raf" : "secim") : "arama"}>
+  const yuklu = hazir === p.src;
+  return <figure class="foto-yer" style={{ margin: 0, width: "100%", aspectRatio: oran, maxHeight: enCok, borderRadius: 12, overflow: "hidden" }} data-test="foto" data-hazir={yuklu ? "1" : "0"} data-kaynak={atif ? (atif.sinif === "kapali" ? "raf" : "secim") : "arama"}>
     <img key={p.src} src={p.src} alt={alt || p.alt} onError={() => setP(null)} ref={(el) => { if (el?.complete && el.naturalWidth > 0 && hazir !== p.src) setHazir(p.src); }}
       onLoad={() => { setHazir(p.src); if (!atif) void atifEkle({ yazar: p.credit || "Pexels", lisans: "Pexels Lisansı", lisans_url: "https://www.pexels.com/license/", sayfa: p.url || null, tur: "foto" }); }}
-      style={{ width: "100%", aspectRatio: oran, maxHeight: enCok, objectFit: "cover", borderRadius: 12, display: "block" }} />
+      class={yuklu ? "foto-img yuklu" : "foto-img"} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
   </figure>;
 }
 

@@ -237,6 +237,9 @@ def main():
         vid = pg.evaluate("() => [...document.querySelectorAll('[data-test=kaynak-satir][data-tur=video]')].map((li) => ({ metin: li.innerText, hrefs: [...li.querySelectorAll('a')].map((a) => a.href) }))")
         check(any(VID["kaynak"]["atif"] in r["metin"] and VID["kaynak"]["lisans"] in r["metin"] and VID["kaynak"]["url"].rstrip("/") in " ".join(r["hrefs"]) for r in vid),
               f"açılan videonun atfı Kaynaklar'da ({[r['metin'][:60] for r in vid]})")
+        # inceleme #351 P2-5: satır tam: lisans bağlantısı (CC) ve klibin kaynağın bir kesiti olduğu notu
+        check(any(VID["kaynak"]["atif"] in r["metin"] and any("creativecommons.org/" in h for h in r["hrefs"]) and "kesit" in r["metin"] for r in vid),
+              f"video atfında lisans bağlantısı ve 'kesit' notu ({[(r['metin'][:80], r['hrefs']) for r in vid]})")
         b.close()
     srv.shutdown()
     check(len(SIRA) >= 4 and any(i != 0 for i in SIRA), f"seçmeli şıklar karışık: doğru şık her soruda ilk sırada değil (konumlar: {SIRA})")

@@ -193,8 +193,11 @@ def main():
         # koşulsuz: düğme yoksa kırmızı (inceleme #43 3. tur)
         check(pg.locator("[data-test=claim]").count() == 1, "C: 'denetleyemedi' bandında 'Evet, aynı anlamda' düğmesi var")
         if pg.locator("[data-test=claim]").count():
-            pg.click("[data-test=claim]"); pg.wait_for_selector("text=Kaydedildi")
-            check(pg.locator("[data-test=next]").count() == 1, "C: 'Evet, aynı anlamda' → kaydedildi, devam edilebilir")
+            # PM-185 P0-6 (#334): itiraz doğru kanıtı yazmaz; onay satırı "İnceleme listesine eklendi … puana sayılmadı" (eski "Kaydedildi: doğru sayıldı" değil)
+            pg.click("[data-test=claim]"); pg.wait_for_selector("[data-test=claim-kaydedildi]")
+            onay = pg.inner_text("[data-test=claim-kaydedildi]")
+            check(pg.locator("[data-test=next]").count() == 1 and "İnceleme listesine eklendi" in onay and "doğru sayıldı" not in onay,
+                  f"C: 'Evet, aynı anlamda' → inceleme listesine eklendi, doğru sayılmadı, devam edilebilir ({onay[:60]!r})")
         pg.goto(base + f"#/scenario/{SC}/roleplay"); pg.wait_for_selector("[data-test=rp-start]"); pg.click("[data-test=rp-start]")
         pg.wait_for_timeout(800)
         check(not AI_CALLS, f"C: sağlayıcı kapalıyken yapay zekâ isteği gönderilmedi ({len(AI_CALLS)})")
