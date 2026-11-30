@@ -7,8 +7,11 @@ import { getMeta, setMeta } from "../data/db.ts";
 
 export interface GosterilenAtif { yazar: string; lisans: string; lisans_url?: string | null; sayfa?: string | null; tur: "foto" | "video"; /** değişiklik notu (video: "kesit 0:12–0:45") */ not?: string }
 const ANAHTAR = "atif:gosterilen";
-/** inceleme #351 P2-4: kayıt sınırsız büyümez; en yeni bu kadar eser tutulur (her farklı arama fotoğrafı yeni satırdı) */
+/** inceleme #351 P2-4: kayıt sınırsız büyümez; atıf zorunluluğu olmayan (Pexels/Pixabay türü) en yeni bu kadar eser tutulur.
+ *  2. tur P1: CC lisanslı kayıt (BY, BY-SA …) bu sınıra girmez, hiç düşmez; sayısı içerikle sınırlıdır. */
 export const ATIF_EN_COK = 300;
+/** CC lisanslı mı (atıf lisans gereği; listeden hiç düşmez) */
+export const ccLisansli = (a: GosterilenAtif) => /^\s*CC[\s-]/i.test(a.lisans);
 const ES = (a: GosterilenAtif, b: GosterilenAtif) => a.yazar === b.yazar && a.lisans === b.lisans && (a.sayfa ?? null) === (b.sayfa ?? null) && (a.not ?? null) === (b.not ?? null);
 
 /** içerikteki video lisansının metin bağlantısı (inceleme #351 P2-5: CC BY atfı lisans bağlantısıyla tam) */
@@ -28,9 +31,13 @@ let sira: Promise<unknown> = Promise.resolve();
 export function atifEkle(a: GosterilenAtif): Promise<void> {
   const is = sira.then(async () => {
     const eski = (await getMeta<GosterilenAtif[]>(ANAHTAR)) ?? [];
-    // yinelenen yok (kayıtlı eser yeniden yazılmaz); en yeni ATIF_EN_COK kayıt kalır, en eskisi düşer
-    if (eski.some((x) => ES(x, a))) return;
-    await setMeta(ANAHTAR, [...eski, a].slice(-ATIF_EN_COK));
+    // yinelenen yok; yeniden gösterilen eser listenin sonuna taşınır (en yeni)
+    const l = [...eski.filter((x) => !ES(x, a)), a];
+    if (l.length === eski.length && ES(eski[eski.length - 1]!, a)) return; // zaten en sonda: yazma yok
+    // sınır yalnız CC dışı kayıtlara: fazlası en eskiden düşer; CC lisanslı kayıt hiçbir koşulda düşmez (inceleme #351 2. tur P1)
+    let fazla = l.filter((x) => !ccLisansli(x)).length - ATIF_EN_COK;
+    const son = fazla > 0 ? l.filter((x) => ccLisansli(x) || fazla-- <= 0) : l;
+    await setMeta(ANAHTAR, son);
   }).catch(() => undefined);
   sira = is;
   return is;
