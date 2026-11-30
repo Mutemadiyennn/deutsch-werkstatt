@@ -830,10 +830,8 @@ html:has(.actionbar) .toast { bottom: calc(var(--tabbar-h) + var(--safe-bottom) 
 .kk-baslik { white-space: nowrap; hyphens: none; -webkit-hyphens: none; overflow: hidden; }
 .kelime-kare { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 12px; align-items: start; }
 .kelime-kare .kk-sol > * + * { margin-top: 8px; }
-/* görsel sağ sütunda; atıf satırı ızgaranın altında tam genişlikte tek satır (figure kutusu açılır) */
-.kelime-kare figure { display: contents; }
-.kelime-kare figure img { grid-column: 2; grid-row: 1; }
-.kelime-kare figcaption { grid-column: 1 / -1; grid-row: 2; margin-top: -4px; }
+/* görsel sağ sütunda (atıf satırı yok: Kaynaklar'da; inceleme #351 P2-3: yer ayrılır, figure kutusu sağ sütunun kendisi) */
+.kelime-kare figure { grid-column: 2; grid-row: 1; }
 /* kare düzende kart içi aralık biraz sıkı (yalnızca sığmayan uzun kartlar) */
 section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 
@@ -1087,3 +1085,16 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .tablo-kart { gap: 4px; }
 /* Y1-4: ekranda tek birincil düğme — açık/kapalı düğme (0,75×) seçiliyken birincil gibi boyanmaz, çerçeveyle ayrılır */
 .btn.secili { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
+/* inceleme #351 P2-3: fotoğrafın yeri önceden ayrılır ama boş gri kutu görünmez (saydam); görsel yüklenince yumuşakça belirir */
+.foto-yer { background: transparent; }
+.foto-img { opacity: 0; transition: opacity 220ms ease-out; }
+.foto-img.yuklu { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .foto-img { transition: none; } }
+/* inceleme #351 P1-1: tabloda Almanca sözcük ortadan bölünmez. [lang="de"] { overflow-wrap: anywhere } düğmede ve içindeki metinde
+   yeniden devreye girip en küçük içerik genişliğini tek harfe indiriyordu (tablo hiç taşmıyor, karta dönülmüyordu). Sığmayan tablo karta döner. */
+.akis-tablo-t [lang], .akis-tablo-t .tablo-dinle, .akis-tablo-t .tablo-dinle > span { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+/* P2-11: kart düzeni tanım listesi; kartta da önce sözcük bütün kalır (dar sütunda başlık üste geçer), anywhere yalnız son çare */
+.tablo-dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.tablo-dl dt, .tablo-dl dd { margin: 0; }
+.tablo-kart .tablo-dinle, .tablo-kart .tablo-dinle > span, .tablo-kart [lang] { overflow-wrap: break-word; hyphens: none; -webkit-hyphens: none; }
+.tablo-kart .tablo-dinle { max-width: 100%; }

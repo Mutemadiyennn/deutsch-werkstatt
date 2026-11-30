@@ -17,11 +17,11 @@ import { XP, bayrakli } from "../core/gun.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { loadDilNoktalari, loadIndex, loadLexicon, loadM1Gun, contentUrl, loadTemeller, loadWorld, loadGenelAdlar } from "../services/content.ts";
 import { dersBitti, oncekiBilinen } from "../services/onceki.ts";
-import { atifEkle } from "../services/atifKayit.ts";
+import { atifEkle, videoAtfi } from "../services/atifKayit.ts";
 import { addClaim, getMeta, itemsMap, setMeta } from "../data/db.ts";
 import { plain, Rich } from "../ui/rich.tsx";
 import { ADIM_TR, BASLANGIC, dikteSuz, adimlar, turaGore, ikinciTurVar, aralik, bolumCumleleri, dikteDegerlendir, eksikZorunlu, hedefSira, ileri, sikSirasi, soruTohumu, gecerliKonum, ilerlemeAnahtari, type MedyaIlerleme } from "../core/medya.ts";
-import { bantCumlesi, drillVerdict, girisKipi } from "../ui/drill.tsx";
+import { bantCumlesi, dogrusuGorunum, drillVerdict, girisKipi } from "../ui/drill.tsx";
 import { scoreHeard } from "../core/grading.ts";
 import { baslangicYavas, konusanKimi, konusansiz, sahneHazirla, speak, stopSpeaking, sttAvailable } from "../services/speech.ts";
 import type { Atama } from "../core/sesSec.ts";
@@ -171,7 +171,7 @@ function Akis({ veri, p, setP }: { veri: { gun: Gun; m: Medya; lex: Lexeme[]; ba
   const [vidHata, setVidHata] = useState(false);
   const oy = useOynatici(m, video, base);
   // PM #351 bakışı md. 1: video ekranında atıf satırı yok; klip açıldığı an atfı Ayarlar › Kaynaklar listesine yazılır (CC BY)
-  useEffect(() => { const k = m.kind === "video" ? m.video?.kaynak : undefined; if (k) void atifEkle({ yazar: k.atif, lisans: k.lisans, sayfa: k.url, tur: "video" }); }, [m.id]);
+  useEffect(() => { const k = m.kind === "video" ? m.video?.kaynak : undefined; if (k) void atifEkle(videoAtfi(k)); }, [m.id]);
   // sabit video başlık çubuğunun hemen altında durur: çubuk yüksekliği ölçülür (yazı boyutuyla değişir; inceleme #60 P1-6)
   useEffect(() => {
     const bar = document.querySelector<HTMLElement>("[data-test=medya] .pbar");
@@ -485,7 +485,7 @@ function CevaplaAdimi({ d, onNext }: { d: NonNullable<Bolum["cevapla"]>; onNext:
               <div class="small">Senin cümlen: <span lang="de">{v.a}</span></div>
               <div>Örnek cevap: <b lang="de">{v.best.replace(/\.+$/, ".")}</b></div>
               <div class="small">Senin cümlen ile örnek aynı şeyi söylüyor mu? Emin değilsen örneği öğren.</div></FeedbackBand>
-          : <FeedbackBand kind="bad" title="Doğrusu:"><YanlisIci dogrusu={v.best} cevap={v.a}>{v.note && <div class="small">{v.note}</div>}{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
+          : <FeedbackBand kind="bad" title="Doğrusu:"><YanlisIci dogrusu={dogrusuGorunum(d, v.best)} cevap={v.a}>{v.note && <div class="small">{v.note}</div>}{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
         {v.kind === "unchecked" ? <><button class="btn primary block" data-test="next" onClick={() => onNext(false)}>Örneği öğrendim, devam</button>
             <button class="btn block" data-test="claim" onClick={() => { void addClaim({ at: new Date().toISOString(), scenarioId: "m1", itemId: d.id, prompt: d.k === "tr_de" ? d.tr : d.situation_tr ?? "", answer: v.a, expected: d.accepted }); onNext(undefined); }}>Benimki de aynı anlamda</button></>
           : <button class="btn primary block" data-test="next" onClick={() => onNext(v.kind === "correct")}>Devam</button>}

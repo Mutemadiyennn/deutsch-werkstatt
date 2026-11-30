@@ -1,6 +1,8 @@
 """
 Dil noktası durağı (PM-092 md. 1, PM 7087668356 md. 7; inceleme #231 P1-1/P1-2): paketteki BÜTÜN dil noktalarının (grammar.json `gr:`
 + dn.json `dn:`) durak gövdesi telefonda okunur.
+  - hiçbir Almanca hücre sözcüğü birden çok satıra yayılmaz; sığmayan tablo karta döner (inceleme #351 P1-1)
+  - dinleme düğmesinde Türkçe metin yok (P1-2; sınıflamanın bütünü tablo.dil.icerik.test.ts)
   - tablo ekrana sığar (sol ≥ 8, sağ ≤ genişlik − 8), sayfa yatay kaymaz; tablo bölünmez (sütun seçici yok, bütün sütunlar görünür)
   - "örnek…" sütunu satırın altında; başlık, açıklama, her örnekte dinle düğmesi, tek birincil "Anladım", soru yok
   - ekranda ham ** ya da çıplak yer tutucu yok
@@ -30,7 +32,8 @@ def main():
     sema = arg("--scheme") or "light"
     liste = notlar()
     check(len(liste) > 0, f"pakette dil noktası var ({len(liste)})")
-    tasan, bolunen, govde, ham, dongu = [], [], [], [], []
+    tasan, bolunen, govde, ham, dongu, kirik, trses = [], [], [], [], [], [], []
+    kartlar = dugme = 0
     tablolu = 0
     with sync_playwright() as p:
         b, ctx = launch(p, color_scheme=sema, viewport={"width": GENISLIK, "height": 568} if GENISLIK else None); pg = new_page(ctx)
@@ -52,7 +55,20 @@ def main():
                 th: t ? t.querySelectorAll('thead th').length : 0, alt: t ? t.querySelectorAll('tr.alt').length : 0, secici: s.querySelectorAll('[data-test=akis-tablo-sec]').length,
                 baslik: (s.querySelector('h2')?.innerText || '').length, ornek: s.querySelectorAll('[data-test=dil-noktasi-ornek]').length,
                 dinle: s.querySelectorAll('[data-test=dil-noktasi-ornek] button').length, birincil: s.querySelectorAll('.btn.primary').length,
-                soru: s.querySelectorAll('button.opt, input, textarea').length, metin: s.innerText, ro: window.__roDongu || 0 }; }""", sec)
+                soru: s.querySelectorAll('button.opt, input, textarea').length, metin: s.innerText, ro: window.__roDongu || 0,
+                // inceleme #351 P1-1: Almanca hücrenin hiçbir sözcüğü birden çok satıra yayılmaz (Range.getClientRects; tire ve "/" sonrası kırılma sözcük sınırıdır)
+                bolunen: (() => { const out = []; const kok = s.querySelectorAll('[data-test=akis-tablo-t] [lang=de], [data-test=akis-tablo-kart] [lang=de]');
+                  for (const e of kok) { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n;
+                    while ((n = w.nextNode())) { const t = n.textContent; const re = /[^\\s\\-\\/]+[\\-\\/]?/g; let m;
+                      while ((m = re.exec(t))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+                        const ust = new Set([...r.getClientRects()].filter((x) => x.width > 0.5).map((x) => Math.round(x.top)));
+                        if (ust.size > 1) out.push(m[0]); } } }
+                  return out; })(),
+                // P1-2: dinleme düğmesinde Türkçeye özgü harf yok
+                trDugme: [...s.querySelectorAll('[data-test=tablo-dinle]')].map((b) => b.innerText.trim()).filter((x) => /[ıışğçİŞĞÇ]/.test(x)) }; }""", sec)
+            if r["bolunen"]: kirik.append(f"{n['id']} {r['bolunen'][:3]}")
+            if r["trDugme"]: trses.append(f"{n['id']} {r['trDugme'][:3]}")
+            kartlar += 1 if r["kart"] else 0; dugme += r["tdinle"]
             if r["ro"]: dongu.append(n["id"]); pg.evaluate("window.__roDongu = 0")
             tab = n.get("table") or {}
             if tab.get("rows"):
@@ -62,15 +78,22 @@ def main():
                 beklenen = len(head) - (1 if ornek else 0)
                 if r["sol"] < 8 or r["sag"] > r["w"] - 8 or r["sw"] > r["w"]: tasan.append(f"{n['id']} ({round(r['sag'])}/{r['w']})")
                 # G-11: tablo ya bütün sütunlarıyla sığar ya da satır kartına döner (her satır bir kart); sütun seçici yok; Almanca hücre dinlenir
-                if r["secici"] or (not r["kart"] and r["th"] != beklenen) or (r["kart"] and r["kartSay"] != len(tab["rows"])) or not r["tdinle"]:
+                if r["secici"] or (not r["kart"] and r["th"] != beklenen) or (r["kart"] and r["kartSay"] != len(tab["rows"])):
                     bolunen.append(f"{n['id']} (kart {r['kart']}, sütun {r['th']}/{beklenen}, kart sayısı {r['kartSay']}/{len(tab['rows'])}, seçici {r['secici']}, dinle {r['tdinle']})")
                 if len(tasan) == 1 and tasan[-1].startswith(n["id"]): shot(pg, f"dil-noktasi-tasan-{sema}")
             if not (r["baslik"] and r["dinle"] >= r["ornek"] and r["birincil"] == 1 and r["soru"] == 0): govde.append(f"{n['id']} {dict((k, r[k]) for k in ('baslik', 'ornek', 'dinle', 'birincil', 'soru'))}")
             if "**" in r["metin"] or ("{" in r["metin"] and "}" in r["metin"]): ham.append(n["id"])
             if n["id"] == "gr:a1-05:t5": shot(pg, f"dil-noktasi-cumle-dizilisi-{sema}", full=False)
+            if n["id"] in ("gr:a1-01:t1", "gr:a1-04:t3", "gr:a1-09:t5"):
+                pg.evaluate("(sec) => document.querySelector(sec).querySelector('[data-test=akis-tablo-t], [data-test=akis-tablo-kart]')?.scrollIntoView({ block: 'start' })", sec); pg.evaluate("window.scrollBy(0, -12)")
+                shot(pg, f"tablo-{n['id'].replace(':', '-')}-{GENISLIK or 'cihaz'}-{round(TS * 100)}-{sema}", full=False)
         b.close()
     check(not tasan, f"yazı %{round(TS * 100)}{f', {GENISLIK} pt' if GENISLIK else ''}: {tablolu} tablonun hepsi ekrana sığar, sayfa yatay kaymaz (taşan {len(tasan)}: {tasan[:8]})")
     check(not bolunen, f"tablo bölünmez: sütun seçici yok, bütün sütunlar ya da satır kartları görünür, Almanca hücre dinlenir (bölünen {len(bolunen)}: {bolunen[:8]})")
+    print(f"   {tablolu} tablo: {kartlar} kart düzeninde, {dugme} dinleme düğmesi")
+    check(not kirik, f"hiçbir Almanca hücre sözcüğü birden çok satıra yayılmaz (bölünen {len(kirik)}: {kirik[:8]})")
+    check(not trses, f"dinleme düğmesinde Türkçe metin yok ({len(trses)}: {trses[:8]})")
+    check(dugme > tablolu, f"Almanca hücreler dinlenir ({dugme} düğme)")
     check(not govde, f"her durakta başlık, sesli örnekler, tek 'Anladım', soru yok (eksik {len(govde)}: {govde[:5]})")
     check(not dongu, f"ölçüm döngüsü yok: hiçbir durakta 'ResizeObserver loop' ({len(dongu)}: {dongu[:5]})")
     check(not ham, f"ekranda ham ** ya da yer tutucu yok ({ham[:5]})")

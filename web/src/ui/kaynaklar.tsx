@@ -8,7 +8,7 @@ import { useEffect, useState } from "preact/hooks";
 import { loadFoto, loadResim, type FotoKayit } from "../services/content.ts";
 import { gosterilenAtiflar } from "../services/atifKayit.ts";
 
-type Satir = Pick<FotoKayit, "yazar" | "lisans" | "lisans_url" | "sayfa" | "emoji"> & { tur?: "foto" | "video" };
+type Satir = Pick<FotoKayit, "yazar" | "lisans" | "lisans_url" | "sayfa" | "emoji"> & { tur?: "foto" | "video"; not?: string };
 
 const https = (u?: string | null) => !!u && /^https:\/\//.test(u);
 
@@ -21,7 +21,7 @@ export function Kaynaklar() {
     void Promise.all([loadFoto().catch(() => ({})), loadResim().catch(() => ({})), gosterilenAtiflar().catch(() => [])]).then(([f, r, g]) => {
       if (!canli) return;
       const hepsi: Satir[] = [...[...Object.values(f), ...Object.values(r)].flatMap((x) => (x.acik ? [x, x.acik] : [x])), ...g];
-      const tek = hepsi.filter((a, i) => hepsi.findIndex((b) => b.yazar === a.yazar && b.lisans === a.lisans && b.sayfa === a.sayfa) === i);
+      const tek = hepsi.filter((a, i) => hepsi.findIndex((b) => b.yazar === a.yazar && b.lisans === a.lisans && b.sayfa === a.sayfa && b.not === a.not) === i);
       setListe(tek.sort((x, y) => (x.yazar ?? "").localeCompare(y.yazar ?? "", "tr")));
     });
     return () => { canli = false; };
@@ -34,7 +34,7 @@ export function Kaynaklar() {
         <details class="small" data-test="kaynaklar-gorsel" onToggle={(e) => setAcik((e.currentTarget as HTMLDetailsElement).open)}>
           <summary class="ikincil-eylem">Görsel, fotoğraf ve video kaynakları ({liste.length})</summary>
           {acik && <ul style={{ margin: "4px 0 0", paddingLeft: 18 }} data-sira="yazar">
-            {liste.map((a) => <li data-test="kaynak-satir" data-tur={a.tur ?? "foto"}>{https(a.sayfa) ? <a href={a.sayfa!} target="_blank" rel="noopener noreferrer">{a.yazar || "kaynak"}</a> : (a.yazar || "kaynak")}{a.yazar?.includes(a.lisans) ? "" : <> · {https(a.lisans_url) ? <a href={a.lisans_url!} target="_blank" rel="noopener noreferrer">{a.lisans}</a> : a.lisans}</>}{a.emoji || a.tur === "video" ? "" : " · kırpıldı"}</li>)}
+            {liste.map((a) => <li data-test="kaynak-satir" data-tur={a.tur ?? "foto"}>{https(a.sayfa) ? <a href={a.sayfa!} target="_blank" rel="noopener noreferrer">{a.yazar || "kaynak"}</a> : (a.yazar || "kaynak")}{a.yazar?.includes(a.lisans) ? (https(a.lisans_url) ? <> · <a href={a.lisans_url!} target="_blank" rel="noopener noreferrer">lisans metni</a></> : "") : <> · {https(a.lisans_url) ? <a href={a.lisans_url!} target="_blank" rel="noopener noreferrer">{a.lisans}</a> : a.lisans}</>}{a.not ? ` · ${a.not}` : a.emoji || a.tur === "video" ? "" : " · kırpıldı"}</li>)}
           </ul>}
         </details>
       )}

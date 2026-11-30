@@ -7,7 +7,8 @@ import { useMemo, useState } from "preact/hooks";
 import type { Drill } from "@dw/shared";
 import { isSameAsGiven, kabaDenetim, kapaliYanlis, ruleVerdict } from "../core/answer.ts";
 import { esEsit, esNorm, saat12, yazimNotu } from "../core/esdeger.ts";
-import { judgeWord, norm, numberWordHint } from "../core/grading.ts";
+import { judgeWord, lev, norm, numberWordHint } from "../core/grading.ts";
+import { boslukDolu } from "../core/garden.ts";
 import { dinleBasligi } from "../core/dinle.ts";
 import { fillName } from "../core/persona.ts";
 import { addClaim } from "../data/db.ts";
@@ -64,13 +65,31 @@ export function bantCumlesi(d: Exclude<Drill, { k: "pick" }>, answer: string): s
   const acc = d.accepted.map((a) => fillName(a, answer));
   const tam = (x: string) => norm(x) === norm(answer) || esEsit(x, answer);
   if (d.k === "gap") {
+    // inceleme #351 P2-1: sondaki ipucu parantezi ("(müssen)") bantta görünmez; bütün boşluklar doldurulur ("sage … ab")
+    const govde = bantGovdesi(d.de);
+    const doldur = (a: string) => boslukDolu({ de: govde, answer: a });
     const kisa = acc.find(tam);
-    if (kisa) return d.de.replace("___", kisa);
-    const uzun = acc.find((a) => tam(d.de.replace("___", a)));
-    return d.de.replace("___", uzun ?? acc[0]!);
+    if (kisa) return doldur(kisa);
+    const uzun = acc.find((a) => tam(doldur(a)) || tam(d.de.replace(/___/g, a)));
+    return doldur(uzun ?? enYakin(acc, answer, doldur));
   }
-  return acc.find(tam) ?? acc[0]!;
+  return acc.find(tam) ?? enYakin(acc, answer);
 }
+/** boşluk cümlesinin bantta basılan gövdesi: sondaki ipucu parantezi atılır */
+export const bantGovdesi = (de: string): string => de.replace(/\s*\([^()]*\)\s*$/, "").trim();
+/**
+ * inceleme #351 P2-2: yazım toleransıyla doğru sayılan cevapta ("Vilen Dank") bant öğrencinin yazdığına en yakın kabul biçimini basar
+ * ("Danke." değil "Vielen Dank."). Boş cevapta ("Bilmiyorum") ilk kabul.
+ */
+export function enYakin(acc: readonly string[], answer: string, bicim: (a: string) => string = (a) => a): string {
+  const c = norm(answer);
+  if (!c) return acc[0]!;
+  let best = acc[0]!, uzak = Infinity;
+  for (const a of acc) { const u = Math.min(lev(norm(a), c), lev(norm(bicim(a)), c)); if (u < uzak) { uzak = u; best = a; } }
+  return best;
+}
+/** yanlış bandının "Doğrusu:" cümlesi: boşlukta ipucu parantezi atılır (P2-1); değerlendirme (drillVerdict) değişmez */
+export const dogrusuGorunum = (d: Drill, best: string): string => (d.k === "gap" ? bantGovdesi(best) : best);
 /** Bantta Almanca cümlenin altındaki Türkçesi (içerikte varsa) */
 export const bantTr = (d: Drill): string | undefined => (d.k === "gap" || d.k === "order" || d.k === "tr_de" ? d.tr : undefined);
 
@@ -160,9 +179,9 @@ export function DrillView({ d, sira, onDone, artikel }: { d: Drill; sira?: strin
       {v && <ActionBar>
         {v.kind === "correct" ? <FeedbackBand kind="ok" title="Doğru."><div class="fb-dogrusu" lang="de" data-test="fb-dogrusu">{bantCumlesi(d, v.a)}</div>{tr && <div class="fb-tr" data-test="fb-tr">{tr}</div>}{v.note && <div class="small" data-test="yazim-notu">{v.note}</div>}</FeedbackBand>
           : v.kind === "unchecked" ? <FeedbackBand kind="info" title="Uygulama bu cevabı denetleyemedi.">
-              <div class="small">Senin cevabın: <span lang="de">{v.a}</span></div><div>Örnek: <b lang="de">{v.best}</b></div>
+              <div class="small">Senin cevabın: <span lang="de">{v.a}</span></div><div>Örnek: <b lang="de">{dogrusuGorunum(d, v.best)}</b></div>
               <div class="small">Senin cümlen ile örnek aynı şeyi söylüyor mu? Emin değilsen örneği öğren.</div></FeedbackBand>
-          : <FeedbackBand kind="bad" title={v.a ? "Doğrusu:" : "Şöyle denir:"}><YanlisIci dogrusu={v.best} cevap={v.a} tr={tr}>
+          : <FeedbackBand kind="bad" title={v.a ? "Doğrusu:" : "Şöyle denir:"}><YanlisIci dogrusu={dogrusuGorunum(d, v.best)} cevap={v.a} tr={tr}>
               {v.note && <div class="small">{v.note}</div>}{d.why_tr && <div class="small"><Rich text={d.why_tr} /></div>}</YanlisIci></FeedbackBand>}
         {v.kind === "unchecked"
           ? <><button class="btn primary block" data-test="next" onClick={() => done("wrong")}>Örneği öğrendim, devam</button>

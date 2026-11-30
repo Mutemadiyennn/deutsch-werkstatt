@@ -132,7 +132,7 @@ export function GunKapisi({ day, children }: { day: number; children: ComponentC
 export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; kisayol?: boolean }) {
   const { index, profile } = useApp();
   const [test, setTest] = useState<HaftaTesti | null | "yok" | "kilitli" | "hak-yok">(null);
-  const [kisa, setKisa] = useState<null | { gecti: boolean; gunler: number[] }>(null);
+  const [kisa, setKisa] = useState<null | { gecti: boolean; gunler: number[]; dogru: number; pay: number }>(null);
   const [err, setErr] = useState<string | null>(null);
   const [q, setQ] = useState(0);
   const [dogru, setDogru] = useState(0);
@@ -156,7 +156,7 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
   if (!test) return <Loading />;
   if (test === "hak-yok") return <Kilitli ust={`${hafta}. hafta · sınavla geç`} baslik="Bugünlük deneme hakkın doldu" metin={`Yarın yeniden deneyebilirsin. Bu arada kaldığın günden devam et.`} />;
   if (kisa) return (
-    <div class="stack" data-test="kisayol-sonuc" data-gecti={kisa.gecti ? "1" : "0"}>
+    <div class="stack" data-test="kisayol-sonuc" data-gecti={kisa.gecti ? "1" : "0"} data-dogru={kisa.dogru} data-pay={kisa.pay}>
       <ProgressHeader title={`${hafta}. hafta · sınavla geç`} back="#/today" />
       <section class="card stack">{kisa.gecti
         ? <><h2>{hafta}. hafta sınavla geçildi</h2><p>{kisa.gunler.length} gün tamam sayıldı. Kelimeleri seyrek tekrarda karşına çıkacak.</p></>
@@ -180,8 +180,8 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
       if (kisayol && index) {
         const pay = toplam - yeniHaric;
         const gecti = (pay ? yeni / pay : 0) >= POLICY.hafta_testi.gecme_orani;
-        if (gecti) void haftaSinavlaGec(hafta, index, haftaOf).then((gunler) => setKisa({ gecti, gunler }));
-        else setKisa({ gecti, gunler: [] });
+        if (gecti) void haftaSinavlaGec(hafta, index, haftaOf).then((gunler) => setKisa({ gecti, gunler, dogru: yeni, pay }));
+        else setKisa({ gecti, gunler: [], dogru: yeni, pay });
       }
     }
     else { setDogru(yeni); setQ(q + 1); window.scrollTo(0, 0); }
