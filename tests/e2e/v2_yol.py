@@ -5,7 +5,7 @@
   python3 tests/e2e/v2_yol.py [--browser webkit] [--device "iPhone 15"] [--shots /tmp/shots]
 """
 from playwright.sync_api import sync_playwright
-from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow
+from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, yol_gun_durumu, gun_haritasi
 import v2_garden, v2_ders, v2_medya, v2_prova, v2_okuma
 
 PORT = 4196
@@ -46,7 +46,7 @@ def main():
         check(pg.locator("[data-test=garden-back]").count() == 1 and k >= 1, f"Seans 1 bitti: günün kartları tanıtıldı ({k} soru, {turlar} tur)")
         pg.click("[data-test=garden-back]"); pg.wait_for_selector("[data-test=next-activity][data-m1]")
         if shots:
-            pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol] [data-test=next-activity]"); shot(pg, "y03-yol-acik", full=False)
+            pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol] [data-test=hafta-1]"); shot(pg, "y03-yol-acik", full=False)
         # Seans 2
         na = next_card(pg, base)
         check("Seans 2" in na and "Temel ders" in na, f"Bugün: Seans 2 temel ders ({na[:80]!r})")
@@ -92,10 +92,9 @@ def main():
         pg.click("[data-test=m1-devam]"); v2_okuma.walk(pg)
         check(True, "Seans 4 okuma/yazma bitti")
         # gün bitti
-        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol]")
-        check(pg.get_attribute("[data-test=gun-1]", "data-durum") == "bitti", "yol: 1. gün bitti")
-        pg.reload(); pg.wait_for_selector("[data-test=yol]")
-        check(pg.get_attribute("[data-test=gun-1]", "data-durum") == "bitti", "yeniden yüklemeden sonra da 1. gün bitti (kalıcı)")
+        check(yol_gun_durumu(pg, base, 1) == "bitti", "yol: 1. gün bitti")
+        pg.reload(); pg.wait_for_selector("[data-test=yol] .hr-hk")
+        check(yol_gun_durumu(pg, base, 1) == "bitti", "yeniden yüklemeden sonra da 1. gün bitti (kalıcı)")
         xp = int(pg.inner_text("[data-test=xp]"))
         check(xp > 30, f"XP kazanıldı ({xp})")
         check(pg.locator("[data-test=seri]").count() == 1 and pg.inner_text("[data-test=seri]") == "1", "seri: 1 gün")

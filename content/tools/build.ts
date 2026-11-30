@@ -2,7 +2,9 @@
  * İçerik paketini derler: web/public/content/<sürüm>/… ve web/public/content/current.json
  * Sürüm = içeriğin SHA-1 özetinin ilk 12 karakteri (içerik değişmedikçe aynı kalır; önbellek dostu).
  */
-import { mkdirSync, writeFileSync, rmSync, existsSync, copyFileSync, readFileSync, statSync } from "node:fs";
+import { mkdirSync, writeFileSync, rmSync, existsSync, copyFileSync, readFileSync, statSync, mkdtempSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { loadContent, checkRules, ROOT, parseFile } from "./load.ts";
@@ -123,6 +125,39 @@ try {
   haftaTest = b.paket;
 } catch (e) { console.error(String(e)); process.exit(1); }
 
+// A1 harita (PM-205 md. 6): gün başlamadan gün kartındaki "yaklaşık N dk" — planlayıcının boş öğrenciyle (önceki günlerin kartları ve
+// dersleri tanıtılmış) kurduğu planın süresi; cihazdaki gerçek plan ısınma/ertesi gün tekrarıyla biraz değişebilir ("yaklaşık").
+// Planlayıcı (`web/src/core/akis.ts`) Node'un tür ayıklamasıyla yüklenemez (parametre özellikleri): esbuild (doğrudan devDependency)
+// ile geçici pakete derlenir; geçici klasör her durumda silinir. Tahmin kurulamazsa derleme HATA verir (inceleme #355 P2-6: sessiz
+// kayıp yok); `dk` içerik sürüm özetine girer (planlayıcı değişince sürüm adresi de değişir).
+const gunDk = new Map<number, number>();
+{
+  const gDir = mkdtempSync(join(tmpdir(), "dw-plan-")), gecici = join(gDir, "akis.mjs");
+  try {
+    execFileSync(join(ROOT, "node_modules/.bin/esbuild"), [join(ROOT, "web/src/core/akis.ts"), "--bundle", "--format=esm", "--platform=node", `--outfile=${gecici}`, "--log-level=error"]);
+    const { planGun } = await import(pathToFileURL(gecici).href) as typeof import("../../web/src/core/akis.ts");
+    const dizin = kumeDizini(c.lexemes, c.temel.map((t) => t.data), c.world, genelAdlar, [...c.grammar, ...dnNotlar] as never);
+    const dersler = new Map(c.temel.map((t) => t.data).filter((t) => t.review.status === "reviewed").map((t) => [t.id, t]));
+    const dilNoktalari = new Map<string, { h_tr: string }>([...c.grammar, ...dnNotlar].map((n) => [n.id, n]));
+    for (const { data: g } of days) {
+      if (!g.halkalar?.length) continue;
+      const once = days.filter((x) => x.data.day < g.day).map((x) => x.data);
+      const plan = planGun({ gun: g, dersler, dizin, items: new Map(), oncekiKartlar: new Set(once.flatMap((x) => x.yeni_kartlar)), bitenDersler: new Set(once.flatMap((x) => x.dersler)),
+        dilNoktalari, tohum: `akis:${g.day}`, simdi: new Date("2026-12-01T08:00:00Z"), serbestKonus: POLICY.serbest_konus.acik });
+      const dk = plan ? Math.round(plan.duraklar.reduce((t, d) => t + d.tahmini_dk, 0)) : 0;
+      if (dk > 0) gunDk.set(g.day, dk);
+    }
+    if (days.some((d) => d.data.halkalar?.length) && !gunDk.size) throw new Error("halkalı günler var ama hiçbir günün süresi hesaplanamadı");
+    console.log(`gün süresi tahmini: ${gunDk.size} gün (${[...gunDk].slice(0, 6).map(([d, m]) => `${d}:${m}`).join(", ")}…)`);
+  } catch (e) {
+    console.error(`HATA: gün süresi tahmini (index.m1[].dk) kurulamadı: ${String(e).slice(0, 400)}`);
+    process.exitCode = 1;
+  } finally {
+    rmSync(gDir, { recursive: true, force: true });
+  }
+  if (process.exitCode) process.exit();
+}
+
 const payload = {
   tespit: tespitPkt,
   m1: days.map((d) => d.data),
@@ -199,7 +234,7 @@ for (const m of medyaBul) {
 }
 // acik.json da sürüme katılır: yalnız atıf düzeltmesi de yeni sürümle önbelleğe girer (inceleme #187 P2-2)
 // resim.json (kart → emoji, ayri) da sürüme girer: harita değişince kurulu cihaz yeni dosyayı alır
-const version = createHash("sha1").update(JSON.stringify([c.domains, payload, medyaBul.map((m) => [m.src, m.ozet]), acik, [...resimKart], [...resimAyri]])).digest("hex").slice(0, 12);
+const version = createHash("sha1").update(JSON.stringify([c.domains, payload, medyaBul.map((m) => [m.src, m.ozet]), acik, [...resimKart], [...resimAyri], [...gunDk]])).digest("hex").slice(0, 12);
 const base = join(ROOT, "web/public/content");
 if (existsSync(base)) rmSync(base, { recursive: true });
 const dir = join(base, version);
@@ -244,7 +279,7 @@ const index: ContentIndex = {
   domains: c.domains,
   scenarios: c.scenarios.map(({ data: s }) => ({ id: s.id, domain: s.domain, order: s.order, level: s.level, title_tr: s.title_tr, title_de: s.title_de, review: s.review.status, format: s.format, ...(s.season ? { season: s.season } : {}) })),
   m1: days.map(({ data: g }) => ({ day: g.day, id: g.id, title_tr: g.title_tr, review: g.review.status,
-    kartlar: g.yeni_kartlar.filter((id) => { const l = lexById.get(id); return !!l && kartMi(l); }), medya: medyalar(g).map((m) => ({ id: m.id, kind: m.kind, title_tr: m.title_tr })) })),
+    kartlar: g.yeni_kartlar.filter((id) => { const l = lexById.get(id); return !!l && kartMi(l); }), ...(gunDk.has(g.day) ? { dk: gunDk.get(g.day)! } : {}), medya: medyalar(g).map((m) => ({ id: m.id, kind: m.kind, title_tr: m.title_tr })) })),
   temel: temel.map((t) => ({ id: t.id, order: t.order, title_tr: t.title_tr, title_de: t.title_de, review: t.review.status })),
   kurs: kursUniteleri(join(ROOT, "content/v2/curriculum/a2-kurs.json"), new Set(days.map((d) => d.data.day))),
   counts: { lexemes: c.lexemes.length, grammar: c.grammar.length, assess: c.assess.length, scenarios: c.scenarios.length },

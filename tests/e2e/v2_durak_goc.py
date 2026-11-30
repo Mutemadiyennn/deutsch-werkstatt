@@ -11,7 +11,7 @@ Cihazda BÖLÜNMEMİŞ (eski biçim) akış kaydı varken yeni kod açılır:
 """
 import re
 from playwright.sync_api import sync_playwright
-from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow
+from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, yol_gun_durumu, gun_haritasi
 from ogrenci_devam import tohumla
 
 PORT = 4257
@@ -129,8 +129,7 @@ def main():
             check(once[ad] == sonra[ad], f"göç {ad} değiştirmedi ({once[ad]!r} → {sonra[ad]!r})")
         no_overflow(pg, "Bugün (parçalı gün)")
         shot(pg, f"bugun-parcali-{sema}", full=False)
-        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol]", timeout=20000)
-        check(pg.get_attribute("[data-test=gun-1]", "data-durum") == "bitti", "1. gün kapalı kaldı")
+        check(yol_gun_durumu(pg, base, 1) == "bitti", "1. gün kapalı kaldı")
         bozuklar(pg, base, s)
         b.close()
     srv.shutdown()

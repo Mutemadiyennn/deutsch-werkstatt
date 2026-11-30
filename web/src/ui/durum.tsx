@@ -8,7 +8,8 @@ import { useApp } from "../state.ts";
 import { xpOku } from "../services/ilerleme.ts";
 import { seri, type XpKayit } from "../core/gun.ts";
 import { useFocusTick } from "./components.tsx";
-import { Mucevher } from "./solen.tsx";
+import { Simge } from "./tasarim/index.ts";
+import "./harita.css";
 
 /** Özgün alev (seri): iki katmanlı damla, iç dil açık ton; seri yoksa soluk */
 export function Alev({ boy = 22, sonuk = false }: { boy?: number; sonuk?: boolean }) {
@@ -30,8 +31,8 @@ function DakikaHalkasi({ dk, hedef }: { dk: number; hedef: number }) {
   const r = 11, c = 2 * Math.PI * r, p = Math.min(1, hedef ? dk / hedef : 0);
   return (
     <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" class="dk-halka">
-      <circle cx="14" cy="14" r={r} fill="none" stroke="var(--line)" stroke-width="4" />
-      <circle cx="14" cy="14" r={r} fill="none" stroke="var(--himmel)" stroke-width="4" stroke-linecap="round" stroke-dasharray={`${c * p} ${c}`} transform="rotate(-90 14 14)" />
+      <circle cx="14" cy="14" r={r} fill="none" stroke="var(--gri-zemin)" stroke-width="5" />
+      <circle cx="14" cy="14" r={r} fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" stroke-dasharray={`${c * p} ${c}`} transform="rotate(-90 14 14)" />
     </svg>
   );
 }
@@ -49,6 +50,10 @@ export function useXp(): XpKayit | null {
   return xp;
 }
 
+/**
+ * A1 (G5-1, PM-186 K1): tek satır üst şerit, yalnız Bugün'de — solda alev + seri ve elmas + puan, ortada dakika halkası çipi
+ * "Bugün X / Y dk". Dokunma alanı ≥ 44 pt. Seri ve puan İlerlemem'e (Yol), dakika Odak'a götürür.
+ */
 export function DurumCubugu() {
   const { profile } = useApp();
   const xp = useXp();
@@ -57,10 +62,12 @@ export function DurumCubugu() {
   const dk = Math.floor((e?.day.focusSec ?? 0) / 60);
   const hedef = e?.day.goalMin ?? profile.focus.dailyGoalMin;
   return (
-    <div class="durum-cubugu" data-test="durum-cubugu">
-      <a class="durum-ogesi" href="#/yol" data-test="durum-seri" aria-label={s ? `${s} gün üst üste` : "Seri henüz başlamadı"} title={s ? undefined : "Seri henüz başlamadı"}><Alev /><DonenSayi n={s} /></a>
-      <a class="durum-ogesi" href="#/yol" data-test="durum-xp" aria-label={xp?.toplam ? `Toplam ${xp.toplam} XP` : "XP henüz başlamadı"}><Mucevher boy={20} /><DonenSayi n={xp?.toplam ?? 0} test="durum-xp-sayi" /></a>
-      <a class="durum-ogesi" href="#/odak" data-test="durum-dk" aria-label={`Bugün ${dk} / ${hedef} dakika`}><DakikaHalkasi dk={dk} hedef={hedef} /><span class="durum-dk"><DonenSayi n={dk} /><span class="tiny muted">/{hedef} dk</span></span></a>
+    <div class="ds hr-serit durum-cubugu" data-test="durum-cubugu">
+      <a class={`hr-mini alev${s ? "" : " sonuk"}`} href="#/yol" data-test="durum-seri" aria-label={s ? `${s} gün üst üste` : "Seri henüz başlamadı"}><Simge ad="alev" boy={18} /><b><DonenSayi n={s} /></b></a>
+      <a class="hr-mini puan" href="#/yol" data-test="durum-xp" aria-label={xp?.toplam ? `Toplam ${xp.toplam} puan` : "Puan henüz başlamadı"}><Simge ad="puan" boy={16} /><b><DonenSayi n={xp?.toplam ?? 0} test="durum-xp-sayi" /></b></a>
+      <span class="hr-esnek" />
+      <a class="hr-halka-cip" href="#/odak" data-test="durum-dk" aria-label={`Bugün ${dk} / ${hedef} dakika`}><DakikaHalkasi dk={dk} hedef={hedef} />Bugün {dk} / {hedef} dk</a>
+      <span class="hr-esnek" /><span class="hr-serit-denge" />
     </div>
   );
 }

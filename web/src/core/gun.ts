@@ -23,9 +23,14 @@ export interface GunDurum { day: number; title_tr: string; adimlar: Adim[]; bitt
   gunSonu?: "tamam" | "bekliyor"; /** PM-114 B: başlangıçtan önceki, bitmemiş gün (yolda geçilmiş sayılır, "tamam" değil) */ atlandi?: boolean;
   /** #345: "Bu haftayı biliyorum" ile sınavla geçilen, gerçekten bitmemiş gün (yolda geçilmiş sayılır; tik değil, ayrı işaret) */ sinavla?: boolean;
   /** akış gününde öğrencinin akıştaki yeri (BAŞLA bu düğümde durur, akışı açar; PM-148 [ANA-T] md. 2, DENETİM-1 P1-5) */
-  akisKonum?: AkisKonum }
+  akisKonum?: AkisKonum;
+  /** A1 harita: akış kaydının özeti (parça düğümleri) ve yol boyunca karakter sahnesi (Bugün/Yol yükler; `core/harita.ts`) */
+  ozet?: AkisOzet; sahne?: { kim: string; soz?: string; nesne?: "telefon" | "hoparlor" | "dalga" } }
 /** Akış kaydının Bugün/Yol için özeti (cihazdaki `akis:<gün>`; plan bütünüyle yüklenmez, durakların kimliği ve türü yeter) */
-export interface AkisOzet { durak: number; biten: readonly string[]; duraklar: readonly { id: string; tur: string; title_tr: string; tahmini_dk: number; eski_anahtar?: string; ses_turu?: "ilk" | "ikinci" }[] }
+export interface AkisOzet { durak: number; biten: readonly string[]; duraklar: readonly { id: string; tur: string; title_tr: string; tahmini_dk: number; eski_anahtar?: string; ses_turu?: "ilk" | "ikinci";
+  /** A1 harita: parça (PM-192) ve durağın madde sayısı (yarım düğümün halkası) */ bolum?: { no: number; toplam: number }; madde?: number;
+  /** A1 harita (PM-205 md. 2): madde dizisi durağının kelimeleri (kart sırasıyla, tekil; biten parçanın alt satırı, bekleyende sayı) */ kelimeler?: readonly string[] }[];
+  /** A1 harita: şimdiki durağın içindeki madde dizini; altın duraklar (PM-191 eki; `core/harita.ts` altinDuraklari) */ adim?: number; altin?: readonly string[] }
 /** `adim`: BAŞLA'nın duracağı düğüm (null: gün sonu durağı ya da eşlenemeyen durak); `sira` 1'den; `baslandi`: kayıt var */
 export interface AkisKonum { adim: string | null; baslik: string; sira: number; toplam: number; kalan_dk: number; baslandi: boolean }
 /** Cihazda saklanan ilerlemeden okunanlar (meta anahtarları ekranda doldurulur) */

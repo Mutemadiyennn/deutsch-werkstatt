@@ -264,3 +264,20 @@ def raf_bagla(page, base, adres, parola=RAF_PAROLA):
     page.click("[data-test=raf-sina]"); page.wait_for_selector("[data-test=raf-durum][data-durum]", timeout=15000)
     page.wait_for_selector("[data-test=raf-sina]:not([disabled])", timeout=15000)
     return page.get_attribute("[data-test=raf-durum]", "data-durum")
+
+
+# A1 Harita (TARGET4 G5-3): Yol hafta kartlarıdır; günün durumu hafta kartındaki gün hapından okunur
+HAP_DURUM = {"t": "bitti", "a": "bitti", "s": "bitti", "e": "simdi", "g": "kilitli"}
+def yol_gun_durumu(pg, base, gun):
+    """Yol'da `gun`. günün durumu (bitti / simdi / kilitli); hap yoksa None"""
+    pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol] .hr-hk", timeout=20000)
+    sel = f"[data-test=gun-hap-{gun}]"
+    return HAP_DURUM.get(pg.get_attribute(sel, "data-durum")) if pg.locator(sel).count() else None
+
+def gun_haritasi(pg, base, gun):
+    """`gun`. günün yol haritası: bugünse Bugün'de, geçmiş günse Yol'da hapına dokununca kartın altında açılır"""
+    pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=yol], [data-tab=today]", timeout=20000)
+    try: pg.wait_for_selector(f"[data-test=yol] [data-test=gun-{gun}]", timeout=4000); return
+    except Exception: pass
+    pg.goto(base + "#/yol"); pg.wait_for_selector(f"[data-test=gun-hap-{gun}]", timeout=20000)
+    pg.click(f"[data-test=gun-hap-{gun}]"); pg.wait_for_selector(f"[data-test=yol-secili-gun] [data-test=gun-{gun}]", timeout=10000)

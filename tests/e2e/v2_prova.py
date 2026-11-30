@@ -12,7 +12,7 @@
 """
 from playwright.sync_api import sync_playwright
 import json, time
-from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, default_ai, API_CALLS
+from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, default_ai, API_CALLS, yol_gun_durumu, gun_haritasi
 
 # yapay zekâ taklidi: equiv_check prova kipinde ne döneceği teste göre değişir
 YZ = {"kip": "varsayilan"}
@@ -175,7 +175,7 @@ def main():
         no_overflow(pg, "prova rapor")
         if shots: shot(pg, "p03-rapor", full=False)
 
-        pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=yol]")
+        gun_haritasi(pg, base, 1)
         check(pg.get_attribute("[data-test=gun-1] [data-test=adim][data-tur=prova]", "data-bitti") == "1", "yol: 1. günün Seans 4 provası bitti olarak kaydedildi")
 
         # PM kalıcı kararı md. 2: YZ onaylı cevap cihazdaki aday günlüğünde (Tanılama), ad yok

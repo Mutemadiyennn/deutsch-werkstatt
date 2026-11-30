@@ -10,7 +10,7 @@ python3 tests/e2e/v2_gorev.py [--browser webkit] [--device "iPhone 15 Pro Max"] 
 """
 import datetime as dt
 from playwright.sync_api import sync_playwright
-from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, tanitim_gec, bekle_kosul
+from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, no_overflow, tanitim_gec, bekle_kosul, yol_gun_durumu, gun_haritasi
 
 PORT = 4210
 GIF = arg("--gif"); KARELER = []
@@ -42,7 +42,7 @@ def main():
             gun = pg.evaluate("() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }")
             ids = pg.evaluate("(g) => globalThis.__gunGorevleri(g)", gun)
             # Bugün: yalnızca kompakt şerit (PM 7015070303-A); tam liste ayrı sayfada
-            check(pg.locator("[data-test=gorev]").count() == 0 and "0/3 görev" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] Bugün: kompakt görev şeridi '0/3 görev' ({ids})")
+            check(pg.locator("[data-test=gorev]").count() == 0 and "0/3" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] Bugün: kompakt görev şeridi '0/3 görev' ({ids})")
             check(pg.locator("[data-test=xp-seri]:not(.sr-only)").count() == 0, f"[{tema}] Bugün'de görünür XP/seri tekrarı yok (durum çubuğu var)")
             if shots: shot(pg, f"g00-bugun-{tema}", full=False)
             if GIF and tema == "light": pg.locator("[data-test=gorev-seridi]").scroll_into_view_if_needed(); kare(pg, tema, 6)
@@ -80,10 +80,11 @@ def main():
                 x["gunler"][gun] = max(60, x["gunler"].get(gun, 0)); x["toplam"] = max(x["toplam"], 60)
                 pg.evaluate(META_YAZ, ["xp", x])
                 pg.goto(base + "#/ben/duzen"); pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=gorev-seridi].hazir")
-                check("3/3 görev" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] şerit: 3/3 görev, sandık bekliyor")
+                check("3/3" in pg.inner_text("[data-test=gorev-seridi]"), f"[{tema}] şerit: 3/3 görev, sandık bekliyor")
                 pg.click("[data-test=gorev-seridi]"); pg.wait_for_selector("[data-test=sandik-ac]")
                 check(pg.locator("[data-test=gorev][data-tamam='1']").count() == 3 and pg.locator("[data-test=sandik-ac]").count() == 3, f"[{tema}] üç görev tamam, üç sandık açılmaya hazır")
-                once = int(pg.inner_text("[data-test=durum-xp-sayi]"))
+                # PM-186 K1 / A1: üst şerit yalnız Bugün kökünde; Görevler sayfasında puan kayıttan okunur
+                once = (pg.evaluate(META_OKU, "xp") or {}).get("toplam", 0)
                 oduller = []
                 for k in range(3):
                     pg.locator("[data-test=sandik-ac]").first.click(); pg.wait_for_selector("[data-test=sandik-toreni] [data-test=sandik-odul]")
@@ -94,8 +95,11 @@ def main():
                         kare(pg, tema, 8)
                     pg.click("[data-test=toren-devam]"); pg.wait_for_selector("[data-test=sandik-toreni]", state="detached")
                 check(oduller[:2] == ["+10 XP", "+10 XP"] and "dondurma" in oduller[2], f"[{tema}] ilk iki sandık +10 XP, günün son sandığı seri dondurma ({oduller})")
-                pg.wait_for_function(f"() => Number(document.querySelector('[data-test=durum-xp-sayi]').innerText) >= {once + 20}", timeout=5000)
-                check(True, f"[{tema}] XP durum çubuğunda arttı ({once} → ≥ {once + 20})")
+                check(bekle_kosul(pg, f"async () => (((await ({META_OKU})('xp')) || {{}}).toplam || 0) >= {once + 20}"), f"[{tema}] puan arttı ({once} → ≥ {once + 20})")
+                pg.goto(base + "#/today"); pg.wait_for_selector("[data-test=durum-xp-sayi]")
+                pg.wait_for_function(f"() => Number(document.querySelector('[data-test=durum-xp-sayi]')?.innerText) >= {once + 20}", timeout=5000)
+                check(True, f"[{tema}] Bugün'ün üst şeridinde puan arttı")
+                pg.goto(base + "#/gorevler"); pg.wait_for_selector("[data-test=sandik-ac], [data-test=gorev]")
                 if shots: shot(pg, f"g03-sandiklar-acik-{tema}", full=False)
                 kare(pg, tema, 6)
                 pg.reload(); pg.wait_for_selector("[data-test=gorevler]"); pg.wait_for_selector("[data-test=gorev-sandik]")
@@ -114,7 +118,7 @@ def main():
             pg.wait_for_function("() => document.querySelector('[data-test=durum-seri]').innerText.trim() === '2'", timeout=5000)
             check((pg.evaluate(META_OKU, "dondurma") or {}).get("hak") == 0, f"[{tema}] dün dondurularak seri korundu (2 gün), hak 0")
             # 4) yol sandığı
-            pg.goto(base + "#/yol"); pg.wait_for_selector("[data-test=gun-1]")
+            gun_haritasi(pg, base, 1)
             n = pg.locator("[data-test=gun-1] [data-test=yol-sandik]").count()
             adim = pg.locator("[data-test=gun-1] [data-test=adim]").count()
             check(n == max(0, (adim - 1) // 3), f"[{tema}] yolda her 3 düğümde bir sandık ({n} sandık, {adim} adım)")

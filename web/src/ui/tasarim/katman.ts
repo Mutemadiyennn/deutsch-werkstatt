@@ -19,6 +19,18 @@ export function tuzakHedefi<T>(odaklar: readonly T[], simdiki: T | null, geri: b
   return i === -1 || i === odaklar.length - 1 ? odaklar[0]! : null;
 }
 
+/** `katmandanCik`'ın bekleyen gidişi: katmanın geçmiş kaydı geri alınınca (popstate) katman kapanmaz, bu çağrılır */
+let disari: (() => void) | null = null;
+/**
+ * Katmandan adres değiştirerek çık (inceleme #355 P2-7; ör. durak sonu "Bugünlük yeter"): önce katmanın geçmiş kaydı
+ * `history.back()` ile geri alınır, sonra `git` (ör. `location.hash = …`). Geçmişte boşa giden bir geri adımı kalmaz.
+ */
+export function katmandanCik(git: () => void): void {
+  if (typeof history === "undefined" || !history.state?.[KAYIT]) { git(); return; }
+  disari = git;
+  history.back();
+}
+
 export function useKatman<E extends HTMLElement>(aktif: boolean, kapat?: () => void) {
   const kok = useRef<E>(null);
   const kapatRef = useRef(kapat);
@@ -42,7 +54,7 @@ export function useKatman<E extends HTMLElement>(aktif: boolean, kapat?: () => v
     document.addEventListener("keydown", tus, true);
     let geriyleKapandi = false;
     history.pushState({ ...(history.state ?? {}), [KAYIT]: true }, "");
-    const geri = () => { geriyleKapandi = true; kapatRef.current?.(); };
+    const geri = () => { geriyleKapandi = true; const d = disari; if (d) { disari = null; d(); return; } kapatRef.current?.(); };
     window.addEventListener("popstate", geri);
     return () => {
       document.removeEventListener("keydown", tus, true);
