@@ -143,6 +143,14 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
   const yabanci = (p: ProvaT, d: ProvaT["dugumler"][number]) =>
     p.dugumler.filter((x) => x.id !== d.id).flatMap((x) => x.secenekler.flatMap((s) => (s.accepted.length ? s.accepted : [s.de])));
   const hepsi = provalar.map(({ day, ham }) => ({ day, p: personalizeDeep(ham, { name: "Ayşe", address: "Frau" }) as ProvaT }));
+  /** eslestir saf: aynı (gün, düğüm, cevap, yazılı) üçlüsü bu bloktaki taramalarda bir kez hesaplanır (KAPI zaman aşımı, #354) */
+  const onbellek = new Map<string, ReturnType<typeof eslestir>>();
+  const esles = (day: number, p: ProvaT, d: ProvaT["dugumler"][number], a: string, typed: boolean) => {
+    const k = `${day}\u0000${d.id}\u0000${typed}\u0000${a}`;
+    let e = onbellek.get(k);
+    if (!e) { e = eslestir(d, a, typed, p.durum_tr); onbellek.set(k, e); }
+    return e;
+  };
 
   it("içerikte telafi seçeneği var (5. gün n2: Wie bitte?)", () => {
     const p5 = hepsi.find((x) => x.day === 5)!.p;
@@ -154,7 +162,7 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
     for (const { day, p } of hepsi) for (const d of p.dugumler) {
       if (!d.secenekler.some((_, i) => telafiMi(d, i))) continue;
       for (const a of yabanci(p, d)) for (const sesli of [false, true]) {
-        const e = eslestir(d, a, !sesli, p.durum_tr);
+        const e = esles(day, p, d, a, !sesli);
         if (e.kind === "correct") continue;
         const b = beyanSecenegi(d, e, a, sesli);
         if (b !== null && telafiMi(d, b)) kotu.push(`gün ${day} ${d.id} ${sesli ? "ses" : "yazı"}: ${a} → ${d.secenekler[b]!.de}`);
@@ -166,11 +174,11 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
   it("'Şunu mu demek istedin' önerisi telafi cümlesi değil (tanınmayan cevaba Wie bitte? önerilmez)", () => {
     const kotu: string[] = [];
     for (const { day, p } of hepsi) for (const d of p.dugumler) for (const a of yabanci(p, d).slice(0, 12)) {
-      const e = eslestir(d, a, true, p.durum_tr);
+      const e = esles(day, p, d, a, true);
       if (e.kind === "unchecked" && e.i !== null && telafiMi(d, e.i) && d.secenekler.some((s, i) => s.uygun && !telafiMi(d, i))) kotu.push(`gün ${day} ${d.id}: ${a}`);
     }
     expect(kotu).toEqual([]);
-  });
+  }, 20_000);  // gerçek içerikle tam tarama (önbelleği doldurur); ilk testteki tarama sınırıyla aynı
 
   it("öğrenci simülasyonu: beyan sunulunca hep ona basan, yoksa 'Doğrusuyla geç'e basan öğrenci her düğümden en çok 2 denemede çıkar", () => {
     const kotu: string[] = [];
@@ -178,10 +186,11 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
       if (sonMu(d)) continue;
       for (const a of yabanci(p, d).slice(0, 12)) {
         let cikti = false;
+        // öğrenci aynı cevabı yineler: eşleşme ve beyan iki denemede aynıdır, yalnız "Doğrusuyla geç" denemeye bağlı
+        const e = esles(day, p, d, a, true);
+        const b = e.kind === "correct" ? null : beyanSecenegi(d, e, a, false);
         for (let deneme = 1; deneme <= 2 && !cikti; deneme++) {
-          const e = eslestir(d, a, true, p.durum_tr);
           if (e.kind === "correct") { cikti = true; break; }  // tanınan cevap: dalına gider (uygun olmayan dalın sınırı sonrakiDugum'da)
-          const b = beyanSecenegi(d, e, a, false);
           if (b !== null && sonrakiDugum(d, b, new Map()) !== d.id) { cikti = true; break; }
           if (dogrusuylaGecAcik(e, deneme)) { const i = dogruSecenek(d); cikti = i !== null && sonrakiDugum(d, i, new Map()) !== d.id; }
         }
