@@ -29,7 +29,7 @@ import { akisAnahtar, yeniKayit } from "../core/akisKayit.ts";
 import { ProgressHeader } from "../ui/kit.tsx";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
 import type { Adim, Durak } from "../core/akis.ts";
-import { durakGecisi, halkaOzeti, ilerle, simdiki, type AdimSonucu, type AkisKaydi } from "../core/akisKayit.ts";
+import { durakGecisi, halkaOzeti, ilerle, isinmaMetni, simdiki, type AdimSonucu, type AkisKaydi } from "../core/akisKayit.ts";
 import { KAPI_YOK, tekrarSorusu } from "../core/tekrarSoru.ts";
 import { ESLESTIR_EN_AZ, resimSecenekleri, tohumluRng } from "../core/halkaTur.ts";
 import { ikinciTurVar, ilerlemeAnahtari } from "../core/medya.ts";
@@ -38,7 +38,8 @@ import { XP } from "../core/gun.ts";
 import { ResimSec } from "../ui/soru/ResimdenSec.tsx";
 import { Eslestir } from "../ui/soru/Eslestir.tsx";
 import { ActionBar, ListenButton } from "../ui/kit.tsx";
-import { Question } from "../ui/soru/Soru.tsx";
+import { Question, type SoruBilgi } from "../ui/soru/Soru.tsx";
+import { cevapOrnekleri } from "../core/cevapOrnek.ts";
 import { DrillView } from "../ui/drill.tsx";
 import { BoslukAdimi, KalipAdimi, SahneAdimi, TanitAdimi, UretAdimi, YapbozAdimi, type CumleBilgi, type SahneVeri } from "../ui/soru/AkisAdim.tsx";
 import { meaningOptions, pathOf, siradakiEx, type QType, type Yakinlik } from "../core/garden.ts";
@@ -170,7 +171,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     if (!tekrar) return <Gec bitir={() => bitir([])} />;
     const t = tekrar;
     return <div class="akis-soru" data-test="akis-tekrar" data-tekrar-yol={t.yol}><Question key={adim.id} akis q={{ lexId: t.l.id, type: t.tip, ex: t.ex, kapi: t.kapi }} l={t.l} all={[...lex.values()]} yakin={t.yakin}
-      onDone={(r, _o, _e, m) => bitir([{ kart: t.l.id, dogru: r.ok, yol: m?.tip ? pathOf(m.tip) : t.yol, tip: m?.tip ?? t.tip }])} /></div>;
+      onDone={(r, _o, _e, m) => bitir([{ kart: t.l.id, dogru: r.ok, yol: m?.tip ? pathOf(m.tip) : t.yol, tip: m?.tip ?? t.tip, ...gosterimOf(m) }])} /></div>;
   }
   // dersin alıştırma maddesi (K8 `kaynak: "ders"`): Ders oynatıcısının bileşeniyle, aynı denetimle
   const drill = adim.ders ? baglam.drill(adim.ders.id, adim.ders.oge) : undefined;
@@ -252,16 +253,17 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
   // Bahçe'nin soru bileşeni (AK-7 ortak): tanıtım ve tek kartlı soru türleri; cümle, kartın örneklerinden seçilir (planlayıcının seçtiği)
   const l = kartlar[0];
   if (l && (adim.tur === "tanit" || SORU.has(adim.tur) || adim.tur === "resimden_sec" || adim.tur === "tr_de" || adim.tur === "gap" || adim.tur === "order" || adim.tur === "soyle" || adim.tur === "dikte")) {
-    const ex = Math.max(0, l.examples.findIndex((e) => e.de === adim.cumle));
+    // #353 2. tur P1-2 + takip 1: cevap kartının örneği planlayıcıdan (bilgi kapısı + döngüsüzlük; `core/cevapOrnek.ts`); boşsa örnek yok
+    const ornekler = cevapOrnekleri(adim), ex = ornekler[0] ?? 0;
     const tur: QType = adim.tur === "tanit" || !(SORU.has(adim.tur) || adim.tur === "tr_de") ? "listen_meaning" : (adim.tur as QType);
     const yakin = baglam.yakin(adim.id, durakOf(adim)), hepsiL = [...lex.values()];
     // akışta çeldirici yalnız halkadan ve bilinenlerden: 3 şık çıkmıyorsa anlam sorusu sorulmaz, kart tanıtımla dinlenir, kanıt yazılmaz (inceleme #186 P1-1)
     const azSik = adim.tur !== "tanit" && tur === "listen_meaning" && meaningOptions(l, hepsiL, () => 0.5, yakin).opts.length < 3;
     const tanit = adim.tur === "tanit" || azSik;
-    return <div class="akis-soru" data-az-sik={azSik ? "1" : undefined}><Question key={adim.id} akis q={{ lexId: l.id, type: tur, intro: tanit, ex }} l={l} all={hepsiL}
+    return <div class="akis-soru" data-az-sik={azSik ? "1" : undefined}><Question key={adim.id} akis q={{ lexId: l.id, type: tur, intro: tanit, ex, kapi: { ornekler } }} l={l} all={hepsiL}
       yakin={yakin}
-      onTanitimBitti={tanit ? () => bitir(azSik ? [] : [{ kart: l.id, dogru: true }]) : undefined}
-      onDone={(r) => bitir([{ kart: l.id, dogru: r.ok }])} /></div>;
+      onTanitimBitti={tanit ? (_e, m) => bitir(azSik ? [] : [{ kart: l.id, dogru: true, ...gosterimOf(m) }]) : undefined}
+      onDone={(r, _o, _e, m) => bitir([{ kart: l.id, dogru: r.ok, ...gosterimOf(m) }])} /></div>;
   }
   // İSKELET: bileşeni olmayan tür. Soru sorulmadı: kart kaydına HİÇBİR kanıt yazılmaz (D-1 P0-1: eskiden `dogru: true` yazıyordu)
   return (
@@ -547,7 +549,7 @@ function HalkaSonu({ isinma, parca, ozet, lex, sonraki, gun, devam, mola }: { /*
     <section class="stack fade" data-test="halka-sonu">
       <div class="row" style={{ justifyContent: "center", gap: 6 }} aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <i class="akis-elmas dolu" style={{ flex: "none", width: 18 }} />)}</div>
       <h1 style={{ textAlign: "center", margin: 0 }} data-test="halka-sonu-baslik">{isinma ? (parca && parca.no < parca.toplam ? `Isınma ${parca.no}/${parca.toplam} tamam` : "Isınma tamam") : parca && parca.no < parca.toplam ? `${parca.no}/${parca.toplam} tamam` : "Halka tamam"}</h1>
-      <p class="small muted" style={{ textAlign: "center", margin: 0 }}>{isinma ? "Önceki günlerin kartlarını hatırladın. Dolu nokta: bu tekrarda doğru bildiğin beceri." : "Her nokta bir beceri: gördün, duydun, kurdun, söyledin."}</p>
+      <p class="small muted" style={{ textAlign: "center", margin: 0 }} data-test="halka-sonu-alt">{isinma ? isinmaMetni(ozet) : "Her nokta bir beceri: gördün, duydun, kurdun, söyledin."}</p>
       <section class="card stack" style={{ gap: 0 }} data-test="halka-sonu-liste">
         {/* dört noktanın adı sütun başlığında (PM 7055715440 md. 12) */}
         <div class="row" style={{ flexWrap: "nowrap", gap: 8 }} aria-hidden="true" data-test="halka-sonu-basliklar">
@@ -585,6 +587,10 @@ export function DilNoktasiVitrin({ id }: { id: string }) {
 export const ornekSutunu = (head: readonly string[]) => { const i = head.findIndex((h) => /^örnek/i.test(h.trim())); return i < 0 ? undefined : i; };
 
 export { ilkAnlam } from "../core/ipucu.ts";
+
+/** Question'ın bildirdiği gösterim (örnekler, boşluk cümleleri, sesle cevap) adım sonucuna (#353 2. tur takip 3–4) */
+const gosterimOf = (m: SoruBilgi | undefined): Pick<AdimSonucu, "ornekler" | "bicimler" | "sesli"> =>
+  ({ ...(m?.ornekler?.length ? { ornekler: m.ornekler } : {}), ...(m?.bicimler?.length ? { bicimler: m.bicimler } : {}), ...(m?.sesli ? { sesli: true as const } : {}) });
 
 /** gösterilecek bir şeyi olmayan adım: ekran çizmeden geçer */
 function Gec({ bitir }: { bitir: () => void }) { useEffect(() => { bitir(); }, []); return null; }

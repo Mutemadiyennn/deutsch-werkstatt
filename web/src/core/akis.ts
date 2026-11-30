@@ -19,6 +19,7 @@ import { ikinciTurVar } from "./medya.ts";
 import { availableTypes, cevapGosterildi, type QType } from "./garden.ts";
 import { tekrarSorusu, type TekrarKapisi } from "./tekrarSoru.ts";
 import { boslukDoldur } from "./ikiParca.ts";
+import { adimCumleleri, gosterilenOrnekler, soruYedegi } from "./cevapOrnek.ts";
 import { bilinmeyenler, kalipOrtu, kartsizMi, kalipSecenekleri, toks, YUVA, type Bilinen, type Drill, type Gun, type Halka, type KumeDizini, type LearnerItem, type Lexeme, type TemelDers } from "@dw/shared";
 
 export type Kip = "gor" | "duy" | "kur" | "soyle";
@@ -53,6 +54,11 @@ export interface Adim {
    * `kota`: PM-201 ertesi gün tekrarı (dünün kartı; yol planın tercihi).
    */
   tekrar?: AdimTekrar;
+  /**
+   * #353 2. tur P1-2 + takip 1: Bahçe sorusuna düşen halka adımının (`soruYedegi`) cevap kartında gösterilebilecek örnekler
+   * (`examples` dizini): gösterim kapısından geçen ve önceki günlerde gösterilmemiş; boşsa örnek yok. Alan yoksa eski plan.
+   */
+  ornekler?: number[];
 }
 export interface AdimTekrar {
   yol: "passive" | "active"; tip: QType; ornekler: number[]; bicimler?: number[]; yedek?: QType; kota?: true;
@@ -365,7 +371,8 @@ class Planlayici {
     if (a.satirlar?.length) out.satirlar = a.satirlar;
     if (a.ders) out.ders = a.ders;
     if (a.tur === "tekrar" && a.kartlar[0]) { const t = this.tekrarSec(a.kartlar[0], a.tercih); if (t) out.tekrar = t; }
-    for (const de of [cumle, ...(a.satirlar ?? [])]) if (de) this.bugunGosterilen.add(cumleAnahtar(de));
+    if (soruYedegi(out)) out.ornekler = this.halkaOrnek(out);
+    for (const de of adimCumleleri(out, this.lex.get(out.kartlar[0] ?? ""))) this.bugunGosterilen.add(cumleAnahtar(de));
     this.say(out);
     return out;
   }
@@ -560,12 +567,29 @@ class Planlayici {
     if (!q) return undefined;
     const yedek = q.tip === "listen_meaning" ? tekrarSorusu(l, it, this.g.simdi, r, { kapi, tercih: "passive", anlamYok: true })?.tip : undefined;
     const bicimDe = q.bicimler?.length ? boslukDoldur(l.forms[q.bicimler[0]!]!.de, l.forms[q.bicimler[0]!]!.answer) : null;
-    const bas = it?.exSeen ?? 0;
-    const ornekler = l.examples.map((e, i) => ({ e, i })).filter(({ e, i }) => i >= bas && temiz(e.de) && this.gosterimGecer(e.de)
-      && (!bicimDe || cumleAnahtar(bicimDe) !== cumleAnahtar(e.de))).map(({ i }) => i);
-    if (bicimDe) this.bugunGosterilen.add(cumleAnahtar(bicimDe));
-    if (ornekler.length) this.bugunGosterilen.add(cumleAnahtar(l.examples[ornekler[0]!]!.de));
+    const ornekler = this.ornekSec(l, it, (de) => temiz(de) && (!bicimDe || cumleAnahtar(bicimDe) !== cumleAnahtar(de)));
     return { yol: q.yol, tip: q.tip, ornekler, ...(q.bicimler ? { bicimler: q.bicimler } : {}), ...(yedek ? { yedek } : {}), ...(tercih ? { kota: true as const } : {}) };
+  }
+
+  /**
+   * Cevap kartının örnekleri (takip 2): kartın gösterilmemiş örnekleri (`gosterilenOrnekler`: `exShown`, eski kayıtta `exSeen`
+   * sayacı) arasından gösterim kapısından (≤ `gosterim_bilinmeyen_max`) ve `ek` koşulundan geçenler. Kapıdan geçemeyen örnek
+   * tüketilmez: sözcükleri öğretilince sonraki günlerde seçilebilir.
+   */
+  private ornekSec(l: Lexeme, it: LearnerItem | undefined, ek: (de: string) => boolean): number[] {
+    const gosterilen = gosterilenOrnekler(it);
+    return l.examples.map((e, i) => ({ e, i })).filter(({ e, i }) => !gosterilen.has(i) && ek(e.de) && this.gosterimGecer(e.de)).map(({ i }) => i);
+  }
+  /**
+   * #353 2. tur takip 1: Bahçe sorusuna düşen halka adımının cevap kartı da bilgi kapısından geçer. Adımın kendi cümlesi kartın
+   * örneğiyse o (plan kapısından zaten geçti); değilse bugün tanıtılmamış kartı kullanmayan ve önceki günlerde gösterilmemiş,
+   * gösterim kapısından geçen örnekler (bugün gösterilmiş olabilir: aynı gün pekiştirme). Hiçbiri yoksa örnek yok.
+   */
+  private halkaOrnek(a: Adim): number[] {
+    const l = this.lex.get(a.kartlar[0]!); if (!l) return [];
+    const kendi = a.cumle ? l.examples.findIndex((e) => e.de === a.cumle) : -1;
+    if (kendi >= 0) return [kendi];
+    return this.ornekSec(l, this.g.items.get(l.id), (de) => !this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip) && !this.oncekiGosterilen?.has(cumleAnahtar(de)));
   }
 
   // ---------- halka ----------
@@ -907,19 +931,23 @@ function tamEsles(tt: readonly string[], kp: readonly string[]): boolean {
 /** döngüsüzlük karşılaştırması: yazım farkı (büyük harf, noktalama) aynı cümleyi ayrı saymasın */
 const cumleAnahtar = (de: string) => toks(de).join(" ");
 /**
- * #353 P1-2: bir günün planında gösterilen cümleler (adımların `cumle`/`satirlar`ı; tekrar adımında sorulan boşluk cümlesi ve cevap
- * kartının örneği). Sonraki günlerin planlayıcısına `PlanGirdi.gosterilen` olarak verilir.
+ * #353 P1-2: bir günün planında gösterilen cümleler (ekran modeli `adimCumleleri`: adımların `cumle`/`satirlar`ı, tekrar adımında
+ * sorulan boşluk cümlesi, cevap kartının ve cümlesiz tanıtımın örneği). Sonraki günlerin planlayıcısına `PlanGirdi.gosterilen` olarak
+ * verilir (öğrencinin "Başka cümle" ile gördükleri `kayitCumleleri`nde).
  */
 export function planCumleleri(p: GunPlani, lex: ReadonlyMap<string, Lexeme>): string[] {
-  const out: string[] = [];
-  for (const d of p.duraklar) for (const a of d.adimlar) {
-    if (a.cumle) out.push(a.cumle);
-    out.push(...(a.satirlar ?? []));
-    const l = a.tekrar && lex.get(a.kartlar[0]!);
-    if (!l || !a.tekrar) continue;
-    const fi = a.tekrar.bicimler?.[0]; const f = fi !== undefined ? l.forms[fi] : undefined;
-    const de = f && boslukDoldur(f.de, f.answer); if (de) out.push(de);
-    const ex = a.tekrar.ornekler?.[0]; if (ex !== undefined && l.examples[ex]) out.push(l.examples[ex]!.de);
+  return p.duraklar.flatMap((d) => d.adimlar.flatMap((a) => adimCumleleri(a, lex.get(a.kartlar[0] ?? ""))));
+}
+/**
+ * #353 2. tur takip 3: bir akış gününde gösterilen bütün cümleler: plan (`planCumleleri`) + adım sonuçlarına yazılan, öğrencinin
+ * ekranda gördüğü örnekler ve boşluk cümleleri ("Başka cümle" dahil).
+ */
+export function kayitCumleleri(k: { plan: GunPlani; sonuclar: readonly { kart: string; ornekler?: number[]; bicimler?: number[] }[] }, lex: ReadonlyMap<string, Lexeme>): string[] {
+  const out = planCumleleri(k.plan, lex);
+  for (const r of k.sonuclar) {
+    const l = lex.get(r.kart); if (!l) continue;
+    for (const i of r.ornekler ?? []) { const e = l.examples[i]; if (e) out.push(e.de); }
+    for (const i of r.bicimler ?? []) { const f = l.forms[i]; const de = f && boslukDoldur(f.de, f.answer); if (de) out.push(de); }
   }
   return out;
 }

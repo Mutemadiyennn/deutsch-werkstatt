@@ -16,6 +16,7 @@ import { XP, seri, yerelGun } from "../core/gun.ts";
 import { bahceGorulenEkle, getMeta, itemsMap, metaPrefix, personalWords, putItems, setMeta } from "../data/db.ts";
 import POLICY from "../policy.json" with { type: "json" };
 import { hizliGecis, review, sessionKey, type Outcome } from "../core/srs.ts";
+import { ornekGosterildi } from "../core/cevapOrnek.ts";
 import { buildRound, fotoluKartlar, isCard, personalMatch, ertele, tanitildi, gorulenKelimeler, sonrakiExSeen, type Yakinlik, pathOf, requeue, startedToday, m1Hak, DAILY_ACTIVE, DAILY_NEW, HIZLI_SN, ONERI_ART_ARDA, sinaTuru, yarinKartSayisi, yarinMetni, type GardenQ, type QType } from "../core/garden.ts";
 import { stopSpeaking } from "../services/speech.ts";
 import { ActionBar, ProgressHeader } from "../ui/kit.tsx";
@@ -140,7 +141,7 @@ function GardenTur({ day, again }: { day?: number; again: () => void }) {
       const once = data.items.get(q.lexId);
       if (!outcome && once) {
         // "Emin değilim, geç" de cümleyi gösterdi: sonraki oturum başka cümleyle açılır (inceleme #92 P2)
-        const next = { ...once, exSeen: sonrakiExSeen(once, exi) };
+        const next = { ...ornekGosterildi(once, [exi % Math.max(1, l.examples.length)]), exSeen: sonrakiExSeen(once, exi) };
         await putItems([next]); data.items.set(q.lexId, next);
       }
       if (outcome) {
@@ -152,9 +153,10 @@ function GardenTur({ day, again }: { day?: number; again: () => void }) {
         void bahceGorulenEkle(q.lexId);
         if ((tip === "article" || tip === "colloc") && outcome === "correct") next.kopru = true;
         // PM-062: sonraki oturum gösterilen cümlenin ardından başlar (aynı cümleyle art arda açılmaz)
-        next.exSeen = sonrakiExSeen(next, exi);
-        await putItems([next]);
-        data.items.set(q.lexId, next);
+        // #353: gösterilen örnek kümesi de (akışın döngüsüzlüğü bunu okur)
+        const son = { ...ornekGosterildi(next, [exi % Math.max(1, l.examples.length)]), exSeen: sonrakiExSeen(next, exi) };
+        await putItems([son]);
+        data.items.set(q.lexId, son);
       }
     } catch { setBusy(false); setErr("Cevabın kaydedilemedi. Tekrar dene."); return; }
     setBusy(false);

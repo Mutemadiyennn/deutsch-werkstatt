@@ -11,7 +11,8 @@ import type { LearnerItem } from "@dw/shared";
 import { KIP, type Adim } from "./akis.ts";
 import type { AdimSonucu } from "./akisKayit.ts";
 import { review, sessionKey, yakinTekrar } from "./srs.ts";
-import { sonrakiExSeen, type QType } from "./garden.ts";
+import type { QType } from "./garden.ts";
+import { cevapOrnekleri, ornekGosterildi } from "./cevapOrnek.ts";
 
 /** halka adımlarından Bahçe soru türüyle aynı olanlar: kartın son sorulduğu tür (`lastQ`) yazılır, ertesi gün başka tür gelir (H4 §4) */
 const SORU_TURU = new Set<string>(["listen_meaning", "article", "colloc", "tr_de", "gap"] satisfies QType[]);
@@ -42,11 +43,13 @@ export function akisKanitiYaz(v: {
       // PM-201 döngüsüzlük: sorulan tür ve (ertesi gün tekrarında) gösterilen örnek kartta kalır; sonraki tekrar başka tür ve cümleyle
       const tip = r.tip ?? (v.adim && SORU_TURU.has(v.adim.tur) ? v.adim.tur : undefined);
       if (tip) it.lastQ = tip;
-      // cevap kartında gösterilen örnek (kapıdan geçen ilk örnek); örneksiz soruda sayaç değişmez
-      const ex = v.adim?.tur === "tekrar" ? v.adim.tekrar?.ornekler?.[0] : undefined;
-      if (ex !== undefined) it.exSeen = sonrakiExSeen(it, ex);
     }
-    v.items.set(r.kart, it); degisen.push(it);
+    // #353 2. tur takip 2–3: ekranda gösterilen örnekler kümeye yazılır ("Başka cümle" dahil; ekran bildirmezse adımın ilk örneği);
+    // örneksiz soruda küme değişmez. Kapı yüzünden atlanan örnek tüketilmez.
+    const ex0 = v.adim ? cevapOrnekleri(v.adim)[0] : undefined;
+    const gosterilen = r.ornekler ?? (ex0 !== undefined ? [ex0] : []);
+    const son = ornekGosterildi(it, gosterilen);
+    v.items.set(r.kart, son); degisen.push(son);
   }
   return degisen;
 }

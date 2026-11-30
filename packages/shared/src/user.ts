@@ -137,6 +137,11 @@ export interface LearnerItem {
    * boşluklar) kendi uzunluğuna göre döner; aynı kart art arda iki oturumda aynı cümleyle açılmaz.
    */
   exSeen?: number;
+  /**
+   * #353 (takip 2): kartın gösterilmiş örnek cümlelerinin dizinleri (`examples`; küme, sıralı). Akışın döngüsüzlüğü bundan bilinir:
+   * bilgi kapısı yüzünden atlanan örnek tüketilmiş sayılmaz. Yoksa (eski kayıt) `exSeen`'den önceki örnekler gösterilmiş sayılır.
+   */
+  exShown?: number[];
   /** PM-114 B: "atlandi" — atlanan A1 gününün kartı "biliniyor" diye girdi (kanıt değil; geri dönüşte dokunulmamışsa çıkar) */
   kaynak?: "atlandi";
 }

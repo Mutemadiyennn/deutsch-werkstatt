@@ -5,7 +5,7 @@
  * Dosyasız gün: kesin tablo.
  */
 import type { LearnerItem, Lexeme } from "@dw/shared";
-import { planCumleleri } from "../core/akis.ts";
+import { kayitCumleleri } from "../core/akis.ts";
 import { getMeta } from "../data/db.ts";
 import { kayitGoc } from "../core/durakBol.ts";
 import { akisAnahtar } from "../core/akisKayit.ts";
@@ -44,7 +44,7 @@ export async function dersBitti(id: string): Promise<boolean> {
 }
 
 /**
- * #353 P1-2 (H4 §4): önceki günlerin akış planlarında gösterilmiş cümleler (cihazdaki `akis:<gün>` kayıtları; kaydı olmayan gün
+ * #353 P1-2 (H4 §4): önceki günlerin akışında gösterilmiş cümleler (plan + öğrencinin "Başka cümle" ile gördükleri) (cihazdaki `akis:<gün>` kayıtları; kaydı olmayan gün
  * katkı vermez). Planlayıcının tekrar adımı bunları yeniden göstermez. Bozuk kayıt patlatmaz.
  */
 export async function oncekiGosterilen(day: number, lex: ReadonlyMap<string, Lexeme>): Promise<Set<string>> {
@@ -52,7 +52,7 @@ export async function oncekiGosterilen(day: number, lex: ReadonlyMap<string, Lex
   for (let d = 1; d < day; d++) {
     try {
       const k = kayitGoc(await getMeta<unknown>(akisAnahtar(d))).kayit;
-      if (k) for (const de of planCumleleri(k.plan, lex)) out.add(de);
+      if (k) for (const de of kayitCumleleri(k, lex)) out.add(de);
     } catch { /* okunamayan gün: katkı yok */ }
   }
   return out;

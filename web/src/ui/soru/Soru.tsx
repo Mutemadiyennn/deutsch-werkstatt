@@ -24,7 +24,11 @@ import { Rich } from "../rich.tsx";
 
 const E2E = import.meta.env.MODE === "e2e";
 /** Soru ekranından tura dönen bilgi: gerçekleşen soru türü (sına düşünce tanıma), sına mı, cevap süresi (öneri için) */
-export interface SoruBilgi { tip?: QType; sina?: boolean; ms?: number }
+export interface SoruBilgi { tip?: QType; sina?: boolean; ms?: number;
+  /** cevap sesle verildi (akışta mikrofon; Isınma parça sonunda "söyle" noktası) */
+  sesli?: boolean;
+  /** #353 2. tur takip 3: kapılı soruda ekranda gösterilen örnekler (`examples` dizini) ve boşluk cümleleri (`forms` dizini), "Başka cümle" dahil */
+  ornekler?: number[]; bicimler?: number[] }
 /** `yazim`: kelime doğru, yalnızca ümlaut/ß eksik (PM 7004537514-1): kart "bilmiyor" sayılmaz, turun sonunda bir kez daha sorulur */
 export type Result = { ok: boolean; answer?: string; expected?: string; note?: string; yazim?: boolean };
 
@@ -45,7 +49,7 @@ function Esdizimler({ l, test }: { l: Lexeme; test?: string }) {
   );
 }
 
-export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSina, onCevap, onTanitim, onTanitimBitti }: { q: GardenQ; /** akış (TARGET3c 3): mikrofon varsa büyük mikrofon + "Yazarak cevapla", yoksa etiket "Almanca yaz" (PM 7055715440 md. 10) */ akis?: boolean; l: Lexeme; all: Lexeme[]; yakin?: Yakinlik; /** öğrencinin gördüğü kelimeler (PM-069 P0) */ gorulen?: Set<string>; onDone: (r: Result, o: Outcome | null, exi: number, m?: SoruBilgi) => void; onSina?: () => void; onCevap?: () => void; onTanitim?: () => void; /** PM-069 madde 3: tanıtım ayrı; ilk soru sonra gelir */ onTanitimBitti?: (exi: number) => void }) {
+export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSina, onCevap, onTanitim, onTanitimBitti }: { q: GardenQ; /** akış (TARGET3c 3): mikrofon varsa büyük mikrofon + "Yazarak cevapla", yoksa etiket "Almanca yaz" (PM 7055715440 md. 10) */ akis?: boolean; l: Lexeme; all: Lexeme[]; yakin?: Yakinlik; /** öğrencinin gördüğü kelimeler (PM-069 P0) */ gorulen?: Set<string>; onDone: (r: Result, o: Outcome | null, exi: number, m?: SoruBilgi) => void; onSina?: () => void; onCevap?: () => void; onTanitim?: () => void; /** PM-069 madde 3: tanıtım ayrı; ilk soru sonra gelir */ onTanitimBitti?: (exi: number, m?: SoruBilgi) => void }) {
   const [intro, setIntro] = useState(!!q.intro);
   const mic = sttAvailable(), [yazarak, setYazarak] = useState(false);
   // B16: sına sorusu; bilemezse "Sorun değil, birlikte bakalım" → tanıtım ve normal tanıma sorusu (PM-066 madde 1)
@@ -59,7 +63,10 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   // öneri süresi cevap anında ölçülür; cevap kartını okumak süreye girmez (inceleme #113 P1-4)
   const sure = useRef<number | null>(null);
   useEffect(() => { if (!intro) sure.current = null; }, [intro]);
-  const onDone = (r: Result, o: Outcome | null, e: number) => bitir(r, o, e, { tip, sina, ms: sure.current ?? Date.now() - basla.t });
+  // #353 2. tur takip 3: kapılı soruda ekranda görünen örnekler ve boşluk cümleleri (kayda geçer; sonraki günler bunları yeniden göstermez)
+  const goruldu = useRef({ ex: new Set<number>(), form: new Set<number>(), sesli: false });
+  const gosterim = (): Pick<SoruBilgi, "ornekler" | "bicimler"> => kapi ? { ornekler: [...goruldu.current.ex], ...(goruldu.current.form.size ? { bicimler: [...goruldu.current.form] } : {}) } : {};
+  const onDone = (r: Result, o: Outcome | null, e: number) => bitir(r, o, e, { tip, sina, ms: sure.current ?? Date.now() - basla.t, ...gosterim(), ...(goruldu.current.sesli ? { sesli: true } : {}) });
   // gerçekleşen soru (sına düşünce tanıma sorusu); aşağıdaki her karar bunu kullanır
   const qe: GardenQ = tip === q.type ? q : { ...q, type: tip };
   const [res, setRes] = useState<Result | null>(null);
@@ -77,6 +84,8 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   const [ks, setKs] = useState(0), [bk, setBk] = useState(0);
   const kapiEx = kapi?.ornekler.length ? kapi.ornekler[ks % kapi.ornekler.length]! : undefined;
   const ex = kapi ? (kapiEx !== undefined ? l.examples[kapiEx] : undefined) : l.examples[exi % Math.max(1, l.examples.length)];
+  // görünen örnek: tanıtımda, cevap kartında ve kendi cümlesi sorusunda
+  useEffect(() => { if (kapi && kapiEx !== undefined && ex && (intro || res || tip === "own_sentence")) goruldu.current.ex.add(kapiEx); }, [kapiEx, intro, !!res, tip]);
   const show = (r: Result) => { if (sure.current === null) sure.current = Date.now() - basla.t; onCevap?.(); setRes(r); haptic(r.ok ? "success" : "error"); };
   const next = (o: Outcome | null) => onDone(res || { ok: false }, o, kapi ? kapiEx ?? q.ex : exi);
   const baska = (n: number) => kapi
@@ -172,7 +181,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
         <Esdizimler l={l} test="intro-colloc" />
       </section>
       <ActionBar>
-        {onTanitimBitti ? <button class="btn primary block" data-test="next" onClick={() => onTanitimBitti(exi)}>Tamam</button>
+        {onTanitimBitti ? <button class="btn primary block" data-test="next" onClick={() => onTanitimBitti(exi, gosterim())}>Tamam</button>
           : <button class="btn primary block" data-test="next" onClick={() => setIntro(false)}>Şimdi sor</button>}
         {/* B16 (PM-066 madde 1): beyan değil kanıt — bu kart turun sonunda üretimle sınanır, sonraki yeni kartlar sınavla açılır */}
         {onSina && <button class="btn block" data-test="sina-beni" onClick={onSina}>Biliyorum, sına beni</button>}
@@ -185,6 +194,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   const kb = kapi?.bicimler;
   const fi = kapi ? (kb?.length ? kb[bk % kb.length]! : 0) : bs.fi;
   const form = qe.type === "gap" || qe.type === "sep_perfekt" ? formFor(l, qe.type, fi) : undefined;
+  if (kapi && form && kb?.length) goruldu.current.form.add(fi);
   // PM (#59 yorumu): cevaptan sonra, doğru ya da yanlış, kelime cümlesiyle görünür — örnek cümle (dinle), fotoğraf, eşdizim
   const colAfter = collocOf(l);
   const verdict = res && (<>
@@ -231,6 +241,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
 
   const bilmezse = akis && !sina && qe.type !== "own_sentence" ? () => show({ ok: false, answer: "", expected: accepted(l, qe.type, fi)[0] }) : undefined;
   const submit = (a: string, mode: "typed" | "voice") => {
+    goruldu.current.sesli = mode === "voice";
     if (qe.type === "own_sentence") {
       const c = ownSentenceCheck(l, a);
       // kısa cümle yeniden yazdırılır (ceza yok); kelimeyi göremediysek yalnızca not düşer, karar öğrencinin (inceleme #59 P1-1)
