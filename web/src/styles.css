@@ -1072,16 +1072,17 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 .bilmiyorum-satir .ikincil-eylem { align-self: center; }
 /* G-11: Almanca tablo hücresi dinleme düğmesi; satır kartı (üstte anahtar, altta söyleyişler) */
 .tablo-kap { width: 100%; max-width: 100%; }
-.tablo-dinle { display: inline-flex; align-items: center; min-height: 44px; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.tablo-dinle > span { text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
-.tablo-dinle > .ic, .tablo-dinle > svg { display: inline-block; vertical-align: -2px; margin-left: 4px; color: var(--accent); }
+/* PM 7268208867 md. 2: alt çizgi yok; simge son sözcüğe yapışık (nowrap), dokunma alanı ≥ 44 × 44 pt (satır yüksekliği + dolgu) */
+.tablo-dinle { display: inline-block; min-height: 44px; min-width: 44px; padding: 10px 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; line-height: 1.5; text-align: left; text-decoration: none; cursor: pointer; }
+.tablo-dinle-son { white-space: nowrap; }
+.tablo-dinle .ic, .tablo-dinle svg { display: inline-block; vertical-align: -2px; margin-left: 4px; color: var(--accent); }
 .akis-tablo-t td { padding-top: 0; padding-bottom: 0; height: 44px; vertical-align: middle; }
 .akis-tablo-t tr.alt td { padding-bottom: 4px; }
 .tablo-kartlar { gap: 8px; }
 .tablo-kart { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; }
 .tablo-anahtar { font-weight: 800; font-size: 1.1rem; }
-.tablo-soyleyis { display: grid; grid-template-columns: minmax(88px, 36%) 1fr; align-items: baseline; gap: 10px; }
-.tablo-soyleyis.ornek { grid-template-columns: 1fr; gap: 0; }
+/* PM 7268208867 md. 1: kartta etiket değerin üstünde (dar sütunda "Vedalaş|ma" bölünüyordu); etiket ve değer tam genişlikte */
+.tablo-soyleyis { display: flex; flex-direction: column; gap: 0; }
 .tablo-kart { gap: 4px; }
 /* Y1-4: ekranda tek birincil düğme — açık/kapalı düğme (0,75×) seçiliyken birincil gibi boyanmaz, çerçeveyle ayrılır */
 .btn.secili { box-shadow: inset 0 0 0 2px var(--accent); color: var(--accent); }
@@ -1092,9 +1093,11 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .foto-img { transition: none; } }
 /* inceleme #351 P1-1: tabloda Almanca sözcük ortadan bölünmez. [lang="de"] { overflow-wrap: anywhere } düğmede ve içindeki metinde
    yeniden devreye girip en küçük içerik genişliğini tek harfe indiriyordu (tablo hiç taşmıyor, karta dönülmüyordu). Sığmayan tablo karta döner. */
-.akis-tablo-t [lang], .akis-tablo-t .tablo-dinle, .akis-tablo-t .tablo-dinle > span { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
-/* P2-11: kart düzeni tanım listesi; kartta da önce sözcük bütün kalır (dar sütunda başlık üste geçer), anywhere yalnız son çare */
+.akis-tablo-t [lang], .akis-tablo-t .tablo-dinle, .akis-tablo-t .tablo-dinle span { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+/* P2-11: kart düzeni tanım listesi */
 .tablo-dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .tablo-dl dt, .tablo-dl dd { margin: 0; }
-.tablo-kart .tablo-dinle, .tablo-kart .tablo-dinle > span, .tablo-kart [lang] { overflow-wrap: break-word; hyphens: none; -webkit-hyphens: none; }
+/* hiçbir dilde sözcük içi bölünme yok (PM 7268208867 md. 1): .card { overflow-wrap: anywhere } kart düzeninin içinde geçersiz; etiket de değer de */
+.tablo-kart, .tablo-kart * { overflow-wrap: normal; word-break: normal; hyphens: none; -webkit-hyphens: none; }
+.tablo-kart .sigmaz, .tablo-kart .sigmaz * { overflow-wrap: break-word; }
 .tablo-kart .tablo-dinle { max-width: 100%; }
