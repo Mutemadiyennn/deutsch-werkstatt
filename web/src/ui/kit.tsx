@@ -261,9 +261,13 @@ export function ActionBar({ children }: { children: ComponentChildren }) {
       if (buyudu) window.scrollBy(0, buyudu);
     };
     olc();
-    const ro = typeof ResizeObserver !== "undefined" && ref.current ? new ResizeObserver(olc) : null;
+    // gözlemci içinden kök değişkeni yazmak ve sayfayı kaydırmak düzeni aynı karede yeniden değiştirir; WebKit bunu "ResizeObserver loop"
+    // sayfa hatası olarak bildirir (KAPI toplu u, v2_baslik #/garden/1). Ölçüm bir sonraki kareye ertelenir, kare başına tek ölçüm.
+    let kare = 0;
+    const sonra = () => { if (!kare) kare = requestAnimationFrame(() => { kare = 0; olc(); }); };
+    const ro = typeof ResizeObserver !== "undefined" && ref.current ? new ResizeObserver(sonra) : null;
     if (ro && ref.current) ro.observe(ref.current);
-    return () => { ro?.disconnect(); app.classList.remove("hasbar"); app.style.removeProperty("--actionbar-h"); kok.style.removeProperty("--bildirim-ab"); };
+    return () => { ro?.disconnect(); cancelAnimationFrame(kare); app.classList.remove("hasbar"); app.style.removeProperty("--actionbar-h"); kok.style.removeProperty("--bildirim-ab"); };
   }, []);
   return <div class="actionbar" ref={ref}><div><SonucSatiri yer="ab" />{children}</div></div>;
 }
