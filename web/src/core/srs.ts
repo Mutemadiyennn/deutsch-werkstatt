@@ -27,9 +27,18 @@ export function kaliciKanitli(sessions: unknown): boolean {
   return t.length >= 2 && t[t.length - 1]! - t[0]! >= DURABLE_GAP_MS;
 }
 
-/** PM-202: yolun son değerlendirmeleri penceresine bir değerlendirme ekler (en çok `policy.ben.pencere`; eskiden yeniye) */
-export const sonaEkle = (st: { son?: { at: string; ok: boolean }[] }, at: string, ok: boolean, pencere = POLICY.ben.pencere) =>
-  [...(Array.isArray(st.son) ? st.son : []), { at, ok }].slice(-Math.max(1, pencere));
+/**
+ * PM-202 (#354 PM kararı): yolun değerlendirme izine bir değerlendirme ekler. Yanlış izi sıfırlar (yalnız o yanlış kalır); doğru,
+ * aynı yerel günün önceki doğrusunun yerine geçer; izde son yanlış + en çok `dogru_gun_min` günün doğrusu kalır (ölçüm için yeter).
+ */
+export function sonaEkle(st: { son?: { at: string; ok: boolean }[] }, at: string, ok: boolean, gunMin = POLICY.ben.dogru_gun_min): { at: string; ok: boolean }[] {
+  if (!ok) return [{ at, ok: false }];
+  const gun = (t: string) => new Date(t).toLocaleDateString("sv-SE");
+  const eski = (Array.isArray(st.son) ? st.son : []).filter((x) => x && typeof x.at === "string");
+  const yanlis = eski.length && !eski[0]!.ok ? [eski[0]!] : [];
+  const dogru = eski.filter((x) => x.ok && gun(x.at) !== gun(at));
+  return [...yanlis, ...[...dogru, { at, ok: true }].slice(-Math.max(1, gunMin))];
+}
 
 const toState = (c: Card): FsrsState => ({ due: c.due.toISOString(), stability: c.stability, difficulty: c.difficulty, scheduled_days: c.scheduled_days, reps: c.reps, lapses: c.lapses, learning_steps: c.learning_steps, state: c.state, ...(c.last_review ? { last_review: new Date(c.last_review).toISOString() } : {}) });
 const toCard = (s: FsrsState): Card => ({ ...s, due: new Date(s.due), last_review: s.last_review ? new Date(s.last_review) : undefined } as unknown as Card);

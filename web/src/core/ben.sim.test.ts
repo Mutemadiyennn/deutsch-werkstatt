@@ -539,10 +539,10 @@ describe("PM-204: örnekler tükenince cevap kartı çıplak kalmaz (1.–14. g�
 });
 
 /**
- * PM-202 (D-133 önerisi): "anlıyorum" kart düzeyinde son `ben.pencere` (4) değerlendirmeden. Eşikler aynen (0,8 kart oranı, 0,9 doğruluk,
+ * PM-202 (#354 PM kararı, D-133): "anlıyorum" kart düzeyinde son yanlıştan sonra ≥ `ben.dogru_gun_min` (2) ayrı günde doğru tanıma. Kart oranı aynen (0,8;
  * iki ayrı gün). Öğrenciler: hatasız, %15 ve %30 yanlış (adım başına, belirlenimci karma; adımın bütün kartları yanlış).
  */
-describe("PM-202: 'anlıyorum' son değerlendirme penceresiyle — 7/8 günlük öğrenci modeli", () => {
+describe("PM-202: 'anlıyorum' son yanlıştan sonra iki ayrı günde doğru — 7/8 günlük öğrenci modeli", () => {
   const sekizGun = [...gunler, gunVeri(8)];
   const olc = (yanlis?: (g: number, n: number) => boolean, kayit?: string) => {
     const s7 = simule({ ...(yanlis ? { yanlis } : {}) });
@@ -563,16 +563,18 @@ describe("PM-202: 'anlıyorum' son değerlendirme penceresiyle — 7/8 günlük 
     expect(tablo.hatasiz.g7.filter(Boolean).length).toBeGreaterThanOrEqual(6);
     expect(tablo.hatasiz.g8.filter(Boolean).length).toBe(7);
   }, 300_000);
-  it("%15 yanlış: ölçülür (kabul ≥ 5/7 8. gün; tutmazsa eşik/pencereye dokunulmaz, PM karar verir)", () => {
+  it("%15 yanlış: 8. gün ≥ 5/7 (kabul, #354 PM kararı)", () => {
     tablo.y15 = olc(yuzde(0.15), process.env.PM202_KAYIT);
+    if (process.env.PM202_TABLO) writeFileSync(`${process.env.PM202_TABLO}.15`, JSON.stringify(tablo.y15));
     expect(tablo.y15.g7.filter(Boolean).length).toBe(OLCULEN.y15[0]);
     expect(tablo.y15.g8.filter(Boolean).length).toBe(OLCULEN.y15[1]);
+    expect(tablo.y15.g8.filter(Boolean).length).toBeGreaterThanOrEqual(5);
   }, 300_000);
   it("%30 yanlış: ölçülür", () => {
     tablo.y30 = olc(yuzde(0.3));
+    if (process.env.PM202_TABLO) writeFileSync(process.env.PM202_TABLO, JSON.stringify(tablo));
     expect(tablo.y30.g7.filter(Boolean).length).toBe(OLCULEN.y30[0]);
     expect(tablo.y30.g8.filter(Boolean).length).toBe(OLCULEN.y30[1]);
-    if (process.env.PM202_TABLO) writeFileSync(process.env.PM202_TABLO, JSON.stringify(tablo));
   }, 300_000);
   it("her zaman yanlış yapan öğrenci: 8 gün sonunda hiçbir kart tanınmış değil, hiçbir nokta dolmaz", () => {
     const s = simule({ gunler: sekizGun, yanlis: () => true });
@@ -581,7 +583,7 @@ describe("PM-202: 'anlıyorum' son değerlendirme penceresiyle — 7/8 günlük 
     expect([...s.items.values()].some((it) => it.passive.n >= 4)).toBe(true);
   }, 300_000);
 });
-/** ölçülen (7. gün, 8. gün) "anlıyorum" sayıları; pencere 4, eşikler değişmeden */
-const OLCULEN = { y15: [2, 3], y30: [1, 0] } as const;
+/** ölçülen (7. gün, 8. gün) "anlıyorum" sayıları (dogru_gun_min 2, nokta_oran 0,8) */
+const OLCULEN = { y15: [5, 6], y30: [2, 2] } as const;
 
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { LearnerItem } from "@dw/shared";
-import { haftaAdi, haftaCumlesi, haftaGunleri, haftaNo, haftaSatiri, haftaSayilari, noktalar, soyledi, tanidi, tanimaDogrulugu, taninanKelime } from "./ben.ts";
+import { haftaAdi, haftaCumlesi, haftaGunleri, haftaNo, haftaSatiri, haftaSayilari, noktalar, soyledi, tanidi, taninanKelime, yanlistanSonraGun } from "./ben.ts";
 import { review } from "./srs.ts";
 import POLICY from "../policy.json" with { type: "json" };
 
@@ -66,51 +66,46 @@ function gecmis(...g: [string, boolean][]): LearnerItem {
 }
 const G = (d: number) => `2026-12-${String(d).padStart(2, "0")}`;
 
-describe("PM-202: 'anlıyorum' son `ben.pencere` değerlendirmeden (D-133 önerisi)", () => {
-  it("policy: pencere 4, eşikler değişmedi", () => {
-    expect(POLICY.ben.pencere).toBe(4);
-    expect(POLICY.ben.tanima_dogruluk).toBe(0.9);
+describe("PM-202 (#354 PM kararı, D-133): 'anlıyorum' = son yanlıştan sonra ≥ dogru_gun_min ayrı günde doğru", () => {
+  it("policy: dogru_gun_min 2; pencere anahtarı yok; nokta_oran aynen", () => {
+    expect(POLICY.ben.dogru_gun_min).toBe(2);
+    expect("pencere" in POLICY.ben).toBe(false);
     expect(POLICY.ben.nokta_oran).toBe(0.8);
   });
-  it("kart kaydı en çok `pencere` değerlendirme saklar (eskiden yeniye)", () => {
-    const it = gecmis([G(1), false], [G(1), true], [G(2), true], [G(2), true], [G(3), true], [G(3), true]);
-    expect(it.passive.son!.map((x) => x.ok)).toEqual([true, true, true, true]);
-    expect(it.passive.son!.length).toBe(POLICY.ben.pencere);
+  it("hiç yanlış yok: 2 ayrı günde 2 doğru dolar; tek günde kaç doğru olursa olsun dolmaz", () => {
+    expect(tanidi(gecmis([G(1), true], [G(1), true], [G(1), true]))).toBe(false);
+    expect(tanidi(gecmis([G(1), true], [G(2), true]))).toBe(true);
   });
-  it("ilk gün yanlış, sonra iki ayrı günde dört doğru: ömür boyu %83 olsa da dolar", () => {
-    const it = gecmis([G(1), false], [G(1), true], [G(2), true], [G(2), true], [G(3), true]);
+  it("ilk gün yanlış, sonra iki ayrı günde doğru: dolar (ömür boyu oran düşük olsa da)", () => {
+    const it = gecmis([G(1), false], [G(1), false], [G(1), true], [G(2), true]);
     expect(it.passive.ok / it.passive.n).toBeLessThan(0.9);
-    expect(tanimaDogrulugu(it)).toBe(1);
     expect(tanidi(it)).toBe(true);
+    // yanlışla aynı gün sonraki doğru + ertesi gün doğru = 2 ayrı gün
+    expect(tanidi(gecmis([G(1), true], [G(2), false], [G(2), true], [G(3), true]))).toBe(true);
   });
-  it("son değerlendirmesi yanlış olan kart dolmaz; penceresinde yanlış olan dolmaz (4'lükte 0,9 = dördü de doğru)", () => {
+  it("son yanlıştan sonra yalnız tek günde doğru: dolmaz; son değerlendirme yanlış: dolmaz", () => {
+    expect(tanidi(gecmis([G(1), true], [G(2), true], [G(3), false], [G(3), true], [G(3), true]))).toBe(false);
     expect(tanidi(gecmis([G(1), true], [G(2), true], [G(3), true], [G(4), false]))).toBe(false);
-    expect(tanidi(gecmis([G(1), true], [G(2), false], [G(3), true], [G(4), true]))).toBe(false);
-    // yanlış pencereden çıkınca dolar
-    expect(tanidi(gecmis([G(1), true], [G(2), false], [G(3), true], [G(4), true], [G(4), true], [G(5), true]))).toBe(true);
   });
-  it("hiç doğru bilinmeyen kart asla dolmaz (ne kadar çok değerlendirme olursa olsun)", () => {
+  it("hiç doğru bilinmeyen kart asla dolmaz", () => {
     const g: [string, boolean][] = Array.from({ length: 12 }, (_, i) => [G(1 + i), false]);
     const it = gecmis(...g);
-    expect(tanimaDogrulugu(it)).toBe(0);
-    expect(tanidi(it, 0)).toBe(false);   // eşik sıfıra inse bile: son değerlendirme yanlış
+    expect(yanlistanSonraGun(it.passive.son!)).toBe(0);
+    expect(tanidi(it, 0)).toBe(false);
     expect(tanidi(it)).toBe(false);
   });
-  it("pencere dolmadıysa eldekiler: en az 2 değerlendirme ve iki ayrı gün şartı aynen", () => {
-    expect(tanidi(gecmis([G(1), true]))).toBe(false);
-    expect(tanidi(gecmis([G(1), true], [G(1), true], [G(1), true]))).toBe(false);   // tek gün
-    expect(tanidi(gecmis([G(1), true], [G(2), true]))).toBe(true);
-    expect(tanidi(gecmis([G(1), false], [G(2), true]))).toBe(false);                 // %50
+  it("iz yalnız gereken kadar: son yanlış + gün başına bir doğru, en çok dogru_gun_min gün", () => {
+    const it = gecmis([G(1), true], [G(2), false], [G(3), true], [G(3), true], [G(4), true], [G(5), true]);
+    expect(it.passive.son!.map((x) => `${x.at.slice(8, 10)}${x.ok ? "+" : "-"}`)).toEqual(["02-", "04+", "05+"]);
+    expect(gecmis([G(1), true], [G(2), true], [G(3), true]).passive.son!.length).toBe(2);
   });
-  it("eski kayıt (pencere alanı yok): ömür boyu ölçü; alan sonradan dolunca pencere geçerli", () => {
+  it("eski kayıt (iz yok): eski kural (≥ %90, ilk ve son ayrı gün); iz başlayınca yeni kural, öncesindeki yanlış izden önce kalır", () => {
     expect(tanidi(oge("a", { pOk: 9, pN: 10, ilk: GUN1, son: GUN2 }))).toBe(true);
     expect(tanidi(oge("a", { pOk: 8, pN: 10, ilk: GUN1, son: GUN2 }))).toBe(false);
-    // eski kayda yeni değerlendirmeler eklendi: pencere dolana kadar ömür boyu, son değerlendirme yanlışsa dolmaz
     let it = oge("a", { pOk: 8, pN: 10, ilk: GUN1, son: GUN2 });
-    it = review(it, { itemId: "a", path: "passive", outcome: "wrong", session: "x" }, new Date(`${G(3)}T08:00:00`));
-    expect(tanidi(it)).toBe(false);
-    for (let i = 0; i < 4; i++) it = review(it, { itemId: "a", path: "passive", outcome: "correct", session: "x" }, new Date(`${G(4 + i)}T08:00:00`));
-    expect(it.passive.son!.length).toBe(4);
+    it = review(it, { itemId: "a", path: "passive", outcome: "correct", session: "x" }, new Date(`${G(3)}T08:00:00`));
+    expect(tanidi(it)).toBe(false);   // izde tek gün
+    it = review(it, { itemId: "a", path: "passive", outcome: "correct", session: "x" }, new Date(`${G(4)}T08:00:00`));
     expect(tanidi(it)).toBe(true);
   });
 });

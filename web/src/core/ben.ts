@@ -1,8 +1,8 @@
 /**
  * Ben (Hedef 3, PM-084 md. 5; hedef design/TARGET3 "Ben"): "Ne kazandım". Saf hesaplar; ekran `screens/Ben.tsx`.
  * Yapabildiklerim: içinde bulunulan haftanın günlerinin `can_do` cümleleri; her birinde üç nokta (OGRETIM_DONGUSU OD-8):
- *   1. anlıyorum (K1–K2): günün kartlarının en az `nokta_oran`'ı iki ayrı günde, doğruluğu ≥ `tanima_dogruluk` tanınmış (doğruluk
- *      kartın son `ben.pencere` değerlendirmesinden, PM-202);
+ *   1. anlıyorum (K1–K2): günün kartlarının en az `nokta_oran`'ı iki ayrı günde, doğruluğu ≥ `tanima_dogruluk` tanınmış (PM-202:
+ *      son yanlıştan sonra `ben.dogru_gun_min` ayrı günde doğru);
  *   2. söyleyebiliyorum (K3): aynı oran iki ayrı günde ipucusuz doğru üretilmiş (aktif yolun doğru oturumları);
  *   3. kendiliğimden kullanıyorum (K4–K5): serbest üretim kanıtı (karakter sohbeti, sesli günlük) cihazda henüz
  *      tutulmuyor; kanıt olmadan nokta dolmaz (elle doldurma yok).
@@ -27,35 +27,23 @@ const yerelGun = (t?: string | number) => (t ? new Date(t).toLocaleDateString("s
 export const soyledi = (it: LearnerItem | undefined) =>
   !!it && new Set(it.active.sessions.map(oturumAni).filter((t): t is number => t !== null).map((t) => yerelGun(t))).size >= 2;
 /**
- * K1–K2: tanıma iki ayrı günde ve doğruluk ≥ `tanima_dogruluk` (OD-4: ≥ %90, en az 2 ayrı gün). İlk değerlendirme günü
- * (`firstAt.passive`) ile son değerlendirme günü farklı olmalı. Üretimde iki günde doğru olan kart tanınmış sayılır.
- * PM-202 (D-133 önerisi): doğruluk kartın SON `ben.pencere` tanıma değerlendirmesinden ölçülür (`tanimaDogrulugu`): "şimdi biliyor mu".
+ * K1–K2 (PM-202, #354 PM kararı, D-133): kart "anlıyorum" sayılır ⇔ son yanlış tanıma değerlendirmesinden SONRA en az
+ * `ben.dogru_gun_min` ayrı yerel günde doğru tanıma var (hiç yanlışı yoksa: o kadar ayrı günde doğru). Son değerlendirmesi yanlış ya
+ * da hiç doğrusu olmayan kart sayılmaz. Üretimde iki günde doğru olan kart tanınmış sayılır. Değerlendirme izi (`passive.son`) olmayan
+ * eski kayıtta eski kural: doğruluk ≥ `tanima_dogruluk`, ilk ve son değerlendirme ayrı günlerde (uydurma yok).
  */
-export const tanidi = (it: LearnerItem | undefined, dogruluk = POLICY.ben.tanima_dogruluk, pencere = POLICY.ben.pencere) => {
+export const tanidi = (it: LearnerItem | undefined, gunMin = POLICY.ben.dogru_gun_min) => {
   if (!it) return false;
   if (soyledi(it)) return true;
+  const son = it.passive.son;
+  if (Array.isArray(son)) return yanlistanSonraGun(son) >= Math.max(1, gunMin);
   const ilk = yerelGun(it.firstAt?.passive);
-  if (!ilk || ilk === yerelGun(it.passive.last)) return false;
-  const d = tanimaDogrulugu(it, pencere);
-  return d !== null && d > 0 && d >= dogruluk;
+  return it.passive.n >= 2 && it.passive.ok > 0 && it.passive.ok / it.passive.n >= POLICY.ben.tanima_dogruluk && !!ilk && ilk !== yerelGun(it.passive.last);
 };
-/**
- * PM-202: kartın tanıma doğruluğu. Kayıtta değerlendirme penceresi (`passive.son`) varsa son `pencere` değerlendirme (dolmadıysa
- * eldekiler): en az 2 değerlendirme, son değerlendirme doğru (yanlışla biten kart dolmaz). Pencere alanı sonradan geldiyse ve eldeki
- * değerlendirmeler pencereyi doldurmuyorsa ömür boyu `ok / n`'ye düşer (yine son kayıtlı değerlendirme yanlışsa dolmaz).
- * Hiç doğru bilinmemiş kart her durumda 0 (dolmaz). Değerlendirilebilir değilse `null`.
- */
-export function tanimaDogrulugu(it: LearnerItem, pencere = POLICY.ben.pencere): number | null {
-  const p = it.passive;
-  if (!(p.n >= 2) || !(p.ok > 0)) return p.n >= 2 ? 0 : null;
-  const son = Array.isArray(p.son) ? p.son : [];
-  const w = Math.max(1, pencere);
-  if (son.length && !son[son.length - 1]!.ok) return 0;
-  if (son.length >= Math.min(w, p.n)) {
-    const pen = son.slice(-w);
-    return pen.length >= 2 ? pen.filter((x) => x.ok).length / pen.length : null;
-  }
-  return p.ok / p.n;
+/** izde son yanlıştan sonraki doğruların ayrı yerel gün sayısı; son değerlendirme yanlışsa ya da doğru yoksa 0 */
+export function yanlistanSonraGun(son: readonly { at: string; ok: boolean }[]): number {
+  const j = son.map((x) => x.ok).lastIndexOf(false);
+  return new Set(son.slice(j + 1).filter((x) => x.ok).map((x) => yerelGun(x.at))).size;
 }
 
 export type Noktalar = [boolean, boolean, boolean];

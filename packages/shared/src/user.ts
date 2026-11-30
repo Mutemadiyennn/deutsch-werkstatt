@@ -118,8 +118,9 @@ export interface FocusDay {
 export interface FsrsState { due: string; stability: number; difficulty: number; scheduled_days: number; reps: number; lapses: number; learning_steps: number; state: number; last_review?: string }
 export interface Strength { s: number; n: number; ok: number; last?: string; due?: string; fsrs?: FsrsState;
   /**
-   * PM-202: yolun son değerlendirmeleri (eskiden yeniye; en çok `policy.ben.pencere`): zaman (ISO) ve doğru mu (ipuçlu doğru da doğru,
-   * `ok` sayacıyla aynı). "Anlıyorum" kart düzeyinde bu pencereden ölçülür. Yoksa (eski kayıt) ömür boyu `ok / n`.
+   * PM-202 (#354): yolun son değerlendirme izi (eskiden yeniye): son yanlış (varsa) ve ondan sonraki doğrular, yerel gün başına bir
+   * tane, en çok `policy.ben.dogru_gun_min` gün. Doğru = `ok` sayacıyla aynı (ipuçlu doğru da). "Anlıyorum" buradan ölçülür; yoksa
+   * (eski kayıt) eski kural.
    */
   son?: { at: string; ok: boolean }[] }
 export interface LearnerItem {
