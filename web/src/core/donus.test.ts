@@ -50,11 +50,11 @@ describe("gezinme kuralı (PM-133)", () => {
     expect(hedef(d, "#/seviye/tekrar/3,5", "#/today")).toBe("#/ben");
   });
 
-  it("Köy zinciri: kayıt → günün kayıtları → mekân → Köy (geri her adımda bir üst düzey)", () => {
+  it("Köy zinciri: kayıt → günün kayıtları → Köy (geri her adımda SABİT üst düzey; PM P0-5)", () => {
     let d = gez(["#/koy", "#/koy/radyo", "#/m1/2", "#/m1/2/ses-02"]);
     expect(hedef(d, "#/m1/2/ses-02", "#/m1/2")).toBe("#/m1/2");
     d = gecis(d, "#/m1/2/ses-02", "#/m1/2", sinif);
-    expect(hedef(d, "#/m1/2", "#/koy")).toBe("#/koy/radyo");
+    expect(hedef(d, "#/m1/2", "#/koy")).toBe("#/koy");
     d = gecis(d, "#/m1/2", "#/koy/radyo", sinif);
     expect(hedef(d, "#/koy/radyo", "#/koy")).toBe("#/koy");
   });
@@ -77,13 +77,16 @@ describe("gezinme kuralı (PM-133)", () => {
     expect(hedef(BOS, "#/rehber/1", "#/yol")).toBe("#/yol");
   });
 
-  it("kural 1: alt sekme öbür sekmenin son konumunu açar; etkin sekme köküne", () => {
-    let d = gez(["#/koy", "#/koy/radyo", "#/m1/2", "#/ben"]);
-    expect(sekmeAdresi(d, "koy", "#/koy", false)).toBe("#/m1/2");
+  it("PM P0-5: alt sekme her zaman o sekmenin kökünü açar (alt sayfadayken de)", () => {
+    const d = gez(["#/koy", "#/koy/radyo", "#/m1/2", "#/ben"]);
+    expect(sekmeAdresi(d, "koy", "#/koy", false)).toBe("#/koy");
     expect(sekmeAdresi(d, "ben", "#/ben", true)).toBe("#/ben");
-    // son konuma dönünce yığını da döner: geri yine mekâna
-    d = gecis(d, "#/ben", "#/m1/2", sinif);
-    expect(hedef(d, "#/m1/2", "#/koy")).toBe("#/koy/radyo");
+  });
+  it("PM P0-5: alt sayfalar arasında gidip gelişte geri döngü kurmaz (Kütüphane → Sözlük → kart → Kütüphane → Sözlük)", () => {
+    const d = gez(["#/koy", "#/koy/kutuphane", "#/sozluk", "#/sozluk/wo/lx%3Awo", "#/koy/kutuphane", "#/sozluk"]);
+    expect(hedef(d, "#/sozluk", "#/koy/kutuphane")).toBe("#/koy/kutuphane");
+    const e = gez(["#/ben", "#/ben/ayarlar", "#/ses", "#/ben/ayarlar", "#/ses"]);
+    expect(hedef(e, "#/ses", "#/ben/ayarlar")).toBe("#/ben/ayarlar");
   });
 
   it("akış içinden açılan ekran sekmenin son konumu olmaz", () => {
