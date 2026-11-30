@@ -598,6 +598,8 @@ html.callmode body { background: #121C30; }
    Yalnızca opaklık: transform, içindeki position:fixed eylem çubuğu için kapsayıcı olur ve çubuk animasyon boyunca
    ekranın üstüne sıçrar (düzen kayması; inceleme #87 P1-1). Opaklık kapsayıcı oluşturmaz. */
 main > .stack { animation: giris 200ms ease-out; }
+/* kabuk iskeleti (index.html + KabukYukleniyor) ilk karede tam görünür, devirde yeniden başlamaz: tek geçiş iskelet → içerik (#348 P2-2) */
+main > .stack.kabuk { animation: none; }
 [data-test^=gq-], [data-test^=drill-] { animation: giris 220ms ease-out; }
 @keyframes giris { from { opacity: 0; } to { opacity: 1; } }
 
