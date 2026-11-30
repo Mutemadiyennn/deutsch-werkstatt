@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { genelAdlarAyikla, kumeDizini } from "@dw/shared";
 import { loadContent, ROOT } from "../../../content/tools/load.ts";
 import { planGun, politikaHatalari, POLITIKA, type Adim, type Durak, type GunPlani } from "./akis.ts";
-import { baglar, BOLME, bolmeNoktalari, durakParcalari, kayitBol, kayitGoc, parcaPayi, planBol } from "./durakBol.ts";
+import { baglar, BOLME, BOLME_SURUM, bolmeNoktalari, bolmeSonucu, durakParcalari, kayitBol, kayitGoc, parcaPayi, planBol } from "./durakBol.ts";
 import { halkaOzeti, ilerle, simdiki, yeniKayit, type AkisKaydi } from "./akisKayit.ts";
 import { gunSonuDurumu, seri, XP, XP_BOS, xpEkle, xpGocEkle, yerelGun, type Ilerleme } from "./gun.ts";
 import { akisOzeti } from "../services/akisOzet.ts";
@@ -92,7 +92,7 @@ describe("PM-192 kural: sentetik duraklar", () => {
 describe("PM-192 kural: gerçek içerik 1.–14. gün", () => {
   for (const [gun, p0] of eskiPlan) it(`${gun}. gün: madde dizisi durakları ≤ 12 (esneme ≤ 14), parçalar ≥ 4, sıra ve süre aynı, bağlar korunur`, () => {
     const p = planBol(p0);
-    expect(p.bolum).toBe(1);
+    expect(p.bolum).toBe(BOLME_SURUM);
     expect(p.duraklar.flatMap((d) => d.adimlar.map((a) => a.id))).toEqual(p0.duraklar.flatMap((d) => d.adimlar.map((a) => a.id)));
     expect(Math.round(p.duraklar.reduce((s, d) => s + d.tahmini_dk, 0))).toBe(p0.toplam_dk);
     expect(p.duraklar.filter((d) => d.tur === "gunsonu")).toHaveLength(1);
@@ -108,7 +108,9 @@ describe("PM-192 kural: gerçek içerik 1.–14. gün", () => {
       const parca = p.duraklar.filter((d) => (d.bolum?.kaynak ?? d.id) === d0.id);
       if (parca.length < 2) continue;
       const yer = new Map(parca.flatMap((d, i) => d.adimlar.map((a) => [a.id, i] as const)));
-      baglar(d0.adimlar).forEach((b, t) => expect(yer.get(d0.adimlar[b]!.id), `${d0.id} ${d0.adimlar[t]!.id}`).toBe(yer.get(d0.adimlar[t]!.id)));
+      // bölüşü mümkün kılan sıkılıkta (önce tam; sığmazsa kart, en son yakın: öğretim parçanın son adımı olmaz)
+      baglar(d0.adimlar, bolmeSonucu(d0.adimlar)!.sik).forEach((b, t) => expect(yer.get(d0.adimlar[b]!.id), `${d0.id} ${d0.adimlar[t]!.id}`).toBe(yer.get(d0.adimlar[t]!.id)));
+      baglar(d0.adimlar, "yakin").forEach((b, t) => expect(yer.get(d0.adimlar[b]!.id)).toBe(yer.get(d0.adimlar[t]!.id)));
       expect(parca.at(-1)!.id).toBe(d0.id);
       expect(parca.at(-1)!.eski_anahtar).toBe(d0.eski_anahtar);
     }
@@ -260,7 +262,7 @@ describe("PM-192 göç sağlamlığı (PM P2-a): hiçbir kayıtta istisna yok, k
     const y = kayitBol(tam).kayit;
     expect(kayitGoc(y)).toMatchObject({ durum: "bolunmus", yaz: false, yedek: false, tamamlanan: [] });
     expect(kayitGoc(y).kayit!.adim).toBe(y.adim);
-    const ileri = { ...y, plan: { ...y.plan, bolum: 2 } };
+    const ileri = { ...y, plan: { ...y.plan, bolum: BOLME_SURUM + 1 } };
     expect(kayitGoc(ileri)).toMatchObject({ durum: "bolunmus", yaz: false });
     oynanir(kayitGoc(ileri).kayit);
     const b = kayitGoc({ ...y, biten: 7 });
@@ -292,5 +294,67 @@ describe("PM-192 göç puanı (PM P2-b): tarihsiz; seri ve bugünkü puan deği�
     const d = { bolum: { kaynak: "h", no: 1, toplam: 3 } };
     const son = xpEkle(xpEkle(sonra, parcaPayi({ bolum: { ...d.bolum, no: 2 } }, XP.adim), bugun), parcaPayi({ bolum: { ...d.bolum, no: 3 } }, XP.adim), bugun);
     expect(son.toplam - once.toplam).toBe(XP.adim);
+  });
+});
+
+describe("Y7-1 (PM-199): dersin kalıplarını art arda öğreten uzun halka (m1:07:h1) bölünür", () => {
+  // yürüyüşün 7. gün kaydındaki m1:07:h1'in adım dizisi (44 adım, 20,9 dk): tür, kart, ders (S = r0:08-sein-haben, M = r0:09-modalverben)
+  const D = { S: "r0:08-sein-haben", M: "r0:09-modalverben" } as const;
+  const dizi7: [Adim["tur"], string, (keyof typeof D)?, number?][] = [
+    ["tanit", "sein"], ["listen_meaning", "sein"], ["tekrar", "Karte"], ["tanit", "müde"], ["resimden_sec", "müde"], ["tanit", "Fieber"], ["resimden_sec", "Fieber"],
+    ["tanit", "arbeiten"], ["listen_meaning", "arbeiten"], ["kalip", ""], ["tekrar", "bar"], ["tanit", "sagen"], ["listen_meaning", "sagen"], ["order", "sagen"],
+    ["tanit", "Wohnort"], ["listen_meaning", "Wohnort"], ["kalip", "", "S"], ["kalip", ""], ["kalip", "", "S"], ["kalip", "", "S"], ["order", "sein"], ["gap", "sein"],
+    ["kalip", "", "S"], ["gap", "Wohnort"], ["kalip", "", "S"], ["kalip", "", "S"], ["kalip", "", "S"], ["kalip", "", "S"], ["kalip", "", "S"], ["kalip", "", "S"],
+    ["kalip", "", "S"], ["tablo", "", "S", 40], ["kalip", "", "S"], ["kalip", "", "M"], ["gap", "müde"], ["order", "sagen"], ["kalip", "", "M"], ["gap", "Fieber"],
+    ["soyle", "", "S"], ["order", "arbeiten"], ["gap", "", "S"], ["order", "Fieber"], ["eslestir", "sein"], ["sahne", "sein", undefined, 75]
+  ];
+  const SN: Partial<Record<Adim["tur"], number>> = { tanit: 30, listen_meaning: 12, tekrar: 20, resimden_sec: 14, kalip: 35, order: 25, gap: 18, soyle: 25, eslestir: 45 };
+  const h1 = durak("m1:07:h1", dizi7.map(([tur, k, d, sn], i) => ({ ...adim(`m1:07:h1:a${i}`, tur, k ? [`lx:${k}`] : [], sn ?? SN[tur] ?? 20), ...(d ? { ders: { id: D[d], oge: `o${i}` } } : {}) })));
+  it("kök: tam bağda 24–38 tek blok (15 > 14) → eski kural hiç bölmüyordu; şimdi her parça ≤ durak_madde_max", () => {
+    expect(h1.adimlar).toHaveLength(44);
+    const bag = baglar(h1.adimlar, "tam");
+    expect(bag[32]).toBe(38);   // "haben-sie" kalıbı aynı dersin altı adım ötedeki söyle maddesine bağlı
+    const p = durakParcalari(h1);
+    expect(p.length).toBeGreaterThanOrEqual(4);
+    for (const x of p) { expect(x.adimlar.length).toBeLessThanOrEqual(BOLME.durak_madde_max); expect(x.adimlar.length).toBeGreaterThanOrEqual(BOLME.durak_parca_min); }
+    expect(p.flatMap((x) => x.adimlar.map((a) => a.id))).toEqual(h1.adimlar.map((a) => a.id));
+    // öğretim adımı hiçbir parçanın sonunda değil; eşleştir + sahne aynı parçada; son parça eski kimlik
+    for (const x of p) expect(["tanit", "kalip", "tablo", "hatirlat"]).not.toContain(x.adimlar.at(-1)!.tur);
+    expect(p.at(-1)!.adimlar.slice(-2).map((a) => a.tur)).toEqual(["eslestir", "sahne"]);
+    expect(p.at(-1)!.id).toBe("m1:07:h1");
+  });
+  it("göç: 1. sürümle bölünmüş (h1 tek parça kalmış) eski kayıt; h1 bölünür, öteki parçalar ve biten liste aynı, kaldığı madde aynı", () => {
+    // eski kayıt: planın öbür durakları 1. sürümde bölünmüş, h1 yarıda (24. madde), önceki duraklar bitmiş
+    const p7 = planBol(eskiPlan.get(7)!);
+    const i = p7.duraklar.findIndex((d) => d.tur === "halka");
+    const planEski: GunPlani = { ...p7, bolum: 1, duraklar: [...p7.duraklar.slice(0, i), h1, ...p7.duraklar.slice(i).filter((d) => (d.bolum?.kaynak ?? d.id) !== p7.duraklar[i]!.bolum?.kaynak && d.id !== p7.duraklar[i]!.id)] };
+    const eski: AkisKaydi = { ...yeniKayit(planEski), durak: i, adim: 24, biten: planEski.duraklar.slice(0, i).map((d) => d.id), sonuclar: [{ adim: "m1:07:h1:a20", kart: "lx:sein", dogru: true }], geri: { "m1:07:h1": ["lx:sein"] } };
+    const once = simdiki(eski)!.adim.id;
+    const g = kayitGoc(eski);
+    expect(g).toMatchObject({ durum: "bolundu", yaz: true, yedek: false });
+    const k = g.kayit!;
+    expect(k.plan.bolum).toBe(BOLME_SURUM);
+    expect(simdiki(k)!.adim.id).toBe(once);
+    const h = k.plan.duraklar.filter((d) => (d.bolum?.kaynak ?? d.id) === "m1:07:h1");
+    expect(h.length).toBeGreaterThanOrEqual(4);
+    for (const d of h) expect(d.adimlar.length).toBeLessThanOrEqual(BOLME.durak_madde_max);
+    // 1. sürümün parçaları dokunulmadan (kimlik ve madde aynı)
+    const digerEski = planEski.duraklar.filter((d) => d.id !== "m1:07:h1").map((d) => `${d.id}:${d.adimlar.length}`);
+    expect(k.plan.duraklar.filter((d) => (d.bolum?.kaynak ?? d.id) !== "m1:07:h1").map((d) => `${d.id}:${d.adimlar.length}`)).toEqual(digerEski);
+    for (const b of eski.biten) expect(k.biten).toContain(b);
+    expect(k.sonuclar).toEqual(eski.sonuclar);
+    // geçilen h1 parçaları göçle biter ve puan payını bir kez alır; yanlış kart kaybolmaz
+    expect(g.tamamlanan.length).toBeGreaterThan(0);
+    expect(Object.values(k.geri).flat()).toEqual(["lx:sein"]);
+    // ikinci açılışta göç yok
+    expect(kayitGoc(k)).toMatchObject({ durum: "bolunmus", yaz: false });
+    // kalan dizi aynı
+    // "bir kez daha" adımı (yanlış kart) mevcut göç kuralıyla şimdiki parçanın sonunda sorulur (kimliği parçanınki); öbür sıra aynı
+    const sade = (x: AkisKaydi) => dizi(x).map((s) => s.replace(/→.*$/, "")).filter((s) => !s.includes(":geri"));
+    expect(sade(k)).toEqual(sade(eski));
+    expect(dizi(k).filter((s) => s.includes(":geri"))).toHaveLength(dizi(eski).filter((s) => s.includes(":geri")).length);
+    // eski anahtarlar (Bahçe, ders bitişi) aynı sırayla yazılır
+    const anahtar = (x: AkisKaydi) => dizi(x).filter((s) => s.includes("→")).map((s) => s.split("→")[1]);
+    expect(anahtar(k)).toEqual(anahtar(eski));
   });
 });

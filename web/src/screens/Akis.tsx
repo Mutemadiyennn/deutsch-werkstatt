@@ -15,11 +15,11 @@ import { bilinmeyenler, kalipOrtu, kalipSecenekleri, kalipToks, kumeDizini, toks
 import { loadDilNoktalari, loadFoto, loadGenelAdlar, loadResim, loadLexicon, loadM1Gun, loadTemeller, loadWorld, type FotoKayit } from "../services/content.ts";
 import { oncekiBilinen } from "../services/onceki.ts";
 import { getMeta, itemsMap, putItems, setMeta } from "../data/db.ts";
-import { review, yakinTekrar } from "../core/srs.ts";
+import { akisKanitiYaz, akisOturumu } from "../core/akisKanit.ts";
 import { adimXpVer, bahceTamam, gocXpVer, gunBittiYaz, soruXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { useApp } from "../state.ts";
-import { akisGunu, DIL_NOKTASI, GUN_SINAVI, KIP, planGun, SERBEST_KONUS } from "../core/akis.ts";
+import { akisGunu, DIL_NOKTASI, GUN_SINAVI, planGun, SERBEST_KONUS } from "../core/akis.ts";
 import { SerbestKonusAdimi } from "../ui/soru/SerbestKonus.tsx";
 import { konusmaYaz, serbestKonusAcik } from "../services/konusma.ts";
 import { hakkimdaKaydet, hakkimdaYukle } from "../services/hakkimda.ts";
@@ -265,13 +265,15 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
 
 /**
  * `#/akis/<gün>`: akış günü (AK-1). Plan bir kez kurulur ve `akis:<gün>`de konumla saklanır; yarıda kalan gün aynı planla sürer (AK-6).
- * Kart sonuçları `srs.review`'a gider (source "drill", session "akis@<gün>"); kip → yol: gör/duy edilgen, kur/söyle etkin.
+ * Kart sonuçları `srs.review`'a gider (source "drill", session "akis:<gün>@<başlangıç ms>" (G-12)); kip → yol: gör/duy edilgen, kur/söyle etkin.
  * 4a: eski ilerleme anahtarları (Yol, Bugün) ve Bugün/Yol bağlaması 4b'de.
  */
 export function AkisEkrani({ day }: { day: number }) {
   const { profile } = useApp();
   const [v, setV] = useState<{ kayit: AkisKaydi; lex: Map<string, Lexeme>; harita: Record<string, FotoKayit>; emojiHarita: Record<string, FotoKayit>; items: Map<string, LearnerItem>; baglam: AkisBaglam } | null | "degil">(null);
   const [hata, setHata] = useState<string | null>(null);
+  /** akış oturumunun başladığı an (G-12: kanıt günü buradan) */
+  const basladi = useRef(Date.now());
   useEffect(() => {
     void (async () => {
       try {
@@ -482,18 +484,12 @@ export function AkisEkrani({ day }: { day: number }) {
     // yeni sonuçlar kart kaydına: son ilerleme ile önceki arasındaki fark
     const yeni = k.sonuclar.slice(v.kayit.sonuclar.length);
     const adim = v.kayit.plan.duraklar[v.kayit.durak]?.adimlar.find((a) => yeni[0] && a.id === yeni[0].adim);
-    // etkin kanıt yalnız gerçekten üretim istenen adımda: cümlesiz yedeği anlama sorusu olan adım edilgen yazılır (inceleme #184 Y-1)
-    const yol = adim && (KIP[adim.tur] === "kur" || KIP[adim.tur] === "soyle") && (adim.cumle || adim.tur === "tr_de" || adim.ders) ? "active" : "passive";
-    const degisen: LearnerItem[] = [];
     for (const r of yeni) {
       // XP: her doğru cevap bir kez (akış adımı + kart); tanıtım değerlendirme değildir, kart kaydına yazılmaz (Bahçe gibi; inceleme #184 P1-5, P2)
       if (r.dogru && adim?.tur !== "tanit") void soruXpVer(`akis:${day}:${r.adim}:${r.kart}`);
-      if (!v.lex.has(r.kart) || adim?.tur === "tanit") continue;
-      // itiraz: kanıt yok, yalnız yakın tekrar (PM-185 P0-6)
-      if (r.kanit === false) { const it = yakinTekrar(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol }); v.items.set(r.kart, it); degisen.push(it); continue; }
-      const it = review(v.items.get(r.kart), { itemId: r.kart, kind: "lexeme", path: r.yol ?? yol, outcome: r.dogru ? "correct" : "wrong", session: `akis@${day}`, source: "drill", ctx: adim?.tur });
-      v.items.set(r.kart, it); degisen.push(it);
     }
+    // G-12: oturum `akis:<gün>@<başlangıç ms>` (eski `akis@<gün>` Ben'de tarihsiz kalıyordu; core/akisKanit.ts)
+    const degisen = akisKanitiYaz({ items: v.items, sonuclar: yeni, adim, kartVar: (k) => v.lex.has(k), oturum: akisOturumu(day, basladi.current) });
     await putItems(degisen);
     await setMeta(akisAnahtar(day), k);
     // durak bitişi bir adım XP'si (Yol/Bugün'deki adım XP'siyle aynı ölçü; seri bugünkü etkinlikten sayılır)

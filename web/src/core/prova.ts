@@ -54,7 +54,8 @@ export function eslestir(d: Dugum, answer: string, typed = true, durum = ""): Es
   // tutum (olumsuzluk, "zu teuer", "leider"), seçeneğin cevaba EN YAKIN kabul biçimiyle karşılaştırılır
   // telafi cümlesi (Wie bitte?) tanınmayan cevaba "şunu mu demek istedin" diye önerilmez; düğümde başka uygun cevap varsa yakın da sayılmaz (D-1 P1-1)
   const baskaUygun = d.secenekler.some((_, i) => d.secenekler[i]!.uygun && !telafiMi(d, i));
-  const yakin = sonuc.filter((x) => x.v.kind === "unchecked" && !(baskaUygun && telafiMi(d, x.i)) && ayniTutum(answer, enYakin(answer, x.s.accepted.length ? x.s.accepted : [x.s.de])))
+  // Y1-3 (PM-199): öneri için asgari benzerlik (policy `prova.oneri_benzerlik_min`); ortak kelimesi olmayan cevaba "Hallo." önerilmez
+  const yakin = sonuc.filter((x) => { const en = enYakin(answer, x.s.accepted.length ? x.s.accepted : [x.s.de]); return x.v.kind === "unchecked" && !(baskaUygun && telafiMi(d, x.i)) && ayniTutum(answer, en) && benzerlik(answer, en) >= ONERI_BENZERLIK_MIN; })
     .sort((a, b) => Number(b.s.uygun) - Number(a.s.uygun));
   if (yakin[0]) return { i: yakin[0].i, kind: "unchecked", best: yakin[0].v.best };
   const di = dogruSecenek(d);
@@ -71,11 +72,16 @@ const TUTUM = new Set(["nicht", "nichts", "nie", "niemals", "nein", "kein", "kei
 const kelimeKume = (s: string) => new Set(s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean));
 const tutum = (s: string) => [...kelimeKume(s)].filter((w) => TUTUM.has(w)).sort().join(" ");
 export const ayniTutum = (a: string, b: string) => tutum(a) === tutum(b);
+/** Kelime kümesi benzerliği (ortak kelime / bütün kelimeler; 0–1) */
+export function benzerlik(a: string, b: string): number {
+  const x = kelimeKume(a), y = kelimeKume(b);
+  return [...x].filter((w) => y.has(w)).length / Math.max(1, new Set([...x, ...y]).size);
+}
+export const ONERI_BENZERLIK_MIN = POLICY.prova.oneri_benzerlik_min;
 /** Kelime kümesi benzerliği en yüksek kabul biçimi */
 export function enYakin(cevap: string, kabul: string[]): string {
-  const a = kelimeKume(cevap);
   let en = kabul[0] ?? "", puan = -1;
-  for (const k of kabul) { const b = kelimeKume(k); const o = [...a].filter((w) => b.has(w)).length / Math.max(1, new Set([...a, ...b]).size); if (o > puan) { puan = o; en = k; } }
+  for (const k of kabul) { const o = benzerlik(cevap, k); if (o > puan) { puan = o; en = k; } }
   return en;
 }
 const RAKAM = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun"];

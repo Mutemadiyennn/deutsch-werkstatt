@@ -178,6 +178,8 @@
   "prova": {
     "aciklama": "#346 PM kararı (prova esnekliği): senaryo dışı ama Almancası doğru cevapta aynı düğümde en çok yonlendirme_en_cok yönlendirme; sonra ipucu (beklenen cevabın ilk ipucu_kelime kelimesi) + 'Doğrusunu söyleyip geç'. aday_en_cok (PM kalıcı kararı md. 2): YZ'nin onayladığı ama kabul listesinde olmayan cevapların cihazdaki aday günlüğünde en çok bu kadar kayıt (en eskisi düşer). ayirici_oran (4. tur PM kalıcı kararı md. 3, yanlış dal yok): YZ'nin seçtiği dalın başka yere giden aynı tutumlu bir rakibi varsa cevap, seçilen dalın biçimlerinin en az bu oranında geçen ve rakipte olmayan bir kelimeyi taşımalı.",
     "yonlendirme_en_cok": 2,
+    "oneri_benzerlik_min": 0.2,
+    "oneri_benzerlik_aciklama": "Y1-3 (PM-199, D kaydı önerisi PR'da): tanınmayan cevaba 'Şunu mu demek istedin: …' önerisi yalnız cevabın kelime kümesi önerilen kabul biçimininkiyle en az bu oranda örtüşürse (ortak kelime / bütün kelimeler; büyük-küçük harf ve noktalama yok sayılır). Altında öneri yok: cevap yanlış sayılır, doğrusu gösterilir.",
     "ipucu_kelime": 2,
     "ayirici_oran": 0.34,
     "aday_en_cok": 200,

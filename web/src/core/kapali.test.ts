@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 import type { Drill } from "@dw/shared";
 import { drillVerdict, kapaliMi } from "../ui/drill.tsx";
-import { countsAsCorrect, verdict } from "./answer.ts";
+import { countsAsCorrect, kabaDenetim, verdict } from "./answer.ts";
 import { yakinTekrar, review } from "./srs.ts";
 import { ilerle, yeniKayit } from "./akisKayit.ts";
 import type { Adim, Durak, GunPlani } from "./akis.ts";
@@ -79,5 +79,63 @@ describe("kapalı uçlu görev 'denetleyemedi'ye düşmez (P0-6)", () => {
     const r = ilerle(yeniKayit(plan), [{ kart: "lx:a", dogru: false, kanit: false }]);
     expect(r.kayit.sonuclar[0]).toMatchObject({ kart: "lx:a", dogru: false, kanit: false });
     expect(r.kayit.geri["h1"]).toEqual(["lx:a"]);
+  });
+});
+
+describe("Y3-4 (PM-199): açık uçlu maddede kesin yanlış 'denetleyemedi' yolunu açmaz", () => {
+  const trde = d({ id: "r0:11:d18", k: "tr_de", tr: "Burada oturuyorum.", accepted: ["Ich wohne hier.", "Hier wohne ich.", "Ich wohn hier.", "Hier wohn ich."] });
+  const tf = d({ id: "t", k: "transform", instr_tr: "Tobi'ye burada oturup oturmadığını sor (du ile).", from_de: "Ich wohne hier.", accepted: ["Wohnst du hier?", "Wohnst du auch hier?", "Du wohnst hier?"] });
+  it("kök: kaba denetim yalnız sıra kurallarını biliyordu; tek sözcük takası anahtar kümesini değiştirmediği için 'unchecked' oluyordu", () => {
+    const v = drillVerdict(trde, "Ich wohne Haus.");
+    expect(v.kind).toBe("wrong"); expect(v.best).toBe("Ich wohne hier."); expect(v.note).toBe("„Haus“ burada olmaz; bu cümlede „hier“ gerekir.");
+    expect(drillVerdict(tf, "Wohnst du Haus?").kind).toBe("wrong");
+  });
+  it("aynı kural yapay zekâ/denetleyemedi yolunda da (verdict)", async () => {
+    expect((await verdict(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.", "Burada oturuyorum.")).kind).toBe("wrong");
+  });
+  it("kesin olmayan durumda susar: eş anlamlı, isim yerine isim, yazım hatası, doğru cevap", () => {
+    expect(drillVerdict(trde, "Ich wohne da.").kind).toBe("unchecked");        // işlev sözcüğü takası: hüküm yok
+    expect(drillVerdict(trde, "Ich wohne hir.").kind).not.toBe("wrong");        // yazım hatası
+    expect(drillVerdict(trde, "Hier wohne ich.").kind).toBe("correct");
+    const gr = d({ id: "g", k: "guided_response", situation_tr: "İznin temmuzda.", prompt_de: "Wann hast du Urlaub?", accepted: ["Ich habe im Juli Urlaub.", "Im Juli habe ich Urlaub.", "Im Juli."] });
+    expect(drillVerdict(gr, "Ich habe im Juli Haus.").kind).toBe("unchecked");  // isim yerine isim: eş anlamlıdan ayrılamaz
+  });
+  it("inceleme #352 P1-2: Almancası doğru (ya da yakın) eş anlamlı cevaplar kesin yanlış SAYILMAZ (YZ'ye / nötr panele gider)", () => {
+    const h = (acc: string[], c: string) => kabaDenetim(acc, c, acc[0]!);
+    expect(h(["Ich habe morgen frei.", "Morgen habe ich frei."], "Ich habe morgen Urlaub.")).toBeNull();
+    expect(h(["Das ist super."], "Das ist Klasse.")).toBeNull();
+    expect(h(["Das ist toll."], "Das ist Spitze.")).toBeNull();
+    expect(h(["Ich komme gleich."], "Ich komme Sofort.")).toBeNull();
+    expect(h(["Ich bin krank."], "Ich bin Patient.")).toBeNull();
+    // dar kural Y3-4'ü yine yakalar
+    expect(h(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.")?.kind).toBe("wrong");
+  });
+  it("inceleme #352 2. tur takip: zamirin yerine ad (istemdeki kişi) kesin yanlış SAYILMAZ; yer zarfı/edat takası yine yakalanır", () => {
+    const h = (acc: string[], c: string) => kabaDenetim(acc, c, acc[0]!);
+    expect(h(["Kommt er heute?"], "Kommt Tobi heute?")).toBeNull();
+    expect(h(["Wo wohnt sie?"], "Wo wohnt Anna?")).toBeNull();
+    expect(h(["Ich spreche mit ihm."], "Ich spreche mit Tobi.")).toBeNull();
+    expect(h(["Ich rufe sie an."], "Ich rufe Mama an.")).toBeNull();
+    expect(h(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.")?.kind).toBe("wrong");
+    expect(h(["Wohnst du hier?", "Wohnst du auch hier?"], "Wohnst du Haus?")?.kind).toBe("wrong");
+    expect(h(["Ich wohne in München."], "Ich wohne Nähe München.")?.kind).toBe("wrong");  // edat takası
+  });
+  it("inceleme #352 2. tur takip: edatın yerine edat işlevli isim (Punkt, Anfang, Ende, Mitte, Richtung) hüküm almaz; Nähe ve isim takası kesin yanlış kalır", () => {
+    const h = (acc: string[], c: string) => kabaDenetim(acc, c, acc[0]!);
+    expect(h(["Ich komme um acht."], "Ich komme Punkt acht.")).toBeNull();
+    expect(h(["Ich komme gegen acht."], "Ich komme Punkt acht.")).toBeNull();
+    expect(h(["Wir treffen uns um drei Uhr."], "Wir treffen uns Punkt drei Uhr.")).toBeNull();
+    expect(h(["Der Kurs beginnt im Januar."], "Der Kurs beginnt Anfang Januar.")).toBeNull();
+    expect(h(["Der Kurs beginnt im Januar."], "Der Kurs beginnt Ende Januar.")).toBeNull();
+    expect(h(["Der Kurs beginnt im Januar."], "Der Kurs beginnt Mitte Januar.")).toBeNull();
+    expect(h(["Ich komme im Mai."], "Ich komme Ende Mai.")).toBeNull();
+    expect(h(["Ich fahre im Sommer nach Italien."], "Ich fahre Mitte Sommer nach Italien.")).toBeNull();
+    expect(h(["Ich fahre nach München."], "Ich fahre Richtung München.")).toBeNull();
+    // kesin yanlışlar yerinde
+    expect(h(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.")?.kind).toBe("wrong");
+    expect(h(["Wohnst du hier?", "Wohnst du auch hier?"], "Wohnst du Haus?")?.kind).toBe("wrong");
+    expect(h(["Ich wohne in München."], "Ich wohne Nähe München.")?.kind).toBe("wrong");
+    // edat işlevli isim edatın değil yer zarfının yerine gelirse kural yine işler
+    expect(h(["Ich wohne hier."], "Ich wohne Ende.")?.kind).toBe("wrong");
   });
 });

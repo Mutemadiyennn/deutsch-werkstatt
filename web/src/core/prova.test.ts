@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Gun } from "@dw/shared";
-import { ADAY_EN_COK, EN_COK_TEKRAR, YONLENDIRME_EN_COK, adayEkle, adayNormal, kanitMi, asgariBicim, kisaKalip, onayRetBasMi, olumsuzDurum, duzeltmeDogrula, esdegerTutar, ipucuBasi, kelimeler, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, yonlendirmeDogrula, yzSecenekleri, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
+import { ADAY_EN_COK, benzerlik, EN_COK_TEKRAR, YONLENDIRME_EN_COK, adayEkle, adayNormal, kanitMi, asgariBicim, kisaKalip, onayRetBasMi, olumsuzDurum, duzeltmeDogrula, esdegerTutar, ipucuBasi, kelimeler, ogretilmisKelimeler, provaKelimeleri, sapmaKarari, yonlendirmeDogrula, yzSecenekleri, beyanSecenegi, dogruSecenek, dogrusuylaGecAcik, dugumBul, eslestir, hazirlikCumleleri, rakamOku, rapor, sonMu, sonrakiDugum, telafiMi, type ProvaT } from "./prova.ts";
 import { bilinenKelimeler, personalizeDeep } from "./persona.ts";
 import { kesinPaketi } from "../../../content/tools/kesin.ts";
 import POLICY from "../policy.json" with { type: "json" };
@@ -453,5 +453,21 @@ describe("Prova esnekliği: senaryo dışı cevap (PM kararı 7258436510 + #346 
       expect(yz(n2.d, 1, "Ich bin krank, ich will einen Termin.", n2.k)).toEqual({ kind: "esdeger", i: 1 });
       expect(yz(n2.d, 0, "Ich möchte bitte einen Termin.", n2.k)).toEqual({ kind: "esdeger", i: 0 });
     });
+  });
+});
+
+describe("Y1-3 (PM-199): öneri için asgari benzerlik (policy prova.oneri_benzerlik_min)", () => {
+  const p1 = personalizeDeep(provalar.find((x) => x.day === 1)!.ham, {}) as ProvaT;
+  const n1 = p1.dugumler.find((d) => d.id === "n1")!;
+  it("ortak kelimesi olmayan cevaba 'Şunu mu demek istedin: Hallo.' önerilmez (yürüyüş g01-393)", () => {
+    const e = eslestir(n1, "Ja, gern. Vielen Dank.");
+    expect(e.kind).not.toBe("unchecked");
+    expect(e.i).toBeNull();
+  });
+  it("kelimeleri örtüşen yakın cevapta öneri sürer; eşik policy'den", () => {
+    expect(POLICY.prova.oneri_benzerlik_min).toBeGreaterThan(0);
+    expect(benzerlik("Ja, gern. Vielen Dank.", "Hallo.")).toBe(0);
+    const e = eslestir(n1, "Ja, guten Tag, Frau Huber, hallo.");
+    expect(e.kind).not.toBe("wrong");
   });
 });

@@ -4,6 +4,7 @@
  * Kartlar öğrenciye soru olarak döner; cevap öğrenciden beklenir. Yanlışta doğrusu öğrencinin cevabıyla yan yana
  * gösterilir, kart turun sonunda başka örnek ve başka türle yeniden gelir ve kişisel bankaya girer (srs.review).
  */
+import { cevapKartiFoto } from "../../core/cevapFoto.ts";
 import { cumleKaydet } from "../../services/kullanim.ts";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Lexeme } from "@dw/shared";
@@ -70,9 +71,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   // PM-062: cümle sırası kartın gösterim sayacından gelir; "Başka cümle" havuzdaki sıradakine geçer (ipucu değil, XP etkilenmez)
   const [exi, setExi] = useState(q.ex);
   const [fotoYok, setFotoYok] = useState(false);
-  // cümlenin fotoğrafı (cevap kartı); fotoğraf bileşeni yenisi hazır olana kadar eskisini tutar (zıplama yok; inceleme #92 2. tur)
   const ex = l.examples[exi % Math.max(1, l.examples.length)];
-  const fotoEx = exi, fotoOrnek = ex;
   const show = (r: Result) => { if (sure.current === null) sure.current = Date.now() - basla.t; onCevap?.(); setRes(r); haptic(r.ok ? "success" : "error"); };
   const next = (o: Outcome | null) => onDone(res || { ok: false }, o, exi);
   const baska = (n: number) => n > 1 ? <button class="ikincil-eylem" data-test="baska-cumle" onClick={() => setExi((x) => x + 1)}>Başka cümle</button> : null;
@@ -184,7 +183,8 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
     <section class="card stack fade" data-test="after-card" data-lex={l.id} data-nex={l.examples.length} ref={(el) => { if (el && !el.dataset.seen) { el.dataset.seen = "1"; requestAnimationFrame(() => el.scrollIntoView({ block: "center", behavior: "smooth" })); } }}>
       <div class="de-lg" lang="de"><Art art={l.art} de={l.de} /> <span class="small muted">· {l.tr}</span></div>
       {gosterilenCogul(l) && <div class="small muted cogul-satir" data-test="after-pl">Çoğulu: <span lang="de">{isNoun(l) ? "die " : ""}{gosterilenCogul(l)}</span></div>}
-      <Photo q={fotoOrnek?.img || l.img} sira={fotoEx} yer={[`${l.id}#ornek${fotoEx % Math.max(1, l.examples.length)}`, `${l.id}#kart`]} alt={fotoOrnek?.tr || l.tr} />
+      {/* PM-200 md. 4 eki: yalnız kartın kendi fotoğrafı (#kart); örnek cümle fotoğrafı (#ornekN) kart başlığının altında yok */}
+      <Photo {...cevapKartiFoto(l)} sira={q.ex} />
       {ex && <div class="row" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}><span class="grow"><span lang="de" data-test="after-ex">{ex.de}</span><br /><span class="small muted">{ex.tr}</span></span><ListenButton text={ex.de} small /></div>}
       {/* boşluk sorusunda cevap ekranındaki cümle sorulan cümlenin örneğidir; başka sorularda beğenilmeyen örnek değiştirilebilir */}
       {!form && baska(l.examples.length)}

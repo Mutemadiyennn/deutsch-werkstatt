@@ -10,6 +10,11 @@ import { emptyItem } from "./learner.ts";
 
 const F = fsrs(generatorParameters({ enable_fuzz: false, maximum_interval: 365 }));
 export const DURABLE_GAP_MS = 3 * 3600_000;
+/**
+ * Oturum kimliğinin başlangıç anı (ms) — kimliği okuyan TEK yer (ben.ts, kalıcılık). Yalnız gerçek ms damgası (`ad@<12+ hane>`);
+ * eski akış biçimi `akis@<gün no>` (G-12) ve damgasız kimlik `null`: tarih uydurulmaz, kanıt günü ya da kalıcılık aralığı sayılmaz.
+ */
+export const oturumAni = (s: string): number | null => { const m = /@(\d{12,})$/.exec(s); return m ? Number(m[1]) : null; };
 
 const toState = (c: Card): FsrsState => ({ due: c.due.toISOString(), stability: c.stability, difficulty: c.difficulty, scheduled_days: c.scheduled_days, reps: c.reps, lapses: c.lapses, learning_steps: c.learning_steps, state: c.state, ...(c.last_review ? { last_review: new Date(c.last_review).toISOString() } : {}) });
 const toCard = (s: FsrsState): Card => ({ ...s, due: new Date(s.due), last_review: s.last_review ? new Date(s.last_review) : undefined } as unknown as Card);
@@ -48,7 +53,7 @@ export function review(prev: LearnerItem | undefined, r: Review, now = new Date(
   if (r.path === "active" && r.outcome === "correct") {
     const a = it.active;
     if (!a.sessions.includes(r.session)) a.sessions.push(r.session);
-    const times = a.sessions.map((s) => Number(s.split("@")[1] || 0)).filter(Boolean).sort((x, y) => x - y);
+    const times = a.sessions.map(oturumAni).filter((t): t is number => t !== null).sort((x, y) => x - y);
     if (times.length >= 2 && times[times.length - 1]! - times[0]! >= DURABLE_GAP_MS) it.durable = true;
   }
   // bankadan çıkış: aktif yolda kalıcı olunca ya da son 2 değerlendirme doğruysa
