@@ -78,6 +78,8 @@
       2
     ],
     "gosterim_bilinmeyen_max": 1,
+    "ornek_yeniden_aciklama": "PM-204 (D-134 önerisi): cevap kartında gösterilmemiş ve gösterim kapısından geçen örnek kalmadıysa, kapıdan geçen ve en uzun süre önce gösterilmiş örnek yeniden gösterilir; son gösteriminden en az `ornek_yeniden_gun` takvim günü geçmiş olmalı (son gösterim günü bilinmiyorsa yeniden gösterilmez; eski kayıtta gün ilk dokunuşta bugünden başlar). Soru gövdesi ve boşluk cümlesi asla yeniden kullanılmaz (phases/10 §4). Kapıdan geçen örnek yoksa örnek gösterilmez.",
+    "ornek_yeniden_gun": 3,
     "gorev_bilinmeyen_max": 0,
     "cerceve_uretim_min": 2,
     "sinav_gecme": 0.9,
@@ -154,9 +156,11 @@
     "acik_uclu_dogru": 0.6
   },
   "ben": {
-    "aciklama": "PM-084 md. 5: Ben → Yapabildiklerim noktaları. Günün kartlarının nokta_oran'ı kanıt düzeyine ulaşınca nokta dolar; tanımada doğruluk en az tanima_dogruluk, her düzey en az iki ayrı günde (OD-4, OD-8).",
+    "aciklama": "PM-084 md. 5: Ben → Yapabildiklerim noktaları. Günün kartlarının nokta_oran'ı kanıt düzeyine ulaşınca nokta dolar; her düzey en az iki ayrı günde (OD-4, OD-8). Anlıyorum: son yanlış tanımadan sonra en az dogru_gun_min ayrı günde doğru (PM-202, D-133; ömür boyu oran kullanılmaz). tanima_dogruluk yalnız değerlendirme izi olmayan eski kayıtta (eski kural) ve iz başlarken eski sonucu korumak için (#354 P2-1: sonEski, yeni yanlışa kadar).",
     "nokta_oran": 0.8,
-    "tanima_dogruluk": 0.9
+    "tanima_dogruluk": 0.9,
+    "dogru_gun_aciklama": "PM-202 (#354 PM kararı, D-133): kart düzeyinde tanıma ölçümü 'şimdi biliyor mu'. Kart anlıyorum sayılır ⇔ son yanlış tanıma değerlendirmesinden SONRA en az `dogru_gun_min` ayrı yerel günde doğru tanıma var (hiç yanlışı yoksa: bu kadar ayrı günde doğru). Son değerlendirmesi yanlış ya da hiç doğrusu olmayan kart sayılmaz. Kayıt yalnız gereken kadarını tutar (`Strength.son`: son yanlış + gün başına bir doğru). Bu izi olmayan eski kayıtta eski kural (tanima_dogruluk, iki ayrı gün). nokta_oran aynen.",
+    "dogru_gun_min": 2
   },
   "serbest_konus": {
     "aciklama": "PM-148 karar 3-4, [ANA-V] md. 1: serbest sesli konuşma adımı. `acik`: bayrak (PM-135 ek 14; kapalı iner, o haftanın yürüyüşü açık ve kapalı iki kez koşunca açılır). Açıkken planlayıcı günün `serbest_konus` maddelerini gün sonu durağının başına koyar. Adım yalnız mikrofonla yapılınca 'konuşuldu' sayılır.",

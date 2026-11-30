@@ -143,7 +143,7 @@ function GardenTur({ day, again }: { day?: number; again: () => void }) {
       const once = data.items.get(q.lexId);
       if (!outcome && once) {
         // "Emin değilim, geç" de cümleyi gösterdi: sonraki oturum başka cümleyle açılır (inceleme #92 P2)
-        const next = { ...ornekGosterildi(once, [exi % Math.max(1, l.examples.length)]), exSeen: sonrakiExSeen(once, exi) };
+        const next = { ...ornekGosterildi(once, [exi % Math.max(1, l.examples.length)], new Date()), exSeen: sonrakiExSeen(once, exi) };
         await putItems([next]); data.items.set(q.lexId, next);
       }
       if (outcome) {
@@ -156,7 +156,7 @@ function GardenTur({ day, again }: { day?: number; again: () => void }) {
         if ((tip === "article" || tip === "colloc") && outcome === "correct") next.kopru = true;
         // PM-062: sonraki oturum gösterilen cümlenin ardından başlar (aynı cümleyle art arda açılmaz)
         // #353: gösterilen örnek kümesi de (akışın döngüsüzlüğü bunu okur)
-        const son = { ...ornekGosterildi(next, [exi % Math.max(1, l.examples.length)]), exSeen: sonrakiExSeen(next, exi) };
+        const son = { ...ornekGosterildi(next, [exi % Math.max(1, l.examples.length)], new Date()), exSeen: sonrakiExSeen(next, exi) };
         await putItems([son]);
         data.items.set(q.lexId, son);
       }
@@ -218,7 +218,7 @@ function GardenTur({ day, again }: { day?: number; again: () => void }) {
       <ProgressHeader title="Kelime Bahçesi" back="#/today" right={<FocusChip />} ilerleme={ilerleme} />
       {/* hızlı şerit açıkken çıkış her soruda görünür (inceleme #113 P1-1); açıklama yalnızca ilk soruda */}
       {hizli && <div class="small bilgi-bant" data-test={hizli === "tespit" ? "hizli-tespit" : "hizli-ogrenci"}>
-        <span class="grow" data-test="hizli-bant-metin">{tanitimda ? "Bu kelimeyi birlikte öğreniyoruz; sınama sıradaki yeni kelimede sürüyor." : i === 0 && hizli === "tespit" ? "İlk haftayı senin hızında geçelim: bildiğin kelimeyi Almanca yazarak kanıtla, geç." : "Bugünün yeni kelimelerini sınıyoruz."}</span>
+        <span class="grow" data-test="hizli-bant-metin">{tanitimda ? "Bu kelimeyi birlikte öğreniyoruz; sınama sıradaki yeni kelimede sürüyor." : i === 0 && hizli === "tespit" ? "1. haftayı senin hızında geçelim: bildiğin kelimeyi Almanca yazarak kanıtla, geç." : "Bugünün yeni kelimelerini sınıyoruz."}</span>
         <button class="linkbtn" data-test="hizli-kapat" onClick={() => void normaleDon()}>Normal akışa dön</button></div>}
       <Question key={`${i}:${q.lexId}:${q.type}:${q.sina ? 1 : 0}`} q={q} l={l} all={data.all} yakin={data.yakin} gorulen={gorulenKelimeler(data.lex, [...data.items.values()].filter(tanitildi).map((x) => x.itemId))} onDone={(...a) => { setCevapVar(false); return finish(...a); }} onCevap={() => setCevapVar(true)} onTanitim={() => setTanitimda(true)} onSina={q.intro && !q.retry && !hizli ? () => void tanitimdaSina() : undefined} onTanitimBitti={q.intro && !q.sina && !q.retry ? tanitimBitti : undefined} />
     </div>

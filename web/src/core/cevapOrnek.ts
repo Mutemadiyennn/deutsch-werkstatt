@@ -55,21 +55,44 @@ export function adimCumleleri(a: Adim, l: Lexeme | undefined): string[] {
   return out;
 }
 
-/** kartın gösterilmiş örnekleri: `exShown`; eski kayıt (yalnız sayaç) → `exSeen`'den önceki örnekler (geriye uyum) */
+/**
+ * Kartın gösterilmiş örnekleri: `exShown` ∪ `{0..exSeen-1}` (#353 takip 2). `exSeen` Bahçe'nin sıra sayacıdır (Bahçe örnekleri sırayla
+ * gösterir; eski sürüm de yalnız onu ilerletir): sayacın altındakiler gösterilmiştir. Akış sayacı yalnız kesintisiz gösterilmiş öneke
+ * kadar ilerletir (`ornekGosterildi`), yani bilgi kapısı yüzünden atlanan örnek birleşimde de tüketilmiş görünmez.
+ */
 export function gosterilenOrnekler(it: LearnerItem | undefined): Set<number> {
   if (!it) return new Set();
-  if (it.exShown) return new Set(it.exShown);
-  return new Set(Array.from({ length: Math.max(0, it.exSeen ?? 0) }, (_, i) => i));
+  const out = new Set((Array.isArray(it.exShown) ? it.exShown : []).filter((i) => Number.isInteger(i) && i >= 0));
+  for (let i = 0; i < Math.max(0, Math.floor(it.exSeen ?? 0)); i++) out.add(i);
+  return out;
 }
 
+/** yerel gün ("YYYY-MM-DD") */
+export const yerelGunu = (t: Date) => t.toLocaleDateString("sv-SE");
+/** iki yerel gün arasındaki takvim günü (b − a) */
+export const gunFarki = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400_000);
+
 /**
- * Gösterilen örnekler kaydedilir (göç: eski sayaç önce kümeye çevrilir). Bahçe'nin sıra sayacı `exSeen` de ilerler (Bahçe sıradaki
- * cümleyi ondan kurar); akışın seçimi yalnız kümeye bakar, yani kapı yüzünden atlanan örnek sonra yine seçilebilir.
+ * Gösterilen örnekler kaydedilir (göç: eski sayaç önce kümeye çevrilir). Bahçe'nin sıra sayacı `exSeen` yalnız kümenin kesintisiz
+ * önekine kadar ilerler (Bahçe sıradaki cümleyi ondan kurar); akışın seçimi kümeye bakar, kapı yüzünden atlanan örnek sonra seçilebilir.
+ * PM-204: `simdi` verilirse gösterilen örneğin günü (`exShownAt`) bugün olur; günü bilinmeyen eski gösterimlerin günü de bugünden
+ * başlar ("yeterince eski" sayılmaz; yeniden gösterim için `ornek_yeniden_gun` bugünden sayılır).
  */
-export function ornekGosterildi<T extends LearnerItem>(it: T, dizinler: readonly number[]): T {
+export function ornekGosterildi<T extends LearnerItem>(it: T, dizinler: readonly number[], simdi?: Date): T {
   const d = dizinler.filter((i) => Number.isInteger(i) && i >= 0);
-  if (!d.length) return it;
   const kume = gosterilenOrnekler(it);
   for (const i of d) kume.add(i);
-  return { ...it, exShown: [...kume].sort((a, b) => a - b), exSeen: Math.max(it.exSeen ?? 0, Math.max(...d) + 1) };
+  const gun = simdi ? yerelGunu(simdi) : null;
+  const eski = it.exShownAt ?? {};
+  const eksik = gun ? [...kume].filter((i) => !eski[String(i)]) : [];
+  if (!d.length && !eksik.length) return it;
+  let onek = 0; while (kume.has(onek)) onek++;
+  const out: T = { ...it, exShown: [...kume].sort((a, b) => a - b), exSeen: Math.max(it.exSeen ?? 0, onek) };
+  if (gun) {
+    const at: Record<string, string> = { ...eski };
+    for (const i of eksik) at[String(i)] = gun;
+    for (const i of d) at[String(i)] = gun;
+    out.exShownAt = at;
+  }
+  return out;
 }

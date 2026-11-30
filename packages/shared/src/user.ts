@@ -116,7 +116,18 @@ export interface FocusDay {
 /* ---------- Öğrenci modeli ---------- */
 /** FSRS kart durumu (ts-fsrs Card, tarihler ISO) */
 export interface FsrsState { due: string; stability: number; difficulty: number; scheduled_days: number; reps: number; lapses: number; learning_steps: number; state: number; last_review?: string }
-export interface Strength { s: number; n: number; ok: number; last?: string; due?: string; fsrs?: FsrsState }
+export interface Strength { s: number; n: number; ok: number; last?: string; due?: string; fsrs?: FsrsState;
+  /**
+   * PM-202 (#354): yolun son değerlendirme izi (eskiden yeniye): son yanlış (varsa) ve ondan sonraki doğrular, yerel gün başına bir
+   * tane, en çok `policy.ben.dogru_gun_min` gün. Doğru = `ok` sayacıyla aynı (ipuçlu doğru da). "Anlıyorum" buradan ölçülür; yoksa
+   * (eski kayıt) eski kural.
+   */
+  son?: { at: string; ok: boolean }[];
+  /**
+   * #354 P2-1: iz başlarken kart eski kurala göre "anlıyorum" sayılıyordu (yalnız tanıma yolu; uydurma yok: bayrak yalnız eski kuralın
+   * gerçekten sağlandığı kartta). Kart YENİ bir yanlış alana kadar "anlıyorum" sayılır; ilk yanlışta silinir, sonra normal kural.
+   */
+  sonEski?: true }
 export interface LearnerItem {
   itemId: string;
   kind: "lexeme" | "chunk" | "pattern";
@@ -142,6 +153,12 @@ export interface LearnerItem {
    * bilgi kapısı yüzünden atlanan örnek tüketilmiş sayılmaz. Yoksa (eski kayıt) `exSeen`'den önceki örnekler gösterilmiş sayılır.
    */
   exShown?: number[];
+  /**
+   * PM-204: örneğin son gösterildiği yerel gün (`examples` dizini → "YYYY-MM-DD"). Örnekler tükenince cevap kartı en uzun süre önce
+   * gösterilmiş örneği en az `akis.ornek_yeniden_gun` gün sonra yeniden gösterir. Gösterilmiş ama günü yazılmamış örnek (eski kayıt)
+   * yeniden gösterilmez; günü karta ilk dokunuşta bugünden başlar.
+   */
+  exShownAt?: Record<string, string>;
   /** PM-114 B: "atlandi" — atlanan A1 gününün kartı "biliniyor" diye girdi (kanıt değil; geri dönüşte dokunulmamışsa çıkar).
    *  "sinavla" — "Bu haftayı biliyorum" kısa yolunda sınavla geçilen haftanın kartı (seviye tespiti silmez; #345) */
   kaynak?: "atlandi" | "sinavla";
