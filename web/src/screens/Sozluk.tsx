@@ -22,7 +22,7 @@ const aramaAdresi = (q: string) => `#/sozluk/${encodeURIComponent(q.trim() || "-
 export function SozlukEkrani({ q: ilk = "", id, harita = false }: { q?: string; id?: string; harita?: boolean }) {
   // sabit üst sayfa (PM P0-5): Kütüphane'den Sözlük → Kütüphane; Ben'den "Kelime haritam" → tek basışla Köy (#339)
   const ust = harita ? "#/koy" : "#/koy/kutuphane";
-  const { toast } = useApp();
+  const { sonuc: bildir } = useApp();
   const [lex, setLex] = useState<Lexeme[] | null>(null);
   const [kaliplar, setKaliplar] = useState<Map<string, Pattern>>(new Map());
   const [err, setErr] = useState<string | null>(null);
@@ -44,7 +44,7 @@ export function SozlukEkrani({ q: ilk = "", id, harita = false }: { q?: string; 
     await addPersonal({ id: `k3:${de}`, de, tr: anlam || undefined, at: new Date().toISOString(), source: "heard" });
     setBahce(new Set([...bahce, kisiselAnahtar(de)]));
     setBenim([{ de, tr: anlam || undefined }, ...benim.filter((b) => kisiselAnahtar(b.de) !== kisiselAnahtar(de))]);
-    toast(l && personalMatch([{ de }], lex).includes(l.id) ? "Bahçe'ye eklendi: tekrarlarda öne alınır" : "Kişisel listene eklendi");
+    bildir(l && personalMatch([{ de }], lex).includes(l.id) ? "Bahçe'ye eklendi: tekrarlarda öne alınır" : "Kişisel listene eklendi");
   };
 
   if (sec) {

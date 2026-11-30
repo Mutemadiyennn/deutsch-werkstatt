@@ -6,7 +6,7 @@ import { addPersonal } from "../data/db.ts";
 import { Art } from "./components.tsx";
 
 export function KelimeSayfasi({ kelime, lex, onClose }: { kelime: string; lex: Lexeme[]; onClose: () => void }) {
-  const { toast } = useApp();
+  const { sonuc } = useApp();
   const kart = kartBul(kelime, lex);
   return (
     <div class="card stack fade kelime-sheet" role="dialog" aria-label="Kelime kartı" data-test="kelime-kart">
@@ -15,7 +15,7 @@ export function KelimeSayfasi({ kelime, lex, onClose }: { kelime: string; lex: L
       <div class="row"><button class="btn primary grow" data-test="bankaya-ekle" onClick={async () => {
         const de = kart ? kart.de : kelime.replace(/[.,!?;:]/g, "");
         await addPersonal({ id: `tap:${de}`, de: kart?.art ? `${kart.art} ${de}` : de, tr: kart?.tr, at: new Date().toISOString(), source: "tap" });
-        toast("Bankana eklendi"); onClose();
+        sonuc("Bankana eklendi"); onClose();
       }}>Bankaya ekle</button><button class="btn grow" onClick={onClose}>Kapat</button></div>
     </div>
   );

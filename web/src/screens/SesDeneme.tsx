@@ -57,14 +57,14 @@ function SesSatiri({ s, kayit, kaydet }: { s: Ses; kayit: Kayit; kaydet: (ad: st
 /** Hız ölçümü: kadın ve erkek havuzunun ilk iki sesi (karakterlerin çoğu bunlarla konuşur) normal ve yavaş çalınır */
 function HizOlcumu({ hedef, kayit, kaydet }: { hedef: Ses[]; kayit: Kayit; kaydet: (ad: string, o: HizOlcum) => void }) {
   const yerelYol = sesYolu() === "yerel";
-  const { profile, setProfile, toast } = useApp();
+  const { profile, setProfile, sonuc } = useApp();
   const [olcuyor, setOlcuyor] = useState(false);
   const [olculemedi, setOlculemedi] = useState<string[]>([]);
   // ekrandan çıkınca ölçüm durur, başka ekranın sesini kesmez (inceleme #162 P2)
   const canli = useRef(true);
   useEffect(() => () => { canli.current = false; stopSpeaking(); }, []);
   const secili = profile.listening.slowRate;
-  const sec = (r: YavasOran) => { const n = structuredClone(profile); n.listening.slowRate = r; RATE.slow = r; void setProfile(n).then(() => toast("Kaydedildi"), () => toast("Kaydedilmedi")); };
+  const sec = (r: YavasOran) => { const n = structuredClone(profile); n.listening.slowRate = r; RATE.slow = r; void setProfile(n).then(() => sonuc("Kaydedildi"), () => sonuc("Kaydedilmedi.", { hata: true, tekrar: () => sec(r) })); };
   const olc = async () => {
     setOlcuyor(true); setOlculemedi([]);
     const olmayan: string[] = [];

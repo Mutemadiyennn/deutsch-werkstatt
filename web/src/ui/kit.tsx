@@ -7,6 +7,7 @@ import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Speed } from "@dw/shared";
 import { dugmeHizi, stopSpeaking, gozcuyleCal, listenOnce, sttAvailable, audioActive, STT_HATA_TR, sttHataMetni, konusanAta, konusanAdi, konusanKimi, adCevapMi } from "../services/speech.ts";
 import { haptic } from "../services/haptics.ts";
+import { SonucSatiri } from "./sonuc.tsx";
 import { efekt, ustUsteDizi, ustUsteSay, xpUcur } from "../services/efekt.ts";
 import { Icon } from "./icons.tsx";
 import { gorevSay } from "../services/gorev.ts";
@@ -269,6 +270,7 @@ export function ProgressHeader({ title, back, step, steps = 7, doneSteps = [], r
       {sub && <div class="sub">{sub}</div>}
       {gunIzi && <div class="gun-izi" data-test="gun-izi"><span>Bugün · durak {gunIzi.sira}/{gunIzi.toplam}</span><i aria-hidden="true"><b style={{ width: `${Math.round(((gunIzi.sira - 1) / gunIzi.toplam) * 100)}%` }} /></i></div>}
       {!sub && step !== undefined && <div class="steps" data-progress="" aria-label={`Aşama ${Math.min(step, 6)}/6`}>{Array.from({ length: steps }, (_, i) => <i class={doneSteps.includes(i) ? "done" : i === step ? "cur" : ""} />)}</div>}
+      <SonucSatiri yer="bas" />
     </header>
   );
 }
@@ -281,16 +283,26 @@ export function ActionBar({ children }: { children: ComponentChildren }) {
     app.classList.add("hasbar");
     // içerik eylem çubuğunun altında kalmasın: yükseklik ölçülür (cevap alanı + harf şeridi gibi yüksek çubuklar için)
     // aynı ölçü yeniden yazılmaz (gözlemci içinden gereksiz düzen değişikliği yok; KAPI-İŞ 7118350740)
-    let son = "";
-    const ro = typeof ResizeObserver !== "undefined" && ref.current ? new ResizeObserver(() => {
+    // bildirim (.app'in kardeşi) eylem çubuğunun tam yüksekliğini kökten okur: --bildirim-ab (#343 P1-2; .app'teki değişken ona miras gelmez)
+    const kok = document.documentElement;
+    let son = "", sonKok = "", onceki = 0;
+    const olc = () => {
       if (!ref.current) return;
-      const h = `${Math.ceil(ref.current.getBoundingClientRect().height) - 12}px`;
+      const tam = Math.ceil(ref.current.getBoundingClientRect().height);
+      // işlem sonucu satırı çubuğu büyüttüyse sayfa aynı kadar kaydırılır: çubuğun üstünde görünen giriş/düğme örtülmez (#343, PM kararı)
+      const buyudu = onceki > 0 && tam > onceki && !!ref.current.querySelector("[data-test=sonuc]") ? tam - onceki : 0;
+      onceki = tam;
+      const h = `${tam - 12}px`, k = `${tam}px`;
       if (h !== son) { son = h; app.style.setProperty("--actionbar-h", h); }
-    }) : null;
+      if (k !== sonKok) { sonKok = k; kok.style.setProperty("--bildirim-ab", k); }
+      if (buyudu) window.scrollBy(0, buyudu);
+    };
+    olc();
+    const ro = typeof ResizeObserver !== "undefined" && ref.current ? new ResizeObserver(olc) : null;
     if (ro && ref.current) ro.observe(ref.current);
-    return () => { ro?.disconnect(); app.classList.remove("hasbar"); app.style.removeProperty("--actionbar-h"); };
+    return () => { ro?.disconnect(); app.classList.remove("hasbar"); app.style.removeProperty("--actionbar-h"); kok.style.removeProperty("--bildirim-ab"); };
   }, []);
-  return <div class="actionbar" ref={ref}><div>{children}</div></div>;
+  return <div class="actionbar" ref={ref}><div><SonucSatiri yer="ab" />{children}</div></div>;
 }
 
 /* ---------- Durumlar ---------- */

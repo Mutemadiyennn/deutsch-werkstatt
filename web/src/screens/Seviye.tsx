@@ -55,7 +55,7 @@ const cevapMap = (k: TespitKayit): Map<string, Sonuc> => new Map(Object.entries(
 
 /* ---------- (a) giriş, (b) madde, (c) bölüm arası ---------- */
 export function TespitEkrani() {
-  const { index, toast } = useApp();
+  const { index, toast, sonuc } = useApp();
   const { v, setV, err, yenile } = useTespit();
   const [gorunum, setGorunum] = useState<"giris" | "madde" | { hafta: number; durum: "oturmus" | "zayif"; dk: number }>("giris");
   const [mesgul, setMesgul] = useState(false);
@@ -94,6 +94,7 @@ export function TespitEkrani() {
   if (gorunum === "giris") {
     const t = tahminiDk(paket);
     const ilkKurulum = !!kayit.kurulum && !yanit && !kayit.uygulandi;
+    const bastan = () => { setMesgul(true); void kararUygula("bastan", index).then(() => { toast("1. günden başlıyorsun"); go("today"); }, () => { setMesgul(false); sonuc("Kaydedilemedi.", { hata: true, tekrar: bastan }); }); };
     return (
       <div class="stack" data-test="tespit-giris" data-bitti={sayac.bitti} data-toplam={sayac.toplam}>
         <ProgressHeader title={BASLIK} back="#/today" />
@@ -111,7 +112,7 @@ export function TespitEkrani() {
         <ActionBar><div class="stack" style={{ gap: 6 }}>
           <button class="btn primary block" data-test={yanit ? "tespit-surdur" : "tespit-basla"} onClick={() => { setGorunum("madde"); window.scrollTo(0, 0); }}>{yanit ? "Sürdür" : "Başla"}</button>
           {ilkKurulum && <div class="tespit-orta"><button class="ikincil-eylem" data-test="tespit-bastan" disabled={mesgul}
-            onClick={() => { setMesgul(true); void kararUygula("bastan", index).then(() => { toast("1. günden başlıyorsun"); go("today"); }, () => { setMesgul(false); toast("Kaydedilemedi; tekrar dene."); }); }}>Almancaya yeni başlıyorum → Baştan başla</button></div>}
+            onClick={bastan}>Almancaya yeni başlıyorum → Baştan başla</button></div>}
         </div></ActionBar>
       </div>
     );
@@ -151,7 +152,7 @@ export function TespitEkrani() {
         const d = haftaDurumu(paket, b.hafta, yeni);
         if (d !== "eksik") setGorunum({ hafta: b.hafta, durum: d, dk: haftaDerinDk(paket, b.hafta) });
       }
-    } catch { toast("Cevap kaydedilemedi; tekrar dene."); }
+    } catch { sonuc("Cevap kaydedilemedi.", { hata: true, tekrar: () => void cevapla(s) }); }
   };
   return (
     <div class="stack" data-test="tespit-madde" data-adim={a.id} data-asama={a.asama} data-beceri={a.beceri} data-hafta={a.hafta ?? ""}>
@@ -330,7 +331,7 @@ function gerekce(r: Rapor): string {
 }
 
 export function TespitRaporu() {
-  const { index, toast } = useApp();
+  const { index, toast, sonuc } = useApp();
   const { v, err, yenile } = useTespit();
   const [mesgul, setMesgul] = useState(false);
   if (err) return <div class="stack"><ProgressHeader title="Seviye raporun" back="#/ben" /><ErrorPanel message={err} onRetry={yenile} /></div>;
@@ -354,8 +355,9 @@ export function TespitRaporu() {
   const uygula = async (k: "a2" | "bastan") => {
     if (mesgul) return; setMesgul(true);
     try { const g = await kararUygula(k, index, yanlisDrill()); toast(g <= 1 ? "1. günden başlıyorsun" : `${haftaOf(g)}. haftadan başlıyorsun`); go("today"); }
-    catch { setMesgul(false); toast("Kaydedilemedi; tekrar dene."); }
+    catch { setMesgul(false); sonuc("Kaydedilemedi.", { hata: true, tekrar: () => void uygula(k) }); }
   };
+  const planaGec = () => { setMesgul(true); void tamamlaNotEt().then(() => go("seviye/plan"), () => { setMesgul(false); sonuc("Kaydedilemedi.", { hata: true, tekrar: planaGec }); }); };
   const planGunleri = [...new Set(r.zayifCanDo.map((z) => z.gun))];
   // PM-148 karar 1: içerik koşulları inene kadar "A2'ye hazırsın" askıda (bayrak `policy.a1_tamam.acik`); kayıtlı rapor değişmez.
   // A2 kararı bayrak kapalıyken zaten uygulandıysa askıya alınmaz (öğrenci A2'de)
@@ -363,7 +365,7 @@ export function TespitRaporu() {
   const askidaTr = eksik ? a2AskidaSatir(eksik) : "";
   const kopyala = async () => {
     const t = raporMetni(r, { beceri: BECERI_TR, karar: eksik ? { ...KARAR_TR, a2: A2_ASKIDA } : KARAR_TR }) + (eksik ? `\n${askidaTr}` : "");
-    try { await navigator.clipboard.writeText(t); toast("Rapor kopyalandı"); } catch { toast("Kopyalanamadı; metni seçip kopyalayabilirsin."); }
+    try { await navigator.clipboard.writeText(t); sonuc("Rapor kopyalandı"); } catch { sonuc("Kopyalanamadı; metni seçip de kopyalayabilirsin.", { hata: true, tekrar: () => void kopyala() }); }
   };
   return (
     <div class="stack tespit-rapor" data-test="tespit-rapor" data-karar={r.karar} data-askida={eksik ? "1" : "0"} data-genel={Math.round(r.genel * 100)}>
@@ -406,7 +408,7 @@ export function TespitRaporu() {
           : r.karar === "bastan"
             ? <button class="btn primary block" data-test="tespit-bastan-karar" disabled={mesgul} onClick={() => void uygula("bastan")}>A1'e baştan başla</button>
             : <button class="btn primary block" data-test="tespit-plan" disabled={mesgul}
-                onClick={() => { setMesgul(true); void tamamlaNotEt().then(() => go("seviye/plan"), () => { setMesgul(false); toast("Kaydedilemedi; tekrar dene."); }); }}>Planımı gör</button>}
+                onClick={planaGec}>Planımı gör</button>}
       </ActionBar>
     </div>
   );

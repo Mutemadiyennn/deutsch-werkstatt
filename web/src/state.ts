@@ -97,7 +97,7 @@ export function sekme(r: Route["name"]): string {
   switch (r) {
     case "yol": case "rehber": return "yol";
     case "koy": case "mekan": case "domain": case "scenario": case "sozluk": case "kalip": case "m1day": return "koy";
-    case "ben": case "benDuzen": case "benKurs": case "profile": case "ses": return "ben";
+    case "ben": case "benDuzen": case "benKurs": case "benHakkimda": case "profile": case "ses": return "ben";
     default: return "today";
   }
 }
@@ -125,9 +125,13 @@ export interface AppCtx {
   placement: Assessment | undefined;
   refreshPlacement: () => Promise<void>;
   api: Api;
+  /** BİLGİ: yalnız sekme sayfalarında, kısa süre (PM-186 K2) */
   toast: (msg: string) => void;
+  /** İŞLEM SONUCU: çağrıldığı ekranda (tam ekran dahil); hata kendiliğinden kapanmaz, "Tekrar dene" taşır (#343) */
+  sonuc: (msg: string, o?: SonucSecenek) => void;
   route: Route;
 }
+export type SonucSecenek = { hata?: boolean; tekrar?: () => void };
 export const Ctx = createContext<AppCtx | null>(null);
 export function useApp(): AppCtx {
   const c = useContext(Ctx);

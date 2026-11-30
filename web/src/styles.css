@@ -101,9 +101,9 @@ p { margin: 0 0 8px; }
 .de-lg { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; line-height: 1.25; }
 .de-xl { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; line-height: 1.15; }
 .tr2 { font-size: 0.92rem; color: var(--muted); }
-.app { min-height: 100vh; padding: calc(var(--safe-top) + 12px) 16px calc(var(--tabbar-h) + var(--actionbar-h) + var(--safe-bottom) + 22px); max-width: 640px; margin: 0 auto; }
+.app { min-height: 100vh; padding: calc(var(--safe-top) + 12px) 16px calc(var(--tabbar-h) + var(--actionbar-h) + var(--safe-bottom) + var(--bildirim-h, 0px) + 22px); max-width: 640px; margin: 0 auto; }
 html.kaydi .app::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--paper); z-index: 60; }
-.app.notabs { padding-bottom: calc(var(--actionbar-h) + var(--safe-bottom) + 24px); }
+.app.notabs { padding-bottom: calc(var(--actionbar-h) + var(--safe-bottom) + var(--bildirim-h, 0px) + 24px); }
 .app.hasbar { --actionbar-h: 84px; }
 .stack > * + * { margin-top: 14px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -298,8 +298,8 @@ html { scroll-padding-top: calc(var(--safe-top) + 96px); }
 .tile.cur .num { background: var(--accent); color: #fff; }
 .tile + .tile { margin-top: 10px; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 14px); background: var(--ink); color: var(--paper); padding: 11px 18px; border-radius: 14px; z-index: 50; max-width: calc(100% - 32px); font-weight: 700; box-shadow: var(--shadow); animation: fadein var(--t) ease-out;
-  /* yalnız yazı taşır: altındaki düğmeye dokunuş geçer (balon kalkana kadar "Kurulumu yeniden yap" gibi düğmeler ölü kalmasın; gezgin #/ben/ayarlar öğe 55) */
-  pointer-events: none; }
+  /* #343: balon artık hiçbir düğmenin üstünde durmaz (eylem çubuğunun ve sekme çubuğunun üstünde); dokununca kapanır */
+  cursor: pointer; }
 .seg { display: inline-flex; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1.5px var(--line) inset; }
 .seg button { border: 0; background: transparent; padding: 8px 14px; min-height: 44px; cursor: pointer; font-weight: 700; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
@@ -520,7 +520,7 @@ html.callmode body { background: #121C30; }
 .whysheet .btn { margin-top: 14px; }
 /* Gezgin bulgusu (DN-2 §3): sekme çubuğu görünen ekranlarda ana eylem çubuğu sekmelerin ÜSTÜNDE durur, onları örtmez */
 .app:not(.notabs) .actionbar { bottom: calc(var(--tabbar-h) + var(--safe-bottom)); padding-bottom: 10px; }
-.app:not(.notabs).hasbar { padding-bottom: calc(var(--tabbar-h) + var(--actionbar-h) + var(--safe-bottom) + 22px); }
+.app:not(.notabs).hasbar { padding-bottom: calc(var(--tabbar-h) + var(--actionbar-h) + var(--safe-bottom) + var(--bildirim-h, 0px) + 22px); }
 .lockdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px var(--line) inset; }
 
 /* İnceleme #36 P1-2: küçük metinde AA (≥ 4,5:1) — dolgu renkleri aynı, metin için koyu tonlar */
@@ -799,7 +799,25 @@ summary.ac-baslik h2 { margin: 0; }
 .esdizim-daha > summary { list-style: none; }
 .esdizim-daha > summary::-webkit-details-marker { display: none; }
 /* bildirim balonu birincil düğmeyi ve alt çubuğu örtmez (PM 7025809386): ekranda alt eylem çubuğu varsa üst kenarda çıkar */
-html:has(.actionbar) .toast { bottom: auto; top: calc(var(--safe-top) + 12px); }
+/* PM-186 K2 + #343: bildirim her zaman alt çubukların hemen üstünde (başlığa ve ilerlemeye binmez, düğmeyle kesişmez).
+   --bildirim-ab: eylem çubuğunun tam yüksekliği; ActionBar kök öğeye yazar (.app'teki --actionbar-h kardeş .toast'a miras gelmez) */
+html:has(.actionbar) .toast { bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--bildirim-ab, 84px) + 8px); }
+/* #343 İŞLEM SONUCU şeridi (PM kararı): eylem çubuğunun içinde düğmenin üstünde ya da başlığın altında akışta; hiçbir şeyi örtmez */
+.sonuc-satir { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-weight: 700; line-height: 1.3; }
+.sonuc-satir.tamam { background: var(--ok-soft); color: var(--ok); animation: sonucSol var(--sonuc-ms, 3000ms) ease-in forwards; }
+.sonuc-satir.hata { background: var(--bad-soft); color: var(--bad); }
+.sonuc-satir.yer-ab { margin-bottom: 10px; }
+/* tetikleyen denetim yoksa: yapışkan başlığın altına sabitlenir, sayfa kaydırılmaz (PM 7259230716) */
+.sonuc-satir.yer-bas, .sonuc-satir.yer-kok { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 14; margin: 8px 0 4px; }
+.pbar .sonuc-satir.yer-bas { position: static; margin: 8px 0 0; }
+.sonuc-kap { margin: 8px 0; }
+.sonuc-isaret { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: .8rem; font-weight: 800; }
+.sonuc-satir.tamam .sonuc-isaret { background: var(--ok); }
+.sonuc-satir.hata .sonuc-isaret { background: var(--bad); }
+.sonuc-metin { flex: 1; min-width: 0; }
+.sonuc-tekrar { flex: none; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--bad); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+@keyframes sonucSol { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sonuc-satir.tamam { animation: none; } }
 /* ikincil eylem bağlantısı (PM 7026866757-2): "Başka cümle", "Daha fazla" aynı üslupta — altı çizgisiz, aynı ağırlık, 44 pt */
 .ikincil-eylem { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 /* örnek cümle tam genişlikte, kelime ortasından bölünmez (PM 7026866757-1) */
