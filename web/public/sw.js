@@ -32,7 +32,8 @@ async function ensureShell() {
   const c = await caches.open(SHELL);
   if (await c.match(DONE)) return;
   let files = ["./", "index.html"];
-  try { files = files.concat((await getJson("sw-assets.json")).files || []); } catch { /* geliştirme sunucusu: liste yok */ }
+  // sw-assets.json da kabukta: Ayarlar'daki sürüm satırı (yayın adı, `surum`) çevrimdışı da okunur
+  try { files = files.concat("sw-assets.json", (await getJson("sw-assets.json")).files || []); } catch { /* geliştirme sunucusu: liste yok */ }
   await putAll(c, files);
   await c.put(DONE, new Response("1"));
 }

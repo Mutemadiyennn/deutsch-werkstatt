@@ -483,10 +483,10 @@ export function sttHataTuru(e: unknown): SttHata {
   return "diger";
 }
 export const STT_HATA_TR: Record<SttHata, string> = {
-  izin: "Mikrofon izni yok. iPhone'da Einstellungen → Datenschutz & Sicherheit → Mikrofon ve Spracherkennung listelerinde bu uygulamanın anahtarını aç.",
+  izin: "Mikrofon izni yok. iPhone'da Einstellungen › Datenschutz & Sicherheit › Mikrofon ve Spracherkennung listelerinde bu uygulamanın anahtarını aç.",
   mesgul: "Mikrofonu başka bir uygulama kullanıyor (arama, kayıt, başka sekme). Onu kapatıp tekrar dene.",
   sessiz: "Ses gelmedi. Telefonu ağzına yaklaştır, biraz daha yüksek sesle söyle ve tekrar dene.",
-  hizmet: "Konuşma tanıma şu an kullanılamıyor. iPhone'da Einstellungen → Allgemein → Tastatur → Diktierfunktion açık olmalı ve internet bağlı olmalı. Şimdilik yazarak cevapla.",
+  hizmet: "Konuşma tanıma şu an kullanılamıyor. iPhone'da Einstellungen › Allgemein › Tastatur › Diktierfunktion açık olmalı ve internet bağlı olmalı. Şimdilik yazarak cevapla.",
   zaman: "Tanıma zamanında bitmedi. Tekrar dene; olmazsa yazarak cevapla.",
   diger: "Mikrofon kullanılamadı. Tekrar dene ya da yazarak cevapla."
 };

@@ -95,7 +95,7 @@ export function Progress() {
           <>
             <div class="row between"><span>Tahmini başlangıç seviyesi</span><b>{placement.overall === "below-A1" ? "A1 öncesi" : placement.overall}</b></div>
             {placement.results?.map((r) => <div class="lvl small"><span class="muted">{SKILL_TR[r.skill]}</span><div class="progress"><i style={{ width: `${r.total ? (r.correct / r.total) * 100 : 0}%` }} /></div><span>{r.correct}/{r.total}</span></div>)}
-            {assessments.length > 1 && <p class="small">Ölçüm sayısı: {assessments.length} · ilk: {assessments[0]!.overall} → son: {assessments.at(-1)!.overall}</p>}
+            {assessments.length > 1 && <p class="small">Ölçüm sayısı: {assessments.length} · ilk: {assessments[0]!.overall}, son: {assessments.at(-1)!.overall}</p>}
           </>
         ) : <p class="small muted">Henüz seviye tespiti yok. <a href="#/assess">Şimdi yap</a></p>}
         {stats && (() => {
@@ -123,7 +123,7 @@ function HatirlatmaKarti({ hedefDk }: { hedefDk: number }) {
     <section class="card stack" data-test="hatirlatma">
       <div class="sechead"><span class="ic" aria-hidden="true"><Icon name="zil" /></span><div><h2>Günlük hatırlatma</h2><div class="tiny muted">Akşam tek bildirim. O gün hedefinin yarısını geçtiysen gelmez.</div></div></div>
       <label class="row hatirlatma-satir"><input type="checkbox" checked={a.acik} data-test="hatirlatma-acik" onChange={(e) => degis({ ...a, acik: (e.target as HTMLInputElement).checked })} /><span>Her akşam hatırlat</span></label>
-      {a.acik && izin === "denied" && <p class="small muted" data-test="hatirlatma-izin">Bildirim izni kapalı. iPhone'da Ayarlar → Bildirimler'den bu uygulamaya izin ver.</p>}
+      {a.acik && izin === "denied" && <p class="small muted" data-test="hatirlatma-izin">Bildirim izni kapalı. iPhone'da Ayarlar › Bildirimler'den bu uygulamaya izin ver.</p>}
       {a.acik && <><label class="lbl" for="hatirlatma-saat">Saat</label>
         <select id="hatirlatma-saat" class="input" value={a.saat} data-test="hatirlatma-saat" onChange={(e) => degis({ ...a, saat: (e.target as HTMLSelectElement).value })}>
           {HATIRLATMA_SAATLERI.map((s) => <option value={s}>{s}</option>)}

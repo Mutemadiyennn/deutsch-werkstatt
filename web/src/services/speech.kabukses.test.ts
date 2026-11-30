@@ -91,7 +91,7 @@ describe("PM-137: iOS eklentisinin hata metinleri sınıflanır", () => {
     const { sttHataMetni, STT_HATA_TR } = await import("./speech.ts");
     expect(sttHataMetni(new Error("Unknown error occured"))).toBe(`${STT_HATA_TR.diger} (Kod: Unknown error occured)`);
     expect(sttHataMetni(new Error("Missing permission"))).toBe(STT_HATA_TR.izin);
-    expect(STT_HATA_TR.izin).toContain("Einstellungen → Datenschutz & Sicherheit");
+    expect(STT_HATA_TR.izin).toContain("Einstellungen › Datenschutz & Sicherheit");
     expect(STT_HATA_TR.hizmet).toContain("Diktierfunktion");
   });
 });

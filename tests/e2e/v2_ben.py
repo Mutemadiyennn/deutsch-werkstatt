@@ -129,6 +129,24 @@ def main():
         check(son == "tanilama" and all(x in t for x in ("Kabuk: yok", "Ses yolu:", "Almanca sesler", "Son sahne: henüz yok", "Tanıma:", "son hata: yok")), f"Ben → en altta Tanılama, dört satır ({son}, {t!r})")
         no_overflow(pg, "Tanılama açık"); shot(pg, "ben-tanilama", full=False)
         b.close()
+        # 8 (M1): Ayarlar'ın en altında uygulama sürümü. e2e derlemesinde yayın adı yok → yalnız damga ("Sürüm bilgisi yok" yazmaz);
+        # yayının yazdığı `surum` alanı (scripts/yayin.sh) taklit edilince "Sürüm v2-YYYYMMDD-n" + damga. Açık + koyu, 430 px görüntü.
+        for tema in ("light", "dark"):
+            b, ctx = launch(p, color_scheme=tema, viewport={"width": 430, "height": 932}); pg = new_page(ctx)
+            login_onboard(pg, PORT); pg.wait_for_selector("[data-tab=today]")
+            pg.goto(base + "#/ben/ayarlar"); pg.wait_for_selector("[data-test=surum-damga]")
+            son = pg.evaluate("[...document.querySelectorAll('main > .stack:not(.kabuk) > *')].pop()?.dataset.test")
+            dm = pg.inner_text("[data-test=surum-damga]")
+            check(son == "surum" and re.fullmatch(r"derleme [0-9a-z]+", dm) and pg.locator("[data-test=surum-ad]").count() == 0 and "Sürüm bilgisi" not in pg.inner_text("main"),
+                  f"[{tema}] Ayarlar en altta sürüm satırı; yayın adı yokken yalnız damga ({son}, {dm!r})")
+            damga = dm.split(" ", 1)[1]
+            pg.route("**/sw-assets.json", lambda r: r.fulfill(status=200, content_type="application/json", body='{"build":"%s","surum":"v2-20261130-2","files":[]}' % damga))
+            pg.reload(); pg.wait_for_selector("[data-test=surum-ad]")
+            ad = pg.inner_text("[data-test=surum-ad]")
+            check(re.fullmatch(r"Sürüm v2-\d{8}-\d+", ad) and pg.inner_text("[data-test=surum-damga]") == dm, f"[{tema}] yayın adı: 'Sürüm v2-YYYYMMDD-n' ve altında damga ({ad!r})")
+            no_overflow(pg, f"[{tema}] Ayarlar altı")
+            pg.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); shot(pg, f"ayarlar-surum-{tema}", full=False)
+            b.close()
     srv.shutdown()
     finish()
 
