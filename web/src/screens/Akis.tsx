@@ -31,7 +31,7 @@ import { ErrorPanel, Loading } from "../ui/components.tsx";
 import type { Adim, Durak } from "../core/akis.ts";
 import { durakAdimlari, durakGecisi, ilerle, simdiki, type AdimSonucu, type AkisKaydi } from "../core/akisKayit.ts";
 import { DurakSonu } from "../ui/durakSonu.tsx";
-import { ustUsteDogru } from "../core/harita.ts";
+import { durakAdi, ustUsteDogru } from "../core/harita.ts";
 import { KAPI_YOK, tekrarSorusu } from "../core/tekrarSoru.ts";
 import { ESLESTIR_EN_AZ, resimSecenekleri, tohumluRng } from "../core/halkaTur.ts";
 import { ikinciTurVar, ilerlemeAnahtari } from "../core/medya.ts";
@@ -104,7 +104,7 @@ export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, 
     const parcalar = kardes.length > 1 ? { ad: d.tur === "isinma" ? "Isınma" : "Kelimeler", biten: kardes.filter((x) => k.biten.includes(x.id)).length, toplam: kardes.length } : undefined;
     return <DurakSonu baslik={baslik} puan={puanRef.current - durakBasi.current} ustUste={ustUsteDogru(k.sonuclar, ids)} simge={d.tur === "isinma" ? "yenile" : "filiz"}
       gun={{ no: k.plan.gun, hafta: haftaOf(k.plan.gun), ...(haftaAdi ? { haftaAdi } : {}), title_tr: d.title_tr }} {...(parcalar ? { parcalar } : {})}
-      {...(sonraki ? { sonraki: { title_tr: sonraki.title_tr, dk: sonraki.tahmini_dk, gunSonu: sonraki.tur === "gunsonu" } } : {})}
+      {...(sonraki ? { sonraki: { ad: durakAdi(sonraki), dk: sonraki.tahmini_dk, gunSonu: sonraki.tur === "gunsonu" } } : {})}
       devam={() => { durakBasi.current = puanRef.current; setOzet(null); }} mola={() => { durakBasi.current = puanRef.current; cik(); }} />;
   }
   // gün bitti: çıkmaz sayfa yok — tek birincil eylem Bugün'e döner; gün sonu özeti (kurduğun cümle, yeni kelimeler) orada (#58 B3)

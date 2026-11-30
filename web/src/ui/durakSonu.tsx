@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { AltCekmece, Brezi, Simge } from "./tasarim/index.ts";
 import { DugumIci, GunKarti } from "./harita.tsx";
 import { hareketAzalt } from "../services/efekt.ts";
+import { katmandanCik } from "./tasarim/katman.ts";
 import { UST_USTE_SATIR } from "../core/harita.ts";
 import type { SimgeAd } from "./tasarim/index.ts";
 
@@ -22,7 +23,7 @@ export interface DurakSonuProps {
   /** parçalı durağın kendi parçaları (PM-205 md. 3): ad ("Kelimeler"), biten ve toplam parça; tek parçalı durakta yok */
   parcalar?: { ad: string; biten: number; toplam: number };
   /** sıradaki durak (yoksa ya da gün sonuysa günün kapanışı) */
-  sonraki?: { title_tr: string; dk: number; gunSonu: boolean };
+  sonraki?: { /** haritadaki düğüm adıyla aynı kural (`durakAdi`; inceleme #355 P2-1) */ ad: string; dk: number; gunSonu: boolean };
   simge: SimgeAd;
   devam: () => void; mola: () => void;
   brezi?: boolean;
@@ -56,7 +57,7 @@ export function DurakSonu({ baslik, puan, ustUste, gun, parcalar, sonraki, simge
     <section class="ds hr-ds" data-test="halka-sonu" data-hafta={((gun.hafta - 1) % 8) + 1} data-puan={toplam}>
       {/* arkada harita: gün kartı ve biten düğüm (G6-2) */}
       <div class="hr-ds-arka" aria-hidden="true">
-        <GunKarti hafta={gun.hafta} gun={((gun.no - 1) % 7) + 1} bas={gun.haftaAdi ?? gun.title_tr} yapiskan={false} />
+        <GunKarti hafta={gun.hafta} gun={((gun.no - 1) % 7) + 1} bas={gun.haftaAdi ? { metin: gun.haftaAdi, de: true } : { metin: gun.title_tr, de: false }} yapiskan={false} />
         <span class="hr-dugum tamam"><DugumIci gorsel="tamam" simge={simge} /></span>
       </div>
       <AltCekmece baslik={baslik} onKapat={devam} gizliBaslik>
@@ -64,7 +65,7 @@ export function DurakSonu({ baslik, puan, ustUste, gun, parcalar, sonraki, simge
           {brezi && <Brezi poz="sevinen" boy={84} />}
           <div>
             <p class="hr-ds-bas" aria-hidden="true" data-test="halka-sonu-baslik">{baslik}</p>
-            <p class="hr-ds-puan" data-test="halka-sonu-puan" aria-label={`${toplam} puan`}><Simge ad="puan" boy={28} /><b aria-hidden="true">{n}</b><span aria-hidden="true">puan</span></p>
+            <p class="hr-ds-puan" data-test="halka-sonu-puan"><Simge ad="puan" boy={28} /><b aria-hidden="true">{n}</b><span aria-hidden="true">puan</span><span class="sr-only">{`${toplam} puan`}</span></p>
           </div>
         </div>
         {ustUste >= UST_USTE_SATIR && <p class="hr-ds-cip" data-test="halka-sonu-basari"><Simge ad="alev" boy={18} />{ustUste} cevap üst üste doğru</p>}
@@ -72,11 +73,11 @@ export function DurakSonu({ baslik, puan, ustUste, gun, parcalar, sonraki, simge
           {parcalar && parcalar.toplam > 1 && <p class="hr-ds-ilerleme" data-test="halka-sonu-parcalar" data-biten={parcalar.biten} data-toplam={parcalar.toplam}>
             <span class="hr-ds-noktalar" aria-hidden="true">{Array.from({ length: parcalar.toplam }, (_, i) => <i class={i < parcalar.biten ? "d" : ""} />)}</span>
             <span class="sr-only">{`${parcalar.ad}: ${parcalar.toplam} parçadan ${parcalar.biten} tamam.`}</span></p>}
-          {sonraki && <p class="hr-ds-sonraki" data-test="halka-sonu-sonraki">{sonraki.gunSonu ? <>Sıradaki: <b>günün kapanışı</b></> : <>Sıradaki: <b>{sonraki.title_tr}</b>, yaklaşık {Math.max(1, Math.round(sonraki.dk))} dk</>}</p>}
+          {sonraki && <p class="hr-ds-sonraki" data-test="halka-sonu-sonraki">{sonraki.gunSonu ? <>Sıradaki: <b>günün kapanışı</b></> : <>Sıradaki: <b data-test="halka-sonu-sonraki-ad">{sonraki.ad}</b>, yaklaşık {Math.max(1, Math.round(sonraki.dk))} dk</>}</p>}
         </div>
         <div class="hr-ds-eylem">
           <button type="button" class="hr-birincil" data-test="halka-sonu-devam" onClick={devam}>Devam</button>
-          <button type="button" class="hr-ikincil" data-test="halka-sonu-mola" onClick={mola}>Bugünlük yeter</button>
+          <button type="button" class="hr-ikincil" data-test="halka-sonu-mola" onClick={() => katmandanCik(mola)}>Bugünlük yeter</button>
         </div>
       </AltCekmece>
     </section>

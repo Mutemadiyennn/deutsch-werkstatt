@@ -67,6 +67,14 @@ def main():
                 if not pg.locator(sel).count(): continue
                 kon = pg.evaluate(KONTRAST, sel)
                 check(kon >= esik, f"[{tema}] {ad} kontrastı {kon:.2f}:1 (≥ {esik})")
+            # inceleme #355 P2-3: "Bugünkü görevler" bağlantısının dokunma alanı ≥ 44
+            gk = pg.locator("[data-test=gun-1] .hr-gk-gorev")
+            if gk.count():
+                kb = gk.first.bounding_box()
+                check(kb and kb["height"] >= 44, f"[{tema}] 'Bugünkü görevler' dokunma alanı ≥ 44 ({kb and round(kb['height'])})")
+            # inceleme #355 P2-9: başlık haftanın Almanca adı ve yalnız o `lang=de`; yer tutucu kalmadı
+            gb = pg.evaluate("() => { const h = document.querySelector('[data-test=gun-1] h2.hr-gk-bas'); return h ? [h.lang, h.innerText] : null; }")
+            check(gb is not None and pg.locator("[data-test=gun-1] [data-test=gun-karti-yer]").count() == 0, f"[{tema}] gün kartı başlığı yüklendi ({gb})")
             adim = pg.locator("[data-test=gun-1] [data-test=adim]").count()
             check(adim >= 3 and pg.locator("[data-test=gun-1] [data-test=gun-sonu-yer]").count() == 1, f"[{tema}] her adım bir düğüm ({adim}) + gün sonu düğümü")
             simdi = pg.locator("[data-test=adim][data-durum=simdi]")
@@ -91,6 +99,17 @@ def main():
                   f"[{tema}] Yol: etkin hafta kartının altında kısa yol (PM-205 md. 5)")
             kk = pg.locator(".hr-hk.kilitli [data-test^=kisayol-]")
             check(kk.count() <= 1 and (kk.count() == 0 or "haftayı biliyorum: sınavla geç" in kk.inner_text()), f"[{tema}] Yol: kısa yol yalnız sıradaki kilitli haftada ({kk.count()})")
+            # inceleme #355 P2-2: hap rolü korunur (liste öğesi sarmalayıcıda); haritayı açıp kapatan hap düğme + aria-expanded
+            hr = pg.evaluate("""() => [...document.querySelectorAll('[data-test=hafta-1] .hr-haplar > *')].map((x) => [x.getAttribute('role'), x.firstElementChild?.tagName ?? x.tagName, x.querySelector('a,button')?.getAttribute('role') ?? null, x.querySelector('button')?.getAttribute('aria-expanded') ?? null])""")
+            check(len(hr) == 7 and all(r[0] == "listitem" and r[2] is None for r in hr) and all(r[3] in ("true", "false") for r in hr if r[1] == "BUTTON"),
+                  f"[{tema}] Yol: hap listitem sarmalayıcıda; bağlantı/düğme rolü silinmez; düğmede aria-expanded ({hr})")
+            # inceleme #355 P2-5: kilitli hafta kartında saydamlık yok, metin ≥ 4,5:1
+            if pg.locator(".hr-hk.kilitli").count():
+                op = pg.evaluate("() => [...document.querySelectorAll('.hr-hk.kilitli, .hr-hk.kilitli *')].map((x) => parseFloat(getComputedStyle(x).opacity)).filter((o) => o < 1).length")
+                check(op == 0, f"[{tema}] kilitli hafta kartında saydamlık yok ({op})")
+                for sel, ad in [(".hr-hk.kilitli .hr-hk-ad b", "kilitli hafta başlığı"), (".hr-hk.kilitli .hr-hk-ad span", "kilitli hafta Türkçesi"), (".hr-hk.kilitli .hr-hk-no", "kilitli hafta pulu")]:
+                    kon = pg.evaluate(KONTRAST, sel)
+                    check(kon >= 4.5, f"[{tema}] {ad} kontrastı {kon:.2f}:1 (≥ 4,5)")
             hb = pg.locator("[data-test=gun-hap-1]").bounding_box()
             check(hb and hb["height"] >= 30, f"[{tema}] gün hapı görünür ({hb and round(hb['height'])} px; dokunma alanı ::before ile 44)")
             no_overflow(pg, f"[{tema}] Yol hafta kartları")

@@ -108,13 +108,15 @@ export function HaritaYolu({ satirlar, brezi, sahne, baslangic = 0, test }: { sa
 
 /** Gün kartı (G5-1): hafta · gün, haftanın Almanca adı, konu · süre, görevler satırı, Rehber. Yapışkan (G5-2). */
 export function GunKarti({ hafta, gun, bas, alt, gorev, rehber, cipler, altinSerit, yapiskan = true, test }: {
-  hafta: number; gun: number; bas: string; alt?: string;
+  hafta: number; gun: number;
+  /** başlık: `de` ise haftanın Almanca adı (`lang="de"`); null: dünya verisi yüklenmedi, aynı yükseklikte yer tutucu (inceleme #355 P2-9) */
+  bas: { metin: string; de: boolean } | null; alt?: string;
   gorev?: ComponentChildren; rehber?: { href: string; etiket: string; test: string }; cipler?: ComponentChildren; altinSerit?: boolean; yapiskan?: boolean; test?: string }) {
   const kart = (
     <section class={`hr-gun-kart${altinSerit ? " altin-serit" : ""}`} data-test={test}>
       <div class="hr-gk-metin">
         <p class="hr-gk-ust">{hafta}. hafta · {gun}. gün</p>
-        <h2 class="hr-gk-bas" lang="de">{bas}</h2>
+        {bas ? <h2 class="hr-gk-bas" {...(bas.de ? { lang: "de" } : {})}>{bas.metin}</h2> : <p class="hr-gk-bas hr-gk-yer" aria-hidden="true" data-test="gun-karti-yer">{"\u00a0"}</p>}
         {alt && <p class="hr-gk-alt">{alt}</p>}
         {gorev}
         {cipler && <div class="hr-gk-cipler">{cipler}</div>}
@@ -128,11 +130,14 @@ export function GunKarti({ hafta, gun, bas, alt, gorev, rehber, cipler, altinSer
 export type HapDurum = "t" | "a" | "s" | "e" | "g";
 export interface Hap { gun: number; no: number; durum: HapDurum; href?: string; etiket: string; test?: string; secili?: boolean; onSec?: () => void }
 export function GunHaplari({ haplar }: { haplar: Hap[] }) {
+  // inceleme #355 P2-2: liste öğesi sarmalayıcıda; bağlantı bağlantı, gün haritasını açıp kapatan hap `button` + `aria-expanded`
   return (
     <div class="hr-haplar" role="list">
-      {haplar.map((h) => h.href || h.onSec
-        ? <a role="listitem" class={`hr-hap ${h.durum}`} href={h.href ?? "#"} aria-label={h.etiket} aria-current={h.secili ? "true" : undefined} data-test={h.test} data-durum={h.durum}
-            onClick={h.onSec ? (e) => { e.preventDefault(); h.onSec!(); } : undefined}>{h.no}</a>
+      {haplar.map((h) => h.onSec
+        ? <span role="listitem" class="hr-hap-kap"><button type="button" class={`hr-hap ${h.durum}`} aria-label={h.etiket} aria-expanded={h.secili ? "true" : "false"} data-test={h.test} data-durum={h.durum}
+            onClick={() => h.onSec!()}>{h.no}</button></span>
+        : h.href
+        ? <span role="listitem" class="hr-hap-kap"><a class={`hr-hap ${h.durum}`} href={h.href} aria-label={h.etiket} aria-current={h.secili ? "true" : undefined} data-test={h.test} data-durum={h.durum}>{h.no}</a></span>
         : <span role="listitem" class={`hr-hap ${h.durum}`} aria-label={h.etiket} data-test={h.test} data-durum={h.durum}>{h.no}</span>)}
     </div>
   );

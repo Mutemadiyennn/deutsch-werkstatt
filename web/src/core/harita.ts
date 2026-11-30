@@ -78,6 +78,17 @@ export function haritaDugumleri(g: Pick<GunDurum, "day" | "adimlar">, ozet: Akis
 /** Düğüm etiketinin iki satırı (PM-191 md. 2): tür adı (+ parça) ve güne özgü küçük satır. Terim, "=", "+", "→" yok. */
 const TUR_KISA: Record<Adim["tur"], string> = { bahce: "Kelimeler", ders: "Ders", medya: "Dinle", prova: "Prova", okuma: "Okuma", sinav: "Deneme sınavı" };
 const DURAK_KISA: Record<string, string> = { halka: "Kelimeler", isinma: "Isınma", dil: "Dil noktası" };
+/** düğümü adım olan (parçasız) durağın haritadaki adı: adımın türü (ses → medya "Dinle", video → "İzle") */
+const DURAK_ADIM_AD: Record<string, string> = { ses: "Dinle", video: "İzle", prova: TUR_KISA.prova, okuma: TUR_KISA.okuma };
+/**
+ * Durağın haritadaki adı (inceleme #355 P2-1, PM 7278279982): düğüm etiketinin ilk satırı ve durak sonu çekmecesinin "Sıradaki"
+ * adı aynı kuraldan: parça "Kelimeler 2/4", "Isınma 1/2", "Dil noktası"; öteki duraklar türün adı. Bilinmeyen türde durağın adı.
+ */
+export function durakAdi(d: { tur: string; title_tr: string; bolum?: { no: number; toplam: number } }): string {
+  const bas = DURAK_KISA[d.tur];
+  if (bas) return d.bolum && d.bolum.toplam > 1 ? `${bas} ${d.bolum.no}/${d.bolum.toplam}` : bas;
+  return DURAK_ADIM_AD[d.tur] ?? d.title_tr;
+}
 /** biten parçanın alt satırındaki ilk kelimeler: en çok 3, toplam ≤ `ILK_KELIME_MAX` karakter (en az 1) */
 const ILK_KELIME_MAX = 26;
 export function ilkKelimeler(kelimeler: readonly string[]): string {
@@ -93,7 +104,7 @@ export function dugumEtiketi(n: HaritaDugum): { ad: string; alt: string; de?: bo
   const a = n.adim;
   if (n.durak) {
     const bas = DURAK_KISA[n.durak.tur] ?? TUR_KISA[a.tur];
-    const ad = n.durak.bolum && n.durak.bolum.toplam > 1 ? `${bas} ${n.durak.bolum.no}/${n.durak.bolum.toplam}` : bas;
+    const ad = DURAK_KISA[n.durak.tur] ? durakAdi(n.durak) : n.durak.bolum && n.durak.bolum.toplam > 1 ? `${bas} ${n.durak.bolum.no}/${n.durak.bolum.toplam}` : bas;
     const dk = Math.max(1, Math.round(n.durak.tahmini_dk * (1 - n.oran)));
     const kel = n.durak.kelimeler ?? [];
     // parçanın adı planda "Ad 2/3" biçiminde; kesir etiketin ilk satırında, alt satırda yinelenmez

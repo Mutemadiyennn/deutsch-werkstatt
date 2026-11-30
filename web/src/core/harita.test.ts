@@ -7,7 +7,7 @@ import { planGun } from "./akis.ts";
 import { planBol } from "./durakBol.ts";
 import { yeniKayit } from "./akisKayit.ts";
 import { akisOzeti } from "../services/akisOzet.ts";
-import { altinDuraklari, breziSozu, dugumEtiketi, gunSahnesi, gunSuresi, haritaDugumleri, ilkKelimeler, sahneYeri, UST_USTE_SATIR, ustUsteDogru } from "./harita.ts";
+import { altinDuraklari, breziSozu, dugumEtiketi, durakAdi, gunSahnesi, gunSuresi, haritaDugumleri, ilkKelimeler, sahneYeri, UST_USTE_SATIR, ustUsteDogru } from "./harita.ts";
 import { durakKelimeleri } from "../services/akisOzet.ts";
 import POLICY from "../policy.json" with { type: "json" };
 import type { Adim, AkisOzet } from "./gun.ts";
@@ -64,6 +64,14 @@ describe("parça alt yazısı ve gün süresi (PM-205 md. 2, 6)", () => {
     const n = haritaDugumleri(g, yalin, "bahce:2");
     expect(dugumEtiketi(n.find((x) => x.durak?.id === "m1:02:h1/1")!).alt).toBe("Gün ve saat");
     expect(dugumEtiketi(n.find((x) => x.durak?.id === "m1:02:h1")!).alt).toBe("4 dk");
+  });
+  it("durak sonu çekmecesinin 'Sıradaki' adı haritadaki düğüm adıyla aynı kural (inceleme #355 P2-1)", () => {
+    const n = haritaDugumleri(g, ozet, "bahce:2");
+    for (const x of n.filter((y) => y.durak)) expect(durakAdi(x.durak!)).toBe(dugumEtiketi(x).ad);
+    expect(durakAdi({ tur: "halka", title_tr: "Ocaktan nisana 2/4", bolum: { no: 2, toplam: 4 } })).toBe("Kelimeler 2/4");
+    expect(durakAdi({ tur: "isinma", title_tr: "Isınma", bolum: { no: 1, toplam: 2 } })).toBe("Isınma 1/2");
+    expect(durakAdi({ tur: "dil", title_tr: "Artikel" })).toBe("Dil noktası");
+    expect([durakAdi({ tur: "ses", title_tr: "Sesler" }), durakAdi({ tur: "video", title_tr: "x" }), durakAdi({ tur: "prova", title_tr: "x" })]).toEqual(["Dinle", "İzle", "Prova"]);
   });
   it("gün başında 'yaklaşık N dk' (kayıt yoksa paketteki tahmin), gün içinde biten duraklar düşülür ve 'kaldı'; bitmiş gün boş", () => {
     expect(gunSuresi(undefined, 101)).toBe("yaklaşık 101 dk");

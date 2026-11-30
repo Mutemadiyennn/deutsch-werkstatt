@@ -310,7 +310,7 @@ export function YolHarita({ plan, ek, onBasla, yalnizBugun, kurs, bantAlti, gore
         const tumAltin = !!g.ozet && g.ozet.duraklar.some((d) => PARCALI_TUR.has(d.tur)) && g.ozet.duraklar.filter((d) => PARCALI_TUR.has(d.tur)).every((d) => altinlar.has(d.id));
         return (
           <section class={`yolgun hr-gun ${g.durum}`} data-hafta={((gh - 1) % 8) + 1} data-test={`gun-${g.day}`} data-durum={g.durum} aria-label={`${g.day}. gün: ${g.title_tr}, ${g.durum === "bitti" ? "bitti" : g.durum === "simdi" ? "şimdi" : "kilitli"}`}>
-            <GunKarti hafta={gh} gun={((g.day - 1) % 7) + 1} bas={hd?.title_de ?? g.title_tr} alt={`${g.title_tr}${sure ? ` · ${sure}` : ""}`} yapiskan={!!yalnizBugun} altinSerit={tumAltin}
+            <GunKarti hafta={gh} gun={((g.day - 1) % 7) + 1} bas={!dunya ? null : hd ? { metin: hd.title_de, de: true } : { metin: g.title_tr, de: false }} alt={`${g.title_tr}${sure ? ` · ${sure}` : ""}`} yapiskan={!!yalnizBugun} altinSerit={tumAltin}
               rehber={{ href: `#/rehber/${g.day}`, etiket: `${g.day}. günün rehberi: hedef ve kelimeler`, test: `rehber-${g.day}` }}
               gorev={yalnizBugun && g.day === simdiGun ? gorev : undefined}
               cipler={ek && g.day === simdiGun ? ek : undefined} test="gun-karti" />
