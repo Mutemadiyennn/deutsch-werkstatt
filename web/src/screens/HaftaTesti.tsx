@@ -27,6 +27,7 @@ import { ActionBar, ProgressHeader } from "../ui/kit.tsx";
 import { Kutlama } from "../ui/solen.tsx";
 import { Icon } from "../ui/icons.tsx";
 import POLICY from "../policy.json" with { type: "json" };
+import { haftaAdi } from "../core/ben.ts";
 
 function Kilitli({ ust, baslik, metin, test = "gun-kilitli", ek, back = "#/today" }: { ust: string; baslik: string; metin: string; test?: string; ek?: ComponentChildren; back?: string }) {
   return (
@@ -138,7 +139,7 @@ type KisaSonuc = { gecti: boolean; dogru: number; toplam: number; gunler: number
  * "Bu hafta henüz tam değil" + doğru sayısı + kalan hak, birincil "Kaldığın günden devam et".
  */
 function KisayolSonucu({ hafta, k }: { hafta: number; k: KisaSonuc }) {
-  const ad = hafta === 1 ? "İlk Hafta" : `${hafta}. hafta`;
+  const ad = haftaAdi(hafta);
   if (!k.gecti) return (
     <div class="stack" data-test="kisayol-sonuc" data-gecti="0" data-dogru={k.dogru} data-pay={k.toplam}>
       <ProgressHeader title={`${hafta}. hafta · sınavla geç`} back="#/today" />

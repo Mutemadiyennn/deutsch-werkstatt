@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { LearnerItem, Lexeme } from "@dw/shared";
 import type { Adim, Durak, GunPlani } from "./akis.ts";
 import { kayitCumleleri, planCumleleri } from "./akis.ts";
-import { adimCumleleri, cevapOrnekleri, gosterilenOrnekler, ornekGosterildi, soruYedegi } from "./cevapOrnek.ts";
+import { adimCumleleri, cevapOrnekleri, gosterilenOrnekler, gunFarki, ornekGosterildi, soruYedegi } from "./cevapOrnek.ts";
 import { akisKanitiYaz } from "./akisKanit.ts";
 import { durakAdimlari, gunSonuTekrari, halkaOzeti, ilerle, isinmaMetni, yeniKayit } from "./akisKayit.ts";
 
@@ -49,19 +49,36 @@ describe("cevap kartı örneğinin tek kaynağı (core/cevapOrnek.ts)", () => {
 });
 
 describe("takip 2: gösterilen örnekler küme (exShown); eski sayaç okunur", () => {
-  it("eski kayıt (yalnız exSeen) → 0..exSeen-1 gösterilmiş; kayıt yok → boş", () => {
+  it("eski kayıt (yalnız exSeen) → 0..exSeen-1 gösterilmiş; kayıt yok → boş; #353 takip 2: exShown ∪ {0..exSeen-1}", () => {
     expect(gosterilenOrnekler(undefined)).toEqual(new Set());
     expect(gosterilenOrnekler(item({ exSeen: 2 }))).toEqual(new Set([0, 1]));
-    expect(gosterilenOrnekler(item({ exSeen: 5, exShown: [3] }))).toEqual(new Set([3]));
+    // eski sürüme dönüp Bahçe'de yalnız sayacı ilerletmiş kayıt: sayacın altındakiler de gösterilmiş
+    expect(gosterilenOrnekler(item({ exSeen: 5, exShown: [3] }))).toEqual(new Set([0, 1, 2, 3, 4]));
+    expect(gosterilenOrnekler(item({ exSeen: 1, exShown: [3] }))).toEqual(new Set([0, 3]));
   });
-  it("göç: eski sayaç kümeye çevrilir, yeni dizin eklenir; Bahçe sayacı ilerler; atlanan dizin tüketilmez", () => {
+  it("göç: eski sayaç kümeye çevrilir, yeni dizin eklenir; sayaç yalnız kesintisiz öneke ilerler; atlanan dizin tüketilmez", () => {
     const a = ornekGosterildi(item({ exSeen: 1 }), [3]);
     expect(a.exShown).toEqual([0, 3]);
-    expect(a.exSeen).toBe(4);
-    // 1 ve 2 (kapı yüzünden atlanmış) gösterilmemiş kalır
+    expect(a.exSeen).toBe(1);
+    // 1 ve 2 (kapı yüzünden atlanmış) birleşimde de gösterilmemiş kalır
     expect(gosterilenOrnekler(a).has(1)).toBe(false);
     expect(gosterilenOrnekler(a).has(2)).toBe(false);
     expect(ornekGosterildi(a, [])).toBe(a);
+    // önek kapanınca sayaç ilerler (Bahçe sıradakini oradan kurar)
+    const b = ornekGosterildi(ornekGosterildi(a, [1]), [2]);
+    expect(b.exSeen).toBe(4);
+    expect(gosterilenOrnekler(b)).toEqual(new Set([0, 1, 2, 3]));
+  });
+  it("PM-204: gösterim günü yazılır; günü bilinmeyen eski gösterimlerin günü ilk dokunuşta bugünden başlar", () => {
+    const g1 = new Date("2026-12-02T08:00:00"), g4 = new Date("2026-12-05T08:00:00");
+    const a = ornekGosterildi(item({ exSeen: 2 }), [], g1);
+    expect(a.exShownAt).toEqual({ 0: "2026-12-02", 1: "2026-12-02" });
+    const b = ornekGosterildi(a, [1], g4);
+    expect(b.exShownAt).toEqual({ 0: "2026-12-02", 1: "2026-12-05" });
+    // tarih verilmezse (eski çağrı) gün yazılmaz
+    expect(ornekGosterildi(item({}), [0]).exShownAt).toBeUndefined();
+    expect(gunFarki("2026-12-02", "2026-12-05")).toBe(3);
+    expect(gunFarki("2026-12-31", "2027-01-01")).toBe(1);
   });
   it("akış kanıtı: ekranın bildirdiği örnekler (\"Başka cümle\" dahil) kümeye; bildirilmezse adımın ilk örneği", () => {
     const items = new Map<string, LearnerItem>();

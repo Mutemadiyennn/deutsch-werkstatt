@@ -45,10 +45,10 @@ export function akisKanitiYaz(v: {
       if (tip) it.lastQ = tip;
     }
     // #353 2. tur takip 2–3: ekranda gösterilen örnekler kümeye yazılır ("Başka cümle" dahil; ekran bildirmezse adımın ilk örneği);
-    // örneksiz soruda küme değişmez. Kapı yüzünden atlanan örnek tüketilmez.
+    // örneksiz soruda küme değişmez. Kapı yüzünden atlanan örnek tüketilmez. PM-204: gösterilen örneğin günü yazılır (yeniden gösterim aralığı).
     const ex0 = v.adim ? cevapOrnekleri(v.adim)[0] : undefined;
     const gosterilen = r.ornekler ?? (ex0 !== undefined ? [ex0] : []);
-    const son = ornekGosterildi(it, gosterilen);
+    const son = ornekGosterildi(it, gosterilen, v.simdi ?? new Date());
     v.items.set(r.kart, son); degisen.push(son);
   }
   return degisen;

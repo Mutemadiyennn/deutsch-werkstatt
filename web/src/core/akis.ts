@@ -19,7 +19,7 @@ import { ikinciTurVar } from "./medya.ts";
 import { availableTypes, cevapGosterildi, type QType } from "./garden.ts";
 import { tekrarSorusu, type TekrarKapisi } from "./tekrarSoru.ts";
 import { boslukDoldur } from "./ikiParca.ts";
-import { adimCumleleri, gosterilenOrnekler, soruYedegi } from "./cevapOrnek.ts";
+import { adimCumleleri, gosterilenOrnekler, gunFarki, soruYedegi, yerelGunu } from "./cevapOrnek.ts";
 import { bilinmeyenler, kalipOrtu, kartsizMi, kalipSecenekleri, toks, YUVA, type Bilinen, type Drill, type Gun, type Halka, type KumeDizini, type LearnerItem, type Lexeme, type TemelDers } from "@dw/shared";
 
 export type Kip = "gor" | "duy" | "kur" | "soyle";
@@ -84,7 +84,9 @@ export type GevsemeKurali =
 export interface Gevseme { kural: GevsemeKurali; yer: string; kart?: string; adim?: string; not?: string }
 export interface GunPlani { gun: number; surum: 1; tohum: string; duraklar: Durak[]; toplam_dk: number; neden: string[]; gevseme: Gevseme[];
   /** PM-192: uzun duraklar parçalara bölündü (`planBol`); yoksa cihazdaki eski kayıt göçle bölünür (`kayitBol`) */
-  bolum?: number }
+  bolum?: number;
+  /** PM-204: planın kurulduğu yerel gün ("YYYY-MM-DD"); önceki günlerin gösterim günleri buradan bilinir (eski planda yok) */
+  tarih?: string }
 
 export interface AkisPolitikasi {
   seans_dk: [number, number]; durak_dk: [number, number]; gun_dk: [number, number]; halka_kart: [number, number];
@@ -96,6 +98,8 @@ export interface AkisPolitikasi {
   /** PM-201 ertesi gün tekrarı: kota (dakika → kart), üretim sıklığı, günün bütün tekrarlarının üst sınırı (PEDAGOGY §1: ≤ 25 dk) */
   ertesi_gun: { acik: boolean; ek_dk_max: number; uretim_her: number; tekrar_dk_max: number };
   halka_tekrar: [number, number]; gosterim_bilinmeyen_max: number; gorev_bilinmeyen_max: number; cerceve_uretim_min: number;
+  /** PM-204: cevap kartındaki örnek en erken bu kadar takvim günü sonra yeniden gösterilir (gösterilmemiş örnek kalmadıysa) */
+  ornek_yeniden_gun: number;
   /** sıralayıcının baktığı aday sayısı (girdi sırasından) */
   pencere: number;
   /** halka başına dersten en çok kaç alıştırma (K8.3) */
@@ -120,6 +124,7 @@ export function politikaHatalari(p: AkisPolitikasi): string[] {
   tam("tanitim_art_arda", p.tanitim_art_arda, 1); tam("kip_art_arda", p.kip_art_arda, 1); tam("pencere", p.pencere, 1);
   tam("kelime_tur_min", p.kelime_tur_min, 0); tam("kelime_cumle_min", p.kelime_cumle_min, 0); tam("cerceve_uretim_min", p.cerceve_uretim_min, 0);
   tam("gosterim_bilinmeyen_max", p.gosterim_bilinmeyen_max, 0); tam("gorev_bilinmeyen_max", p.gorev_bilinmeyen_max, 0);
+  tam("ornek_yeniden_gun", p.ornek_yeniden_gun, 1);
   tam("halka_ders_madde", p.halka_ders_madde, 0); tam("yapboz_min_sozcuk", p.yapboz_min_sozcuk, 2);
   for (const k of ["seans_dk", "durak_dk", "gun_dk", "halka_kart", "eslestir_kart", "halka_tekrar", "durak_dk_hedef"] as const) aralik(k, p[k]);
   tam("durak_parca_min", p.durak_parca_min, 1); tam("durak_madde_max", p.durak_madde_max, 2 * (p.durak_parca_min || 1)); tam("durak_madde_esnek", p.durak_madde_esnek, p.durak_madde_max || 2);
@@ -155,6 +160,12 @@ export interface PlanGirdi {
    * cümlesi ve cevap kartındaki örnek bunlardan biri olamaz (kartın gösterim sayacı `exSeen` ile birlikte).
    */
   gosterilen?: ReadonlySet<string>;
+  /**
+   * PM-204: önceki günlerde gösterilmiş cümlelerin son gösterim günü (cümle → "YYYY-MM-DD"; `services/onceki.ts`). Örnekler
+   * tükenince cevap kartının yeniden gösterim aralığı buradan ve kartın `exShownAt`'ından ölçülür; günü bilinmeyen cümle yeniden
+   * gösterilmez.
+   */
+  gosterilenTarih?: ReadonlyMap<string, string>;
 }
 
 /** Dil noktası kimliği mi (`gr:` / `dn:`; tam temel ders `r0:` değil) */
@@ -231,6 +242,9 @@ class Planlayici {
   private readonly bugunGosterilen = new Set<string>();
   private gosterilmis(de: string): boolean { const k = cumleAnahtar(de); return this.bugunGosterilen.has(k) || !!this.oncekiGosterilen?.has(k); }
   private readonly oncekiGosterilen: Set<string> | null;
+  /** PM-204: önceki günlerin cümle anahtarı → son gösterim günü */
+  private readonly oncekiTarih = new Map<string, string>();
+  private readonly bugun: string;
   /** biten dersler: önceki günler + bugün sunulan dil noktaları (durağından sonra tablo biçimleri bilinir; PM-092 md. 1) */
   private readonly biten: Set<string>;
   /**
@@ -255,6 +269,8 @@ class Planlayici {
     this.tanitilan = new Set(g.oncekiKartlar);
     this.biten = new Set(g.bitenDersler);
     this.oncekiGosterilen = g.gosterilen ? new Set([...g.gosterilen].map(cumleAnahtar)) : null;
+    for (const [de, t] of g.gosterilenTarih ?? []) { const k = cumleAnahtar(de), o = this.oncekiTarih.get(k); if (!o || t > o) this.oncekiTarih.set(k, t); }
+    this.bugun = yerelGunu(g.simdi);
     for (const k of g.oncekiKartlar) for (const w of toks(this.lex.get(k)?.de)) if (!ARTIKEL.has(w)) this.gorulenSozcuk.add(w);
   }
   /** boşluğun cevabındaki her sözcük ekranda gösterilmiş mi (`ek`: henüz yerleşmemiş ama ondan önce gösterilecek tanıtım cümlesi) */
@@ -567,29 +583,56 @@ class Planlayici {
     if (!q) return undefined;
     const yedek = q.tip === "listen_meaning" ? tekrarSorusu(l, it, this.g.simdi, r, { kapi, tercih: "passive", anlamYok: true })?.tip : undefined;
     const bicimDe = q.bicimler?.length ? boslukDoldur(l.forms[q.bicimler[0]!]!.de, l.forms[q.bicimler[0]!]!.answer) : null;
-    const ornekler = this.ornekSec(l, it, (de) => temiz(de) && (!bicimDe || cumleAnahtar(bicimDe) !== cumleAnahtar(de)));
+    const govde = (de: string) => !bicimDe || cumleAnahtar(bicimDe) !== cumleAnahtar(de);
+    const ornekler = this.ornekSec(l, it, (de) => temiz(de) && govde(de), govde);
     return { yol: q.yol, tip: q.tip, ornekler, ...(q.bicimler ? { bicimler: q.bicimler } : {}), ...(yedek ? { yedek } : {}), ...(tercih ? { kota: true as const } : {}) };
   }
 
   /**
-   * Cevap kartının örnekleri (takip 2): kartın gösterilmemiş örnekleri (`gosterilenOrnekler`: `exShown`, eski kayıtta `exSeen`
-   * sayacı) arasından gösterim kapısından (≤ `gosterim_bilinmeyen_max`) ve `ek` koşulundan geçenler. Kapıdan geçemeyen örnek
-   * tüketilmez: sözcükleri öğretilince sonraki günlerde seçilebilir.
+   * Cevap kartının örnekleri (takip 2): kartın gösterilmemiş örnekleri (`gosterilenOrnekler`: `exShown` ∪ `exSeen` sayacı) arasından
+   * gösterim kapısından (≤ `gosterim_bilinmeyen_max`) ve `ek` koşulundan geçenler. Kapıdan geçemeyen örnek tüketilmez: sözcükleri
+   * öğretilince sonraki günlerde seçilebilir.
+   * PM-204 (D-134 önerisi): böyle örnek kalmadıysa ve `govde` verildiyse (cevap kartı), kapıdan geçen ve en uzun süre önce gösterilmiş
+   * örnek yeniden gösterilir (`ornekYeniden`). Soru gövdesi / boşluk cümlesi `govde` ile dışarıda kalır (phases/10 §4).
    */
-  private ornekSec(l: Lexeme, it: LearnerItem | undefined, ek: (de: string) => boolean): number[] {
+  private ornekSec(l: Lexeme, it: LearnerItem | undefined, ek: (de: string) => boolean, govde?: (de: string) => boolean): number[] {
     const gosterilen = gosterilenOrnekler(it);
-    return l.examples.map((e, i) => ({ e, i })).filter(({ e, i }) => !gosterilen.has(i) && ek(e.de) && this.gosterimGecer(e.de)).map(({ i }) => i);
+    const yeni = l.examples.map((e, i) => ({ e, i })).filter(({ e, i }) => !gosterilen.has(i) && ek(e.de) && this.gosterimGecer(e.de)).map(({ i }) => i);
+    return yeni.length || !govde ? yeni : this.ornekYeniden(l, it, gosterilen, govde);
+  }
+  /**
+   * PM-204: gösterilmiş örneklerin yeniden gösterimi. Aday: gösterim kapısından geçen, bugünün tanıtılmamış kartını kullanmayan, bugün
+   * gösterilmemiş, soru gövdesi olmayan ve son gösterimi en az `ornek_yeniden_gun` takvim günü önce olan örnek. Son gösterim günü
+   * kartın `exShownAt`'ı ile önceki günlerin cümle günlerinin (`gosterilenTarih`) en yenisi; gösterildiği bilinip günü bilinmeyen örnek
+   * aday değildir. Sıra: en uzun süre önce gösterilen önce (eşitlikte içerik sırası).
+   */
+  private ornekYeniden(l: Lexeme, it: LearnerItem | undefined, gosterilen: ReadonlySet<number>, govde: (de: string) => boolean): number[] {
+    const aday: { i: number; t: string }[] = [];
+    l.examples.forEach((e, i) => {
+      const k = cumleAnahtar(e.de);
+      if (this.bugunGosterilen.has(k) || !govde(e.de) || this.bugunKartiBekler(e.de, this.tanitilan, this.ogretilenKalip) || !this.gosterimGecer(e.de)) return;
+      const gunler: string[] = [];
+      if (gosterilen.has(i)) { const t = it?.exShownAt?.[String(i)]; if (!t) return; gunler.push(t); }
+      if (this.oncekiGosterilen?.has(k)) { const t = this.oncekiTarih.get(k); if (!t) return; gunler.push(t); }
+      if (!gunler.length) return;
+      const t = gunler.sort().at(-1)!;
+      if (gunFarki(t, this.bugun) >= this.pol.ornek_yeniden_gun) aday.push({ i, t });
+    });
+    return aday.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : a.i - b.i)).map((x) => x.i);
   }
   /**
    * #353 2. tur takip 1: Bahçe sorusuna düşen halka adımının cevap kartı da bilgi kapısından geçer. Adımın kendi cümlesi kartın
    * örneğiyse o (plan kapısından zaten geçti); değilse bugün tanıtılmamış kartı kullanmayan ve önceki günlerde gösterilmemiş,
    * gösterim kapısından geçen örnekler (bugün gösterilmiş olabilir: aynı gün pekiştirme). Hiçbiri yoksa örnek yok.
+   * #354 P2-2: PM-204 yeniden gösterimi yalnız cevap kartında (başvuru); cümlesiz tanıtım bir cevap kartı değildir, orada her zaman
+   * gösterilmemiş örnek ya da hiç.
    */
   private halkaOrnek(a: Adim): number[] {
     const l = this.lex.get(a.kartlar[0]!); if (!l) return [];
     const kendi = a.cumle ? l.examples.findIndex((e) => e.de === a.cumle) : -1;
     if (kendi >= 0) return [kendi];
-    return this.ornekSec(l, this.g.items.get(l.id), (de) => !this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip) && !this.oncekiGosterilen?.has(cumleAnahtar(de)));
+    const yeniden = a.tur === "tanit" ? undefined : (de: string) => de !== a.cumle;
+    return this.ornekSec(l, this.g.items.get(l.id), (de) => !this.bugunKartiBekler(de, this.tanitilan, this.ogretilenKalip) && !this.oncekiGosterilen?.has(cumleAnahtar(de)), yeniden);
   }
 
   // ---------- halka ----------
@@ -885,7 +928,7 @@ class Planlayici {
     }
     for (const k of this.dersKalip) if (!k.yerlesti) this.gevseme.push({ kural: "kalip_yer", yer: `ders:${k.ders}`, not: `${k.oge}: hiçbir halkada parçaları bilinir olmadı` });
     this.neden.unshift(`${gun.day}. gün: ${halkalar.length} halka, ${duraklar.length} durak, ≈ ${Math.round(toplam)} dk`);
-    return { gun: gun.day, surum: 1, tohum: this.g.tohum, duraklar, toplam_dk: Math.round(toplam), neden: this.neden, gevseme: this.gevseme };
+    return { gun: gun.day, surum: 1, tohum: this.g.tohum, duraklar, toplam_dk: Math.round(toplam), neden: this.neden, gevseme: this.gevseme, tarih: this.bugun };
   }
   private dilDus(id: string, x: DilOgesi[]): void {
     for (const o of x) this.gevseme.push({ kural: o.a.kosul ? "cumle" : GOSTERIM.has(o.a.tur) ? "gosterim" : "cumle", yer: `dil:${id}`, not: `${o.a.ders?.oge ?? o.a.tur}: gün içinde kapıdan geçmedi, düştü` });

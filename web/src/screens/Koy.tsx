@@ -18,6 +18,7 @@ import { Icon, type IconName } from "../ui/icons.tsx";
 import { plain } from "../ui/rich.tsx";
 import { MevsimKarti, TekrarListesi } from "./Today.tsx";
 import { haftaRengi, usePlan } from "./Yol.tsx";
+import { haftaAdi } from "../core/ben.ts";
 
 const SIMGE: Record<DukkanId, IconName> = { bahce: "filiz", sinema: "film", radyo: "radyo", atolye: "kalem", kutuphane: "kitap", pazar: "pazar", kafe: "kafe", tiyatro: "sahne", gazete: "gazete" };
 
@@ -94,7 +95,7 @@ export function MekanEkrani({ id }: { id: MekanId }) {
   );
 }
 
-const haftaAd = (h: number) => (h === 1 ? "İlk Hafta" : `${h}. hafta`);
+const haftaAd = haftaAdi;
 
 /**
  * Haftaya göre katlanan liste (PM-122 md. 2.1; `haftaKatla`): son hafta açık, öbür haftalar tek satır (dokununca açılır, yeniden
