@@ -40,6 +40,12 @@ function useSayac(hedef: number): number {
   return n;
 }
 
+/** günün ilerleme noktaları (en çok 12): biten durak varsa en az bir nokta dolu, gün bitmeden hepsi dolmaz */
+export const doluNokta = (biten: number, toplam: number) => {
+  const n = Math.min(toplam, 12); if (!biten || !toplam) return 0;
+  return Math.min(biten >= toplam ? n : n - 1, Math.max(1, Math.round((biten / toplam) * n)));
+};
+
 export function DurakSonu({ baslik, puan, ustUste, gun, sonraki, simge, devam, mola, brezi = true }: DurakSonuProps) {
   const [ek, setEk] = useState(0);
   useEffect(() => {
@@ -66,7 +72,7 @@ export function DurakSonu({ baslik, puan, ustUste, gun, sonraki, simge, devam, m
         </div>
         {ustUste >= UST_USTE_SATIR && <p class="hr-ds-cip" data-test="halka-sonu-basari"><Simge ad="alev" boy={18} />{ustUste} cevap üst üste doğru</p>}
         <div>
-          <p class="hr-ds-ilerleme" data-test="halka-sonu-gun"><span class="hr-ds-noktalar" aria-hidden="true">{Array.from({ length: Math.min(gun.toplam, 12) }, (_, i) => <i class={i < Math.round((gun.biten / Math.max(1, gun.toplam)) * Math.min(gun.toplam, 12)) ? "d" : ""} />)}</span>Bugün: {gun.biten}/{gun.toplam} durak tamam.</p>
+          <p class="hr-ds-ilerleme" data-test="halka-sonu-gun"><span class="hr-ds-noktalar" aria-hidden="true">{Array.from({ length: Math.min(gun.toplam, 12) }, (_, i) => <i class={i < doluNokta(gun.biten, gun.toplam) ? "d" : ""} />)}</span>Bugün: {gun.biten}/{gun.toplam} durak tamam.</p>
           {sonraki && <p class="hr-ds-sonraki" data-test="halka-sonu-sonraki">{sonraki.gunSonu ? <>Sıradaki: <b>günün kapanışı</b></> : <>Sıradaki: <b>{sonraki.title_tr}</b>, yaklaşık {Math.max(1, Math.round(sonraki.dk))} dk</>}</p>}
         </div>
         <div class="hr-ds-eylem">
