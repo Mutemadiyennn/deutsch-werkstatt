@@ -18,7 +18,9 @@ export interface Adim { seans: SeansNo; tur: "bahce" | "ders" | "medya" | "prova
   /** akış gününde düğümün durakları akışta bitti (✓ gösterimi; günün bitişini değiştirmez; PM-148 [ANA-T] md. 2, DENETİM-1 P1-4) */
   akisTamam?: boolean }
 /** `akis`: bayraklı günde akış bitmeden "BAŞLA" bu adrese gider (akış durakları sırayla açar; öğrenci simülasyonu P1-1) */
-export interface GunDurum { day: number; title_tr: string; adimlar: Adim[]; bitti: boolean; akis?: string; /** PM-114 B: başlangıçtan önceki, bitmemiş gün (yolda geçilmiş sayılır, "tamam" değil) */ atlandi?: boolean;
+export interface GunDurum { day: number; title_tr: string; adimlar: Adim[]; bitti: boolean; akis?: string;
+  /** akış gününün gün sonu durağı (PM-191 md. 1 kararı): "tamam" yapıldı; "bekliyor" yapılmadı (eski kuralla kapanmış günde isteğe bağlı telafi) */
+  gunSonu?: "tamam" | "bekliyor"; /** PM-114 B: başlangıçtan önceki, bitmemiş gün (yolda geçilmiş sayılır, "tamam" değil) */ atlandi?: boolean;
   /** akış gününde öğrencinin akıştaki yeri (BAŞLA bu düğümde durur, akışı açar; PM-148 [ANA-T] md. 2, DENETİM-1 P1-5) */
   akisKonum?: AkisKonum }
 /** Akış kaydının Bugün/Yol için özeti (cihazdaki `akis:<gün>`; plan bütünüyle yüklenmez, durakların kimliği ve türü yeter) */
@@ -116,11 +118,20 @@ export function gunAdimlari(g: Gun, ilr: Ilerleme, temelBasliklari: Record<strin
   // prova, okuma ve medya kendi ekranlarında kalır: akışta "şimdi geç" denen durağa Yol'dan yine ulaşılır (inceleme #184 P1-2)
   const akis = akisGunu;
   if (akis) for (const x of a) if (x.tur === "bahce") x.href = `#/akis/${g.day}`;
-  // gün, hazır olan bütün adımlar bitince biter (hazırlanmakta olan adım öğrenciyi bekletmez)
-  const bitti = !!ilr.gunBitti?.has(g.day) || a.filter((x) => x.hazir).every((x) => x.bitti);
+  // gün, hazır olan bütün adımlar bitince biter (hazırlanmakta olan adım öğrenciyi bekletmez).
+  // PM-191 md. 1 kararı: akış gününde GÜN, GÜN SONU DURAĞI YAPILMADAN KAPANMAZ (son ara durak bitince BAŞLA gün sonuna gelir).
+  // Göç: eski kuralla kapanmış gün (`m1:gun:<g>` yazılmış) kapalı kalır; gün sonu "bekliyor" (isteğe bağlı telafi, akışı engellemez).
+  const gs = akisGunu ? gunSonuDurumu(g.day, ilr) : undefined;
+  const bitti = !!ilr.gunBitti?.has(g.day) || (a.filter((x) => x.hazir).every((x) => x.bitti) && gs !== "bekliyor");
   if (akis) { akisIsaretle(g, a, ilr); akisSirasi(g, a, ilr); }
   const konum = akis && !bitti ? akisKonumu(g, a, ilr) : undefined;
-  return { day: g.day, title_tr: isaretsiz(g.title_tr), adimlar: a, bitti, ...(akis && !bitti ? { akis: `#/akis/${g.day}`, ...(konum ? { akisKonum: konum } : {}) } : {}) };
+  return { day: g.day, title_tr: isaretsiz(g.title_tr), adimlar: a, bitti, ...(gs ? { gunSonu: gs } : {}), ...(akis && !bitti ? { akis: `#/akis/${g.day}`, ...(konum ? { akisKonum: konum } : {}) } : {}) };
+}
+/** Akış kaydında gün sonu durağı bitti mi; kayıt ya da gün sonu durağı yoksa bilinmez (undefined: eski kural) */
+export function gunSonuDurumu(day: number, ilr: Ilerleme): "tamam" | "bekliyor" | undefined {
+  const o = ilr.akisOzet?.get(day); if (!o) return undefined;
+  const d = o.duraklar.find((x) => x.tur === "gunsonu"); if (!d) return undefined;
+  return o.biten.includes(d.id) ? "tamam" : "bekliyor";
 }
 
 /**
