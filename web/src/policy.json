@@ -172,5 +172,19 @@
     "barindirma_dosya_mb": 100,
     "barindirma_uyari_orani": 0.8
   },
-  "bildirim": { "bilgi_ms": 3000, "sonuc_ms": 3000, "aciklama": "PM-186 K2 + #343: bilgi bildirimi yalnız sekme sayfasında bu süre görünür; işlem sonucu çağrıldığı ekranda bu süre görünür; hata sonucu kendiliğinden kapanmaz." }
+  "bildirim": { "bilgi_ms": 3000, "sonuc_ms": 3000, "aciklama": "PM-186 K2 + #343: bilgi bildirimi yalnız sekme sayfasında bu süre görünür; işlem sonucu çağrıldığı ekranda bu süre görünür; hata sonucu kendiliğinden kapanmaz." },
+  "prova": {
+    "aciklama": "#346 PM kararı (prova esnekliği): senaryo dışı ama Almancası doğru cevapta aynı düğümde en çok yonlendirme_en_cok yönlendirme; sonra ipucu (beklenen cevabın ilk ipucu_kelime kelimesi) + 'Doğrusunu söyleyip geç'. aday_en_cok (PM kalıcı kararı md. 2): YZ'nin onayladığı ama kabul listesinde olmayan cevapların cihazdaki aday günlüğünde en çok bu kadar kayıt (en eskisi düşer). ayirici_oran (4. tur PM kalıcı kararı md. 3, yanlış dal yok): YZ'nin seçtiği dalın başka yere giden aynı tutumlu bir rakibi varsa cevap, seçilen dalın biçimlerinin en az bu oranında geçen ve rakipte olmayan bir kelimeyi taşımalı.",
+    "yonlendirme_en_cok": 2,
+    "ipucu_kelime": 2,
+    "ayirici_oran": 0.34,
+    "aday_en_cok": 200,
+    "tutum": {
+      "aciklama": "#346 3. tur P1-5 (PM kararı): YZ'nin 'aynı anlam' kararında cevabın olumsuzluğu seçilen dalın kabul biçimlerinden en az birininkiyle aynı olmalı (her düğümde). olumlu_ifade: olumsuzluk sözcüğü taşıyan ama olumlu kalıplar (olumsuz sayılmaz). kisa_olumlu / kisa_olumsuz: kısa onay/ret kalıpları; tutumu taşır. 4. tur P1-6 (PM kalıcı kararı): kısa kalıp yalnız seçilen dalın kabul biçimlerinden en az biri onay_ret_bas sözcüklerinden biriyle başlıyorsa (ve aynı tutumdaysa) içerik bağı ve tanınan kelime şartından muaf; aksi hâlde kelimeleri dalın kabul biçimlerinde aranır (büyük-küçük harf ve noktalama yok sayılır). Bu denetim yalnız dal seçimini belirler; YZ onayı üretim kanıtı yazmaz.",
+      "olumlu_ifade": ["kein Problem", "nicht schlecht"],
+      "kisa_olumlu": ["Ja, klar.", "Gerne.", "Ja, kein Problem.", "Super.", "Perfekt.", "Passt.", "In Ordnung."],
+      "kisa_olumsuz": ["Nein, danke.", "Leider nicht."],
+      "onay_ret_bas": ["ja", "jawohl", "jaja", "gern", "gerne", "klar", "doch", "genau", "okay", "ok", "natürlich", "kein problem", "in ordnung", "nein", "nee", "leider"]
+    }
+  }
 }

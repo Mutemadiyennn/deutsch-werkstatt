@@ -47,9 +47,14 @@ export const AiTasks = {
     input: z.object({
       prompt_tr: z.string().max(300),
       expected: z.array(z.string().max(300)).min(1).max(6),
-      answer: z.string().min(1).max(300)
+      answer: z.string().min(1).max(300),
+      /** "prova": konuşma provasında senaryo dışı cevap; karşı tarafın son sözü `situation_de` (prova esnekliği) */
+      mode: z.enum(["prova"]).optional(),
+      situation_de: z.string().max(300).optional()
     }),
-    output: z.object({ ok: z.boolean(), reason_tr: z.string().max(300) }),
+    /** prova kipinde ek alanlar: `match` cevap beklenen seçeneklerden biriyle AYNI anlamdaysa onun sırası (yoksa null), `redirect_de`
+     *  karakterin yönlendirmesi (kısa tepki + kendi son sözü), `better_de` yanlışın doğrusu */
+    output: z.object({ ok: z.boolean(), reason_tr: z.string().max(300), match: z.number().int().min(0).max(5).nullable().optional(), redirect_de: z.string().max(300).optional(), better_de: z.string().max(300).optional() }),
     tier: "quick" as const
   },
   /** Bir Almanca kelime ya da ifadenin bağlam içinde Türkçe açıklaması */
