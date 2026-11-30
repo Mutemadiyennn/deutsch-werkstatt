@@ -19,7 +19,7 @@ import { akisKanitiYaz, akisOturumu } from "../core/akisKanit.ts";
 import { adimXpVer, bahceTamam, gocXpVer, gunBittiYaz, soruXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { useApp } from "../state.ts";
-import { akisGunu, DIL_NOKTASI, GUN_SINAVI, KIP, planGun, SERBEST_KONUS } from "../core/akis.ts";
+import { akisGunu, DIL_NOKTASI, GUN_SINAVI, planGun, SERBEST_KONUS } from "../core/akis.ts";
 import { SerbestKonusAdimi } from "../ui/soru/SerbestKonus.tsx";
 import { konusmaYaz, serbestKonusAcik } from "../services/konusma.ts";
 import { hakkimdaKaydet, hakkimdaYukle } from "../services/hakkimda.ts";

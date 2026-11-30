@@ -9,6 +9,7 @@
  */
 import type { LearnerItem } from "@dw/shared";
 import POLICY from "../policy.json" with { type: "json" };
+import { oturumAni } from "./srs.ts";
 
 export const HAFTA_GUN = 7;
 export const haftaNo = (gun: number) => Math.max(1, Math.ceil(gun / HAFTA_GUN));
@@ -18,10 +19,10 @@ export const haftaGunleri = (hafta: number) => Array.from({ length: HAFTA_GUN },
 const yerelGun = (t?: string | number) => (t ? new Date(t).toLocaleDateString("sv-SE") : null);
 /**
  * K3: ipucusuz doğru üretim en az iki ayrı yerel günde (inceleme #208 P1-1). Aktif yolun doğru oturumları
- * `sessions` içinde "<ad>@<ms>" biçiminde tutulur (srs.ts); `durable` yalnız 3 sa ara istediği için kullanılmaz.
+ * `sessions` içinde "<ad>@<ms>" biçiminde tutulur; yalnız `oturumAni`nın okuduğu gerçek damga sayılır (eski `akis@<gün>` sayılmaz, G-12); `durable` yalnız 3 sa ara istediği için kullanılmaz.
  */
 export const soyledi = (it: LearnerItem | undefined) =>
-  !!it && new Set(it.active.sessions.map((s) => Number(s.split("@")[1] || 0)).filter(Boolean).map((t) => yerelGun(t))).size >= 2;
+  !!it && new Set(it.active.sessions.map(oturumAni).filter((t): t is number => t !== null).map((t) => yerelGun(t))).size >= 2;
 /**
  * K1–K2: tanıma iki ayrı günde ve doğruluk ≥ `tanima_dogruluk` (OD-4: ≥ %90, en az 2 ayrı gün). İlk değerlendirme günü
  * (`firstAt.passive`) ile son değerlendirme günü farklı olmalı. Üretimde iki günde doğru olan kart tanınmış sayılır.

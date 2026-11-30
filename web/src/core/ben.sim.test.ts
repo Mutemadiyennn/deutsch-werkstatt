@@ -13,13 +13,24 @@ import { ilerle, simdiki, yeniKayit, durakGecisi } from "./akisKayit.ts";
 import { planBol } from "./durakBol.ts";
 import { akisKanitiYaz, akisOturumu } from "./akisKanit.ts";
 import { noktalar, soyledi } from "./ben.ts";
-import { review } from "./srs.ts";
+import { oturumAni, review } from "./srs.ts";
 import { tekrarSorusu } from "./tekrarSoru.ts";
+import POLICY from "../policy.json" with { type: "json" };
 
 const c = loadContent();
 const genel = genelAdlarAyikla(readFileSync(join(ROOT, "docs/v2/reviews/genel-adlar.md"), "utf8"));
 const temel = c.temel.map((t) => t.data);
-const dizin = kumeDizini(c.lexemes, temel, c.world, genel);
+// uygulamanın planGun girdileri (Akis.tsx): dil noktaları kume dizininde ve planda, görselli kartlar (açık fotoğraf + Noto haritası
+// `#kart`), serbest konuşma policy'deki varsayılanla
+const dn = (c.dn ?? []).flatMap((x) => x.data);
+const dilNoktalari = new Map<string, { h_tr: string }>([...c.grammar.map((g) => [g.id, g] as const), ...dn.map((d) => [d.id, d] as const)]);
+const dizin = kumeDizini(c.lexemes, temel, c.world, genel, [...c.grammar, ...dn]);
+const oku = (y: string) => JSON.parse(readFileSync(join(ROOT, y), "utf8"));
+const gorselli = new Set<string>([
+  ...Object.keys(oku("content/v2/media/foto/acik.json").foto ?? {}).filter((k) => k.endsWith("#kart")).map((k) => k.slice(0, -"#kart".length)),
+  ...Object.keys(oku("content/v2/media/resim/harita.json").kartlar ?? {})
+]);
+const serbestKonus = POLICY.serbest_konus.acik === true;
 const dersler = new Map(temel.map((t) => [t.id, t]));
 const lexMap = new Map(c.lexemes.map((l) => [l.id, l]));
 const lex = new Set(lexMap.keys());
@@ -31,7 +42,7 @@ function yedıGun(yanlis: (gun: number, n: number) => boolean) {
   const onceki = new Set<string>(), biten = new Set<string>();
   for (const g of gunler) {
     const sabah = Date.parse(`2026-12-0${g.day}T08:00:00`);
-    const plan = planGun({ gun: g, dersler, dizin, items, oncekiKartlar: onceki, bitenDersler: biten, tohum: `akis:${g.day}`, simdi: new Date(sabah) })!;
+    const plan = planGun({ gun: g, dersler, dizin, items, oncekiKartlar: onceki, bitenDersler: biten, tohum: `akis:${g.day}`, simdi: new Date(sabah), dilNoktalari, gorselli, serbestKonus })!;
     let k = yeniKayit(planBol(plan));
     const oturum = akisOturumu(g.day, sabah);
     for (let n = 0; n < 5000; n++) {
@@ -78,3 +89,17 @@ describe("G-12: 7 günlük öğrenci modeli → Ne kazandım noktaları (eşik d
  */
 const BEKLENEN_GUNLER = [2, 0, 0, 0, 0, 0, 0];
 const BEKLENEN_HATASIZ = 2;
+
+describe("inceleme #352 P1-1: eski + yeni girdi karışık", () => {
+  it("eski `akis@<gün>` girdisi gün saymaz: yanına gelen tek yeni oturum söyleyebiliyorum/kalıcı/durable açmaz", () => {
+    let it = review(undefined, { itemId: "lx:y", path: "active", outcome: "correct", session: "akis@3" }, new Date("2026-11-28T10:00:00"));
+    it = review(it, { itemId: "lx:y", path: "active", outcome: "correct", session: akisOturumu(4, Date.parse("2026-11-29T10:00:00")) }, new Date("2026-11-29T10:00:00"));
+    expect(soyledi(it)).toBe(false);
+    expect(it.durable).toBe(false);
+    expect(oturumAni("akis@3")).toBeNull();
+    expect(oturumAni(akisOturumu(4, Date.parse("2026-11-29T10:00:00")))).toBe(Date.parse("2026-11-29T10:00:00"));
+    // ikinci gerçek gün gelince açılır
+    it = review(it, { itemId: "lx:y", path: "active", outcome: "correct", session: akisOturumu(5, Date.parse("2026-11-30T10:00:00")) }, new Date("2026-11-30T10:00:00"));
+    expect(soyledi(it)).toBe(true); expect(it.durable).toBe(true);
+  });
+});

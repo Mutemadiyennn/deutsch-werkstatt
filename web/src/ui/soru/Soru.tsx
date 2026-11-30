@@ -184,7 +184,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
       <div class="de-lg" lang="de"><Art art={l.art} de={l.de} /> <span class="small muted">· {l.tr}</span></div>
       {gosterilenCogul(l) && <div class="small muted cogul-satir" data-test="after-pl">Çoğulu: <span lang="de">{isNoun(l) ? "die " : ""}{gosterilenCogul(l)}</span></div>}
       {/* PM-200 md. 4 eki: yalnız kartın kendi fotoğrafı (#kart); örnek cümle fotoğrafı (#ornekN) kart başlığının altında yok */}
-      <Photo {...cevapKartiFoto(l)} sira={exi} />
+      <Photo {...cevapKartiFoto(l)} sira={q.ex} />
       {ex && <div class="row" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}><span class="grow"><span lang="de" data-test="after-ex">{ex.de}</span><br /><span class="small muted">{ex.tr}</span></span><ListenButton text={ex.de} small /></div>}
       {/* boşluk sorusunda cevap ekranındaki cümle sorulan cümlenin örneğidir; başka sorularda beğenilmeyen örnek değiştirilebilir */}
       {!form && baska(l.examples.length)}
