@@ -110,4 +110,14 @@ describe("Y3-4 (PM-199): açık uçlu maddede kesin yanlış 'denetleyemedi' yol
     // dar kural Y3-4'ü yine yakalar
     expect(h(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.")?.kind).toBe("wrong");
   });
+  it("inceleme #352 2. tur takip: zamirin yerine ad (istemdeki kişi) kesin yanlış SAYILMAZ; yer zarfı/edat takası yine yakalanır", () => {
+    const h = (acc: string[], c: string) => kabaDenetim(acc, c, acc[0]!);
+    expect(h(["Kommt er heute?"], "Kommt Tobi heute?")).toBeNull();
+    expect(h(["Wo wohnt sie?"], "Wo wohnt Anna?")).toBeNull();
+    expect(h(["Ich spreche mit ihm."], "Ich spreche mit Tobi.")).toBeNull();
+    expect(h(["Ich rufe sie an."], "Ich rufe Mama an.")).toBeNull();
+    expect(h(["Ich wohne hier.", "Hier wohne ich."], "Ich wohne Haus.")?.kind).toBe("wrong");
+    expect(h(["Wohnst du hier?", "Wohnst du auch hier?"], "Wohnst du Haus?")?.kind).toBe("wrong");
+    expect(h(["Ich wohne in München."], "Ich wohne Nähe München.")?.kind).toBe("wrong");  // edat takası
+  });
 });

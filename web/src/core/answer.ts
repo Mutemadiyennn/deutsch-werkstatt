@@ -233,8 +233,9 @@ function edatTakas(kw: string[], aw: string[]): boolean {
   const k = sonra(kw), c = sonra(aw);
   return k.length >= 2 && c.some(([p, n]) => k.some(([q, m]) => q !== p && m === n));
 }
-/** c kuralında değişebilen kapalı sınıf: yer zarfları, şahıs zamirleri, edatlar (yerine isim gelmesi Almancada kesin hata) */
-const KAPALI = new Set(["hier", "da", "dort", "drüben", "ich", "du", "er", "sie", "es", "wir", "ihr", "mich", "dich", "sich", "uns", "euch", "mir", "dir", "ihm", "ihn", "ihnen", "man",
+/** c kuralında değişebilen kapalı sınıf: yer zarfları ve edatlar (yerine isim gelmesi Almancada kesin hata). Şahıs zamirleri
+ *  DIŞARIDA (inceleme #352 2. tur takip): zamirin yerine istemdeki kişinin adı gelebilir ("Kommt er heute?" → "Kommt Tobi heute?") */
+const KAPALI = new Set(["hier", "da", "dort", "drüben",
   "in", "im", "an", "am", "auf", "aus", "bei", "mit", "nach", "von", "vom", "zu", "zum", "zur", "bis", "um", "für", "gegen", "ohne", "über", "unter", "vor", "hinter", "neben", "zwischen", "seit", "ab", "durch"]);
 /** yüklem konumunu açan fiiller: ardındaki sözcük isim de olabilir ("Das ist Klasse.", "Ich bin Patient.") */
 const YUKLEM_ONU = new Set(["bin", "bist", "ist", "sind", "seid", "war", "warst", "waren", "habe", "hast", "hat", "haben", "habt", "werde", "wirst", "wird", "werden", "bleibe", "bleibt", "heiße", "heißt"]);
@@ -260,7 +261,7 @@ function tekSozcukTakasi(accepted: string[], answer: string, aw: string[]): { a:
     const ha = hamSoz(answer), hk = hamSoz(k.a), i = fark[0]!;
     if (ha.length !== aw.length || hk.length !== k.w.length || i === 0) continue;
     const isim = (w: string) => /^\p{Lu}/u.test(w) && !ISLEV.has(norm(w)) && !NEZAKET.has(norm(w));
-    // inceleme #352 P1-2: değişen sözcük KAPALI sınıftan (yer zarfı, zamir, edat); yüklem konumu (bin/ist/habe … ardı) dışarıda.
+    // inceleme #352 P1-2: değişen sözcük KAPALI sınıftan (yer zarfı, edat; zamir değil); yüklem konumu (bin/ist/habe … ardı) dışarıda.
     // Açık sınıf takası ("frei" → "Urlaub", "super" → "Klasse", "gleich" → "Sofort", "krank" → "Patient") eş anlamlı olabilir: hüküm yok
     if (!KAPALI.has(eski) || (i > 0 && YUKLEM_ONU.has(k.w[i - 1]!)) || !isim(ha[i]!) || /^\p{Lu}/u.test(hk[i]!)) continue;
     return { a: k.a, eski: hk[i]!, yeni: ha[i]! };
@@ -276,7 +277,7 @@ export function kabaDenetim(accepted: string[], answer: string, _best: string): 
   // tek parça cevap (iç noktalama, birden çok cümle yok); öbür her durumda hüküm yok
   if (icNoktalama || /[.!?]\s*\S/.test(answer.trim()) || aw.length > 8) return null;
   // c. Y3-4 (PM-199): tek sözcük değişmiş; değişen sözcük kabullerin HEPSİNDE var, yerine gelen hiçbirinde yok, yazım hatası
-  //    değil, değişen sözcük KAPALI sınıftan (yer zarfı, zamir, edat), yüklem konumunda değil ve yerine isim gelmiş ("Ich wohne
+  //    değil, değişen sözcük KAPALI sınıftan (yer zarfı, edat), yüklem konumunda değil ve yerine isim gelmiş ("Ich wohne
   //    hier." → "Ich wohne Haus."; "Wohnst du hier?" → "Wohnst du Haus?"). Öbür takaslar (isim↔isim, açık sınıf, yüklem) eş
   //    anlamlıdan ayrılamaz: hüküm yok, nötr panel ve itiraz sürer (yanlış ret üretmemek önce gelir; inceleme #352 P1-2).
   const takas = tekSozcukTakasi(accepted, answer, aw);
