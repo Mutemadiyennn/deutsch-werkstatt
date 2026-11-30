@@ -123,7 +123,11 @@ def main():
         check(len(zgun) >= 1 and pg.locator("[data-test=zayif-tekrar]").count() == 1, f"zayıf 'yapabiliyorum' cümleleri listelendi, tek düğme tekrar ({zgun})")
         no_overflow(pg, "hafta sonu testi düşük sonuç")
         shot(pg, f"hafta-testi-dusuk-{sema}", full=False)
-        m0 = pg.evaluate(META, "m1:hafta:1")
+        # kayıt eşzamansız (IndexedDB): sonuç kartı göründükten sonra kısa süre beklenir
+        for _ in range(20):
+            m0 = pg.evaluate(META, "m1:hafta:1")
+            if m0: break
+            pg.wait_for_timeout(150)
         check(bool(m0) and m0.get("dogru") == d0["d"], f"düşük sonuç da kaydedilir, öğrenci kilitlenmez ({m0})")
         # son çözüm cihazda (P2-2): yeniden yüklense de zayıf liste gelir; Yol'daki düşük sonuç satırı sonuca gider
         pg.goto(base + "#/yol"); pg.reload(); pg.wait_for_selector("[data-test=hafta-1] .hafta-satir-btn", timeout=20000)
