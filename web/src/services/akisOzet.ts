@@ -2,6 +2,7 @@
 import type { Gun, LearnerItem } from "@dw/shared";
 import { getMeta, itemsMap } from "../data/db.ts";
 import type { AkisKaydi } from "../core/akisKayit.ts";
+import { kayitGoc } from "../core/durakBol.ts";
 import type { AkisOzet } from "../core/gun.ts";
 import POLICY from "../policy.json" with { type: "json" };
 
@@ -10,9 +11,13 @@ export const akisOzeti = (k: AkisKaydi): AkisOzet => ({
   duraklar: k.plan.duraklar.map((d) => ({ id: d.id, tur: d.tur, title_tr: d.title_tr, tahmini_dk: d.tahmini_dk, ...(d.eski_anahtar ? { eski_anahtar: d.eski_anahtar } : {}), ...(d.ses_turu ? { ses_turu: d.ses_turu } : {}) }))
 });
 
+/**
+ * PM-192 (PM P2-c): özet kaydın göçlü hâlinden (`kayitGoc`, saf; yazmaz): güncellemeden sonraki ilk açılışta Bugün ve Yol, Akış
+ * açılmadan da Akış'ın göreceği parçayı ve "durak k/N"yi gösterir. Tanınmayan ya da bozuk plan özet vermez (gün başlamamış gibi).
+ */
 export async function akisOzetleri(gunler: number[]): Promise<Map<number, AkisOzet>> {
-  const k = await Promise.all(gunler.map((g) => getMeta<AkisKaydi>(`akis:${g}`)));
-  return new Map(gunler.flatMap((g, i) => (k[i]?.plan?.duraklar ? [[g, akisOzeti(k[i]!)] as const] : [])));
+  const k = await Promise.all(gunler.map((g) => getMeta<unknown>(`akis:${g}`)));
+  return new Map(gunler.flatMap((g, i) => { const y = kayitGoc(k[i]).kayit; return y ? [[g, akisOzeti(y)] as const] : []; }));
 }
 
 /**

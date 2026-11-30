@@ -21,6 +21,12 @@ if (import.meta.env.DEV || import.meta.env.MODE === "e2e") {
 const kaydiMi = () => document.documentElement.classList.toggle("kaydi", window.scrollY > 2);
 window.addEventListener("scroll", kaydiMi, { passive: true }); kaydiMi();
 
+// D-130 + inceleme #348 P2-2: iskeletten ilk gerçek ekrana geçiş tek adımdır. İlk ekran giriş animasyonunu (opaklık 0'dan) almaz;
+// yoksa iskelet kalkınca 200 ms ekran boş görünür (KAPI toplu u, yukleme.py "yeniden açılış"). Sonraki ekranlar her zamanki gibi
+// solarak gelir. Gözlemci boyamadan önce çalışır (mikro görev), ilk ekranı bulunca bırakılır.
+const ilkEkran = () => { const s = kok.querySelector<HTMLElement>("main > .stack:not(.kabuk)"); if (s) s.style.animation = "none"; return !!s; };
+if (!ilkEkran()) { const devir = new MutationObserver(() => { if (ilkEkran()) devir.disconnect(); }); devir.observe(kok, { childList: true, subtree: true }); }
+
 // Uçak modu (DN-2 §5): servis işçisi bu klasörü ve içerik paketini çevrimdışı tutar
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "127.0.0.1" || location.hostname === "localhost")) {
   // Her derleme farklı adres → yeni işçi kurulur (D-096). Her açılışta "sync": eksik ya da silinmiş önbellek yeniden kurulur.

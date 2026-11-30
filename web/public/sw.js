@@ -54,6 +54,9 @@ async function ensureContent() {
     const walk = (o) => { if (typeof o === "string" && o.endsWith(".json")) files.add(base + o); else if (o && typeof o === "object") Object.values(o).forEach(walk); };
     walk(idx.files);
     await putAll(c, [...files]);
+    // dünya dosyası (karakterlerin ses eşlemesi, PM-064) dizinde listelenmez; pakette varsa internetsiz açılışta da gelsin
+    // (yoksa çevrimdışı her açılışta world.json isteği düşer; WebKit bunu sayfa hatası olarak bildirir: KAPI toplu u, ucak.py)
+    try { const r = await fetch(`${base}world/world.json`, { cache: "no-cache" }); if (r.ok) await c.put(`${base}world/world.json`, r); } catch { /* pakette dünya yok */ }
     await c.put(DONE, new Response(String(files.size)));
   }
   for (const k of await caches.keys()) if (k.startsWith("dw2-c-") && k !== name) await caches.delete(k);
