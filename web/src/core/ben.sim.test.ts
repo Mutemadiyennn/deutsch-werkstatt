@@ -93,6 +93,8 @@ function simule(o: { gunler?: typeof gunler; yanlis?: (gun: number, n: number) =
   const items = new Map<string, LearnerItem>();
   const onceki = new Set<string>(), biten = new Set<string>(), gosterilen = new Set<string>(), gosterilenTarih = new Map<string, string>();
   const kayit: SimGun[] = [];
+  /** günün bitmiş akış kaydı (uygulamanın `akis:<gün>` kaydı; ekran görüntüsü için) */
+  const akisKayit = new Map<number, unknown>();
   let saat = 0, sonTakvim = -1;
   for (const g of o.gunler ?? gunler) {
     const t = takvim(g.day);
@@ -125,6 +127,7 @@ function simule(o: { gunler?: typeof gunler; yanlis?: (gun: number, n: number) =
       k = r.kayit;
     }
     saat += n * 20_000 + 600_000;
+    akisKayit.set(g.day, k);
     // uygulamadaki gibi (services/onceki.ts): günün kaydından (plan + sonuçlara yazılan gösterimler)
     // PM-204: cümlenin son gösterim günü planın günüyle (services/onceki.ts)
     for (const de of kayitCumleleri(k, lexMap)) { gosterilen.add(de); gosterilenTarih.set(de, k.plan.tarih!); }
@@ -132,7 +135,7 @@ function simule(o: { gunler?: typeof gunler; yanlis?: (gun: number, n: number) =
     for (const x of g.dersler) biten.add(x);
   }
   const anliyorum = (gs = o.gunler ?? gunler) => gs.map((g) => noktalar(g.yeni_kartlar, items)[0]);
-  return { items, kayit, anliyorum, dolu: (o.gunler ?? gunler).map((g) => noktalar(g.yeni_kartlar, items).filter(Boolean).length) };
+  return { items, kayit, akisKayit, anliyorum, dolu: (o.gunler ?? gunler).map((g) => noktalar(g.yeni_kartlar, items).filter(Boolean).length) };
 }
 const anahtar = (k: Set<string>) => new Set([...k].map((de) => toksS(de).join(" ")));
 const tekrarlar = (p: GunPlani) => p.duraklar.flatMap((d) => d.adimlar).filter((a) => a.tur === "tekrar");
@@ -547,7 +550,11 @@ describe("PM-202: 'anlıyorum' son yanlıştan sonra iki ayrı günde doğru —
   const olc = (yanlis?: (g: number, n: number) => boolean, kayit?: string) => {
     const s7 = simule({ ...(yanlis ? { yanlis } : {}) });
     // ekran görüntüsü için 7 günü bitmiş öğrencinin kart kaydı (yalnız istenirse)
-    if (kayit) writeFileSync(kayit, JSON.stringify([...s7.items.values()]));
+    if (kayit) {
+      // gün sayısı seçilebilir (Ben haftanın içinde kalsın: 7 gün bitince uygulama 2. haftayı gösterir)
+      const sk = simule({ gunler: gunler.slice(0, Number(process.env.PM202_KAYIT_GUN ?? 7)), ...(yanlis ? { yanlis } : {}) });
+      writeFileSync(kayit, JSON.stringify({ items: [...sk.items.values()], akis: [...sk.akisKayit].map(([gun, k]) => ({ gun, k })), tarih: sk.kayit.map((g) => g.tarih) }));
+    }
     return { g7: s7.anliyorum(), g8: simule({ gunler: sekizGun, ...(yanlis ? { yanlis } : {}) }).anliyorum(gunler) };
   };
   const tablo: Record<string, { g7: boolean[]; g8: boolean[] }> = {};
