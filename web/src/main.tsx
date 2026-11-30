@@ -3,7 +3,10 @@ import "./styles.css";
 import { App } from "./app.tsx";
 import { RootBoundary } from "./ui/ErrorBoundary.tsx";
 
-render(<RootBoundary><App /></RootBoundary>, document.getElementById("app")!);
+// D-130: index.html'deki kabuk iskeleti ilk çizimle aynı görevde kalkar (arada boş kare yok)
+const kok = document.getElementById("app")!;
+kok.replaceChildren();
+render(<RootBoundary><App /></RootBoundary>, kok);
 
 // PM 7061304527 Bulgu 2: kaydırılınca içerik durum çubuğunun (üst güvenli alan) altından okunmasın: opak şerit (styles.css
 // `html.kaydi .app::before`). Yalnız kaydırılmışken: Bugün'ün gökyüzü başlığı ilk konumda durum çubuğunun arkasına uzanır.
