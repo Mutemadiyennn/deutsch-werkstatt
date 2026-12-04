@@ -1,0 +1,2043 @@
+{
+ "aciklama": "PM-208 Kod-1 kabul 5: doğrusu önceden yazılmış 200 öğrenci cevabı. dogru=true: beklenenden başka kuruluşta doğru cevap; dogru=false: Türkçe konuşana özgü hata (tur: fiil_sonda, artikel_hal, sein_haben, olumsuzluk). zorunlu=true: kabul 6, Gemini yolunda doğru sayılmalı.",
+ "maddeler": [
+  {
+   "id": "d01-1",
+   "prompt_tr": "Yarın doktora gidiyorum de.",
+   "expected": [
+    "Morgen gehe ich zum Arzt.",
+    "Ich gehe morgen zum Arzt."
+   ],
+   "answer": "Morgen geh ich zum Arzt.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d01-2",
+   "prompt_tr": "Yarın doktora gidiyorum de.",
+   "expected": [
+    "Morgen gehe ich zum Arzt.",
+    "Ich gehe morgen zum Arzt."
+   ],
+   "answer": "Ich gehe morgen zum Doktor.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y01-1",
+   "prompt_tr": "Yarın doktora gidiyorum de.",
+   "expected": [
+    "Morgen gehe ich zum Arzt.",
+    "Ich gehe morgen zum Arzt."
+   ],
+   "answer": "Ich morgen zum Arzt gehe.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y01-2",
+   "prompt_tr": "Yarın doktora gidiyorum de.",
+   "expected": [
+    "Morgen gehe ich zum Arzt.",
+    "Ich gehe morgen zum Arzt."
+   ],
+   "answer": "Morgen gehe ich zu der Arzt.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d02-1",
+   "prompt_tr": "Dün çok çalıştım de.",
+   "expected": [
+    "Ich habe gestern viel gearbeitet."
+   ],
+   "answer": "Gestern habe ich viel gearbeitet.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d02-2",
+   "prompt_tr": "Dün çok çalıştım de.",
+   "expected": [
+    "Ich habe gestern viel gearbeitet."
+   ],
+   "answer": "Gestern hab ich viel gearbeitet.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y02-1",
+   "prompt_tr": "Dün çok çalıştım de.",
+   "expected": [
+    "Ich habe gestern viel gearbeitet."
+   ],
+   "answer": "Ich bin gestern viel gearbeitet.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y02-2",
+   "prompt_tr": "Dün çok çalıştım de.",
+   "expected": [
+    "Ich habe gestern viel gearbeitet."
+   ],
+   "answer": "Ich gestern viel gearbeitet habe.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d03-1",
+   "prompt_tr": "Bugün vaktim yok de.",
+   "expected": [
+    "Ich habe heute keine Zeit."
+   ],
+   "answer": "Heute habe ich keine Zeit.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d03-2",
+   "prompt_tr": "Bugün vaktim yok de.",
+   "expected": [
+    "Ich habe heute keine Zeit."
+   ],
+   "answer": "Ich hab heute keine Zeit.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y03-1",
+   "prompt_tr": "Bugün vaktim yok de.",
+   "expected": [
+    "Ich habe heute keine Zeit."
+   ],
+   "answer": "Ich habe heute nicht Zeit.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y03-2",
+   "prompt_tr": "Bugün vaktim yok de.",
+   "expected": [
+    "Ich habe heute keine Zeit."
+   ],
+   "answer": "Ich habe heute keine Zeit nicht.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d04-1",
+   "prompt_tr": "Eczaneye gitmem gerekiyor de.",
+   "expected": [
+    "Ich muss zur Apotheke gehen."
+   ],
+   "answer": "Ich muss in die Apotheke gehen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d04-2",
+   "prompt_tr": "Eczaneye gitmem gerekiyor de.",
+   "expected": [
+    "Ich muss zur Apotheke gehen."
+   ],
+   "answer": "Ich muss zur Apotheke.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y04-1",
+   "prompt_tr": "Eczaneye gitmem gerekiyor de.",
+   "expected": [
+    "Ich muss zur Apotheke gehen."
+   ],
+   "answer": "Ich zur Apotheke gehen muss.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y04-2",
+   "prompt_tr": "Eczaneye gitmem gerekiyor de.",
+   "expected": [
+    "Ich muss zur Apotheke gehen."
+   ],
+   "answer": "Ich muss zu die Apotheke gehen.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d05-1",
+   "prompt_tr": "Hafta sonu Münih'e gittim de.",
+   "expected": [
+    "Am Wochenende bin ich nach München gefahren."
+   ],
+   "answer": "Ich bin am Wochenende nach München gefahren.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d05-2",
+   "prompt_tr": "Hafta sonu Münih'e gittim de.",
+   "expected": [
+    "Am Wochenende bin ich nach München gefahren."
+   ],
+   "answer": "Am Wochenende bin ich nach München gereist.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y05-1",
+   "prompt_tr": "Hafta sonu Münih'e gittim de.",
+   "expected": [
+    "Am Wochenende bin ich nach München gefahren."
+   ],
+   "answer": "Am Wochenende habe ich nach München gefahren.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y05-2",
+   "prompt_tr": "Hafta sonu Münih'e gittim de.",
+   "expected": [
+    "Am Wochenende bin ich nach München gefahren."
+   ],
+   "answer": "Ich habe am Wochenende nach München gefahren.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "d06-1",
+   "prompt_tr": "Ne zaman tatil yapıyorsun? Yazın, de.",
+   "expected": [
+    "Ich habe im Sommer Urlaub."
+   ],
+   "answer": "Mein Urlaub ist im Sommer.",
+   "dogru": true,
+   "tur": "baska_kurulus",
+   "zorunlu": true
+  },
+  {
+   "id": "d06-2",
+   "prompt_tr": "Ne zaman tatil yapıyorsun? Yazın, de.",
+   "expected": [
+    "Ich habe im Sommer Urlaub."
+   ],
+   "answer": "Im Sommer.",
+   "dogru": true,
+   "tur": "baska_kurulus",
+   "zorunlu": true
+  },
+  {
+   "id": "y06-1",
+   "prompt_tr": "Ne zaman tatil yapıyorsun? Yazın, de.",
+   "expected": [
+    "Ich habe im Sommer Urlaub."
+   ],
+   "answer": "Ich bin im Sommer Urlaub.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y06-2",
+   "prompt_tr": "Ne zaman tatil yapıyorsun? Yazın, de.",
+   "expected": [
+    "Ich habe im Sommer Urlaub."
+   ],
+   "answer": "Ich im Sommer Urlaub habe.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d07-1",
+   "prompt_tr": "Eczanenin saat kaçta açıldığını sor.",
+   "expected": [
+    "Wann öffnet die Apotheke?",
+    "Um wie viel Uhr öffnet die Apotheke?"
+   ],
+   "answer": "Wann macht die Apotheke auf?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d07-2",
+   "prompt_tr": "Eczanenin saat kaçta açıldığını sor.",
+   "expected": [
+    "Wann öffnet die Apotheke?",
+    "Um wie viel Uhr öffnet die Apotheke?"
+   ],
+   "answer": "Ab wann hat die Apotheke offen?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y07-1",
+   "prompt_tr": "Eczanenin saat kaçta açıldığını sor.",
+   "expected": [
+    "Wann öffnet die Apotheke?",
+    "Um wie viel Uhr öffnet die Apotheke?"
+   ],
+   "answer": "Wann die Apotheke öffnet?",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y07-2",
+   "prompt_tr": "Eczanenin saat kaçta açıldığını sor.",
+   "expected": [
+    "Wann öffnet die Apotheke?",
+    "Um wie viel Uhr öffnet die Apotheke?"
+   ],
+   "answer": "Wann öffnet der Apotheke?",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d08-1",
+   "prompt_tr": "Bir randevu istiyorum de.",
+   "expected": [
+    "Ich möchte einen Termin."
+   ],
+   "answer": "Ich hätte gern einen Termin.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d08-2",
+   "prompt_tr": "Bir randevu istiyorum de.",
+   "expected": [
+    "Ich möchte einen Termin."
+   ],
+   "answer": "Ich möchte einen Termin vereinbaren.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y08-1",
+   "prompt_tr": "Bir randevu istiyorum de.",
+   "expected": [
+    "Ich möchte einen Termin."
+   ],
+   "answer": "Ich möchte ein Termin.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y08-2",
+   "prompt_tr": "Bir randevu istiyorum de.",
+   "expected": [
+    "Ich möchte einen Termin."
+   ],
+   "answer": "Ich einen Termin möchte.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d09-1",
+   "prompt_tr": "Sigara içmiyorum de.",
+   "expected": [
+    "Ich rauche nicht."
+   ],
+   "answer": "Nein, ich rauche nicht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d09-2",
+   "prompt_tr": "Sigara içmiyorum de.",
+   "expected": [
+    "Ich rauche nicht."
+   ],
+   "answer": "Ich bin Nichtraucherin.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y09-1",
+   "prompt_tr": "Sigara içmiyorum de.",
+   "expected": [
+    "Ich rauche nicht."
+   ],
+   "answer": "Ich rauche kein.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y09-2",
+   "prompt_tr": "Sigara içmiyorum de.",
+   "expected": [
+    "Ich rauche nicht."
+   ],
+   "answer": "Ich nicht rauche.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d10-1",
+   "prompt_tr": "Kardeşim yok de.",
+   "expected": [
+    "Ich habe keine Geschwister."
+   ],
+   "answer": "Geschwister habe ich keine.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d10-2",
+   "prompt_tr": "Kardeşim yok de.",
+   "expected": [
+    "Ich habe keine Geschwister."
+   ],
+   "answer": "Ich habe weder Brüder noch Schwestern.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y10-1",
+   "prompt_tr": "Kardeşim yok de.",
+   "expected": [
+    "Ich habe keine Geschwister."
+   ],
+   "answer": "Ich habe nicht Geschwister.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y10-2",
+   "prompt_tr": "Kardeşim yok de.",
+   "expected": [
+    "Ich habe keine Geschwister."
+   ],
+   "answer": "Ich habe Geschwister nicht.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d11-1",
+   "prompt_tr": "Dün evde kaldım de.",
+   "expected": [
+    "Ich bin gestern zu Hause geblieben."
+   ],
+   "answer": "Gestern bin ich zu Hause geblieben.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d11-2",
+   "prompt_tr": "Dün evde kaldım de.",
+   "expected": [
+    "Ich bin gestern zu Hause geblieben."
+   ],
+   "answer": "Gestern bin ich daheim geblieben.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y11-1",
+   "prompt_tr": "Dün evde kaldım de.",
+   "expected": [
+    "Ich bin gestern zu Hause geblieben."
+   ],
+   "answer": "Ich habe gestern zu Hause geblieben.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y11-2",
+   "prompt_tr": "Dün evde kaldım de.",
+   "expected": [
+    "Ich bin gestern zu Hause geblieben."
+   ],
+   "answer": "Gestern habe ich zu Hause geblieben.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "d12-1",
+   "prompt_tr": "Saat sekizde kalktım de.",
+   "expected": [
+    "Ich bin um acht Uhr aufgestanden."
+   ],
+   "answer": "Um acht Uhr bin ich aufgestanden.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d12-2",
+   "prompt_tr": "Saat sekizde kalktım de.",
+   "expected": [
+    "Ich bin um acht Uhr aufgestanden."
+   ],
+   "answer": "Ich bin um acht aufgestanden.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y12-1",
+   "prompt_tr": "Saat sekizde kalktım de.",
+   "expected": [
+    "Ich bin um acht Uhr aufgestanden."
+   ],
+   "answer": "Ich habe um acht Uhr aufgestanden.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y12-2",
+   "prompt_tr": "Saat sekizde kalktım de.",
+   "expected": [
+    "Ich bin um acht Uhr aufgestanden."
+   ],
+   "answer": "Um acht Uhr habe ich aufgestanden.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "d13-1",
+   "prompt_tr": "Otobüsle işe gidiyorum de.",
+   "expected": [
+    "Ich fahre mit dem Bus zur Arbeit."
+   ],
+   "answer": "Zur Arbeit fahre ich mit dem Bus.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d13-2",
+   "prompt_tr": "Otobüsle işe gidiyorum de.",
+   "expected": [
+    "Ich fahre mit dem Bus zur Arbeit."
+   ],
+   "answer": "Ich fahre mit dem Bus in die Arbeit.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y13-1",
+   "prompt_tr": "Otobüsle işe gidiyorum de.",
+   "expected": [
+    "Ich fahre mit dem Bus zur Arbeit."
+   ],
+   "answer": "Ich fahre mit der Bus zur Arbeit.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y13-2",
+   "prompt_tr": "Otobüsle işe gidiyorum de.",
+   "expected": [
+    "Ich fahre mit dem Bus zur Arbeit."
+   ],
+   "answer": "Ich mit dem Bus zur Arbeit fahre.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d14-1",
+   "prompt_tr": "Başım ağrıyor de.",
+   "expected": [
+    "Ich habe Kopfschmerzen."
+   ],
+   "answer": "Mir tut der Kopf weh.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d14-2",
+   "prompt_tr": "Başım ağrıyor de.",
+   "expected": [
+    "Ich habe Kopfschmerzen."
+   ],
+   "answer": "Ich hab Kopfweh.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y14-1",
+   "prompt_tr": "Başım ağrıyor de.",
+   "expected": [
+    "Ich habe Kopfschmerzen."
+   ],
+   "answer": "Ich bin Kopfschmerzen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y14-2",
+   "prompt_tr": "Başım ağrıyor de.",
+   "expected": [
+    "Ich habe Kopfschmerzen."
+   ],
+   "answer": "Mich tut der Kopf weh.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d15-1",
+   "prompt_tr": "Bugün çalışmıyorum de.",
+   "expected": [
+    "Ich arbeite heute nicht."
+   ],
+   "answer": "Heute arbeite ich nicht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d15-2",
+   "prompt_tr": "Bugün çalışmıyorum de.",
+   "expected": [
+    "Ich arbeite heute nicht."
+   ],
+   "answer": "Heute habe ich frei.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y15-1",
+   "prompt_tr": "Bugün çalışmıyorum de.",
+   "expected": [
+    "Ich arbeite heute nicht."
+   ],
+   "answer": "Ich arbeite heute kein.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y15-2",
+   "prompt_tr": "Bugün çalışmıyorum de.",
+   "expected": [
+    "Ich arbeite heute nicht."
+   ],
+   "answer": "Ich arbeite heute nichts.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d16-1",
+   "prompt_tr": "Fırında bir ekmek iste.",
+   "expected": [
+    "Ich nehme ein Brot."
+   ],
+   "answer": "Ein Brot, bitte.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d16-2",
+   "prompt_tr": "Fırında bir ekmek iste.",
+   "expected": [
+    "Ich nehme ein Brot."
+   ],
+   "answer": "Ich hätte gern ein Brot.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y16-1",
+   "prompt_tr": "Fırında bir ekmek iste.",
+   "expected": [
+    "Ich nehme ein Brot."
+   ],
+   "answer": "Ich nehme einen Brot.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y16-2",
+   "prompt_tr": "Fırında bir ekmek iste.",
+   "expected": [
+    "Ich nehme ein Brot."
+   ],
+   "answer": "Ich ein Brot nehme.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d17-1",
+   "prompt_tr": "Geç kaldığın için özür dile.",
+   "expected": [
+    "Entschuldigung, ich bin zu spät."
+   ],
+   "answer": "Tut mir leid, ich bin zu spät gekommen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d17-2",
+   "prompt_tr": "Geç kaldığın için özür dile.",
+   "expected": [
+    "Entschuldigung, ich bin zu spät."
+   ],
+   "answer": "Entschuldigen Sie bitte die Verspätung.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y17-1",
+   "prompt_tr": "Geç kaldığın için özür dile.",
+   "expected": [
+    "Entschuldigung, ich bin zu spät."
+   ],
+   "answer": "Entschuldigung, ich habe zu spät gekommen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y17-2",
+   "prompt_tr": "Geç kaldığın için özür dile.",
+   "expected": [
+    "Entschuldigung, ich bin zu spät."
+   ],
+   "answer": "Entschuldigung, ich zu spät bin.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d18-1",
+   "prompt_tr": "Kahve içmem de.",
+   "expected": [
+    "Ich trinke keinen Kaffee."
+   ],
+   "answer": "Kaffee trinke ich nicht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d18-2",
+   "prompt_tr": "Kahve içmem de.",
+   "expected": [
+    "Ich trinke keinen Kaffee."
+   ],
+   "answer": "Ich trinke nie Kaffee.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y18-1",
+   "prompt_tr": "Kahve içmem de.",
+   "expected": [
+    "Ich trinke keinen Kaffee."
+   ],
+   "answer": "Ich trinke nicht Kaffee.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y18-2",
+   "prompt_tr": "Kahve içmem de.",
+   "expected": [
+    "Ich trinke keinen Kaffee."
+   ],
+   "answer": "Ich trinke kein Kaffee.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d19-1",
+   "prompt_tr": "Çocuğum hasta de.",
+   "expected": [
+    "Mein Kind ist krank."
+   ],
+   "answer": "Mein Kind ist leider krank.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d19-2",
+   "prompt_tr": "Çocuğum hasta de.",
+   "expected": [
+    "Mein Kind ist krank."
+   ],
+   "answer": "Mein Kind ist erkrankt.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y19-1",
+   "prompt_tr": "Çocuğum hasta de.",
+   "expected": [
+    "Mein Kind ist krank."
+   ],
+   "answer": "Meine Kind ist krank.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y19-2",
+   "prompt_tr": "Çocuğum hasta de.",
+   "expected": [
+    "Mein Kind ist krank."
+   ],
+   "answer": "Mein Kind krank ist.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d20-1",
+   "prompt_tr": "Dün bir film izledim de.",
+   "expected": [
+    "Ich habe gestern einen Film gesehen."
+   ],
+   "answer": "Gestern habe ich einen Film angeschaut.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d20-2",
+   "prompt_tr": "Dün bir film izledim de.",
+   "expected": [
+    "Ich habe gestern einen Film gesehen."
+   ],
+   "answer": "Gestern hab ich einen Film geschaut.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y20-1",
+   "prompt_tr": "Dün bir film izledim de.",
+   "expected": [
+    "Ich habe gestern einen Film gesehen."
+   ],
+   "answer": "Ich bin gestern einen Film gesehen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y20-2",
+   "prompt_tr": "Dün bir film izledim de.",
+   "expected": [
+    "Ich habe gestern einen Film gesehen."
+   ],
+   "answer": "Ich habe gestern ein Film gesehen.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d21-1",
+   "prompt_tr": "Almanya'ya 2019'da geldim de.",
+   "expected": [
+    "Ich bin 2019 nach Deutschland gekommen."
+   ],
+   "answer": "2019 bin ich nach Deutschland gekommen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d21-2",
+   "prompt_tr": "Almanya'ya 2019'da geldim de.",
+   "expected": [
+    "Ich bin 2019 nach Deutschland gekommen."
+   ],
+   "answer": "Im Jahr 2019 bin ich nach Deutschland gekommen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y21-1",
+   "prompt_tr": "Almanya'ya 2019'da geldim de.",
+   "expected": [
+    "Ich bin 2019 nach Deutschland gekommen."
+   ],
+   "answer": "Ich habe 2019 nach Deutschland gekommen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y21-2",
+   "prompt_tr": "Almanya'ya 2019'da geldim de.",
+   "expected": [
+    "Ich bin 2019 nach Deutschland gekommen."
+   ],
+   "answer": "Ich bin 2019 in Deutschland gekommen.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d22-1",
+   "prompt_tr": "Bu akşam arkadaşımla buluşuyorum de.",
+   "expected": [
+    "Ich treffe heute Abend meinen Freund.",
+    "Ich treffe heute Abend meine Freundin."
+   ],
+   "answer": "Heute Abend treffe ich meinen Freund.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d22-2",
+   "prompt_tr": "Bu akşam arkadaşımla buluşuyorum de.",
+   "expected": [
+    "Ich treffe heute Abend meinen Freund.",
+    "Ich treffe heute Abend meine Freundin."
+   ],
+   "answer": "Heute Abend treffe ich mich mit meiner Freundin.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y22-1",
+   "prompt_tr": "Bu akşam arkadaşımla buluşuyorum de.",
+   "expected": [
+    "Ich treffe heute Abend meinen Freund.",
+    "Ich treffe heute Abend meine Freundin."
+   ],
+   "answer": "Ich treffe heute Abend mein Freund.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y22-2",
+   "prompt_tr": "Bu akşam arkadaşımla buluşuyorum de.",
+   "expected": [
+    "Ich treffe heute Abend meinen Freund.",
+    "Ich treffe heute Abend meine Freundin."
+   ],
+   "answer": "Ich heute Abend meinen Freund treffe.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d23-1",
+   "prompt_tr": "Buraya park etmek serbest mi diye sor.",
+   "expected": [
+    "Darf man hier parken?"
+   ],
+   "answer": "Kann man hier parken?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d23-2",
+   "prompt_tr": "Buraya park etmek serbest mi diye sor.",
+   "expected": [
+    "Darf man hier parken?"
+   ],
+   "answer": "Ist Parken hier erlaubt?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y23-1",
+   "prompt_tr": "Buraya park etmek serbest mi diye sor.",
+   "expected": [
+    "Darf man hier parken?"
+   ],
+   "answer": "Hier parken darf man?",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y23-2",
+   "prompt_tr": "Buraya park etmek serbest mi diye sor.",
+   "expected": [
+    "Darf man hier parken?"
+   ],
+   "answer": "Darf man hier kein parken?",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d24-1",
+   "prompt_tr": "Pazartesi gelemem de.",
+   "expected": [
+    "Am Montag kann ich nicht kommen.",
+    "Ich kann am Montag nicht kommen."
+   ],
+   "answer": "Montag geht bei mir nicht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d24-2",
+   "prompt_tr": "Pazartesi gelemem de.",
+   "expected": [
+    "Am Montag kann ich nicht kommen.",
+    "Ich kann am Montag nicht kommen."
+   ],
+   "answer": "Am Montag schaffe ich es nicht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y24-1",
+   "prompt_tr": "Pazartesi gelemem de.",
+   "expected": [
+    "Am Montag kann ich nicht kommen.",
+    "Ich kann am Montag nicht kommen."
+   ],
+   "answer": "Am Montag kann ich kein kommen.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y24-2",
+   "prompt_tr": "Pazartesi gelemem de.",
+   "expected": [
+    "Am Montag kann ich nicht kommen.",
+    "Ich kann am Montag nicht kommen."
+   ],
+   "answer": "Ich am Montag nicht kommen kann.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d25-1",
+   "prompt_tr": "Hiç Berlin'de bulunmadım de.",
+   "expected": [
+    "Ich war noch nie in Berlin."
+   ],
+   "answer": "In Berlin war ich noch nie.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d25-2",
+   "prompt_tr": "Hiç Berlin'de bulunmadım de.",
+   "expected": [
+    "Ich war noch nie in Berlin."
+   ],
+   "answer": "Ich bin noch nie in Berlin gewesen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y25-1",
+   "prompt_tr": "Hiç Berlin'de bulunmadım de.",
+   "expected": [
+    "Ich war noch nie in Berlin."
+   ],
+   "answer": "Ich habe noch nie in Berlin gewesen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y25-2",
+   "prompt_tr": "Hiç Berlin'de bulunmadım de.",
+   "expected": [
+    "Ich war noch nie in Berlin."
+   ],
+   "answer": "Ich war nicht noch in Berlin.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d26-1",
+   "prompt_tr": "Kızım okula gidiyor de.",
+   "expected": [
+    "Meine Tochter geht in die Schule.",
+    "Meine Tochter geht zur Schule."
+   ],
+   "answer": "Meine Tochter ist Schülerin.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d26-2",
+   "prompt_tr": "Kızım okula gidiyor de.",
+   "expected": [
+    "Meine Tochter geht in die Schule.",
+    "Meine Tochter geht zur Schule."
+   ],
+   "answer": "Meine Tochter besucht die Schule.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y26-1",
+   "prompt_tr": "Kızım okula gidiyor de.",
+   "expected": [
+    "Meine Tochter geht in die Schule.",
+    "Meine Tochter geht zur Schule."
+   ],
+   "answer": "Meine Tochter geht in der Schule.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y26-2",
+   "prompt_tr": "Kızım okula gidiyor de.",
+   "expected": [
+    "Meine Tochter geht in die Schule.",
+    "Meine Tochter geht zur Schule."
+   ],
+   "answer": "Meine Tochter in die Schule geht.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d27-1",
+   "prompt_tr": "Taksi çağırabilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir ein Taxi rufen?"
+   ],
+   "answer": "Könnten Sie bitte ein Taxi rufen?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d27-2",
+   "prompt_tr": "Taksi çağırabilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir ein Taxi rufen?"
+   ],
+   "answer": "Würden Sie mir ein Taxi bestellen?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y27-1",
+   "prompt_tr": "Taksi çağırabilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir ein Taxi rufen?"
+   ],
+   "answer": "Können Sie mich ein Taxi rufen?",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y27-2",
+   "prompt_tr": "Taksi çağırabilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir ein Taxi rufen?"
+   ],
+   "answer": "Sie mir ein Taxi rufen können?",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d28-1",
+   "prompt_tr": "Kirayı ödedim de.",
+   "expected": [
+    "Ich habe die Miete bezahlt."
+   ],
+   "answer": "Die Miete habe ich bezahlt.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d28-2",
+   "prompt_tr": "Kirayı ödedim de.",
+   "expected": [
+    "Ich habe die Miete bezahlt."
+   ],
+   "answer": "Ich hab die Miete schon bezahlt.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y28-1",
+   "prompt_tr": "Kirayı ödedim de.",
+   "expected": [
+    "Ich habe die Miete bezahlt."
+   ],
+   "answer": "Ich bin die Miete bezahlt.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y28-2",
+   "prompt_tr": "Kirayı ödedim de.",
+   "expected": [
+    "Ich habe die Miete bezahlt."
+   ],
+   "answer": "Ich habe der Miete bezahlt.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d29-1",
+   "prompt_tr": "Toplantı yarın değil, cuma de.",
+   "expected": [
+    "Die Besprechung ist nicht morgen, sondern am Freitag."
+   ],
+   "answer": "Das Meeting ist nicht morgen, sondern Freitag.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d29-2",
+   "prompt_tr": "Toplantı yarın değil, cuma de.",
+   "expected": [
+    "Die Besprechung ist nicht morgen, sondern am Freitag."
+   ],
+   "answer": "Die Besprechung ist am Freitag, nicht morgen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y29-1",
+   "prompt_tr": "Toplantı yarın değil, cuma de.",
+   "expected": [
+    "Die Besprechung ist nicht morgen, sondern am Freitag."
+   ],
+   "answer": "Die Besprechung ist kein morgen, sondern am Freitag.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y29-2",
+   "prompt_tr": "Toplantı yarın değil, cuma de.",
+   "expected": [
+    "Die Besprechung ist nicht morgen, sondern am Freitag."
+   ],
+   "answer": "Die Besprechung nicht morgen, sondern am Freitag ist.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d30-1",
+   "prompt_tr": "Bu otobüs merkeze gidiyor mu diye sor.",
+   "expected": [
+    "Fährt dieser Bus ins Zentrum?"
+   ],
+   "answer": "Fährt der Bus in die Stadtmitte?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d30-2",
+   "prompt_tr": "Bu otobüs merkeze gidiyor mu diye sor.",
+   "expected": [
+    "Fährt dieser Bus ins Zentrum?"
+   ],
+   "answer": "Geht dieser Bus ins Zentrum?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y30-1",
+   "prompt_tr": "Bu otobüs merkeze gidiyor mu diye sor.",
+   "expected": [
+    "Fährt dieser Bus ins Zentrum?"
+   ],
+   "answer": "Dieser Bus ins Zentrum fährt?",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y30-2",
+   "prompt_tr": "Bu otobüs merkeze gidiyor mu diye sor.",
+   "expected": [
+    "Fährt dieser Bus ins Zentrum?"
+   ],
+   "answer": "Fährt dieser Bus im Zentrum?",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d31-1",
+   "prompt_tr": "Annem bize geldi de.",
+   "expected": [
+    "Meine Mutter ist zu uns gekommen."
+   ],
+   "answer": "Meine Mutter hat uns besucht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d31-2",
+   "prompt_tr": "Annem bize geldi de.",
+   "expected": [
+    "Meine Mutter ist zu uns gekommen."
+   ],
+   "answer": "Meine Mama ist zu uns gekommen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y31-1",
+   "prompt_tr": "Annem bize geldi de.",
+   "expected": [
+    "Meine Mutter ist zu uns gekommen."
+   ],
+   "answer": "Meine Mutter hat zu uns gekommen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y31-2",
+   "prompt_tr": "Annem bize geldi de.",
+   "expected": [
+    "Meine Mutter ist zu uns gekommen."
+   ],
+   "answer": "Zu uns hat meine Mutter gekommen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "d32-1",
+   "prompt_tr": "Hiç param kalmadı de.",
+   "expected": [
+    "Ich habe kein Geld mehr."
+   ],
+   "answer": "Ich bin pleite.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d32-2",
+   "prompt_tr": "Hiç param kalmadı de.",
+   "expected": [
+    "Ich habe kein Geld mehr."
+   ],
+   "answer": "Mein Geld ist alle.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y32-1",
+   "prompt_tr": "Hiç param kalmadı de.",
+   "expected": [
+    "Ich habe kein Geld mehr."
+   ],
+   "answer": "Ich habe nicht Geld mehr.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y32-2",
+   "prompt_tr": "Hiç param kalmadı de.",
+   "expected": [
+    "Ich habe kein Geld mehr."
+   ],
+   "answer": "Ich habe kein Geld nicht mehr.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d33-1",
+   "prompt_tr": "Bu ayakkabılar çok pahalı de.",
+   "expected": [
+    "Diese Schuhe sind sehr teuer."
+   ],
+   "answer": "Die Schuhe sind echt teuer.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d33-2",
+   "prompt_tr": "Bu ayakkabılar çok pahalı de.",
+   "expected": [
+    "Diese Schuhe sind sehr teuer."
+   ],
+   "answer": "Diese Schuhe kosten sehr viel.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y33-1",
+   "prompt_tr": "Bu ayakkabılar çok pahalı de.",
+   "expected": [
+    "Diese Schuhe sind sehr teuer."
+   ],
+   "answer": "Dieser Schuhe sind sehr teuer.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y33-2",
+   "prompt_tr": "Bu ayakkabılar çok pahalı de.",
+   "expected": [
+    "Diese Schuhe sind sehr teuer."
+   ],
+   "answer": "Diese Schuhe sehr teuer sind.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d34-1",
+   "prompt_tr": "Kapı açık değil de.",
+   "expected": [
+    "Die Tür ist nicht offen.",
+    "Die Tür ist zu."
+   ],
+   "answer": "Die Tür ist geschlossen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d34-2",
+   "prompt_tr": "Kapı açık değil de.",
+   "expected": [
+    "Die Tür ist nicht offen.",
+    "Die Tür ist zu."
+   ],
+   "answer": "Die Tür ist nicht auf.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y34-1",
+   "prompt_tr": "Kapı açık değil de.",
+   "expected": [
+    "Die Tür ist nicht offen.",
+    "Die Tür ist zu."
+   ],
+   "answer": "Die Tür ist kein offen.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y34-2",
+   "prompt_tr": "Kapı açık değil de.",
+   "expected": [
+    "Die Tür ist nicht offen.",
+    "Die Tür ist zu."
+   ],
+   "answer": "Der Tür ist nicht offen.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d35-1",
+   "prompt_tr": "Çok yorgunum, eve gidiyorum de.",
+   "expected": [
+    "Ich bin sehr müde, ich gehe nach Hause."
+   ],
+   "answer": "Ich bin total müde und gehe jetzt heim.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d35-2",
+   "prompt_tr": "Çok yorgunum, eve gidiyorum de.",
+   "expected": [
+    "Ich bin sehr müde, ich gehe nach Hause."
+   ],
+   "answer": "Ich gehe nach Hause, weil ich sehr müde bin.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y35-1",
+   "prompt_tr": "Çok yorgunum, eve gidiyorum de.",
+   "expected": [
+    "Ich bin sehr müde, ich gehe nach Hause."
+   ],
+   "answer": "Ich habe sehr müde, ich gehe nach Hause.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y35-2",
+   "prompt_tr": "Çok yorgunum, eve gidiyorum de.",
+   "expected": [
+    "Ich bin sehr müde, ich gehe nach Hause."
+   ],
+   "answer": "Ich bin sehr müde, ich nach Hause gehe.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d36-1",
+   "prompt_tr": "Mektubu henüz okumadım de.",
+   "expected": [
+    "Ich habe den Brief noch nicht gelesen."
+   ],
+   "answer": "Den Brief habe ich noch nicht gelesen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d36-2",
+   "prompt_tr": "Mektubu henüz okumadım de.",
+   "expected": [
+    "Ich habe den Brief noch nicht gelesen."
+   ],
+   "answer": "Ich hab den Brief noch nicht gelesen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y36-1",
+   "prompt_tr": "Mektubu henüz okumadım de.",
+   "expected": [
+    "Ich habe den Brief noch nicht gelesen."
+   ],
+   "answer": "Ich habe den Brief noch kein gelesen.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y36-2",
+   "prompt_tr": "Mektubu henüz okumadım de.",
+   "expected": [
+    "Ich habe den Brief noch nicht gelesen."
+   ],
+   "answer": "Ich habe den Brief nicht noch gelesen.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d37-1",
+   "prompt_tr": "İki bilet istiyorum de.",
+   "expected": [
+    "Ich möchte zwei Fahrkarten.",
+    "Ich möchte zwei Tickets."
+   ],
+   "answer": "Zwei Fahrkarten, bitte.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d37-2",
+   "prompt_tr": "İki bilet istiyorum de.",
+   "expected": [
+    "Ich möchte zwei Fahrkarten.",
+    "Ich möchte zwei Tickets."
+   ],
+   "answer": "Ich hätte gern zwei Tickets.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y37-1",
+   "prompt_tr": "İki bilet istiyorum de.",
+   "expected": [
+    "Ich möchte zwei Fahrkarten.",
+    "Ich möchte zwei Tickets."
+   ],
+   "answer": "Ich zwei Fahrkarten möchte.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y37-2",
+   "prompt_tr": "İki bilet istiyorum de.",
+   "expected": [
+    "Ich möchte zwei Fahrkarten.",
+    "Ich möchte zwei Tickets."
+   ],
+   "answer": "Zwei Fahrkarten ich möchte.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d38-1",
+   "prompt_tr": "Telefonumu kaybettim de.",
+   "expected": [
+    "Ich habe mein Handy verloren."
+   ],
+   "answer": "Mein Handy ist weg.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d38-2",
+   "prompt_tr": "Telefonumu kaybettim de.",
+   "expected": [
+    "Ich habe mein Handy verloren."
+   ],
+   "answer": "Ich habe mein Telefon verloren.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y38-1",
+   "prompt_tr": "Telefonumu kaybettim de.",
+   "expected": [
+    "Ich habe mein Handy verloren."
+   ],
+   "answer": "Ich bin mein Handy verloren.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y38-2",
+   "prompt_tr": "Telefonumu kaybettim de.",
+   "expected": [
+    "Ich habe mein Handy verloren."
+   ],
+   "answer": "Mein Handy hat verloren gegangen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "d39-1",
+   "prompt_tr": "Kız kardeşim Hamburg'da yaşıyor de.",
+   "expected": [
+    "Meine Schwester wohnt in Hamburg."
+   ],
+   "answer": "Meine Schwester lebt in Hamburg.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d39-2",
+   "prompt_tr": "Kız kardeşim Hamburg'da yaşıyor de.",
+   "expected": [
+    "Meine Schwester wohnt in Hamburg."
+   ],
+   "answer": "In Hamburg wohnt meine Schwester.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y39-1",
+   "prompt_tr": "Kız kardeşim Hamburg'da yaşıyor de.",
+   "expected": [
+    "Meine Schwester wohnt in Hamburg."
+   ],
+   "answer": "Meine Schwester in Hamburg wohnt.",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y39-2",
+   "prompt_tr": "Kız kardeşim Hamburg'da yaşıyor de.",
+   "expected": [
+    "Meine Schwester wohnt in Hamburg."
+   ],
+   "answer": "Mein Schwester wohnt in Hamburg.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d40-1",
+   "prompt_tr": "Dün akşam erken yattım de.",
+   "expected": [
+    "Ich bin gestern Abend früh ins Bett gegangen."
+   ],
+   "answer": "Gestern Abend bin ich früh ins Bett gegangen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d40-2",
+   "prompt_tr": "Dün akşam erken yattım de.",
+   "expected": [
+    "Ich bin gestern Abend früh ins Bett gegangen."
+   ],
+   "answer": "Gestern Abend bin ich früh schlafen gegangen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y40-1",
+   "prompt_tr": "Dün akşam erken yattım de.",
+   "expected": [
+    "Ich bin gestern Abend früh ins Bett gegangen."
+   ],
+   "answer": "Ich habe gestern Abend früh ins Bett gegangen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y40-2",
+   "prompt_tr": "Dün akşam erken yattım de.",
+   "expected": [
+    "Ich bin gestern Abend früh ins Bett gegangen."
+   ],
+   "answer": "Ich bin gestern Abend früh im Bett gegangen.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d41-1",
+   "prompt_tr": "Bu masa boş mu diye sor.",
+   "expected": [
+    "Ist dieser Tisch frei?",
+    "Ist der Tisch noch frei?"
+   ],
+   "answer": "Ist dieser Tisch noch frei?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d41-2",
+   "prompt_tr": "Bu masa boş mu diye sor.",
+   "expected": [
+    "Ist dieser Tisch frei?",
+    "Ist der Tisch noch frei?"
+   ],
+   "answer": "Ist hier noch frei?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y41-1",
+   "prompt_tr": "Bu masa boş mu diye sor.",
+   "expected": [
+    "Ist dieser Tisch frei?",
+    "Ist der Tisch noch frei?"
+   ],
+   "answer": "Dieser Tisch frei ist?",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "y41-2",
+   "prompt_tr": "Bu masa boş mu diye sor.",
+   "expected": [
+    "Ist dieser Tisch frei?",
+    "Ist der Tisch noch frei?"
+   ],
+   "answer": "Ist diese Tisch frei?",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d42-1",
+   "prompt_tr": "Pazar günleri çalışmam de.",
+   "expected": [
+    "Sonntags arbeite ich nicht.",
+    "Am Sonntag arbeite ich nicht."
+   ],
+   "answer": "Ich arbeite sonntags nicht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d42-2",
+   "prompt_tr": "Pazar günleri çalışmam de.",
+   "expected": [
+    "Sonntags arbeite ich nicht.",
+    "Am Sonntag arbeite ich nicht."
+   ],
+   "answer": "Sonntags habe ich frei.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y42-1",
+   "prompt_tr": "Pazar günleri çalışmam de.",
+   "expected": [
+    "Sonntags arbeite ich nicht.",
+    "Am Sonntag arbeite ich nicht."
+   ],
+   "answer": "Sonntags arbeite ich kein.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y42-2",
+   "prompt_tr": "Pazar günleri çalışmam de.",
+   "expected": [
+    "Sonntags arbeite ich nicht.",
+    "Am Sonntag arbeite ich nicht."
+   ],
+   "answer": "Sonntags arbeite ich keine.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d43-1",
+   "prompt_tr": "Bana yardım edebilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir helfen?"
+   ],
+   "answer": "Könnten Sie mir bitte helfen?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d43-2",
+   "prompt_tr": "Bana yardım edebilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir helfen?"
+   ],
+   "answer": "Können Sie mir bitte kurz helfen?",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y43-1",
+   "prompt_tr": "Bana yardım edebilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir helfen?"
+   ],
+   "answer": "Können Sie mich helfen?",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "y43-2",
+   "prompt_tr": "Bana yardım edebilir misiniz diye sor.",
+   "expected": [
+    "Können Sie mir helfen?"
+   ],
+   "answer": "Sie mir helfen können?",
+   "dogru": false,
+   "tur": "fiil_sonda"
+  },
+  {
+   "id": "d44-1",
+   "prompt_tr": "Sınavı geçtim de.",
+   "expected": [
+    "Ich habe die Prüfung bestanden."
+   ],
+   "answer": "Die Prüfung habe ich bestanden.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d44-2",
+   "prompt_tr": "Sınavı geçtim de.",
+   "expected": [
+    "Ich habe die Prüfung bestanden."
+   ],
+   "answer": "Ich hab die Prüfung geschafft.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y44-1",
+   "prompt_tr": "Sınavı geçtim de.",
+   "expected": [
+    "Ich habe die Prüfung bestanden."
+   ],
+   "answer": "Ich bin die Prüfung bestanden.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y44-2",
+   "prompt_tr": "Sınavı geçtim de.",
+   "expected": [
+    "Ich habe die Prüfung bestanden."
+   ],
+   "answer": "Ich habe den Prüfung bestanden.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d45-1",
+   "prompt_tr": "Evde kimse yok de.",
+   "expected": [
+    "Niemand ist zu Hause."
+   ],
+   "answer": "Es ist niemand zu Hause.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d45-2",
+   "prompt_tr": "Evde kimse yok de.",
+   "expected": [
+    "Niemand ist zu Hause."
+   ],
+   "answer": "Keiner ist daheim.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y45-1",
+   "prompt_tr": "Evde kimse yok de.",
+   "expected": [
+    "Niemand ist zu Hause."
+   ],
+   "answer": "Nicht jemand ist zu Hause.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y45-2",
+   "prompt_tr": "Evde kimse yok de.",
+   "expected": [
+    "Niemand ist zu Hause."
+   ],
+   "answer": "Niemand ist nicht zu Hause.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "d46-1",
+   "prompt_tr": "Trende kitap okudum de.",
+   "expected": [
+    "Ich habe im Zug ein Buch gelesen."
+   ],
+   "answer": "Im Zug habe ich ein Buch gelesen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d46-2",
+   "prompt_tr": "Trende kitap okudum de.",
+   "expected": [
+    "Ich habe im Zug ein Buch gelesen."
+   ],
+   "answer": "Ich hab im Zug ein Buch gelesen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y46-1",
+   "prompt_tr": "Trende kitap okudum de.",
+   "expected": [
+    "Ich habe im Zug ein Buch gelesen."
+   ],
+   "answer": "Ich bin im Zug ein Buch gelesen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y46-2",
+   "prompt_tr": "Trende kitap okudum de.",
+   "expected": [
+    "Ich habe im Zug ein Buch gelesen."
+   ],
+   "answer": "Ich habe in den Zug ein Buch gelesen.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d47-1",
+   "prompt_tr": "Henüz bir şey yemedim de.",
+   "expected": [
+    "Ich habe noch nichts gegessen."
+   ],
+   "answer": "Ich habe noch nicht gegessen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d47-2",
+   "prompt_tr": "Henüz bir şey yemedim de.",
+   "expected": [
+    "Ich habe noch nichts gegessen."
+   ],
+   "answer": "Gegessen habe ich noch nichts.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y47-1",
+   "prompt_tr": "Henüz bir şey yemedim de.",
+   "expected": [
+    "Ich habe noch nichts gegessen."
+   ],
+   "answer": "Ich habe noch kein gegessen.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y47-2",
+   "prompt_tr": "Henüz bir şey yemedim de.",
+   "expected": [
+    "Ich habe noch nichts gegessen."
+   ],
+   "answer": "Ich bin noch nichts gegessen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "d48-1",
+   "prompt_tr": "Kahvaltıdan sonra yürüyüşe çıktık de.",
+   "expected": [
+    "Nach dem Frühstück sind wir spazieren gegangen."
+   ],
+   "answer": "Wir sind nach dem Frühstück spazieren gegangen.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d48-2",
+   "prompt_tr": "Kahvaltıdan sonra yürüyüşe çıktık de.",
+   "expected": [
+    "Nach dem Frühstück sind wir spazieren gegangen."
+   ],
+   "answer": "Nach dem Frühstück haben wir einen Spaziergang gemacht.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y48-1",
+   "prompt_tr": "Kahvaltıdan sonra yürüyüşe çıktık de.",
+   "expected": [
+    "Nach dem Frühstück sind wir spazieren gegangen."
+   ],
+   "answer": "Nach dem Frühstück haben wir spazieren gegangen.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "y48-2",
+   "prompt_tr": "Kahvaltıdan sonra yürüyüşe çıktık de.",
+   "expected": [
+    "Nach dem Frühstück sind wir spazieren gegangen."
+   ],
+   "answer": "Nach der Frühstück sind wir spazieren gegangen.",
+   "dogru": false,
+   "tur": "artikel_hal"
+  },
+  {
+   "id": "d49-1",
+   "prompt_tr": "Bu kelimeyi anlamadım de.",
+   "expected": [
+    "Ich habe dieses Wort nicht verstanden."
+   ],
+   "answer": "Dieses Wort habe ich nicht verstanden.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d49-2",
+   "prompt_tr": "Bu kelimeyi anlamadım de.",
+   "expected": [
+    "Ich habe dieses Wort nicht verstanden."
+   ],
+   "answer": "Das Wort habe ich nicht verstanden.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y49-1",
+   "prompt_tr": "Bu kelimeyi anlamadım de.",
+   "expected": [
+    "Ich habe dieses Wort nicht verstanden."
+   ],
+   "answer": "Ich habe dieses Wort kein verstanden.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y49-2",
+   "prompt_tr": "Bu kelimeyi anlamadım de.",
+   "expected": [
+    "Ich habe dieses Wort nicht verstanden."
+   ],
+   "answer": "Ich bin dieses Wort nicht verstanden.",
+   "dogru": false,
+   "tur": "sein_haben"
+  },
+  {
+   "id": "d50-1",
+   "prompt_tr": "Babam emekli, artık çalışmıyor de.",
+   "expected": [
+    "Mein Vater ist Rentner, er arbeitet nicht mehr."
+   ],
+   "answer": "Mein Vater ist in Rente und arbeitet nicht mehr.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "d50-2",
+   "prompt_tr": "Babam emekli, artık çalışmıyor de.",
+   "expected": [
+    "Mein Vater ist Rentner, er arbeitet nicht mehr."
+   ],
+   "answer": "Mein Vater arbeitet nicht mehr, er ist Rentner.",
+   "dogru": true,
+   "tur": "baska_kurulus"
+  },
+  {
+   "id": "y50-1",
+   "prompt_tr": "Babam emekli, artık çalışmıyor de.",
+   "expected": [
+    "Mein Vater ist Rentner, er arbeitet nicht mehr."
+   ],
+   "answer": "Mein Vater ist Rentner, er arbeitet kein mehr.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  },
+  {
+   "id": "y50-2",
+   "prompt_tr": "Babam emekli, artık çalışmıyor de.",
+   "expected": [
+    "Mein Vater ist Rentner, er arbeitet nicht mehr."
+   ],
+   "answer": "Mein Vater ist Rentner, er arbeitet mehr nicht.",
+   "dogru": false,
+   "tur": "olumsuzluk"
+  }
+ ]
+}
