@@ -94,5 +94,15 @@ Dil açısından açık hata kalmadı. Okur geçince ve doğrulayıcı yeni kal�
 ## Yazarın yeniden yazması gereken P0/P1
 Yok. Bütün P1'ler yerinde düzeltildi.
 
+## Okur fark turu (docs/v2/reviews/okur/kurs-u21.md, 5 satır, OD-9.2)
+Yalnız okurun geri çevirdiği beş Türkçe alan değişti. Başka alana dokunulmadı.
+1. `m1:197:s10` why_tr: "**Wenn ich Fieber habe** de, sonra virgülden sonra **gehe ich** gibi devam et." → "**Wenn ich Fieber habe** dedikten hemen sonra **bleibe ich** ya da **gehe ich** gelir." (iki "sonra" tek okumada karışıyordu; kabuldeki bleibe ich da gösteriliyor)
+2. `lx:verschreiben` forms[2].hint_tr: "…**Er hat mir … verschrieben**." → "Bana derken **mir** dersin: **Er hat mir das verschrieben**." (… sembolü çıktı)
+3. `lx:rezeptfrei` mistakes_tr[1]: "İsmin önünde sonu değişir: …" → "İlacın önüne gelince sonu değişir: **ein rezeptfreies Medikament**, **ein rezeptfrei Medikament** değil." ("isim" terimi çıktı)
+4. `lx:rezeptfrei` exp.parcalar[1] (frei): "serbest, burada -siz" → "olmadan" (tek fikir; ek sembolü yok)
+5. `lx:rezeptfrei` forms[2].hint_tr: "İsmin önünde **ein rezeptfreies Medikament** dersin." → "İlacın önüne gelince **ein rezeptfreies Medikament** dersin." ("isim" terimi çıktı)
+
+Denetimler: validate 0 hata · dikiş --gun 197 ihlal 0 · hafta kapısı --hafta 29 öğretilmeden istenen 0 (kesin 0, sınırda 0). Durum: iki dosyada da "draft".
+
 ## Sonuç
 **KAPANDI** (dil incelemesi). Durum alanı yukarıdaki iki nedenle "draft".
