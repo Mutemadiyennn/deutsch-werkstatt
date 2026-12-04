@@ -3,6 +3,7 @@
  * Kartlar öğrenciye soru olarak döner; cevap öğrenciden beklenir. Yanlışta doğrusu öğrencinin cevabıyla yan yana
  * gösterilir, kart turun sonunda başka örnek ve başka türle yeniden gelir ve kişisel bankaya girer (srs.review).
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import { RAF_ONEK } from "../services/kartFoto.ts";
 import { gorevSay } from "../services/gorev.ts";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -35,6 +36,7 @@ const A2_VE_USTU = ["A2", "B1", "B2", "C1", "C2"];
  * takvim gününün yeni kart sınırına takılmaz (M1 günü birimdir). İşaret son cevapta yazılır, ekranın boyanmasına bağlı değil.
  */
 export function Garden({ day }: { day?: number } = {}) {
+  useIcEkran();
   const [tur, setTur] = useState(0);
   return <GardenTur key={tur} day={day} again={() => setTur((x) => x + 1)} />;
 }

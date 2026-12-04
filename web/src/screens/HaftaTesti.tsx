@@ -7,6 +7,7 @@
  *  - Düşük sonuç (< policy `hafta_testi.gecme_orani`; #243 PM finali takip a): "geçtin" denmez; zayıf kalan "yapabiliyorum"
  *    cümleleri listelenir, tek dokunuş o cümlelerin tekrarına götürür (`HaftaTekrarEkrani`, `#/hafta/<H>/tekrar/<g,…>`).
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Drill } from "@dw/shared";
@@ -81,6 +82,7 @@ function SonucKarti({ hafta, son, beceriler }: { hafta: number; son: HaftaSon; b
 
 /** `#/hafta/<H>/sonuc`: son çözümün sonucu (Yol'daki düşük sonuç satırı ve tekrar ekranının geri oku buraya gelir) */
 export function HaftaSonucEkrani({ hafta }: { hafta: number }) {
+  useIcEkran();
   const { index } = useApp();
   const [v, setV] = useState<{ son: HaftaSon; test: HaftaTesti } | null | "yok">(null);
   const [err, setErr] = useState<string | null>(null);
@@ -180,6 +182,7 @@ function KisayolSonucu({ hafta, k }: { hafta: number; k: KisaSonuc }) {
  *    maddeden sürer (`kisayol:konum:<H>`). Hafta gerçekten bitmişse adres normal hafta sonu testini açar.
  */
 export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; kisayol?: boolean }) {
+  useIcEkran();
   const { index, profile } = useApp();
   const [test, setTest] = useState<HaftaTesti | null | "yok" | "kilitli" | "hak-yok">(null);
   /** kısa yol kipi (hafta bitmemiş ve adres #/hafta/H/bil) */
@@ -290,6 +293,7 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
  * gün bitmiş olmak zorunda değil (öğrenci yerini arıyor), yalnız A1 haftaları; geri ok listeye, son düğme seviye raporuna döner.
  */
 export function HaftaTekrarEkrani({ hafta, gunler, seviye = false }: { hafta: number; gunler: number[]; seviye?: boolean }) {
+  useIcEkran();
   const { index, profile } = useApp();
   const [tur, setTur] = useState<{ gun: number; tr: string; d: Drill }[] | null | "bos">(null);
   const [err, setErr] = useState<string | null>(null);

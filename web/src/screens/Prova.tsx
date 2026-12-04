@@ -3,6 +3,7 @@
  * Karşı taraf öğrencinin cevabına göre tepki verir (içerikteki dallar). Sesli cevapta "Duyduğum: …", "Tekrar söyle",
  * "Doğru söyledim" (PM-054.3, D-097). Sonda 1 iyi şey + en fazla 3 düzeltme. Bitiş cihazda `m1:prova:<gün>` olarak kalır.
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import { akisaDonus } from "../services/gezinme.ts";
 import { cumleKaydet } from "../services/kullanim.ts";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -27,6 +28,7 @@ export const provaAnahtari = (day: number) => `m1:prova:${day}`;
 export const provaKonumAnahtari = (day: number) => `konum:prova:${day}`;
 
 export function ProvaEkrani({ day }: { day: number }) {
+  useIcEkran();
   const gunIzi = useGunIzi();
   const { profile } = useApp();
   const [p, setP] = useState<ProvaT | null>(null);
@@ -76,9 +78,9 @@ function Hazirlik({ p, onBasla }: { p: ProvaT; onBasla: () => void }) {
   return (
     <>
       <section class="card stack fade" data-test="prova-hazirlik">
-        <div class="kicker">Durum</div>
+        <div class="kicker etiket">Durum</div>
         <p><Rich text={p.durum_tr} /></p>
-        <p class="small muted">Konuşmada bunları söyleyeceksin. Her birini dinle, yüksek sesle bir kez tekrar et.</p>
+        <p class="yonerge">Konuşmada bunları söyleyeceksin. Her birini dinle, yüksek sesle bir kez tekrar et.</p>
         <ul class="list">{cumleler.map((c, i) => (
           <li class="row" style={{ flexWrap: "nowrap" }} data-test="hazirlik-cumle" data-dinlendi={dinlenen.has(i) ? "1" : "0"}>
             <button class={`iconbtn${dinlenen.has(i) ? " done" : ""}`} aria-label={`Dinle: ${c.de}`} data-test="hazirlik-dinle" onClick={() => void dinle(i)}>

@@ -6,6 +6,7 @@
  *  - Sonuç `m1:sinav:<deneme>:<bölüm>` (son çözüm sayılır). Günün bölümleri bitince gün biter (`m1:gun:<gün>`) ve adım XP'si bir kez.
  *  - Bütün bölümler çözülünce deneme sonucu: toplam ≥ %60 ve konuşma ≥ %60 (PM-087 ek); geçmeyince zayıf bölümler ve yeniden çözme.
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Deneme, DenemeBolum, Drill, Gun } from "@dw/shared";
 import { mesajOlcutleri } from "@dw/shared";
@@ -33,6 +34,7 @@ type Veri = { gun: Gun; deneme: Deneme; sonuclar: Map<string, SinavBolumSonuc> }
 type Asama = { t: "giris" } | { t: "coz"; b: DenemeBolum; i: number } | { t: "puanla"; b: DenemeBolum } | { t: "sonuc"; b: DenemeBolum; s: SinavBolumSonuc };
 
 export function SinavEkrani({ day, bolum }: { day: number; bolum?: string }) {
+  useIcEkran();
   const { index, profile } = useApp();
   const [v, setV] = useState<Veri | "degil" | "hazirlaniyor" | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -145,7 +147,7 @@ export function SinavEkrani({ day, bolum }: { day: number; bolum?: string }) {
     <div class="stack sinav" data-test="sinav-giris" data-gun={day} data-deneme={deneme.id}>
       <ProgressHeader title={baslik} back="#/today" />
       <section class="card stack">
-        <div class="kicker">{deneme.seviye} deneme sınavı · {bolumlerTr(gunun.map((b) => b.id))}</div>
+        <div class="kicker etiket">{deneme.seviye} deneme sınavı · {bolumlerTr(gunun.map((b) => b.id))}</div>
         <h2>{gun.title_tr}</h2>
         <p>{gun.goal_tr}</p>
         <ul class="sinav-kurallar small">

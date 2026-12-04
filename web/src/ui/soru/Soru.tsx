@@ -150,7 +150,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   const anlam = <p style={{ margin: 0 }}><span data-test="intro-tr">{l.tr}</span>{gosterilenCogul(l) && <span class="small muted cogul-satir" data-test="intro-pl"> · Çoğulu: <span lang="de">{isNoun(l) ? "die " : ""}{gosterilenCogul(l)}</span></span>}</p>;
   if (intro) return (
     <div class="stack fade" data-test="garden-intro" data-lex={l.id}>
-      <section class="card stack" ref={kartRef} data-duzen={duzen}><div class="kicker">Yeni kelime</div>
+      <section class="card stack" ref={kartRef} data-duzen={duzen}><div class="kicker etiket">Yeni kelime</div>
         {/* PM 14:05 Berlin madde 1: tanıtımda kelimenin fotoğrafı (sayaçla döner); cümle görseli yalnızca cümlenin yanında */}
         {/* C: tanıtımda görsel 160 px (örnek alanı en uzun örnek kadar yer tuttuğu için en uzun kart yine düğmelere değmeden sığar) */}
         {duzen === "tam" && <Photo q={l.img} sira={q.ex} yer={[`${l.id}#kart`]} alt={l.tr} enCok={FOTO_TANITIM} />}

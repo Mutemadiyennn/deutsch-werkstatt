@@ -194,7 +194,7 @@ export function KalipAdimi({ kalip, ornekler, onBitti }: { kalip: { de: string; 
   const vurgulu = (o: CumleBilgi) => { const v = new Set(o.vurgu ?? []); return o.de.split(/(\s+|[.,!?;:„“"»«]+)/).filter((w) => w !== "").map((w) => (v.has(w) ? <mark class="tanit-vurgu">{w}</mark> : w)); };
   return (
     <section class="stack fade" data-test="akis-kalip">
-      <div class="kicker icerik" style={{ color: "var(--accent)" }}>Yeni kalıp</div>
+      <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Yeni kalıp</div>
       {kalip.map((k) => <div data-test="kalip-cerceve"><div class="de-lg" lang="de">{yuvali(k.de)}</div><p class="small muted" style={{ margin: 0 }}>{k.tr}</p></div>)}
       {ornekler.length > 0 && <section class="card stack" style={{ gap: 6 }} data-test="kalip-ornekler">
         {ornekler.slice(0, 3).map((o) => <div class="row" data-test="kalip-ornek" style={{ flexWrap: "nowrap", gap: 10, alignItems: "center" }}><span class="grow"><b lang="de">{vurgulu(o)}</b><br /><span class="small muted">{o.tr}</span>{o.yeni && <><br /><span class="small" data-test="kalip-yeni"><b lang="de">{o.yeni.sozcuk}</b>: {o.yeni.tr ?? "yeni sözcük"}</span></>}</span><ListenButton text={o.de} small slowToggle={false} /></div>)}
@@ -216,7 +216,7 @@ export function TanitAdimi({ bilgi, kelime, tr, vurgu, isaretli, onBitti }: { bi
   useEffect(() => { void speak(bilgi.de, "de", "normal"); }, [bilgi.de]);
   return (
     <section class="stack fade" data-test="akis-tanit">
-      <div class="kicker icerik" style={{ color: "var(--accent)" }}>Yeni kelime</div>
+      <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Yeni kelime</div>
       <div class="row" style={{ flexWrap: "nowrap", gap: 10, alignItems: "flex-start" }}>
       <div class="de-lg grow" lang="de" style={{ fontSize: "1.7rem" }} data-test="tanit-cumle">
         {parcalar.map((p) => {
