@@ -1122,30 +1122,37 @@ section.card[data-duzen="kare"].stack > * + * { margin-top: 8px; }
    Yalnız iç ekranlarda (Akış, Medya, Prova, Okuma, Bahçe, Sınav, Hafta testi, Seviye tespiti; kök `html.ic-ekran`, bkz. useIcEkran).
    Dört sekme (Bugün, Yol, Köy, Ben) değişmez. Taban 1rem = 17 px (Dynamic Type ve uygulama içi yazı boyutu ölçeği büyütür).
      Almanca hedef cümle 24/800 · yönerge (görevin ne istediği) 17/600, ana metin rengi · Türkçe açıklama ve çeviri 17/400 ·
-     yardımcı bilgi 15/400 · etiket 13/600 (yalnız sayaç, seans, durak).
-   Sınıf kuralları ve satır içi boyutlar `!important` ile ezilir: iç ekranda başka boyut kalmaz (ölçüm: tests/e2e/v2_yazi_olcek.py). */
+     yardımcı bilgi 15/400 · etiket 13/600 (yalnız sayaç ve durak).
+   Sınıf kuralları ve satır içi boyutlar `!important` ile ezilir: gövdede başka boyut kalmaz (ölçüm: tests/e2e/v2_yazi_olcek.py).
+   PM-211 (#361): üst başlık çubuğu (.pbar: başlık, çip) ölçeğin DIŞINDA (`:not(.pbar, .pbar *)`); kelime kartı başlığı (.kk-baslik)
+   24'ten başlar, sığmazsa sığdırma kuralı satır içi boyutla küçültür (alt sınır 17; Soru.tsx), ölçek onu ezmez; artikel sorusunun
+   başlığı (.artikel-baslik: cevabın kendisi, etiket değil) büyük harf kalır. */
 :root {
   --yz-de: 1.41176rem; --yz-yonerge: 1rem; --yz-tr: 1rem; --yz-yardim: 0.88235rem; --yz-etiket: 0.76471rem;
 }
 html.ic-ekran main { font-size: var(--yz-tr); font-weight: 400; }
 /* Türkçe açıklama ve çeviri (17/400): eski küçük/gri metin sınıfları taban boyuta çıkar */
-html.ic-ekran main :is(p, li, span, div, label, small, .small, .muted, .tr2, .fb-tr, .zayif-tr, .wordtap, .bubble, input, textarea, select, summary:not(.ikincil-eylem), .sub) { font-size: var(--yz-tr) !important; }
-html.ic-ekran main :is(p, li, span, div, label, small, .small, .muted, .tr2, .fb-tr, .zayif-tr, .wordtap, .bubble, input, textarea) { font-weight: 400 !important; }
-/* yönerge (17/600, ana metin rengi): görev başlığı (.kicker) ve görevin ne istediğini söyleyen satır (.yonerge); düğmeler, başlık çubuğu,
-   listedeki Almanca satırlar ve vurgu aynı basamakta */
-html.ic-ekran main :is(.kicker, .kicker.icerik, .yonerge, .sinav-yonerge) { font-size: var(--yz-yonerge) !important; font-weight: 600 !important; color: var(--ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
-html.ic-ekran main :is(button, .btn, a.btn, .ikincil-eylem, summary.ikincil-eylem, .pbar h1, h3, h4, b, strong, .de, .chip, .wchip, .opt, .seg button, .linkbtn) { font-size: var(--yz-yonerge) !important; font-weight: 600 !important; }
+html.ic-ekran main :is(p, li, span, div, label, small, .small, .muted, .tr2, .fb-tr, .zayif-tr, .wordtap, .bubble, input, textarea, select, summary:not(.ikincil-eylem), .sub):not(.pbar, .pbar *, .kk-baslik) { font-size: var(--yz-tr) !important; }
+html.ic-ekran main :is(p, li, span, div, label, small, .small, .muted, .tr2, .fb-tr, .zayif-tr, .wordtap, .bubble, input, textarea):not(.pbar, .pbar *, .kk-baslik) { font-weight: 400 !important; }
+/* yönerge (17/600, ana metin rengi): görev başlığı (.kicker) ve görevin ne istediğini söyleyen satır (.yonerge); düğmeler, listedeki
+   Almanca satırlar ve vurgu aynı basamakta */
+html.ic-ekran main :is(.kicker, .kicker.icerik, .yonerge, .sinav-yonerge):not(.pbar, .pbar *) { font-size: var(--yz-yonerge) !important; font-weight: 600 !important; color: var(--ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
+html.ic-ekran main :is(button, .btn, a.btn, .ikincil-eylem, summary.ikincil-eylem, h3, h4, b, strong, .de, .chip, .wchip, .opt, .seg button, .linkbtn):not(.pbar, .pbar *) { font-size: var(--yz-yonerge) !important; font-weight: 600 !important; }
 /* Almanca hedef cümle (24/800) ve ekran içi büyük başlık */
-html.ic-ekran main :is(.de-lg, .de-xl, .ds-de, .ds-dogrusu, h2, .card > h1) { font-size: var(--yz-de) !important; font-weight: 800 !important; line-height: 1.25 !important; overflow-wrap: break-word; }
-html.ic-ekran main :is(.de-lg, .de-xl, .ds-de, .ds-dogrusu, h2) :is(span, b, strong, i, em, .de) { font-size: inherit !important; font-weight: inherit !important; }
+html.ic-ekran main :is(.de-lg, .de-xl, .ds-de, .ds-dogrusu, h2, .card > h1):not(.pbar, .pbar *, .kk-baslik) { font-size: var(--yz-de) !important; font-weight: 800 !important; line-height: 1.25 !important; overflow-wrap: break-word; }
+/* kelime kartı başlığı: aynı basamak ama `!important` yok — sığdırma kuralının satır içi boyutu geçerli (tek satır, hecelenmez) */
+html.ic-ekran main .kk-baslik.kk-baslik { font-size: var(--yz-de); font-weight: 800 !important; line-height: 1.25 !important; }
+html.ic-ekran main :is(.de-lg, .de-xl, .ds-de, .ds-dogrusu, h2) :is(span, b, strong, i, em, .de):not(.pbar *) { font-size: inherit !important; font-weight: inherit !important; }
 /* yardımcı bilgi (15/400) */
-html.ic-ekran main :is(.tiny, .yardim, .tiny *, .yardim *):not(button):not(.btn):not(.ikincil-eylem) { font-size: var(--yz-yardim) !important; font-weight: 400 !important; }
-/* etiket (13/600): sayaç, seans, durak */
+html.ic-ekran main :is(.tiny, .yardim, .tiny *, .yardim *):not(button):not(.btn):not(.ikincil-eylem):not(.pbar, .pbar *) { font-size: var(--yz-yardim) !important; font-weight: 400 !important; }
+/* etiket (13/600): sayaç, durak */
 /* #_ yoktur: :not(#_) etiketi yardımcı (.tiny) kuralının önüne geçirir (etiket çoğu zaman .tiny de taşır) */
-html.ic-ekran main:not(#_) :is(.focuschip, .focuschip *, .pbar .sub, .pbar .sub *, .kicker.etiket, .etiket, .tespit-etiket, .tespit-etiket *, .spd) { font-size: var(--yz-etiket) !important; font-weight: 600 !important; }
-html.ic-ekran main:not(#_) .kicker.etiket { color: var(--muted) !important; text-transform: uppercase !important; letter-spacing: 0.06em !important; }
+html.ic-ekran main:not(#_) :is(.kicker.etiket, .etiket, .tespit-etiket, .tespit-etiket *, .spd):not(.pbar, .pbar *) { font-size: var(--yz-etiket) !important; font-weight: 600 !important; }
+html.ic-ekran main:not(#_) .kicker.etiket:not(.pbar *) { color: var(--muted) !important; text-transform: uppercase !important; letter-spacing: 0.06em !important; }
+/* artikel sorusunun başlığı ("DER, DIE, DAS: HANGİSİ?") cevabın kendisidir: büyük harf kalır (Almanca kısım lang="de": "DIE") */
+html.ic-ekran main:not(#_) .kicker.artikel-baslik { text-transform: uppercase !important; }
 /* okuma metnindeki dokunulabilir sözcük düğme olsa da metindir: Türkçe/okuma basamağı (17/400) */
-html.ic-ekran main .wordtap.wordtap { font-size: var(--yz-tr) !important; font-weight: 400 !important; }
+html.ic-ekran main .wordtap.wordtap:not(.pbar *) { font-size: var(--yz-tr) !important; font-weight: 400 !important; }
 /* PM-209 Kod-2 mikrofon: dinlerken duyulan metin ve "Sil, baştan söyle" (geniş düğmenin altında, akışta; hiçbir şeyi örtmez) */
 .mic-canli { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .mic-canli-metin { margin: 0; min-height: 1.6em; max-width: 100%; text-align: center; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }

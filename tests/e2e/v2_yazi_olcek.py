@@ -1,6 +1,6 @@
 """
 PM-209 Kod-2: iç ekranlarda yazı ölçeği. 8 iç ekranda (Akış, Medya, Prova, Okuma, Bahçe, Sınav, Hafta testi, Seviye tespiti)
-ekrandaki metin düğümlerinin boyutu ve kalınlığı ölçülür; yalnız 5 basamak bulunmalı:
+gövdedeki metin düğümlerinin boyutu ve kalınlığı ölçülür (başlık çubuğu ve sığdırılan uzun sözcük sayım dışı, PM-211); yalnız 5 basamak bulunmalı:
   Almanca hedef cümle 24/800 · yönerge 17/600 · Türkçe açıklama 17/400 · yardımcı bilgi 15/400 · etiket 13/600.
 Ek: yönerge (.yonerge) ≥ 17 px ve ana metin rengi; yatay taşma yok (390 ve 430 px, açık + koyu).
   python3 tests/e2e/v2_yazi_olcek.py [--browser webkit] [--out DIR] [--olc]   # --olc: yalnız ölç, denetleme (önce/sonra karşılaştırması)
@@ -25,6 +25,8 @@ OLC = r"""() => {
     const t = n.textContent.replace(/\s+/g, ' ').trim();
     if (!/[\p{L}\p{N}]/u.test(t)) continue;
     const e = n.parentElement; if (!e || e.closest('.sr-only, svg, script, style, template, .tabbar, [aria-hidden=true]')) continue;
+    // PM-211 (#361): sayım dışı — üst başlık çubuğu (.pbar, ölçeğin dışında) ve sığdırma kuralının küçülttüğü uzun sözcük (satır içi boyutlu .kk-baslik)
+    if (e.closest('.pbar, .kk-baslik[style*="font-size"]')) continue;
     const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
     const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.opacity === '0') continue;
     const k = `${Math.round(parseFloat(cs.fontSize))}/${cs.fontWeight}`;
