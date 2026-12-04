@@ -59,12 +59,8 @@
    ],
    "kaliplar": [
     {
-     "de": "Ich habe Kopfschmerzen. – Ich habe Halsschmerzen. – Ich habe Grippe.",
-     "tr": "Başım ağrıyor. – Boğazım ağrıyor. – Grip oldum."
-    },
-    {
-     "de": "Haben Sie Kopfschmerzen? – Hast du Halsschmerzen? – Hat er Grippe?",
-     "tr": "Başınız ağrıyor mu? – Boğazın ağrıyor mu? – O grip mi?"
+     "de": "Ich habe Kopfschmerzen. – Ich habe Halsschmerzen. – Ich glaube, ich habe Grippe.",
+     "tr": "Başım ağrıyor. – Boğazım ağrıyor. – Galiba grip oldum."
     },
     {
      "de": "eine Tablette gegen Kopfschmerzen – ein Tee gegen Halsschmerzen",
@@ -77,14 +73,6 @@
     {
      "de": "Ich ruhe mich aus. – Ruhen Sie sich aus! – Ich muss mich ausruhen.",
      "tr": "Dinleniyorum. – Dinlenin! – Dinlenmem lazım."
-    },
-    {
-     "de": "Ich glaube, ich habe Grippe. – Ich bleibe zu Hause. – Ich bleibe im Bett.",
-     "tr": "Galiba grip oldum. – Evde kalıyorum. – Yatakta kalıyorum."
-    },
-    {
-     "de": "zu Hause – nach Hause – im Bett",
-     "tr": "evde – eve – yatakta"
     }
    ],
    "gorev_cumleleri": [
@@ -262,14 +250,6 @@
      "tr": "Hasta olunca önce doktora giderim. – Önce doktora giderim, hasta olunca."
     },
     {
-     "de": "Wenn ich Grippe habe, bleibe ich zu Hause. – Wenn ich Fieber habe, bleibe ich im Bett.",
-     "tr": "Grip olunca evde kalırım. – Ateşim olunca yatakta kalırım."
-    },
-    {
-     "de": "das Medikament – die Medikamente – ein Medikament gegen Grippe",
-     "tr": "ilaç – ilaçlar – grip için bir ilaç"
-    },
-    {
      "de": "Ich hole das Medikament ab. – Ich hole es in der Apotheke ab. – Ich muss das Medikament abholen.",
      "tr": "İlacı gidip alıyorum. – Onu eczaneden alıyorum. – İlacı gidip almam lazım."
     }
@@ -289,11 +269,12 @@
     {
      "kart": "lx:zuerst",
      "de": "Wenn ich krank bin, rufe ich zuerst den Chef an.",
-     "tr": "Hasta olunca önce şefi ararım.",
+     "tr": "Hasta olunca önce şefimi ararım.",
      "accepted": [
       "Wenn ich krank bin, rufe ich zuerst den Chef an.",
       "Ich rufe zuerst den Chef an, wenn ich krank bin.",
-      "Wenn ich krank bin, dann rufe ich zuerst den Chef an."
+      "Wenn ich krank bin, dann rufe ich zuerst den Chef an.",
+      "Wenn ich krank bin, rufe ich zuerst meinen Chef an."
      ]
     },
     {
@@ -440,10 +421,6 @@
      "tr": "Doktor bana bir ilaç yazıyor. – Doktor bana bir ilaç yazdı."
     },
     {
-     "de": "Was hat Ihnen der Arzt verschrieben? – Der Arzt verschreibt Ihnen etwas.",
-     "tr": "Doktor size ne yazdı? – Doktor size bir şey yazıyor."
-    },
-    {
      "de": "Das ist rezeptfrei. – Ist das rezeptfrei? – Nein, Sie brauchen ein Rezept.",
      "tr": "Bu reçetesiz. – Bu reçetesiz mi? – Hayır, reçete lazım."
     },
@@ -465,7 +442,8 @@
      "accepted": [
       "Der Arzt hat mir ein Medikament verschrieben.",
       "Mein Arzt hat mir ein Medikament verschrieben.",
-      "Der Hausarzt hat mir ein Medikament verschrieben."
+      "Der Hausarzt hat mir ein Medikament verschrieben.",
+      "Die Ärztin hat mir ein Medikament verschrieben."
      ]
     },
     {
@@ -475,7 +453,9 @@
      "accepted": [
       "Wenn der Arzt etwas verschreibt, gehe ich zur Apotheke.",
       "Ich gehe zur Apotheke, wenn der Arzt etwas verschreibt.",
-      "Wenn der Arzt etwas verschreibt, dann gehe ich zur Apotheke."
+      "Wenn der Arzt etwas verschreibt, dann gehe ich zur Apotheke.",
+      "Wenn der Arzt etwas verschreibt, gehe ich in die Apotheke.",
+      "Wenn die Ärztin etwas verschreibt, gehe ich zur Apotheke."
      ]
     },
     {
@@ -520,7 +500,7 @@
     }
    ],
    "sahne": {
-    "ortam_tr": "Ertesi sabah. Derya işe geri geldi.",
+    "ortam_tr": "Birkaç gün sonra. Derya işe geri geldi.",
     "satirlar": [
      {
       "r": "ch:aksoy",
@@ -572,10 +552,6 @@
     {
      "de": "Wenn Sie Nebenwirkungen haben, rufen Sie bitte an.",
      "tr": "Yan etki olursa lütfen arayın."
-    },
-    {
-     "de": "Ich frage in der Apotheke. – Fragen Sie in der Apotheke. – Mache ich.",
-     "tr": "Eczanede soruyorum. – Eczanede sorun. – Tamam, yaparım."
     }
    ],
    "dersten_sonra": true,
@@ -770,14 +746,14 @@
     "speaker": "ch:wimmer",
     "sahne_tr": "Büro. Wimmer Bey.",
     "de": "Also, Frau Aksoy: Rufen Sie bitte heute noch die Praxis an.",
-    "tr": "Evet Derya Hanım, lütfen bugün muayenehaneyi arayın."
+    "tr": "Peki Derya Hanım, lütfen muayenehaneyi bugün içinde arayın."
    },
    {
     "id": "s14",
     "speaker": "ch:wimmer",
     "sahne_tr": "Büro. Wimmer Bey.",
     "de": "Und wenn Sie eine Krankschreibung bekommen, sagen Sie mir kurz Bescheid.",
-    "tr": "Rapor alırsanız bana kısaca haber verin."
+    "tr": "Rapor alırsanız bana bir haber verin."
    },
    {
     "id": "s15",
@@ -1115,11 +1091,11 @@
     "ayrinti": [
      {
       "kind": "detail",
-      "q_tr": "Derya bugün kimi aramalı?",
+      "q_tr": "Derya bugün nereyi aramalı?",
       "opts": [
-       "Doktorun muayenehanesini",
+       "Muayenehaneyi",
        "Eczaneyi",
-       "Wimmer Bey'i"
+       "Firmayı"
       ],
       "ans": 0,
       "kanit": [
@@ -1257,8 +1233,8 @@
     },
     {
      "id": "c2",
-     "de": "Derya sagt, Sie sind krank. Das tut mir leid.",
-     "tr": "Derya hasta olduğunuzu söylüyor. Çok üzüldüm."
+     "de": "Frau Aksoy sagt, Sie sind krank. Das tut mir leid.",
+     "tr": "Derya Hanım hasta olduğunuzu söylüyor. Çok üzüldüm."
     },
     {
      "id": "c3",
@@ -1901,7 +1877,7 @@
       "accepted": [
        "Wenn der Arzt verschreibt etwas, hole ich es ab.",
        "Wenn der Arzt verschreibt ein Medikament, hole ich es ab.",
-       "Wenn ich bekomme ein Rezept, gehe ich in die Apotheke."
+       "Wenn der Arzt verschreibt mir etwas, hole ich es ab."
       ],
       "sonraki": "n5",
       "uygun": false,
@@ -1984,7 +1960,7 @@
   "tur": "yazma",
   "title_tr": "Wimmer Bey'e mesaj",
   "yazma": {
-   "gorev_tr": "Hastasın. Wimmer Bey'e dört beş cümlelik bir mesaj yaz. Yarın önce doktora, sonra eczaneye gittiğini söyle.",
+   "gorev_tr": "Hastasın. Wimmer Bey'e dört beş cümlelik bir mesaj yaz. Yarın önce doktora, sonra eczaneye gideceğini söyle.",
    "ornek_de": "Guten Morgen, Herr Wimmer. Ich bin leider krank und habe Fieber. Morgen gehe ich zuerst zum Arzt, dann in die Apotheke. Wenn ich eine Krankschreibung bekomme, sage ich Ihnen Bescheid. Heute muss ich mich zu Hause ausruhen.",
    "zorunlu": [
     "zuerst",
@@ -2012,7 +1988,14 @@
     "Heute ruhe ich mich ___ aus.",
     "Ich ruhe mich ___ aus.",
     "Ich rufe Sie ___ an.",
-    "Ich kann ___ nicht kommen."
+    "Ich kann ___ nicht kommen.",
+    "Ich bin krank.",
+    "Ich gehe zuerst ___, dann ___.",
+    "Morgen gehe ich zuerst ___, dann ___.",
+    "Morgen gehe ich zuerst ___, danach ___.",
+    "Dann gehe ich ___.",
+    "Ich sage Ihnen Bescheid.",
+    "Viele Grüße."
    ],
    "kontrol_tr": [
     "Önce doktora gittiğini **zuerst** ile yazdın mı?",
@@ -2122,7 +2105,10 @@
     "accepted": [
      "Zuerst gehe ich zum Arzt, dann in die Apotheke.",
      "Ich gehe zuerst zum Arzt, dann in die Apotheke.",
-     "Zuerst gehe ich zum Arzt und danach in die Apotheke."
+     "Zuerst gehe ich zum Arzt und danach in die Apotheke.",
+     "Zuerst gehe ich zum Arzt, danach in die Apotheke.",
+     "Zuerst gehe ich zum Arzt und dann in die Apotheke.",
+     "Zuerst gehe ich zum Arzt, dann zur Apotheke."
     ],
     "why_tr": "**Zuerst** başta ise hemen **gehe** gelir."
    },
@@ -2157,7 +2143,8 @@
     "accepted": [
      "Der Arzt hat mir ein Medikament verschrieben.",
      "Mein Arzt hat mir ein Medikament verschrieben.",
-     "Der Hausarzt hat mir ein Medikament verschrieben."
+     "Der Hausarzt hat mir ein Medikament verschrieben.",
+     "Die Ärztin hat mir ein Medikament verschrieben."
     ],
     "why_tr": "Geçmişte **hat verschrieben** dersin. Başına **ge** gelmez."
    },
