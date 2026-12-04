@@ -1,0 +1,363 @@
+{
+ "batch": "a2-k21",
+ "review": {
+  "status": "draft"
+ },
+ "items": [
+  {
+   "id": "lx:verschreiben",
+   "de": "verschreiben",
+   "tr": "(ilaç) yazmak, reçete etmek",
+   "pos": "verb",
+   "verb": {
+    "praesens3": "verschreibt",
+    "perfekt": "hat verschrieben",
+    "aux": "haben",
+    "case": [
+     "dat",
+     "akk"
+    ]
+   },
+   "img": "doctor writing prescription",
+   "collocations": [
+    {
+     "de": "ein Medikament verschreiben",
+     "tr": "ilaç yazmak"
+    },
+    {
+     "de": "jemandem Tabletten verschreiben",
+     "tr": "birine hap yazmak"
+    },
+    {
+     "de": "etwas gegen Husten verschreiben",
+     "tr": "öksürük için bir şey yazmak"
+    },
+    {
+     "de": "vom Arzt verschrieben",
+     "tr": "doktorun yazdığı"
+    }
+   ],
+   "patterns": [
+    "pt:perfekt-haben",
+    "pt:wenn",
+    "pt:koennten-sie"
+   ],
+   "register": "neutral",
+   "related": [
+    "lx:Medikament",
+    "lx:Rezept",
+    "lx:Arzt",
+    "lx:Tablette",
+    "lx:rezeptfrei"
+   ],
+   "mistakes_tr": [
+    "İlaç yazmak derken **ein Medikament schreiben** yanlış. Doğrusu **ein Medikament verschreiben**.",
+    "Geçmişte **ge-** eklenmez: **hat verschrieben**, **hat geverschrieben** değil.",
+    "Bana yazdı derken **mir** gelir: **Er hat mir Tabletten verschrieben**, **mich** değil.",
+    "**sich verschreiben** başka anlamdır: yazarken yanlış yazmak."
+   ],
+   "examples": [
+    {
+     "id": "lx:verschreiben:1",
+     "de": "Der Arzt hat mir ein Medikament gegen Grippe verschrieben.",
+     "tr": "Doktor bana grip için bir ilaç yazdı.",
+     "layer": "hd",
+     "img": "doctor giving prescription to patient"
+    },
+    {
+     "id": "lx:verschreiben:2",
+     "de": "Wenn der Arzt Ihnen etwas verschreibt, holen Sie es in der Apotheke ab.",
+     "tr": "Doktor size bir şey yazarsa, onu eczaneden alın.",
+     "layer": "hd",
+     "img": "pharmacy counter"
+    },
+    {
+     "id": "lx:verschreiben:3",
+     "de": "Die Tabletten hat mir mein Hausarzt verschrieben, die helfen echt gut.",
+     "tr": "Bu hapları aile hekimim yazdı, gerçekten çok iyi geliyor.",
+     "layer": "alltag",
+     "img": "pills on table"
+    },
+    {
+     "id": "lx:verschreiben:4",
+     "de": "– Könnten Sie mir etwas gegen Halsschmerzen verschreiben? – Ja, ich schreibe Ihnen ein Rezept.",
+     "tr": "– Bana boğaz ağrısı için bir şey yazabilir misiniz? – Evet, size bir reçete yazıyorum.",
+     "layer": "hd",
+     "dialog": true,
+     "img": "patient talking to doctor"
+    },
+    {
+     "id": "lx:verschreiben:5",
+     "de": "– Und, was hat der Arzt gesagt? – Grippe. Er hat mir was verschrieben, und ich soll mich ausruhen.",
+     "tr": "– Eee, doktor ne dedi? – Grip. Bana bir şey yazdı, bir de dinlenmem gerekiyor.",
+     "layer": "alltag",
+     "dialog": true,
+     "img": "colleagues talking office"
+    }
+   ],
+   "level": "A2",
+   "tier": "K1",
+   "domains": [
+    "arzt"
+   ],
+   "exp": {
+    "anlam_tr": "**verschreiben** doktorun sana ilaç yazmasıdır.",
+    "ne_zaman_tr": "Doktorda, eczanede ya da ilacını anlatırken.",
+    "parcalar": [],
+    "ipucu_tr": "Geçmişte **ge-** yok: **Der Arzt hat mir das verschrieben**."
+   },
+   "forms": [
+    {
+     "de": "Der Arzt hat mir ein Medikament ___.",
+     "answer": "verschrieben",
+     "tr": "Doktor bana bir ilaç yazdı.",
+     "hint_tr": "Geçmişte **hat verschrieben** olur, **ge-** yok."
+    },
+    {
+     "de": "Die Ärztin ___ mir Tabletten gegen Husten.",
+     "answer": "verschreibt",
+     "tr": "Doktor bana öksürük için hap yazıyor.",
+     "hint_tr": "O yazıyor derken **sie verschreibt** denir."
+    },
+    {
+     "de": "Der Arzt hat ___ ein Medikament verschrieben.",
+     "answer": "mir",
+     "tr": "Doktor bana bir ilaç yazdı.",
+     "hint_tr": "Bana derken **mir** dersin: **Er hat mir … verschrieben**."
+    }
+   ]
+  },
+  {
+   "id": "lx:rezeptfrei",
+   "de": "rezeptfrei",
+   "tr": "reçetesiz (alınabilen)",
+   "pos": "adj",
+   "collocations": [
+    {
+     "de": "rezeptfreie Medikamente",
+     "tr": "reçetesiz ilaçlar"
+    },
+    {
+     "de": "rezeptfrei in der Apotheke",
+     "tr": "eczanede reçetesiz"
+    },
+    {
+     "de": "Das gibt es rezeptfrei.",
+     "tr": "Bu reçetesiz alınabiliyor."
+    },
+    {
+     "de": "Ist das rezeptfrei?",
+     "tr": "Bu reçetesiz mi?"
+    }
+   ],
+   "patterns": [
+    "pt:es-gibt",
+    "pt:ja-nein-frage",
+    "pt:wenn"
+   ],
+   "register": "neutral",
+   "related": [
+    "lx:Rezept",
+    "lx:Medikament",
+    "lx:Apotheke",
+    "lx:verschreiben"
+   ],
+   "mistakes_tr": [
+    "**rezeptfrei** bedava demek değil. Reçete olmadan alınabilen demek.",
+    "İsmin önünde sonu değişir: **ein rezeptfreies Medikament**, **ein rezeptfrei Medikament** değil."
+   ],
+   "examples": [
+    {
+     "id": "lx:rezeptfrei:1",
+     "de": "Diese Tabletten gegen Kopfschmerzen sind rezeptfrei.",
+     "tr": "Bu baş ağrısı hapları reçetesiz.",
+     "layer": "hd"
+    },
+    {
+     "id": "lx:rezeptfrei:2",
+     "de": "Wenn Sie nur Halsschmerzen haben, gibt es in der Apotheke auch rezeptfreie Medikamente.",
+     "tr": "Sadece boğaz ağrınız varsa, eczanede reçetesiz ilaçlar da var.",
+     "layer": "hd"
+    },
+    {
+     "id": "lx:rezeptfrei:3",
+     "de": "Ach, das gibt's doch rezeptfrei, da musst du nicht zum Arzt.",
+     "tr": "Aa, o zaten reçetesiz satılıyor, doktora gitmene gerek yok.",
+     "layer": "alltag"
+    },
+    {
+     "id": "lx:rezeptfrei:4",
+     "de": "– Ist das Medikament rezeptfrei? – Nein, dafür brauchen Sie ein Rezept vom Arzt.",
+     "tr": "– Bu ilaç reçetesiz mi? – Hayır, bunun için doktordan reçete gerekiyor.",
+     "layer": "hd",
+     "dialog": true
+    },
+    {
+     "id": "lx:rezeptfrei:5",
+     "de": "– Hast du was gegen Kopfschmerzen? – Ja, hier. Die sind rezeptfrei, die nehm ich auch immer.",
+     "tr": "– Baş ağrısına bir şeyin var mı? – Evet, al. Bunlar reçetesiz, ben de hep bunları alıyorum.",
+     "layer": "alltag",
+     "dialog": true
+    }
+   ],
+   "level": "A2",
+   "tier": "K1",
+   "domains": [
+    "arzt",
+    "einkaufen"
+   ],
+   "exp": {
+    "anlam_tr": "**rezeptfrei** bir ilacı reçete olmadan alabilirsin.",
+    "ne_zaman_tr": "Eczanede ilaç sorarken ya da almadan önce.",
+    "parcalar": [
+     {
+      "de": "das Rezept",
+      "tr": "reçete"
+     },
+     {
+      "de": "frei",
+      "tr": "serbest"
+     }
+    ],
+    "ipucu_tr": "Kısaca **ohne Rezept** de diyebilirsin."
+   },
+   "forms": [
+    {
+     "de": "Diese Tabletten gegen Kopfschmerzen sind ___.",
+     "answer": "rezeptfrei",
+     "tr": "Bu baş ağrısı hapları reçetesiz.",
+     "hint_tr": "Reçetesiz **rezeptfrei** olur."
+    },
+    {
+     "de": "Ist das Medikament ___? – Nein, dafür brauchen Sie ein Rezept.",
+     "answer": "rezeptfrei",
+     "tr": "Bu ilaç reçetesiz mi? – Hayır, bunun için reçete gerekiyor.",
+     "hint_tr": "Reçetesiz **rezeptfrei** olur."
+    },
+    {
+     "de": "Das ist ein ___ Medikament.",
+     "answer": "rezeptfreies",
+     "tr": "Bu reçetesiz bir ilaç.",
+     "hint_tr": "İsmin önünde **ein rezeptfreies Medikament** dersin."
+    }
+   ]
+  },
+  {
+   "id": "lx:Grippe",
+   "de": "Grippe",
+   "tr": "grip",
+   "pos": "noun",
+   "art": "die",
+   "pl": "Grippen",
+   "img": "sick man in bed flu",
+   "collocations": [
+    {
+     "de": "Grippe haben",
+     "tr": "grip olmak"
+    },
+    {
+     "de": "mit Grippe im Bett liegen",
+     "tr": "gripten yatmak"
+    },
+    {
+     "de": "eine Grippe bekommen",
+     "tr": "gribe yakalanmak"
+    },
+    {
+     "de": "ein Medikament gegen Grippe",
+     "tr": "grip ilacı"
+    }
+   ],
+   "patterns": [
+    "pt:ich-habe",
+    "pt:wenn",
+    "pt:seit"
+   ],
+   "register": "neutral",
+   "related": [
+    "lx:Erkältung",
+    "lx:Fieber",
+    "lx:Husten",
+    "lx:krank",
+    "lx:Medikament",
+    "lx:sich_ausruhen"
+   ],
+   "mistakes_tr": [
+    "Grip oldum derken **Ich bin Grippe** yanlış. Doğrusu **Ich habe Grippe**.",
+    "Hafif soğuk algınlığı **die Erkältung** olur. **Grippe** ateşli, ağır bir hastalıktır."
+   ],
+   "examples": [
+    {
+     "id": "lx:Grippe:1",
+     "de": "Wenn Sie Grippe haben, bleiben Sie bitte zu Hause.",
+     "tr": "Grip olduysanız lütfen evde kalın.",
+     "layer": "hd",
+     "img": "sick woman at home on sofa"
+    },
+    {
+     "id": "lx:Grippe:2",
+     "de": "Mein Kollege hat Grippe, er liegt seit Montag im Bett.",
+     "tr": "İş arkadaşım grip, pazartesiden beri yatıyor.",
+     "layer": "hd",
+     "img": "sick man in bed"
+    },
+    {
+     "id": "lx:Grippe:3",
+     "de": "Ich glaub, ich hab 'ne Grippe, mir tut alles weh.",
+     "tr": "Galiba grip oldum, her yerim ağrıyor.",
+     "layer": "alltag",
+     "img": "tired sick person blanket"
+    },
+    {
+     "id": "lx:Grippe:4",
+     "de": "– Ich habe Grippe und kann heute leider nicht kommen. – Kein Problem. Ruhen Sie sich aus!",
+     "tr": "– Grip oldum, bugün maalesef gelemiyorum. – Sorun değil. Dinlenin!",
+     "layer": "hd",
+     "dialog": true,
+     "img": "man on phone sick in bed"
+    },
+    {
+     "id": "lx:Grippe:5",
+     "de": "– Was machst du, wenn du Grippe hast? – Zuerst geh ich zum Arzt, dann bleib ich im Bett.",
+     "tr": "– Grip olunca ne yapıyorsun? – Önce doktora gidiyorum, sonra yatakta kalıyorum.",
+     "layer": "alltag",
+     "dialog": true,
+     "img": "colleagues talking break room"
+    }
+   ],
+   "level": "A2",
+   "tier": "K1",
+   "freqRank": 4832,
+   "domains": [
+    "arzt",
+    "arbeit"
+   ],
+   "exp": {
+    "anlam_tr": "**die Grippe** yüksek ateşle gelen ağır bir hastalıktır, yani grip.",
+    "ne_zaman_tr": "Hastalığını işte, doktorda ya da eczanede anlatırken.",
+    "parcalar": [],
+    "ipucu_tr": "Hafif soğuk algınlığı için **die Erkältung** dersin."
+   },
+   "forms": [
+    {
+     "de": "Mein Kollege hat ___, er liegt seit Montag im Bett.",
+     "answer": "Grippe",
+     "tr": "İş arkadaşım grip, pazartesiden beri yatıyor.",
+     "hint_tr": "Grip **die Grippe** olur."
+    },
+    {
+     "de": "Ich ___ Grippe und kann heute nicht kommen.",
+     "answer": "habe",
+     "tr": "Grip oldum, bugün gelemiyorum.",
+     "hint_tr": "Grip olmak **Grippe haben** olur, **sein** değil."
+    },
+    {
+     "de": "Wenn Sie ___ haben, bleiben Sie bitte zu Hause.",
+     "answer": "Grippe",
+     "tr": "Grip olduysanız lütfen evde kalın.",
+     "hint_tr": "Grip **die Grippe** olur."
+    }
+   ]
+  }
+ ]
+}
