@@ -3,11 +3,19 @@
  * app/legacy.html: ntok, lev, scoreHeard). Davranış v1 ile aynı; testler grading.test.ts'te.
  */
 const NUM = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig"];
-export function numWord(n: number): string {
+/**
+ * Sayının yazıyla okunuşu: 0–9999 (hundert, tausend; sonda 1 "eins": hunderteins). `yil` verilirse 1100–1999 yıl okunuşu
+ * (1990 → neunzehnhundertneunzig); 2000 ve sonrası yıl da düz okunur (zweitausendzwanzig). 9999'dan büyükse rakam kalır.
+ */
+export function numWord(n: number, yil = false): string {
   if (n <= 20) return NUM[n]!;
   const t = ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"];
   if (n < 100) { const e = n % 10, z = Math.floor(n / 10); return e ? (e === 1 ? "ein" : NUM[e]) + "und" + t[z] : t[z]!; }
-  return String(n);
+  if (n > 9999 || !Number.isInteger(n)) return String(n);
+  const kalan = (r: number) => (r === 0 ? "" : r === 1 ? "eins" : numWord(r));
+  if (yil && n >= 1100 && n <= 1999 && n % 1000 >= 100) return numWord(Math.floor(n / 100)) + "hundert" + kalan(n % 100);
+  const bin = Math.floor(n / 1000), yuz = Math.floor((n % 1000) / 100), r = n % 100;
+  return (bin ? (bin === 1 ? "" : NUM[bin]) + "tausend" : "") + (yuz ? (yuz === 1 ? "" : NUM[yuz]) + "hundert" : "") + kalan(r);
 }
 
 /** Büyük/küçük harf, noktalama, ümlaut yazımı (ae/oe/ue), ß ve "äh/ähm" farkı yok sayılır; 1–99 arası rakamlar yazıyla eşlenir */
@@ -33,7 +41,8 @@ export function core(s: string): string {
 }
 
 const ntok = (s: string) =>
-  String(s || "").toLowerCase().replace(/\d+/g, (d) => " " + numWord(Number(d)) + " ").replace(/ß/g, "ss").replace(/[^a-zäöü\s-]/g, " ").replace(/-/g, " ").split(/\s+/).filter(Boolean);
+  // 1100–1999 konuşmada çoğunlukla yıldır (1990 → neunzehnhundertneunzig)
+  String(s || "").toLowerCase().replace(/\d+/g, (d) => " " + numWord(Number(d), Number(d) >= 1100 && Number(d) <= 1999) + " ").replace(/ß/g, "ss").replace(/[^a-zäöü\s-]/g, " ").replace(/-/g, " ").split(/\s+/).filter(Boolean);
 
 export function lev(a: string, b: string): number {
   const m = a.length, n = b.length;

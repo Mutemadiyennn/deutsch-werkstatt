@@ -1,0 +1,23 @@
+name: v2 — Yapay zekâ doğruluk ölçümü (elle)
+# PM-208 Kod-1 kabul 4–6: 200 öğrenci cevabıyla equiv_check doğruluğu ve süresi (worker/scripts/dogruluk-olcum.mjs --yerel).
+# Yalnız elle başlatılır (Actions → bu iş → Run workflow). GEMINI_KEY şifreli secret'tan gelir, günlüğe yazılmaz.
+# ~200 istek, istekler arası 4,5 sn: ~15 dk; ücretsiz katmanın günlük payından yer.
+on:
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: dogruluk-olcum, cancel-in-progress: false }
+jobs:
+  olcum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Ölçüm
+        env:
+          GEMINI_KEY: ${{ secrets.GEMINI_KEY }}
+        run: |
+          if [ -z "$GEMINI_KEY" ]; then echo "GEMINI_KEY secret'ı tanımlı değil" | tee -a "$GITHUB_STEP_SUMMARY"; exit 1; fi
+          node worker/scripts/dogruluk-olcum.mjs --yerel

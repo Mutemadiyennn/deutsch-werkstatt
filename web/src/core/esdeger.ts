@@ -24,12 +24,76 @@ for (let n = 1; n <= 31; n++) {
   SIRA.set(k, n);
 }
 SIRA.set("siebent", 7); SIRA.set("zwot", 2);
+
+/**
+ * Normalleştirilmiş tek sözcük sayı → değer, 0–999999: hundert/tausend birleşikleri (einhundertzwanzig, hundertzwanzig,
+ * tausendundeins) ve yıl okunuşu (neunzehnhundertneunzig = 1990). Sayı değilse undefined.
+ */
+export function sayiCoz(w: string): number | undefined {
+  if (!w || /[^a-z]/.test(w)) return undefined;
+  const kucuk = SAYI.get(w) ?? (w === "eins" ? 1 : undefined);
+  if (kucuk !== undefined) return kucuk;
+  const bin = /^(.*?)tausend(?:und)?(.*)$/.exec(w);
+  if (bin) {
+    const sol = bin[1] === "" || bin[1] === "ein" ? 1 : sayiCoz(bin[1]!);
+    const sag = bin[2] === "" ? 0 : sayiCoz(bin[2]!);
+    return sol !== undefined && sol >= 1 && sol <= 999 && sag !== undefined && sag <= 999 ? sol * 1000 + sag : undefined;
+  }
+  const yuz = /^(.*?)hundert(?:und)?(.*)$/.exec(w);
+  if (yuz) {
+    // sol: 1–9 (zweihundert) ya da yıl okunuşunda 11–99 (neunzehnhundert)
+    const sol = yuz[1] === "" || yuz[1] === "ein" ? 1 : SAYI.get(yuz[1]!);
+    const sag = yuz[2] === "" ? 0 : yuz[2] === "eins" ? 1 : SAYI.get(yuz[2]!);
+    return sol !== undefined && sol >= 1 && sol !== 10 && sag !== undefined ? sol * 100 + sag : undefined;
+  }
+  return undefined;
+}
+/** Para birimi sözcükleri (norm sonrası) */
+const PARA = new Set(["euro", "eur"]);
+/**
+ * Para jetonu: "zeur<sent>" (3,70 € = zeur370). Rakamla yazılmış tutarda 1 €'nun hâli bilinmez: "r" eki (ein/einen Euro
+ * ikisiyle de eşleşir); yazıyla "einen Euro" "n" eki alır ("ein Euro" ≠ "einen Euro").
+ */
+const paraJeton = (sent: number, ek = "") => `zeur${sent}${ek}`;
 const SIRA_EK = /^(.+?)(e|en|er|es|em)$/;
 const saatYaz = (h: number, mm: number) => `${norm(numWord(h))} uhr${mm ? " " + norm(numWord(mm)) : ""}`;
 
 /** Ham metindeki rakamlı saat ve tarih biçimleri (norm'dan önce: norm rakamı yazıya çevirir, noktayı siler) */
 function hamKanon(s: string): string {
   let t = String(s || "");
+  // binlik ayracı: 1.000, 12.500 (tarih 3.10. ve saat 9.30 en çok iki hane; üç hane ancak binlik)
+  t = t.replace(/(?<![\d.,:])(\d{1,3})((?:\.\d{3})+)(?![\d.,:]|\.\d)/g, (_m, a: string, b: string) => a + b.replace(/\./g, ""));
+  // para: 3,70 € · 3.70 Euro · 3,70€ · € 3,70 · EUR 3,70 · 3 Euro 70 · drei Euro siebzig · 3,7 € (= 3,70) · 70 Cent · siebzig Cent
+  // Büyük/küçük harf duyarlı yazılır (i bayrağı \p{Lu}'yu küçük harfe de açar). Ham metinde yapılır: noktalama korunur
+  // ("drei Euro. Zwei Brötchen" kuruş değildir).
+  const EU = "(?:€|[Ee]uro(?![\\p{L}])|EUR(?![\\p{L}]))", CT = "(?:[Cc]ent(?![\\p{L}]))";
+  const TUTAR = "(\\d{1,6}(?:[,.](?:\\d{1,2}|-))?|\\p{L}+)";
+  /** tutar → [avro, kuruş|undefined, ek]; sayı değilse null */
+  const tutar = (x: string): [number, number | undefined, string] | null => {
+    const d = /^(\d+)(?:[,.](\d{1,2}|-))?$/.exec(x);
+    if (d) return [Number(d[1]), d[2] === undefined || d[2] === "-" ? undefined : d[2].length === 1 ? Number(d[2]) * 10 : Number(d[2]), "r"];
+    const w = norm(x);
+    if (w === "einen") return [1, undefined, "n"];
+    const v = sayiCoz(w);
+    return v === undefined ? null : [v, undefined, ""];
+  };
+  const kurus = (x: string): number | undefined => (/^\d+$/.test(x) ? Number(x) : sayiCoz(norm(x)));
+  t = t.replace(new RegExp(`(?<![\\p{L}\\d.,])${TUTAR}\\s*${EU}(?:(\\s+(?:und\\s+)?)(\\d{1,2}|\\p{L}+)(\\s*${CT})?(?![,.]?\\d)(?!\\s*\\p{Lu}))?`, "gu"),
+    (m, am: string, ara?: string, c?: string, ct?: string) => {
+      const T = tutar(am);
+      if (!T) return m;
+      const [eu, k, ek] = T;
+      const cv = c === undefined ? undefined : kurus(c);
+      // kuruş: tutar virgülsüzse ve 0–99 sayıysa; değilse sözcük yerinde kalır ("drei Euro bitte")
+      if (c !== undefined && (cv === undefined || cv > 99 || k !== undefined)) return ` ${paraJeton(eu * 100 + (k ?? 0), ek)} ${ara ?? ""}${c}${ct ?? ""}`;
+      return ` ${paraJeton(eu * 100 + (k ?? cv ?? 0), ek === "n" && (k ?? cv) ? "" : ek)} `;
+    });
+  t = t.replace(new RegExp(`(?:€|EUR(?![\\p{L}]))\\s*(\\d{1,6})(?:[,.](\\d{1,2}))?(?!\\d)`, "gu"),
+    (_m, eu: string, k?: string) => ` ${paraJeton(Number(eu) * 100 + (k === undefined ? 0 : k.length === 1 ? Number(k) * 10 : Number(k)), "r")} `);
+  t = t.replace(new RegExp(`(?<![\\p{L}\\d.,])(\\d{1,2}|\\p{L}+)\\s*${CT}`, "gu"), (m, c: string) => {
+    const v = kurus(c);
+    return v !== undefined && v <= 99 ? ` ${paraJeton(v, /^\d/.test(c) ? "r" : "")} ` : m;
+  });
   // saat: 9:30, 09:00 Uhr, 9.30 Uhr (noktalı biçim yalnızca "Uhr" ile; 9.30 tek başına tarih/fiyat olabilir)
   t = t.replace(/(?<![\d.:])(\d{1,2})([:.])(\d{2})(?![\d:]|\.\d)(\s*uhr\b)?/giu, (m, h: string, ayr: string, mm: string, uhr?: string) => {
     if (ayr === "." && !uhr) return m;
@@ -61,6 +125,17 @@ function kelimeKanon(w: string[]): string[] {
   const yaz = (h: number, m: number) => out.push(...saatYaz(h, m).split(" "));
   for (let i = 0; i < w.length; i++) {
     const x = w[i]!, y = w[i + 1], z = w[i + 2], q = w[i + 3];
+    // 100 ve üstü sayı tek jetona iner: 120 = hundertzwanzig = einhundertzwanzig = "hundert zwanzig"; 1990 = neunzehnhundertneunzig
+    // = tausendneunhundertneunzig. Ayrı yazılmış (konuşma tanıma) parçalar yalnız hundert/tausend sınırında birleşir.
+    if (/^[1-9]\d{2,5}$/.test(x)) { out.push(`n${Number(x)}`); continue; }
+    let birlesik: [number, number] | undefined;
+    for (let k = Math.min(w.length, i + 4); k > i; k--) {
+      const parca = w.slice(i, k);
+      if (k - i > 1 && !parca.slice(1).every((p, j) => /^(hundert|tausend)/.test(p) || /(hundert|tausend)$/.test(parca[j]!))) continue;
+      const v = sayiCoz(parca.join(""));
+      if (v !== undefined && v >= 100) { birlesik = [v, k - i]; break; }
+    }
+    if (birlesik) { out.push(`n${birlesik[0]}`); i += birlesik[1] - 1; continue; }
     // fünf vor halb neun = 8:25, fünf nach halb neun = 8:35
     if (dk(x) && (y === "vor" || y === "nach") && z === "halb" && saat(q)) { const h = once(saat(q)!); yaz(h, y === "vor" ? 30 - dk(x)! : 30 + dk(x)!); i += 3; continue; }
     if (x === "halb" && saat(y)) { yaz(once(saat(y)!), 30); i++; continue; }
@@ -95,7 +170,13 @@ export function esNorm(s: string): string {
 export function esEsit(a: string, b: string): boolean {
   const x = esNorm(a).split(" "), y = esNorm(b).split(" ");
   if (x.length !== y.length || !x[0]) return false;
-  return x.every((t, i) => { const u = y[i]!; if (t === u) return true; const p = /^o(\d+)(?:s(\w+))?$/.exec(t), r = /^o(\d+)(?:s(\w+))?$/.exec(u); return !!p && !!r && p[1] === r[1] && (!p[2] || !r[2]); });
+  return x.every((t, i) => {
+    const u = y[i]!; if (t === u) return true;
+    // para: aynı tutar; rakamla yazılmışın ("r") hâli bilinmez, yazıyla "ein Euro" ≠ "einen Euro"
+    const pa = /^zeur(\d+)([a-z]?)$/.exec(t), pb = /^zeur(\d+)([a-z]?)$/.exec(u);
+    if (pa || pb) return !!pa && !!pb && pa[1] === pb[1] && (pa[2] === pb[2] || pa[2] === "r" || pb[2] === "r");
+    const p = /^o(\d+)(?:s(\w+))?$/.exec(t), r = /^o(\d+)(?:s(\w+))?$/.exec(u); return !!p && !!r && p[1] === r[1] && (!p[2] || !r[2]);
+  });
 }
 
 /**
@@ -240,7 +321,7 @@ const PARTIKEL = new Set("ja doch mal halt eben denn wohl nicht nur noch auch er
 const MODAL = new Set("moechte moechtest moechten kann kannst koennen muss musst muessen will willst wollen darf darfst duerfen soll sollst sollen haette haettest haetten wuerde wuerdest wuerden werde wirst wird".split(" "));
 const SOYLEM = new Set("ja nein also doch gut okay ok naja ach oh so tja hm bitte danke na".split(" "));
 const BAGLAC = /\b(und|oder|aber|denn|sondern|dass|weil|wenn|ob)\b/;
-const SAYISAL = (w: string) => SAYI.has(w) || /^o\d+/.test(w);
+const SAYISAL = (w: string) => SAYI.has(w) || /^o\d+/.test(w) || /^(n|zeur)\d+[a-z]?$/.test(w);
 
 function bicimler(a: string[], ham: string[]): { v2: Set<string>; v3: Set<string> } {
   const v2 = new Set<string>(), v3 = new Set<string>();
