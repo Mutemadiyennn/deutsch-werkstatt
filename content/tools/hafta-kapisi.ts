@@ -325,3 +325,28 @@ export function kapiRaporu(r: KapiSonuc): string {
   if (kotu.length) { L.push("", "Ayrıntı (en yakın kabul seçeneği ve eksik sözcükleri; ~ = gösterilmemiş biçim):"); for (const a of kotu) L.push(`- ${a.gun}. gün ${a.yer} [${a.sonuc}] ${a.eksik.join(", ")} · ${a.cumle}`); }
   return L.join("\n");
 }
+
+/**
+ * PM-211 Kod-2b: tek günlük bağımsız ünite (kurs izlencesinde `gunler` ilk = son, ör. deneme günü) hafta sayılmaz: hafta kapısı onun
+ * için 7 gün, hafta sonu testi ve görülmemiş seti aramaz. Döner: ünite ve günü (dosyanın varlığına bakılmaz).
+ */
+export function tekGunlukUniteler(izlence: unknown): { unite: number; gun: number }[] {
+  const u = (izlence as { uniteler?: unknown })?.uniteler;
+  if (!Array.isArray(u)) return [];
+  const out: { unite: number; gun: number }[] = [];
+  for (const x of u as { unite?: unknown; gunler?: unknown }[]) {
+    const g = x.gunler;
+    if (Number.isInteger(x.unite) && Array.isArray(g) && g.length === 2 && Number.isInteger(g[0]) && g[0] === g[1]) out.push({ unite: x.unite as number, gun: g[0] as number });
+  }
+  return out.sort((a, b) => a.gun - b.gun);
+}
+/** Kapının atlayacağı haftalar: gün dosyalarının HEPSİ tek günlük ünitelere ait olan haftalar (öteki haftalara dokunulmaz) */
+export function tekGunlukHaftalar(tek: readonly { unite: number; gun: number }[], gunler: readonly number[], haftaOf: (g: number) => number): Map<number, { unite: number; gun: number }[]> {
+  const tg = new Map(tek.map((t) => [t.gun, t]));
+  const out = new Map<number, { unite: number; gun: number }[]>();
+  for (const h of new Set(gunler.map(haftaOf))) {
+    const o = [...new Set(gunler.filter((g) => haftaOf(g) === h))].sort((a, b) => a - b);
+    if (o.length && o.every((g) => tg.has(g))) out.set(h, o.map((g) => tg.get(g)!));
+  }
+  return out;
+}
