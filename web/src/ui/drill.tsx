@@ -137,8 +137,8 @@ export function DrillIstem({ d }: { d: Exclude<Drill, { k: "pick" }> }) {
   return d.k === "gap" ? <><div class="de-lg" lang="de">{d.de.split("___").map((p, j) => <>{j > 0 && <span class="gapblank" aria-label="boşluk" />}{p}</>)}</div><p class="small muted">{d.tr}</p><p class="tiny muted">Boşluğa gelen kelimeyi ya da bütün cümleyi yaz.</p></>
     : d.k === "order" ? <><div class="de-lg">{d.tr}</div></>
     : d.k === "transform" ? <><p class="small"><Rich text={d.instr_tr} /></p><div class="de-lg" lang="de">{d.from_de}</div></>
-    : d.k === "guided_response" ? <><p class="small"><Rich text={d.situation_tr} /></p><div class="row"><ListenButton text={d.prompt_de} small /><span class="de" lang="de">„{d.prompt_de}“</span></div></>
-    : d.k === "listen_and_respond" ? <>{d.situation_tr && <p class="small"><Rich text={d.situation_tr} /></p>}<div class="row"><ListenButton text={d.audio_de} speed={d.speed} /></div><p class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</p></>
+    : d.k === "guided_response" ? <><p class="yonerge"><Rich text={d.situation_tr} /></p><div class="row"><ListenButton text={d.prompt_de} small /><span class="de" lang="de">„{d.prompt_de}“</span></div></>
+    : d.k === "listen_and_respond" ? <>{d.situation_tr && <p class="yonerge"><Rich text={d.situation_tr} /></p>}<div class="row"><ListenButton text={d.audio_de} speed={d.speed} /></div><p class="tiny muted">Metin gösterilmiyor: yalnızca dinle.</p></>
     : <div class="de-lg">{d.tr}</div>;
 }
 

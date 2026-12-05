@@ -33,8 +33,9 @@ export interface SoruBilgi { tip?: QType; sina?: boolean; ms?: number;
 export type Result = { ok: boolean; answer?: string; expected?: string; note?: string; yazim?: boolean };
 
 const FOTO_TANITIM = 160, FOTO_KARE = 104, FOTO_PAY = 8;
-/** başlık yazı boyu kademesi (0: varsayılan .de-xl); PM 7041856903: 28 → 24 → 21 */
-const BASLIK_KADEME = [0, 28, 24, 21] as const;
+/** başlık yazı boyu kademesi (0: varsayılan .de-xl); PM 7041856903: 28 → 24 → 21; PM-211 (#361): alt sınır 17 (19, 17). Yalnız
+ * varsayılandan küçük basamaklar denenir: iç ekran ölçeğinde varsayılan 24, ardından 21 → 19 → 17 (büyümez). */
+const BASLIK_KADEME = [0, 28, 24, 21, 19, 17] as const;
 
 /** Eşdizimler: en çok 3 açık, kalanı "Daha fazla (n)" (PM 7024150313); açılır kısım boşlukta sorulmaz */
 function Esdizimler({ l, test }: { l: Lexeme; test?: string }) {
@@ -137,7 +138,13 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
     const e = baslikRef.current;
     if (!intro || !e) return;
     const sigdir = () => {
-      for (const px of BASLIK_KADEME) { e.style.fontSize = px ? `${px}px` : ""; if (e.scrollWidth <= e.clientWidth + 0.5) break; }
+      e.style.fontSize = "";
+      const varsayilan = parseFloat(getComputedStyle(e).fontSize);
+      for (const px of BASLIK_KADEME) {
+        if (px && px >= varsayilan) continue;
+        e.style.fontSize = px ? `${px}px` : "";
+        if (e.scrollWidth <= e.clientWidth + 0.5) break;
+      }
       e.dataset.boy = String(Math.round(parseFloat(getComputedStyle(e).fontSize)));
     };
     sigdir();
@@ -150,7 +157,7 @@ export function Question({ q, l, all, yakin, gorulen, akis, onDone: bitir, onSin
   const anlam = <p style={{ margin: 0 }}><span data-test="intro-tr">{l.tr}</span>{gosterilenCogul(l) && <span class="small muted cogul-satir" data-test="intro-pl"> · Çoğulu: <span lang="de">{isNoun(l) ? "die " : ""}{gosterilenCogul(l)}</span></span>}</p>;
   if (intro) return (
     <div class="stack fade" data-test="garden-intro" data-lex={l.id}>
-      <section class="card stack" ref={kartRef} data-duzen={duzen}><div class="kicker">Yeni kelime</div>
+      <section class="card stack" ref={kartRef} data-duzen={duzen}><div class="kicker etiket">Yeni kelime</div>
         {/* PM 14:05 Berlin madde 1: tanıtımda kelimenin fotoğrafı (sayaçla döner); cümle görseli yalnızca cümlenin yanında */}
         {/* C: tanıtımda görsel 160 px (örnek alanı en uzun örnek kadar yer tuttuğu için en uzun kart yine düğmelere değmeden sığar) */}
         {duzen === "tam" && <Photo q={l.img} sira={q.ex} yer={[`${l.id}#kart`]} alt={l.tr} enCok={FOTO_TANITIM} />}
@@ -314,7 +321,7 @@ function ChoiceQ({ q, l, all, yakin, ex, show, verdict }: { q: GardenQ; l: Lexem
   return (
     <div class="stack fade" data-test={`gq-${q.type}`} data-lex={l.id}>
       {/* inceleme #150 P2: .kicker büyük harfe çevrilir; Almanca artikeller Türkçe yerelde "DİE" olmasın diye lang="de" içinde */}
-      <section class="card stack"><div class="kicker">{q.type === "article" ? <><span lang="de">der, die, das</span>: hangisi?</> : m.title}</div>
+      <section class="card stack"><div class={q.type === "article" ? "kicker artikel-baslik" : "kicker"}>{q.type === "article" ? <><span lang="de">der, die, das</span>: hangisi?</> : m.title}</div>
         {q.type === "listen_meaning" ? <div class="row"><ListenButton text={isNoun(l) ? `${l.art} ${l.de}` : l.de} /><span class="small muted">Kelime cevaptan sonra görünür</span></div>
           : <div class="de-lg" lang="de">{m.stem}</div>}
         {picked !== null && q.type !== "colloc" && <div class="de-lg" lang="de"><Art art={l.art} de={l.de} /></div>}

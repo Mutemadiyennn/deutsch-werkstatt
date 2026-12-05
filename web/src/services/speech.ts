@@ -498,19 +498,49 @@ async function tanimaKapat(N: any = NATIVE_SR()): Promise<void> {
   if (!N?.stop) return;
   try { const d = await N.isListening?.(); if (d && d.listening === false) return; await N.stop(); } catch { /* eklenti yok ya da eski */ }
 }
-/** Almanca konuşma tanıma: olası metinleri döndürür (en iyi ilk). Desteklenmiyorsa hata fırlatır; arayüz yazarak cevaba geçer. */
-export function listenOnce(lang = "de-DE", maxMs = 9000): { result: Promise<string[]>; stop: () => void } {
+/** PM-209 Kod-2 (b): kapatma dokunuşundan sonra bu kadar daha dinlenir; son sözcük yutulmaz */
+export const SON_DINLEME_MS = 600;
+export interface Dinleme {
+  /** olası metinler (en iyi ilk); iptal edilirse boş */
+  result: Promise<string[]>;
+  /** kapat: SON_DINLEME_MS daha dinler, sonra o ana kadar duyulanla biter */
+  stop: () => void;
+  /** sil: hemen durur, duyulan atılır (sonuç boş) */
+  iptal: () => void;
+}
+/**
+ * Almanca konuşma tanıma. `onAra` verilirse dinlerken tanınan metin anında bildirilir (PM-209 Kod-2 a); tarayıcıda ara sonuçlar,
+ * kabukta eklentinin `partialResults` olayı (eklenti dinleyici desteklemiyorsa eski yol: yalnız sonuç). Desteklenmiyorsa hata
+ * fırlatır; arayüz yazarak cevaba geçer.
+ */
+export function listenOnce(lang = "de-DE", maxMs = 9000, secenek: { onAra?: (t: string) => void } = {}): Dinleme {
+  const { onAra } = secenek;
   if (sttYolu() === "yerel") {
     const N = NATIVE_SR();
     listening = true;
+    const canli = !!onAra && typeof N.addListener === "function";
+    let son: string[] = [], bitir: (() => void) | null = null, iptalEdildi = false, kapanis: ReturnType<typeof setTimeout> | undefined;
     // kabuk yolu (inceleme #117 P1-6): önce tanıma izni (verilmezse "izin"), sonra zaman aşımlı tanıma (takılı "Dinliyorum…" yok)
     const result = (async () => {
+      const dinleyiciler: { remove?: () => unknown }[] = [];
       try {
         const izinli = (x: any) => !x || x.speechRecognition === undefined || x.speechRecognition === "granted";
         let pm: any = null; try { pm = await N.checkPermissions?.(); } catch { /* eski eklenti */ }
         if (!izinli(pm)) { const r = await N.requestPermissions?.(); if (!izinli(r)) throw new Error("not-allowed"); }
         // önceki oturum açık kaldıysa ("Ongoing speech recognition") önce kapatılır (PM-137 md. 2)
         try { if ((await N.isListening?.())?.listening) { await N.stop(); await new Promise((r) => setTimeout(r, 300)); } } catch { /* eski eklenti */ }
+        if (canli) {
+          // ara sonuç kipi: start hemen döner; metin olaylarla gelir, dinleme "stopped" olayıyla, kapatmayla ya da süreyle biter
+          const bitti = new Promise<void>((res) => { bitir = res; });
+          try {
+            dinleyiciler.push(await N.addListener("partialResults", (d: any) => { const m = (d?.matches ?? []) as string[]; if (m.length && !iptalEdildi) { son = m; onAra!(m[0] ?? ""); } }));
+            dinleyiciler.push(await N.addListener("listeningState", (d: any) => { if (d?.status === "stopped") bitir?.(); }));
+          } catch { /* olay yoksa kapatma ya da süre bitirir */ }
+          await N.start({ language: lang, maxResults: 4, partialResults: true, popup: false });
+          const zaman = setTimeout(() => bitir?.(), maxMs);
+          try { await bitti; } finally { clearTimeout(zaman); }
+          return iptalEdildi ? [] : son;
+        }
         // süre dolunca durdurulur ve eklentinin durdurma ile verdiği sonuç beklenir (atılmaz); zamanlayıcı her durumda temizlenir
         // ki bir sonraki oturumu yarıda kesmesin (inceleme #117 2. tur P1-A)
         const bas: Promise<any> = N.start({ language: lang, maxResults: 4, partialResults: false, popup: false });
@@ -523,31 +553,50 @@ export function listenOnce(lang = "de-DE", maxMs = 9000): { result: Promise<stri
         });
         try {
           const r: any = await Promise.race([bas, sure]);
-          return ((r && r.matches) || []) as string[];
-        } finally {
-          clearTimeout(zaman);
-          // PM P0-8: eklenti ilk sonuçta çözülür ama ses motoru ve playAndRecord oturumu açık kalır; açık kalınca sonraki seslendirme
-          // duyulmuyordu. Sonuç ya da hata gelir gelmez tanıma durdurulur ve bitişi beklenir.
-          await tanimaKapat(N);
-        }
-      } catch (e) { taniYaz("hata", `${new Date().toISOString().slice(5, 16)} UTC yerel: ${hamHata(e)}`); throw e; } finally { listening = false; }
+          return iptalEdildi ? [] : ((r && r.matches) || []) as string[];
+        } finally { clearTimeout(zaman); }
+      } catch (e) { if (iptalEdildi) return []; taniYaz("hata", `${new Date().toISOString().slice(5, 16)} UTC yerel: ${hamHata(e)}`); throw e; }
+      finally {
+        clearTimeout(kapanis);
+        for (const d of dinleyiciler) { try { void d.remove?.(); } catch { /* yok */ } }
+        // PM P0-8: eklenti ilk sonuçta çözülür ama ses motoru ve playAndRecord oturumu açık kalır; açık kalınca sonraki seslendirme
+        // duyulmuyordu. Sonuç ya da hata gelir gelmez tanıma durdurulur ve bitişi beklenir.
+        await tanimaKapat(N);
+        listening = false;
+      }
     })();
-    return { result, stop: () => { try { N.stop?.(); } catch {} } };
+    const durdur = () => { try { N.stop?.(); } catch { /* yok */ } bitir?.(); };
+    return {
+      result,
+      stop: () => { clearTimeout(kapanis); kapanis = setTimeout(durdur, SON_DINLEME_MS); },
+      iptal: () => { iptalEdildi = true; clearTimeout(kapanis); durdur(); }
+    };
   }
-  if (!SR) return { result: Promise.reject(new Error("stt_unavailable")), stop: () => {} };
+  if (!SR) return { result: Promise.reject(new Error("stt_unavailable")), stop: () => {}, iptal: () => {} };
   const rec = new SR();
-  rec.lang = lang; rec.interimResults = false; rec.maxAlternatives = 4; rec.continuous = false;
-  let to: ReturnType<typeof setTimeout>;
+  rec.lang = lang; rec.interimResults = !!onAra; rec.maxAlternatives = 4; rec.continuous = false;
+  let to: ReturnType<typeof setTimeout>, kapanis: ReturnType<typeof setTimeout> | undefined, iptalEdildi = false;
   const result = new Promise<string[]>((res, rej) => {
-    let got: string[] = [];
-    rec.onresult = (e: any) => { const r = e.results[0]; got = Array.from({ length: r.length }, (_, i) => r[i].transcript as string); };
-    rec.onerror = (e: any) => { listening = false; clearTimeout(to); taniYaz("hata", `${new Date().toISOString().slice(5, 16)} UTC tarayıcı: ${e.error}`); e.error === "no-speech" ? res([]) : rej(new Error(e.error || "stt_error")); };
-    rec.onend = () => { listening = false; clearTimeout(to); res(got); };
+    let got: string[] = [], ara = "";
+    rec.onresult = (e: any) => {
+      const r = e.results[0];
+      if (!r || r.isFinal !== false) { got = Array.from({ length: r?.length ?? 0 }, (_, i) => r[i].transcript as string); if (got[0]) onAra?.(got[0]); return; }
+      // ara sonuç: o ana kadar duyulan (kesinleşmemiş) metin
+      ara = Array.from(e.results as ArrayLike<any>).map((x: any) => x[0]?.transcript ?? "").join(" ").replace(/\s+/g, " ").trim();
+      if (ara) onAra?.(ara);
+    };
+    rec.onerror = (e: any) => { listening = false; clearTimeout(to); clearTimeout(kapanis); if (iptalEdildi) return res([]); taniYaz("hata", `${new Date().toISOString().slice(5, 16)} UTC tarayıcı: ${e.error}`); e.error === "no-speech" || e.error === "aborted" ? res([]) : rej(new Error(e.error || "stt_error")); };
+    // kesin sonuç gelmeden bittiyse (kapatma) o ana kadar duyulan ara metin sonuç olur
+    rec.onend = () => { listening = false; clearTimeout(to); clearTimeout(kapanis); res(iptalEdildi ? [] : got.length ? got : ara ? [ara] : []); };
   });
   listening = true;
-  try { rec.start(); } catch (e) { listening = false; return { result: Promise.reject(e), stop: () => {} }; }
+  try { rec.start(); } catch (e) { listening = false; return { result: Promise.reject(e), stop: () => {}, iptal: () => {} }; }
   to = setTimeout(() => { try { rec.stop(); } catch {} }, maxMs);
-  return { result, stop: () => { try { rec.stop(); } catch {} } };
+  return {
+    result,
+    stop: () => { clearTimeout(kapanis); kapanis = setTimeout(() => { try { rec.stop(); } catch {} }, SON_DINLEME_MS); },
+    iptal: () => { iptalEdildi = true; clearTimeout(kapanis); try { (rec.abort ?? rec.stop).call(rec); } catch {} }
+  };
 }
 
 /** Kısa zil (mola başı/sonu); harici ses dosyası gerektirmez */

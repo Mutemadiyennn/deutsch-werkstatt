@@ -10,6 +10,7 @@
  * Değerlendirme kural tabanlı (`drillVerdict`); denetlenemeyen cevapta yapay zekâ ikinci göz; sağlayıcı yoksa kural sonucu,
  * yapay zekâ düşerse madde sayılmaz (Assess #249 kuralı). "Bilmiyorum" yanlış sayılır.
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { DenemeMadde, Drill, Lexeme, TespitBeceri, TespitPaket } from "@dw/shared";
 import { mesajOlcutleri } from "@dw/shared";
@@ -55,6 +56,7 @@ const cevapMap = (k: TespitKayit): Map<string, Sonuc> => new Map(Object.entries(
 
 /* ---------- (a) giriş, (b) madde, (c) bölüm arası ---------- */
 export function TespitEkrani() {
+  useIcEkran();
   const { index, toast, sonuc } = useApp();
   const { v, setV, err, yenile } = useTespit();
   const [gorunum, setGorunum] = useState<"giris" | "madde" | { hafta: number; durum: "oturmus" | "zayif"; dk: number }>("giris");
@@ -331,6 +333,7 @@ function gerekce(r: Rapor): string {
 }
 
 export function TespitRaporu() {
+  useIcEkran();
   const { index, toast, sonuc } = useApp();
   const { v, err, yenile } = useTespit();
   const [mesgul, setMesgul] = useState(false);
@@ -416,6 +419,7 @@ export function TespitRaporu() {
 
 /* ---------- (e) "Planımı gör" ara hâli (PM-124 md. 4.1; PR 3'ün plan ekranına kadar) ---------- */
 export function TespitPlanAra() {
+  useIcEkran();
   const { v, err, yenile } = useTespit();
   // karar "tamamla" değilse plan yok: rapor ekranı (rapor yoksa onun "Henüz rapor yok" hâli) kendi kararını gösterir
   const yonlen = !!v && v.kayit.rapor?.karar !== "tamamla";

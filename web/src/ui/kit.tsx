@@ -62,6 +62,7 @@ export function AnswerField({ onSubmit, placeholder = "Almanca yaz…", disabled
   const [hata, setHata] = useState<string | null>(null);
   const iptal = useRef<(() => void) | null>(null);
   const yaziyaGec = () => { iptal.current?.(); setHata(null); };
+  const [kayit, setKayit] = useState<{ kayitta: boolean; sil: () => void }>({ kayitta: false, sil: () => {} });
   useKeyboardSafe(ref);
   const ins = (ch: string) => {
     const el = ref.current; if (!el) return;
@@ -78,8 +79,9 @@ export function AnswerField({ onSubmit, placeholder = "Almanca yaz…", disabled
       <div class="row" style={{ flexWrap: "nowrap" }}>
         <input ref={ref} class="input" lang="de" inputMode="text" enterKeyHint="send" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellcheck={false}
           value={v} placeholder={placeholder} disabled={disabled} onFocus={yaziyaGec} onInput={(e) => { yaziyaGec(); setV((e.target as HTMLInputElement).value); }} aria-label="Almanca cevabın" data-test="answer" />
-        {voice && <MicButton disabled={disabled} iptalRef={iptal} onHata={setHata} onText={(t) => { setV(t); onSubmit(t, "voice"); }} />}
+        {voice && <MicButton disabled={disabled} iptalRef={iptal} onHata={setHata} onAra={setV} onKayit={setKayit} onText={(t) => { setV(t); onSubmit(t, "voice"); }} />}
       </div>
+      {kayit.kayitta && <button type="button" class="btn sm ghost" data-mic-ic="" data-test="mic-sil" onClick={kayit.sil}>Sil, baştan söyle</button>}
       {hata && <div role="status" data-test="mic-hata" class="fb warn small mic-not">{hata}</div>}
       <button class="btn primary block" type="submit" disabled={!v.trim() || disabled} data-test="submit">{submitLabel}</button>
     </form>
@@ -107,9 +109,19 @@ export function useKeyboardSafe(ref: { current: HTMLElement | null }) {
 
 /* ---------- Mikrofon: önce Türkçe açıklama, görünür kayıt göstergesi, bas-konuş ya da dokun-başlat/bitir, kesinti yönetimi ---------- */
 const MIC_OK_KEY = "dw2-mic-explained";
-export function MicButton({ onText, disabled, wide = false, label = "Sesli söyle", birincil = true, iptalRef, onHata }: { onText: (t: string) => void; disabled?: boolean; wide?: boolean; label?: string; /** geniş düğme ekranın birincil eylemi mi (tek birincil eylem; PM-074 G2) */ birincil?: boolean;
-  /** dışarıdan sessiz iptal (yazı kutusuna dokunuldu; P0-9) */ iptalRef?: { current: (() => void) | null }; /** uyarıyı çağıran akışta gösterir (yüzen kutu yok) */ onHata?: (e: string | null) => void }) {
+/**
+ * PM-209 Kod-2: (a) dinlerken tanınan sözcükler anında görünür (geniş düğmede düğmenin altında, satır içi düğmede `onAra` ile yazı
+ * kutusunda); (b) kapatma dokunuşundan sonra 600 ms daha dinlenir (speech.ts SON_DINLEME_MS); (c) dinlerken görünür
+ * "Sil, baştan söyle": duyulan atılır, dinleme yeniden başlar. Satır içi düğmede (c) çağıran yerde çizilir (`onKayit`).
+ */
+export function MicButton({ onText, disabled, wide = false, label = "Sesli söyle", birincil = true, iptalRef, onHata, onAra, onKayit }: { onText: (t: string) => void; disabled?: boolean; wide?: boolean; label?: string; /** geniş düğme ekranın birincil eylemi mi (tek birincil eylem; PM-074 G2) */ birincil?: boolean;
+  /** dışarıdan sessiz iptal (yazı kutusuna dokunuldu; P0-9) */ iptalRef?: { current: (() => void) | null }; /** uyarıyı çağıran akışta gösterir (yüzen kutu yok) */ onHata?: (e: string | null) => void;
+  /** dinlerken duyulan metin (satır içi düğme: yazı kutusuna yazılır) */ onAra?: (t: string) => void;
+  /** kayıt durumu ve "Sil, baştan söyle" eylemi (satır içi düğmede düğmeyi çağıran çizer) */ onKayit?: (k: { kayitta: boolean; sil: () => void }) => void }) {
   const [state, setState] = useState<"idle" | "explain" | "rec">("idle");
+  const [ara, setAra] = useState("");
+  const iptalH = useRef<() => void>(() => {});
+  const yeniden = useRef(false);
   const [err, setErr0] = useState<string | null>(null);
   const hataT = useRef<ReturnType<typeof setTimeout>>();
   // P0-9 md. 2: uyarı 4 sn sonra kendiliğinden kaybolur
@@ -117,7 +129,10 @@ export function MicButton({ onText, disabled, wide = false, label = "Sesli söyl
   /** sessiz iptal: dinleme durur, boş sonuç uyarı vermez (P0-9 md. 2–3) */
   const iptalEdildi = useRef(false);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const sessizIptal = () => { if (state !== "rec") { setErr(null); return; } iptalEdildi.current = true; stopRef.current(); setErr(null); };
+  const sessizIptal = () => { if (state !== "rec") { setErr(null); return; } iptalEdildi.current = true; iptalH.current(); setErr(null); };
+  /** (c) Sil, baştan söyle: duyulan atılır, sonuç gelince dinleme yeniden başlar */
+  const sil = () => { if (state !== "rec") return; yeniden.current = true; iptalEdildi.current = true; setAra(""); onAra?.(""); iptalH.current(); haptic("selection"); };
+  useEffect(() => { onKayit?.({ kayitta: state === "rec", sil }); }, [state]);
   if (iptalRef) iptalRef.current = sessizIptal;
   const stopRef = useRef<() => void>(() => {});
   const holdRef = useRef(false);
@@ -130,23 +145,29 @@ export function MicButton({ onText, disabled, wide = false, label = "Sesli söyl
     const mola = () => stopRef.current();
     document.addEventListener("visibilitychange", vis);
     window.addEventListener("dw:mola", mola);
-    return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("dw:mola", mola); stopRef.current(); clearTimeout(hataT.current); };
+    return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("dw:mola", mola); iptalH.current(); clearTimeout(hataT.current); };
   }, []);
   // P0-9 md. 3: dinlerken başka bir yere dokunmak = iptal (hata mesajı yok)
   useEffect(() => {
     if (state !== "rec") return;
-    const dis = (e: PointerEvent) => { if (btnRef.current && e.target instanceof Node && btnRef.current.contains(e.target)) return; iptalEdildi.current = true; stopRef.current(); };
+    // "Sil, baştan söyle" düğmesi ([data-mic-ic]) dışarısı sayılmaz
+    const dis = (e: PointerEvent) => { if (btnRef.current && e.target instanceof Node && btnRef.current.contains(e.target)) return; if (e.target instanceof Element && e.target.closest("[data-mic-ic]")) return; iptalEdildi.current = true; iptalH.current(); };
     document.addEventListener("pointerdown", dis, true);
     return () => document.removeEventListener("pointerdown", dis, true);
   }, [state]);
   if (!sttAvailable()) return null;
   const start = async () => {
     if (!localStorage.getItem(MIC_OK_KEY)) { setState("explain"); return; }
-    iptalEdildi.current = false;
-    setErr(null); setState("rec"); stopSpeaking();
-    const h = listenOnce("de-DE", 12000); stopRef.current = h.stop;
-    try { const alts = await h.result; setState("idle"); if (iptalEdildi.current) return; if (alts[0]) { haptic("selection"); onText(alts[0]); } else setErr(STT_HATA_TR.sessiz); }
-    catch (e) { setState("idle"); if (!iptalEdildi.current) setErr(sttHataMetni(e)); }
+    iptalEdildi.current = false; yeniden.current = false;
+    setErr(null); setAra(""); setState("rec"); stopSpeaking();
+    const h = listenOnce("de-DE", 12000, { onAra: (t) => { setAra(t); onAra?.(t); } }); stopRef.current = h.stop; iptalH.current = h.iptal;
+    try {
+      const alts = await h.result;
+      if (yeniden.current) { void start(); return; }
+      setState("idle"); setAra("");
+      if (iptalEdildi.current) return; if (alts[0]) { haptic("selection"); onText(alts[0]); } else setErr(STT_HATA_TR.sessiz);
+    }
+    catch (e) { setState("idle"); setAra(""); if (yeniden.current) { void start(); return; } if (!iptalEdildi.current) setErr(sttHataMetni(e)); }
   };
   return (
     <>
@@ -164,6 +185,11 @@ export function MicButton({ onText, disabled, wide = false, label = "Sesli söyl
         </div>
       )}
       {state === "rec" && <span class="sr-only" aria-live="assertive">Kayıt yapılıyor</span>}
+      {/* (a) + (c) geniş düğmede: duyulan metin ve "Sil, baştan söyle" düğmenin hemen altında */}
+      {state === "rec" && wide && <div class="mic-canli" data-mic-ic="" data-test="mic-canli-kutu">
+        <p class="mic-canli-metin de" lang="de" data-test="mic-canli" aria-live="polite">{ara || "…"}</p>
+        <button type="button" class="btn sm ghost" data-mic-ic="" data-test="mic-sil" onClick={sil}>Sil, baştan söyle</button>
+      </div>}
       {/* PM-137 md. 3: kutu sağdan taşmasın; geniş düğmede akışta, satır içi düğmede iki kenara 16 px bağlı */}
       {/* P0-9: uyarı hiçbir zaman yüzmez; çağıran akışta gösteriyorsa (onHata) burada çizilmez */}
       {err && !onHata && <div role="status" data-test="mic-hata" class="fb warn small mic-not">{err}</div>}

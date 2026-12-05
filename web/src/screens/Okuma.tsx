@@ -3,6 +3,7 @@
  * kendi mesajın → zorunlu kelime ve kalıp kontrolü (yapay zekâsız, çevrimdışı; PM-054.5) → örnek cevap → kontrol listesi.
  * Bitiş cihazda `m1:okuma:<gün>`; adım XP'si bir kez.
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import { akisaDonus } from "../services/gezinme.ts";
 import { cumleKaydet } from "../services/kullanim.ts";
 import { useEffect, useState } from "preact/hooks";
@@ -30,6 +31,7 @@ type Asama = { a: "metin" } | { a: "soru"; i: number } | { a: "yaz" } | { a: "or
 /** Kaldığı yerden devam (PM-185, md. 5): okuma durağının adımı (metin/soru i/yaz/örnek/kontrol), doğru sayısı ve yazılan metin */
 export const okumaKonumAnahtari = (day: number) => `konum:okuma:${day}`;
 export function OkumaEkrani({ day }: { day: number }) {
+  useIcEkran();
   const gunIzi = useGunIzi();
   const { profile } = useApp();
   const [o, setO] = useState<OkumaYazmaT | null>(null);

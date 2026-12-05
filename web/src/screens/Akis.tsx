@@ -7,6 +7,7 @@
  * `policy.akis.gunler` bayrağı ve Yol/Bugün bağlaması, kart kayıtları `srs.review` (source "drill", session "akis@…"),
  * halka sonu ekranı (TARGET3b 6), mini sahne (Ders `Diyalog`), seans halkası (K9).
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import { cerceveIpucu, cerceveSozluk } from "../core/ipucu.ts";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Rich } from "../ui/rich.tsx";
@@ -81,6 +82,7 @@ export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undef
   kartKaydi: (id: string) => LearnerItem | undefined }
 
 export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, cik, haftaAdi }: AkisOynaticiProps) {
+  useIcEkran();
   const [neden, setNeden] = useState(false);
   const son = useRef<string | null>(null);
   /** az önce biten halka (halka sonu ekranı; TARGET3b 6) */
@@ -110,7 +112,7 @@ export function AkisOynatici({ kayit, lex, harita, emojiHarita, baglam, kaydet, 
   // gün bitti: çıkmaz sayfa yok — tek birincil eylem Bugün'e döner; gün sonu özeti (kurduğun cümle, yeni kelimeler) orada (#58 B3)
   if (!s) return (
     <section class="stack fade" data-test="akis-bitti">
-      <div class="kicker icerik" style={{ color: "var(--accent)" }}>Gün sonu</div>
+      <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Gün sonu</div>
       <h2 style={{ margin: 0 }}>Bugünün durakları bitti</h2>
       <p class="muted" style={{ margin: 0 }}>Bugün kurduğun cümleyi ve yeni kelimelerini Bugün ekranında görürsün.</p>
       <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-bugune" onClick={() => { location.hash = "#/today"; }}>Bugün'e dön</button></ActionBar>
@@ -221,7 +223,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     const tb = baglam.tablo(adim.ders.id);
     if (tb) return (
       <section class="stack fade" data-test="akis-tablo">
-        <div class="kicker icerik" style={{ color: "var(--accent)" }}>Dil noktası</div>
+        <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Dil noktası</div>
         <h2 style={{ margin: 0 }}>{tb.baslik_tr}</h2>
         <AkisTablo sutunlar={tb.sutunlar} satirlar={tb.satirlar} />
         <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Anladım</button></ActionBar>
@@ -232,7 +234,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     const g = baglam.gorev(adim.ders.id);
     if (g) return (
       <section class="stack fade" data-test="akis-gorev">
-        <div class="kicker icerik" style={{ color: "var(--accent)" }}>Bugünün görevi</div>
+        <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Bugünün görevi</div>
         <h2 style={{ margin: 0 }}><Rich text={g} /></h2>
         <p class="small muted" style={{ margin: 0 }}>Bunu bugün gerçek hayatta bir kez dene.</p>
         <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Tamam</button></ActionBar>
@@ -245,7 +247,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     if (!h.length) return <Gec bitir={() => bitir([])} />;
     return (
       <section class="stack fade" data-test="akis-hatirlatma">
-        <div class="kicker icerik" style={{ color: "var(--accent)" }}>Hatırla</div>
+        <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Hatırla</div>
         <h2 style={{ margin: 0 }}>İlk parçada bunları gördün</h2>
         <section class="card stack" style={{ gap: 6 }}>{h.map((x) => <div><b lang="de">{x.de}</b><br /><span class="small muted">{x.tr}</span></div>)}</section>
         <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Devam</button></ActionBar>
@@ -255,7 +257,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
     const t = adim.ders ? baglam.teach(adim.ders.id, adim.ders.oge) : undefined;
     return (
       <section class="stack fade" data-test="akis-dil-oge">
-        <div class="kicker icerik" style={{ color: "var(--accent)" }}>Dil noktası</div>
+        <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Dil noktası</div>
         {t ? <><div class="de-lg" lang="de">{t.de}</div><p class="small muted" style={{ margin: 0 }}>{t.tr}</p>{t.ipucu && <p class="small" style={{ margin: 0 }}>{t.ipucu}</p>}</>
           : <p style={{ margin: 0 }}>{adim.neden}</p>}
         <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Anladım</button></ActionBar>
@@ -291,7 +293,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
   // İSKELET: bileşeni olmayan tür. Soru sorulmadı: kart kaydına HİÇBİR kanıt yazılmaz (D-1 P0-1: eskiden `dogru: true` yazıyordu)
   return (
     <section class="card stack" data-test="akis-yer-tutucu">
-      <div class="kicker icerik">{adim.kaynak === "ders" ? "Dil noktası" : "Sıradaki adım"}</div>
+      <div class="kicker icerik etiket">{adim.kaynak === "ders" ? "Dil noktası" : "Sıradaki adım"}</div>
       {adim.cumle && <div class="de-lg" lang="de">{adim.cumle}</div>}
       <ActionBar><button class="btn primary" style={{ width: "100%" }} data-test="akis-devam" onClick={() => bitir([])}>Devam</button></ActionBar>
     </section>
@@ -304,6 +306,7 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
  * 4a: eski ilerleme anahtarları (Yol, Bugün) ve Bugün/Yol bağlaması 4b'de.
  */
 export function AkisEkrani({ day }: { day: number }) {
+  useIcEkran();
   const { profile } = useApp();
   const [v, setV] = useState<{ kayit: AkisKaydi; lex: Map<string, Lexeme>; harita: Record<string, FotoKayit>; emojiHarita: Record<string, FotoKayit>; items: Map<string, LearnerItem>; baglam: AkisBaglam; haftaAdi?: string } | null | "degil">(null);
   const [hata, setHata] = useState<string | null>(null);
@@ -549,7 +552,7 @@ export function AkisEkrani({ day }: { day: number }) {
 function DilNoktasiAdimi({ n, onBitti }: { n: DilNoktasiVeri; onBitti: () => void }) {
   return (
     <section class="stack fade" data-test="akis-dil-noktasi">
-      <div class="kicker icerik" style={{ color: "var(--accent)" }}>Dil noktası</div>
+      <div class="kicker icerik etiket" style={{ color: "var(--accent)" }}>Dil noktası</div>
       <h2 style={{ margin: 0 }}>{n.h_tr}</h2>
       <p style={{ margin: 0 }} data-test="dil-noktasi-aciklama"><Rich text={n.tr} /></p>
       {/* "örnek" sütunu tam cümle: satırın altında tam genişlikte (dört sütun telefona sığmıyordu; 29. gün dikey dilimi) */}
@@ -598,7 +601,7 @@ const DURAK_CUMLE: Record<string, string> = {
 function DurakGecis({ adim, tur, baslik, dk, hedef, bitir }: { adim: Adim; tur: string; baslik: string; dk: number; hedef: DurakHedef | null; bitir: () => void }) {
   return (
     <section class="card stack" data-test="akis-durak-gecis" data-hedef={hedef?.href} data-neden={adim.neden}>
-      <div class="kicker icerik">Sıradaki durak</div>
+      <div class="kicker icerik etiket">Sıradaki durak</div>
       <h2 style={{ margin: 0 }}>{baslik}</h2>
       {/* PM 7055715440 md. 4: tek cümle (büyük harfle başlar, noktayla biter) ve yaklaşık süre; iç not değil */}
       <p class="small muted" style={{ margin: 0 }} data-test="durak-cumle">{DURAK_CUMLE[tur] ?? cumleYap(adim.neden)}{tur === "gunsonu" ? "" : ` Yaklaşık ${Math.max(1, Math.round(dk))} dakika.`}</p>

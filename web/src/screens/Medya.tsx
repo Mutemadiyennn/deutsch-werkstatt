@@ -5,6 +5,7 @@
  * (e) metin + kelimeye dokununca kart ve "bankaya ekle", (f) gölge konuşma, (g) "Sen ne derdin?".
  * Kaldığı yer cihazda saklanır (yarıda bırakılıp sürdürülebilir). Uzun kayıt hiçbir zaman baştan sona yazdırılmaz.
  */
+import { useIcEkran } from "../ui/icEkran.ts";
 import { akisaDonus, donus } from "../services/gezinme.ts";
 import { useGunIzi } from "../ui/gunIzi.tsx";
 import { parseHash, sekme } from "../state.ts";
@@ -118,6 +119,7 @@ function useOynatici(m: Medya, video: HTMLVideoElement | null, base = ""): Oynat
 
 /* ============================ Ekran ============================ */
 export function MedyaEkrani({ day, id, tur }: { day: number; id: string; tur?: Medya["tur"] }) {
+  useIcEkran();
   const [veri, setVeri] = useState<{ gun: Gun; m: Medya; lex: Lexeme[]; base: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [p, setP] = useState<MedyaIlerleme | null>(null);
