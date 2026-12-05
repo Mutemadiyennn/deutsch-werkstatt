@@ -7,6 +7,8 @@
  * ulaşılamazsa çağıran açık yedeği gösterir (hiçbir ekran boş kalmaz).
  */
 import { delMeta, delMetaPrefix, getMeta, setMeta } from "../data/db.ts";
+import { db } from "../data/db.ts";
+import type { z } from "zod";
 
 export interface RafAyar { adres: string; anahtar: string }
 export type RafDurum = "parola-kisa" | "dosya-yok" | "bagli" | "anahtar-yanlis" | "ulasilamiyor" | "ayar-yok" | "adres-gecersiz" | "eksik" | "anahtar-tanimsiz" | "koruma-yok";
@@ -206,4 +208,149 @@ export async function rafKayitCek(): Promise<number | null> {
     kayitSoz = null;
     return k ? Object.keys(k).filter((x) => x.endsWith("#kart")).length : null;
   } catch { return null; }
+}
+
+// ── K-3: kitap paketi yüklemesi (yalnız ekleme; yukarıdaki işlevler değişmedi) ──────────────────────────────────────────
+/** Ek başlıklı istek (aralıklı indirme için); `istek` ile aynı güvenlik ayarları */
+const istekEk = (a: RafAyar, yol: string, zaman: number, ek: Record<string, string>) => {
+  const adres = rafAdres(a.adres);
+  if (!adres) return Promise.reject(new Error("raf adresi geçersiz"));
+  return fetch(`${adres}/${yol.replace(/^\/+/, "")}`, { headers: { Authorization: `Bearer ${a.anahtar}`, ...ek }, cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout?.(zaman) });
+};
+const temizYol = (yol: string) => yol.replace(/^\/+/, "");
+
+/**
+ * Raftaki JSON dosyasını parolayla çeker, şemayla doğrular ve `meta`da (`raf:depo:<adres>/<yol>`) saklar. Bozuk JSON ya da
+ * şemaya uymayan içerik `null` döner ve hiçbir şey saklanmaz (hatalı paket telefona gitmez). Ağ yoksa ya da raf geçici
+ * hata verirse son geçerli kopya (yeniden doğrulanarak) döner; dosya rafta yoksa (404) `null`.
+ */
+export async function rafJson<T>(yol: string, sema: z.ZodType<T>, zaman = 15_000): Promise<T | null> {
+  const ayar = await rafOku();
+  if (!ayar) return null;
+  const url = `${ayar.adres}/${temizYol(yol)}`;
+  const onbellek = async () => {
+    const e = await depoOku<DepoKayit>(url);
+    if (!e || !("ham" in e)) return null;
+    const r = sema.safeParse(e.ham);
+    return r.success ? r.data : null;
+  };
+  let y: Response, metin: string;
+  try {
+    y = await istek(ayar, yol, zaman);
+    if (!y.ok) return y.status === 404 ? null : await onbellek();
+    metin = await y.text();
+  } catch { return await onbellek(); }
+  let ham: unknown;
+  try { ham = JSON.parse(metin); } catch { return null; }
+  const r = sema.safeParse(ham);
+  if (!r.success) return null;
+  await depoYaz(url, { ham, at: Date.now() });
+  return r.data;
+}
+
+/** Tek dosyayı indirir; kesilirse alınan bayttan (`Range`) yeniden dener. Başarısızsa null. */
+async function dosyaIndir(ayar: RafAyar, yol: string, oran: (x: number) => void, zaman: number, deneme: number): Promise<DepoDosya | null> {
+  const parca: Uint8Array[] = [];
+  let alinan = 0, toplam = 0, tur = "";
+  for (let k = 0; k < deneme; k++) {
+    try {
+      const r = await istekEk(ayar, yol, zaman, alinan ? { Range: `bytes=${alinan}-` } : {});
+      if (!r.ok) { if ([401, 403, 404].includes(r.status)) return null; continue; }
+      if (alinan && r.status !== 206) { parca.length = 0; alinan = 0; } // sunucu aralığı yok saydı: baştan
+      tur ||= r.headers.get("content-type") ?? "";
+      const cr = /\/(\d+)\s*$/.exec(r.headers.get("content-range") ?? "");
+      const uzunluk = Number(r.headers.get("content-length") ?? 0);
+      toplam = cr ? Number(cr[1]) : uzunluk ? alinan + uzunluk : toplam;
+      const okuyucu = r.body?.getReader();
+      if (!okuyucu) { const b = new Uint8Array(await r.arrayBuffer()); parca.push(b); alinan += b.byteLength; }
+      else for (;;) {
+        const { done, value } = await okuyucu.read();
+        if (done) break;
+        parca.push(value); alinan += value.byteLength;
+        if (toplam) oran(Math.min(alinan / toplam, 1));
+      }
+      if (toplam && alinan < toplam) continue; // bağlantı erken kapandı: kaldığı yerden
+      const veri = new Uint8Array(alinan);
+      let i = 0;
+      for (const p of parca) { veri.set(p, i); i += p.byteLength; }
+      oran(1);
+      return { tur, veri: veri.buffer, at: Date.now() };
+    } catch { /* kesildi ya da zaman aşımı: sonraki denemede kaldığı yerden */ }
+  }
+  return null;
+}
+
+export interface RafIndirSonuc { tamam: string[]; hata: string[] }
+/**
+ * Dosyaları sırayla indirip `meta`da saklar (`rafDosya` bunları çevrimdışı da verir). Önceden inmiş dosya atlanır.
+ * Dosya başına zaman aşımı 120 sn; kesilen indirme `Range` ile kaldığı yerden en çok `deneme` kez sürer.
+ * `ilerleme` 0'dan başlar, 1'de biter (dosya sayısına göre; dosyanın içinde bayta göre).
+ */
+export async function rafIndir(yollar: readonly string[], ilerleme?: (oran: number) => void, o: { zaman?: number; deneme?: number } = {}): Promise<RafIndirSonuc> {
+  const liste = [...new Set(yollar.map(temizYol))];
+  const sonuc: RafIndirSonuc = { tamam: [], hata: [] };
+  const ayar = await rafOku();
+  if (!ayar) { sonuc.hata.push(...liste); return sonuc; }
+  const n = liste.length;
+  let son = 0;
+  const bildir = (x: number) => { const v = Math.max(son, Math.min(1, x)); if (v !== son || x === 0) { son = v; ilerleme?.(v); } };
+  bildir(0);
+  for (let i = 0; i < n; i++) {
+    const yol = liste[i]!, url = `${ayar.adres}/${yol}`;
+    const eski = await depoOku<DepoDosya>(url);
+    if (eski?.veri && typeof eski.veri.byteLength === "number") { sonuc.tamam.push(yol); bildir((i + 1) / n); continue; }
+    const d = await dosyaIndir(ayar, yol, (f) => bildir((i + f) / n), o.zaman ?? 120_000, o.deneme ?? 3);
+    let yazildi = false;
+    if (d) { try { await setMeta(DEPO + url, d); yazildi = true; } catch { /* kota dolu */ } }
+    (yazildi ? sonuc.tamam : sonuc.hata).push(yol);
+    bildir((i + 1) / n);
+  }
+  bildir(1);
+  return sonuc;
+}
+
+/** Verilen yollardan cihazda saklı olanlar */
+export async function rafSakli(yollar: readonly string[]): Promise<Set<string>> {
+  const ayar = await rafOku();
+  const out = new Set<string>();
+  if (!ayar) return out;
+  for (const y of yollar) {
+    const d = await depoOku<DepoDosya>(`${ayar.adres}/${temizYol(y)}`);
+    if (d?.veri && typeof d.veri.byteLength === "number") out.add(temizYol(y));
+  }
+  return out;
+}
+
+/** Öneki tutan saklı dosyaları ve yerel adreslerini siler (ör. "a2/ses/kb-1-"). Boş önek hiçbir şey silmez (hepsi: rafTemizle). */
+export async function rafSil(onek: string): Promise<void> {
+  const ayar = await rafOku();
+  const o = temizYol(onek);
+  if (!ayar || !o) return;
+  const bas = `${ayar.adres}/${o}`;
+  for (const [k, u] of yerel) if (k.startsWith(bas)) { URL.revokeObjectURL(u); yerel.delete(k); }
+  kayitSoz = null;
+  try { await delMetaPrefix(DEPO + bas); } catch { /* veri tabanı yoksa geç */ }
+}
+
+/**
+ * Cihazdaki raf yeri, önek başına bayt. Önek verilmezse dosyanın klasörünün ilk iki parçası ("a2/ses", "a2/u01", "foto");
+ * kökteki dosyalar "(kök)". Verilen önekler 0 bayttan başlar; hiçbirini tutmayan dosya sayılmaz.
+ */
+export async function rafYer(onekler?: readonly string[]): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  const ayar = await rafOku();
+  const liste = onekler?.map(temizYol);
+  for (const o of liste ?? []) out[o] = 0;
+  if (!ayar) return out;
+  const bas = `${DEPO}${ayar.adres}/`;
+  try {
+    await db.meta.where("key").startsWith(bas).each((m) => {
+      const yol = m.key.slice(bas.length);
+      const v = m.value as Partial<DepoDosya & DepoKayit> | undefined;
+      const bayt = v?.veri && typeof v.veri.byteLength === "number" ? v.veri.byteLength : v && "ham" in v ? new TextEncoder().encode(JSON.stringify(v.ham) ?? "").byteLength : 0;
+      const k = liste ? liste.find((o) => yol.startsWith(o)) : yol.split("/").slice(0, -1).slice(0, 2).join("/") || "(kök)";
+      if (k !== undefined) out[k] = (out[k] ?? 0) + bayt;
+    });
+  } catch { /* veri tabanı yoksa boş */ }
+  return out;
 }
