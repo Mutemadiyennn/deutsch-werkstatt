@@ -28,6 +28,15 @@ export const isoGun = (t: Date) => ((t.getDay() + 6) % 7) + 1;
 /** Seçilen ünite pakette varsa onun kaydı (paketten kalkan ünite seçili sayılmaz) */
 export const seciliUnite = (a: KursAyar, kurs: readonly KursUnite[]): KursUnite | null => (a.unite === null ? null : kurs.find((u) => u.unite === a.unite) ?? null);
 export const uniteGunleri = (u: KursUnite) => Array.from({ length: u.son - u.ilk + 1 }, (_, i) => u.ilk + i);
+/**
+ * PM-211 Kod-2b: tek günlük bağımsız ünite (izlencede ilk gün = son gün, ör. deneme günü) hafta sayılmaz. Günü haftalık yola ve
+ * hafta listesine girmez (yoksa tek başına bir "hafta" açar ve kısa yolla geçilen paketin sonunu tıkar); Ben → Kursum'dan açılır.
+ */
+export const tekGunlukGunler = (kurs: readonly Pick<KursUnite, "ilk" | "son">[] = []) => new Set(kurs.filter((u) => u.ilk === u.son).map((u) => u.ilk));
+export const haftaYoluGunleri = (days: readonly number[], kurs: readonly Pick<KursUnite, "ilk" | "son">[] = []): number[] => {
+  const t = tekGunlukGunler(kurs);
+  return days.filter((d) => !t.has(d));
+};
 /** Gün, seçili ünitenin günü mü (gün kapısı bu günleri A1 sırasına bakmadan açar) */
 export function kursGunuAcik(day: number, a: KursAyar, kurs: readonly KursUnite[]): boolean {
   const u = seciliUnite(a, kurs);

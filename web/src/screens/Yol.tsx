@@ -9,7 +9,7 @@ import { YOL_SANDIK_XP } from "../core/gorev.ts";
 import type { ContentIndex, Gun, World } from "@dw/shared";
 import { useApp } from "../state.ts";
 import { hatSecimiYaz, useKursAyar } from "../services/kurs.ts";
-import { seciliUnite } from "../core/kurs.ts";
+import { haftaYoluGunleri, seciliUnite } from "../core/kurs.ts";
 import { loadHaftaTesti, loadM1Gun, loadWorld } from "../services/content.ts";
 import { gunBittiYaz, haftaSonuclari, ilerlemeOku, xpOku, type HaftaSonuc } from "../services/ilerleme.ts";
 import { gecilenGunler, kisayolBekleyenleriUygula } from "../services/seviye.ts";
@@ -51,7 +51,7 @@ export function usePlan(): { plan: Plan | null; err: string | null; yok: boolean
     setErr(null);
     (async () => {
       const ozet = new Map(index.m1.map((g) => [g.day, g]));
-      const days = yolGunleri(index.m1.map((g) => g.day));
+      const days = yolGunleri(haftaYoluGunleri(index.m1.map((g) => g.day), index.kurs));
       // PM-114 B: başlangıçtan önceki bitmemiş günler "atlandı" — yüklenecek hafta geçilen (biten ∪ atlanan) kümeden; test yalnız gerçek bitişten
       // #345 T2: yazılmış ama yarım kalmış kısa yol geçişi önce tamamlanır (geçiş kaybolmaz)
       await kisayolBekleyenleriUygula(index, haftaOf, async (h) => (await loadHaftaTesti(h))?.maddeler ?? []).catch(() => []);

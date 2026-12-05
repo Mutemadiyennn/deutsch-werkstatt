@@ -19,7 +19,7 @@ import { gunBitisleri, haftaSonOku, haftaSonucYaz, type HaftaSon } from "../serv
 import { gecilenGunler, haftaSinavlaGec, kisayolDenemeGeriAl, kisayolDenemeOku, kisayolDenemeYaz, kisayolKonumOku, kisayolKonumSil, kisayolKonumYaz, kisayolSonucYaz, kisayolUygulandi } from "../services/seviye.ts";
 import { tespitBekliyor } from "../services/tespit.ts";
 import { kursAyarOku } from "../services/kurs.ts";
-import { kursGunuAcik } from "../core/kurs.ts";
+import { haftaYoluGunleri, kursGunuAcik } from "../core/kurs.ts";
 import { SEVIYE, kisayolGecti } from "../core/seviye.ts";
 import { DrillView, type DrillSonuc } from "../ui/drill.tsx";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
@@ -202,7 +202,7 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
     setErr(null);
     (async () => {
       const b = await gunBitisleri();
-      const bittiMi = haftaBitti(hafta, index.m1.map((g) => g.day), b);
+      const bittiMi = haftaBitti(hafta, haftaYoluGunleri(index.m1.map((g) => g.day), index.kurs), b);
       if (!bittiMi && !kisayol) return setTest("kilitli");
       const km = kisayol && !bittiMi;
       setKisaMod(km);
@@ -233,7 +233,7 @@ export function HaftaTestiEkrani({ hafta, kisayol = false }: { hafta: number; ki
       try { await kisayolSonucYaz(hafta, dg, tp, gecti, zayif.map((z) => z.id)); }
       catch (e) { await kisayolDenemeGeriAl(hafta).catch(() => undefined); throw e; }
       await kisayolKonumSil(hafta).catch(() => undefined);
-      const days = index.m1.map((g) => g.day);
+      const days = haftaYoluGunleri(index.m1.map((g) => g.day), index.kurs);
       if (!gecti) {
         const kalan = Math.max(0, POLICY.hafta_testi.kisayol_gunluk_deneme - (await kisayolDenemeOku(hafta).catch(() => 0)));
         return setKisa({ gecti: false, dogru: dg, toplam: tp, gunler: [], sonraki: null, kalan });

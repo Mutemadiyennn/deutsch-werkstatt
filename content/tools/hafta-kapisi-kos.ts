@@ -14,7 +14,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { Gun, genelAdlarAyikla, kumeDizini, type DilNoktasi } from "../../packages/shared/src/index.ts";
 import { haftaOf, type GunHam, type KesinTablo, type Omurga } from "./dikis.ts";
-import { dilNoktasiMetni, haftaKapisi, kapiRaporu } from "./hafta-kapisi.ts";
+import { dilNoktasiMetni, haftaKapisi, kapiRaporu, tekGunlukHaftalar, tekGunlukUniteler } from "./hafta-kapisi.ts";
 import { kesinTabloBirlesik } from "./ktablo.ts";
 import { konusmaPaylari, payRaporu } from "./konusma-payi.ts";
 import { CDIR, ROOT, loadContent } from "./load.ts";
@@ -58,7 +58,13 @@ const payHaftalar = hepsi ? [...new Set(gunlerP.map((x) => haftaOf(x.day)))].sor
 const paylar = konusmaPaylari(c, gunlerP, dnHam, payHaftalar, argv.includes("--konusma-zorunlu") || undefined);
 const payKaldi = paylar.some((p) => !p.gecti && p.zorunlu);
 const esik = deger("--esik") ? Number(deger("--esik")) : undefined;
-const haftalar = hepsi ? [...new Set(gunler.map((x) => x.data?.day).filter((n): n is number => typeof n === "number" && n >= 8).map(haftaOf))].sort((a, b) => a - b) : [tekHafta];
+// PM-211 Kod-2b: gün dosyalarının hepsi tek günlük bağımsız üniteye ait hafta (ör. deneme günü) hafta sayılmaz: 7 gün, hafta sonu testi ve
+// görülmemiş seti aranmaz, çıktıda "tek günlük ünite: atlandı" satırı (çıkış koduna girmez). Öteki haftalar eskisi gibi.
+const kursYol = join(CDIR, "curriculum/a2-kurs.json");
+const tekGunluk = tekGunlukHaftalar(existsSync(kursYol) ? tekGunlukUniteler(oku<unknown>(kursYol, "kurs izlencesi")) : [],
+  gunler.map((x) => x.data?.day).filter((n): n is number => typeof n === "number"), haftaOf);
+const tekGunlukSatir = [...tekGunluk].sort(([a], [b]) => a - b).map(([h, l]) => `tek günlük ünite: atlandı (${h}. hafta · ${l.map((t) => `ünite ${t.unite}, gün ${t.gun}`).join("; ")}; 7 gün, hafta sonu testi ve görülmemiş set aranmadı)`);
+const haftalar = (hepsi ? [...new Set(gunler.map((x) => x.data?.day).filter((n): n is number => typeof n === "number" && n >= 8).map(haftaOf))].sort((a, b) => a - b) : [tekHafta]).filter((h) => !tekGunluk.has(h));
 const dersler = new Map(c.temel.map((t) => [t.data.id, t.data]));
 // yalnız incelenmiş deneme (derleme de yalnız onu pakete alır; taslak denemeli sınav günü uygulamada bitmez)
 const denemeler = new Map(c.deneme.filter((x) => x.data.review.status === "reviewed").map((x) => [x.data.id, x.data.bolumler.map((b) => b.id)] as const));
@@ -71,13 +77,13 @@ const kos = (hafta: number) => {
 const sonuclar = haftalar.map(kos);
 // PM-166: --hepsi'nin atladığı hafta (gün dosyası var, denetlenmedi) çıktının SONUNDA yüksek sesle; ayrı koşu sonucu bilgi içindir,
 // çıkış koduna girmez (1. haftayı --hepsi'ye sokmak KAPI'yı kırar; eski biçimin yanlış alarmları docs/v2/qa/hafta-kapisi-h1.md)
-const atlanan = hepsi ? [...new Set(gunler.map((x) => x.data?.day).filter((n): n is number => typeof n === "number").map(haftaOf))].filter((h) => !haftalar.includes(h)).sort((a, b) => a - b) : [];
+const atlanan = hepsi ? [...new Set(gunler.map((x) => x.data?.day).filter((n): n is number => typeof n === "number").map(haftaOf))].filter((h) => !haftalar.includes(h) && !tekGunluk.has(h)).sort((a, b) => a - b) : [];
 const atlananSatir = atlanan.map((h) => {
   const r = kos(h), n = gunler.filter((x) => typeof x.data?.day === "number" && haftaOf(x.data.day) === h).length;
   return `⚠ ATLANAN HAFTA: ${h} (${h}. hafta, ${n} gün dosyası) · neden: tablo öncesi / eski biçim (5 halkalı gün; kapının sabit durak sırası planlayıcıyla aynı değil, --hepsi yalnız 8. gün ve sonrasını denetler) · ` +
     `--hafta ${h} ayrı koşuda: ${r.gecti ? "GEÇTİ" : "KALDI"} · öğretilmeden istenen ${r.ogretilmedenKesin + r.ogretilmedenSinirda} (kesin ${r.ogretilmedenKesin}, sınırda ${r.ogretilmedenSinirda}) · çıkış koduna girmez`;
 });
-const atlananOzet = atlanan.length ? ["", `--hepsi ${atlanan.length} haftayı ATLADI:`, ...atlananSatir] : [];
+const atlananOzet = [...(atlanan.length ? ["", `--hepsi ${atlanan.length} haftayı ATLADI:`, ...atlananSatir] : []), ...(tekGunlukSatir.length ? ["", ...tekGunlukSatir] : [])];
 if (!haftalar.length) {
   console.log(["Hafta kapısı: 2. hafta ve sonrası için gün dosyası yok; denetlenecek hafta yok.", ...paylar.map(payRaporu), ...atlananOzet].join("\n"));
   process.exit(payKaldi ? 1 : 0);
