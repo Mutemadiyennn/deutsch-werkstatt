@@ -13,7 +13,7 @@ import { HttpError, corsHeaders, errorResponse, json } from "./http.ts";
 import { aiUsage, takeAi } from "./quota.ts";
 import { runTask } from "./ai/tasks.ts";
 import { ozSinamaUc, OzSinamaDO } from "./ai/selftest.ts";
-import { olcumUc } from "./ai/olcum.ts";
+import { olcumSonUc, olcumUc } from "./ai/olcum.ts";
 import { searchPhotos } from "./photos.ts";
 import { aracJetonu, pixabayAra } from "./pixabay.ts";
 import { VERSION, type Env } from "./env.ts";
@@ -32,6 +32,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       return await ozSinamaUc(req, env, cors);
     }
     if (url.pathname === "/v1/ai/olcum" && req.method === "POST") return await olcumUc(req, env, cors); // PM-208 Kod-1 doğruluk ölçümü (ai/olcum.ts)
+    if (url.pathname === "/v1/ai/olcum/son" && req.method === "GET") return await olcumSonUc(env, cors); // Kod-1c: kimliksiz, yalnız özet sayıları
     if (url.pathname === "/v1/usage" && req.method === "GET") {
       const u = await authenticate(req, env);
       const a = await aiUsage(env, u.uid);
