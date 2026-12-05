@@ -19,6 +19,9 @@ import type { Hakkimda } from "../../core/persona.ts";
 import type { ProfilYuvasi } from "@dw/shared";
 import { hakkimdaKaydet, hakkimdaYukle } from "../../services/hakkimda.ts";
 import { serbestKonusAcik } from "../../services/konusma.ts";
+import type { Gun } from "@dw/shared";
+import { baglamKur, type Kisi } from "../../core/gunsonuKonus.ts";
+import { GunSonuKonusAdimi } from "./GunSonuKonus.tsx";
 
 export interface CumleBilgi { de: string; tr: string; accepted: string[]; /** kabul listesi elle yazılmamış, sözlük örneğinden üretilmiş (tek sıra): yapbozda başka sıra "yanlış" değil nötr (PM, #334 karar d) */ dinamik?: boolean; /** kalıp örneğinde yuvaya giren sözcükler (vurgulu) */ vurgu?: string[]; /** yuvaya giren, henüz öğretilmemiş tek sözcük: altında Türkçesi, sorulmaz (PM 7059008858 md. 2) */ yeni?: { sozcuk: string; tr?: string } }
 
@@ -289,4 +292,15 @@ export function SahneAdimi({ sahne, onBitti }: { sahne: SahneVeri; onBitti: (dog
       </ActionBar>
     </section>
   );
+}
+
+/**
+ * Kod-3 gün sonu sesli konuşması (`Adim.ders.id === GUNSONU_KONUS`): bağlam günün `prova`sından (kişiselleştirilmiş: ekranda ad yerinde;
+ * yapay zekâya giderken `gunsonuKonus.ts` adı "[Name]" yapar). Prova içerikten kalktıysa ya da açılışı yoksa adım kendiliğinden geçer.
+ */
+export function GunSonuKonusYonlendir({ gun, karakter, kisi, onBitti }: { gun: Pick<Gun, "day" | "level" | "prova"> | undefined; karakter?: { name: string; role_tr?: string }; kisi: Kisi; onBitti: () => void }) {
+  const b = gun ? baglamKur(gun, karakter) : null;
+  useEffect(() => { if (!b) onBitti(); }, []);
+  if (!b || !gun) return null;
+  return <GunSonuKonusAdimi b={b} kim={gun.prova?.karsi} kisi={kisi} gun={gun.day} onBitti={onBitti} />;
 }

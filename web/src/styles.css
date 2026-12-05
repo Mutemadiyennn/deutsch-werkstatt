@@ -1156,3 +1156,7 @@ html.ic-ekran main .wordtap.wordtap:not(.pbar *) { font-size: var(--yz-tr) !impo
 /* PM-209 Kod-2 mikrofon: dinlerken duyulan metin ve "Sil, baştan söyle" (geniş düğmenin altında, akışta; hiçbir şeyi örtmez) */
 .mic-canli { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .mic-canli-metin { margin: 0; min-height: 1.6em; max-width: 100%; text-align: center; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+
+/* Kod-3 gün sonu konuşması: öğrencinin satırı sağda, karakterin yanıtının altındaki not soluk (yazı boyutu ölçekten: .tiny = yardımcı 15) */
+.gk-sen { align-self: flex-end; max-width: 85%; padding: 6px 12px; border-radius: 14px; background: var(--soft); text-align: right; overflow-wrap: break-word; }
+.gk-not { color: var(--muted); overflow-wrap: break-word; }

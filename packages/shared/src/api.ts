@@ -90,6 +90,27 @@ export const AiTasks = {
     output: z.object({ reply_de: z.string().min(1).max(400), end: z.boolean() }),
     tier: "default" as const // kalite gerekir (DECISIONS D-RP1); 12 sn kuralı istemcide yumuşak uyarıdır, çağrı kesilmez
   },
+  /**
+   * Kod-3 gün sonu sesli konuşma: karakter rolünde bir yanıt + öğrencinin SON cevabındaki en önemli tek hata (yoksa null).
+   * Durum, karakter ve hedefler günün `prova` alanından; döküm maskeli (ad "[Name]", profil "[…]"; D-061).
+   */
+  gunsonu_konus: {
+    input: z.object({
+      durum_tr: z.string().min(1).max(800),
+      karakter: z.string().min(1).max(300),
+      hedefler: z.array(z.string().max(200)).max(8),
+      dokum: z.array(z.object({ r: z.enum(["partner", "learner"]), de: z.string().max(600) })).min(1).max(20),
+      seviye: z.enum(["A1", "A2", "B1"]).default("A1"),
+      /** D-061: öğrencinin hitabı; ad asla gönderilmez */
+      address_de: z.enum(["Herr", "Frau"]).optional()
+    }),
+    output: z.object({
+      reply_de: z.string().min(1).max(400),
+      duzeltme: z.object({ said: z.string().min(1).max(300), better: z.string().min(1).max(300), why_tr: z.string().min(1).max(200) }).nullable(),
+      end: z.boolean()
+    }),
+    tier: "default" as const // güçlü model (rol oyunuyla aynı); 12 sn kuralı istemcide yumuşak uyarıdır, çağrı kesilmez
+  },
   /** GÖZLEMCİ: konuşma bittikten sonra; görev başarısı, en önemli 3 hata (Türkçe), eksikler */
   feedback_tr: {
     input: z.object({

@@ -257,8 +257,8 @@ export const Gun = z.object({
   gorsel: z.array(Gorsel).default([]),
   prova: Prova.optional(),
   okuma_yazma: OkumaYazma.optional(),
-  /** PM-148: serbest sesli konuşma (gün başına 1–2; planlayıcı gün sonu durağının başına koyar, bayrak `policy.serbest_konus.acik`) */
-  serbest_konus: z.array(SerbestKonus).max(2).optional(),
+  /** PM-148: serbest sesli konuşma (gün başına 1–4, Kod-3; planlayıcı gün sonu durağının başına koyar, bayrak `policy.serbest_konus.acik`) */
+  serbest_konus: z.array(SerbestKonus).max(4).optional(),
   /** PM-066 madde 3 (B16 "Günü sınavla geç"): 10–12 madde (4 dikte, 6 üretim — 2'si sesli —, 1 mini prova); mevcut Drill türleri */
   gun_sinavi: z.object({ id: z.string(), maddeler: z.array(Drill).min(10).max(12), sesli: z.array(z.string()).default([]),
     /** dikte maddeleri (İÇ #110 P1-1): sınav ekranı bunları `dikteDegerlendir` ile puanlar; sesli ile kesişmez, seçmeli olamaz */

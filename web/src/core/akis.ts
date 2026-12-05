@@ -67,6 +67,10 @@ export interface AdimTekrar {
 export const GUN_SINAVI = "gun_sinavi";
 /** serbest konuşma adımı (PM-148): `Adim.ders = { id: SERBEST_KONUS, oge: <madde kimliği> }` */
 export const SERBEST_KONUS = "serbest_konus";
+/** Kod-3 gün sonu sesli konuşması: `Adim.ders = { id: GUNSONU_KONUS, oge: <prova kimliği> }`; tür `serbest_konus` (kip söyle) */
+export const GUNSONU_KONUS = "gunsonu_konus";
+/** gün sonu konuşmasının tahmini süresi (6 cevap × ≈ 45 sn) */
+export const GUNSONU_KONUS_SN = 270;
 export type DurakTuru = "isinma" | "ses" | "halka" | "dil" | "video" | "prova" | "okuma" | "gunsonu";
 export interface Durak {
   id: string; tur: DurakTuru; seans: number; title_tr: string; tahmini_dk: number; adimlar: Adim[];
@@ -312,6 +316,16 @@ class Planlayici {
       id: `gunsonu:${gun.day}:${k.id}`, tur: "serbest_konus" as AdimTuru, kip: KIP.serbest_konus, kartlar: [], kaynak: "ders" as const,
       sn: this.pol.adim_sn.serbest_konus, neden: "serbest konuşma: hazırlıksız, kendi cümlelerinle", ...(k.soru_de ? { satirlar: [k.soru_de] } : {}),
       ders: { id: SERBEST_KONUS, oge: k.id } }));
+  }
+  /**
+   * Kod-3 gün sonu sesli konuşması: gün sonunda serbest konuşma maddesi varsa (bayrak açık) ve günün `prova`sı varsa gün sonu durağının
+   * SON adımı (serbest konuşma maddelerinden sonra). Durum, karakter ve hedefler ekranda `prova`dan okunur; şemaya alan eklenmez. Prova yoksa adım yok.
+   */
+  private gunSonuKonus(gun: Gun, serbest: readonly Adim[]): Adim[] {
+    // serbest konuşma bloğunun devamıdır: bayrak açık ve gün sonunda en az bir serbest konuşma maddesi varsa (yoksa plan değişmez)
+    if (!serbest.length || !gun.prova) return [];
+    return [{ id: `gunsonu:${gun.day}:konus`, tur: "serbest_konus", kip: KIP.serbest_konus, kartlar: [], kaynak: "ders", sn: GUNSONU_KONUS_SN,
+      neden: "gün sonu konuşması: bugünün durumunu bir karakterle sesli konuş", ders: { id: GUNSONU_KONUS, oge: gun.prova.id } }];
   }
   private gorevGecer(de: string, haric: string[] = []): boolean { return this.bilinmeyen(de, haric) <= this.pol.gorev_bilinmeyen_max; }
   private gosterimGecer(de: string, ek: string[][] = []): boolean { return this.bilinmeyen(de, [], ek) <= this.pol.gosterim_bilinmeyen_max; }
@@ -910,7 +924,8 @@ class Planlayici {
       if (hi < halkalar.length - 1) duraklar.push(...bekleyen.splice(0));
     });
     duraklar.push(...bekleyen.splice(0), ...Object.entries(ara).filter(([k]) => +k >= halkalar.length).flatMap(([, d]) => d));
-    const gs = [...this.serbestKonus(gun), ...this.yerlestir(gunSonuEk, "gunsonu", halkalar.at(-1)?.adimlar ?? []), ...this.kendiniDene(gun)];
+    const serbest = this.serbestKonus(gun);
+    const gs = [...serbest, ...this.yerlestir(gunSonuEk, "gunsonu", halkalar.at(-1)?.adimlar ?? []), ...this.kendiniDene(gun), ...this.gunSonuKonus(gun, serbest)];
     duraklar.push({ ...sabit("gunsonu", `gunsonu:${gun.day}`, "Gün sonu", Math.max(pol.sabit_dk.gunsonu_ek, dk(gs) + pol.sabit_dk.gunsonu_ek), `m1:gun:${gun.day}`, "bugün neyi yapabiliyorsun: 4 kısa madde"), adimlar: gs });
     // son halka eski Bahçe anahtarını yazar (AK-6)
     const sonHalka = [...duraklar].reverse().find((d) => d.tur === "halka");
