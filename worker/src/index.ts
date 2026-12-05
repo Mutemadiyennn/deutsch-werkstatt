@@ -4,6 +4,7 @@
  *   GET  /v1/usage    — günlük yapay zekâ kullanımı
  *   POST /v1/ai/run   — { task, vars } → { task, output, model, ms }
  *   GET  /v1/ai/selftest — kimliksiz canlı öz-sınama (PM-087 A); yalnız geçti/kaldı + ms + model (ai/selftest.ts)
+ *   POST /v1/ai/olcum — izinli hesap: equiv_check doğruluk ölçümü, parça başına ≤10 madde (ai/olcum.ts)
  *   GET  /v1/pixabay  — MEDYA aracı: yalnız RAF_ARAC_JETONU ile (pixabay.ts)
  */
 import { AiRunRequest, type HealthResponse } from "@dw/shared";
@@ -12,6 +13,7 @@ import { HttpError, corsHeaders, errorResponse, json } from "./http.ts";
 import { aiUsage, takeAi } from "./quota.ts";
 import { runTask } from "./ai/tasks.ts";
 import { ozSinamaUc, OzSinamaDO } from "./ai/selftest.ts";
+import { olcumUc } from "./ai/olcum.ts";
 import { searchPhotos } from "./photos.ts";
 import { aracJetonu, pixabayAra } from "./pixabay.ts";
 import { VERSION, type Env } from "./env.ts";
@@ -29,6 +31,7 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       // kimlik ve girdi yok; tek örnekli DO: 30 dk'da (ya da yeni sürümde) en çok 1 koşu, arada son sonuç (PM-087 A.1)
       return await ozSinamaUc(req, env, cors);
     }
+    if (url.pathname === "/v1/ai/olcum" && req.method === "POST") return await olcumUc(req, env, cors); // PM-208 Kod-1 doğruluk ölçümü (ai/olcum.ts)
     if (url.pathname === "/v1/usage" && req.method === "GET") {
       const u = await authenticate(req, env);
       const a = await aiUsage(env, u.uid);
