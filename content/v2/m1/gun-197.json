@@ -1,0 +1,2253 @@
+{
+ "schema": 1,
+ "id": "m1:gun:197",
+ "day": 197,
+ "level": "A2",
+ "format": "gun",
+ "title_tr": "Hastayken amirinle konuşmak",
+ "goal_tr": "Amirinle hastalık, ilaç ve doktor üzerine konuşursun. Ne yaptığını **wenn** ile, sırayı **zuerst** ve **dann** ile söylersin.",
+ "can_do": {
+  "id": "cd:m1:197",
+  "tr": "Hasta olunca ne yaptığımı ve hangi sırayla yaptığımı amirime anlatırım."
+ },
+ "unit": "u:m1:197",
+ "arm": "kafe",
+ "place": "pl:firma",
+ "characters": [
+  "ch:wimmer",
+  "ch:aksoy",
+  "ch:lechner"
+ ],
+ "requires": {
+  "kelimeler": [],
+  "kaliplar": [],
+  "gramer": [],
+  "tur": [],
+  "baglayicilar": [],
+  "akicilik": []
+ },
+ "review": {
+  "status": "draft"
+ },
+ "dersler": [
+  "gr:a2-03:t1",
+  "gr:a2-03:t2"
+ ],
+ "yeni_kartlar": [
+  "lx:Kopfschmerzen",
+  "lx:Halsschmerzen",
+  "lx:Grippe",
+  "lx:sich_ausruhen",
+  "lx:zuerst",
+  "lx:danach",
+  "lx:Medikament",
+  "lx:abholen",
+  "lx:verschreiben",
+  "lx:rezeptfrei",
+  "lx:einnehmen",
+  "lx:Nebenwirkung"
+ ],
+ "halkalar": [
+  {
+   "id": "m1:197:h1",
+   "title_tr": "Başım ağrıyor, grip oldum",
+   "kartlar": [
+    "lx:Kopfschmerzen",
+    "lx:Halsschmerzen",
+    "lx:Grippe",
+    "lx:sich_ausruhen"
+   ],
+   "kaliplar": [
+    {
+     "de": "Ich habe Kopfschmerzen. – Ich habe Halsschmerzen. – Ich glaube, ich habe Grippe.",
+     "tr": "Başım ağrıyor. – Boğazım ağrıyor. – Galiba grip oldum."
+    },
+    {
+     "de": "eine Tablette gegen Kopfschmerzen – ein Tee gegen Halsschmerzen",
+     "tr": "baş ağrısı için bir hap – boğaz ağrısı için bir çay"
+    },
+    {
+     "de": "seit gestern – seit heute früh – seit Montag",
+     "tr": "dünden beri – bu sabahtan beri – pazartesiden beri"
+    },
+    {
+     "de": "Ich ruhe mich aus. – Ruhen Sie sich aus! – Ich muss mich ausruhen.",
+     "tr": "Dinleniyorum. – Dinlenin! – Dinlenmem lazım."
+    }
+   ],
+   "gorev_cumleleri": [
+    {
+     "kart": "lx:Kopfschmerzen",
+     "de": "Ich habe seit gestern Kopfschmerzen.",
+     "tr": "Dünden beri başım ağrıyor.",
+     "accepted": [
+      "Ich habe seit gestern Kopfschmerzen.",
+      "Seit gestern habe ich Kopfschmerzen.",
+      "Ich habe schon seit gestern Kopfschmerzen."
+     ]
+    },
+    {
+     "kart": "lx:Kopfschmerzen",
+     "de": "Herr Wimmer, ich habe heute Kopfschmerzen.",
+     "tr": "Wimmer Bey, bugün başım ağrıyor.",
+     "accepted": [
+      "Herr Wimmer, ich habe heute Kopfschmerzen.",
+      "Herr Wimmer, heute habe ich Kopfschmerzen.",
+      "Ich habe heute Kopfschmerzen, Herr Wimmer."
+     ]
+    },
+    {
+     "kart": "lx:Kopfschmerzen",
+     "de": "Haben Sie eine Tablette gegen Kopfschmerzen?",
+     "tr": "Baş ağrısı için bir hapınız var mı?",
+     "accepted": [
+      "Haben Sie eine Tablette gegen Kopfschmerzen?",
+      "Haben Sie etwas gegen Kopfschmerzen?",
+      "Haben Sie vielleicht eine Tablette gegen Kopfschmerzen?"
+     ]
+    },
+    {
+     "kart": "lx:Halsschmerzen",
+     "de": "Ich habe Halsschmerzen und Fieber.",
+     "tr": "Boğazım ağrıyor ve ateşim var.",
+     "accepted": [
+      "Ich habe Halsschmerzen und Fieber.",
+      "Ich habe Fieber und Halsschmerzen.",
+      "Ich habe Halsschmerzen und auch Fieber."
+     ]
+    },
+    {
+     "kart": "lx:Halsschmerzen",
+     "de": "Mit Halsschmerzen kann ich nicht gut sprechen.",
+     "tr": "Boğazım ağrıyınca iyi konuşamıyorum.",
+     "accepted": [
+      "Mit Halsschmerzen kann ich nicht gut sprechen.",
+      "Ich kann mit Halsschmerzen nicht gut sprechen.",
+      "Mit Halsschmerzen kann ich nicht so gut sprechen."
+     ]
+    },
+    {
+     "kart": "lx:Halsschmerzen",
+     "de": "Hast du auch Halsschmerzen, Derya?",
+     "tr": "Derya, senin de boğazın ağrıyor mu?",
+     "accepted": [
+      "Hast du auch Halsschmerzen, Derya?",
+      "Derya, hast du auch Halsschmerzen?",
+      "Derya, hast du vielleicht auch Halsschmerzen?"
+     ]
+    },
+    {
+     "kart": "lx:Grippe",
+     "de": "Mein Kollege hat Grippe und ist zu Hause.",
+     "tr": "İş arkadaşım grip, evde.",
+     "accepted": [
+      "Mein Kollege hat Grippe und ist zu Hause.",
+      "Mein Kollege hat Grippe, er ist zu Hause.",
+      "Mein Kollege hat Grippe und ist heute zu Hause."
+     ]
+    },
+    {
+     "kart": "lx:Grippe",
+     "de": "Ich glaube, ich habe Grippe.",
+     "tr": "Galiba grip oldum.",
+     "accepted": [
+      "Ich glaube, ich habe Grippe.",
+      "Ich glaube, ich habe eine Grippe.",
+      "Ich habe Grippe, glaube ich."
+     ]
+    },
+    {
+     "kart": "lx:Grippe",
+     "de": "Mit Grippe muss ich im Bett bleiben.",
+     "tr": "Grip olunca yatakta kalmam lazım.",
+     "accepted": [
+      "Mit Grippe muss ich im Bett bleiben.",
+      "Ich muss mit Grippe im Bett bleiben.",
+      "Mit Grippe muss ich zu Hause im Bett bleiben."
+     ]
+    },
+    {
+     "kart": "lx:sich_ausruhen",
+     "de": "Ich muss mich heute ausruhen.",
+     "tr": "Bugün dinlenmem lazım.",
+     "accepted": [
+      "Ich muss mich heute ausruhen.",
+      "Heute muss ich mich ausruhen.",
+      "Ich muss mich heute gut ausruhen."
+     ]
+    },
+    {
+     "kart": "lx:sich_ausruhen",
+     "de": "Am Wochenende will ich mich ausruhen.",
+     "tr": "Hafta sonu dinlenmek istiyorum.",
+     "accepted": [
+      "Am Wochenende will ich mich ausruhen.",
+      "Ich will mich am Wochenende ausruhen.",
+      "Am Wochenende möchte ich mich ausruhen."
+     ]
+    },
+    {
+     "kart": "lx:sich_ausruhen",
+     "de": "Ruhen Sie sich gut aus, Herr Wimmer!",
+     "tr": "İyice dinlenin, Wimmer Bey!",
+     "accepted": [
+      "Ruhen Sie sich gut aus, Herr Wimmer!",
+      "Herr Wimmer, ruhen Sie sich gut aus!",
+      "Ruhen Sie sich aus, Herr Wimmer!"
+     ]
+    }
+   ],
+   "sahne": {
+    "ortam_tr": "Firmada sabah. Derya masana geliyor.",
+    "satirlar": [
+     {
+      "r": "ch:aksoy",
+      "de": "Geht es dir nicht gut?",
+      "tr": "İyi değil misin?"
+     },
+     {
+      "r": "ogrenci",
+      "de": "Nein. Ich habe Kopfschmerzen und Halsschmerzen.",
+      "tr": "Hayır. Başım ve boğazım ağrıyor."
+     },
+     {
+      "r": "ch:aksoy",
+      "de": "Vielleicht ist das eine Grippe!",
+      "tr": "Belki bu bir griptir!"
+     }
+    ],
+    "soru": {
+     "q_tr": "Derya ne düşünüyor?",
+     "opts": [
+      "Grip olabilirsin",
+      "Çok yorgunsun",
+      "Acıktın"
+     ],
+     "ans": 0
+    }
+   }
+  },
+  {
+   "id": "m1:197:h2",
+   "title_tr": "Önce doktor, sonra eczane",
+   "kartlar": [
+    "lx:zuerst",
+    "lx:danach",
+    "lx:Medikament",
+    "lx:abholen"
+   ],
+   "kaliplar": [
+    {
+     "de": "Zuerst gehe ich zum Arzt, dann in die Apotheke.",
+     "tr": "Önce doktora gidiyorum, sonra eczaneye."
+    },
+    {
+     "de": "Zuerst arbeite ich, danach ruhe ich mich aus. – Danach ruhe ich mich aus.",
+     "tr": "Önce çalışıyorum, ondan sonra dinleniyorum. – Ondan sonra dinleniyorum."
+    },
+    {
+     "de": "Wenn ich krank bin, gehe ich zuerst zum Arzt. – Ich gehe zuerst zum Arzt, wenn ich krank bin.",
+     "tr": "Hasta olunca önce doktora giderim. – Önce doktora giderim, hasta olunca."
+    },
+    {
+     "de": "Ich hole das Medikament ab. – Ich hole es in der Apotheke ab. – Ich muss das Medikament abholen.",
+     "tr": "İlacı gidip alıyorum. – Onu eczaneden alıyorum. – İlacı gidip almam lazım."
+    }
+   ],
+   "dersten_sonra": true,
+   "gorev_cumleleri": [
+    {
+     "kart": "lx:zuerst",
+     "de": "Zuerst gehe ich zum Arzt, dann zur Arbeit.",
+     "tr": "Önce doktora gidiyorum, sonra işe.",
+     "accepted": [
+      "Zuerst gehe ich zum Arzt, dann zur Arbeit.",
+      "Zuerst gehe ich zum Arzt und dann zur Arbeit.",
+      "Ich gehe zuerst zum Arzt, dann zur Arbeit."
+     ]
+    },
+    {
+     "kart": "lx:zuerst",
+     "de": "Wenn ich krank bin, rufe ich zuerst den Chef an.",
+     "tr": "Hasta olunca önce şefimi ararım.",
+     "accepted": [
+      "Wenn ich krank bin, rufe ich zuerst den Chef an.",
+      "Ich rufe zuerst den Chef an, wenn ich krank bin.",
+      "Wenn ich krank bin, dann rufe ich zuerst den Chef an.",
+      "Wenn ich krank bin, rufe ich zuerst meinen Chef an."
+     ]
+    },
+    {
+     "kart": "lx:zuerst",
+     "de": "Was soll ich zuerst machen, Herr Wimmer?",
+     "tr": "Önce ne yapayım, Wimmer Bey?",
+     "accepted": [
+      "Was soll ich zuerst machen, Herr Wimmer?",
+      "Herr Wimmer, was soll ich zuerst machen?",
+      "Was mache ich zuerst, Herr Wimmer?"
+     ]
+    },
+    {
+     "kart": "lx:danach",
+     "de": "Ich gehe zum Arzt und danach nach Hause.",
+     "tr": "Doktora gidiyorum, ondan sonra eve.",
+     "accepted": [
+      "Ich gehe zum Arzt und danach nach Hause.",
+      "Ich gehe zum Arzt, danach gehe ich nach Hause.",
+      "Zuerst gehe ich zum Arzt, danach nach Hause."
+     ]
+    },
+    {
+     "kart": "lx:danach",
+     "de": "Danach will ich mich zu Hause ausruhen.",
+     "tr": "Ondan sonra evde dinlenmek istiyorum.",
+     "accepted": [
+      "Danach will ich mich zu Hause ausruhen.",
+      "Ich will mich danach zu Hause ausruhen.",
+      "Danach möchte ich mich zu Hause ausruhen."
+     ]
+    },
+    {
+     "kart": "lx:danach",
+     "de": "Wenn ich Zeit habe, gehe ich danach einkaufen.",
+     "tr": "Vaktim olursa ondan sonra alışverişe giderim.",
+     "accepted": [
+      "Wenn ich Zeit habe, gehe ich danach einkaufen.",
+      "Ich gehe danach einkaufen, wenn ich Zeit habe.",
+      "Wenn ich Zeit habe, dann gehe ich danach einkaufen."
+     ]
+    },
+    {
+     "kart": "lx:Medikament",
+     "de": "Ich brauche ein Medikament gegen Grippe.",
+     "tr": "Grip için bir ilaca ihtiyacım var.",
+     "accepted": [
+      "Ich brauche ein Medikament gegen Grippe.",
+      "Ich brauche bitte ein Medikament gegen Grippe.",
+      "Ich brauche ein Medikament gegen die Grippe."
+     ]
+    },
+    {
+     "kart": "lx:Medikament",
+     "de": "Wenn ich krank bin, nehme ich ein Medikament.",
+     "tr": "Hasta olunca bir ilaç alırım.",
+     "accepted": [
+      "Wenn ich krank bin, nehme ich ein Medikament.",
+      "Ich nehme ein Medikament, wenn ich krank bin.",
+      "Wenn ich krank bin, dann nehme ich ein Medikament."
+     ]
+    },
+    {
+     "kart": "lx:Medikament",
+     "de": "Ist das Medikament gegen Kopfschmerzen?",
+     "tr": "Bu ilaç baş ağrısı için mi?",
+     "accepted": [
+      "Ist das Medikament gegen Kopfschmerzen?",
+      "Ist das ein Medikament gegen Kopfschmerzen?",
+      "Ist dieses Medikament gegen Kopfschmerzen?"
+     ]
+    },
+    {
+     "kart": "lx:abholen",
+     "de": "Ich hole das Medikament in der Apotheke ab.",
+     "tr": "İlacı eczaneden gidip alıyorum.",
+     "accepted": [
+      "Ich hole das Medikament in der Apotheke ab.",
+      "Das Medikament hole ich in der Apotheke ab.",
+      "In der Apotheke hole ich das Medikament ab."
+     ]
+    },
+    {
+     "kart": "lx:abholen",
+     "de": "Nach der Arbeit hole ich die Tabletten ab.",
+     "tr": "İşten sonra hapları gidip alıyorum.",
+     "accepted": [
+      "Nach der Arbeit hole ich die Tabletten ab.",
+      "Ich hole die Tabletten nach der Arbeit ab.",
+      "Nach der Arbeit hole ich dann die Tabletten ab."
+     ]
+    },
+    {
+     "kart": "lx:abholen",
+     "de": "Kann ich das Rezept heute abholen?",
+     "tr": "Reçeteyi bugün alabilir miyim?",
+     "accepted": [
+      "Kann ich das Rezept heute abholen?",
+      "Kann ich heute das Rezept abholen?",
+      "Kann ich das Rezept heute schon abholen?"
+     ]
+    }
+   ],
+   "sahne": {
+    "ortam_tr": "Öğle arası, firmanın mutfağı. Wimmer Bey kahve alıyor.",
+    "satirlar": [
+     {
+      "r": "ch:wimmer",
+      "de": "Sie sind krank? Was machen Sie jetzt?",
+      "tr": "Hasta mısınız? Şimdi ne yapıyorsunuz?"
+     },
+     {
+      "r": "ogrenci",
+      "de": "Zuerst gehe ich zum Arzt, dann in die Apotheke.",
+      "tr": "Önce doktora gidiyorum, sonra eczaneye."
+     },
+     {
+      "r": "ch:wimmer",
+      "de": "Gut. Holen Sie das Medikament gleich ab!",
+      "tr": "Güzel. İlacı hemen gidip alın!"
+     }
+    ],
+    "soru": {
+     "q_tr": "Wimmer Bey ne diyor?",
+     "opts": [
+      "İlacı hemen gidip al",
+      "Önce işini bitir",
+      "Yarın doktora git"
+     ],
+     "ans": 0
+    }
+   }
+  },
+  {
+   "id": "m1:197:h3",
+   "title_tr": "Doktor ilaç yazıyor",
+   "kartlar": [
+    "lx:verschreiben",
+    "lx:rezeptfrei"
+   ],
+   "kaliplar": [
+    {
+     "de": "Der Arzt verschreibt mir ein Medikament. – Der Arzt hat mir ein Medikament verschrieben.",
+     "tr": "Doktor bana bir ilaç yazıyor. – Doktor bana bir ilaç yazdı."
+    },
+    {
+     "de": "Das ist rezeptfrei. – Ist das rezeptfrei? – Nein, Sie brauchen ein Rezept.",
+     "tr": "Bu reçetesiz. – Bu reçetesiz mi? – Hayır, reçete lazım."
+    },
+    {
+     "de": "Wenn das Medikament rezeptfrei ist, brauchen Sie kein Rezept.",
+     "tr": "İlaç reçetesizse reçeteye gerek yok."
+    },
+    {
+     "de": "Ich bekomme ein Rezept. – wenn ich ein Rezept bekomme – wenn ich eine Krankschreibung bekomme",
+     "tr": "Reçete alıyorum. – reçete alınca – rapor alınca"
+    }
+   ],
+   "dersten_sonra": true,
+   "gorev_cumleleri": [
+    {
+     "kart": "lx:verschreiben",
+     "de": "Der Arzt hat mir ein Medikament verschrieben.",
+     "tr": "Doktor bana bir ilaç yazdı.",
+     "accepted": [
+      "Der Arzt hat mir ein Medikament verschrieben.",
+      "Mein Arzt hat mir ein Medikament verschrieben.",
+      "Der Hausarzt hat mir ein Medikament verschrieben.",
+      "Die Ärztin hat mir ein Medikament verschrieben."
+     ]
+    },
+    {
+     "kart": "lx:verschreiben",
+     "de": "Wenn der Arzt etwas verschreibt, gehe ich zur Apotheke.",
+     "tr": "Doktor bir şey yazarsa eczaneye giderim.",
+     "accepted": [
+      "Wenn der Arzt etwas verschreibt, gehe ich zur Apotheke.",
+      "Ich gehe zur Apotheke, wenn der Arzt etwas verschreibt.",
+      "Wenn der Arzt etwas verschreibt, dann gehe ich zur Apotheke.",
+      "Wenn der Arzt etwas verschreibt, gehe ich in die Apotheke.",
+      "Wenn die Ärztin etwas verschreibt, gehe ich zur Apotheke."
+     ]
+    },
+    {
+     "kart": "lx:verschreiben",
+     "de": "Können Sie mir etwas gegen Husten verschreiben?",
+     "tr": "Bana öksürük için bir şey yazabilir misiniz?",
+     "accepted": [
+      "Können Sie mir etwas gegen Husten verschreiben?",
+      "Können Sie mir bitte etwas gegen Husten verschreiben?",
+      "Können Sie mir etwas gegen den Husten verschreiben?"
+     ]
+    },
+    {
+     "kart": "lx:rezeptfrei",
+     "de": "Die Tabletten gegen Kopfschmerzen sind rezeptfrei.",
+     "tr": "Baş ağrısı hapları reçetesiz.",
+     "accepted": [
+      "Die Tabletten gegen Kopfschmerzen sind rezeptfrei.",
+      "Tabletten gegen Kopfschmerzen sind rezeptfrei.",
+      "Die Tabletten gegen Kopfschmerzen gibt es rezeptfrei."
+     ]
+    },
+    {
+     "kart": "lx:rezeptfrei",
+     "de": "Ist das Medikament rezeptfrei oder brauche ich ein Rezept?",
+     "tr": "Bu ilaç reçetesiz mi, yoksa reçete mi lazım?",
+     "accepted": [
+      "Ist das Medikament rezeptfrei oder brauche ich ein Rezept?",
+      "Brauche ich ein Rezept oder ist das Medikament rezeptfrei?",
+      "Ist das rezeptfrei oder brauche ich ein Rezept?"
+     ]
+    },
+    {
+     "kart": "lx:rezeptfrei",
+     "de": "Wenn es rezeptfrei ist, brauche ich kein Rezept.",
+     "tr": "Reçetesizse reçeteye ihtiyacım yok.",
+     "accepted": [
+      "Wenn es rezeptfrei ist, brauche ich kein Rezept.",
+      "Ich brauche kein Rezept, wenn es rezeptfrei ist.",
+      "Wenn es rezeptfrei ist, dann brauche ich kein Rezept."
+     ]
+    }
+   ],
+   "sahne": {
+    "ortam_tr": "Birkaç gün sonra. Derya işe geri geldi.",
+    "satirlar": [
+     {
+      "r": "ch:aksoy",
+      "de": "Der Arzt hat mir ein Medikament verschrieben.",
+      "tr": "Doktor bana bir ilaç yazdı."
+     },
+     {
+      "r": "ogrenci",
+      "de": "Gegen Grippe?",
+      "tr": "Grip için mi?"
+     },
+     {
+      "r": "ch:aksoy",
+      "de": "Ja. Und gegen die Kopfschmerzen nehme ich Tabletten. Die sind rezeptfrei.",
+      "tr": "Evet. Baş ağrısı için de hap alıyorum. Onlar reçetesiz."
+     }
+    ],
+    "soru": {
+     "q_tr": "Derya baş ağrısı için ne alıyor?",
+     "opts": [
+      "Reçetesiz hap",
+      "Doktorun yazdığı ilacı",
+      "Hiçbir şey"
+     ],
+     "ans": 0
+    }
+   }
+  },
+  {
+   "id": "m1:197:h4",
+   "title_tr": "İlacı nasıl alıyorsun?",
+   "kartlar": [
+    "lx:einnehmen",
+    "lx:Nebenwirkung"
+   ],
+   "kaliplar": [
+    {
+     "de": "Ich nehme das Medikament ein. – Nehmen Sie das Medikament ein. – Wie soll ich das einnehmen?",
+     "tr": "İlacı alıyorum. – İlacı alın. – Bunu nasıl almalıyım?"
+    },
+    {
+     "de": "vor dem Essen – nach dem Essen – jeden Morgen",
+     "tr": "yemekten önce – yemekten sonra – her sabah"
+    },
+    {
+     "de": "Hat das Medikament Nebenwirkungen? – Ich habe keine Nebenwirkungen.",
+     "tr": "İlacın yan etkisi var mı? – Hiç yan etkim yok."
+    },
+    {
+     "de": "Wenn Sie Nebenwirkungen haben, rufen Sie bitte an.",
+     "tr": "Yan etki olursa lütfen arayın."
+    }
+   ],
+   "dersten_sonra": true,
+   "gorev_cumleleri": [
+    {
+     "kart": "lx:einnehmen",
+     "de": "Ich soll die Tabletten nach dem Essen einnehmen.",
+     "tr": "Hapları yemekten sonra almam gerekiyor.",
+     "accepted": [
+      "Ich soll die Tabletten nach dem Essen einnehmen.",
+      "Nach dem Essen soll ich die Tabletten einnehmen.",
+      "Ich muss die Tabletten nach dem Essen einnehmen."
+     ]
+    },
+    {
+     "kart": "lx:einnehmen",
+     "de": "Wie soll ich das Medikament einnehmen?",
+     "tr": "Bu ilacı nasıl almalıyım?",
+     "accepted": [
+      "Wie soll ich das Medikament einnehmen?",
+      "Wie muss ich das Medikament einnehmen?",
+      "Wie nehme ich das Medikament ein?"
+     ]
+    },
+    {
+     "kart": "lx:einnehmen",
+     "de": "Ich muss das Medikament jeden Morgen einnehmen.",
+     "tr": "İlacı her sabah almam gerekiyor.",
+     "accepted": [
+      "Ich muss das Medikament jeden Morgen einnehmen.",
+      "Jeden Morgen muss ich das Medikament einnehmen.",
+      "Ich muss das Medikament jeden Morgen nehmen."
+     ]
+    },
+    {
+     "kart": "lx:Nebenwirkung",
+     "de": "Hat das Medikament auch Nebenwirkungen?",
+     "tr": "Bu ilacın yan etkileri de var mı?",
+     "accepted": [
+      "Hat das Medikament auch Nebenwirkungen?",
+      "Hat das Medikament Nebenwirkungen?",
+      "Hat dieses Medikament auch Nebenwirkungen?"
+     ]
+    },
+    {
+     "kart": "lx:Nebenwirkung",
+     "de": "Wenn ich Nebenwirkungen habe, rufe ich den Arzt an.",
+     "tr": "Yan etki olursa doktoru ararım.",
+     "accepted": [
+      "Wenn ich Nebenwirkungen habe, rufe ich den Arzt an.",
+      "Ich rufe den Arzt an, wenn ich Nebenwirkungen habe.",
+      "Wenn ich Nebenwirkungen habe, dann rufe ich den Arzt an."
+     ]
+    },
+    {
+     "kart": "lx:Nebenwirkung",
+     "de": "Bis jetzt habe ich keine Nebenwirkungen.",
+     "tr": "Şimdiye kadar hiç yan etkim yok.",
+     "accepted": [
+      "Bis jetzt habe ich keine Nebenwirkungen.",
+      "Ich habe bis jetzt keine Nebenwirkungen.",
+      "Bis jetzt habe ich noch keine Nebenwirkungen."
+     ]
+    }
+   ],
+   "sahne": {
+    "ortam_tr": "Öğle arası. Derya ilacını alıyor.",
+    "satirlar": [
+     {
+      "r": "ogrenci",
+      "de": "Was ist das?",
+      "tr": "Bu ne?"
+     },
+     {
+      "r": "ch:aksoy",
+      "de": "Mein Medikament. Ich nehme es jeden Tag nach dem Essen ein.",
+      "tr": "İlacım. Her gün yemekten sonra alıyorum."
+     },
+     {
+      "r": "ogrenci",
+      "de": "Hat es Nebenwirkungen?",
+      "tr": "Yan etkisi var mı?"
+     },
+     {
+      "r": "ch:aksoy",
+      "de": "Ja, ich bin oft müde.",
+      "tr": "Evet, sık sık yorgun oluyorum."
+     }
+    ],
+    "soru": {
+     "q_tr": "Derya ilacı ne zaman alıyor?",
+     "opts": [
+      "Yemekten sonra",
+      "Yemekten önce",
+      "Akşam yatarken"
+     ],
+     "ans": 0
+    }
+   }
+  }
+ ],
+ "sahne": {
+  "id": "m1:197:v1",
+  "title_tr": "Sabah büroda",
+  "sahneler": [
+   {
+    "id": "s1",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro, sabah. Wimmer Bey.",
+    "de": "Frau Aksoy, guten Morgen! Ist alles in Ordnung?",
+    "tr": "Derya Hanım, günaydın! Her şey yolunda mı?"
+   },
+   {
+    "id": "s2",
+    "speaker": "ch:aksoy",
+    "sahne_tr": "Büro. Derya.",
+    "de": "Nicht so gut. Ich habe seit gestern Kopfschmerzen.",
+    "tr": "Pek iyi değil. Dünden beri başım ağrıyor."
+   },
+   {
+    "id": "s3",
+    "speaker": "ch:aksoy",
+    "sahne_tr": "Büro. Derya.",
+    "de": "Und jetzt habe ich auch noch Halsschmerzen.",
+    "tr": "Şimdi de boğazım ağrıyor."
+   },
+   {
+    "id": "s4",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Haben Sie Fieber?",
+    "tr": "Ateşiniz var mı?"
+   },
+   {
+    "id": "s5",
+    "speaker": "ch:aksoy",
+    "sahne_tr": "Büro. Derya.",
+    "de": "Ich glaube, ja. Vielleicht ist das eine Grippe.",
+    "tr": "Galiba evet. Belki bu bir griptir."
+   },
+   {
+    "id": "s6",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Dann gehen Sie bitte nach Hause. Wenn Sie Grippe haben, bleiben Sie zu Hause.",
+    "tr": "O zaman lütfen eve gidin. Grip olduysanız evde kalın."
+   },
+   {
+    "id": "s7",
+    "speaker": "ch:aksoy",
+    "sahne_tr": "Büro. Derya.",
+    "de": "Aber ich habe heute so viel Arbeit!",
+    "tr": "Ama bugün o kadar çok işim var ki!"
+   },
+   {
+    "id": "s8",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Die Arbeit kann warten.",
+    "tr": "İş bekleyebilir."
+   },
+   {
+    "id": "s9",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Wissen Sie, was ich mache, wenn ich Grippe habe?",
+    "tr": "Grip olunca ne yaptığımı biliyor musunuz?"
+   },
+   {
+    "id": "s10",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Zuerst gehe ich zum Arzt. Danach hole ich das Medikament in der Apotheke ab.",
+    "tr": "Önce doktora giderim. Ondan sonra ilacı eczaneden alırım."
+   },
+   {
+    "id": "s11",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Und dann bleibe ich drei Tage im Bett. Ohne Handy!",
+    "tr": "Sonra da üç gün yatakta kalırım. Telefonsuz!"
+   },
+   {
+    "id": "s12",
+    "speaker": "ch:aksoy",
+    "sahne_tr": "Büro. Derya.",
+    "de": "Drei Tage? Das ist aber lang!",
+    "tr": "Üç gün mü? Bu çok uzun!"
+   },
+   {
+    "id": "s13",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Also, Frau Aksoy: Rufen Sie bitte heute noch die Praxis an.",
+    "tr": "Peki Derya Hanım, lütfen muayenehaneyi bugün içinde arayın."
+   },
+   {
+    "id": "s14",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey.",
+    "de": "Und wenn Sie eine Krankschreibung bekommen, sagen Sie mir kurz Bescheid.",
+    "tr": "Rapor alırsanız bana bir haber verin."
+   },
+   {
+    "id": "s15",
+    "speaker": "ch:aksoy",
+    "sahne_tr": "Büro. Derya.",
+    "de": "Mache ich. Danke, Herr Wimmer.",
+    "tr": "Tamam, yaparım. Teşekkürler, Wimmer Bey."
+   },
+   {
+    "id": "s16",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey ve sen.",
+    "de": "Und Sie? Können Sie heute die Arbeit von Frau Aksoy machen?",
+    "tr": "Ya siz? Bugün Derya Hanım'ın işini yapabilir misiniz?"
+   },
+   {
+    "id": "s17",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey ve sen.",
+    "de": "Zuerst kommt die Post, danach das Telefon.",
+    "tr": "Önce posta, ondan sonra telefon."
+   },
+   {
+    "id": "s18",
+    "speaker": "ch:wimmer",
+    "sahne_tr": "Büro. Wimmer Bey ve sen.",
+    "de": "Wenn Sie ein Problem haben, kommen Sie einfach zu mir. Geht das?",
+    "tr": "Bir sorun olursa doğrudan bana gelin. Olur mu?"
+   }
+  ],
+  "bolumler": [
+   {
+    "id": "b1",
+    "cumleler": [
+     "s1",
+     "s2",
+     "s3",
+     "s4",
+     "s5",
+     "s6"
+    ],
+    "ana_fikir": {
+     "kind": "gist",
+     "q_tr": "Derya'nın nesi var?",
+     "opts": [
+      "Hasta, belki grip oldu",
+      "Çok yorgun, uyuyamadı",
+      "Yeni bir iş arıyor"
+     ],
+     "ans": 0,
+     "kanit": [
+      "s2",
+      "s5"
+     ]
+    },
+    "ayrinti": [
+     {
+      "kind": "detail",
+      "q_tr": "Derya'nın başı ne zamandan beri ağrıyor?",
+      "opts": [
+       "Dünden beri",
+       "Bu sabahtan beri",
+       "Pazartesiden beri"
+      ],
+      "ans": 0,
+      "kanit": [
+       "s2"
+      ]
+     },
+     {
+      "kind": "detail",
+      "q_tr": "Wimmer Bey Derya'ya ne diyor?",
+      "opts": [
+       "Eve git, evde kal",
+       "Önce işini bitir",
+       "Bir hap al, çalışmaya devam et"
+      ],
+      "ans": 0,
+      "kanit": [
+       "s6"
+      ]
+     }
+    ],
+    "dikte": [
+     {
+      "id": "d1",
+      "cumle": "s2",
+      "seviye": "kolay",
+      "q_tr": "Hangi kelimeyi duydun?",
+      "opts": [
+       "Kopfschmerzen",
+       "Halsschmerzen",
+       "Fieber"
+      ],
+      "ans": 0
+     },
+     {
+      "id": "d2",
+      "cumle": "s4",
+      "seviye": "orta",
+      "de": "Haben Sie ___?",
+      "accepted": [
+       "Fieber"
+      ]
+     },
+     {
+      "id": "d3",
+      "cumle": "s5",
+      "seviye": "zor",
+      "banka": [
+       "Vielleicht",
+       "ist",
+       "das",
+       "eine",
+       "Grippe",
+       "ein",
+       "Fieber"
+      ],
+      "accepted": [
+       "Vielleicht ist das eine Grippe."
+      ]
+     },
+     {
+      "id": "d4",
+      "cumle": "s3",
+      "seviye": "usta",
+      "accepted": [
+       "Und jetzt habe ich auch noch Halsschmerzen."
+      ]
+     },
+     {
+      "id": "d5",
+      "seviye": "gercek",
+      "gorev_tr": "Derya'nın nesi var? Bir iki kısa Almanca cümleyle yaz.",
+      "ornek_de": "Derya hat Kopfschmerzen und Halsschmerzen. Vielleicht hat sie Grippe.",
+      "zorunlu": [
+       "Kopfschmerzen"
+      ]
+     }
+    ],
+    "golge": [
+     "s4",
+     "s6"
+    ],
+    "cevapla": {
+     "id": "m1:197:v1:c1",
+     "k": "guided_response",
+     "situation_tr": "Wimmer Bey sana dönüyor. Başın ağrıyınca ne yaptığını söyle.",
+     "prompt_de": "Und Sie? Was machen Sie, wenn Sie Kopfschmerzen haben?",
+     "accepted": [
+      "Wenn ich Kopfschmerzen habe, nehme ich eine Tablette.",
+      "Ich nehme eine Tablette, wenn ich Kopfschmerzen habe.",
+      "Wenn ich Kopfschmerzen habe, dann nehme ich eine Tablette.",
+      "Wenn ich Kopfschmerzen habe, ruhe ich mich aus.",
+      "Ich ruhe mich aus, wenn ich Kopfschmerzen habe.",
+      "Wenn ich Kopfschmerzen habe, bleibe ich zu Hause.",
+      "Wenn ich Kopfschmerzen habe, gehe ich zum Arzt.",
+      "Wenn ich Kopfschmerzen habe, nehme ich ein Medikament.",
+      "Dann nehme ich eine Tablette.",
+      "Ich nehme eine Tablette."
+     ],
+     "why_tr": "**Wenn** ile başlarsan virgülden sonra **nehme ich** gelir."
+    }
+   },
+   {
+    "id": "b2",
+    "cumleler": [
+     "s7",
+     "s8",
+     "s9",
+     "s10",
+     "s11",
+     "s12"
+    ],
+    "ana_fikir": {
+     "kind": "gist",
+     "q_tr": "Wimmer Bey grip olunca ne yapıyor?",
+     "opts": [
+      "Doktora gidiyor, ilacını alıyor, sonra yatakta kalıyor",
+      "Hap alıp işe geliyor",
+      "Hiçbir şey yapmıyor, çalışıyor"
+     ],
+     "ans": 0,
+     "kanit": [
+      "s10",
+      "s11"
+     ]
+    },
+    "ayrinti": [
+     {
+      "kind": "detail",
+      "q_tr": "Wimmer Bey ilacı nereden alıyor?",
+      "opts": [
+       "Eczaneden",
+       "Doktordan",
+       "Süpermarketten"
+      ],
+      "ans": 0,
+      "kanit": [
+       "s10"
+      ]
+     },
+     {
+      "kind": "detail",
+      "q_tr": "Wimmer Bey kaç gün yatakta kalıyor?",
+      "opts": [
+       "Üç gün",
+       "İki gün",
+       "Bir hafta"
+      ],
+      "ans": 0,
+      "kanit": [
+       "s11"
+      ]
+     },
+     {
+      "kind": "detail",
+      "q_tr": "Derya'nın bugün az işi var. Doğru mu?",
+      "opts": [
+       "stimmt",
+       "stimmt nicht"
+      ],
+      "ans": 1,
+      "kanit": [
+       "s7"
+      ]
+     }
+    ],
+    "dikte": [
+     {
+      "id": "d1",
+      "cumle": "s10",
+      "seviye": "kolay",
+      "q_tr": "Hangi yeri duydun?",
+      "opts": [
+       "Apotheke",
+       "Praxis",
+       "Bäckerei"
+      ],
+      "ans": 0
+     },
+     {
+      "id": "d2",
+      "cumle": "s8",
+      "seviye": "orta",
+      "de": "Die Arbeit kann ___.",
+      "accepted": [
+       "warten"
+      ]
+     },
+     {
+      "id": "d3",
+      "cumle": "s11",
+      "seviye": "zor",
+      "banka": [
+       "Und",
+       "dann",
+       "bleibe",
+       "ich",
+       "drei",
+       "Tage",
+       "im",
+       "Bett",
+       "zwei",
+       "Haus"
+      ],
+      "accepted": [
+       "Und dann bleibe ich drei Tage im Bett."
+      ]
+     },
+     {
+      "id": "d4",
+      "cumle": "s10",
+      "seviye": "usta",
+      "accepted": [
+       "Zuerst gehe ich zum Arzt."
+      ]
+     },
+     {
+      "id": "d5",
+      "seviye": "gercek",
+      "gorev_tr": "Wimmer Bey grip olunca ne yapıyor? Bir iki kısa Almanca cümleyle yaz.",
+      "ornek_de": "Zuerst geht er zum Arzt. Danach geht er in die Apotheke.",
+      "zorunlu": [
+       "zuerst"
+      ]
+     }
+    ],
+    "golge": [
+     "s10",
+     "s11"
+    ],
+    "cevapla": {
+     "id": "m1:197:v1:c2",
+     "k": "guided_response",
+     "situation_tr": "Derya sana soruyor. Hasta olunca önce ne yaptığını, sonra ne yaptığını söyle.",
+     "prompt_de": "Und du? Was machst du zuerst, wenn du krank bist?",
+     "accepted": [
+      "Zuerst gehe ich zum Arzt, dann in die Apotheke.",
+      "Zuerst gehe ich zum Arzt, danach ruhe ich mich aus.",
+      "Wenn ich krank bin, gehe ich zuerst zum Arzt.",
+      "Ich gehe zuerst zum Arzt, dann ruhe ich mich zu Hause aus.",
+      "Zuerst rufe ich den Chef an, dann gehe ich zum Arzt.",
+      "Zuerst rufe ich die Praxis an, danach gehe ich zum Arzt.",
+      "Zuerst gehe ich zum Arzt.",
+      "Zuerst bleibe ich zu Hause, dann gehe ich zum Arzt.",
+      "Zuerst nehme ich eine Tablette, danach ruhe ich mich aus."
+     ],
+     "why_tr": "**Zuerst** ile başlarsan hemen **gehe** gelir: **Zuerst gehe ich zum Arzt**."
+    }
+   },
+   {
+    "id": "b3",
+    "cumleler": [
+     "s13",
+     "s14",
+     "s15",
+     "s16",
+     "s17",
+     "s18"
+    ],
+    "ana_fikir": {
+     "kind": "gist",
+     "q_tr": "Wimmer Bey sonunda senden ne istiyor?",
+     "opts": [
+      "Bugün Derya'nın işini yapmanı",
+      "Derya'yı doktora götürmeni",
+      "Eve gitmeni"
+     ],
+     "ans": 0,
+     "kanit": [
+      "s16"
+     ]
+    },
+    "ayrinti": [
+     {
+      "kind": "detail",
+      "q_tr": "Derya bugün nereyi aramalı?",
+      "opts": [
+       "Muayenehaneyi",
+       "Eczaneyi",
+       "Firmayı"
+      ],
+      "ans": 0,
+      "kanit": [
+       "s13"
+      ]
+     },
+     {
+      "kind": "detail",
+      "q_tr": "Önce hangi işi yapacaksın?",
+      "opts": [
+       "Postayı",
+       "Telefonları",
+       "Faturaları"
+      ],
+      "ans": 0,
+      "kanit": [
+       "s17"
+      ]
+     },
+     {
+      "kind": "detail",
+      "q_tr": "Bir sorun olursa ne yapmalısın?",
+      "opts": [
+       "Wimmer Bey'e gitmelisin",
+       "Derya'yı aramalısın",
+       "Eve gitmelisin"
+      ],
+      "ans": 0,
+      "kanit": [
+       "s18"
+      ]
+     }
+    ],
+    "dikte": [
+     {
+      "id": "d1",
+      "cumle": "s13",
+      "seviye": "kolay",
+      "q_tr": "Hangi yeri duydun?",
+      "opts": [
+       "Praxis",
+       "Apotheke",
+       "Firma"
+      ],
+      "ans": 0
+     },
+     {
+      "id": "d2",
+      "cumle": "s14",
+      "seviye": "orta",
+      "de": "Und wenn Sie eine ___ bekommen, sagen Sie mir kurz Bescheid.",
+      "accepted": [
+       "Krankschreibung"
+      ]
+     },
+     {
+      "id": "d3",
+      "cumle": "s18",
+      "seviye": "zor",
+      "banka": [
+       "Wenn",
+       "Sie",
+       "ein",
+       "Problem",
+       "haben",
+       "kommen",
+       "Sie",
+       "einfach",
+       "zu",
+       "mir",
+       "uns",
+       "habe"
+      ],
+      "accepted": [
+       "Wenn Sie ein Problem haben, kommen Sie einfach zu mir."
+      ]
+     },
+     {
+      "id": "d4",
+      "cumle": "s17",
+      "seviye": "usta",
+      "accepted": [
+       "Zuerst kommt die Post, danach das Telefon."
+      ]
+     },
+     {
+      "id": "d5",
+      "seviye": "gercek",
+      "gorev_tr": "Wimmer Bey senden ne istiyor? Bir iki kısa Almanca cümleyle yaz.",
+      "ornek_de": "Heute muss ich die Arbeit von Derya machen. Zuerst die Post, danach das Telefon.",
+      "zorunlu": [
+       "Post"
+      ]
+     }
+    ],
+    "golge": [
+     "s14",
+     "s18"
+    ],
+    "cevapla": {
+     "id": "m1:197:v1:c3",
+     "k": "guided_response",
+     "situation_tr": "Wimmer Bey cevap bekliyor. Olur de ve iş sırasını tekrar et.",
+     "prompt_de": "Geht das?",
+     "accepted": [
+      "Ja, das geht. Zuerst die Post, danach das Telefon.",
+      "Ja, kein Problem. Zuerst die Post, dann das Telefon.",
+      "Ja, das geht. Zuerst mache ich die Post, danach das Telefon.",
+      "Ja, gern. Zuerst kommt die Post, danach das Telefon.",
+      "Ja, natürlich. Zuerst die Post und dann das Telefon.",
+      "Das geht. Zuerst die Post, danach das Telefon.",
+      "Ja, Herr Wimmer. Zuerst die Post, danach das Telefon."
+     ],
+     "why_tr": "Sırayı kısaca tekrar etmek yeter: önce **Zuerst**, sonra **danach**."
+    }
+   }
+  ]
+ },
+ "sesler": [
+  {
+   "id": "m1:197:a1",
+   "tur": "sesli-mesaj",
+   "title_tr": "Wimmer Bey'den sesli mesaj",
+   "ortam_tr": "Akşam evdesin, hastasın. Amirin Wimmer Bey mesaj bırakmış.",
+   "speaker": "ch:wimmer",
+   "hizlar": [
+    "slow",
+    "normal"
+   ],
+   "script": [
+    {
+     "id": "c1",
+     "de": "Hallo, hier ist Stefan Wimmer.",
+     "tr": "Merhaba, ben Stefan Wimmer."
+    },
+    {
+     "id": "c2",
+     "de": "Frau Aksoy sagt, Sie sind krank. Das tut mir leid.",
+     "tr": "Derya Hanım hasta olduğunuzu söylüyor. Çok üzüldüm."
+    },
+    {
+     "id": "c3",
+     "de": "Morgen müssen Sie nicht kommen.",
+     "tr": "Yarın gelmeniz gerekmiyor."
+    },
+    {
+     "id": "c4",
+     "de": "Wenn Sie morgen noch Fieber haben, gehen Sie bitte zuerst zum Arzt.",
+     "tr": "Yarın hâlâ ateşiniz varsa lütfen önce doktora gidin."
+    },
+    {
+     "id": "c5",
+     "de": "Bitte schicken Sie mir dann eine Nachricht.",
+     "tr": "Sonra lütfen bana bir mesaj gönderin."
+    },
+    {
+     "id": "c6",
+     "de": "Ruhen Sie sich gut aus. Gute Besserung!",
+     "tr": "İyice dinlenin. Geçmiş olsun!"
+    },
+    {
+     "id": "c7",
+     "de": "Ach ja: Rufen Sie mich bitte am Montag kurz an.",
+     "tr": "Ha, bir de: Pazartesi beni kısaca arayın lütfen."
+    }
+   ],
+   "bolumler": [
+    {
+     "id": "b1",
+     "cumleler": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c6",
+      "c7"
+     ],
+     "ana_fikir": {
+      "kind": "gist",
+      "q_tr": "Wimmer Bey neden arıyor?",
+      "opts": [
+       "Hasta olduğunu duymuş, yarın gelmene gerek yok",
+       "Yarın erken gelmeni istiyor",
+       "Derya hasta, onun işini istiyor"
+      ],
+      "ans": 0,
+      "kanit": [
+       "c2",
+       "c3"
+      ]
+     },
+     "ayrinti": [
+      {
+       "kind": "detail",
+       "q_tr": "Yarın işe gelmek zorunda mısın?",
+       "opts": [
+        "Hayır",
+        "Evet, sabah",
+        "Evet, öğleden sonra"
+       ],
+       "ans": 0,
+       "kanit": [
+        "c3"
+       ]
+      },
+      {
+       "kind": "detail",
+       "q_tr": "Wimmer Bey ne zaman telefonunu bekliyor?",
+       "opts": [
+        "Pazartesi",
+        "Yarın sabah",
+        "Bu akşam"
+       ],
+       "ans": 0,
+       "kanit": [
+        "c7"
+       ]
+      }
+     ],
+     "dikte": [
+      {
+       "id": "d1",
+       "cumle": "c7",
+       "seviye": "kolay",
+       "q_tr": "Hangi günü duydun?",
+       "opts": [
+        "Montag",
+        "Dienstag",
+        "Freitag"
+       ],
+       "ans": 0
+      },
+      {
+       "id": "d2",
+       "cumle": "c4",
+       "seviye": "orta",
+       "de": "Wenn Sie morgen noch ___ haben, gehen Sie bitte zuerst zum Arzt.",
+       "accepted": [
+        "Fieber"
+       ]
+      },
+      {
+       "id": "d3",
+       "cumle": "c5",
+       "seviye": "zor",
+       "banka": [
+        "Bitte",
+        "schicken",
+        "Sie",
+        "mir",
+        "dann",
+        "eine",
+        "Nachricht",
+        "uns",
+        "Brief"
+       ],
+       "accepted": [
+        "Bitte schicken Sie mir dann eine Nachricht."
+       ]
+      },
+      {
+       "id": "d4",
+       "cumle": "c4",
+       "seviye": "usta",
+       "accepted": [
+        "Wenn Sie morgen noch Fieber haben, gehen Sie bitte zuerst zum Arzt."
+       ]
+      },
+      {
+       "id": "d5",
+       "seviye": "gercek",
+       "gorev_tr": "Wimmer Bey ne istiyor? Bir iki kısa Almanca cümleyle yaz.",
+       "ornek_de": "Zuerst gehe ich zum Arzt. Am Montag rufe ich den Chef an.",
+       "zorunlu": [
+        "Arzt"
+       ]
+      }
+     ],
+     "golge": [
+      "c4",
+      "c6"
+     ],
+     "cevapla": {
+      "id": "m1:197:a1:c1",
+      "k": "guided_response",
+      "situation_tr": "Pazartesi Wimmer Bey'i arıyorsun. Hâlâ hasta olduğunu söyle. Önce doktora gideceğini ekle.",
+      "prompt_de": "Ja, Wimmer?",
+      "accepted": [
+       "Guten Morgen, Herr Wimmer, hier ist {name}. Ich bin noch krank. Zuerst gehe ich zum Arzt.",
+       "Guten Morgen, Herr Wimmer. Ich bin noch krank. Zuerst gehe ich zum Arzt.",
+       "Hallo Herr Wimmer, hier ist {name}. Ich bin noch krank. Ich gehe zuerst zum Arzt.",
+       "Guten Morgen, Herr Wimmer. Ich habe noch Fieber. Zuerst gehe ich zum Arzt, dann rufe ich Sie an.",
+       "Guten Morgen, hier ist {name}. Ich bin leider noch krank. Zuerst gehe ich zum Arzt.",
+       "Herr Wimmer, ich bin noch krank. Zuerst gehe ich zum Arzt, danach schicke ich Ihnen eine Nachricht.",
+       "Guten Morgen, Herr Wimmer. Ich habe noch Fieber. Ich gehe heute zuerst zum Arzt.",
+       "Hallo, hier ist {name}. Ich bin noch krank. Zuerst gehe ich zum Arzt."
+      ],
+      "why_tr": "Önce selam ver ve adını söyle. Sonra **Ich bin noch krank** de.",
+      "accepted_adsiz": [
+       "Guten Morgen, Herr Wimmer. Ich bin noch krank. Zuerst gehe ich zum Arzt.",
+       "Guten Morgen, Herr Wimmer. Ich habe noch Fieber. Zuerst gehe ich zum Arzt, dann rufe ich Sie an.",
+       "Herr Wimmer, ich bin noch krank. Zuerst gehe ich zum Arzt, danach schicke ich Ihnen eine Nachricht.",
+       "Guten Morgen, Herr Wimmer. Ich habe noch Fieber. Ich gehe heute zuerst zum Arzt."
+      ]
+     }
+    }
+   ],
+   "eylem": {
+    "id": "m1:197:a1:e1",
+    "k": "pick",
+    "q_tr": "Ne yapmalısın?",
+    "opts": [
+     "Yarın evde dinlen, pazartesi Wimmer Bey'i ara.",
+     "Yarın sabah erkenden işe git.",
+     "Hemen Derya'yı ara."
+    ],
+    "ans": 0,
+    "why_tr": "Wimmer Bey yarın gelmene gerek olmadığını söylüyor. Pazartesi aramanı istiyor.",
+    "kanit": [
+     "c3",
+     "c7"
+    ]
+   }
+  },
+  {
+   "id": "m1:197:a2",
+   "tur": "bekleme-anonsu",
+   "title_tr": "Muayenehanenin telefon anonsu",
+   "ortam_tr": "Aile hekiminin muayenehanesini arıyorsun. Önce bir anons duyuyorsun.",
+   "hizlar": [
+    "slow",
+    "normal"
+   ],
+   "script": [
+    {
+     "id": "c1",
+     "de": "Praxis Dr. Weber, guten Tag.",
+     "tr": "Dr. Weber muayenehanesi, iyi günler."
+    },
+    {
+     "id": "c2",
+     "de": "Bitte bleiben Sie am Telefon.",
+     "tr": "Lütfen telefonda kalın."
+    },
+    {
+     "id": "c3",
+     "de": "Die Sprechstunde ist heute von acht bis zwölf Uhr.",
+     "tr": "Muayene saatleri bugün sekizden on ikiye kadar."
+    },
+    {
+     "id": "c4",
+     "de": "Haben Sie Fieber oder Husten? Dann kommen Sie bitte nicht ohne Termin.",
+     "tr": "Ateşiniz ya da öksürüğünüz mü var? O zaman lütfen randevusuz gelmeyin."
+    },
+    {
+     "id": "c5",
+     "de": "Rezepte sind ab zehn Uhr fertig.",
+     "tr": "Reçeteler saat ondan itibaren hazır."
+    },
+    {
+     "id": "c6",
+     "de": "Wir sind gleich für Sie da.",
+     "tr": "Birazdan sizinleyiz."
+    }
+   ],
+   "bolumler": [
+    {
+     "id": "b1",
+     "cumleler": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c6"
+     ],
+     "ana_fikir": {
+      "kind": "gist",
+      "q_tr": "Bu ne?",
+      "opts": [
+       "Doktorun muayenehanesinin telefon anonsu",
+       "Eczanenin anonsu",
+       "Wimmer Bey'in mesajı"
+      ],
+      "ans": 0,
+      "kanit": [
+       "c1",
+       "c2"
+      ]
+     },
+     "ayrinti": [
+      {
+       "kind": "detail",
+       "q_tr": "Muayene saatleri bugün kaçtan kaça?",
+       "opts": [
+        "Sekizden on ikiye",
+        "Ondan on ikiye",
+        "Sekizden ona"
+       ],
+       "ans": 0,
+       "kanit": [
+        "c3"
+       ]
+      },
+      {
+       "kind": "detail",
+       "q_tr": "Ateşin varsa ne yapmalısın?",
+       "opts": [
+        "Randevusuz gitmemelisin",
+        "Hemen gitmelisin",
+        "Eczaneye gitmelisin"
+       ],
+       "ans": 0,
+       "kanit": [
+        "c4"
+       ]
+      },
+      {
+       "kind": "detail",
+       "q_tr": "Reçeteler saat kaçta hazır?",
+       "opts": [
+        "Onda",
+        "Sekizde",
+        "On ikide"
+       ],
+       "ans": 0,
+       "kanit": [
+        "c5"
+       ]
+      }
+     ],
+     "dikte": [
+      {
+       "id": "d1",
+       "cumle": "c3",
+       "seviye": "kolay",
+       "q_tr": "Hangi saati duydun?",
+       "opts": [
+        "acht",
+        "neun",
+        "sieben"
+       ],
+       "ans": 0
+      },
+      {
+       "id": "d2",
+       "cumle": "c4",
+       "seviye": "orta",
+       "de": "Dann kommen Sie bitte nicht ohne ___.",
+       "accepted": [
+        "Termin"
+       ]
+      },
+      {
+       "id": "d3",
+       "cumle": "c5",
+       "seviye": "zor",
+       "banka": [
+        "Rezepte",
+        "sind",
+        "ab",
+        "zehn",
+        "Uhr",
+        "fertig",
+        "elf",
+        "ist"
+       ],
+       "accepted": [
+        "Rezepte sind ab zehn Uhr fertig."
+       ]
+      },
+      {
+       "id": "d4",
+       "cumle": "c2",
+       "seviye": "usta",
+       "accepted": [
+        "Bitte bleiben Sie am Telefon."
+       ]
+      },
+      {
+       "id": "d5",
+       "seviye": "gercek",
+       "gorev_tr": "Reçeteni ne zaman alabilirsin? Bir iki kısa Almanca cümleyle yaz.",
+       "ornek_de": "Ich kann das Rezept ab zehn Uhr abholen.",
+       "zorunlu": [
+        "zehn"
+       ]
+      }
+     ],
+     "golge": [
+      "c2",
+      "c3"
+     ],
+     "cevapla": {
+      "id": "m1:197:a2:c1",
+      "k": "guided_response",
+      "situation_tr": "Sekreter telefonu açıyor. Adını söyle. Reçeteni almak istediğini söyle.",
+      "prompt_de": "Praxis Dr. Weber, was kann ich für Sie tun?",
+      "accepted": [
+       "Guten Tag, hier ist {name}. Ich möchte mein Rezept abholen.",
+       "Guten Tag, mein Name ist {name}. Kann ich heute mein Rezept abholen?",
+       "Hallo, hier ist {name}. Ich möchte heute mein Rezept abholen.",
+       "Guten Tag. Ich möchte mein Rezept abholen.",
+       "Guten Tag, hier ist {name}. Kann ich mein Rezept ab zehn Uhr abholen?",
+       "Guten Tag, {name} hier. Ich möchte das Rezept abholen.",
+       "Guten Tag. Kann ich heute das Rezept abholen?"
+      ],
+      "why_tr": "Önce adını söyle, sonra isteğini: **Ich möchte mein Rezept abholen**.",
+      "accepted_adsiz": [
+       "Guten Tag. Ich möchte mein Rezept abholen.",
+       "Guten Tag. Kann ich heute das Rezept abholen?"
+      ]
+     }
+    }
+   ],
+   "eylem": {
+    "id": "m1:197:a2:e1",
+    "k": "pick",
+    "q_tr": "Reçeteni almak istiyorsun. Ne yapmalısın?",
+    "opts": [
+     "Saat ondan sonra muayenehaneye git.",
+     "Saat sekizde muayenehaneye git.",
+     "Eczaneyi ara."
+    ],
+    "ans": 0,
+    "why_tr": "Anonsa göre reçeteler saat ondan itibaren hazır.",
+    "kanit": [
+     "c5"
+    ]
+   }
+  }
+ ],
+ "gorsel": [
+  {
+   "id": "m1:197:g1",
+   "de": "Kopfschmerzen",
+   "dogru_img": "a woman holding her head with a headache",
+   "celdirici_img": [
+    "a man holding his sore throat",
+    "a person holding their stomach in pain",
+    "a man holding his lower back in pain"
+   ]
+  },
+  {
+   "id": "m1:197:g2",
+   "de": "Halsschmerzen",
+   "dogru_img": "a man with a scarf touching his sore throat",
+   "celdirici_img": [
+    "a woman with a headache holding her forehead",
+    "a child with a toothache holding the cheek",
+    "a person with a sprained ankle"
+   ]
+  },
+  {
+   "id": "m1:197:g3",
+   "de": "Medikament",
+   "dogru_img": "a box of medicine with a blister pack of pills",
+   "celdirici_img": [
+    "a cup of hot tea",
+    "a thermometer",
+    "a glass of water"
+   ]
+  }
+ ],
+ "prova": {
+  "id": "m1:197:p1",
+  "title_tr": "Sabah amirine durumunu anlat",
+  "durum_tr": "Sabah işe geldin ama hastasın. Wimmer Bey seni görüyor ve soruyor. Kendi durumuna en yakın cevabı seç.",
+  "karsi": "ch:wimmer",
+  "baslangic": "n1",
+  "dugumler": [
+   {
+    "id": "n1",
+    "de": "Guten Morgen! Geht es Ihnen nicht gut?",
+    "tr": "Günaydın! İyi değil misiniz?",
+    "secenekler": [
+     {
+      "de": "Nein, leider nicht. Ich habe Kopfschmerzen und Halsschmerzen.",
+      "tr": "Hayır, maalesef değilim. Başım ve boğazım ağrıyor.",
+      "accepted": [
+       "Nein, leider nicht. Ich habe Kopfschmerzen und Halsschmerzen.",
+       "Nein, ich habe Kopfschmerzen und Halsschmerzen.",
+       "Leider nicht. Ich habe Halsschmerzen und Kopfschmerzen."
+      ],
+      "sonraki": "n2",
+      "uygun": true,
+      "geri_bildirim_tr": "Ağrıyı **Ich habe Kopfschmerzen** ile söyledin."
+     },
+     {
+      "de": "Nein. Ich glaube, ich habe Grippe.",
+      "tr": "Hayır. Galiba grip oldum.",
+      "accepted": [
+       "Nein. Ich glaube, ich habe Grippe.",
+       "Ich glaube, ich habe Grippe.",
+       "Nein, ich glaube, ich habe eine Grippe."
+      ],
+      "sonraki": "n2",
+      "uygun": true,
+      "geri_bildirim_tr": "Grip için **Ich habe Grippe** dedin."
+     },
+     {
+      "de": "Ich bin Kopfschmerzen.",
+      "tr": "Ben baş ağrısıyım.",
+      "accepted": [
+       "Ich bin Kopfschmerzen.",
+       "Ich bin Grippe.",
+       "Ich bin Halsschmerzen."
+      ],
+      "sonraki": "n1",
+      "uygun": false,
+      "geri_bildirim_tr": "Ağrı ve grip için **habe** dersin: **Ich habe Kopfschmerzen**."
+     }
+    ]
+   },
+   {
+    "id": "n2",
+    "de": "Haben Sie auch Fieber?",
+    "tr": "Ateşiniz de var mı?",
+    "secenekler": [
+     {
+      "de": "Ja, ein bisschen. Seit gestern Abend.",
+      "tr": "Evet, biraz. Dün akşamdan beri.",
+      "accepted": [
+       "Ja, ein bisschen. Seit gestern Abend.",
+       "Ja, seit gestern Abend.",
+       "Ein bisschen, seit gestern Abend."
+      ],
+      "sonraki": "n3",
+      "uygun": true,
+      "geri_bildirim_tr": "Ne zamandan beri olduğunu **seit gestern Abend** ile söyledin."
+     },
+     {
+      "de": "Nein, kein Fieber. Nur Kopfschmerzen.",
+      "tr": "Hayır, ateşim yok. Sadece başım ağrıyor.",
+      "accepted": [
+       "Nein, kein Fieber. Nur Kopfschmerzen.",
+       "Nein, ich habe kein Fieber.",
+       "Kein Fieber, nur Kopfschmerzen."
+      ],
+      "sonraki": "n3",
+      "uygun": true,
+      "geri_bildirim_tr": "Kısa ve net: **kein Fieber**."
+     }
+    ]
+   },
+   {
+    "id": "n3",
+    "de": "Und was machen Sie, wenn Sie krank sind?",
+    "tr": "Peki hasta olunca ne yaparsınız?",
+    "secenekler": [
+     {
+      "de": "Wenn ich Fieber habe, gehe ich zuerst zum Arzt.",
+      "tr": "Ateşim olunca önce doktora giderim.",
+      "accepted": [
+       "Wenn ich Fieber habe, gehe ich zuerst zum Arzt.",
+       "Ich gehe zuerst zum Arzt, wenn ich Fieber habe.",
+       "Wenn ich Fieber habe, dann gehe ich zuerst zum Arzt.",
+       "Zuerst gehe ich zum Arzt, wenn ich Fieber habe."
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "Virgülden sonra hemen **gehe ich** geldi. Doğru sıra."
+     },
+     {
+      "de": "Wenn ich nur Kopfschmerzen habe, nehme ich eine Tablette.",
+      "tr": "Sadece başım ağrıyınca bir hap alırım.",
+      "accepted": [
+       "Wenn ich nur Kopfschmerzen habe, nehme ich eine Tablette.",
+       "Ich nehme eine Tablette, wenn ich nur Kopfschmerzen habe.",
+       "Wenn ich nur Kopfschmerzen habe, dann nehme ich eine Tablette."
+      ],
+      "sonraki": "n4",
+      "uygun": true,
+      "geri_bildirim_tr": "**habe** sona gitti, virgülden sonra **nehme ich** geldi."
+     },
+     {
+      "de": "Wenn ich Fieber habe, ich gehe zum Arzt.",
+      "tr": "Ateşim olunca doktora giderim.",
+      "accepted": [
+       "Wenn ich Fieber habe, ich gehe zum Arzt.",
+       "Wenn ich krank bin, ich gehe zum Arzt.",
+       "Wenn ich Fieber habe, ich gehe zuerst zum Arzt."
+      ],
+      "sonraki": "n3",
+      "uygun": false,
+      "geri_bildirim_tr": "Virgülden sonra önce **gehe**, sonra **ich** gelir: **gehe ich zum Arzt**."
+     },
+     {
+      "de": "Wenn ich habe Fieber, gehe ich zum Arzt.",
+      "tr": "Ateşim olunca doktora giderim.",
+      "accepted": [
+       "Wenn ich habe Fieber, gehe ich zum Arzt.",
+       "Wenn ich bin krank, gehe ich zum Arzt.",
+       "Wenn ich habe Fieber, ich gehe zum Arzt."
+      ],
+      "sonraki": "n3",
+      "uygun": false,
+      "geri_bildirim_tr": "**Wenn** ile başlayan parçada **habe** en sona gider: **wenn ich Fieber habe**."
+     }
+    ]
+   },
+   {
+    "id": "n4",
+    "de": "Gut. Und was machen Sie heute?",
+    "tr": "Güzel. Peki bugün ne yapıyorsunuz?",
+    "secenekler": [
+     {
+      "de": "Zuerst rufe ich die Praxis an, dann gehe ich zum Arzt.",
+      "tr": "Önce muayenehaneyi arıyorum, sonra doktora gidiyorum.",
+      "accepted": [
+       "Zuerst rufe ich die Praxis an, dann gehe ich zum Arzt.",
+       "Ich rufe zuerst die Praxis an, dann gehe ich zum Arzt.",
+       "Zuerst rufe ich in der Praxis an, danach gehe ich zum Arzt."
+      ],
+      "sonraki": "n5",
+      "uygun": true,
+      "geri_bildirim_tr": "**Zuerst rufe ich** ve **dann gehe ich**: iki yerde de doğru sıra."
+     },
+     {
+      "de": "Zuerst gehe ich zum Arzt, danach ruhe ich mich aus.",
+      "tr": "Önce doktora gidiyorum, ondan sonra dinleniyorum.",
+      "accepted": [
+       "Zuerst gehe ich zum Arzt, danach ruhe ich mich aus.",
+       "Zuerst gehe ich zum Arzt, dann ruhe ich mich zu Hause aus.",
+       "Ich gehe zuerst zum Arzt und danach ruhe ich mich aus."
+      ],
+      "sonraki": "n5",
+      "uygun": true,
+      "geri_bildirim_tr": "**danach** ile başlayınca hemen **ruhe** geldi. Çok iyi."
+     },
+     {
+      "de": "Zuerst ich gehe zum Arzt.",
+      "tr": "Önce doktora gidiyorum.",
+      "accepted": [
+       "Zuerst ich gehe zum Arzt.",
+       "Zuerst ich rufe die Praxis an.",
+       "Danach ich ruhe mich aus."
+      ],
+      "sonraki": "n4",
+      "uygun": false,
+      "geri_bildirim_tr": "**Zuerst** başta ise hemen **gehe** gelir: **Zuerst gehe ich zum Arzt**."
+     }
+    ]
+   },
+   {
+    "id": "n5",
+    "de": "Und wenn der Arzt etwas verschreibt?",
+    "tr": "Peki doktor bir şey yazarsa?",
+    "secenekler": [
+     {
+      "de": "Wenn der Arzt etwas verschreibt, hole ich es in der Apotheke ab.",
+      "tr": "Doktor bir şey yazarsa onu eczaneden alırım.",
+      "accepted": [
+       "Wenn der Arzt etwas verschreibt, hole ich es in der Apotheke ab.",
+       "Ich hole es in der Apotheke ab, wenn der Arzt etwas verschreibt.",
+       "Wenn der Arzt etwas verschreibt, dann hole ich es in der Apotheke ab.",
+       "Dann hole ich das Medikament in der Apotheke ab."
+      ],
+      "sonraki": "n6",
+      "uygun": true,
+      "geri_bildirim_tr": "**verschreibt** sona gitti, sonra **hole ich** geldi."
+     },
+     {
+      "de": "Wenn ich ein Rezept bekomme, gehe ich danach in die Apotheke.",
+      "tr": "Reçete alırsam ondan sonra eczaneye giderim.",
+      "accepted": [
+       "Wenn ich ein Rezept bekomme, gehe ich danach in die Apotheke.",
+       "Ich gehe danach in die Apotheke, wenn ich ein Rezept bekomme.",
+       "Wenn ich ein Rezept bekomme, dann gehe ich in die Apotheke."
+      ],
+      "sonraki": "n6",
+      "uygun": true,
+      "geri_bildirim_tr": "**bekomme** sona gitti, virgülden sonra **gehe ich** geldi."
+     },
+     {
+      "de": "Wenn der Arzt verschreibt etwas, hole ich es ab.",
+      "tr": "Doktor bir şey yazarsa onu alırım.",
+      "accepted": [
+       "Wenn der Arzt verschreibt etwas, hole ich es ab.",
+       "Wenn der Arzt verschreibt ein Medikament, hole ich es ab.",
+       "Wenn der Arzt verschreibt mir etwas, hole ich es ab."
+      ],
+      "sonraki": "n5",
+      "uygun": false,
+      "geri_bildirim_tr": "**Wenn** ile başlayan parçada **verschreibt** en sona gider."
+     }
+    ]
+   },
+   {
+    "id": "n6",
+    "de": "Fragen Sie in der Apotheke auch nach Nebenwirkungen.",
+    "tr": "Eczanede yan etkileri de sorun.",
+    "secenekler": [
+     {
+      "de": "Ja. Wenn ich Nebenwirkungen habe, rufe ich den Arzt an.",
+      "tr": "Evet. Yan etki olursa doktoru ararım.",
+      "accepted": [
+       "Ja. Wenn ich Nebenwirkungen habe, rufe ich den Arzt an.",
+       "Ja, ich rufe den Arzt an, wenn ich Nebenwirkungen habe.",
+       "Ja. Wenn ich Nebenwirkungen habe, dann rufe ich den Arzt an."
+      ],
+      "sonraki": "n7",
+      "uygun": true,
+      "geri_bildirim_tr": "Yan etki olursa ne yapacağını **wenn** ile söyledin."
+     },
+     {
+      "de": "Ja, mache ich. Ich frage in der Apotheke.",
+      "tr": "Evet, yaparım. Eczanede sorarım.",
+      "accepted": [
+       "Ja, mache ich. Ich frage in der Apotheke.",
+       "Ja, ich frage in der Apotheke.",
+       "Mache ich. Ich frage zuerst in der Apotheke."
+      ],
+      "sonraki": "n7",
+      "uygun": true,
+      "geri_bildirim_tr": "**Mache ich** kısa ve doğal bir evettir."
+     }
+    ]
+   },
+   {
+    "id": "n7",
+    "de": "Gut. Ruhen Sie sich aus. Wenn Sie eine Krankschreibung bekommen, sagen Sie mir Bescheid.",
+    "tr": "Güzel. Dinlenin. Rapor alırsanız bana haber verin.",
+    "secenekler": [
+     {
+      "de": "Ja, mache ich. Danke, Herr Wimmer!",
+      "tr": "Tamam, yaparım. Teşekkürler, Wimmer Bey!",
+      "accepted": [
+       "Ja, mache ich. Danke, Herr Wimmer!",
+       "Mache ich. Vielen Dank, Herr Wimmer!",
+       "Ja, natürlich. Danke, Herr Wimmer!"
+      ],
+      "sonraki": "n8",
+      "uygun": true,
+      "geri_bildirim_tr": "Kibarca teşekkür ettin."
+     },
+     {
+      "de": "Natürlich. Morgen rufe ich Sie an.",
+      "tr": "Tabii. Yarın sizi ararım.",
+      "accepted": [
+       "Natürlich. Morgen rufe ich Sie an.",
+       "Natürlich, ich rufe Sie morgen an.",
+       "Ja, ich rufe Sie morgen an."
+      ],
+      "sonraki": "n8",
+      "uygun": true,
+      "geri_bildirim_tr": "**Morgen** başta, hemen ardından **rufe** geldi."
+     }
+    ]
+   },
+   {
+    "id": "n8",
+    "de": "Gute Besserung! Bis bald.",
+    "tr": "Geçmiş olsun! Görüşürüz.",
+    "son": true
+   }
+  ],
+  "kapanis_tr": "Amirine durumunu anlattın. Ne yaptığını **wenn** ile, sırayı **zuerst** ve **dann** ile söyledin."
+ },
+ "okuma_yazma": {
+  "tur": "yazma",
+  "title_tr": "Wimmer Bey'e mesaj",
+  "yazma": {
+   "gorev_tr": "Hastasın. Wimmer Bey'e dört beş cümlelik bir mesaj yaz. Yarın önce doktora, sonra eczaneye gideceğini söyle.",
+   "ornek_de": "Guten Morgen, Herr Wimmer. Ich bin leider krank und habe Fieber. Morgen gehe ich zuerst zum Arzt, dann in die Apotheke. Wenn ich eine Krankschreibung bekomme, sage ich Ihnen Bescheid. Heute muss ich mich zu Hause ausruhen.",
+   "zorunlu": [
+    "zuerst",
+    "Arzt",
+    "Apotheke"
+   ],
+   "accepted_kaliplar": [
+    "Guten Morgen, Herr Wimmer.",
+    "Guten Tag, Herr Wimmer.",
+    "Hallo Herr Wimmer.",
+    "Ich bin leider krank.",
+    "Ich bin leider krank und habe ___.",
+    "Ich habe ___.",
+    "Ich habe seit ___.",
+    "Morgen gehe ich zuerst zum Arzt, dann in die Apotheke.",
+    "Morgen gehe ich zuerst zum Arzt, dann zur Apotheke.",
+    "Zuerst gehe ich zum Arzt, dann in die Apotheke.",
+    "Zuerst gehe ich zum Arzt, danach in die Apotheke.",
+    "Morgen gehe ich zuerst zum ___, dann in die ___.",
+    "Morgen gehe ich zuerst zum ___, dann zur ___.",
+    "Zuerst gehe ich ___, dann ___.",
+    "Zuerst gehe ich ___, danach ___.",
+    "Danach gehe ich ___.",
+    "Danach hole ich ___ ab.",
+    "Wenn ich ___ bekomme, ___.",
+    "Wenn ich ___ habe, ___.",
+    "Wenn ich ___ bin, ___.",
+    "Heute muss ich mich ___ ausruhen.",
+    "Heute ruhe ich mich ___ aus.",
+    "Ich ruhe mich ___ aus.",
+    "Ich rufe Sie ___ an.",
+    "Ich kann ___ nicht kommen.",
+    "Ich bin krank.",
+    "Ich gehe zuerst ___, dann ___.",
+    "Morgen gehe ich zuerst ___, dann ___.",
+    "Morgen gehe ich zuerst ___, danach ___.",
+    "Dann gehe ich ___.",
+    "Ich sage Ihnen Bescheid.",
+    "Viele Grüße."
+   ],
+   "kontrol_tr": [
+    "Önce doktora gittiğini **zuerst** ile yazdın mı?",
+    "Sonra eczaneye gittiğini **dann** ya da **danach** ile yazdın mı?",
+    "**Wenn** cümlesinde virgülden sonra **sage ich** gibi yazdın mı?"
+   ]
+  }
+ },
+ "serbest_konus": [
+  {
+   "id": "m1:197:k1",
+   "durum_tr": "Molada Wimmer Bey seninle sohbet ediyor.",
+   "gorev_tr": "Hasta olunca ne yaptığını anlat. Önce ne yaptığını, sonra ne yaptığını söyle.",
+   "soru_de": "Was machen Sie, wenn Sie krank sind?",
+   "konusan": "ch:wimmer",
+   "en_az_cumle": 3,
+   "hedefler": [
+    {
+     "id": "h1",
+     "tr": "hasta olunca ne yaptığını söyle",
+     "kaliplar": [
+      "Wenn ich krank bin, ___.",
+      "Wenn ich ___ habe, ___.",
+      "___, wenn ich krank bin."
+     ]
+    },
+    {
+     "id": "h2",
+     "tr": "önce ne yaptığını söyle",
+     "kaliplar": [
+      "Zuerst ___.",
+      "Zuerst gehe ich ___.",
+      "Zuerst rufe ich ___ an."
+     ]
+    },
+    {
+     "id": "h3",
+     "tr": "sonra ne yaptığını söyle",
+     "kaliplar": [
+      "Dann ___.",
+      "Danach ___.",
+      "Danach ruhe ich mich ___ aus."
+     ]
+    }
+   ],
+   "ornek_de": "Wenn ich krank bin, bleibe ich zu Hause. Zuerst rufe ich den Arzt an. Danach ruhe ich mich aus.",
+   "ornek_tr": "Hasta olunca evde kalırım. Önce doktoru ararım. Ondan sonra dinlenirim."
+  },
+  {
+   "id": "m1:197:k2",
+   "durum_tr": "Derya molada ilaçlardan söz ediyor. Sana soruyor.",
+   "gorev_tr": "Reçeteni alınca ne yaptığını anlat. İlacı nereden aldığını, ne zaman içtiğini ve yan etki olursa ne yaptığını söyle.",
+   "soru_de": "Und du? Was machst du, wenn du ein Rezept hast?",
+   "konusan": "ch:aksoy",
+   "en_az_cumle": 3,
+   "hedefler": [
+    {
+     "id": "h1",
+     "tr": "ilacı nereden aldığını söyle",
+     "kaliplar": [
+      "Ich hole das Medikament ___ ab.",
+      "Ich hole ___ ab.",
+      "Zuerst hole ich ___ ab."
+     ]
+    },
+    {
+     "id": "h2",
+     "tr": "ilacı ne zaman içtiğini söyle",
+     "kaliplar": [
+      "Ich nehme ___ ein.",
+      "Ich nehme das Medikament ___ ein.",
+      "Ich nehme es ___."
+     ]
+    },
+    {
+     "id": "h3",
+     "tr": "yan etki olursa ne yaptığını söyle",
+     "kaliplar": [
+      "Wenn ich Nebenwirkungen habe, ___.",
+      "Wenn ich Nebenwirkungen habe, rufe ich ___ an.",
+      "___, wenn ich Nebenwirkungen habe."
+     ]
+    }
+   ],
+   "ornek_de": "Ich hole das Medikament in der Apotheke ab. Ich nehme es nach dem Essen ein. Wenn ich Nebenwirkungen habe, rufe ich den Arzt an.",
+   "ornek_tr": "İlacı eczaneden alırım. Yemekten sonra içerim. Yan etki olursa doktoru ararım."
+  }
+ ],
+ "gun_sinavi": {
+  "id": "m1:197:s",
+  "maddeler": [
+   {
+    "id": "m1:197:s1",
+    "k": "tr_de",
+    "tr": "Başım ağrıyınca bir hap alırım.",
+    "accepted": [
+     "Wenn ich Kopfschmerzen habe, nehme ich eine Tablette.",
+     "Ich nehme eine Tablette, wenn ich Kopfschmerzen habe.",
+     "Wenn ich Kopfschmerzen habe, dann nehme ich eine Tablette."
+    ],
+    "why_tr": "**Wenn** ile başlarsan **habe** sona gider, sonra **nehme ich** gelir."
+   },
+   {
+    "id": "m1:197:s2",
+    "k": "tr_de",
+    "tr": "Önce doktora gidiyorum, sonra eczaneye.",
+    "accepted": [
+     "Zuerst gehe ich zum Arzt, dann in die Apotheke.",
+     "Ich gehe zuerst zum Arzt, dann in die Apotheke.",
+     "Zuerst gehe ich zum Arzt und danach in die Apotheke.",
+     "Zuerst gehe ich zum Arzt, danach in die Apotheke.",
+     "Zuerst gehe ich zum Arzt und dann in die Apotheke.",
+     "Zuerst gehe ich zum Arzt, dann zur Apotheke."
+    ],
+    "why_tr": "**Zuerst** başta ise hemen **gehe** gelir."
+   },
+   {
+    "id": "m1:197:s3",
+    "k": "transform",
+    "instr_tr": "Cümleyi **Wenn** ile başlat.",
+    "from_de": "Ich bleibe zu Hause, wenn ich Grippe habe.",
+    "accepted": [
+     "Wenn ich Grippe habe, bleibe ich zu Hause.",
+     "Wenn ich Grippe habe, dann bleibe ich zu Hause.",
+     "Wenn ich die Grippe habe, bleibe ich zu Hause."
+    ],
+    "why_tr": "Virgülden sonra önce **bleibe**, sonra **ich** gelir."
+   },
+   {
+    "id": "m1:197:s4",
+    "k": "transform",
+    "instr_tr": "İki cümleyi birleştir. Önce **Zuerst**, sonra **dann** kullan.",
+    "from_de": "Ich rufe die Praxis an. Ich gehe zum Arzt.",
+    "accepted": [
+     "Zuerst rufe ich die Praxis an, dann gehe ich zum Arzt.",
+     "Zuerst rufe ich die Praxis an und dann gehe ich zum Arzt.",
+     "Zuerst rufe ich in der Praxis an, dann gehe ich zum Arzt."
+    ],
+    "why_tr": "**Zuerst rufe ich** ve **dann gehe ich**: ikisinde de **ich** arkada kalır."
+   },
+   {
+    "id": "m1:197:s5",
+    "k": "tr_de",
+    "tr": "Doktor bana bir ilaç yazdı.",
+    "accepted": [
+     "Der Arzt hat mir ein Medikament verschrieben.",
+     "Mein Arzt hat mir ein Medikament verschrieben.",
+     "Der Hausarzt hat mir ein Medikament verschrieben.",
+     "Die Ärztin hat mir ein Medikament verschrieben."
+    ],
+    "why_tr": "Geçmişte **hat verschrieben** dersin. Başına **ge** gelmez."
+   },
+   {
+    "id": "m1:197:s6",
+    "k": "tr_de",
+    "tr": "Bu ilaç reçetesiz mi?",
+    "accepted": [
+     "Ist das Medikament rezeptfrei?",
+     "Ist dieses Medikament rezeptfrei?",
+     "Ist das rezeptfrei?"
+    ],
+    "why_tr": "Soruda **Ist** başa gelir: **Ist das Medikament rezeptfrei?**"
+   },
+   {
+    "id": "m1:197:s7",
+    "k": "tr_de",
+    "tr": "İlacı yemekten sonra alıyorum.",
+    "accepted": [
+     "Ich nehme das Medikament nach dem Essen ein.",
+     "Nach dem Essen nehme ich das Medikament ein.",
+     "Ich nehme das Medikament nach dem Essen."
+    ],
+    "why_tr": "**einnehmen** ikiye ayrılır: **nehme** ve sonda **ein**."
+   },
+   {
+    "id": "m1:197:s8",
+    "k": "listen_and_respond",
+    "audio_de": "Haben Sie Nebenwirkungen?",
+    "speed": "normal",
+    "situation_tr": "Doktor soruyor. Şimdiye kadar yan etki olmadığını söyle.",
+    "accepted": [
+     "Nein, bis jetzt habe ich keine Nebenwirkungen.",
+     "Nein, ich habe keine Nebenwirkungen.",
+     "Bis jetzt nicht.",
+     "Nein, keine Nebenwirkungen.",
+     "Nein, bis jetzt keine."
+    ],
+    "why_tr": "Hiç yoksa **keine Nebenwirkungen** dersin."
+   },
+   {
+    "id": "m1:197:s9",
+    "k": "listen_and_respond",
+    "audio_de": "Wann holen Sie das Medikament ab?",
+    "speed": "normal",
+    "situation_tr": "Derya soruyor. İlacı işten sonra alacağını söyle.",
+    "accepted": [
+     "Ich hole es nach der Arbeit ab.",
+     "Nach der Arbeit hole ich es ab.",
+     "Nach der Arbeit.",
+     "Ich hole das Medikament nach der Arbeit ab.",
+     "Heute nach der Arbeit."
+    ],
+    "why_tr": "**abholen** ikiye ayrılır: **hole** ve sonda **ab**."
+   },
+   {
+    "id": "m1:197:s10",
+    "k": "guided_response",
+    "situation_tr": "Wimmer Bey soruyor. Ateşin olunca ne yaptığını söyle.",
+    "prompt_de": "Was machen Sie, wenn Sie Fieber haben?",
+    "accepted": [
+     "Wenn ich Fieber habe, gehe ich zum Arzt.",
+     "Wenn ich Fieber habe, bleibe ich zu Hause.",
+     "Ich gehe zum Arzt, wenn ich Fieber habe.",
+     "Wenn ich Fieber habe, dann bleibe ich im Bett.",
+     "Wenn ich Fieber habe, gehe ich zuerst zum Arzt.",
+     "Wenn ich Fieber habe, ruhe ich mich aus.",
+     "Ich bleibe zu Hause, wenn ich Fieber habe."
+    ],
+    "why_tr": "**Wenn ich Fieber habe** dedikten hemen sonra **bleibe ich** ya da **gehe ich** gelir."
+   },
+   {
+    "id": "m1:197:s11",
+    "k": "guided_response",
+    "situation_tr": "Sabah Wimmer Bey'i arıyorsun. Hasta olduğunu söyle. Önce doktora, sonra eczaneye gideceğini anlat.",
+    "prompt_de": "Wimmer, guten Morgen.",
+    "accepted": [
+     "Guten Morgen, Herr Wimmer. Ich bin krank. Zuerst gehe ich zum Arzt, dann in die Apotheke.",
+     "Guten Morgen, hier ist {name}. Ich habe Grippe. Zuerst gehe ich zum Arzt, danach in die Apotheke.",
+     "Guten Morgen, Herr Wimmer. Ich bin leider krank. Ich gehe zuerst zum Arzt und dann in die Apotheke.",
+     "Herr Wimmer, ich bin krank. Zuerst gehe ich zum Arzt. Danach hole ich das Medikament in der Apotheke ab.",
+     "Guten Morgen. Ich habe Fieber. Zuerst gehe ich zum Arzt, dann zur Apotheke.",
+     "Guten Morgen, hier ist {name}. Ich bin krank. Zuerst gehe ich zum Arzt, dann in die Apotheke."
+    ],
+    "why_tr": "Önce durumunu söyle. Sonra sırayı **zuerst** ve **dann** ile anlat.",
+    "accepted_adsiz": [
+     "Guten Morgen, Herr Wimmer. Ich bin krank. Zuerst gehe ich zum Arzt, dann in die Apotheke.",
+     "Guten Morgen, Herr Wimmer. Ich bin leider krank. Ich gehe zuerst zum Arzt und dann in die Apotheke.",
+     "Herr Wimmer, ich bin krank. Zuerst gehe ich zum Arzt. Danach hole ich das Medikament in der Apotheke ab.",
+     "Guten Morgen. Ich habe Fieber. Zuerst gehe ich zum Arzt, dann zur Apotheke."
+    ]
+   }
+  ],
+  "sesli": [
+   "m1:197:s8",
+   "m1:197:s9",
+   "m1:197:s10",
+   "m1:197:s11"
+  ],
+  "dikte": []
+ }
+}
