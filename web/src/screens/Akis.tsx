@@ -12,7 +12,7 @@ import { cerceveIpucu, cerceveSozluk } from "../core/ipucu.ts";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Rich } from "../ui/rich.tsx";
 import { AkisTablo } from "../ui/tablo.tsx";
-import { bilinmeyenler, kalipOrtu, kalipSecenekleri, kalipToks, kumeDizini, toks, YUVA, type Drill, type Lexeme, type LearnerItem, type SerbestKonus } from "@dw/shared";
+import { bilinmeyenler, kalipOrtu, kalipSecenekleri, kalipToks, kumeDizini, toks, YUVA, type Drill, type Gun, type Lexeme, type LearnerItem, type SerbestKonus } from "@dw/shared";
 import { loadDilNoktalari, loadFoto, loadGenelAdlar, loadResim, loadLexicon, loadM1Gun, loadTemeller, loadWorld, type FotoKayit } from "../services/content.ts";
 import { oncekiBilinen, oncekiGosterilen } from "../services/onceki.ts";
 import { getMeta, itemsMap, putItems, setMeta } from "../data/db.ts";
@@ -20,7 +20,7 @@ import { akisKanitiYaz, akisOturumu } from "../core/akisKanit.ts";
 import { adimXpVer, bahceTamam, gocXpVer, gunBittiYaz, soruXpVer } from "../services/ilerleme.ts";
 import { personalizeDeep } from "../core/persona.ts";
 import { useApp } from "../state.ts";
-import { akisGunu, DIL_NOKTASI, GUN_SINAVI, planGun, SERBEST_KONUS } from "../core/akis.ts";
+import { akisGunu, DIL_NOKTASI, GUN_SINAVI, GUNSONU_KONUS, planGun, SERBEST_KONUS } from "../core/akis.ts";
 import { SerbestKonusAdimi } from "../ui/soru/SerbestKonus.tsx";
 import { konusmaYaz, serbestKonusAcik } from "../services/konusma.ts";
 import { hakkimdaKaydet, hakkimdaYukle } from "../services/hakkimda.ts";
@@ -44,7 +44,7 @@ import { ActionBar, ListenButton } from "../ui/kit.tsx";
 import { Question, type SoruBilgi } from "../ui/soru/Soru.tsx";
 import { cevapOrnekleri } from "../core/cevapOrnek.ts";
 import { DrillView } from "../ui/drill.tsx";
-import { BoslukAdimi, KalipAdimi, SahneAdimi, TanitAdimi, UretAdimi, YapbozAdimi, type CumleBilgi, type SahneVeri } from "../ui/soru/AkisAdim.tsx";
+import { BoslukAdimi, GunSonuKonusYonlendir, KalipAdimi, SahneAdimi, TanitAdimi, UretAdimi, YapbozAdimi, type CumleBilgi, type SahneVeri } from "../ui/soru/AkisAdim.tsx";
 import { meaningOptions, pathOf, siradakiEx, type QType, type Yakinlik } from "../core/garden.ts";
 import { boslukDoldur, eskiDoldurma } from "../core/ikiParca.ts";
 
@@ -77,7 +77,9 @@ export interface DilNoktasiVeri { h_tr: string; tr: string; table?: { head: stri
 
 export interface AkisBaglam { dilNoktasi: (id: string) => DilNoktasiVeri | undefined; gorev: (dersId: string) => string | undefined; hatirlatma: (dersId: string, adimId: string) => { de: string; tr: string }[]; adGerekli: (a: Adim) => boolean; tablo: (dersId: string) => { baslik_tr: string; sutunlar: string[]; satirlar: string[][] } | undefined; kalipOrnek: (kalip: string, d: Durak, adimId: string) => CumleBilgi[]; yakin: (adimId: string, d: Durak) => Yakinlik; teach: (dersId: string, oge: string) => { de: string; tr: string; ipucu?: string } | undefined; hedef: (d: Durak) => DurakHedef | null; cumle: (de: string) => CumleBilgi; sahne: (satirlar: string[]) => SahneVeri | undefined; isaretli: (de: string, adimId: string) => { sozcuk: string; tr?: string }[]; vurgu: (kart: string) => string[]; drill: (dersId: string, oge: string) => Drill | undefined; kalipTr: (de: string) => string; ipucu: (sozcuk: string, cumle?: { de: string; tr: string }, basta?: boolean, konum?: number) => string | undefined; gordu: (sozcukler: string[]) => void;
   /** PM-148 serbest konuşma: günün maddesi, profil yuvaları (yalnız cihazda) ve konuşma kaydı (karar 4) */
-  serbest: (oge: string) => SerbestKonus | undefined; profil: ProfilDegerleri; konustu: (adimId: string, sesli: boolean) => void; profilKaydet: (v: Hakkimda) => Promise<void>;
+  serbest: (oge: string) => SerbestKonus | undefined; profil: ProfilDegerleri;
+  /** Kod-3 gün sonu konuşması: günün provası (kişiselleştirilmiş), karşıdaki karakter, öğrencinin adı/hitabı/profili (yapay zekâya maskeli) */
+  gunsonuKonus: () => { gun: Pick<Gun, "day" | "level" | "prova">; karakter?: { name: string; role_tr?: string }; kisi: { name?: string; address?: "Herr" | "Frau"; profil?: Hakkimda } }; konustu: (adimId: string, sesli: boolean) => void; profilKaydet: (v: Hakkimda) => Promise<void>;
   /** kartın cihazdaki kaydı (tekrar adımının soru türü vadesi gelen yoldan; D-1 P0-1) */
   kartKaydi: (id: string) => LearnerItem | undefined }
 
@@ -184,6 +186,8 @@ function AdimGovdesi({ adim, durakOf, lex, harita, emojiHarita, baglam, tohum, b
   if (adim.tur === "eslestir" && kartlar.length >= ESLESTIR_EN_AZ) return <Eslestir kartlar={kartlar} tohum={tohum} onBitti={bitir} />;
   // görsel gelmezse (çevrimdışı, önbellekte yok) resimden seç o adımda dinle-anlam sorusuna düşer (tek doğru cevap; inceleme #183 P1-2)
   if (adim.tur === "resimden_sec" && soru && !gorselYok) return <ResimSec soru={soru} lex={lex} harita={resim!.h} onYok={() => setGorselYok(true)} onBitti={(ok) => bitir([{ kart: soru.kart, dogru: ok }])} />;
+  // Kod-3 gün sonu konuşması (yönlendirme AkisAdim.tsx'te)
+  if (adim.tur === "serbest_konus" && adim.ders?.id === GUNSONU_KONUS) { const x = baglam.gunsonuKonus(); return <GunSonuKonusYonlendir key={adim.id} {...x} onBitti={() => bitir([])} />; }
   // serbest konuşma (PM-148): kart sonucu yok; yalnız mikrofonla yapıldıysa konuşma sayılır (karar 4)
   if (adim.tur === "serbest_konus" && adim.ders?.id === SERBEST_KONUS) {
     const k = baglam.serbest(adim.ders.oge);
@@ -500,6 +504,8 @@ export function AkisEkrani({ day }: { day: number }) {
           ipucu: (w, cumle, basta, konum) => { const k = w.toLowerCase(); return (k10[k] ?? 0) < 2 ? cerceveIpucu(cerceveS, w, cumle, basta, konum) : undefined; },
           gordu: (ws) => { for (const w of ws) { const k = w.replace(/[.,!?;:]/g, "").toLowerCase(); if (cerceve.has(k)) k10[k] = (k10[k] ?? 0) + 1; } void setMeta("akis:k10", k10); },
           serbest: (oge) => gun.serbest_konus?.find((x) => x.id === oge),
+          gunsonuKonus: () => { const c = world?.characters.find((x) => x.id === gun.prova?.karsi);
+            return { gun: { day: gun.day, level: gun.level, prova: gun.prova && personalizeDeep(gun.prova, kisi) }, ...(c ? { karakter: { name: c.name, role_tr: c.role_tr } } : {}), kisi: { ...kisi, profil: hk } }; },
           profil: { name: kisi.name, ...hk },
           profilKaydet: async (v) => { Object.assign(hk, await hakkimdaKaydet({ ...hk, ...v })); },
           konustu: (adimId, sesli) => { void konusmaYaz({ id: adimId, gun: day, sesli }); }

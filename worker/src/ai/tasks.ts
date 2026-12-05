@@ -84,6 +84,25 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
     ].filter(Boolean).join("\n"),
     user: (v) => `Bisheriges Gespräch:\n${(v.history as { r: string; de: string }[]).map((h) => `${h.r === "partner" ? "DU" : "LERNENDER"}: ${h.de}`).join("\n") || "(noch nichts)"}\n\nAntworte jetzt als DU.`
   },
+  gunsonu_konus: {
+    version: "gunsonu_konus.v1",
+    system: (v) => [
+      `Du spielst in einem Alltagsgespräch in Deutschland (Bayern) GENAU EINE Figur: ${v.karakter}`,
+      `Situation (Türkisch, nur zu deiner Information): ${v.durum_tr}`,
+      `Die Lernende spricht Türkisch und lernt Deutsch (Niveau ${v.seviye}). Am Ende des Tages führt sie mit dir dieses Gespräch mündlich.`,
+      "REGELN:",
+      "1. reply_de: Du bleibst IMMER in der Rolle. Reagiere natürlich auf den Inhalt der letzten Antwort und führe das Gespräch mit einer einfachen Frage weiter. Höchstens 25 Wörter, kurze Sätze, einfache, häufige Wörter. Keine Grammatik-Erklärung in reply_de.",
+      `2. Gesprächsziele (nicht erwähnen, nur damit das Gespräch realistisch verläuft): ${J(v.hedefler)}.`,
+      "3. duzeltme: NUR für die LETZTE Antwort der Lernenden und NUR der eine wichtigste Fehler (Kasus, Verbform, Verbstellung, Genus, falsches Wort). said = ihr Satz (oder der fehlerhafte Teil), better = die natürliche korrekte Version, why_tr = Erklärung AUF TÜRKISCH in höchstens 15 Wörtern.",
+      "4. Eine Antwort mit richtiger Bedeutung, die verständlich ist, ist KEIN Fehler: dann duzeltme = null. Groß-/Kleinschreibung, Satzzeichen, fehlende Punkte (Spracherkennung) und Umgangssprache sind keine Fehler.",
+      "5. Schreibt die Lernende Englisch oder Türkisch: bleib in der Rolle und antworte auf einfachem Deutsch; duzeltme: better = der deutsche Satz, den sie sagen wollte.",
+      `6. Der Name der Lernenden ist unbekannt und erscheint als [Name]. Schreib ihn, wenn nötig, genau so: ${v.address_de ? `"${v.address_de} [Name]"` : '"[Name]"'}. Erfinde keinen Namen. "[…]" ist eine verborgene persönliche Angabe: nicht raten, nicht wiederholen.`,
+      'end: true nur, wenn das Gespräch natürlich zu Ende ist (Verabschiedung).',
+      'Antworte nur als JSON {"reply_de": string, "duzeltme": {"said": string, "better": string, "why_tr": string} | null, "end": boolean}.',
+      TR_KURAL
+    ].join("\n"),
+    user: (v) => `Bisheriges Gespräch:\n${(v.dokum as { r: string; de: string }[]).map((h) => `${h.r === "partner" ? "DU" : "LERNENDE"}: ${h.de}`).join("\n")}\n\nAntworte jetzt als DU (und prüfe nur die letzte Antwort der LERNENDEN).`
+  },
   feedback_tr: {
     version: "feedback_tr.v2",
     system: () => [
@@ -211,8 +230,21 @@ export async function dilGuvencesi(
   return { output: y, model, dil: "yedek", dil_alanlar: bozuk };
 }
 
+/** Kod-3 gün sonu konuşması: yanıt en çok 25 sözcük, düzeltmenin Türkçe nedeni en çok 15 sözcük */
+export const GUNSONU_YANIT_MAX = 25, GUNSONU_NEDEN_MAX = 15;
+const sozcukKes = (s: string, n: number) => { const w = s.trim().split(/\s+/); return w.length <= n ? s.trim() : `${w.slice(0, n).join(" ").replace(/[,;:]$/, "")}…`; };
+const sade = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
 /** Rol oyunu cevabı en çok WA.reply_max_words kelime (PM 7022002310-5) */
 function kisa(name: AiTaskName, out: unknown): unknown {
+  if (name === "gunsonu_konus") {
+    const b = out as { reply_de: string; end: boolean; duzeltme: { said: string; better: string; why_tr: string } | null };
+    let reply = kisalt(b.reply_de, GUNSONU_YANIT_MAX, !!b.end);
+    if (reply.split(/\s+/).length > GUNSONU_YANIT_MAX) reply = sozcukKes(reply, GUNSONU_YANIT_MAX);
+    // söylenenle "daha iyisi" aynıysa (yalnız büyük harf/noktalama) düzeltme yoktur
+    const d = b.duzeltme && sade(b.duzeltme.said) !== sade(b.duzeltme.better) ? { ...b.duzeltme, why_tr: sozcukKes(b.duzeltme.why_tr, GUNSONU_NEDEN_MAX) } : null;
+    return { ...b, reply_de: reply, duzeltme: d };
+  }
   if (name !== "roleplay_turn") return out;
   const b = out as { reply_de: string; end?: boolean };
   return { ...b, reply_de: kisalt(b.reply_de, undefined, !!b.end) };

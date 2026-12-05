@@ -117,6 +117,11 @@ def default_ai(task, v):
         replies = ["Praxis Dr. Berger, guten Tag. Was kann ich für Sie tun?", "Haben Sie Ihre Versichertenkarte dabei?", "Passt Ihnen Dienstag um neun?", "Gut, dann bis Dienstag. Auf Wiederhören!"]
         n = RP_STATE["n"]
         return 200, {"reply_de": replies[min(n, len(replies) - 1)], "end": n >= 4}
+    if task == "gunsonu_konus":
+        # Kod-3: öğrencinin her tek cevabında bir düzeltme, çiftinde yok (null → yalnız onay işareti)
+        n = sum(1 for x in v.get("dokum", []) if x.get("r") == "learner")
+        d = {"said": "Ich habe Hunger hat.", "better": "Ich habe Hunger.", "why_tr": "Bir cümlede tek çekimli fiil olur."} if n % 2 == 1 else None
+        return 200, {"reply_de": ["Schön! Und was machst du heute?", "Ach so. Und morgen?", "Gut. Hast du Zeit?"][n % 3], "duzeltme": d, "end": False}
     if task == "feedback_tr":
         gs = v.get("goals", [])
         return 200, {"goals": [{"id": g["id"], "done": i < len(gs) - 1} for i, g in enumerate(gs)], "strengths_tr": ["Kibar başladın."], "fixes": [{"said": "Ich will Termin", "better": "Ich hätte gern einen Termin.", "why_tr": "Kibar istek."}], "english_fallbacks": 0, "gaps_de": ["der Vormittag"], "summary_tr": "Randevuyu aldın; saat kısmında kısa kaldın."}
