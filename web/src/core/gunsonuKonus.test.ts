@@ -33,13 +33,13 @@ const girdi = (gun: PlanGirdi["gun"], ek: Partial<PlanGirdi> = {}): PlanGirdi =>
 const gunSonu = (gun: PlanGirdi["gun"], ek: Partial<PlanGirdi> = {}) => planGun(girdi(gun, ek))!.duraklar.at(-1)!;
 const serbestler = (gun: PlanGirdi["gun"]) => gunSonu(gun).adimlar.filter((a) => a.ders?.id === SERBEST_KONUS);
 
-describe("serbest konuşma: planlayıcı dört maddeye hazır (kabul 1; şema sınırı 2 kalır, var olan şema testi değişmeden 4'e çıkamaz)", () => {
-  it("dört maddeli günde planda 4 serbest konuşma adımı çıkar", () => {
+describe("serbest konuşma sınırı 2 → 4 (kabul 1)", () => {
+  it("dört maddeli gün şemadan geçer ve planda 4 serbest konuşma adımı çıkar", () => {
+    expect(Gun.safeParse({ ...g1, serbest_konus: maddeler(4) }).success).toBe(true);
     expect(serbestler(gunOf(4)).map((a) => a.ders!.oge)).toEqual(["m1:01:k1", "m1:01:k2", "m1:01:k3", "m1:01:k4"]);
   });
-  it("şema bugün iki maddeyi geçirir, üçü reddeder (sınır değişikliği sahip kararını bekliyor)", () => {
-    expect(Gun.safeParse({ ...g1, serbest_konus: maddeler(2) }).success).toBe(true);
-    expect(Gun.safeParse({ ...g1, serbest_konus: maddeler(3) }).success).toBe(false);
+  it("beş maddeli gün şemadan reddedilir", () => {
+    expect(Gun.safeParse({ ...g1, serbest_konus: maddeler(5) }).success).toBe(false);
   });
   it("iki ya da daha az maddeli günde plan aynı: üçüncü ve dördüncü madde yalnız iki adım ekler, başka hiçbir şey değişmez", () => {
     for (const n of [1, 2]) {  // 0 maddeli gün: akis.serbest.test.ts "maddesi olmayan gün bayrak açıkken de değişmez"

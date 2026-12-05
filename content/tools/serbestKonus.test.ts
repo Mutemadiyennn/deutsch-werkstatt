@@ -28,12 +28,12 @@ describe("serbest_konus şeması", () => {
     expect(hatalar(madde())).toEqual([]);
     expect(g.serbest_konus![0]!.en_az_cumle).toBe(2);
   });
-  it("şema: kalıp ≥ 3 (D-064), hedef 2–7, en_az_cumle ≥ 2, gün başına ≤ 2 madde, bilinmeyen yuva adı yok", () => {
+  it("şema: kalıp ≥ 3 (D-064), hedef 2–7, en_az_cumle ≥ 2, gün başına ≤ 4 madde (Kod-3), bilinmeyen yuva adı yok", () => {
     const h = madde().hedefler;
     expect(Gun.safeParse(gunle(madde({ hedefler: [{ ...h[0], kaliplar: ["Ich heiße ___.", "Ich bin ___."] }, h[1]] }))).success).toBe(false);
     expect(Gun.safeParse(gunle(madde({ hedefler: [h[0]] }))).success).toBe(false);
     expect(Gun.safeParse(gunle(madde({ en_az_cumle: 1 }))).success).toBe(false);
-    expect(Gun.safeParse(gunle(madde(), madde({ id: "m1:01:k2" }), madde({ id: "m1:01:k3" }))).success).toBe(false);
+    expect(Gun.safeParse(gunle(madde(), madde({ id: "m1:01:k2" }), madde({ id: "m1:01:k3" }), madde({ id: "m1:01:k4" }), madde({ id: "m1:01:k5" }))).success).toBe(false);
     expect(Gun.safeParse(gunle(madde({ hedefler: [{ ...h[0], yuva: "adres" }, h[1]] }))).success).toBe(false);
     expect(Gun.safeParse(gunle(madde({ id: "m1:01:x1" }))).success).toBe(false);
   });
