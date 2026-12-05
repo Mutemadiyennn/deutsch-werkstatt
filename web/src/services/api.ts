@@ -50,6 +50,7 @@ export function createApi(d: ApiDeps) {
   }
   return {
     configured: !!d.base,
+    istek: call, // genel uç çağrısı (ölçüm: services/olcum.ts)
     health: () => call<HealthResponse>("/v1/health", { auth: false, timeoutMs: 8000 }),
     usage: () => call<UsageResponse>("/v1/usage"),
     photos: async (q: string) => (await call<{ photos: PhotoResult[] }>(`/v1/photos?q=${encodeURIComponent(q)}&n=6`, { timeoutMs: 9000 })).photos,

@@ -85,6 +85,8 @@ def make_api(ai_handler=None):
             return r.fulfill(status=200, headers=CORS, body=json.dumps({"day": "2026-11-17", "ai": {"used": 3, "limit": 300}}))
         if "/v1/photos" in req.url:
             return r.fulfill(status=200, headers=CORS, body=json.dumps({"q": "x", "photos": []}))
+        if req.url.endswith("/v1/ai/olcum/son") or req.url.endswith("/v1/ai/olcum"):
+            return olcum_sahte(r, req)
         if req.url.endswith("/v1/ai/run"):
             b = json.loads(req.post_data or "{}")
             st, out = (ai_handler or default_ai)(b.get("task"), b.get("vars", {}))
@@ -103,6 +105,33 @@ def make_api(ai_handler=None):
             return r.fulfill(status=200, headers=CORS, body=json.dumps({"task": b.get("task"), "output": out, "model": "m", "ms": 5}))
         return r.fulfill(status=404, headers=CORS, body="{}")
     return route
+
+# Kod-1c doğruluk ölçümü sahte sunucusu: kalınan yer, pay; kip: None | "kapali" (sağlayıcı kapalı) | "pay" (kullanıcı payı bitti)
+# kes: bu yerdeki parça bir kez kopar · ozet: bitişte dönen özet (varsayılan eşiği tutan)
+OLCUM = {"sonraki": 0, "bitti": False, "pay": 0, "istek": 0, "kip": None, "kes": None, "ozet": None}
+OLCUM_OZET = {"dogruya_yanlis_oran": 2, "yanlisa_dogru_oran": 3.5, "turler": {}, "p50_ms": 1400, "p95_ms": 6200, "zorunlu": [True, True], "ort_cagri": 1.1, "cevapsiz": 0}
+
+def olcum_sahte(r, req):
+    o = OLCUM
+    def durum():
+        d = {"durum": "bitti" if o["bitti"] else "suruyor" if o["sonraki"] else "yok", "sonraki": o["sonraki"], "toplam": 200}
+        if o["bitti"]: d.update(saglayici="gemini", tarih="2026-01-01T00:00:00Z", ozet=o["ozet"] or OLCUM_OZET)
+        return d
+    hata = lambda kod, st: r.fulfill(status=st, headers=CORS, body=json.dumps({"error": {"code": kod, "message_tr": "x", "retryable": False}}))
+    if req.method == "GET":
+        return r.fulfill(status=200, headers=CORS, body=json.dumps(durum()))
+    b = json.loads(req.post_data or "{}")
+    if o["kip"] == "kapali": return hata("not_configured", 503)
+    if o["kip"] == "pay": return hata("quota_user", 429)
+    bas, adet = b.get("bas"), b.get("adet")
+    if o["kes"] is not None and bas == o["kes"]:
+        o["kes"] = None; return r.abort("failed")
+    if bas != 0 and (o["bitti"] or bas != o["sonraki"]): return hata("invalid_request", 400)
+    if bas == 0: o.update(sonraki=0, bitti=False)
+    o["istek"] += 1; o["pay"] += 1
+    o["sonraki"] = bas + adet; o["bitti"] = o["sonraki"] >= 200
+    time.sleep(0.03)
+    return r.fulfill(status=200, headers=CORS, body=json.dumps(durum()))
 
 RP_STATE = {"n": 0}
 def default_ai(task, v):

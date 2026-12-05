@@ -9,7 +9,8 @@ import { KullanimTablosu } from "../ui/gunsonu.tsx";
 import { MedyaRafi } from "../ui/raf.tsx";
 import { persistState, type PersistState } from "../services/storage.ts";
 import { ACTIVITY_TR } from "../core/planner.ts";
-import { ApiError } from "../services/api.ts";
+import { ApiError, type Api } from "../services/api.ts";
+import { esikTuttu, olcumHata, olcumKos, olcumSon, type OlcumDurum } from "../services/olcum.ts";
 import { aiState, onAiState } from "../services/ai.ts";
 import { TopBar } from "../ui/components.tsx";
 import { ElleBaslangic } from "../ui/tespitDurum.tsx";
@@ -183,6 +184,7 @@ export function ProfileView() {
           <button class="btn sm" onClick={checkServer}>Sunucu bağlantısını kontrol et</button>
         </> : <p class="small muted" data-test="no-server">İnternet ve yapay zekâ gerekmez. Dersler ve rol oyunu bu cihazda çalışır.</p>}
         {srv && <p class="small" style={{ marginTop: 8 }} data-test="server">{srv}</p>}
+        {api.configured && <OlcumSatiri api={api} />}
         <p class="small" style={{ marginTop: 8 }} data-test="persist">{persist === "persisted" ? "İlerlemen bu cihazda kalıcı. Telefonu değiştirmeden önce yedek indir." : persist === "best-effort" ? "İlerlemen bu cihazda. Telefonda yer azalırsa silinebilir: ara sıra yedek indir." : "İlerlemen bu cihazda. Ara sıra yedek indir."}</p>
         <div class="row" style={{ marginTop: 12 }}>
           <button class="btn sm" onClick={download}>Yedeği indir (JSON)</button>
@@ -210,6 +212,51 @@ export function ProfileView() {
         {surum.surum && <p class="small muted" data-test="surum-ad">Sürüm {surum.surum}</p>}
         <p class="tiny muted" data-test="surum-damga">derleme {surum.damga}</p>
       </div>
+    </div>
+  );
+}
+
+const sayi = (n: number, k = 1) => n.toLocaleString("tr-TR", { minimumFractionDigits: k, maximumFractionDigits: k });
+
+/** Kod-1c: yapay zekâ doğruluk ölçümü tek dokunuşla; yer sunucuda (services/olcum.ts) */
+function OlcumSatiri({ api }: { api: Api }) {
+  const [d, setD] = useState<OlcumDurum | null>(null);
+  const [kosuyor, setKosuyor] = useState(false);
+  const [hata, setHata] = useState<string | null>(null);
+  const canli = useRef(true);
+  const oku = () => olcumSon(api).then((x) => { if (canli.current) setD(x); }).catch(() => {});
+  useEffect(() => { canli.current = true; void oku(); return () => { canli.current = false; }; }, []);
+  const yarida = d?.durum === "suruyor";
+  const baslat = async () => {
+    setHata(null); setKosuyor(true);
+    try {
+      const son = await olcumKos(api, yarida ? d!.sonraki : 0, (x) => { if (canli.current) setD(x); }, () => !canli.current);
+      if (canli.current) setD(son);
+    } catch (e) {
+      if (canli.current) { setHata(olcumHata(e)); void oku(); }
+    } finally {
+      if (canli.current) setKosuyor(false);
+    }
+  };
+  const o = d?.durum === "bitti" ? d.ozet : undefined;
+  return (
+    <div data-test="olcum" style={{ marginTop: 12 }}>
+      <p class="small"><b>Yapay zekâ doğruluk ölçümü</b></p>
+      <p class="tiny muted">200 hazır cevapla yapay zekânın doğru ve yanlışı ne kadar iyi ayırdığını ölçer. Bugünkü yapay zekâ hakkından 20 kullanır.</p>
+      {(kosuyor || yarida) && d && <p class="small" data-test="olcum-sayac" aria-live="polite">{kosuyor ? "Ölçülüyor: " : "Yarıda kaldı: "}{d.sonraki} / {d.toplam}</p>}
+      <button class="btn sm" data-test="olcum-dugme" disabled={kosuyor || !d} onClick={() => void baslat()} style={{ marginTop: 8 }}>
+        {yarida ? "Kaldığı yerden sürdür" : "Ölçümü başlat"}
+      </button>
+      {hata && <p class="small" data-test="olcum-hata" role="status" style={{ marginTop: 8 }}>{hata}</p>}
+      {o && !kosuyor && (
+        <div class="card" data-test="olcum-kart" style={{ marginTop: 12 }}>
+          <h3 data-test="olcum-esik">{esikTuttu(o) ? "Eşik tuttu" : "Eşik tutmadı"}</h3>
+          <p class="small">Doğru cevaba "yanlış" dedi: %{sayi(o.dogruya_yanlis_oran)}</p>
+          <p class="small">Yanlış cevaba "doğru" dedi: %{sayi(o.yanlisa_dogru_oran)}</p>
+          <p class="small">Cevapların %95'i {sayi(o.p95_ms / 1000)} saniyede geldi.</p>
+          <p class="tiny muted">Eşik: iki oran da %5 ya da altı, süre 8 saniye ya da altı.</p>
+        </div>
+      )}
     </div>
   );
 }
