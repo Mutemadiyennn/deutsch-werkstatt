@@ -54,11 +54,7 @@ def once(pg):
     return pg.evaluate(ONCE)
 
 
-def serit(pg, ad, yer):
-    """işlem sonucu şeridi: istenen yerde, görünür alanda, kendi düğmesi dışında hiçbir şeyle kesişmez"""
-    pg.wait_for_selector(S, timeout=5000); pg.wait_for_timeout(250)  # çubuk büyümesinin kaydırma karşılığı bir karede oturur
-    check(pg.get_attribute(S, "data-yer") == yer, f"{ad}: sonuç '{yer}' yerinde ({pg.get_attribute(S, 'data-yer')})")
-    r = pg.evaluate("""() => { const t = document.querySelector('[data-test=sonuc]'); const a = t.getBoundingClientRect();
+SERIT_JS = """() => { const t = document.querySelector('[data-test=sonuc]'); const a = t.getBoundingClientRect();
       const bas = (b) => b.width > 0 && b.height > 0 && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
       // eylem çubuğundaysa sayfa içinden yalnız önceden çubuğun üstünde görünenler sayılır (çubuğun arkasındakiler zaten örtülüydü)
       const sayfa = t.closest('.actionbar') ? (window.__gor || []) : [...document.querySelectorAll('main button, main a.btn, main input, main textarea, main select')];
@@ -68,7 +64,18 @@ def serit(pg, ad, yer):
       const ab = t.closest('.actionbar'); const dugme = ab && [...ab.querySelectorAll('button')].find((b) => !t.contains(b));
       const ustte = !ab || !dugme || a.bottom <= dugme.getBoundingClientRect().top;
       const h = document.querySelector('header'); const altta = t.dataset.yer !== 'bas' || !h || h.contains(t) || a.top >= h.getBoundingClientRect().bottom - 1 || getComputedStyle(t).position === 'sticky';
-      return { kes, gorunur, ustte, altta }; }""")
+      return { kes, gorunur, ustte, altta }; }"""
+
+
+def serit(pg, ad, yer):
+    """işlem sonucu şeridi: istenen yerde, görünür alanda, kendi düğmesi dışında hiçbir şeyle kesişmez"""
+    pg.wait_for_selector(S, timeout=5000); pg.wait_for_timeout(250)  # çubuk büyümesinin kaydırma karşılığı bir karede oturur
+    check(pg.get_attribute(S, "data-yer") == yer, f"{ad}: sonuç '{yer}' yerinde ({pg.get_attribute(S, 'data-yer')})")
+    # çubuk büyüyünce sayfa kaydırma karşılığını bir sonraki karede yapar (ActionBar, ResizeObserver + rAF); WebKit'te bu bazen 250 ms'yi
+    # aşıyor (K-21 WebKit koşusu: iPhone 15 ve 16 Pro Max'te bir kez, 15 Pro Max'te değil). Kesişme 2 sn içinde kalkmazsa gerçek kusurdur.
+    try: pg.wait_for_function(f"() => ({SERIT_JS})().kes.length === 0", timeout=2000, polling=50)
+    except Exception: pass
+    r = pg.evaluate(SERIT_JS)
     check(not r["kes"], f"{ad}: sonuç hiçbir başlık/ilerleme/düğme/giriş/çubukla kesişmiyor ({r['kes']})")
     check(r["gorunur"], f"{ad}: sonuç görünür alanın içinde")
     check(r["ustte"] and r["altta"], f"{ad}: sonuç eylem çubuğunda düğmenin üstünde / başlığın altında")
