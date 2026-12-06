@@ -134,7 +134,11 @@ with sync_playwright() as p:
     CIHAZ_AYAR = {}
     if DEVICE:
         CIHAZ_AYAR = {k: v for k, v in p.devices[DEVICE].items() if k in ("user_agent", "is_mobile")}
-        W, H = p.devices[DEVICE]["viewport"]["width"], p.devices[DEVICE]["viewport"]["height"]; _g["W"], _g["H"] = W, H
+        # ölçü çerçevesi cihazın ekranıdır (uygulama iPhone kabuğunda tam ekran açılır); Safari ölçüsü (`viewport`) araç çubuklarını
+        # düşer ve hedefin oranlarını (HEDEF md. 6: sahne + sandık üst yarıda) kabukta olmayan bir yüksekliğe göre ölçerdi
+        # (Python'daki cihaz tanımında ekran ölçüsü yok; denetimin üç cihazı burada, başka cihazda Safari ölçüsü)
+        _ekran = {"iPhone 15": (393, 852), "iPhone 15 Pro Max": (430, 932), "iPhone 16 Pro Max": (440, 956)}
+        W, H = _ekran.get(DEVICE) or (p.devices[DEVICE]["viewport"]["width"], p.devices[DEVICE]["viewport"]["height"]); _g["W"], _g["H"] = W, H
     print(f"  tarayıcı: {BROWSER}{' · ' + DEVICE if DEVICE else ''} · {W}×{H}")
     for aile in AILELER:
       for adim in AILE[aile]:
