@@ -10,6 +10,7 @@ import os, sys, json
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 from common import serve, new_page, login_onboard, arg, check, finish, default_ai, HELD
+from v2_kitap_ortak import mikrofon_bas
 
 PORT = int(os.environ.get("PORT", "4263"))
 OUT = arg("--out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "v2", "qa", "kitap", "tabaka"))
@@ -144,13 +145,16 @@ def aile_cek(pg, aile, kare):
         return
     if aile == "konus":
         git(pg, EKRAN["konus"]); kare("bos")
-        pg.tap("[data-test=mikrofon] button"); pg.wait_for_timeout(500); kare("secili")
-        pg.tap("[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kaydi-dinle], [data-test=kayit-yok]"); pg.wait_for_timeout(250)
+        if mikrofon_bas(pg, pg.tap):  # kayıt alınamayan cihazda gövde baştan "kayıt yok": kayıt sürerken karesi yok
+            pg.wait_for_timeout(500); kare("secili")
+            if pg.locator("[data-test=mikrofon] button").count(): pg.tap("[data-test=mikrofon] button")
+        else: yok(aile, "secili", "Kayıt alınamayan cihaz: mikrofon düğmesi yok, gövde baştan 'kayıt yok' hâlinde.")
+        pg.wait_for_selector("[data-test=kaydi-dinle], [data-test=kayit-yok]"); pg.wait_for_timeout(250)
         kare("dogru")  # kayıt hazır: örnek cevap görünür, "Tamam" etkin (açık uçlu adım sonuç paneli açmadan sürer)
         yok(aile, "yanlis", "Açık uçlu: kayıt örnek cevapla karşılaştırılır; puan yok. Doğru karesi: kayıt hazır, örnek cevap açık.")
         git(pg, EKRAN["konus"], ek="e2e-kitap-kirpim-bekle"); kare("yukleniyor")
         git(pg, EKRAN["konus"]); pg.context.set_offline(True); pg.wait_for_timeout(150); kare("cevrimdisi"); pg.context.set_offline(False)
-        pg.add_init_script(MIK_YOK); git(pg, EKRAN["konus"]); pg.tap("[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok]"); pg.wait_for_timeout(150); kare("hata")
+        pg.add_init_script(MIK_YOK); git(pg, EKRAN["konus"]); mikrofon_bas(pg, pg.tap); pg.wait_for_selector("[data-test=kayit-yok]"); pg.wait_for_timeout(150); kare("hata")
         return
     if aile == "partner":
         git(pg, EKRAN["partner"]); kare("bos")
@@ -203,8 +207,9 @@ def oyna(pg, bolum, dogru=True):
         if tur in ("yaz", "konus", "partner"):
             if tur == "yaz": pg.fill("[data-test=yaz-alan]", "Ich hätte gern einen Tee."); pg.tap("[data-test=kontrol]")
             elif tur == "konus":
-                pg.tap("[data-test=mikrofon] button"); pg.wait_for_timeout(300)
-                if not pg.locator("[data-test=kayit-yok]").count(): pg.tap("[data-test=mikrofon] button")
+                if mikrofon_bas(pg, pg.tap):
+                    pg.wait_for_selector("[data-test=mikrofon] button, [data-test=kayit-yok]"); pg.wait_for_timeout(300)
+                    if not pg.locator("[data-test=kayit-yok]").count() and pg.locator("[data-test=mikrofon] button").count(): pg.tap("[data-test=mikrofon] button")
                 pg.wait_for_selector("[data-test=kaydi-dinle], [data-test=kayit-yok]"); pg.tap("[data-test=kontrol]")
             else:
                 pg.tap("[data-test=kontrol]")

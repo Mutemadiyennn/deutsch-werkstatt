@@ -12,6 +12,7 @@ import os, json
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 from common import serve, new_page, login_onboard, arg, check, finish, default_ai
+from v2_kitap_ortak import yoksun_ekle
 
 PORT = int(os.environ.get("PORT", "4264"))
 OUT = arg("--out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "v2", "qa", "kitap", "tabaka"))
@@ -113,6 +114,7 @@ with sync_playwright() as p:
         for sema in ("light", "dark"):
             sat = f"{tema}-{'acik' if sema == 'light' else 'koyu'}"; satirlar.append(sat)
             ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema, reduced_motion="reduce", locale="tr-TR", service_workers="block")
+            yoksun_ekle(ctx)
             ctx.add_init_script(GUVENLI)
             pg = new_page(ctx, ai); login_onboard(pg, PORT)
             pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
@@ -184,6 +186,7 @@ with sync_playwright() as p:
             sat = f"{tema}-{'acik' if sema == 'light' else 'koyu'}"
             # çubuk hareketi görünsün: hareketi azalt kapalı
             ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema, locale="tr-TR", service_workers="block")
+            yoksun_ekle(ctx)
             ctx.add_init_script(GUVENLI); ctx.add_init_script(SES_SAHTE)
             pg = new_page(ctx, ai); login_onboard(pg, PORT)
             pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)

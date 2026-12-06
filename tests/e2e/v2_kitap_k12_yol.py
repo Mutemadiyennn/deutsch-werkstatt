@@ -10,6 +10,7 @@ K-12 md. 3–6 uçtan uca (sahte raf, sahte ünite; açık depoda kitap içeriğ
 """
 import os, random, re, sys, time
 from playwright.sync_api import sync_playwright
+from v2_kitap_ortak import KAYDIR, hep
 
 _yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2_kitap_yol.py")
 _g = {"__file__": _yol, "__name__": "k5_yol"}
@@ -54,7 +55,7 @@ def rastgele(pg, ekran, adres, konsol, sure):
         except Exception: pass
         n += 1
         pg.wait_for_timeout(random.choice((40, 120, 250)))
-        if random.random() < 0.15: pg.mouse.wheel(0, random.choice((-400, 400)))
+        if random.random() < 0.15: pg.evaluate(KAYDIR, random.choice((-400, 400)))
     yeni = [x for x in konsol[once:] if "yok-404" not in x]  # testin kendi koyduğu eksik kapak dosyası
     check(not yeni, f"rastgele dokunma {ekran}: {n} dokunma, {sure:.0f} sn, konsol hatası {len(yeni)} {yeni[:2]}")
     pg.goto(BASE + adres); pg.wait_for_timeout(600)
@@ -79,8 +80,7 @@ def main():
         harita(pg, "A1")
         pg.wait_for_selector("[data-test=unite-karti][data-unite='1'] [data-test=kart-kapak][data-dolu='1']", timeout=15000)
         check(pg.get_attribute("[data-test=unite-karti][data-unite='1'] [data-test=kart-kapak]", "data-dolu") == "1", "Yol: kapaklı ünitede kapak dolu")
-        pg.wait_for_timeout(800)
-        check(pg.get_attribute("[data-test=unite-karti][data-unite='2'] [data-test=kart-kapak]", "data-dolu") == "0", "Yol: kapak dosyası gelmeyen ünitede renkli yer tutucu")
+        check(hep(pg, """() => document.querySelector("[data-test=unite-karti][data-unite='2'] [data-test=kart-kapak]")?.dataset.dolu === '0'""", 800), "Yol: kapak dosyası gelmeyen ünitede renkli yer tutucu")
         check(pg.locator("[data-test=unite-karti][data-unite='2'] .ky-halka").count() == 1, "Yol: sürüyor kartında ilerleme halkası")
         metin = pg.inner_text("[data-test=kitap-yuzde]")
         check(bool(re.search(r"%\d+'(s?[ıiuü]) sende", metin)), f"Yol: kitap yüzdesi eki okunuşa göre ({metin!r})")
@@ -104,8 +104,7 @@ def main():
         check(pg.locator("[data-test=gun-satiri] >> nth=0").locator("[data-test=uzun-gun]").count() == 1 and pg.locator("[data-test=uzun-gun]").count() == 1, "ünite ekranı: 45 dk'yı aşan günde tek 'uzun gün' satırı")
         # Bugün: biten gün yok → yolda dinle yok
         pg.goto(BASE + "#/today"); pg.wait_for_selector("[data-test=bugun-dersi]", timeout=20000); pg.wait_for_selector("[data-test=hafta-seridi]")
-        pg.wait_for_timeout(600)
-        check(pg.locator("[data-test=yolda-dinle]").count() == 0, "Bugün: biten gün yokken 'yolda dinle' kartı yok")
+        check(hep(pg, "() => !document.querySelector('[data-test=yolda-dinle]')", 600), "Bugün: biten gün yokken 'yolda dinle' kartı yok")
         check(pg.locator("[data-test=hafta-seridi] li").count() == 7, "Bugün: hafta şeridi yedi gün")
         b.close()
         # Bugün: yolda dinle; ses açılmaz (sahte bayt) → ileti, çark yok
@@ -134,8 +133,8 @@ def main():
         # Bayrak kapalı: Ben'de kitap özeti yok
         b, ctx, pg, konsol = baglam(p, Raf(), bayrak=False)
         login_onboard(pg, PORT)
-        pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben]", timeout=20000); pg.wait_for_timeout(500)
-        check(pg.locator("[data-test=ben-kitap]").count() == 0, "bayrak kapalı: Ben'de kitap özeti yok")
+        pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben]", timeout=20000)
+        check(hep(pg, "() => !document.querySelector('[data-test=ben-kitap]')", 500), "bayrak kapalı: Ben'de kitap özeti yok")
         b.close()
 
 main()

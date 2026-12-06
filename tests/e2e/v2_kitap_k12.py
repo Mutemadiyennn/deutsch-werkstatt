@@ -8,6 +8,7 @@ dönülür. Konsol ve sayfa hatası 0, ekran boş kalmaz (BASLAT "İlk teslimde 
 """
 import os, random, sys, time
 from playwright.sync_api import sync_playwright
+from v2_kitap_ortak import KAYDIR, yoksun_ekle
 
 _yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2_kitap_tabaka.py")
 _g = {"__file__": _yol, "__name__": "k4_tabaka"}
@@ -40,7 +41,7 @@ def rastgele(pg, ad, kok, ulas, konsol, sure):
         except Exception: pass
         n += 1
         pg.wait_for_timeout(random.choice((40, 120, 250)))
-        if random.random() < 0.15: pg.mouse.wheel(0, random.choice((-400, 400)))
+        if random.random() < 0.15: pg.evaluate(KAYDIR, random.choice((-400, 400)))
     yeni = konsol[once:]
     check(not yeni, f"rastgele dokunma {ad}: {n} dokunma, {sure:.0f} sn, ekrana {donus} kez yeniden oynandı, konsol/sayfa hatası {len(yeni)} {yeni[:2]}")
     if not pg.locator(kok).count(): ulas(pg); pg.wait_for_selector(kok, timeout=30000)
@@ -131,7 +132,7 @@ with sync_playwright() as p:
         for tema, sema in (("acik", "light"), ("koyu", "dark")):
             ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema,
                                        reduced_motion="no-preference" if HAREKET else "reduce", locale="tr-TR", service_workers="block")
-            ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK); ctx.add_init_script(MIK_YOK); ctx.grant_permissions(["microphone"])
+            ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK); ctx.add_init_script(MIK_YOK); ctx.grant_permissions(["microphone"]); yoksun_ekle(ctx)
             pg = new_page(ctx, ai); konsol = []
             pg.on("console", lambda m, k=konsol: k.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e, k=konsol: k.append(str(e)))
             login_onboard(pg, PORT)
