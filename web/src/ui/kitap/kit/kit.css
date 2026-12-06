@@ -107,8 +107,10 @@ button.kit-cip { min-height: 44px; box-shadow: 0 3px 0 var(--soft); }
 }
 
 /* Yüz: role göre zemin rengi; nötr yüz renkli (gri kişi simgesi yok) */
-.kit-yuz { flex: none; display: inline-flex; border-radius: 50%; overflow: hidden; }
+/* boy satır içi `--yuz`; kap (ör. alçak ekrandaki görev kartı) `--yuz-ust` ile küçültebilir */
+.kit-yuz { flex: none; display: inline-flex; width: var(--yuz-ust, var(--yuz, 44px)); height: var(--yuz-ust, var(--yuz, 44px)); border-radius: 50%; overflow: hidden; }
 .kit-yuz svg { display: block; }
+.kit-yuz > svg, .kit-yuz > img { width: 100%; height: 100%; }
 .kit-yuz.karsi .kit-yuz-zemin { fill: var(--kehribar); } .kit-yuz.ogrenci .kit-yuz-zemin { fill: var(--dugme); }
 .kit-yuz.partner .kit-yuz-zemin { fill: var(--ton); } .kit-yuz.anlatici .kit-yuz-zemin { fill: var(--brezel); }
 .kit-yuz-ten { fill: color-mix(in srgb, var(--brezel) 26%, var(--kit-beyaz)); } .kit-yuz-sac { fill: color-mix(in srgb, var(--brezel) 45%, var(--kehribar-yazi)); }
@@ -250,6 +252,9 @@ button.kit-cip { min-height: 44px; box-shadow: 0 3px 0 var(--soft); }
 .kit-konusan.yatay { flex-direction: row; justify-content: flex-start; gap: 18px; padding: 14px 18px; }
 .kit-konusan.kucuk .kit-konusan-yazi, .kit-konusan.yatay .kit-konusan-yazi { align-items: flex-start; }
 .kit-konusan.yatay .kit-konusan-yazi b { font-size: 24px; }
+/* K-13 Ek 4f ve md. 2: alçak ekranda görev kartının yüzü ve payı küçülür (393×852'de içerik pay bırakarak sığar) */
+@media (max-height: 880px) { .kit-konusan.yatay { padding: 10px 14px; gap: 14px; } .kit-konusan.yatay { --yuz-ust: 72px; } .kit-konusan.yatay .kit-konusan-yazi b { font-size: 22px; } }
+@media (max-height: 760px) { .kit-konusan.yatay { padding: 8px 12px; } .kit-konusan.yatay { --yuz-ust: 52px; } }
 .kit-konusan-yazi b { font: 900 20px/1.2 var(--font-display); color: var(--ink); }
 .kit-konusan.kucuk .kit-konusan-yazi b { font-size: 17px; }
 .kit-konusan-yazi span { font: 700 14px/1.2 var(--font-body); color: var(--muted); }

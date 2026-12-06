@@ -221,7 +221,7 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
 export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
   h.dogru === true ? { tur: "dogru", baslik: "Tam isabet!" }
     : h.dogru === false ? { tur: "yanlis", baslik: "Bu sefer olmadı." }
-    : { tur: "bilgi", baslik: h.oran === undefined ? "Cevabını örnekle karşılaştır." : "Bunu şimdi denetleyemedim." };
+    : { tur: "bilgi", baslik: h.oran === undefined ? "Şimdi örneğe bak." : "Şimdi denetleyemedim." };
 
 export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer }: {
   h: Hukum; puan: number; ustUste: number; onDevam: () => void;

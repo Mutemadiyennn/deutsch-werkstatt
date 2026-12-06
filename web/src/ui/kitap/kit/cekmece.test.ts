@@ -33,3 +33,9 @@ describe("K-13 md. 3: oynatıcının sonucu kitin çekmecesidir", () => {
     expect(hepsi(v, (x) => x.props["data-test"] === "puan")).toHaveLength(1);
   });
 });
+
+describe("K-13: çekmece başlığı tek satır", () => {
+  it("bütün başlıklar kısa söz (26 px'te tek satıra sığar: en çok 21 harf)", () => {
+    for (const h of [{ dogru: true }, { dogru: false }, { dogru: null }, { dogru: null, oran: 0.4 }] as const) expect(sonucBasligi(h).baslik.length).toBeLessThanOrEqual(21);
+  });
+});

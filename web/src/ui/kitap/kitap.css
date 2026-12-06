@@ -20,6 +20,8 @@
 
 /* orta: kahraman sahne (kırpım ya da video); kalan yüksekliği alır, gövde büyüdükçe küçülür */
 .kt-sahne { flex: 1 1 0; min-height: 96px; display: flex; flex-direction: column; justify-content: center; }
+/* K-13 md. 2 ekran yüksekliği (ilk adım): alçak ekranda (375×667) aralıklar 8 px'e iner; kaydırma yalnız gövdede, ana eylem yapışık */
+@media (max-height: 760px) { .kt, .kt-govde, .kt-govde-sahne, .kt-alt { gap: 8px; } .kt-kart { padding: var(--s3); gap: 6px; } .kt-govde > .kt-yapis { padding-top: 0; } }
 .kt-sahne > .kt-kirpim { flex: 1; }
 .kt-sahne > .kt-medya { flex: 1; align-content: center; }
 /* canlı sohbette kırpım çekilir: ekran konuşmanındır (kitaptaki görev görev kartında görüldü) */
@@ -70,6 +72,12 @@
 .kt-alt { flex: none; display: flex; flex-direction: column; gap: var(--s2); }
 .kt-alt .btn { width: 100%; min-height: 56px; }
 .kt-govde > .kt-yapis { margin-top: auto; position: sticky; bottom: 0; background: var(--papier); padding-top: var(--s1); }
+/* K-13 Ek 4a: taşlar, eşleştirme karoları ve yazma alanı içeriğin hemen altında; kalan boşluk ana eylemin üstünde (HEDEF kural 8).
+   Bölge kalan yüksekliği alır, ana eylem kendi yerinde (en altta) kalır; kumanda sabitliği bozulmaz. Canlı sohbet bunun dışında. */
+.kt:not(:has([data-test=partner-sohbet])) .kt-govde > .kt-yapis:is(:has(> .kt-taslar), :has(> .kt-girdi-form), :has(> .kt-secenek > .kt-esle-sag)) { margin-top: 0; flex: 1 0 auto; }
+.kt:not(:has([data-test=partner-sohbet])) .kt-govde > .kt-govde-sahne:has(+ .kt-yapis > .kt-taslar, + .kt-yapis > .kt-girdi-form, + .kt-yapis > .kt-secenek > .kt-esle-sag) { flex-grow: 0; }
+.kt-govde > .kt-yapis > .kt-girdi-form { flex: 1 0 auto; }
+.kt-govde > .kt-yapis > .kt-birincil:last-child, .kt-govde > .kt-yapis > .kt-girdi-form > .kt-birincil:last-child { margin-top: auto; }
 /* K-13 md. 3: sonuç kitin çekmecesidir; kabuğun yan ve alt payını aşıp ekranın kenarına oturur */
 /* cevabı gövdesinde gösteren adımda çekmece cümleyi yinelemez; girdisi kapanan diktede cümle çekmecede kalır */
 .kt:not([data-tur="dikte"]) .kt-sonuc .kit-cekmece-cumle { display: none; }
@@ -159,7 +167,7 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt-medya > .kit-ses { flex: 1 1 100%; min-width: 0; }
 .kt-medya.kahraman { display: block; }
 /* kısa ekran (≤ 880 px; iPhone 15/16 393×852): kırpım en küçük boyundayken konuşma soruları kaymadan sığsın (K-8a, 393×852'de +9 px) */
-@media (max-height: 880px) { .kt-govde { gap: var(--s2); } .kt-sorular { gap: var(--s1); } .kt-uyarlama { line-height: 1.25; } }
+@media (max-height: 880px) { .kt-govde { gap: var(--s2); } [data-test=gorev-karti] .kt-kart { padding: var(--s3); gap: 6px; } .kt-sorular { gap: var(--s1); } .kt-uyarlama { line-height: 1.25; } }
 .kt-kaliplar { display: flex; flex-wrap: wrap; gap: 6px; }
 .kt-kalip { min-height: 44px; padding: 6px 12px; border-radius: var(--r-tam); border: 0; background: var(--brezel-soft, var(--soft)); color: var(--ink); font: 650 var(--y-kucuk)/1.2 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .kt-kalip.kullandi { background: var(--ok-soft); color: var(--ok-ink); }

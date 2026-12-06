@@ -15,9 +15,9 @@ import "./kit.css";
 /* ---------- Yüz: bilinen karakterin çizimi; bilinmeyende role göre renkli nötr yüz (gri kişi simgesi yok) ---------- */
 export type Rol = "karsi" | "ogrenci" | "partner" | "anlatici";
 export function Yuz({ kim, rol = "karsi", boy = 44, ad, konusuyor = false }: { kim?: string | null; rol?: Rol; boy?: 44 | 124 | number; ad?: string; konusuyor?: boolean }) {
-  if (karakterBul(kim)) return <span class={`kit-yuz ${rol}`} style={{ width: `${boy}px`, height: `${boy}px` }}><KarakterYuzu kim={kim} boy={boy} ad={ad} hal={konusuyor ? "konusuyor" : "normal"} /></span>;
+  if (karakterBul(kim)) return <span class={`kit-yuz ${rol}`} style={{ "--yuz": `${boy}px` }}><KarakterYuzu kim={kim} boy={boy} ad={ad} hal={konusuyor ? "konusuyor" : "normal"} /></span>;
   return (
-    <span class={`kit-yuz ${rol}`} style={{ width: `${boy}px`, height: `${boy}px` }} role="img" aria-label={ad ?? (rol === "ogrenci" ? "Sen" : "Konuşan")} data-yuz="notr-renkli">
+    <span class={`kit-yuz ${rol}`} style={{ "--yuz": `${boy}px` }} role="img" aria-label={ad ?? (rol === "ogrenci" ? "Sen" : "Konuşan")} data-yuz="notr-renkli">
       <svg viewBox="0 0 96 96" width={boy} height={boy} aria-hidden="true">
         <circle class="kit-yuz-zemin" cx="48" cy="48" r="48" />
         <circle class="kit-yuz-ten" cx="48" cy="52" r="26" />
