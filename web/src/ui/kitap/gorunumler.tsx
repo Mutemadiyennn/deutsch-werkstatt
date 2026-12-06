@@ -77,9 +77,14 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
   if (gorunum === "tablo") {
     const n = sutunlar?.length ?? 0;
     const basVar = satirlar.some((s) => s.bas);
-    return <Tablo sutunlar={sutunlar} kutu={ref}>
+    // K-13 (yarım 10): satır başı cümleyse (kitabın richtig/falsch tablosu) o anki satırın cümlesi baş sütununda bir kez durur,
+    // satır boyunca tek hücre (önceden cümle bir de sütunlar boyunca kahraman boyunda yineleniyor, alttaki satırların üstüne taşıyordu)
+    const uzunBas = n > 0 && satirlar.some((s) => (s.bas ?? "").length > 24);
+    return <Tablo sutunlar={sutunlar} kutu={ref} uzunBas={uzunBas}>
       {satirlar.map((s, i) => {
         const simdi = i === simdiki; const gecti = i < simdiki || (simdi && kilit);
+        if (n && uzunBas && simdi && !kilit) return <TabloSatiri key={s.no} durum="simdi" bas={null}>
+          <TabloHucre simdi yayil={n + 1}>{children}</TabloHucre></TabloSatiri>;
         return <TabloSatiri key={s.no} durum={durum(i)} bas={basVar || n ? (s.bas || s.no) : null}>
           {n
             ? (simdi && !kilit ? <TabloHucre simdi yayil={n}>{children}</TabloHucre>

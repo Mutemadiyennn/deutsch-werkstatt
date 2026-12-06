@@ -61,12 +61,13 @@ export function MaddeCercevesi({ children, test = "gorunum-liste" }: { children:
 }
 
 /** Tablo: satır başlıklı ızgara; `sutunlar` varsa üstte sütun başlıkları (tablo + seçim) */
-export function Tablo({ children, sutunlar, test = "gorunum-tablo", kutu }: {
+export function Tablo({ children, sutunlar, test = "gorunum-tablo", kutu, uzunBas = false }: {
   children: ComponentChildren; sutunlar?: readonly string[]; test?: string; kutu?: Ref<HTMLDivElement>;
+  /** satır başları cümle (kitabın "richtig / falsch" tablosu): baş sütunu geniş, işaret sütunları dar */ uzunBas?: boolean;
 }) {
   const coklu = !!sutunlar?.length;
   return <div class="kit kit-baglam kit-tablo" data-test={test} ref={kutu} role="table" aria-label="Tablo"
-    style={{ "--kit-sutun": String(coklu ? sutunlar!.length : 1) }} data-sutun={coklu ? "coklu" : "tek"}>
+    style={{ "--kit-sutun": String(coklu ? sutunlar!.length : 1) }} data-sutun={coklu ? "coklu" : "tek"} data-bas={coklu && uzunBas ? "uzun" : undefined}>
     {coklu && <div class="kit-tsatir kit-tbaslik" role="row">
       <span role="columnheader" class="kit-tbas" />
       {sutunlar!.map((c) => <span key={c} role="columnheader" lang="de">{c}</span>)}

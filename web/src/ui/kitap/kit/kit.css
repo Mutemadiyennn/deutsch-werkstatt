@@ -360,7 +360,7 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-sohbet-balon.bos { border-radius: 20px 20px 6px 20px; background: transparent; border: 2px dashed var(--kt-vurgu, var(--himmel)); color: var(--kt-vurgu-ink, var(--himmel-ink)); font: 700 var(--y-kucuk)/1.3 var(--font-body); }
 /* liste: madde başına kart, kitap sırası; çözülen yeşil, o anki vurgu çerçeveli */
 .kit-liste { list-style: none; margin: 0; display: flex; flex-direction: column; gap: var(--s1); }
-.kit-madde { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s2); align-items: center; min-height: 44px; padding: 6px 12px; border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line) inset; text-align: start; }
+.kit-madde { flex: none; /* içeriği kadar uzar; kutuda kayar, ezilmez */ display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s2); align-items: center; min-height: 44px; padding: 6px 12px; border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line) inset; text-align: start; }
 .kit-madde-no { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--soft); color: var(--muted); font: 800 var(--y-not)/1 var(--font-body); }
 .kit-madde.cozuldu { background: var(--ok-soft); box-shadow: 0 0 0 1.5px var(--ok) inset; }
 .kit-madde.cozuldu .kit-madde-no { background: var(--ok); color: var(--card); }
@@ -371,7 +371,8 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-madde.kit-madde-cerceve { display: grid; align-items: start; }
 /* tablo: satır başlıklı ızgara; hücreler sarılır (yatay kaydırma yok); dar ekranda çok sütunlu tabloda satır başı üstte */
 .kit-tablo { display: flex; flex-direction: column; padding: 0; border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line) inset; }
-.kit-tsatir { display: grid; grid-template-columns: minmax(64px, 34%) repeat(var(--kit-sutun, 1), minmax(0, 1fr)); align-items: center; min-height: 44px; border-top: 1px solid var(--line); }
+/* satır içeriği kadar uzar (kutunun içinde kayar); 44 px tabanına ezilip yazısı kesilmez */
+.kit-tsatir { flex: none; display: grid; grid-template-columns: minmax(64px, 34%) repeat(var(--kit-sutun, 1), minmax(0, 1fr)); align-items: center; min-height: 44px; border-top: 1px solid var(--line); }
 .kit-tablo[data-sutun="tek"] .kit-tsatir { grid-template-columns: minmax(56px, 32%) minmax(0, 1fr); }
 .kit-tablo[data-sutun="tek"] .kit-tsatir:not(:has(.kit-tbas)) { grid-template-columns: minmax(0, 1fr); }
 .kit-tsatir:first-child { border-top: 0; }
@@ -388,6 +389,11 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
   .kit-tablo[data-sutun="coklu"] .kit-tsatir { grid-template-columns: repeat(var(--kit-sutun, 1), minmax(0, 1fr)); }
   .kit-tablo[data-sutun="coklu"] .kit-tbas { grid-column: 1 / -1; }
 }
+/* satır başı cümle (richtig / falsch): cümle geniş sütunda dengeli kırılır, işaret sütunları dar; o anki cümle liste boyunda (22 px) */
+.kit-tablo[data-sutun="coklu"][data-bas="uzun"] .kit-tsatir { grid-template-columns: minmax(0, 1fr) repeat(var(--kit-sutun, 1), 68px); }
+.kit-tablo[data-sutun="coklu"][data-bas="uzun"] .kit-tbas { grid-column: auto; text-wrap: balance; }
+.kit-tablo[data-bas="uzun"] .kit-tbaslik > span { padding: 8px 2px; overflow-wrap: normal; }
+.kit-tablo[data-bas="uzun"] .kit-tsatir.simdi .kt-de { font-size: 22px; line-height: 1.25; text-wrap: balance; }
 /* tek maddeli gövdenin tablo çerçevesi: ızgara hücresi gibi, üstte vurgu bandı */
 .kit-tablo-cerceve { padding: calc(var(--s3) + 6px) var(--s3) var(--s3); border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line, var(--soft)) inset; background-image: linear-gradient(var(--kt-vurgu-2, var(--himmel-2)), var(--kt-vurgu-2, var(--himmel-2))); background-size: 100% 6px; background-repeat: no-repeat; }
 /* alçak ekran (≤ 700 px; K-13 md. 2): küçük ses şeridi ve görev kartının yüzü bir basamak daha incelir (dokunma hedefi ≥ 44 px) */

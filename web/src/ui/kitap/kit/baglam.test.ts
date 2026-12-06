@@ -56,6 +56,11 @@ describe("bağlam ailesi durumlarını çizer", () => {
     expect((coklu.props.style as Record<string, string>)["--kit-sutun"]).toBe("2");
     expect(cocuklar(cocuklar(coklu)[0]!).filter((c) => c.props.lang === "de").map((c) => c.props.children)).toEqual(["richtig", "falsch"]);
   });
+  it("Tablo: satır başları cümleyse (richtig / falsch) kancası var; yalnız çok sütunlu tabloda", () => {
+    expect((Tablo({ children: "x", sutunlar: ["richtig", "falsch"], uzunBas: true }) as V).props["data-bas"]).toBe("uzun");
+    expect((Tablo({ children: "x", sutunlar: ["richtig", "falsch"] }) as V).props["data-bas"]).toBeUndefined();
+    expect((Tablo({ children: "x", uzunBas: true }) as V).props["data-bas"]).toBeUndefined();
+  });
   it("TabloSatiri ve TabloHucre: satır başı isteğe bağlı; işaretli hücrede tik; o anki hücre sütunlara yayılır", () => {
     const s = TabloSatiri({ durum: "simdi", bas: null, children: "h" }) as V;
     expect(s.props).toMatchObject({ role: "row", "data-simdi": "1" });
