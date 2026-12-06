@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VNode } from "preact";
+import { BoslukYeri } from "./parcalar.tsx";
 import { ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 
 type V = VNode<Record<string, unknown>>;
@@ -64,5 +65,13 @@ describe("bağlam ailesi durumlarını çizer", () => {
     const yayil = TabloHucre({ simdi: true, yayil: 3, children: "m" }) as V;
     expect(sinif(yayil)).toBe("kit-thucre simdi");
     expect(yayil.props.style).toEqual({ gridColumn: "span 3" });
+  });
+  it("BoslukYeri: boş (kesik), seçili (mavi çip, henüz doğru değil), doğru, yanlış; Almanca ve test kimliği", () => {
+    const bos = BoslukYeri({}) as V;
+    expect(sinif(bos)).toBe("kit-bosluk-yer bos");
+    expect(bos.props).toMatchObject({ lang: "de", "data-test": "bosluk", "aria-label": "Boş yer" });
+    expect(sinif(BoslukYeri({ metin: "kommst" }) as V)).toBe("kit-bosluk-yer secili");
+    for (const durum of ["dogru", "yanlis"] as const) expect((BoslukYeri({ metin: "x", durum }) as V).props["data-durum"]).toBe(durum);
+    expect((BoslukYeri({ test: "soru-bosluk" }) as V).props["data-test"]).toBe("soru-bosluk");
   });
 });

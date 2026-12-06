@@ -142,6 +142,15 @@ export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buy
   return <button type="button" class={`kit kit-yuva ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-label={metin ? (etiket ? `${metin}, ${etiket}` : undefined) : "Boş yer"} {...veri} onClick={() => onClick?.()}>{metin ?? ""}</button>;
 }
 
+/**
+ * Cümlenin içindeki boşluk (hedef 3; yarım 9): boşken kesik çerçeve, seçilince mavi çip (henüz doğru sayılmaz), kontrolden sonra doğru
+ * (yeşil çip) ya da yanlış (sıcak zemin). Dokunulmaz (cevap seçeneklerden gelir); satırın yazı boyunu izler. `kanca`: test sınıfı.
+ */
+export type BoslukDurum = "bos" | "secili" | "dogru" | "yanlis";
+export function BoslukYeri({ metin, durum = metin ? "secili" : "bos", test = "bosluk" }: { metin?: string | null; durum?: BoslukDurum; test?: string }) {
+  return <span class={`kit-bosluk-yer ${durum}`} lang="de" data-test={test} data-durum={durum} aria-label={metin ? undefined : "Boş yer"}>{metin || "\u00a0"}</span>;
+}
+
 /** Metinde işaretlenen kelime (metinde_isaretle; oyunlarda "resimde bul" metni). Seçilince dolu ve kabarık; kontrolden sonra doğru
  *  (yeşil dolu), yanlış (sıcak zemin, üstü çizili), eksik (seçilmemiş hedef: kesik yeşil çerçeve). `kanca`: test sınıfı, stil taşımaz. */
 export type IsaretDurum = "normal" | "secili" | "dogru" | "yanlis" | "eksik";

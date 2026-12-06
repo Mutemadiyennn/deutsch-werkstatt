@@ -9,7 +9,7 @@ import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, Son
 import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
-import { AnaEylem, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
+import { AnaEylem, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
 type BolumT = (p: { id: string; baslik: string; children: ComponentChildren }) => preact.JSX.Element;
@@ -92,6 +92,9 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <SohbetSatiri kim="Frau Weber" rol="karsi" durum="simdi"><AlmancaMetin metin="Geht es am Montag um zehn Uhr?" baglam="balon" genislik={280} /></SohbetSatiri>
         <SiraBalonu />
       </SohbetKutusu></Ornek>
+      <Ornek id="kit-bosluk-yer" ad="Cümle içi boşluk: boş, seçili, doğru, yanlış" genis><div class="kit-katalog-uc">
+        {(["bos", "secili", "dogru", "yanlis"] as const).map((d) => <p key={d} class="kt-de" lang="de">Woher <BoslukYeri test={`kit-bosluk-${d}`} durum={d} metin={d === "bos" ? null : d === "yanlis" ? "komme" : "kommst"} /> du?</p>)}
+      </div></Ornek>
       <Ornek id="kit-liste" ad="Liste: çözülen, o anki madde, sonraki" genis><ListeKutusu test="kit-liste-ornek">
         <ListeMaddesi no="1" durum="cozuldu" metin="Ich stehe um sieben Uhr auf." />
         <ListeMaddesi no="2" durum="simdi"><AlmancaMetin metin="Dann frühstücke ich mit meiner Familie." baglam="liste" genislik={300} /></ListeMaddesi>
