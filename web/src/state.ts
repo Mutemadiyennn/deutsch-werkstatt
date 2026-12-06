@@ -7,6 +7,8 @@ import type { Api } from "./services/api.ts";
 import { mekanMi, type MekanId } from "./core/koy.ts";
 
 export type Route =
+  /** K-4 kitap dersi: `#/kitap/<seviye>/<unite>/<bolum>[/<destek 0–3>]` (sahte ünite: seviye `ornek`) */
+  | { name: "kitap"; seviye: string; unite: number; bolum: string; destek?: 0 | 1 | 2 | 3 }
   | { name: "today" }
   | { name: "koy" }
   | { name: "mekan"; id: MekanId }
@@ -72,6 +74,7 @@ export function parseHash(h: string): Route {
     case "odak": return { name: "odak" };
     case "kalip": return { name: "kalip", id: p[1] || undefined };
     case "akis": return { name: "akis", day: Number(p[1]) || 1 };
+    case "kitap": { const d = Number(p[4]); return { name: "kitap", seviye: p[1] || "A2", unite: Number(p[2]) || 1, bolum: p[3] || "A", ...(p[4] !== undefined && p[4] !== "" && (d === 0 || d === 1 || d === 2 || d === 3) ? { destek: d } : {}) }; }
     // #/hafta/<H>/tekrar/<g,g,…>: düşük sonuçta zayıf "yapabiliyorum" cümlelerinin tekrarı (#243 takip a)
     // #/sinav/<gün>[/<bölüm>]: sınav günü denemesi (PM-110); bölümle o bölümü yeniden çözdürür
     case "sinav": return { name: "sinav", day: Number(p[1]) || 1, ...(p[2] ? { bolum: p[2] } : {}) };
@@ -108,6 +111,7 @@ export function aile(r: string): string | null {
   if (r.startsWith("seviye")) return "seviye";
   if (r.startsWith("hafta")) return "hafta";
   if (r === "call") return "section";
+  if (r === "kitap") return "kitap";
   return TAM_TEK.has(r) ? r : null;
 }
 export const tamEkran = (r: string) => aile(r) !== null;
@@ -115,6 +119,7 @@ export const KOKLER = new Set<string>(["today", "yol", "koy", "ben"]);
 
 /** Öğrenme ekranları: odak süresi yalnızca bunlarda sayılır (v1: menü ekranları sayılmaz) */
 export const LEARNING_ROUTES = new Set<Route["name"]>(["assess", "section", "garden", "m1medya", "ders", "prova", "okuma", "akis", "hafta", "haftaTekrar", "sinav", "seviye", "seviyeTekrar"]);
+LEARNING_ROUTES.add("kitap");
 
 export interface AppCtx {
   user: AuthUser | null;

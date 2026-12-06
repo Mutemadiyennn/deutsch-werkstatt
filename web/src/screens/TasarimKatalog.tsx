@@ -10,6 +10,7 @@ import {
   AltCekmece, BosDurumKarti, Brezi, BreziSoz, DurumSatiri, GeriBildirimPaneli, IpucuKarti, KARAKTERLER, KarakterYuzu, KonusmaBalonu,
   KutlamaKatmani, MEKANLAR, MikrofonDugmesi, SahneBandi, SIMGE_ADLARI, Simge, type BreziPoz, type Mekan, type MikDurum
 } from "../ui/tasarim/index.ts";
+import { KitapKatalogu } from "../ui/kitap/katalog.tsx";
 
 const bos = () => {};
 
@@ -153,6 +154,8 @@ export function TasarimKatalog() {
           <div class="kat-simgeler">{SIMGE_ADLARI.map((s) => <span key={s} title={s}><Simge ad={s} /></span>)}</div>
         </Ornek>
       </Bolum>
+
+      <KitapKatalogu Ornek={Ornek} Bolum={Bolum} />
     </div>
   );
 }
