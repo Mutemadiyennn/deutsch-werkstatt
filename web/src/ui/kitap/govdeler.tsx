@@ -379,7 +379,8 @@ export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null }: Ortak 
   const simdiki = baglam ? konusanAyir(satir).metin : satir;
   return <>
     <Sahne kendi={!!baglam}>{baglam
-      ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}><p class="kt-de" lang="de" data-test="satir">{baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki}</p></OgeBaglami>
+      ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{/* K-13 md. 2: o anki satır duruma göre boy seçer (yetim satır yok; 375–393 px'te "Abend!" tek başına kalıyordu) */}
+        <AlmancaMetin metin={baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki} baglam="liste" test="satir" /></OgeBaglami>
       : <AlmancaMetin metin={satir} test="satir" />}</Sahne>
     {!kilit && <Alt>
       {/* kitin mikrofonu (108 px halkalı); tanıma yoksa ya da izin verilmediyse öğrenci yine söyler ve "Sesli söyledim" der */}
