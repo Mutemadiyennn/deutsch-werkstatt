@@ -23,6 +23,8 @@ RAF_KOK = os.path.abspath(RAF_KOK)
 PORT = int(os.environ.get("PORT", "4263"))
 OUT = arg("--out", "/tmp/kitap_gercek")
 W, H = 430, 932
+# K-13 kabul md. 2: üç ekran boyu (`--boy 393x852`, `--boy 375x667`); varsayılan 430×932 değişmez
+if arg("--boy"): W, H = (int(x) for x in arg("--boy").split("x"))
 PAKETLER = arg("--paket", "a2/u01,a2/u02,a1/u01").split(",")
 RAF = "https://raf.test"
 TANIMA_YOK = "try { delete window.webkitSpeechRecognition; delete window.SpeechRecognition; } catch (e) {}"
@@ -92,6 +94,25 @@ OLC = (r"""() => {
   return { ilerleme,  sayfa: d.scrollHeight, pencere: innerHeight, yatay: d.scrollWidth - innerWidth,
     govde: g ? g.scrollHeight - g.clientHeight : 0, langsiz, kucuk, kesik, asilBoy, enBuyukDe, enBuyukMetin: enBuyuk ? enBuyuk.innerText.slice(0, 24) + ' ' + boy(enBuyuk) : '', kirpim, anaBos };
 }""").replace("UST_", str(UST)).replace("ALT_", str(ALT))
+
+# K-13 kabul md. 2: yetim satır (Almanca metnin son satırında tek kelime) ve yinelenen yönerge (başlığın metni ekranda ikinci kez)
+YETIM = r"""() => {
+  const gorunur = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden], [aria-hidden=true]'); };
+  const kaplar = [...document.querySelectorAll('.kt [lang=de]')].filter((e) => gorunur(e) && !e.querySelector('[lang=de]') && !e.closest('button, .kt-kelime, [data-test=yaz-alan], input, textarea'));
+  const yetim = [];
+  for (const k of kaplar) {
+    const kelimeler = []; const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.textContent; const re = /\S+/g; let m;
+      while ((m = re.exec(t))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const q = r.getClientRects()[0]; if (q && q.width) kelimeler.push({ s: m[0], y: q.top, h: q.height }); } }
+    if (kelimeler.length < 3) continue;
+    const satirlar = []; for (const x of kelimeler) { const l = satirlar[satirlar.length - 1]; if (l && Math.abs(x.y - l.y) < x.h * 0.5) l.n.push(x.s); else satirlar.push({ y: x.y, n: [x.s] }); }
+    if (satirlar.length > 1 && satirlar[satirlar.length - 1].n.length === 1) yetim.push((k.className || k.tagName) + ': ' + k.innerText.replace(/\s+/g, ' ').slice(-40));
+  }
+  const y = document.querySelector('[data-test=yonerge]'); const yt = y ? y.innerText.replace(/\s+/g, ' ').trim() : '';
+  const tekrar = yt.length < 8 ? [] : [...document.querySelectorAll('.kt *')].filter((e) => gorunur(e) && !e.closest('[data-test=kit-yonerge]') && !e.querySelector('*')
+      && e.innerText && e.innerText.replace(/\s+/g, ' ').trim() === yt).map((e) => e.className || e.tagName);
+  return { yetim, tekrar };
+}"""
 
 DERS_SAYFA = []
 def cevapla(pg, tur, c, basamak):
@@ -185,6 +206,11 @@ def gun_oyna(pg, pk, gun, d, cek, sec_ekran, yeniden):
         except Exception: pass
         pg.wait_for_timeout(80)
         o = pg.evaluate(OLC); md = pg.evaluate(MEDYA)
+        yt = pg.evaluate(YETIM)
+        d["yetim"] += [f"{gun} {aid} ({tur}): …{x}" for x in yt["yetim"]]
+        if yt["yetim"] and len([f for f in os.listdir(OUT) if f.startswith("yetim-")] if os.path.isdir(OUT) else []) < 6:
+            os.makedirs(OUT, exist_ok=True); pg.screenshot(path=os.path.join(OUT, f"yetim-{yol_ad(pk)}-{aid}.png"))
+        if yt["tekrar"]: d["yonerge_tekrar"].append(f"{gun} {aid} ({tur}) {yt['tekrar'][:2]}")
         # K-8a: görünüm (işaretli adım kendi görünümüyle mi çizildi) ve girdi adımında kapalı Türkçe özet
         gv = pg.evaluate(GORUNUM)
         if gv["gorunum"] != "yok":
@@ -256,7 +282,7 @@ def paket_kos(p, yol, tema_sira):
     d = {"ekran": 0, "gun_ekran": {}, "tasan": [], "yatay": [], "ilerleme_tasan": [], "kucuk": [], "kesik": [], "kutu": 0, "kirpim_yok": [],
          "ses": 0, "ses_yok": [], "video": 0, "video_yok": [], "dokum_once": [], "dokum_sonra_yok": [], "dokum_acik_yok": [], "dokum_acildi": 0,
          "acilamayan": [], "yeniden": [], "gun_yuzde": {}, "govde_kayan": [],
-         "gorunum": {}, "gorunum_degil": [], "sikisan": [], "ozet_kapali": 0, "ozet_erken": []}
+         "gorunum": {}, "gorunum_degil": [], "sikisan": [], "ozet_kapali": 0, "ozet_erken": [], "yetim": [], "yonerge_tekrar": []}
     gunler = sorted(g["gun"] for g in pk["gunler"])
     # paket başına 6 görüntü: toplam ekran sayısını bilmeden, gün içinde dağılmış sıralar
     toplam_tahmin = sum(len(g["adimlar"]) for g in pk["gunler"]) * 2
@@ -322,12 +348,15 @@ def main():
             check(isaretli and kendi / isaretli >= 0.95, f"{ad}: işaretli ekranların kendi görünümüyle çizileni {kendi}/{isaretli} (≥ %95)")
             check(not d["ozet_erken"], f"{ad}: girdi adımında Türkçe özet kapalı ({d['ozet_kapali']} ekran), ses çalınmadan 'Özeti göster' 0" + ("" if not d["ozet_erken"] else ": " + "; ".join(d["ozet_erken"][:5])))
             check(all(x == y for x, y in d["yeniden"]) and d["yeniden"], f"{ad}: yeniden yüklemede kaldığı ekrandan sürdü {d['yeniden']}")
+            # K-13 kabul md. 2 (yeni ölçüler; bilgi satırı, eski sınamaları değiştirmez)
+            print(f"   yetim satır (Almanca metnin son satırında tek kelime): {len(d['yetim'])}:", "; ".join(d["yetim"][:8]))
+            print(f"   yinelenen yönerge: {len(d['yonerge_tekrar'])}:", "; ".join(d["yonerge_tekrar"][:8]))
             sonuc.append((yol, d))
     check(not DOKUNAMADI, f"dokunulamayan hedef 0" + ("" if not DOKUNAMADI else f" ({len(DOKUNAMADI)}): " + "; ".join(DOKUNAMADI[:6])))
     print("\n  raf isteğinde bulunamayan:", sorted(set(ISTEK["yok"]))[:10])
     n = len([f for f in os.listdir(OUT) if f.endswith(".png")]) if os.path.isdir(OUT) else 0
     print(f"  görüntü: {n} ({OUT})")
-    json.dump({y: {"gun_ekran": d["gun_ekran"], "ekran": d["ekran"], "govde_kayan": d["govde_kayan"], "tasan": d["tasan"], "kesik": d["kesik"], "gorunum": d["gorunum"], "gorunum_degil": d["gorunum_degil"], "ozet_kapali": d["ozet_kapali"]} for y, d in sonuc}, open(os.path.join(OUT, "ozet.json"), "w"), ensure_ascii=False)
+    json.dump({y: {"gun_ekran": d["gun_ekran"], "ekran": d["ekran"], "govde_kayan": d["govde_kayan"], "tasan": d["tasan"], "kesik": d["kesik"], "gorunum": d["gorunum"], "gorunum_degil": d["gorunum_degil"], "ozet_kapali": d["ozet_kapali"], "yetim": d["yetim"], "yonerge_tekrar": d["yonerge_tekrar"], "boy": f"{W}x{H}"} for y, d in sonuc}, open(os.path.join(OUT, "ozet.json"), "w"), ensure_ascii=False)
 
 main()
 finish()
