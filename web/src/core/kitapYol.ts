@@ -4,6 +4,7 @@
  */
 import { KITAP_HATLARI, type DizinUnite, type KitapDizin, type KitapSeviye } from "@dw/shared";
 import type { Paket } from "./kitapTur.ts";
+import { yerelGun } from "./gun.ts";
 import { gunAdimlari, gunYuzde, kaldigiAdim, testSonucu, type KitapIlerleme } from "./kitap.ts";
 
 /** Kartın durumu: rafta paketi yok · indirilmemiş · iniyor · cihazda hazır · sürüyor · bitti */
@@ -98,6 +99,90 @@ export function bugunUnitesi(dizin: KitapDizin | null, seviye: KitapSeviye, yuzd
   const p = hatSatirlari(dizin, seviye).filter((u) => u.paket);
   const y = (u: DizinUnite) => yuzdeler.get(uniteAnahtari(u.seviye, u.unite)) ?? 0;
   return p.find((u) => y(u) > 0 && y(u) < 100) ?? p.find((u) => y(u) < 100) ?? null;
+}
+
+/* ---------- K-12: ünite sonu ve kitap yüzdesi ---------- */
+/** Cümle kurulan adım türleri (ünite sonunun "kurulan cümle" sayısı) */
+const CUMLE_TUR = new Set(["yaz", "konus", "partner", "dikte", "tekrarla", "sirala"]);
+export interface UniteSonuOzeti {
+  /** puanlı adımlarda ilk denemede tam doğru yüzdesi (0–100) */ ilkDogru: number;
+  kelime: number; cumle: number; hedefler: string[];
+  /** test bölümü varsa kitabın puanı ve eşiği */ test: { puan: number; toplam: number; esik: number; gecti: boolean } | null;
+}
+/** Ünite sonunun üç sayısı, hedefleri ve test hâli (ekran, depo ve saat bilmez) */
+export function uniteSonuOzeti(p: Paket, il: KitapIlerleme): UniteSonuOzeti {
+  const adimlar = p.bolumler.flatMap((b) => b.adimlar);
+  const puanli = adimlar.map((a) => il.adimlar[a.id]).filter((k): k is NonNullable<typeof k> => !!k && k.oran !== undefined);
+  const ilk = puanli.filter((k) => k.deneme <= 1 && (k.oran ?? 0) >= 0.999).length;
+  const cumle = adimlar.filter((a) => CUMLE_TUR.has(a.govde.tur) && il.adimlar[a.id]?.tamam).length;
+  const t = testSonucu(p, il);
+  const esik = p.bolumler.find((b) => b.harf === "TEST" && b.test)?.test?.gecme_esigi ?? 0;
+  return { ilkDogru: puanli.length ? Math.round((100 * ilk) / puanli.length) : 0, kelime: p.kelimeler.length, cumle, hedefler: [...p.hedefler_tr],
+    test: t ? { ...t, esik } : null };
+}
+/** Kitabın yüzde kaçı bitti: hattın bütün üniteleri (A1 14, A2 20) eşit ağırlıkla */
+export function kitapYuzdesi(seviye: KitapSeviye, yuzdeler: ReadonlyMap<string, number>): number {
+  const n = KITAP_HATLARI[seviye];
+  let t = 0;
+  for (let u = 1; u <= n; u++) t += Math.min(100, Math.max(0, yuzdeler.get(uniteAnahtari(seviye, u)) ?? 0));
+  return Math.round(t / n);
+}
+
+/* ---------- K-12 md. 4–5: uzun gün, bugünün dakikası, yolda dinle ---------- */
+/** 45 dakikayı aşan gün iki oturuma bölünebilir (ünite ekranında tek satır) */
+export const UZUN_GUN_DK = 45;
+export const uzunGunMu = (dakika: number) => dakika > UZUN_GUN_DK;
+/** Bugün kitapta geçen dakika: son kaydı `gunBasi`ndan (yerel gece yarısı, ms) sonra olan adımların süresi */
+export function bugunDakika(iller: readonly (KitapIlerleme | null | undefined)[], gunBasi: number): number {
+  let sn = 0;
+  for (const il of iller) for (const k of Object.values(il?.adimlar ?? {})) if (k && k.son >= gunBasi) sn += Math.max(0, k.sure_sn || 0);
+  return Math.round(sn / 60);
+}
+/** "Yolda dinle": biten günlerin ses dosyaları, gün ve adım sırasıyla, tekrarsız (biten gün yoksa boş: kart görünmez) */
+export function bitenGunSesleri(p: Paket, il: KitapIlerleme): string[] {
+  const out: string[] = [];
+  for (const g of [...p.gunler].sort((a, b) => a.gun - b.gun)) {
+    const a = gunAdimlari(p, g.gun);
+    if (!a.length || gunYuzde(p, il, g.gun) < 100) continue;
+    for (const x of a) { const y = x.medya?.ses?.replace(/^\/+/, ""); if (y && !out.includes(y)) out.push(y); }
+  }
+  return out;
+}
+
+/** Bugün ekranının hafta şeridi: son yedi gün (eskiden yeniye), çalışılan ya da dondurulan gün dolu; son öğe bugün */
+export interface HaftaGunu { tarih: string; harf: string; dolu: boolean; bugun: boolean }
+const GUN_HARF = ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"];
+export function haftaSeridi(gunler: Readonly<Record<string, number>>, dondurulan: readonly string[] = [], simdi: Date): HaftaGunu[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(simdi); d.setDate(d.getDate() - (6 - i));
+    const t = yerelGun(d);
+    return { tarih: t, harf: GUN_HARF[d.getDay()]!, dolu: (gunler[t] ?? 0) > 0 || dondurulan.includes(t), bugun: i === 6 };
+  });
+}
+
+/** Yüzdenin iyelik eki, sayının okunuşuna göre: %10'u, %36'sı, %3'ü, %100'ü, %40'ı ("Kitabın %10'u sende") */
+const BIRLER = ["ı", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
+const ONLAR = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"];
+export function yuzdeEki(n: number): string {
+  const y = Math.max(0, Math.round(n));
+  const ek = y === 0 ? "ı" : y % 100 === 0 ? "ü" : y % 10 !== 0 ? BIRLER[y % 10]! : ONLAR[(y % 100) / 10]!;
+  return `%${y}'${ek}`;
+}
+
+/**
+ * Kapak kırpımı (K-12 md. 3–4): sayfa görüntüsünün kırpım kutusunu ([x, y, en, boy], sayfanın oranı) kutuya "örterek" yerleştirir.
+ * Kutu kırpımdan genişse en doldurulur ve kırpım dikeyde ortalanır; darsa boy doldurulur, yatayda ortalanır. Kırpımın dışı
+ * ancak kutunun oranı gerektirdiği kadar görünür (kırpım kesilmez, sayfanın alakasız yeri en az). `oran` sayfanın boy/en oranı.
+ */
+export function kapakKirp(kutu: readonly [number, number, number, number], kutuEn: number, kutuBoy: number, oran: number): { boyut: number; x: number; y: number } {
+  const [x, y, w, h] = kutu;
+  const kw = Math.max(0.01, w), kh = Math.max(0.01, h) * oran;      // kırpım, sayfa eni biriminde
+  const enDolu = kutuEn / kutuBoy >= kw / kh;
+  const boyut = enDolu ? kutuEn / kw : kutuBoy / kh;                // görüntünün piksel eni
+  const gorEn = kutuEn / boyut, gorBoy = kutuBoy / boyut;          // görünen alan, sayfa eni biriminde
+  const sol = Math.min(Math.max(0, x + (kw - gorEn) / 2), Math.max(0, 1 - gorEn));
+  const ust = Math.min(Math.max(0, y * oran + (kh - gorBoy) / 2), Math.max(0, oran - gorBoy));
+  return { boyut: Math.round(boyut * 10) / 10, x: -Math.round(sol * boyut * 10) / 10, y: -Math.round(ust * boyut * 10) / 10 };
 }
 
 /* ---------- İlerleme yedeği (md. 7) ---------- */

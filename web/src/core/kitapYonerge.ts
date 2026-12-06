@@ -53,6 +53,23 @@ export function yonergeBol(metin: string): { baslik: string; devam: string | nul
 /** Adımın öğrenciye görünen yönergesi */
 export const yonergeMetni = (a: { yonerge_tr: string; gorunum?: string; oyun?: string }): string => yonergeAyir(a.yonerge_tr, a).metin;
 
+/** Başlığın içinde kalabilen küçük harfli işlev sözcükleri (fiil değil) */
+const ISLEV = new Set(["und", "oder", "mit", "im", "in", "am", "an", "auf", "aus", "bei", "von", "vom", "zum", "zur", "zu", "für", "der", "die", "das",
+  "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "nach", "über", "unter", "vor", "hinter", "neben", "ohne", "um", "bis", "&"]);
+/**
+ * K-12 md. 2: etiket ve başlık satırı ("A – Im Café und im Restaurant", "B: Wohnen", "Familie und Freunde"). Harf ya da sayı +
+ * tire/iki nokta ile başlayan satır her zaman etikettir; noktalamasız ve işlev sözcüğü dışında küçük harfli sözcük taşımayan
+ * (fiilsiz) satır, üç sözcük ya da bir işlev sözcüğü taşıyorsa başlıktır. Cümle sonu işareti (. ! ? …) taşıyan satır başlık sayılmaz.
+ */
+export function etiketSatiriMi(c: string): boolean {
+  const t = c.trim();
+  if (/^(\p{L}|\d{1,2})\s*[-–—:)]\s+/u.test(t)) return true;
+  if (/[.!?…]["“”»]?$/u.test(t)) return false;
+  const s = t.split(/\s+/u).filter(Boolean);
+  const islev = (w: string) => ISLEV.has(w.toLocaleLowerCase("de"));
+  // iki büyük harfli sözcük ("Guten Morgen", "Frau Weber") selamlama ya da hitap olabilir: başlık sayılmak için üç sözcük ya da işlev sözcüğü gerekir
+  return (s.length >= 3 || s.some(islev)) && s.every((w) => /^[\p{Lu}\d&]/u.test(w) || islev(w));
+}
 /**
  * K-5 md. 0c: "bugünün üç cümlesi" adayı olabilir mi. Bulmaca öğesi aday olmaz: ok (`→`), alt çizgi (`_`) ya da tek harf
  * dizisi ("H a u s", "a-b-c") içeren metin. Boş metin de aday değildir.
@@ -60,7 +77,69 @@ export const yonergeMetni = (a: { yonerge_tr: string; gorunum?: string; oyun?: s
 export function ucAdayMi(c: string): boolean {
   const t = c.trim();
   if (!t || /[→_]/u.test(t)) return false;
+  if (etiketSatiriMi(t)) return false;
   const parca = t.split(/[\s,;/·\-–]+/u).filter(Boolean);
   const tek = parca.filter((p) => /^\p{L}\.?$/u.test(p)).length;
   return !(tek >= 3 && tek * 2 >= parca.length);
+}
+
+/** K-12 md. 1 (HEDEF kural 6): ünite sonunun tek cümlelik "artık yapabiliyorsun"u: ilk hedef, parantez içi dil bilgisi notu atılır */
+export function tekHedef(hedefler: readonly string[]): string {
+  const h = hedefler.map((x) => x.replace(/\s*\([^)]*\)/gu, "").replace(/\s+/gu, " ").trim()).filter(Boolean)[0] ?? "";
+  return h.replace(/[.;:,]+$/u, "");
+}
+
+/* ---------- Hedef cümlesi (BASLAT "Öğrenciyle konuşma üslubu"; PM 6 Ara 12:45): ekranda mastarla biten hedef yok ---------- */
+/** Paketin hedefleri mastar öbeğidir ("kendini tanıtmak"). Ekranda tam cümleye çevrilir: her yan cümlenin son fiili kişi ekini,
+ *  "ve", virgül ile bağlı önceki fiiller kişisiz biçimi alır ("selamlaşacak ve vedalaşacaksın"). Ad olan "-mak/-mek"li sözcükler
+ *  (yemek, ekmek …) fiil sayılmaz; Almanca parantez notları olduğu gibi kalır. */
+export type HedefKipi = "gelecek" | "yeterlilik" | "yeterlilikGelecek";
+const KIP_EK: Record<HedefKipi, { ara: [string, string]; son: [string, string] }> = {
+  gelecek: { ara: ["acak", "ecek"], son: ["acaksın", "eceksin"] },
+  yeterlilik: { ara: ["abilir", "ebilir"], son: ["abilirsin", "ebilirsin"] },
+  yeterlilikGelecek: { ara: ["abilecek", "ebilecek"], son: ["abileceksin", "ebileceksin"] },
+};
+const AD_OLAN = new Set(["yemek", "ekmek", "parmak", "kaymak", "ırmak", "çakmak", "kıymak", "tokmak", "kaşmak", "damak", "yumurtamak"]);
+const YUMUSAYAN = new Set(["et", "git", "tat", "güt", "dit"]);
+const UNLU = /[aeıioöuüâîû]$/u;
+function fiilCek(sozcuk: string, ek: string): string {
+  const m = /^(\p{Ll}*?)(mak|mek)$/u.exec(sozcuk);
+  if (!m) return sozcuk;
+  let kok = m[1]!;
+  if (kok === "de") return `diy${ek}`;
+  const son = /(et|git|tat|güt|dit)$/u.exec(kok);
+  if (YUMUSAYAN.has(kok) || (son && son[1] === "et" && /(kaybet|affet|hisset|reddet|seyret|terket|hallet)$/u.test(kok))) kok = kok.slice(0, -1) + "d";
+  return UNLU.test(kok) ? `${kok}y${ek}` : `${kok}${ek}`;
+}
+const BAGLAC = new Set(["ve", "ya", "veya"]);
+export function hedefCumlesi(hedef: string, kip: HedefKipi = "gelecek", buyukHarf = true): string {
+  const ham = hedef.replace(/\s+/gu, " ").trim().replace(/[.;:,]+$/u, "");
+  if (!ham) return "";
+  const e = KIP_EK[kip];
+  // parantez içi (Almanca not) yer tutucuya alınır: fiil aramasına ve yan cümle bölmesine girmez
+  const notlar: string[] = [];
+  const t = ham.replace(/\([^)]*\)/gu, (m) => `\u0000${notlar.push(m) - 1}\u0000`);
+  const cikti = t.split(/([;:])/u).map((p) => {
+    if (p === ";" || p === ":") return p;
+    const sozler = p.split(/(\u0000\d+\u0000|[\s,]+)/u);
+    const sonraki = (i: number) => { for (let j = i + 1; j < sozler.length; j++) { const x = sozler[j]!.trim(); if (x) return x; } return ""; };
+    const fiiller: number[] = [];
+    sozler.forEach((s, i) => {
+      if (!/^\p{Ll}{2,}(mak|mek)$/u.test(s) || AD_OLAN.has(s)) return;
+      const n = sonraki(i);
+      // yüklem: ardından bağlaç, virgül, not ya da yan cümle sonu gelir ("yapmak istediğini" yüklem değildir)
+      if (n && !(n === "," || n.startsWith(",") || n.startsWith("\u0000") || BAGLAC.has(n))) return;
+      fiiller.push(i);
+    });
+    const sonFiil = fiiller[fiiller.length - 1];
+    for (const i of fiiller) sozler[i] = fiilCek(sozler[i]!, (i === sonFiil ? e.son : e.ara)[sozler[i]!.endsWith("mak") ? 0 : 1]!);
+    return sozler.join("");
+  }).join("").replace(/\u0000(\d+)\u0000/gu, (_, n: string) => notlar[Number(n)]!);
+  // ilk sözcük Almanca olabilir ("dass ile", "welch- ve dies-", "wissen fiilini"): o zaman büyük harfe çevrilmez
+  const ilk = /^(\S+)\s*(\S*)/u.exec(cikti)!;
+  const almanca = /[-/]/u.test(ilk[1]!) || ["ile", "fiilini", "fiillerini"].includes(ilk[2]!) || (ilk[2] === "ve" && ilk[1]!.length <= 4);
+  // cümle içinde ("Artık …") ilk harf küçülür; özel ad ("Almanca", "Türkçe") ve Almanca sözcük korunur
+  const ozel = /^(Alman|Türk|Avrupa|Sie$|Du$|Ihr$)/u.test(ilk[1]!);
+  const c = almanca || ozel ? cikti : buyukHarf ? cikti.charAt(0).toLocaleUpperCase("tr") + cikti.slice(1) : cikti.charAt(0).toLocaleLowerCase("tr") + cikti.slice(1);
+  return /[.!?…]$/u.test(c) ? c : `${c}.`;
 }
