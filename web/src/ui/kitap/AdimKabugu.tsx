@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { Adim } from "../../core/kitapTur.ts";
 import { dokumAcilabilir, sayfaEtiketi, type Hukum } from "../../core/kitapOyna.ts";
 import { Simge } from "../tasarim/index.ts";
-import { speak, stopSpeaking } from "../../services/speech.ts";
+import { speak, speakDizi, stopSpeaking } from "../../services/speech.ts";
 import { haptic } from "../../services/haptics.ts";
 import { Kirpim } from "./Kirpim.tsx";
 import { CEVRIMDISI_NOT, cevrimici, type Neden } from "./yz.ts";
@@ -178,8 +178,20 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
   const metin = tts ?? medya.dokum_de;
   // K-8a md. 5: yarıda durdurulan cihaz sesi "sonuna kadar dinlendi" sayılmaz (her çalışın kendi numarası)
   const calNo = useRef(0);
+  // HEDEF kural 2 (hedef 1): diktede "Kelime kelime" cümleyi kelime kelime, yavaş ve aralı okur; çal ya da yeniden dokunuş keser
+  const [kelimeKelime, setKelimeKelime] = useState(false);
+  const kelimeCal = async () => {
+    const no = ++calNo.current;
+    stopSpeaking(); ses.current?.pause(); setCaliyor(false);
+    if (kelimeKelime || !metin) { setKelimeKelime(false); return; }
+    const kelimeler = metin.split(/\s+/).map((k) => k.replace(/^[„“"'(]+|[.,!?;:“"')]+$/g, "")).filter(Boolean);
+    setKelimeKelime(true);
+    await speakDizi(kelimeler.map((de) => ({ de })), "slow", 400, () => no !== calNo.current);
+    if (no === calNo.current) { setKelimeKelime(false); onBitti?.(); }
+  };
   const cal = async () => {
     const no = ++calNo.current;
+    if (kelimeKelime) { stopSpeaking(); setKelimeKelime(false); }
     if (caliyor) { stopSpeaking(); ses.current?.pause(); setCaliyor(false); return; }
     setCaliyor(true);
     if (src.ses && ses.current) { ses.current.currentTime = 0; try { await ses.current.play(); return; } catch { /* kayıt çalınamadı: cihaz sesine düş */ } }
@@ -199,7 +211,8 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
           </video>
         : <div class="kt-video-yok" data-test="video-yok"><Simge ad="kamera" boy={24} /><span>Video bu cihazda yok; raf bağlanınca burada oynar.</span></div>)}
       {sesVar && !medya.video && <SesKahramani tohum={metin ?? src.ses ?? "ses"} oynuyor={caliyor} ilerleme={caliyor ? oran : 0} kucuk={!kahraman}
-        yavas={yavas} onYavas={() => setYavas(!yavas)} onCal={() => void cal()} />}
+        yavas={yavas} onYavas={() => setYavas(!yavas)} onCal={() => void cal()}
+        kelime={kelimeKelime} onKelime={kahraman && metin ? () => void kelimeCal() : undefined} />}
       {src.ses && <audio ref={ses} src={src.ses} preload="auto" onEnded={() => { setCaliyor(false); setOran(0); onBitti?.(); }} onPause={() => setCaliyor(false)}
         onError={() => { setCaliyor(false); if (!metin) onBitti?.(); }}
         onTimeUpdate={(e) => { const a = e.currentTarget; if (a.duration > 0) setOran(a.currentTime / a.duration); }} />}
