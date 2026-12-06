@@ -99,6 +99,7 @@ export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", bos =
 export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi"> }) {
   const al = alintilar(g.metin_tr);
   const girdi = useContext(GirdiDurum);
+  const cerceve = useContext(CerceveGorunum);
   const [ozetAcik, setOzetAcik] = useState(false);
   // K-8a md. 5: girdi adımında Türkçe kapalı; ses bitmeden düğme yok, bitince "Özeti göster", açınca adım boyunca açık kalır
   if (girdi.kapali && !ozetAcik) {
@@ -116,7 +117,8 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi
           </div>
         </div>
       </Sahne>
-      <Dolgu soz={girdi.dinlendi ? "Anladığını kendi sözlerinle söyle; sonra özete bak." : "Önce dinle; Türkçesi sonra."} poz={girdi.dinlendi ? "cesaretVeren" : "bekleyen"} />
+      {/* çerçeveli görünümde dolgu çerçevenin kendisinde (iki Brezi üst üste gelmesin) */}
+      {(!cerceve || cerceve === "resimli") && <Dolgu soz={girdi.dinlendi ? "Anladığını kendi sözlerinle söyle; sonra özete bak." : "Önce dinle; Türkçesi sonra."} poz={girdi.dinlendi ? "cesaretVeren" : "bekleyen"} />}
       {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
     </>;
   }

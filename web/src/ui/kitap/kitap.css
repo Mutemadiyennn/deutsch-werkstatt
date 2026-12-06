@@ -277,6 +277,9 @@ textarea.kt-girdi.cok { min-height: 132px; }
 /* resimli: kırpım ekranın kahramanı, en az üçte biri */
 .kt[data-gorunum="resimli"] .kt-sahne { flex: 1 0 auto; min-height: 33dvh; }
 .kt[data-gorunum="resimli"][data-sonuc="1"] .kt-sahne { min-height: 22dvh; }
+/* kırpım ve video birlikte (video medya çubuğunda): ikisi de küçülür; gövde (mikrofon, ana eylem) ekrandan düşmez */
+.kt[data-sahne="1"]:has(.kt-medya-cubuk .kt-video, .kt-medya-cubuk .kt-video-yok) .kt-sahne { flex: 1 1 auto; min-height: 18dvh; }
+.kt[data-sahne="1"] .kt-medya-cubuk .kt-video { max-height: 26dvh; object-fit: contain; }
 
 /* bağlam kutuları: kendi içinde kayar, sayfa kaymaz; yükseklik ekranın yarısını geçmez */
 .kt-g { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; text-align: start; }
@@ -348,8 +351,11 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt-g-kart > .kt-bilgi-kart, .kt-g-metin > .kt-kagit { flex: 0 0 auto; }
 .kt-g-dolgu { display: none; }
 .kt[data-sahne="0"] .kt-g-dolgu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; align-items: center; justify-content: center; padding-top: var(--s3); }
-.kt-g-dolgu .kt-bilgi-anlatici { margin-top: 0; flex: 1 1 auto; min-height: 0; max-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); }
-.kt-g-dolgu .ds-brezi { flex: 1 1 auto; min-height: 0; height: 100%; max-height: 220px; width: auto; }
+/* dolgu çok kısa kalırsa (ör. kart ile eşleştirme arasında) cüce Brezi çizilmez: alan boş değil, sıkı */
+.kt-g-dolgu { container-type: size; }
+@container (max-height: 104px) { .kt-g-dolgu .kt-bilgi-anlatici { display: none; } }
+.kt-g-dolgu .kt-bilgi-anlatici { margin-top: 0; flex: 1 1 auto; min-height: 0; max-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); }
+.kt-g-dolgu .ds-brezi { flex: 1 1 auto; min-height: 0; height: 100%; max-height: 300px; width: auto; }
 .kt-g-dolgu .kt-bilgi-soz { flex: 0 0 auto; border-radius: 18px; text-align: center; }
 .kt-govde:has(> .kt-g-dolgu) > .kt-govde-sahne { flex: 0 0 auto; }
 .kt-bilgi-anlatici { margin-top: 0; display: flex; align-items: flex-end; gap: var(--s2); }

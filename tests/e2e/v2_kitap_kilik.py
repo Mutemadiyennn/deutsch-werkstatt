@@ -139,6 +139,90 @@ with sync_playwright() as p:
     tarayici.close()
 for gor in EKRAN: birlestir(gor, KARE, satirlar, YOK)
 
+# ---- K-8a düzeltme turu: çerçeveler (md. 1), girdi adımında kapalı özet (md. 5), foto-hikâye şeridi (md. 3), çubuğun dört durumu (md. 6) ----
+CERCEVE = [("konus", "Konuş (sohbet)"), ("yaz", "Yaz (liste)"), ("esle", "Eşle (kart)"), ("dikte", "Dikte (metin)"), ("sirala", "Sırala (tablo)")]
+HIKAYE = [("kapali", "Özet kapalı"), ("dugme", "Ses bitti"), ("acik", "Özet açık"), ("kare3", "3. kare")]
+CUBUK = [("dolma", "Dolma"), ("seri", "Seri (3 doğru)"), ("centik-oncesi", "Çentik öncesi"), ("centik-gecti", "Çentik geçildi")]
+SES_SAHTE = """(() => { const b = new Set(); const ss = { speaking: false, pending: false, paused: false, getVoices: () => [], addEventListener() {}, removeEventListener() {}, pause() {}, resume() {},
+  speak(u) { const k = { u, t: setTimeout(() => { b.delete(k); u.onstart && u.onstart(); u.onend && u.onend(); }, 300) }; b.add(k); },
+  cancel() { for (const k of [...b]) { clearTimeout(k.t); b.delete(k); k.u.onerror && k.u.onerror({ error: 'interrupted' }); } } };
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, get: () => ss }); })();"""
+def birlestir2(ad, sutunlar, satirlar, yol, kirp=None):
+    K = 0.5 if not kirp else 1.0
+    kw, kh = int(W * K), int((kirp or H) * K); bas = 40; sol = 120
+    img = Image.new("RGB", (sol + (kw + 8) * len(sutunlar), bas + (kh + 8) * len(satirlar)), (236, 240, 246))
+    d = ImageDraw.Draw(img); f = font(16)
+    for j, (_, et) in enumerate(sutunlar): d.text((sol + j * (kw + 8) + 6, 12), et, fill=(20, 35, 59), font=f)
+    for i, sat in enumerate(satirlar):
+        y = bas + i * (kh + 8); d.text((6, y + kh // 2 - 10), sat.replace("-", "\n"), fill=(20, 35, 59), font=f)
+        for j, (sut, _) in enumerate(sutunlar):
+            x = sol + j * (kw + 8); pth = yol(sut, sat)
+            if os.path.exists(pth):
+                im = Image.open(pth)
+                if kirp: im = im.crop((0, 0, W, kirp))
+                img.paste(im.resize((kw, kh)), (x, y))
+            else: d.rectangle([x, y, x + kw, y + kh], fill=(200, 205, 212)); d.text((x + 8, y + 12), "yok", fill=(60, 70, 85), font=f)
+    img.save(os.path.join(OUT, f"kilik-{ad}.png"))
+
+def gun_ac(pg, unite, ekran):
+    pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
+    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/gun/1")
+    pg.wait_for_selector("[data-test=kitap-adim]"); pg.wait_for_timeout(250)
+
+def bolum_ac(pg, unite, bolum, ekran):
+    pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
+    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/{bolum}")
+    pg.wait_for_selector("[data-test=kitap-adim]"); pg.wait_for_timeout(250)
+
+OLCUM2 = {}; CUBUK_OLC = {}
+with sync_playwright() as p:
+    tarayici = getattr(p, TARAYICI).launch()
+    for tema, unite in (("A1", 2), ("A2", 3)):
+        for sema in ("light", "dark"):
+            sat = f"{tema}-{'acik' if sema == 'light' else 'koyu'}"
+            # çubuk hareketi görünsün: hareketi azalt kapalı
+            ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema, locale="tr-TR", service_workers="block")
+            ctx.add_init_script(GUVENLI); ctx.add_init_script(SES_SAHTE)
+            pg = new_page(ctx, ai); login_onboard(pg, PORT)
+            pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+            pg.on("pageerror", lambda e: HATA.append(str(e)))
+            # çerçeveler (bölüm C)
+            for i, (ad, _) in enumerate(CERCEVE):
+                bolum_ac(pg, unite, "C", i); OLCUM2[(ad, sat)] = pg.evaluate(OLC); pg.screenshot(path=os.path.join(KARE, f"cerceve-{ad}-{sat}.png"))
+            # foto-hikâye: özet kapalı → ses bitti → açık; 3. kare
+            bolum_ac(pg, unite, "HIKAYE", 0); pg.screenshot(path=os.path.join(KARE, f"hikaye-kapali-{sat}.png"))
+            OLCUM2[("hikaye", sat)] = pg.evaluate(OLC)
+            pg.tap("[data-test=medya-oynat]"); pg.wait_for_selector("[data-test=ozet-goster]", timeout=5000); pg.wait_for_timeout(150)
+            pg.screenshot(path=os.path.join(KARE, f"hikaye-dugme-{sat}.png"))
+            pg.tap("[data-test=ozet-goster]"); pg.wait_for_timeout(200); pg.screenshot(path=os.path.join(KARE, f"hikaye-acik-{sat}.png"))
+            bolum_ac(pg, unite, "HIKAYE", 2); pg.screenshot(path=os.path.join(KARE, f"hikaye-kare3-{sat}.png"))
+            # çubuk (gün oturumu, 11 adım > 10: çubuk; B→C sınırında çentik)
+            gun_ac(pg, unite, 4); pg.wait_for_timeout(100)  # B-2 a (liste, sec)
+            cevapla(pg, "sec", True); pg.tap("[data-test=devam]"); pg.wait_for_timeout(110)
+            pg.screenshot(path=os.path.join(KARE, f"cubuk-dolma-{sat}.png"))
+            cevapla(pg, "sec", True); pg.tap("[data-test=devam]"); pg.wait_for_timeout(60)
+            cevapla(pg, "sec", True); pg.wait_for_timeout(60); pg.tap("[data-test=devam]"); pg.wait_for_timeout(180)
+            CUBUK_OLC[("seri", sat)] = pg.get_attribute("[data-test=kitap-ilerleme]", "data-seri")
+            pg.screenshot(path=os.path.join(KARE, f"cubuk-seri-{sat}.png"))
+            son = pg.evaluate("() => document.querySelectorAll('[data-test=kitap-ilerleme] .kt-centik').length")
+            # çentik öncesi: B'nin son adımı (kural kartı)
+            while pg.get_attribute("[data-test=kitap-adim]", "data-adim") != "ek-02-B-02":
+                tur = pg.get_attribute("[data-test=kitap-adim]", "data-tur")
+                if tur == "bilgi": pg.tap("[data-test=kontrol]")
+                else: cevapla(pg, "bosluk" if tur == "bosluk" else "sec", True)
+                if pg.locator("[data-test=devam]").count(): pg.tap("[data-test=devam]")
+                pg.wait_for_timeout(250)
+            pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(KARE, f"cubuk-centik-oncesi-{sat}.png"))
+            pg.tap("[data-test=kontrol]"); pg.wait_for_timeout(120)
+            CUBUK_OLC[("centik", sat)] = pg.get_attribute("[data-test=kitap-ilerleme]", "data-centik")
+            CUBUK_OLC[("centik_sayi", sat)] = son
+            pg.screenshot(path=os.path.join(KARE, f"cubuk-centik-gecti-{sat}.png"))
+            ctx.close()
+    tarayici.close()
+birlestir2("cerceve", CERCEVE, satirlar, lambda a, s: os.path.join(KARE, f"cerceve-{a}-{s}.png"))
+birlestir2("hikaye", HIKAYE, satirlar, lambda a, s: os.path.join(KARE, f"hikaye-{a}-{s}.png"))
+birlestir2("cubuk", CUBUK, satirlar, lambda a, s: os.path.join(KARE, f"cubuk-{a}-{s}.png"), kirp=200)
+
 # ---- ölçüm ----
 def sapma(anahtar, durum):
     xs = [v[anahtar] for (g, s, d), v in OLCUM.items() if d == durum and v and v.get(anahtar)]
@@ -156,6 +240,13 @@ print(json.dumps({
   "iki_yana": sum(v["yasla"] for v in OLCUM.values() if v), "konsol_hata": len(HATA), "hata_ornek": HATA[:3],
   "kirpim_boy_resimli": sorted({v["kirpim"][3] for k, v in OLCUM.items() if k[0] == "resimli" and v and v["kirpim"]}),
 }, ensure_ascii=False, indent=1))
+print(json.dumps({"cerceve": {f"{a}/{s}": {"kendi": v["kutu"], "bant": v["bant"], "kucuk": v["kucuk"], "tasma": v["tasma"], "x": v["x"], "alt": v["alt"]} for (a, s), v in OLCUM2.items() if v},
+  "cubuk": {f"{a}/{s}": v for (a, s), v in CUBUK_OLC.items()}}, ensure_ascii=False))
+check(all(v and v["kutu"] for (a, s), v in OLCUM2.items() if a != "hikaye"), "çerçeveli gövdeler kendi görünümüyle")
+check(all(v and not v["tasma"] and not v["kucuk"] for v in OLCUM2.values()), "çerçeve ve hikâyede taşma ve 44 px altı hedef yok")
+check(all(v and v["bant"] <= 120 for v in OLCUM2.values()), "çerçeve ve hikâyede 120 px'ten uzun boş bant yok")
+check(all(v and v["x"] == OLCUM2[("konus", "A1-acik")]["x"] for v in OLCUM2.values()), "çerçevede X aynı yerde")
+check(all(CUBUK_OLC.get(("seri", s)) == "1" and CUBUK_OLC.get(("centik", s)) == "gecti" for s in satirlar), "çubuk: seri ve çentik geçildi durumu")
 check(kendi == len(bos), "her adım kendi görünümüyle")
 check(sapma("x", "bos") == 0, "X düğmesi her görünümde aynı yerde")
 check((sapma("devam", "dogru") or 0) == 0, "Devam her görünümde aynı yerde")

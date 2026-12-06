@@ -149,13 +149,14 @@ export const CerceveGorunum = createContext<Gorunum | null>(null);
  * ızgara hücresi. Kumanda (`Alt`) çerçevenin dışında kalır; yeri değişmez.
  */
 export function GorunumCercevesi({ gorunum, children }: { gorunum: Exclude<Gorunum, "resimli">; children: ComponentChildren }) {
-  if (gorunum === "sohbet") return <div class="kt-cerceve kt-cerceve-sohbet" data-test="gorunum-sohbet">
+  // kırpımsız sohbette konuşma alta yaslı kalır (sıra öğrencide); üstte kalan yer Brezi ile dolar (yer yoksa dolgu kendiliğinden gizlenir)
+  if (gorunum === "sohbet") return <><Dolgu soz="Sırayla dinle; sonra sen söyle." poz="cesaretVeren" /><div class="kt-cerceve kt-cerceve-sohbet" data-test="gorunum-sohbet">
     <div class="kt-cerceve-ic">{children}</div>
     <div class="kt-g-balon ogrenci" data-test="sira-balon">
       <div class="kt-g-balon-kol"><p class="kt-g-ad">Sen</p><div class="kt-g-balon-ic kt-g-balon-bos">Senin sıran</div></div>
       <span class="kt-g-yuz" aria-hidden="true"><span class="kt-g-yuz-bos"><Simge ad="mik" boy={18} /></span></span>
     </div>
-  </div>;
+  </div></>;
   // kırpımsız ekranda kalan yer Brezi ve kısa sözüyle dolar (düzeltme md. 2; kırpım varsa dolgu gizli)
   if (gorunum === "kart") return <><div class="kt-cerceve kt-bilgi-kart" data-test="gorunum-kart">
     <div class="kt-bilgi-bas"><Brezi poz="isaretEden" boy={40} /><p class="kt-bilgi-baslik">Kart</p></div>{children}

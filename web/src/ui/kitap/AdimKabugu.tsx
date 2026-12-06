@@ -75,7 +75,10 @@ export const centikGecildi = (centikler: readonly number[], once: number | null,
 export function Ilerleme({ toplam, sira, centikler = [], seri = 0 }: { toplam: number; sira: number; centikler?: readonly number[]; seri?: number }) {
   const yuzde = Math.round((100 * sira) / Math.max(1, toplam));
   const once = oncekiCubuk && oncekiCubuk.toplam === toplam ? oncekiCubuk.sira : null;
-  const gecti = centikGecildi(centikler, once, sira);
+  // çentik kutlaması bu adımda bir kez hesaplanır: sonraki çizimde `oncekiCubuk` güncel olduğundan sınıf hemen düşüyordu
+  const ilk = useRef<{ sira: number; gecti: boolean } | null>(null);
+  if (!ilk.current || ilk.current.sira !== sira) ilk.current = { sira, gecti: centikGecildi(centikler, once, sira) };
+  const gecti = ilk.current.gecti;
   const [dolu, setDolu] = useState(once !== null && once < sira ? Math.round((100 * once) / Math.max(1, toplam)) : yuzde);
   useEffect(() => {
     oncekiCubuk = { toplam, sira };
@@ -130,12 +133,14 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
   const kok = useRef<HTMLDivElement>(null);
   useKlavye(kok); useArkaPlan(kok);
   const video = !!adim.medya?.video;
-  const sesVar = !!(adim.medya?.ses || tts);
   const kapali = girdiKapali(adim);
+  // kapalı girdi adımında kaydı olmayan döküm cihaz sesiyle dinletilir (yoksa "önce dinle" diyen ekranda çalacak düğme olmazdı)
+  const ttsEtkin = tts ?? (kapali && !video && !adim.medya?.ses ? adim.medya?.dokum_de : undefined);
+  const sesVar = !!(adim.medya?.ses || ttsEtkin);
   const [dinlendi, setDinlendi] = useState(false);
   // çalınacak bir şey yoksa (okuma adımı, cihazda olmayan video ya da ses) beklenecek son da yok
-  const calinir = video ? !!medyaSrc.video : !!(medyaSrc.ses || tts || adim.medya?.dokum_de);
-  const medya = (video || sesVar) && <MedyaCubugu medya={adim.medya ?? {}} src={medyaSrc} tts={tts} onBitti={() => setDinlendi(true)} />;
+  const calinir = video ? !!medyaSrc.video : !!(medyaSrc.ses || ttsEtkin);
+  const medya = (video || sesVar) && <MedyaCubugu medya={adim.medya ?? {}} src={medyaSrc} tts={ttsEtkin} onBitti={() => setDinlendi(true)} />;
   // ortadaki sahne: kırpım (kahraman) ya da video; ikisi de yoksa gövde ortayı alır
   const sahne = adim.kutu
     ? <Kirpim src={kirpimSrc} kutu={adim.kutu} sayfa={adim.sayfa} yukleniyor={kirpimYukleniyor} />
@@ -180,12 +185,15 @@ export function MedyaCubugu({ medya, src, tts, onBitti }: { medya: NonNullable<A
   useEffect(() => { if (ses.current) ses.current.playbackRate = yavas ? 0.75 : 1; if (video.current) video.current.playbackRate = yavas ? 0.75 : 1; }, [yavas, src.ses, src.video]);
   useEffect(() => { const t = video.current?.textTracks?.[0]; if (t) t.mode = altyazi ? "showing" : "hidden"; }, [altyazi, src.video]);
   const metin = tts ?? medya.dokum_de;
+  // K-8a md. 5: yarıda durdurulan cihaz sesi "sonuna kadar dinlendi" sayılmaz (her çalışın kendi numarası)
+  const calNo = useRef(0);
   const cal = async () => {
+    const no = ++calNo.current;
     if (caliyor) { stopSpeaking(); ses.current?.pause(); setCaliyor(false); return; }
     setCaliyor(true);
     if (src.ses && ses.current) { ses.current.currentTime = 0; try { await ses.current.play(); return; } catch { /* kayıt çalınamadı: cihaz sesine düş */ } }
-    if (metin) { await speak(metin, "de", yavas ? "slow" : "normal", true); onBitti?.(); }
-    setCaliyor(false);
+    if (metin) { await speak(metin, "de", yavas ? "slow" : "normal", true); if (no === calNo.current) onBitti?.(); }
+    if (no === calNo.current) setCaliyor(false);
   };
   const sesVar = !!(medya.ses || metin);
   return (
