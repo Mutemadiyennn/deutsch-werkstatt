@@ -13,3 +13,4 @@ export * as kitap from "./kitap.ts";
 export * from "./kitapDenetle.ts";
 export * from "./birTaneDaha.ts";
 export * from "./islevKelime.ts";
+export * from "./kitapDizin.ts";

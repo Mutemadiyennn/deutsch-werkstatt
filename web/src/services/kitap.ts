@@ -68,9 +68,17 @@ export async function kitapIlerleme(seviye: Seviye, unite: number): Promise<Kita
   const v = await getMeta<KitapIlerleme>(ilerlemeAnahtari(seviye, unite));
   return v && v.surum === 1 && v.adimlar && typeof v.adimlar === "object" ? v : bosIlerleme();
 }
-/** Adım sonucunu kaydeder ve yeni ilerlemeyi döner */
-export async function kitapAdimKaydet(seviye: Seviye, unite: number, id: string, s: AdimSonuc, simdi = Date.now()): Promise<KitapIlerleme> {
-  const il = adimKaydet(await kitapIlerleme(seviye, unite), id, s, simdi);
-  await setMeta(ilerlemeAnahtari(seviye, unite), il);
-  return il;
+/**
+ * Adım sonucunu kaydeder ve yeni ilerlemeyi döner. K-5: kayıtlar sıraya girer (oku-değiştir-yaz); art arda biten iki adımın
+ * kaydı birbirini ezmez (hızlı geçişte bir adımın "tamam"ı kayboluyor, gün yüzde 100'e varmıyordu).
+ */
+let kayitKuyrugu: Promise<unknown> = Promise.resolve();
+export function kitapAdimKaydet(seviye: Seviye, unite: number, id: string, s: AdimSonuc, simdi = Date.now()): Promise<KitapIlerleme> {
+  const is = kayitKuyrugu.catch(() => undefined).then(async () => {
+    const il = adimKaydet(await kitapIlerleme(seviye, unite), id, s, simdi);
+    await setMeta(ilerlemeAnahtari(seviye, unite), il);
+    return il;
+  });
+  kayitKuyrugu = is;
+  return is;
 }

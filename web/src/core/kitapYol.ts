@@ -1,0 +1,140 @@
+/**
+ * K-5 kitap yolu saf mantığı: ünite haritasının kartları ve durumları, ünite ekranının gün satırları, Bugün'ün dersi,
+ * ilerleme yedeğinin kurulması ve denetimi. Ekran, depo ve saat bilmez (zaman çağırandan gelir).
+ */
+import { KITAP_HATLARI, type DizinUnite, type KitapDizin, type KitapSeviye } from "@dw/shared";
+import type { Paket } from "./kitapTur.ts";
+import { gunAdimlari, gunYuzde, kaldigiAdim, testSonucu, type KitapIlerleme } from "./kitap.ts";
+
+/** Kartın durumu: rafta paketi yok · indirilmemiş · iniyor · cihazda hazır · sürüyor · bitti */
+export type KartDurum = "yakinda" | "indir" | "iniyor" | "hazir" | "suruyor" | "bitti";
+/** Cihazdaki dosya durumu (`services/kitap.ts` `UniteDurumu` + indirme sürüyor) */
+export type IndirmeDurumu = "yok" | "indirilmemis" | "kismi" | "hazir" | "iniyor";
+export const KART_DURUM_TR: Record<KartDurum, string> = {
+  yakinda: "Yakında", indir: "İndir", iniyor: "İniyor", hazir: "Hazır", suruyor: "Sürüyor", bitti: "Bitti"
+};
+export const uniteAnahtari = (seviye: string, unite: number) => `${seviye}:${unite}`;
+
+export interface UniteKarti { satir: DizinUnite; durum: KartDurum; yuzde: number; oran?: number }
+
+/**
+ * Kartın durumu. Önce ilerleme (bitti, sürüyor), sonra dosyalar (iniyor, hazır, indir); paket yoksa her zaman "yakında".
+ * Yarım inmiş ünite ("kısmi") "indir" sayılır: düğme kaldığı dosyadan sürer.
+ */
+export function kartDurumu(paket: boolean, indirme: IndirmeDurumu | undefined, yuzde: number): KartDurum {
+  if (!paket) return "yakinda";
+  if (yuzde >= 100) return "bitti";
+  if (indirme === "iniyor") return "iniyor";
+  if (yuzde > 0) return "suruyor";
+  return indirme === "hazir" ? "hazir" : "indir";
+}
+
+/** Hattın satırları kitap sırasıyla (A1 14, A2 20): dizinde olmayan ünite başlıksız "yakında" satırı olur */
+export function hatSatirlari(dizin: KitapDizin | null, seviye: KitapSeviye): DizinUnite[] {
+  const m = new Map((dizin?.uniteler ?? []).filter((u) => u.seviye === seviye).map((u) => [u.unite, u]));
+  return Array.from({ length: KITAP_HATLARI[seviye] }, (_, i) => m.get(i + 1) ?? { seviye, unite: i + 1, baslik_de: "", paket: false });
+}
+export function hatKartlari(dizin: KitapDizin | null, seviye: KitapSeviye, yuzdeler: ReadonlyMap<string, number>,
+  indirmeler: ReadonlyMap<string, IndirmeDurumu>, oranlar: ReadonlyMap<string, number> = new Map()): UniteKarti[] {
+  return hatSatirlari(dizin, seviye).map((satir) => {
+    const k = uniteAnahtari(satir.seviye, satir.unite);
+    const yuzde = satir.paket ? yuzdeler.get(k) ?? 0 : 0;
+    const durum = kartDurumu(satir.paket, indirmeler.get(k), yuzde);
+    return { satir, durum, yuzde, ...(durum === "iniyor" && oranlar.has(k) ? { oran: oranlar.get(k)! } : {}) };
+  });
+}
+
+/** Paketsiz yüzde: ilerlemede tamam olan adım sayısı / dizindeki adım sayısı (paket indirilmeden harita için) */
+export function ilerlemeYuzde(il: KitapIlerleme | undefined, adim: number | undefined): number {
+  if (!il || !adim) return 0;
+  const n = Object.values(il.adimlar).filter((x) => x?.tamam).length;
+  return Math.min(100, Math.round((100 * n) / adim));
+}
+
+const ROL_TR: Record<string, string> = {
+  HIKAYE: "Foto-hikâye", ANTRENMAN: "Sesli antrenman", OZET: "Özet", ARA: "Ara sayfa", ODAK: "Odak", TEST: "Test",
+  test: "Test", "pekiştirme": "Pekiştirme", "dil bilgisi": "Dil bilgisi", ses: "Ses", "yazım": "Yazım"
+};
+/** Günün rolü öğrenciye: "HIKAYE + A" → "Foto-hikâye + A bölümü", "dil bilgisi + ses + yazım" → "Dil bilgisi + ses + yazım" */
+export function rolAdi(rol: string): string {
+  const p = rol.split("+").map((x) => x.trim()).filter(Boolean).map((x) => /^[A-E]$/.test(x) ? `${x} bölümü` : ROL_TR[x] ?? x);
+  const s = p.join(" + ");
+  return s ? s[0]!.toLocaleUpperCase("tr") + s.slice(1).replace(/ \+ (\p{Lu})(?=\p{Ll})/gu, (_m, h: string) => ` + ${h.toLocaleLowerCase("tr")}`) : rol;
+}
+export const testGunuMu = (rol: string) => /(^|\+)\s*test\b/i.test(rol);
+
+export interface GunSatiri { gun: number; sira: number; rol: string; rolTr: string; dakika: number; adim: number; yuzde: number; bitti: boolean;
+  /** test günü bitti ve kitabın eşiği geçilemedi */ testGecilemedi?: { puan: number; toplam: number; esik: number } }
+/** Ünite ekranının 7 gün satırı (gün sırasıyla) */
+export function gunSatirlari(p: Paket, il: KitapIlerleme): GunSatiri[] {
+  const test = testSonucu(p, il);
+  const esik = p.bolumler.find((b) => b.harf === "TEST" && b.test)?.test?.gecme_esigi ?? 0;
+  return [...p.gunler].sort((a, b) => a.gun - b.gun).map((g, i) => {
+    const a = gunAdimlari(p, g.gun);
+    const yuzde = gunYuzde(p, il, g.gun);
+    const bitti = a.length > 0 && yuzde === 100;
+    const s: GunSatiri = { gun: g.gun, sira: i + 1, rol: g.rol, rolTr: rolAdi(g.rol), dakika: Math.round(a.reduce((t, x) => t + x.sure_sn, 0) / 60), adim: a.length, yuzde, bitti };
+    if (bitti && test && !test.gecti && testGunuMu(g.rol)) s.testGecilemedi = { puan: test.puan, toplam: test.toplam, esik };
+    return s;
+  });
+}
+
+/** Ünite ekranının tek ana eylemi: kaldığı adımın günü ("Sürdür"), hiç başlanmadıysa ilk gün ("Başla"), hepsi bittiyse ilk gün ("Yeniden") */
+export function anaEylem(p: Paket, il: KitapIlerleme): { metin: "Başla" | "Sürdür" | "Yeniden aç"; gun: number } {
+  const k = kaldigiAdim(p, il);
+  const ilk = [...p.gunler].sort((a, b) => a.gun - b.gun)[0]?.gun ?? 1;
+  if (!k) return { metin: "Yeniden aç", gun: ilk };
+  const basladi = Object.values(il.adimlar).some((x) => x?.tamam);
+  return { metin: basladi ? "Sürdür" : "Başla", gun: k.gun };
+}
+export type UniteEvre = "baslamadi" | "suruyor" | "bitti";
+export function uniteEvresi(yuzde: number): UniteEvre { return yuzde >= 100 ? "bitti" : yuzde > 0 ? "suruyor" : "baslamadi"; }
+
+/**
+ * Bugün'ün dersi: hattın kitap sırasıyla paketi olan ve bitmemiş ilk ünitesi (hiçbiri yoksa null). Sürmekte olan ünite
+ * varsa o önce gelir (öğrenci bir üniteyi yarıda bırakıp sonrakine geçmez).
+ */
+export function bugunUnitesi(dizin: KitapDizin | null, seviye: KitapSeviye, yuzdeler: ReadonlyMap<string, number>): DizinUnite | null {
+  const p = hatSatirlari(dizin, seviye).filter((u) => u.paket);
+  const y = (u: DizinUnite) => yuzdeler.get(uniteAnahtari(u.seviye, u.unite)) ?? 0;
+  return p.find((u) => y(u) > 0 && y(u) < 100) ?? p.find((u) => y(u) < 100) ?? null;
+}
+
+/* ---------- İlerleme yedeği (md. 7) ---------- */
+/** Yedeğe giren `meta` anahtarları: kitap ilerlemesi ve kaldığı yer, var olan ilerleme (gün, ders, akış, puan). Kişisel bilgi,
+ *  raf ayarı (parola), raf dosyaları ve önbellek girmez. */
+export const YEDEK_ONEKLER = ["kitap:A1:", "kitap:A2:", "kitap-oyna:", "m1:", "ders:", "akis:", "xp", "gunsonu:"] as const;
+const YASAK = /^(raf|kitap:dizin|kitap:yedek|hakkimda|lastError|errors)/;
+export const yedekAnahtariMi = (k: string) => !YASAK.test(k) && YEDEK_ONEKLER.some((o) => k === o || k.startsWith(o));
+export const YEDEK_TUR = "dw-ilerleme";
+export interface Yedek { tur: typeof YEDEK_TUR; surum: 1; tarih: string; anahtarlar: Record<string, unknown> }
+export function yedekKur(girdiler: readonly { key: string; value: unknown }[], tarih: string): Yedek {
+  const anahtarlar: Record<string, unknown> = {};
+  for (const g of [...girdiler].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))) if (yedekAnahtariMi(g.key)) anahtarlar[g.key] = g.value;
+  return { tur: YEDEK_TUR, surum: 1, tarih, anahtarlar };
+}
+/** Dosya metninden yedek; bozuksa neden. Yabancı anahtar taşıyan yedek bütünüyle reddedilir (veri değişmez). */
+export function yedekOku(metin: string): { yedek: Yedek } | { hata: string } {
+  let ham: unknown;
+  try { ham = JSON.parse(metin); } catch { return { hata: "Dosya okunamadı: yedek dosyası değil." }; }
+  if (!ham || typeof ham !== "object" || Array.isArray(ham)) return { hata: "Dosya okunamadı: yedek dosyası değil." };
+  const y = ham as Partial<Yedek>;
+  if (y.tur !== YEDEK_TUR || y.surum !== 1) return { hata: "Bu dosya bu uygulamanın ilerleme yedeği değil." };
+  if (typeof y.tarih !== "string" || Number.isNaN(Date.parse(y.tarih))) return { hata: "Yedeğin tarihi bozuk." };
+  if (!y.anahtarlar || typeof y.anahtarlar !== "object" || Array.isArray(y.anahtarlar)) return { hata: "Yedeğin içeriği bozuk." };
+  const yabanci = Object.keys(y.anahtarlar).filter((k) => !yedekAnahtariMi(k));
+  if (yabanci.length) return { hata: "Yedekte tanınmayan kayıt var; geri yüklenmedi." };
+  for (const [k, v] of Object.entries(y.anahtarlar)) {
+    if (/^kitap:A[12]:u\d{2}$/.test(k)) {
+      const il = v as Partial<KitapIlerleme> | null;
+      if (!il || il.surum !== 1 || !il.adimlar || typeof il.adimlar !== "object") return { hata: "Yedekteki kitap ilerlemesi bozuk; geri yüklenmedi." };
+    }
+  }
+  return { yedek: y as Yedek };
+}
+/** Son yedek 7 günden eski mi (hiç yedek yoksa ve ilerleme varsa da evet) */
+export function yedekEski(son: string | undefined, simdi: number, ilerlemeVar: boolean): boolean {
+  if (!son) return ilerlemeVar;
+  const t = Date.parse(son);
+  return Number.isNaN(t) || simdi - t > 7 * 86_400_000;
+}

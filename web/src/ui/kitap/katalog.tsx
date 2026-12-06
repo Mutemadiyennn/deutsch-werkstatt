@@ -2,6 +2,8 @@
  * Tasarım kataloğunun (`#/tasarim`) kitap oynatıcısı bölümü (K-4): kırpım, medya çubuğu, sonuç paneli, 11 gövde, `bosluk`un
  * dört destek basamağı, bölüm sonu ve ünite sonu. Sahte ünitenin adımlarıyla; yapay zekâ yok (çevrimdışı yollar).
  */
+import { yonergeMetni } from "../../core/kitapYonerge.ts";
+import { KitapYolKatalogu } from "../../screens/KitapYol.tsx";
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import "./kitap.css";
@@ -33,7 +35,7 @@ function Govde({ a, basamak = 1, oge = 0 }: { a: Adim; basamak?: Basamak; oge?: 
     case "metinde_isaretle": return <IsaretleGovde {...o} g={g} />;
     case "dikte": return <DikteGovde {...o} g={g} />;
     case "tekrarla": return <TekrarlaGovde {...o} g={g} />;
-    case "yaz": return <YazGovde {...o} g={g} adimYonerge={a.yonerge_tr} api={API_YOK} kisi={{}} />;
+    case "yaz": return <YazGovde {...o} g={g} adimYonerge={yonergeMetni(a)} api={API_YOK} kisi={{}} />;
     case "konus": return <KonusGovde {...o} g={g} />;
     case "partner": return <PartnerGovde {...o} g={g} api={API_YOK} kisi={{}} />;
   }
@@ -50,7 +52,7 @@ export function KitapKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }
   const [acik, setAcik] = useState(() => typeof location !== "undefined" && new URLSearchParams(location.search).has("kitap"));
   if (!acik) return <section class="kat-bolum" data-bolum="kitap-kapali"><h2>Kitap dersi</h2>
     <button type="button" class="btn ghost" data-test="kitap-katalog-ac" onClick={() => setAcik(true)}>Kitap dersi parçalarını göster</button></section>;
-  return <KitapParcalari Ornek={Ornek} Bolum={Bolum} />;
+  return <><KitapParcalari Ornek={Ornek} Bolum={Bolum} /><KitapYolKatalogu Ornek={Ornek} Bolum={Bolum} /></>;
 }
 /** Destek basamakları: her basamak ayrı cümleyle (katalogda aynı cümle dört kez görünmesin) */
 const BASAMAK_ADIMI: Adim = { id: "ek-01-K-01", kaynak: "ek", evre: "alistir", kulvar: "dil", sure_sn: 60, yonerge_tr: "Boşluğa uyan kelimeyi koy.",

@@ -7,6 +7,7 @@ import type { Adim, Govde, KitapBolumT, Paket } from "./kitapTur.ts";
 import { esEsit, umlautEksik, yazimNotu } from "./esdeger.ts";
 import { norm, scoreHeard } from "./grading.ts";
 import { eksikZorunlu } from "./medya.ts";
+import { ucAdayMi } from "./kitapYonerge.ts";
 
 export type Tur = Govde["tur"];
 export const TURLER: readonly Tur[] = ["bilgi", "bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte", "tekrarla", "yaz", "konus", "partner"];
@@ -257,7 +258,7 @@ export function ilerle(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[
   const ilk = !(e.anahtar in k.sonuc);
   const sonuc = ilk ? { ...k.sonuc, [e.anahtar]: h.dogru } : k.sonuc;
   const puan = k.puan + (ilk ? hukumPuani(h) : 0);
-  const cumleler = h.dogru !== false && h.cumle && !k.cumleler.includes(h.cumle) ? [...k.cumleler, h.cumle] : k.cumleler;
+  const cumleler = h.dogru !== false && h.cumle && ucAdayMi(h.cumle) && !k.cumleler.includes(h.cumle) ? [...k.cumleler, h.cumle] : k.cumleler;
   const a = adimlar[e.adim]!;
   let basamak = k.basamak;
   const sonOge = e.oge === ogeSayisi(a.govde) - 1;

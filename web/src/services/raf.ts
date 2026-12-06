@@ -280,7 +280,7 @@ async function dosyaIndir(ayar: RafAyar, yol: string, oran: (x: number) => void,
   return null;
 }
 
-export interface RafIndirSonuc { tamam: string[]; hata: string[] }
+export interface RafIndirSonuc { tamam: string[]; hata: string[]; /** K-5: inen bir dosya cihaza yazılamadı (yer yok); inenler korunur */ kota?: boolean }
 /**
  * Dosyaları sırayla indirip `meta`da saklar (`rafDosya` bunları çevrimdışı da verir). Önceden inmiş dosya atlanır.
  * Dosya başına zaman aşımı 120 sn; kesilen indirme `Range` ile kaldığı yerden en çok `deneme` kez sürer.
@@ -301,7 +301,7 @@ export async function rafIndir(yollar: readonly string[], ilerleme?: (oran: numb
     if (eski?.veri && typeof eski.veri.byteLength === "number") { sonuc.tamam.push(yol); bildir((i + 1) / n); continue; }
     const d = await dosyaIndir(ayar, yol, (f) => bildir((i + f) / n), o.zaman ?? 120_000, o.deneme ?? 3);
     let yazildi = false;
-    if (d) { try { await setMeta(DEPO + url, d); yazildi = true; } catch { /* kota dolu */ } }
+    if (d) { try { await setMeta(DEPO + url, d); yazildi = true; } catch { sonuc.kota = true; /* kota dolu */ } }
     (yazildi ? sonuc.tamam : sonuc.hata).push(yol);
     bildir((i + 1) / n);
   }
