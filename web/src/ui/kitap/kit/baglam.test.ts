@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { VNode } from "preact";
 import { BoslukYeri } from "./parcalar.tsx";
+import { bosCocuk } from "../govdeler.tsx";
 import { ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 
 type V = VNode<Record<string, unknown>>;
@@ -73,5 +74,10 @@ describe("bağlam ailesi durumlarını çizer", () => {
     expect(sinif(BoslukYeri({ metin: "kommst" }) as V)).toBe("kit-bosluk-yer secili");
     for (const durum of ["dogru", "yanlis"] as const) expect((BoslukYeri({ metin: "x", durum }) as V).props["data-durum"]).toBe(durum);
     expect((BoslukYeri({ test: "soru-bosluk" }) as V).props["data-test"]).toBe("soru-bosluk");
+  });
+  it("bosCocuk: içi boş sahne çerçeve çizmez (kalıpsız yazma adımı)", () => {
+    expect(bosCocuk([false, null, [undefined, ""]])).toBe(true);
+    expect(bosCocuk([false, "x"])).toBe(false);
+    expect(bosCocuk({ type: "div", props: {} } as unknown as V)).toBe(false);
   });
 });

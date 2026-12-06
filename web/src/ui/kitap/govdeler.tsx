@@ -46,7 +46,12 @@ export function Alt({ children, test }: { children: ComponentChildren; test?: st
  */
 export function Sahne({ children, test, kendi = false }: { children: ComponentChildren; test?: string; kendi?: boolean }) {
   const g = useContext(CerceveGorunum);
-  return <div class="kt-govde-sahne" data-test={test}>{!kendi && g && g !== "resimli" ? <GorunumCercevesi gorunum={g}>{children}</GorunumCercevesi> : children}</div>;
+  // içi boş sahne (ör. kalıpsız yazma adımı) çerçeve çizmez: boş kutu, boş bant yok (K-13 Ek md. 3; A2 ünite 1 tablo + yaz)
+  return <div class="kt-govde-sahne" data-test={test}>{!kendi && g && g !== "resimli" && !bosCocuk(children) ? <GorunumCercevesi gorunum={g}>{children}</GorunumCercevesi> : children}</div>;
+}
+/** çocukların hepsi boş mu (false, null, undefined, boş metin; iç içe diziler) */
+export function bosCocuk(c: ComponentChildren): boolean {
+  return Array.isArray(c) ? c.every((x) => bosCocuk(x as ComponentChildren)) : c === null || c === undefined || c === false || c === true || c === "";
 }
 
 /**
