@@ -21,7 +21,7 @@ import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
-import { BilgiKarti, BilgiMetni, CerceveGorunum, Dolgu, GorunumCercevesi, OgeBaglami, baglamli, type BaglamSatir } from "./gorunumler.tsx";
+import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, type BaglamSatir } from "./gorunumler.tsx";
 import { cevrimici, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
 
 type G<T extends Govde["tur"]> = Extract<Govde, { tur: T }>;
@@ -42,14 +42,14 @@ export function Sahne({ children, test, kendi = false }: { children: ComponentCh
 }
 
 /**
- * Tek ana eylem. Hazır değilken "boş hâl": çerçeveli, dolgusuz, ne beklendiğini söyleyen metin ("Önce bir cevap seç");
- * hazırken dolu birincil düğme. İkisi rengiyle değil biçimiyle de ayrılır (md. 7).
+ * Tek ana eylem. Hazır değilken soluk ve aynı yazıyla ("Kontrol et"; HEDEF "Ana eylem", K-8a inceleme md. 7: boş düğme
+ * yönergeyi yinelemez); hazırken dolu birincil düğme.
  */
-export function AnaDugme({ hazir, onClick, metin = "Kontrol et", bos = "Önce bir cevap seç", test = "kontrol" }: { hazir: boolean; onClick: () => void; metin?: string; bos?: string; test?: string }) {
+export function AnaDugme({ hazir, onClick, metin = "Kontrol et", test = "kontrol" }: { hazir: boolean; onClick: () => void; metin?: string; test?: string }) {
   return <button type="button" class={`btn primary kt-birincil${hazir ? "" : " bos"}`} data-test={test} data-hazir={hazir ? "1" : "0"} disabled={!hazir}
-    onClick={() => { if (hazir) onClick(); }}>{hazir ? metin : bos}</button>;
+    onClick={() => { if (hazir) onClick(); }}>{metin}</button>;
 }
-const Kontrol = (p: { hazir: boolean; onClick: () => void; metin?: string; bos?: string }) => <Alt><AnaDugme {...p} /></Alt>;
+const Kontrol = (p: { hazir: boolean; onClick: () => void; metin?: string }) => <Alt><AnaDugme {...p} /></Alt>;
 
 /** Küçük dinle düğmesi (44 px dokunma alanı); ses yalnız dokunuşla */
 const Dinle = ({ de, etiket = "Dinle" }: { de: string; etiket?: string }) =>
@@ -60,8 +60,8 @@ const UML = ["ä", "ö", "ü", "ß"];
  * Kitap cevap alanı: büyük Almanca yazı (28 px), Almanca harf şeridi, tek ana eylem (boş hâlli). `cok`: çok satırlı.
  * `data-test` adları eski cevap alanıyla aynı (`answer`, `submit`).
  */
-export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", bos = "Önce bir şey yaz", disabled = false, cok = false, deger, onDeger, alanRef }: {
-  placeholder: string; onSubmit: (s: string) => void; submit?: string; bos?: string; disabled?: boolean; cok?: boolean;
+export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", disabled = false, cok = false, deger, onDeger, alanRef }: {
+  placeholder: string; onSubmit: (s: string) => void; submit?: string; disabled?: boolean; cok?: boolean;
   /** denetimli kullanım (yaz) */ deger?: string; onDeger?: (s: string) => void; alanRef?: { current: HTMLTextAreaElement | HTMLInputElement | null };
 }) {
   const [ic, setIc] = useState("");
@@ -90,7 +90,7 @@ export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", bos =
         {UML.map((c) => <button type="button" key={c} tabIndex={-1} lang="de" onPointerDown={(e) => e.preventDefault()} onClick={() => ins(c)} aria-label={`${c} harfi ekle`}>{c}</button>)}
       </div>
       <button type="submit" class={`btn primary kt-birincil${v.trim() && !disabled ? "" : " bos"}`} data-test={cok ? "kontrol" : "submit"} data-hazir={v.trim() && !disabled ? "1" : "0"} disabled={!v.trim() || disabled}>
-        {v.trim() || disabled ? submit : bos}</button>
+        {submit}</button>
     </form>
   );
 }
@@ -99,7 +99,6 @@ export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", bos =
 export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi"> }) {
   const al = alintilar(g.metin_tr);
   const girdi = useContext(GirdiDurum);
-  const cerceve = useContext(CerceveGorunum);
   const [ozetAcik, setOzetAcik] = useState(false);
   // K-8a md. 5: girdi adımında Türkçe kapalı; ses bitmeden düğme yok, bitince "Özeti göster", açınca adım boyunca açık kalır
   if (girdi.kapali && !ozetAcik) {
@@ -117,8 +116,6 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi
           </div>
         </div>
       </Sahne>
-      {/* çerçeveli görünümde dolgu çerçevenin kendisinde (iki Brezi üst üste gelmesin) */}
-      {(!cerceve || cerceve === "resimli") && <Dolgu soz={girdi.dinlendi ? "Anladığını kendi sözlerinle söyle; sonra özete bak." : "Önce dinle; Türkçesi sonra."} poz={girdi.dinlendi ? "cesaretVeren" : "bekleyen"} />}
       {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
     </>;
   }
@@ -167,10 +164,10 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap, basamak, gor
       {secenek.map((s) => <button type="button" key={s} class="opt" lang="de" data-secenek={s} onClick={() => { setSecili(s); onCevap({ tur: "bosluk", metin: s }); }}>{s}</button>)}</div></Alt>}
     {!kilit && basamak === 1 && havuz && <Alt>
       <div class="kt-taslar" lang="de" data-test="basamak-yerlestir">{havuz.map((s) => <button type="button" key={s} class={`kt-tas${secili === s ? " sec" : ""}`} aria-pressed={secili === s} data-tas={s} onClick={() => { haptic("selection"); setSecili(s); }}>{s}</button>)}</div>
-      <AnaDugme hazir={!!secili} bos="Önce bir kelime seç" onClick={() => onCevap({ tur: "bosluk", metin: secili! })} />
+      <AnaDugme hazir={!!secili} onClick={() => onCevap({ tur: "bosluk", metin: secili! })} />
     </Alt>}
     {!kilit && basamak >= 2 && <Alt test={basamak === 3 ? "basamak-serbest" : undefined}>
-      <KitapGirdi placeholder="Boşluğa gelen kelime" bos={basamak === 2 ? "Önce kelimeyi tamamla" : "Önce kelimeyi yaz"} onSubmit={(s) => { setSecili(s); onCevap({ tur: "bosluk", metin: s }); }} />
+      <KitapGirdi placeholder="Boşluğa gelen kelime" onSubmit={(s) => { setSecili(s); onCevap({ tur: "bosluk", metin: s }); }} />
     </Alt>}
   </>;
 }
@@ -203,7 +200,7 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
             onClick={() => { if (coklu) { haptic("selection"); setSec((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i])); } else { setSec([i]); onCevap({ tur: "sec", secilen: [i] }); } }}>{o.secenekler[i]}</button>;
         })}
       </div>
-      {coklu && !kilit && <AnaDugme hazir={sec.length > 0} bos="Önce doğru olanları seç" onClick={() => onCevap({ tur: "sec", secilen: sec })} />}
+      {coklu && !kilit && <AnaDugme hazir={sec.length > 0} onClick={() => onCevap({ tur: "sec", secilen: sec })} />}
     </Alt>
   </>;
 }
@@ -266,7 +263,7 @@ export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala
     <Alt>
       <div class="kt-taslar" lang="de">{karisik.map((i) => <button type="button" key={i} class={`kt-tas${dizi.includes(i) ? " kullanildi" : ""}`} disabled={kilit || dizi.includes(i)} data-parca={i}
         onClick={() => { haptic("selection"); setDizi((d) => (d.includes(i) ? d : [...d, i])); }}>{g.parcalar[i]}</button>)}</div>
-      {!kilit && <AnaDugme hazir={dizi.length === g.parcalar.length} bos="Önce bütün parçaları diz" onClick={() => onCevap({ tur: "sirala", sira: dizi })} />}
+      {!kilit && <AnaDugme hazir={dizi.length === g.parcalar.length} onClick={() => onCevap({ tur: "sirala", sira: dizi })} />}
     </Alt>
   </>;
 }
@@ -287,15 +284,17 @@ export function IsaretleGovde({ g, kilit, onCevap }: Ortak & { g: G<"metinde_isa
           onClick={() => { haptic("selection"); setSec((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i])); }}>{p}</button>;
       })}</p>
     </Sahne>
-    {!kilit && <Kontrol hazir={sec.length > 0} bos="Önce bir kelimeye dokun" onClick={() => { const w = parca.filter((p) => p && !/^\s+$/.test(p)); onCevap({ tur: "metinde_isaretle", secilen: sec.map((i) => kelimeler(w[i]!)[0] ?? w[i]!) }); }} />}
+    {!kilit && <Kontrol hazir={sec.length > 0} onClick={() => { const w = parca.filter((p) => p && !/^\s+$/.test(p)); onCevap({ tur: "metinde_isaretle", secilen: sec.map((i) => kelimeler(w[i]!)[0] ?? w[i]!) }); }} />}
   </>;
 }
 
 /* 7. dikte (dikte merdiveninin "duyduğun cümleyi yaz" basamağı; dinleme medya çubuğunda) */
-export function DikteGovde({ kilit, onCevap }: Ortak & { g: G<"dikte"> }) {
+export function DikteGovde({ g, kilit, onCevap }: Ortak & { g: G<"dikte"> }) {
+  // yönerge başlıkta (tek yerde; K-8a inceleme md. 7); burada yalnız başlıkta olmayan bilgi: kaç kelime duyulacak (HEDEF ekran 1)
+  const n = kelimeler(g.cumleler[0] ?? "").length;
   return <>
-    <Sahne><IpucuKarti simge="kulaklik">Dinle, duyduğun cümleyi yaz. Gerekirse yavaşlat.</IpucuKarti></Sahne>
-    {!kilit && <Alt><KitapGirdi placeholder="Duyduğun cümle" bos="Önce duyduğunu yaz" onSubmit={(s) => onCevap({ tur: "dikte", metin: s })} /></Alt>}
+    {n > 0 && <Sahne><p class="kt-dikte-ipucu" data-test="dikte-ipucu">{n} kelime duyacaksın</p></Sahne>}
+    {!kilit && <Alt><KitapGirdi placeholder="Duyduğun cümle" onSubmit={(s) => onCevap({ tur: "dikte", metin: s })} /></Alt>}
   </>;
 }
 
@@ -345,7 +344,7 @@ export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic 
         <div class="kt-kaliplar" lang="de" data-test="kaliplar">{g.kalip_de!.map((k) => <button type="button" key={k} class="kt-kalip" onClick={() => ekle(k)}>{k}</button>)}</div>
       </AltCekmece>}
     </Sahne>
-    <Alt><KitapGirdi cok placeholder="Almanca yaz…" deger={metin} onDeger={setMetin} alanRef={alan} submit="Gönder" bos="Önce bir şey yaz" onSubmit={(m) => void gonder(m)} /></Alt>
+    <Alt><KitapGirdi cok placeholder="Almanca yaz…" deger={metin} onDeger={setMetin} alanRef={alan} submit="Gönder" onSubmit={(m) => void gonder(m)} /></Alt>
   </>;
 }
 
@@ -383,7 +382,7 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
         {kayit && <button type="button" class="kt-dugme" data-test="kaydi-dinle" onClick={() => void new Audio(kayit).play()}><Simge ad="oynat" boy={20} />Kaydımı dinle</button>}
         <button type="button" class="kt-dugme" data-test="yeniden-kaydet" onClick={() => void bas()}><Simge ad="mik" boy={20} />Yeniden kaydet</button>
       </div>}
-      <AnaDugme hazir={!!kayit || durum === "yok" || durum === "hazir"} metin="Tamam" bos="Önce sesli cevap ver" onClick={() => onCevap({ tur: "konus", kaydedildi: !!kayit })} />
+      <AnaDugme hazir={!!kayit || durum === "yok" || durum === "hazir"} metin="Tamam" onClick={() => onCevap({ tur: "konus", kaydedildi: !!kayit })} />
     </Alt>}
   </>;
 }
@@ -457,7 +456,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
       {cevrimdisi && <IpucuKarti simge="wifiyok"><>Şu kalıpla bir cümle kur: <span lang="de">{yerelKalip(g, ogrenciTur)}</span></></IpucuKarti>}
     </Sahne>
     <Alt>
-      {yazarak ? <KitapGirdi submit="Gönder" bos="Önce cevabını yaz" placeholder="Cevabını yaz" onSubmit={(s) => void soyle(s)} disabled={bekliyor} />
+      {yazarak ? <KitapGirdi submit="Gönder" placeholder="Cevabını yaz" onSubmit={(s) => void soyle(s)} disabled={bekliyor} />
         : <MicButton wide label="Sesli söyle" disabled={bekliyor} onText={(t) => void soyle(t)} />}
       <div class="kt-satir">
         <button type="button" class="kt-ikincil grow" data-test="yazarak" onClick={() => setYazarak(!yazarak)}>{yazarak ? "Sesli söyle" : "Yazarak cevapla"}</button>

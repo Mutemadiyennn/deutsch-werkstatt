@@ -72,10 +72,12 @@ OLC = """() => {
   const ust = kt.querySelector('.kt-bas').getBoundingClientRect().bottom;
   const altE = kt.querySelector('.kt-yapis, .kt-sonuc'); const alt = altE ? altE.getBoundingClientRect().top : innerHeight;
   const yap = [...kt.querySelectorAll('*')].filter(gor).filter((e) => !e.children.length || ['IMG', 'svg', 'BUTTON', 'P', 'LI'].includes(e.tagName)).map((e) => e.getBoundingClientRect()).filter((b) => b.bottom > ust && b.top < alt).sort((a, b) => a.top - b.top);
-  let y = ust, bant = 0; for (const b of yap) { bant = Math.max(bant, b.top - y); y = Math.max(y, b.bottom); } bant = Math.max(bant, alt - y);
+  // içerik bittiyse kalan boşluk ana eylemin üstünde kalabilir (HEDEF kural 8, BASLAT "boşluk altta kalır"): `bant` içeriğin
+  // üstündeki ve arasındaki en uzun aralık; `altBos` son içerikle alt bölge arasındaki (ölçülür, eşik yok)
+  let y = ust, bant = 0; for (const b of yap) { bant = Math.max(bant, b.top - y); y = Math.max(y, b.bottom); } const altBos = Math.round(Math.max(0, alt - y));
   return { gorunum: kt.dataset.gorunum, kitap: kt.dataset.kitap, kutu: !!kt.querySelector('[data-test^=gorunum-]') || kt.dataset.gorunum === 'resimli',
     x: r('[data-test=kapat]'), alt: r('.kt-govde > .kt-yapis'), devam: r('[data-test=devam]'), medya: r('[data-test=medya-oynat]'),
-    kucuk, de, tr, yasla, tasma, bant: Math.round(bant),
+    kucuk, de, tr, yasla, tasma, bant: Math.round(bant), altBos,
     kirpim: r('[data-test=kirpim]') };
 }"""
 
@@ -240,7 +242,7 @@ print(json.dumps({
   "iki_yana": sum(v["yasla"] for v in OLCUM.values() if v), "konsol_hata": len(HATA), "hata_ornek": HATA[:3],
   "kirpim_boy_resimli": sorted({v["kirpim"][3] for k, v in OLCUM.items() if k[0] == "resimli" and v and v["kirpim"]}),
 }, ensure_ascii=False, indent=1))
-print(json.dumps({"cerceve": {f"{a}/{s}": {"kendi": v["kutu"], "bant": v["bant"], "kucuk": v["kucuk"], "tasma": v["tasma"], "x": v["x"], "alt": v["alt"]} for (a, s), v in OLCUM2.items() if v},
+print(json.dumps({"cerceve": {f"{a}/{s}": {"kendi": v["kutu"], "bant": v["bant"], "altBos": v.get("altBos"), "kucuk": v["kucuk"], "tasma": v["tasma"], "x": v["x"], "alt": v["alt"]} for (a, s), v in OLCUM2.items() if v},
   "cubuk": {f"{a}/{s}": v for (a, s), v in CUBUK_OLC.items()}}, ensure_ascii=False))
 check(all(v and v["kutu"] for (a, s), v in OLCUM2.items() if a != "hikaye"), "çerçeveli gövdeler kendi görünümüyle")
 check(all(v and not v["tasma"] and not v["kucuk"] for v in OLCUM2.values()), "çerçeve ve hikâyede taşma ve 44 px altı hedef yok")
