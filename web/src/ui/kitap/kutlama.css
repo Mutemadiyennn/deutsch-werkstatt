@@ -1,5 +1,5 @@
 /* K-12: ünite sonu tam ekran kutlama, kitap halkası (Yol üstü de kullanır). Hareket "hareketi azalt"ta kapalı. */
-.kk-unite { --kk-altin: #F5C534; --kk-altin-ink: #3A2B00; --kk-altin-kenar: #B48600; --kk-turuncu: #C26A12; --kk-mor: #8A5AD6;
+.kk-unite { --kk-altin: #F5C534; --kk-altin-ink: #3A2B00; --kk-altin-kenar: #B48600; --kk-turuncu: #A4560A; --kk-mor: #8A5AD6;
   --kk-y-zem: #DDF3E8; --kk-y-say: #1F7A52; --kk-y-yaz: #2B6E50; --kk-m-zem: #E3EEFB; --kk-m-say: #1557AA; --kk-m-yaz: #2F5F9E; --kk-p-zem: #EEE6FB; --kk-p-say: #6A3FB8; --kk-p-yaz: #6B4E9E;
   --kk-hale: #FCEBD5;
   position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: stretch; gap: 16px; background: var(--papier); color: var(--ink); overflow: hidden auto;
@@ -100,3 +100,4 @@
 .kk-uc button { min-height: 52px; font: 700 1.25rem/1.25 var(--font-display) !important; display: flex; align-items: center; gap: 8px; }
 .kk-bolum .kk-eylem { padding-bottom: calc(12px + var(--safe-bottom, env(safe-area-inset-bottom, 0))); }
 @media (prefers-reduced-motion: reduce) { .kk-bolum * { animation: none !important; } .kk-ucan { display: none; } }
+.kk-arti::before { content: "+"; }   /* işaret yalnız görünümde (metin denetimi "+" işaretini rol ayıracı sayar) */

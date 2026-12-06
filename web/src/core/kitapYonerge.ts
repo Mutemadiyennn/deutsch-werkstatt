@@ -71,3 +71,9 @@ export function ucAdayMi(c: string): boolean {
   const tek = parca.filter((p) => /^\p{L}\.?$/u.test(p)).length;
   return !(tek >= 3 && tek * 2 >= parca.length);
 }
+
+/** K-12 md. 1 (HEDEF kural 6): ünite sonunun tek cümlelik "artık yapabiliyorsun"u: ilk hedef, parantez içi dil bilgisi notu atılır */
+export function tekHedef(hedefler: readonly string[]): string {
+  const h = hedefler.map((x) => x.replace(/\s*\([^)]*\)/gu, "").replace(/\s+/gu, " ").trim()).filter(Boolean)[0] ?? "";
+  return h.replace(/[.;:,]+$/u, "");
+}

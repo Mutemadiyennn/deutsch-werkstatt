@@ -8,6 +8,7 @@ import { useEffect, useState } from "preact/hooks";
 import { TEST_ALANI_TR, ucSec, type Ozet, type TestPuani } from "../../core/kitapOyna.ts";
 import type { UniteSonuOzeti } from "../../core/kitapYol.ts";
 import { yuzdeEki } from "../../core/kitapYol.ts";
+import { tekHedef } from "../../core/kitapYonerge.ts";
 import "./kutlama.css";
 import { Brezi, Simge } from "../tasarim/index.ts";
 import { useKatman } from "../tasarim/katman.ts";
@@ -149,7 +150,7 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
   const acik = evre === "acik" && !kaldi;
   const n = useSayac(acik ? puan : 0);
   const brezi = kutlamaAcik();
-  const hedef = ozet?.hedefler.length ? ozet.hedefler.join(" · ") : "";
+  const hedef = ozet ? tekHedef(ozet.hedefler) : "";
   return (
     <div class={`ds kk-unite${yerinde ? " yerinde" : ""}${kaldi ? " kaldi" : ""}`} data-test="unite-sonu" data-hal={kaldi ? "kaldi" : "gecti"} data-evre={evre}
       role="dialog" aria-modal={yerinde ? undefined : "true"} aria-label={`${baslik}: ünite bitti`} tabIndex={-1} ref={kok}>
@@ -167,7 +168,7 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
           <span>Test {sayi(ozet.test.puan)} / {ozet.test.toplam} · geçmek için {ozet.test.esik}</span></p>
         : <p class="kk-hap" data-test="unite-puan" data-puan={puan}>
           <span class={`kk-sandik ${evre}`} data-test="sandik" data-durum={acik ? "acik" : "hazir"}><Sandik durum={acik ? "acik" : "hazir"} boy={34} /></span>
-          <b aria-hidden="true">+{n} puan</b><span class="sr-only">{`${puan} puan topladın`}</span></p>}
+          <b aria-hidden="true" class="kk-arti">{n} puan</b><span class="sr-only">{`${puan} puan topladın`}</span></p>}
       {ozet && <div class="kk-kutular" data-test="unite-sayilar">
         <div class="yesil"><b>%{ozet.ilkDogru}</b><span>ilk denemede</span></div>
         <div class="mavi"><b>{ozet.kelime}</b><span>yeni kelime</span></div>

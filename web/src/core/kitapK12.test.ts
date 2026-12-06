@@ -95,3 +95,34 @@ describe("K-12: yüzdenin iyelik eki okunuşa göre", () => {
     for (const [n, e] of Object.entries(b)) expect(yuzdeEki(Number(n))).toBe(e);
   });
 });
+
+describe("K-12 md. 3–4: kapak kırpımı kutuyu örter, kırpımı kesmez", () => {
+  it("geniş kutu: en dolar, kırpım dikeyde ortalanır", async () => {
+    const { kapakKirp } = await import("./kitapYol.ts");
+    const k = kapakKirp([0.1, 0.1, 0.8, 0.3], 400, 200, 1.4);   // kırpım 0.8 × 0.42 (oran 1.9), kutu 2.0
+    expect(k.boyut).toBe(500);                                   // 400 / 0.8
+    expect(k.x).toBe(-50);                                       // 0.1 × 500
+    // görünen boy 200/500 = 0.4; kırpım boyu 0.42 → üst = 0.14 + 0.01 = 0.15 → -75
+    expect(k.y).toBe(-75);
+  });
+  it("dar kutu: boy dolar, kırpım yatayda ortalanır; sayfa dışına taşmaz", async () => {
+    const { kapakKirp } = await import("./kitapYol.ts");
+    const k = kapakKirp([0.1, 0.1, 0.8, 0.3], 300, 300, 1.4);   // kutu 1.0 < 1.9
+    expect(k.boyut).toBeCloseTo(300 / 0.42, 0);
+    const gorEn = 300 / k.boyut;
+    expect(-k.x / k.boyut).toBeCloseTo(0.1 + (0.8 - gorEn) / 2, 3);
+    expect(-k.y / k.boyut).toBeCloseTo(0.14, 3);
+    const kenar = kapakKirp([0.9, 0.9, 0.1, 0.1], 400, 100, 1.4);
+    expect(-kenar.x / kenar.boyut + 400 / kenar.boyut).toBeLessThanOrEqual(1.0001);
+    expect(-kenar.y / kenar.boyut + 100 / kenar.boyut).toBeLessThanOrEqual(1.4001);
+  });
+});
+
+describe("K-12 md. 1: ünite sonunda tek cümlelik hedef", () => {
+  it("ilk hedef, parantez içi not atılır; boş listede boş", async () => {
+    const { tekHedef } = await import("./kitapYonerge.ts");
+    expect(tekHedef(["günlük işleri söylemek (ayrılabilen fiiller: aufstehen, einkaufen)", "saati sormak"])).toBe("günlük işleri söylemek");
+    expect(tekHedef(["  (yalnız not)  ", "Hesabı istemek."])).toBe("Hesabı istemek");
+    expect(tekHedef([])).toBe("");
+  });
+});

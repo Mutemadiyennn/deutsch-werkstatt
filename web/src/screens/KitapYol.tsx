@@ -17,7 +17,7 @@ import { seri, type XpKayit } from "../core/gun.ts";
 import { kitapPaketi } from "../services/kitap.ts";
 import { rafDosya } from "../services/raf.ts";
 import { KitapHalkasi } from "../ui/kitap/sonlar.tsx";
-import { kitapYuzdesi, yuzdeEki } from "../core/kitapYol.ts";
+import { kapakKirp, kitapYuzdesi, yuzdeEki } from "../core/kitapYol.ts";
 import { indirmeDinle, indirmeDurumlari, indirmeHali, kitapDizini, uniteDosyaDurumu, uniteIlerlemesi, uniteYuzdeleri, uniteyiIndir, type DizinSonuc, type IndirmeHali } from "../services/kitapYol.ts";
 import { anaEylem, bitenGunSesleri, bugunUnitesi, haftaSeridi, gunSatirlari, uzunGunMu, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
 import { kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
@@ -131,16 +131,37 @@ export function kapakStili(kutu: readonly [number, number, number, number], src:
   return { backgroundImage: `url("${src}")`, backgroundSize: `${(100 / Math.max(0.05, w)).toFixed(2)}% auto`,
     backgroundPosition: `${w < 1 ? ((100 * x) / (1 - w)).toFixed(2) : "0"}% ${h < 1 ? ((100 * y) / (1 - h)).toFixed(2) : "0"}%` };
 }
-/** Ünite kapağı: raftan sayfa görüntüsü; yüklenemezse (raf yok, çevrimdışı, dosya yok) renkli yer tutucu */
+/** Ünite kapağı: raftan sayfa görüntüsü; yüklenemezse (raf yok, çevrimdışı, dosya yok, bozuk görüntü) renkli yer tutucu.
+ *  Görüntü yüklenince kırpım kutunun ölçüsüne göre örterek yerleşir (`kapakKirp`); ölçü gelmeden eski en-dolu yerleşim. */
 function Kapak({ u, sinif = "ky-kapak", test = "kart-kapak", no }: { u: DizinUnite; sinif?: string; test?: string; no?: string }) {
   const [src, setSrc] = useState<string | null>(null);
+  const [oran, setOran] = useState<number | null>(null);
+  const [olcu, setOlcu] = useState<[number, number] | null>(null);
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     let canli = true;
-    if (u.kapak) void rafDosya(u.kapak.yol).then((x) => { if (canli) setSrc(x); }).catch(() => { /* yer tutucu kalır */ });
+    setSrc(null); setOran(null);
+    if (u.kapak) void rafDosya(u.kapak.yol).then((x) => {
+      if (!canli || !x) return;
+      const im = new Image();
+      im.onload = () => { if (canli && im.naturalWidth > 0) { setOran(im.naturalHeight / im.naturalWidth); setSrc(x); } };
+      im.onerror = () => { /* bozuk görüntü: yer tutucu kalır */ };
+      im.src = x;
+    }).catch(() => { /* yer tutucu kalır */ });
     return () => { canli = false; };
   }, [u.kapak?.yol]);
-  return <span class={`${sinif}${src ? " dolu" : ""}`} data-test={test} data-dolu={src ? "1" : "0"} aria-hidden="true"
-    style={src && u.kapak ? kapakStili(u.kapak.kutu, src) : undefined}>{!src && no && <span class="ku-kapak-yer"><Simge ad="kitap" boy={44} /></span>}</span>;
+  useEffect(() => {
+    const e = ref.current; if (!e) return;
+    const olc = () => { if (e.clientWidth > 0 && e.clientHeight > 0) setOlcu([e.clientWidth, e.clientHeight]); };
+    olc();
+    if (typeof ResizeObserver === "undefined") return;
+    const r = new ResizeObserver(olc); r.observe(e);
+    return () => r.disconnect();
+  }, []);
+  const stil = src && u.kapak ? (olcu && oran ? (() => { const k = kapakKirp(u.kapak!.kutu, olcu[0], olcu[1], oran);
+    return { backgroundImage: `url("${src}")`, backgroundSize: `${k.boyut}px auto`, backgroundPosition: `${k.x}px ${k.y}px` }; })() : kapakStili(u.kapak.kutu, src)) : undefined;
+  return <span ref={ref} class={`${sinif}${src ? " dolu" : ""}`} data-test={test} data-dolu={src ? "1" : "0"} aria-hidden="true"
+    style={stil}>{!src && no && <span class="ku-kapak-yer"><Simge ad="kitap" boy={44} /></span>}</span>;
 }
 
 /** Kartın ilerleme halkası (sürüyor): yüzde ortada */

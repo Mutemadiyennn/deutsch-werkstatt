@@ -169,6 +169,22 @@ export function yuzdeEki(n: number): string {
   return `%${y}'${ek}`;
 }
 
+/**
+ * Kapak kırpımı (K-12 md. 3–4): sayfa görüntüsünün kırpım kutusunu ([x, y, en, boy], sayfanın oranı) kutuya "örterek" yerleştirir.
+ * Kutu kırpımdan genişse en doldurulur ve kırpım dikeyde ortalanır; darsa boy doldurulur, yatayda ortalanır. Kırpımın dışı
+ * ancak kutunun oranı gerektirdiği kadar görünür (kırpım kesilmez, sayfanın alakasız yeri en az). `oran` sayfanın boy/en oranı.
+ */
+export function kapakKirp(kutu: readonly [number, number, number, number], kutuEn: number, kutuBoy: number, oran: number): { boyut: number; x: number; y: number } {
+  const [x, y, w, h] = kutu;
+  const kw = Math.max(0.01, w), kh = Math.max(0.01, h) * oran;      // kırpım, sayfa eni biriminde
+  const enDolu = kutuEn / kutuBoy >= kw / kh;
+  const boyut = enDolu ? kutuEn / kw : kutuBoy / kh;                // görüntünün piksel eni
+  const gorEn = kutuEn / boyut, gorBoy = kutuBoy / boyut;          // görünen alan, sayfa eni biriminde
+  const sol = Math.min(Math.max(0, x + (kw - gorEn) / 2), Math.max(0, 1 - gorEn));
+  const ust = Math.min(Math.max(0, y * oran + (kh - gorBoy) / 2), Math.max(0, oran - gorBoy));
+  return { boyut: Math.round(boyut * 10) / 10, x: -Math.round(sol * boyut * 10) / 10, y: -Math.round(ust * boyut * 10) / 10 };
+}
+
 /* ---------- İlerleme yedeği (md. 7) ---------- */
 /** Yedeğe giren `meta` anahtarları: kitap ilerlemesi ve kaldığı yer, var olan ilerleme (gün, ders, akış, puan). Kişisel bilgi,
  *  raf ayarı (parola), raf dosyaları ve önbellek girmez. */
