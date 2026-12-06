@@ -26,9 +26,10 @@ describe("baslikSigdir: başlık tek satır (K-13 md. 4)", () => {
 });
 
 describe("baslikSigdir: kısa baş bölünmez", () => {
-  it("tek harflik baş başlık olmaz; iki nokta da sınırdır", () => {
-    const r = baslikSigdir("A, B ve C'deki kişilere bak: Ne diyorlar sence?", "Tahminlerini yaz.", 300);
-    expect(r).toEqual({ baslik: "A, B ve C'deki kişilere bak.", devam: "Ne diyorlar sence? Tahminlerini yaz." });
+  it("tek harflik baş başlık olmaz; iki nokta sınır değildir", () => {
+    const m = "A, B ve C'deki kişilere bak: Ne diyorlar sence?";
+    expect(baslikSigdir(m, "Tahminlerini yaz.", 300)).toEqual({ baslik: m, devam: "Tahminlerini yaz." });
+    expect(baslikSigdir("Videoyu izle: mahalle evindeki kişiler ne yapıyor?", null, 250).devam).toBeNull();
     expect(baslikSigdir("A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P", null, 150).baslik).not.toBe("A.");
   });
 });

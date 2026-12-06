@@ -69,8 +69,9 @@ export function yonergeBoyut(metin: string, genislik: number, olcer: Olcer = met
 export function baslikSigdir(baslik: string, devam: string | null, genislik: number, olcer: Olcer = metinGenisligi): { baslik: string; devam: string | null } {
   if (yonergeBoyut(baslik, genislik, olcer).tekSatir) return { baslik, devam };
   const son = /[.!?]$/u.exec(baslik)?.[0] ?? ".";
-  // sınırlar: virgül, noktalı virgül, iki nokta; baş en az iki kelime ve 8 harf ("A, B ve C'deki…" "A." diye bölünmez)
-  const sinirlar = [...baslik.matchAll(/[,;:]\s+/gu)].map((m) => ({ i: m.index!, n: m[0].length })).reverse();
+  // sınırlar: virgül ve noktalı virgül; baş en az iki kelime ve 8 harf ("A, B ve C'deki…" "A." diye bölünmez). İki nokta sınır değil:
+  // "Videoyu izle: …" bölününce alt satır iki satıra uzuyor, 375×667'de video + kırpım + döküm olan konuşma adımında gövde eziliyordu
+  const sinirlar = [...baslik.matchAll(/[,;]\s+/gu)].map((m) => ({ i: m.index!, n: m[0].length })).reverse();
   for (const { i, n } of sinirlar) {
     const bas0 = baslik.slice(0, i);
     if (bas0.length < 8 || bas0.trim().split(/\s+/u).length < 2) continue;
