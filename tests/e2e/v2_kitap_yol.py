@@ -271,6 +271,9 @@ def akis(p):
     check(pg.get_attribute("[data-test=unite-bos]", "data-neden") == "cevrimdisi", "çevrimdışı ve inmemiş ünite: boş hâl 'Bu ünite cihazda yok'")
     olc(pg, "[data-test=unite-bos]", "ünite çevrimdışı boş", almanca=False)
     pg.evaluate("() => { location.hash = '#/kitap/A1/1'; }"); pg.wait_for_selector("[data-test=unite-ekrani]", timeout=30000)
+    # indirme durumu ünite açıldıktan sonra cihazdaki dosyalardan ölçülür: ölçüm beklenir (önceki ünitenin durumu ekranda kalmaz)
+    try: indirme_bekle(pg, ("hazir",), 10000)
+    except Exception: pass
     check(pg.get_attribute("[data-test=indirme]", "data-durum") == "hazir", "çevrimdışı: indirilen ünite açılır, 'Cihazda hazır'")
     ctx.set_offline(False); raf.kapali = False
     # yedek: dışa aktar → temizle → geri yükle

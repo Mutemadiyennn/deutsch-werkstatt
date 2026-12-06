@@ -228,6 +228,8 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
   const [puanlar, setPuanlar] = useState<Map<number, number>>(new Map());
   useEffect(() => {
     let canli = true;
+    // ünite değişince (aynı ekran, yeni adres) önceki ünitenin içeriği ve indirme durumu ekranda kalmaz
+    setY(null); setDosya(null); setHal(indirmeHali(seviye, unite)); setPuanlar(new Map());
     (async () => {
       if (seviye !== "A1" && seviye !== "A2") { setY({ durum: "yok", neden: "seviye", satir: null }); return; }
       const dz = await kitapDizini().catch(() => null);
@@ -242,14 +244,20 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
       const pm = new Map<number, number>();
       for (const g of p.gunler) { const k = await konumOku(gunKonumAnahtari(seviye, unite, g.gun)); if (k && k.puan > 0) pm.set(g.gun, k.puan); }
       if (canli) setPuanlar(pm);
-      setDosya(await uniteDosyaDurumu(p));
+      // geç biten ölçüm başka ünitenin ekranına yazılmaz (indirilmemiş ünitede "Cihazda hazır" görünüyordu)
+      const ds = await uniteDosyaDurumu(p);
+      if (canli) setDosya(ds);
     })().catch(() => { if (canli) setY({ durum: "yok", neden: "paket", satir: null }); });
     return () => { canli = false; };
   }, [seviye, unite]);
-  useEffect(() => indirmeDinle(() => {
-    const h = indirmeHali(seviye, unite); setHal(h);
-    if (h && h.durum !== "iniyor" && y?.durum === "hazir") void uniteDosyaDurumu(y.paket).then(setDosya);
-  }), [y]);
+  useEffect(() => {
+    let canli = true;
+    const birak = indirmeDinle(() => {
+      const h = indirmeHali(seviye, unite); setHal(h);
+      if (h && h.durum !== "iniyor" && y?.durum === "hazir") void uniteDosyaDurumu(y.paket).then((ds) => { if (canli) setDosya(ds); });
+    });
+    return () => { canli = false; birak(); };
+  }, [y, seviye, unite]);
   const geri = <a class="kt-ikon ku-geri" href="#/yol" aria-label="Yol'a dön" data-test="unite-geri"><Simge ad="geri" boy={24} /></a>;
   if (!y) return <div class="ds ku" data-test="unite-yukleniyor" aria-busy="true"><header class="ku-bas">{geri}</header><div class="ku-kahraman"><span class="skeleton ky-isk-satir" /><span class="skeleton ky-isk-baslik" /></div><ol class="ku-gunler">{[0, 1, 2, 3, 4, 5, 6].map((i) => <li key={i} class="ku-gun iskelet"><span class="skeleton ky-isk-satir" /></li>)}</ol></div>;
   if (y.durum === "yok") {
