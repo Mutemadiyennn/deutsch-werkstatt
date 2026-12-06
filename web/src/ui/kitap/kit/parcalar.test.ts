@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { VNode } from "preact";
-import { AnaEylem, Cip, IsaretKelime, Karo, PuanHapi, SayiKutusu, SeriRozeti, UstSira, Yuva } from "./parcalar.tsx";
+import { AnaEylem, Cip, IsaretKelime, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, SeriRozeti, UstSira, Yuva } from "./parcalar.tsx";
 
 type V = VNode<Record<string, unknown>>;
 const cocuklar = (v: V): V[] => { const c = v.props.children; return (Array.isArray(c) ? c.flat(9) : [c]).filter((x): x is V => !!x && typeof x === "object"); };
@@ -89,5 +89,44 @@ describe("kit parçaları durumlarını çizer", () => {
     expect(v.props).toMatchObject({ "aria-pressed": true, "data-kelime": "gehe", disabled: false });
     const e = IsaretKelime({ metin: "trinken", durum: "eksik", kapali: true }) as V;
     expect(e.props).toMatchObject({ "aria-pressed": false, disabled: true });
+  });
+  it("Secenek: Almanca lang=de, Türkçe karşılık lang=tr; seçili, doğru (tikli), yanlış; kontrolden sonra kapalı; kanca `opt` ve data-* geçer", () => {
+    const f = vi.fn();
+    const v = Secenek({ metin: "möchte", veri: { "data-secenek": "möchte" }, onClick: f }) as V;
+    expect(v.type).toBe("button");
+    expect(sinif(v)).toContain("kit-secenek");
+    expect(sinif(v)).toContain("opt");
+    expect(v.props).toMatchObject({ lang: "de", disabled: false, "data-secenek": "möchte" });
+    (v.props.onClick as () => void)();
+    expect(f).toHaveBeenCalledOnce();
+    expect(Secenek({ metin: "Arzt", de: false }).props.lang).toBe("tr");
+    const s = Secenek({ metin: "möchte", durum: "secili", basili: true }) as V;
+    expect(sinif(s)).toContain("secili");
+    expect(s.props["aria-pressed"]).toBe(true);
+    const d = Secenek({ metin: "möchte", durum: "dogru", kapali: true }) as V;
+    expect(sinif(d)).toContain("dogru");
+    expect(d.props.disabled).toBe(true);
+    expect(hepsi(d, (x) => x.props.ad === "tik")).toHaveLength(1);
+    expect(sinif(Secenek({ metin: "mag", durum: "yanlis", kapali: true }) as V)).toContain("yanlis");
+    const k = Secenek({ metin: "mag", kapali: true }) as V;
+    expect(sinif(k)).toMatch(/normal kapali/);
+    expect(sinif(Secenek({ metin: "mag", salla: true, yeni: true }) as V)).toMatch(/yeni salla/);
+  });
+  it("Secenekler: grup rolü ve adı; ızgara, sık ve kanca sınıfı", () => {
+    const v = Secenekler({ children: null, izgara: true, sik: true, etiket: "Türkçe karşılıklar", kanca: "kt-esle-sag-kume", test: "basamak-sec" }) as V;
+    expect(v.props).toMatchObject({ role: "group", "aria-label": "Türkçe karşılıklar", "data-sik": "1", "data-test": "basamak-sec" });
+    expect(sinif(v)).toContain("izgara");
+    expect(sinif(v)).toContain("sik");
+    expect(sinif(v)).toContain("kt-esle-sag-kume");
+    expect((Secenekler({ children: null }) as V).props["data-sik"]).toBeUndefined();
+  });
+  it("Cip: eşleştirmede Türkçe ek, kapalı (çözüldü) ve data-*; Karo kanca sınıfı", () => {
+    const c = Cip({ metin: "der Arzt", de: true, tur: "dogru", ek: "doktor", kapali: true, kanca: "kt-cift", veri: { "data-sol": 2 }, onClick: () => {} }) as V;
+    expect(c.type).toBe("button");
+    expect(c.props).toMatchObject({ disabled: true, "data-sol": 2 });
+    expect(sinif(c)).toContain("kt-cift");
+    expect(hepsi(c, (x) => sinif(x) === "kit-cip-ek")[0]!.props.lang).toBe("tr");
+    expect(sinif(Karo({ metin: "heute", kanca: "kt-tas" }) as V)).toContain("kt-tas");
+    expect(sinif(Karo({ metin: "heute", durum: "soluk", kanca: "kt-tas" }) as V)).toContain("kt-tas");
   });
 });

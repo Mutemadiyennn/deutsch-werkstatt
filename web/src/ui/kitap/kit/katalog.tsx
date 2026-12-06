@@ -7,7 +7,7 @@ import type { ComponentChildren } from "preact";
 import { AlmancaMetin } from "./AlmancaMetin.tsx";
 import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
-import { AnaEylem, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
+import { AnaEylem, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
 type BolumT = (p: { id: string; baslik: string; children: ComponentChildren }) => preact.JSX.Element;
@@ -44,6 +44,17 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-cip" ad="Çipler: nötr, doğru, seçili, soluk" genis><div class="kit-katalog-sira"><Cip metin="Geht es auch früher?" de /><Cip metin="die Uhr" tur="dogru" de /><Cip metin="möchte" tur="secili" de onClick={bos} /><Cip metin="magst" tur="soluk" de /></div></Ornek>
       <Ornek id="kit-karo" ad="Karolar: normal, seçili, soluk, eğik" genis><div class="kit-katalog-sira">{["N", "O", "M"].map((h, i) => <Karo key={h} metin={h} egim={[-3, 2, -1][i]} onClick={bos} />)}<Karo metin="A" durum="secili" onClick={bos} /><Karo metin="I" durum="soluk" /></div></Ornek>
       <Ornek id="kit-yuva" ad="Yuvalar: dolu, aktif, boş, doğru, yanlış" genis><div class="kit-katalog-sira"><Yuva metin="T" /><Yuva durum="aktif" /><Yuva /><Yuva metin="E" durum="dogru" /><Yuva metin="R" durum="yanlis" /></div></Ornek>
+      <Ornek id="kit-secenek" ad="Seçenekler: normal, seçili, doğru, yanlış, kapalı" genis><Secenekler>
+        <Secenek metin="Ich möchte einen Kaffee." onClick={bos} /><Secenek metin="Ich mag einen Kaffee." durum="secili" basili onClick={bos} />
+        <Secenek metin="Ich hätte gern einen Kaffee." durum="dogru" kapali /><Secenek metin="Ich habe einen Kaffee." durum="yanlis" kapali /><Secenek metin="Ich bin einen Kaffee." kapali />
+      </Secenekler></Ornek>
+      <Ornek id="kit-secenek-izgara" ad="Seçenekler: kısa, iki sütun; sık ızgara (eşleştirme)" genis><div class="kit-katalog-sutun">
+        <Secenekler izgara>{["bin", "bist", "ist", "sind"].map((x, i) => <Secenek key={x} metin={x} durum={i === 1 ? "secili" : "normal"} onClick={bos} />)}</Secenekler>
+        <Secenekler izgara sik etiket="Türkçe karşılıklar">{["doktor", "eczane", "reçete", "randevu", "ağrı", "ateş", "öksürük", "hasta", "sigorta"].map((x, i) => <Secenek key={x} metin={x} de={false} durum={i < 2 ? "dogru" : "normal"} kapali={i < 2} onClick={bos} />)}</Secenekler>
+      </div></Ornek>
+      <Ornek id="kit-cip-esle" ad="Eşleştirme çipleri: çözüldü (Türkçesiyle), sıradaki, bekleyen" genis><div class="kit-katalog-sira">
+        <Cip metin="der Arzt" de tur="dogru" ek="doktor" kapali onClick={bos} /><Cip metin="die Apotheke" de tur="secili" onClick={bos} /><Cip metin="das Rezept" de onClick={bos} />
+      </div></Ornek>
       <Ornek id="kit-puan" ad="Puan hapı: küçük, büyük" genis><div class="kit-katalog-sira"><PuanHapi puan={15} /><PuanHapi puan={250} buyuk /></div></Ornek>
       <Ornek id="kit-sayi" ad="Sayı kutuları" genis><div class="kit-katalog-uc"><SayiKutusu deger="%92" etiket="ilk denemede" renk="wiese" /><SayiKutusu deger={38} etiket="yeni kelime" renk="himmel" /><SayiKutusu deger="14 dk" etiket="konuştun" renk="kehribar" /></div></Ornek>
     </Bolum>

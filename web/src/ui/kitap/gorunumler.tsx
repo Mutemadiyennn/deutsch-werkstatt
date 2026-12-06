@@ -14,6 +14,7 @@ import { kartMaddeleri } from "../../core/kitapGorunum.ts";
 import { alintilar } from "../../core/kitapOyna.ts";
 import { Brezi, Simge } from "../tasarim/index.ts";
 import { Yuz, type Rol } from "./kit/sahne.tsx";
+import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 
 /** konuşmacının sırası rengini verir (ilk konuşan "karşı", ikinci "partner", sonrakiler "anlatıcı"); aynı kişi hep aynı renkte */
 export function konusanRolu(kimler: readonly (string | null | undefined)[]): (kim?: string | null) => Rol {
@@ -65,7 +66,7 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
           <span class="kt-g-yuz"><Yuz kim={s.kim} rol={rol(s.kim)} boy={44} ad={s.kim ?? "Konuşan"} konusuyor={simdi} /></span>
           <div class="kt-g-balon-kol">
             {s.kim && <p class="kt-g-ad">{s.kim}</p>}
-            <div class="kt-g-balon-ic">{simdi ? children : <p lang="de" class="kt-g-satir-de">{s.de}</p>}</div>
+            <div class="kt-g-balon-ic">{simdi ? children : <AlmancaMetin metin={s.de} baglam="liste" sinif="kt-g-satir-de" />}</div>
           </div>
         </div>;
       })}
@@ -97,7 +98,7 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
             ? (simdi && !kilit ? <span role="cell" class="kt-g-thucre simdi" style={{ gridColumn: `span ${sutunlar!.length}` }}>{children}</span>
               : sutunlar!.map((_, k) => <span key={k} role="cell" class={`kt-g-thucre${i < simdiki || (simdi && kilit) ? (s.sutun?.includes(k) ? " isaret" : "") : ""}`}>
                 {(i < simdiki || (simdi && kilit)) && s.sutun?.includes(k) && <Simge ad="tik" boy={18} />}</span>))
-            : <span role="cell" class={`kt-g-thucre${simdi ? " simdi" : ""}`} lang="de">{simdi ? children : i < simdiki ? s.de : s.bos}</span>}
+            : <span role="cell" class={`kt-g-thucre${simdi ? " simdi" : ""}`}>{simdi ? children : <AlmancaMetin metin={i < simdiki ? s.de : s.bos} baglam="liste" />}</span>}
         </div>;
       })}
     </div>;
@@ -107,7 +108,7 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
       const simdi = i === simdiki;
       return <li key={s.no} class={`kt-g-madde ${durum(i)}`} data-simdi={simdi ? "1" : undefined} data-durum={durum(i)}>
         <span class="kt-g-no" aria-hidden="true">{i < simdiki ? <Simge ad="tik" boy={16} /> : s.no}</span>
-        {simdi ? <div class="kt-g-madde-ic">{children}</div> : <span lang="de" class="kt-g-madde-de">{i < simdiki ? s.de : s.bos}</span>}
+        {simdi ? <div class="kt-g-madde-ic">{children}</div> : <AlmancaMetin metin={i < simdiki ? s.de : s.bos} baglam="liste" sinif="kt-g-madde-de" />}
       </li>;
     })}
   </ol>;
@@ -123,7 +124,7 @@ export function BilgiKarti({ metin, dinle }: { metin?: string; dinle: (de: strin
   return <div class="kt-g kt-g-kart" data-test="gorunum-kart">
     <div class="kt-bilgi-kart">
       <div class="kt-bilgi-bas"><Brezi poz="isaretEden" boy={44} /><p class="kt-bilgi-baslik">Kural</p></div>
-      {ornek.map((a) => <div key={a} class="kt-satir kt-bilgi-ornek"><p class="kt-de grow" lang="de">{a}</p>{dinle(a)}</div>)}
+      {ornek.map((a) => <div key={a} class="kt-satir kt-bilgi-ornek"><div class="grow"><AlmancaMetin metin={a} baglam="balon" /></div>{dinle(a)}</div>)}
       {madde.length > 0 && <ul class="kt-bilgi-maddeler">{madde.map((m) => <li key={m}>{m}</li>)}</ul>}
     </div>
   </div>;
@@ -134,7 +135,7 @@ export function BilgiMetni({ metin, dinle }: { metin?: string; dinle: (de: strin
   const ornek = alintilar(metin);
   return <div class="kt-g kt-g-metin" data-test="gorunum-metin">
     <div class="kt-kagit">
-      {ornek.map((a) => <div key={a} class="kt-satir"><p class="kt-de grow" lang="de">{a}</p>{dinle(a)}</div>)}
+      {ornek.map((a) => <div key={a} class="kt-satir"><div class="grow"><AlmancaMetin metin={a} baglam="balon" /></div>{dinle(a)}</div>)}
       {alintisiz(metin) && <p class="kt-kagit-metin">{alintisiz(metin)}</p>}
     </div>
   </div>;

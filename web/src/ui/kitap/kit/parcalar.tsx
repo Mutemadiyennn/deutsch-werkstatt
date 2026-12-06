@@ -113,20 +113,27 @@ export function IkincilDugme({ metin, simge, onClick, basili, test, kucuk = fals
 
 /* ---------- Çip, karo, yuva (kabartmalı) ---------- */
 export type CipTur = "notr" | "dogru" | "secili" | "soluk";
-export function Cip({ metin, tur = "notr", simge, onClick, de = false, test }: { metin: string; tur?: CipTur; simge?: SimgeAd; onClick?: () => void; de?: boolean; test?: string }) {
-  const ic = <>{(simge ?? (tur === "dogru" ? "tik" : undefined)) && <Simge ad={(simge ?? "tik") as SimgeAd} boy={14} />}<span lang={de ? "de" : undefined}>{metin}</span></>;
+/** `ek`: çipin sonunda soluk ek yazı (eşleştirmede bulunan Türkçe karşılık); `kapali`: dokunulmaz (çözüldü ya da eşi yok); `kanca`: test sınıfı */
+export function Cip({ metin, tur = "notr", simge, onClick, de = false, test, ek, kapali = false, veri, kanca = "" }: { metin: string; tur?: CipTur; simge?: SimgeAd; onClick?: () => void; de?: boolean; test?: string;
+  ek?: string | null; kapali?: boolean; veri?: Veri; kanca?: string }) {
+  const ic = <>{(simge ?? (tur === "dogru" ? "tik" : undefined)) && <Simge ad={(simge ?? "tik") as SimgeAd} boy={14} />}<span lang={de ? "de" : undefined}>{metin}</span>
+    {ek && <span class="kit-cip-ek" lang="tr">{ek}</span>}</>;
+  const sinif = `kit kit-cip ${tur}${kanca ? ` ${kanca}` : ""}`;
   return onClick
-    ? <button type="button" class={`kit kit-cip ${tur}`} data-test={test} aria-pressed={tur === "secili"} onClick={onClick}>{ic}</button>
-    : <span class={`kit kit-cip ${tur}`} data-test={test}>{ic}</span>;
+    ? <button type="button" class={sinif} data-test={test} aria-pressed={tur === "secili"} disabled={kapali} {...veri} onClick={onClick}>{ic}</button>
+    : <span class={sinif} data-test={test} {...veri}>{ic}</span>;
 }
 export type KaroDurum = "normal" | "secili" | "soluk" | "yerlesti";
 /** Harf ya da kelime karosu. `soluk`: seçilip yerine kesik çizgili boşluk kalmış (dokunulmaz). `egim` derece (oyun tahtası). */
 /** `veri`: ekranın kancaları (`data-*`; e2e ve tabaka testleri), parçanın görünüşünü değiştirmez */
 export type Veri = Record<`data-${string}`, string | number | undefined>;
-export function Karo({ metin, durum = "normal", egim = 0, onClick, test, buyuk = false, veri }: { metin: string; durum?: KaroDurum; egim?: number; onClick?: () => void; test?: string; buyuk?: boolean; veri?: Veri }) {
+export function Karo({ metin, durum = "normal", egim = 0, onClick, test, buyuk = false, kelime = false, veri, kanca = "" }: { metin: string; durum?: KaroDurum; egim?: number; onClick?: () => void; test?: string; buyuk?: boolean;
+  /** kelime karosu (boşluğa giden kelime havuzu): 52 px, 21 px yazı; üç kelime tek sırada kalır */ kelime?: boolean; veri?: Veri;
+  /** ekranın test sınıfı (ör. `kt-tas`); stil taşımaz */ kanca?: string }) {
+  const k = `${kelime ? " kelime" : ""}${kanca ? ` ${kanca}` : ""}`;
   /* seçilip yerine kesik boşluk kalmış karo düğme değildir (dokunulmaz, okunmaz); ölçüsünü gizli yazı tutar */
-  if (durum === "soluk") return <span class={`kit kit-karo soluk${buyuk ? " buyuk" : ""}`} data-test={test} aria-hidden="true"><span class="kit-gizli">{metin}</span></span>;
-  return <button type="button" class={`kit kit-karo ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-pressed={durum === "secili"} {...veri}
+  if (durum === "soluk") return <span class={`kit kit-karo soluk${buyuk ? " buyuk" : ""}${k}`} data-test={test} aria-hidden="true"><span class="kit-gizli">{metin}</span></span>;
+  return <button type="button" class={`kit kit-karo ${durum}${buyuk ? " buyuk" : ""}${k}`} lang="de" data-test={test} aria-pressed={durum === "secili"} {...veri}
     style={egim ? { transform: `rotate(${egim}deg)` } : undefined} onClick={() => onClick?.()}>{metin}</button>;
 }
 export type YuvaDurum = "bos" | "aktif" | "dolu" | "dogru" | "yanlis";
@@ -142,6 +149,25 @@ export function IsaretKelime({ metin, durum = "normal", kapali = false, onClick,
   onClick?: () => void; kanca?: string; veri?: Veri }) {
   return <button type="button" class={`kit kit-isaret ${durum}${kanca ? ` ${kanca}` : ""}`} aria-pressed={durum === "secili" || durum === "dogru" || durum === "yanlis"}
     disabled={kapali} {...veri} onClick={() => onClick?.()}>{metin}</button>;
+}
+
+/* ---------- Seçenek (seç, boşluk seçimi, eşleştirmenin karşılıkları): kabartmalı kart düğme ---------- */
+/** Seçenek durumu. `secili`: çoklu seçimde işaretli (mavi); kontrolden sonra `dogru` (yeşil dolu, tik) ya da `yanlis` (sıcak zemin,
+ *  üstü çizili); `kapali` + `normal`: kontrol sonrası seçilmemiş, soluk. `yeni` doğru eşleşme anı (kısa kabarma), `salla` yanlış dokunuş. */
+export type SecenekDurum = "normal" | "secili" | "dogru" | "yanlis";
+export function Secenek({ metin, durum = "normal", de = true, kapali = false, yeni = false, salla = false, basili, onClick, veri }: {
+  metin: string; durum?: SecenekDurum; de?: boolean; kapali?: boolean; yeni?: boolean; salla?: boolean;
+  /** çoklu seçimde basılı mı (ekran okuyucu) */ basili?: boolean; onClick?: () => void; veri?: Veri }) {
+  /* `opt`: ekranların ve testlerin kancası (seçenek); görünüş yalnız `kit-secenek` */
+  return <button type="button" class={`kit kit-secenek opt ${durum}${kapali ? " kapali" : ""}${yeni ? " yeni" : ""}${salla ? " salla" : ""}`} lang={de ? "de" : "tr"}
+    aria-pressed={basili} disabled={kapali} {...veri} onClick={() => onClick?.()}>
+    {durum === "dogru" && <Simge ad="tik" boy={18} />}<span>{metin}</span></button>;
+}
+/** Seçenek kümesi: kısa seçenekler iki sütun (`izgara`), dokuz ve fazlası sık ızgara (`sik`; ekran kaydırmasız kalır) */
+export function Secenekler({ children, izgara = false, sik = false, buyuk = false, etiket = "Seçenekler", test, kanca = "" }: { children: ComponentChildren;
+  izgara?: boolean; sik?: boolean; buyuk?: boolean; etiket?: string; test?: string; /** ekranın düzen kancası */ kanca?: string }) {
+  return <div class={`kit kit-secenekler kt-secenek${izgara ? " izgara" : ""}${sik ? " sik" : ""}${buyuk ? " buyuk" : ""}${kanca ? ` ${kanca}` : ""}`} role="group" aria-label={etiket}
+    data-test={test} data-sik={sik ? "1" : undefined}>{children}</div>;
 }
 
 /* ---------- Puan hapı ve sayı kutusu ---------- */

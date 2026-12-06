@@ -128,7 +128,7 @@ export function SonucCekmecesi({ tur, baslik, alt, puan, seri, dogrusu, onNeden,
   return (
     <section class={`kit kit-cekmece ${tur}`} data-test="geri-bildirim" data-tur={tur} role="status" aria-live="polite">
       {/* HEDEF kural 4: Brezi yalnız doğru anında, çekmecenin kenarında sevinir; yanlışta içeriğin üstüne binmez */}
-      {brezi && tur === "dogru" && <span class="kit-cekmece-brezi"><Brezi poz="sevinen" boy={84} /></span>}
+      {brezi && tur === "dogru" && <span class="kit-cekmece-brezi"><Brezi poz="sevinen" boy={72} /></span>}
       <div class="kit-cekmece-bas">
         <span class="kit-cekmece-rozet" aria-hidden="true"><Simge ad={tur === "dogru" ? "tik" : tur === "yanlis" ? "kapat" : "ampul"} boy={28} /></span>
         <div class="kit-cekmece-yazi"><p class="kit-cekmece-baslik">{baslik}</p>{alt && <p class="kit-cekmece-alt">{alt}</p>}</div>
@@ -156,8 +156,9 @@ const MIK_YAZI: Record<MikHal, [string, string]> = {
   isliyor: ["Anlamaya çalışıyorum", "İşleniyor"],
   izinYok: ["Mikrofon izni yok; yazarak cevap ver", "Mikrofon kapalı"],
 };
-export function Mikrofon({ hal = "hazir", onBas }: { hal?: MikHal; onBas: () => void }) {
-  const [yazi, aria] = MIK_YAZI[hal];
+export function Mikrofon({ hal = "hazir", onBas, yazi: ozel }: { hal?: MikHal; onBas: () => void; /** ekranın görevine göre alt yazı */ yazi?: string }) {
+  const [yazi0, aria] = MIK_YAZI[hal];
+  const yazi = ozel ?? yazi0;
   const pasif = hal === "isliyor" || hal === "izinYok";
   return (
     <div class={`kit kit-mik-alan ${hal}`} data-test="mikrofon" data-durum={hal}>

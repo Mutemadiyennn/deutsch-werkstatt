@@ -238,6 +238,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_yaz.py --out /tmp/shots/kitap-yaz --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: 'Bu adımda hata var' bildirimi (kayıt, yedek, Ben sayacı)"
         run: cd tests/e2e && python v2_kitap_hata.py
+      - name: "Kitap dersi: tekrarla adımının tanımalı mikrofonu (izin açıklaması, dinliyor, izin reddi, ses gelmedi), üç boy, açık + koyu"
+        run: cd tests/e2e && python v2_kitap_mik.py --out /tmp/shots/kitap-mik --browser "${E2E_BROWSER:-webkit}"
       - name: Görsel regresyon (açık + koyu)
         run: cd tests/e2e && python visual.py --out /tmp/visual --baseline "visual-baseline/${{ matrix.device }}"
       - uses: actions/upload-artifact@v4
