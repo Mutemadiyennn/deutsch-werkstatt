@@ -22,7 +22,7 @@ export function neurons(model: string, inTok: number, outTok: number): number {
 }
 
 /** Tek çağrı: sistem + kullanıcı iletisi, JSON çıktı. Şema desteklenmezse bir kez şemasız dener. Döner: metin */
-export async function generateWA(env: Env, model: string, system: string, user: string, timeoutMs: number, schema?: object): Promise<string> {
+export async function generateWA(env: Env, model: string, system: string, user: string, timeoutMs: number, schema?: object, sec: { olc?: (k: { istek: number; girdi: number; cikti: number; dusunme: number }) => void } = {}): Promise<string> {
   if (!env.AI) throw new HttpError("not_configured", "AI binding");
   const u = await neuronUsage(env);
   // KV oku-yaz atomik değil: eşzamanlı çağrılar sayacı geride bırakabilir; tavanın %10'u pay olarak ayrılır
@@ -60,6 +60,7 @@ export async function generateWA(env: Env, model: string, system: string, user: 
   const inTok = r.usage?.prompt_tokens ?? Math.ceil((system.length + user.length) / 4);
   const outTok = r.usage?.completion_tokens ?? Math.ceil(text.length / 4);
   await env.QUOTA.put(nKey(u.day), String(u.used + neurons(model, inTok, outTok)), { expirationTtl: 3 * 86400 });
+  sec.olc?.({ istek: 1, girdi: inTok, cikti: outTok, dusunme: 0 }); // K-6a sayacı
   if (!text) throw new HttpError("bad_output", "empty");
   return text;
 }

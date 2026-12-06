@@ -6,16 +6,38 @@
  * (`dilYedegi`, @dw/shared) ya da yedek yoksa bad_output (istemci yapay zekâsız yola düşer).
  */
 import { z } from "zod";
-import { AiTasks, dilBozuk, dilYedegi, type AiTaskName } from "@dw/shared";
+import { AiTasks, birTaneDahaDenetle, dilBozuk, dilYedegi, type AiTaskName, type KapaliMadde } from "@dw/shared";
 import { HttpError } from "../http.ts";
 import type { Env } from "../env.ts";
-import { generateJSON, models } from "./gemini.ts";
+import { generateJSON, models, type CagriKullanimi } from "./gemini.ts";
 import { WA, generateWA, kisalt } from "./workersai.ts";
+import { sayacYaz } from "./sayac.ts";
 
 interface Template { system: (v: any) => string; user: (v: any) => string; version: string }
 const J = (x: unknown) => JSON.stringify(x);
 /** PM-112 A.1: Türkçe alan kuralı her istemde aynı cümle */
 const TR_KURAL = "SPRACHE (Pflicht): Jedes Feld, dessen Name auf _tr endet, ist auf TÜRKISCH (Türkçe) – nie Deutsch, nie Englisch. Deutsche Wörter darin nur in Anführungszeichen.";
+
+export const OGRETMEN_SISTEM = [
+  "Du bist eine geduldige Deutschlehrerin. Eine türkischsprachige Lernende (Niveau A2) macht eine Übung und fragt auf Türkisch.",
+  "Beantworte genau ihre Frage zu dieser Übung: einfach, konkret, ohne Fachwörter, in der Du-Form (\"sen\"). Kein Englisch. Erfinde keine Regeln.",
+  "Ist ihre Antwort falsch, sag kurz warum.",
+  "cevap_tr: Türkisch, höchstens 60 Wörter. ornek_de: EIN kurzer deutscher Beispielsatz (A2). ornek_tr: seine Übersetzung.",
+  'Antworte nur als JSON {"cevap_tr": string, "ornek_de": string, "ornek_tr": string}.',
+  TR_KURAL
+].join("\n");
+/** Durum kartı: adımın yönergesi, cümle, doğru cevap, öğrencinin cevabı (aynı adımda her soru için aynı baytlar) */
+export const ogretmenKarti = (v: any) =>
+  `Übung (Türkisch): ${J(v.yonerge_tr)}\nSatz: ${J(v.cumle_de)}\nRichtig: ${J(v.dogru)}\nAntwort der Lernenden: ${v.ogrenci_cevap ? J(v.ogrenci_cevap) : "(keine)"}\n`;
+export const BIR_TANE_SISTEM = [
+  "Du schreibst EINE neue Übungsaufgabe für eine türkischsprachige Deutschlernende (A2), im selben Format (tur) wie die Vorlage.",
+  "Nur Wörter aus der Wortliste (gebeugte Formen erlaubt) und häufige Funktionswörter (Artikel, Pronomen, Präpositionen, Konjunktionen, sein/haben, Modalverben). Keine Namen. Dieselbe Struktur üben; nicht derselbe Satz wie die Vorlage.",
+  "bosluk: once + Lücke + sonra; kabul = die EINE richtige Lösung (nur Schreibvarianten).",
+  "sec: soru_de = Satz oder Frage, secenekler = 2–4 verschiedene Optionen, dogru = [Index der EINEN richtigen Option].",
+  "tr: türkische Übersetzung des ganzen Satzes.",
+  'Antworte nur als JSON {"tur": "bosluk"|"sec", "once"?: string, "sonra"?: string, "kabul"?: [string], "soru_de"?: string, "secenekler"?: [string], "dogru"?: [number], "tr": string}.',
+  TR_KURAL
+].join("\n");
 
 export const TEMPLATES: Record<AiTaskName, Template> = {
   equiv_check: {
@@ -118,14 +140,31 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
       TR_KURAL
     ].join("\n"),
     user: (v) => `Situation: ${v.scene_tr}\nZiele: ${J(v.goals)}\nGespräch:\n${(v.transcript as { r: string; de: string }[]).map((h) => `${h.r === "partner" ? "FIGUR" : "LERNENDE"}: ${h.de}`).join("\n")}`
+  },
+  /*
+   * K-6a: iki yeni görevde sistem yönergesi SABİT (değişken yok) ve kullanıcı iletisi durum kartıyla başlar; değişen kısım
+   * (öğrencinin sorusu, ret notu) sonda (kural 4: örtük önbellek önek eşleşmesiyle çalışır). Şablonda kitap cümlesi yok.
+   */
+  ogretmene_sor: {
+    version: "ogretmene_sor.v1",
+    system: () => OGRETMEN_SISTEM,
+    user: (v) => `${ogretmenKarti(v)}Frage der Lernenden (Türkisch): ${J(v.soru_tr)}`
+  },
+  bir_tane_daha: {
+    version: "bir_tane_daha.v1",
+    system: () => BIR_TANE_SISTEM,
+    user: (v) => `Wortliste: ${(v.kelimeler as string[]).join(", ")}\nStruktur: ${v.yapi}\nVorlage: ${J(v.madde)}`
   }
 };
 
 /** Toplam zaman bütçesi: quick ≤ 12 sn (8 + 4), default ≤ 30 sn (20 + 10) */
 const BUDGET = { quick: [8000, 4000], default: [20000, 10000] } as const; // quick: p95 ≤ 8 sn hedefi; default (rol oyunu, rapor): kalite, toplam ≤45 sn içinde
 
+/** Modelden istenen çıktının şeması: görevde `model_output` varsa o (K-6a `bir_tane_daha`), yoksa uç sözleşmesi */
+export const modelSema = (name: AiTaskName): z.ZodType => ((AiTasks[name] as { model_output?: z.ZodType }).model_output ?? AiTasks[name].output) as z.ZodType;
+
 export function schemaOf(name: AiTaskName): object {
-  try { const j = z.toJSONSchema(AiTasks[name].output) as Record<string, unknown>; delete j.$schema; return j; } catch { return {}; }
+  try { const j = z.toJSONSchema(modelSema(name)) as Record<string, unknown>; delete j.$schema; return j; } catch { return {}; }
 }
 
 /**
@@ -145,7 +184,16 @@ function kararKoru(name: AiTaskName, ilk: any, yeni: any): unknown {
   return yeni;
 }
 
-export async function runTask(env: Env, taskName: string, vars: unknown): Promise<GorevCiktisi> {
+/** K-6a kural 1: iki yeni görevde aynı girdi ikinci kez sağlayıcıya gitmez (yalıtım belleği; istemcide ayrıca `aicache`) */
+const ONBELLEKLI: readonly AiTaskName[] = ["ogretmene_sor", "bir_tane_daha"];
+const ONBELLEK_EN_COK = 200, ONBELLEK_MS = 24 * 3600 * 1000;
+const onbellek = new Map<string, { at: number; sonuc: GorevCiktisi }>();
+export function onbellekSifirlaTestIcin() { onbellek.clear(); }
+/** K-6a kural 3: düşünme en düşükte (yalnız yeni görevler; eski görevlerin istekleri değişmedi) */
+const DUSUNMESIZ: readonly AiTaskName[] = ["ogretmene_sor", "bir_tane_daha"];
+
+/** `secenek.sayac`: kullanım sayaca yazılsın mı (yalnız öğrenci ucu /v1/ai/run; öz-sınama ve ölçüm KV'ye yazmaz, PM-087 A) */
+export async function runTask(env: Env, taskName: string, vars: unknown, secenek: { sayac?: boolean } = {}): Promise<GorevCiktisi> {
   if (!(taskName in AiTasks)) throw new HttpError("invalid_request", "unknown task");
   const name = taskName as AiTaskName;
   const spec = AiTasks[name];
@@ -162,24 +210,48 @@ export async function runTask(env: Env, taskName: string, vars: unknown): Promis
     const m = await models(env);
     order = spec.tier === "quick" ? m.quick : m.full; gen = generateJSON;
   } else throw new HttpError("not_configured", "ai_disabled");
+  const anahtar = ONBELLEKLI.includes(name) ? `${name}:${J(parsed.data)}` : null;
+  const bellekte = anahtar ? onbellek.get(anahtar) : undefined;
+  if (bellekte && Date.now() - bellekte.at < ONBELLEK_MS) return bellekte.sonuc;
+  // kural 8: bu görev çağrısının bütün sağlayıcı istekleri toplanır, sonda tek sayaç yazması
+  const toplam: CagriKullanimi = { istek: 0, girdi: 0, cikti: 0, dusunme: 0 };
+  const sec = { dusunme: DUSUNMESIZ.includes(name), olc: (k: CagriKullanimi) => { toplam.istek += k.istek; toplam.girdi += k.girdi; toplam.cikti += k.cikti; toplam.dusunme += k.dusunme; } };
+  const uretici = gen;
+  gen = (e, m, s, u, t, sc) => uretici(e, m, s, u, t, sc, sec);
+  try {
+    const sonuc = name === "bir_tane_daha" ? await birTaneDaha(parsed.data as any, (ek) => uret(env, name, saglayici, order, gen, ek, parsed.data)) : await uret(env, name, saglayici, order, gen, "", parsed.data);
+    if (anahtar && !(sonuc.output as { yok?: boolean }).yok) {
+      if (onbellek.size >= ONBELLEK_EN_COK) onbellek.delete(onbellek.keys().next().value!);
+      onbellek.set(anahtar, { at: Date.now(), sonuc });
+    }
+    return sonuc;
+  } finally {
+    if (secenek.sayac && toplam.istek) await sayacYaz(env, name, toplam);
+  }
+}
+
+/** Tek görev üretimi: model sırası, onarım, dil güvencesi. `ek` kullanıcı iletisinin SONUNA eklenir (önek değişmez) */
+async function uret(env: Env, name: AiTaskName, saglayici: string, order: string[], gen: typeof generateJSON, ek: string, data: unknown): Promise<GorevCiktisi> {
+  const spec = AiTasks[name];
   const tpl = TEMPLATES[name];
   const budget = BUDGET[spec.tier];
   const schema = schemaOf(name);
-  const sys = tpl.system(parsed.data), usr = tpl.user(parsed.data);
+  const sema = modelSema(name);
+  const sys = tpl.system(data), usr = tpl.user(data) + ek;
   let last: HttpError = new HttpError("upstream_busy");
   for (let i = 0; i < Math.min(2, order.length); i++) {
     const model = order[i]!;
     const t0 = Date.now();
     try {
       const text = await gen(env, model, sys, usr, budget[i]!, schema);
-      const ok = spec.output.safeParse(safeJson(text));
-      if (ok.success) return await dilGuvencesi(name, kisa(name, ok.data), model, () => budget[i]! - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), spec.output);
+      const ok = sema.safeParse(safeJson(text));
+      if (ok.success) return await dilGuvencesi(name, kisa(name, ok.data), model, () => budget[i]! - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), sema);
       // bir kez onarım denemesi (aynı model, kalan bütçe içinde)
       const left = budget[i]! - (Date.now() - t0);
       if (left > 1500) {
         const fixed = await gen(env, model, "Repariere das JSON, sodass es exakt dem Schema entspricht. Inhalt beibehalten. Nur JSON ausgeben.", `Schema: ${J(schema)}\nFehlerhaftes JSON: ${text.slice(0, 3000)}\nFehler: ${ok.error.issues[0]?.message}`, left, schema);
-        const ok2 = spec.output.safeParse(safeJson(fixed));
-        if (ok2.success) return await dilGuvencesi(name, kisa(name, ok2.data), model, () => budget[i]! - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), spec.output);
+        const ok2 = sema.safeParse(safeJson(fixed));
+        if (ok2.success) return await dilGuvencesi(name, kisa(name, ok2.data), model, () => budget[i]! - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), sema);
       }
       last = new HttpError("bad_output", ok.error.issues[0]?.message);
     } catch (e) {
@@ -193,6 +265,38 @@ export async function runTask(env: Env, taskName: string, vars: unknown): Promis
     }
   }
   throw last;
+}
+
+/** K-6a: düz model çıktısını madde biçimine çevirir; eksik alan → ret nedeni */
+export function maddeyeCevir(o: any): (KapaliMadde & { tr: string }) | string {
+  if (o.tur === "bosluk") {
+    if (!o.kabul?.length) return "kabul fehlt.";
+    return { tur: "bosluk", ...(o.once ? { once: o.once } : {}), ...(o.sonra ? { sonra: o.sonra } : {}), kabul: o.kabul, tr: o.tr };
+  }
+  if (!o.secenekler?.length || !o.dogru?.length) return "secenekler und dogru fehlen.";
+  return { tur: "sec", ...(o.soru_de ? { soru_de: o.soru_de } : {}), secenekler: o.secenekler, dogru: o.dogru, tr: o.tr };
+}
+
+/**
+ * K-6a `bir_tane_daha`: üret → biçime çevir → `birTaneDahaDenetle`. Geçmezse ret nedeniyle bir kez yeniden (iletinin sonuna);
+ * yine geçmezse ya da çıktı bozuksa `{ yok: true }`. Kota, zaman aşımı ve yapılandırma hataları yukarı çıkar.
+ */
+export const BIR_TANE_DENEME = 2;
+async function birTaneDaha(v: { madde: KapaliMadde; kelimeler: string[] }, uretFn: (ek: string) => Promise<GorevCiktisi>): Promise<GorevCiktisi> {
+  let ek = "", model = "";
+  for (let d = 0; d < BIR_TANE_DENEME; d++) {
+    let r: GorevCiktisi;
+    try { r = await uretFn(ek); } catch (e) {
+      if (e instanceof HttpError && e.code === "bad_output") { ek = "\nABGELEHNT: ungültiges JSON. Neuer Versuch."; continue; }
+      throw e;
+    }
+    model = r.model;
+    const m = maddeyeCevir(r.output);
+    const neden = typeof m === "string" ? m : birTaneDahaDenetle(v.madde, m, v.kelimeler);
+    if (!neden && AiTasks.bir_tane_daha.output.safeParse(m).success) return { ...r, output: m };
+    ek = `\nABGELEHNT: ${neden ?? "Schema."} Neuer Versuch.`;
+  }
+  return { output: { yok: true }, model };
 }
 
 /** Yeniden soru için en az bu kadar bütçe kalmalı; yoksa doğrudan yedeğe geçilir (öğrenci beklemez) */
@@ -232,6 +336,8 @@ export async function dilGuvencesi(
 
 /** Kod-3 gün sonu konuşması: yanıt en çok 25 sözcük, düzeltmenin Türkçe nedeni en çok 15 sözcük */
 export const GUNSONU_YANIT_MAX = 25, GUNSONU_NEDEN_MAX = 15;
+/** K-6a: "Öğretmene sor" cevabı en çok 60 sözcük */
+export const OGRETMEN_CEVAP_MAX = 60;
 const sozcukKes = (s: string, n: number) => { const w = s.trim().split(/\s+/); return w.length <= n ? s.trim() : `${w.slice(0, n).join(" ").replace(/[,;:]$/, "")}…`; };
 const sade = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
@@ -244,6 +350,10 @@ function kisa(name: AiTaskName, out: unknown): unknown {
     // söylenenle "daha iyisi" aynıysa (yalnız büyük harf/noktalama) düzeltme yoktur
     const d = b.duzeltme && sade(b.duzeltme.said) !== sade(b.duzeltme.better) ? { ...b.duzeltme, why_tr: sozcukKes(b.duzeltme.why_tr, GUNSONU_NEDEN_MAX) } : null;
     return { ...b, reply_de: reply, duzeltme: d };
+  }
+  if (name === "ogretmene_sor") {
+    const b = out as { cevap_tr: string };
+    return { ...b, cevap_tr: sozcukKes(b.cevap_tr, OGRETMEN_CEVAP_MAX) };
   }
   if (name !== "roleplay_turn") return out;
   const b = out as { reply_de: string; end?: boolean };
