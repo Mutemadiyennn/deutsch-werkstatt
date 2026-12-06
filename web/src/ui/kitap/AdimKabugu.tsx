@@ -15,6 +15,8 @@ import { speak, stopSpeaking } from "../../services/speech.ts";
 import { haptic } from "../../services/haptics.ts";
 import { Kirpim } from "./Kirpim.tsx";
 import { CEVRIMDISI_NOT, cevrimici, type Neden } from "./yz.ts";
+import { AdimMenusu } from "./kit/HataBildir.tsx";
+import { hataBildir, hataIsaretliMi } from "../../services/kitapYol.ts";
 
 /**
  * K-8a md. 5: girdi adımında (dinle, oku) Türkçe özet kapalı gelir; ses en az bir kez sonuna kadar çalınınca "Özeti göster"
@@ -152,6 +154,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
         <a class="kt-ikon" href={geri} aria-label="Kapat" data-test="kapat"><Simge ad="kapat" boy={24} /></a>
         <div class="kt-rauten"><Ilerleme toplam={adimToplam} sira={adimSira} centikler={centikler} seri={seri} /></div>
         {etiket ? <span class="kt-cip" data-test="sayfa-etiketi">{etiket}</span> : <span class="kt-cip ek">ek alıştırma</span>}
+        <AdimMenusu key={adim.id} kaydet={(n) => hataBildir(adim.id, n)} sorgula={() => hataIsaretliMi(adim.id)} />
       </header>
       <section class="kt-ust">
         {nefes && <p class="kt-nefes" data-test="nefes" role="status"><Simge ad="yildiz" boy={20} />{rozet ? `${rozet} bölümü: ` : ""}{adimSira} adım geride kaldı. Yeni sayfaya geçiyoruz.</p>}
