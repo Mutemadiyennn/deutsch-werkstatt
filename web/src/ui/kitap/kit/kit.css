@@ -407,4 +407,9 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
   .kit-balon, .kit-sohbet-satir.simdi .kit-sohbet-balon { padding: 8px 12px; }
   .kit-konusan.yatay { padding: 4px 12px; --yuz-ust: 44px; }
   .kit-konusan.yatay .kit-konusan-yazi b { font-size: 20px; }
+  /* mikrofon halkası 108 → 80 px, dış halka incelir: konuşma ve tekrarla gövdesi 667 px'te kaydırmasız (ana eylem görünür) */
+  .kit-mik-alan { gap: 6px; }
+  .kit-mik { width: 80px; height: 80px; box-shadow: 0 4px 0 var(--himmel-alt), 0 0 0 8px color-mix(in srgb, var(--himmel) 18%, transparent), 0 0 0 16px color-mix(in srgb, var(--himmel) 8%, transparent); }
+  .kit-mik.dinliyor { box-shadow: 0 4px 0 var(--bad-alt), 0 0 0 8px color-mix(in srgb, var(--rot) 22%, transparent); }
+  .kit-mik.isliyor, .kit-mik.izinYok { box-shadow: 0 4px 0 var(--line); }
 }

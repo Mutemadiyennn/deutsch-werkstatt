@@ -14,7 +14,7 @@ import {
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
 import { MicButton } from "../kit.tsx";
-import { AltCekmece, IpucuKarti, MikrofonDugmesi, Simge } from "../tasarim/index.ts";
+import { AltCekmece, IpucuKarti, Simge } from "../tasarim/index.ts";
 import { haptic } from "../../services/haptics.ts";
 import { speak, sttAvailable } from "../../services/speech.ts";
 import type { Api } from "../../services/api.ts";
@@ -22,7 +22,7 @@ import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
 import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, konusanRolu, type BaglamSatir } from "./gorunumler.tsx";
-import { Balon, KonusanSeridi } from "./kit/sahne.tsx";
+import { Balon, KonusanSeridi, Mikrofon } from "./kit/sahne.tsx";
 import { BoslukYeri, Cip, IsaretKelime, Karo, Secenek, Secenekler, Yuva, type IsaretDurum, type SecenekDurum, type YuvaDurum } from "./kit/parcalar.tsx";
 import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts";
 import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
@@ -512,7 +512,8 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
         <p lang="de" class="kt-de orta">{ornek}</p></div>}
     </Sahne>
     {!kilit && <Alt>
-      {(durum === "bos" || durum === "dinliyor") && <MikrofonDugmesi durum={durum} etiket={durum === "dinliyor" ? "Kaydediyorum; bitince dokun" : "Dokun ve söyle"} onBas={() => void bas()} />}
+      {/* kitin 108 px halkalı mikrofonu (hedef 4; tekrarla ile aynı parça) */}
+      {(durum === "bos" || durum === "dinliyor") && <Mikrofon hal={durum === "dinliyor" ? "dinliyor" : "hazir"} yazi={durum === "dinliyor" ? "Kaydediyorum; bitince dokun" : "Dokun ve söyle"} onBas={() => void bas()} />}
       {durum === "yok" && <p class="kt-not" data-test="kayit-yok">Bu cihazda kayıt alınamıyor; sesli söyle, sonra örneği dinle.</p>}
       {durum === "hazir" && <div class="kt-satir kt-orta" data-test="kayit-hazir">
         {kayit && <button type="button" class="kt-dugme" data-test="kaydi-dinle" onClick={() => void new Audio(kayit).play()}><Simge ad="oynat" boy={20} />Kaydımı dinle</button>}

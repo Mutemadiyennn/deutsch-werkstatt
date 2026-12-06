@@ -68,7 +68,7 @@ export function AlmancaMetin({ metin, baglam = "kahraman", tr, trGizli = false, 
       data-uyari={b.uyari ?? undefined} data-kirilim={b.satirlar.join(" | ")}>
       <p class="kit-de" lang="de" style={{ fontSize: `${b.px}px`, lineHeight: b.satirYuk }}>
         {parcalar && parcalar.some((p) => p.tur) && parcalar.map((p) => p.t).join("") === metin
-          ? parcalar.map((p, i) => (p.tur ? <span key={i} class={`kit-vurgu-${p.tur}`} data-vurgu={p.tur}>{p.t}</span> : p.t)) : metin}</p>
+          ? parcalar.map((p, i) => (p.tur ? <span key={i} class={`kit-vurgu-${p.tur}`} data-vurgu={p.tur}>{p.t}</span> : p.t)) : (b.metin ?? metin)}</p>
       {tr && !trGizli && <p class="kit-tr">{tr}</p>}
     </div>
   );

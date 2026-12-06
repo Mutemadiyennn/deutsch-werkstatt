@@ -23,16 +23,22 @@ export const BAGLAM: Record<AlmancaBaglam, { ilk: Basamak; enCokSatir: number; s
 
 export type BoyutSonuc = {
   px: Basamak; satirYuk: number; satirlar: string[];
+  /** çizilecek metin: son iki kelime bölünmez boşlukla bağlandıysa (yetim denetimi) bağlı hâli; yoksa yok (çağıranın metni) */
+  metin?: string;
   /** hiçbir basamak bütün kuralları tutmadıysa ilk bozulan kural */
   uyari: null | "satir" | "tasma" | "yetim";
 };
 
+/** bölünmez boşluk: son iki kelimeyi aynı satırda tutar (dizgide yetim denetiminin klasik yolu) */
+export const BAG = "\u00A0";
+/** kelimelere ayırır; bölünmez boşlukla bağlı kelimeler tek parça kalır (`\s` NBSP'yi de böldüğü için kullanılmaz) */
+const kelimele = (metin: string) => metin.trim().split(/[ \t\n\r]+/).filter(Boolean);
 /* em cinsinden harf genişlikleri (kalın yuvarlak yazı). Ölçülmeyen harf ortalama 0.6 em sayılır. */
 const DAR = new Set([..."iljtfrI.,;:!'’|"]);
 const GENIS = new Set([..."mwMWÄÖÜOQGDCH"]);
 const ORTA_BUYUK = new Set([..."ABEFKLNPRSTUVXYZß"]);
 export function harfGenisligi(c: string): number {
-  if (c === " ") return 0.26;
+  if (c === " " || c === BAG) return 0.26;
   if (DAR.has(c)) return 0.3;
   if (GENIS.has(c)) return c === c.toLowerCase() ? 0.9 : 0.82;
   if (ORTA_BUYUK.has(c)) return 0.68;
@@ -69,7 +75,7 @@ function kir(kelimeler: string[], px: number, genislik: number): string[] {
 /** `text-wrap: balance` yaklaşımı: satır sayısını artırmayan en dar genişlikte kır */
 export function dengeliKir(metin: string, px: number, genislik: number, olcer?: Olcer): string[] {
   if (olcer) { const o = olc; olc = olcer; try { return dengeliKir(metin, px, genislik); } finally { olc = o; } }
-  const kelimeler = metin.trim().split(/\s+/).filter(Boolean);
+  const kelimeler = kelimele(metin);
   const ilk = kir(kelimeler, px, genislik);
   if (ilk.length < 2) return ilk;
   const enUzun = Math.max(...kelimeler.map((k) => olc(k, px)));
@@ -82,14 +88,23 @@ export function dengeliKir(metin: string, px: number, genislik: number, olcer?: 
 }
 const KISA = /^[\p{L}]{1,3}[.,!?…]?$/u;
 /** yetim: birden çok satır varken tek kelimelik son satır ya da tek başına kalan kısa kelime */
-export function yetimVar(satirlar: string[]): boolean {
-  if (satirlar.length < 2) return false;
+export function yetimVar(satirlar0: string[]): boolean {
+  if (satirlar0.length < 2) return false;
+  const satirlar = satirlar0.map((x) => x.replaceAll(BAG, " "));
   /* kısa kelimenin ardından uzun bileşik kelime geliyorsa tarayıcı onu tireleyip satırı doldurur: yetim sayılmaz */
   const tirelenir = (i: number) => (satirlar[i + 1]?.split(" ")[0]?.length ?? 0) >= 12;
   if (satirlar.some((s, i) => !s.includes(" ") && KISA.test(s) && !tirelenir(i))) return true;
   const son = satirlar[satirlar.length - 1]!;
   const toplam = satirlar.join(" ").split(" ").length;
   return !son.includes(" ") && toplam > satirlar.length;
+}
+
+/** son iki kelimeyi bölünmez boşlukla bağlar (en az üç kelime varsa); bağlanacak bir şey yoksa null */
+export function yetimBagla(metin: string): string | null {
+  const t = metin.trim();
+  const i = t.lastIndexOf(" ");
+  if (i <= 0 || kelimele(t).length < 3) return null;
+  return `${t.slice(0, i)}${BAG}${t.slice(i + 1)}`;
 }
 
 /** `enBuyuk`: üst sınır (aynı kartta yan yana duran örnekler aynı boyda olsun diye grubun en küçüğü; `AyniBoy`) */
@@ -101,17 +116,27 @@ function boyutSec(metin: string, genislik: number, baglam: AlmancaBaglam, enBuyu
   const b = BAGLAM[baglam];
   const sinir = BASAMAKLAR.filter((p) => p <= b.ilk);
   const adaylar = sinir.filter((p) => p <= enBuyuk).length ? sinir.filter((p) => p <= enBuyuk) : sinir.slice(-1);
-  const kelimeler = metin.trim().split(/\s+/).filter(Boolean);
   let ilkUyari: BoyutSonuc["uyari"] = null;
-  for (const px of adaylar) {
-    const satirlar = dengeliKir(metin, px, genislik);
+  const dene = (m: string, px: number) => {
+    const satirlar = dengeliKir(m, px, genislik);
     const uyari: BoyutSonuc["uyari"] =
-      kelimeler.some((k) => olc(k, px) > genislik) ? "tasma"
+      kelimele(m).some((k) => olc(k, px) > genislik) ? "tasma"
       : satirlar.length > b.enCokSatir ? "satir"
       : yetimVar(satirlar) ? "yetim" : null;
+    return { satirlar, uyari };
+  };
+  const bagli = yetimBagla(metin);
+  for (const px of adaylar) {
+    const { satirlar, uyari } = dene(metin, px);
     if (!uyari) return { px, satirYuk: b.satirYuk, satirlar, uyari: null };
+    /* yetim: önce aynı basamakta son iki kelimeyi bağla (sığıyorsa); punto ancak bu da tutmazsa küçülür */
+    if (uyari === "yetim" && bagli) {
+      const y = dene(bagli, px);
+      if (!y.uyari) return { px, satirYuk: b.satirYuk, satirlar: y.satirlar, uyari: null, metin: bagli };
+    }
     ilkUyari ??= uyari;
   }
+  const kelimeler = kelimele(metin);
   const px = adaylar[adaylar.length - 1]!;
   const satirlar = dengeliKir(metin, px, genislik);
   const son: BoyutSonuc["uyari"] = kelimeler.some((k) => olc(k, px) > genislik) ? "tasma"

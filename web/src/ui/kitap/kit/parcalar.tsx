@@ -61,7 +61,29 @@ export function yonergeBoyut(metin: string, genislik: number, olcer: Olcer = met
   for (const px of [24, 20] as const) if (olcer(metin, px) <= genislik) return { px, tekSatir: true };
   return { px: 17, tekSatir: olcer(metin, 17) <= genislik };
 }
-export function Yonerge({ harf, baslik, de, uyarlama, devam = null }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null;
+/**
+ * Başlık tek satır (K-13 md. 4): tek cümleli ama virgülle bağlanmış yönerge 17 px'te de tek satıra sığmıyorsa ("Sorulara sesli cevap
+ * ver, kaydını dinle.") virgül sınırından ikiye ayrılır: sığan en uzun baş başlık olur (noktayla), kalan cümle başlığın altındaki
+ * düz satıra büyük harfle geçer. Sığan virgül sınırı yoksa başlık olduğu gibi kalır (17 px, en çok iki satır).
+ */
+export function baslikSigdir(baslik: string, devam: string | null, genislik: number, olcer: Olcer = metinGenisligi): { baslik: string; devam: string | null } {
+  if (yonergeBoyut(baslik, genislik, olcer).tekSatir) return { baslik, devam };
+  const son = /[.!?]$/u.exec(baslik)?.[0] ?? ".";
+  // sınırlar: virgül, noktalı virgül, iki nokta; baş en az iki kelime ve 8 harf ("A, B ve C'deki…" "A." diye bölünmez)
+  const sinirlar = [...baslik.matchAll(/[,;:]\s+/gu)].map((m) => ({ i: m.index!, n: m[0].length })).reverse();
+  for (const { i, n } of sinirlar) {
+    const bas0 = baslik.slice(0, i);
+    if (bas0.length < 8 || bas0.trim().split(/\s+/u).length < 2) continue;
+    const bas = `${bas0}.`;
+    if (!yonergeBoyut(bas, genislik, olcer).tekSatir) continue;
+    let kalan = baslik.slice(i + n);
+    if (!/[.!?]$/u.test(kalan)) kalan += son;
+    kalan = kalan.charAt(0).toLocaleUpperCase("tr") + kalan.slice(1);
+    return { baslik: bas, devam: devam ? `${kalan} ${devam}` : kalan };
+  }
+  return { baslik, devam };
+}
+export function Yonerge({ harf, baslik: baslik0, de, uyarlama, devam: devam0 = null }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null;
   /** uzun yönergenin başlıktan sonraki kısmı: düz yazı, başlığın altında (K-13 Ek md. 4d) */ devam?: string | null }) {
   const [acik, setAcik] = useState<null | "de" | "not">(null);
   const degis = (k: "de" | "not") => setAcik((a) => (a === k ? null : k));
@@ -78,6 +100,8 @@ export function Yonerge({ harf, baslik, de, uyarlama, devam = null }: { harf?: s
     const ro = new ResizeObserver(al); ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const sig = baslikSigdir(baslik0, devam0, olcu.w, olcu.o);
+  const baslik = sig.baslik, devam = sig.devam;
   const b = yonergeBoyut(baslik, olcu.w, olcu.o);
   const yazi = <h1 class="kit-baslik-yazi" data-test="yonerge" data-px={b.px} style={{ fontSize: `${b.px}px` }}>
     {de ? <button type="button" class="kit-baslik-dugme" aria-expanded={acik === "de"} data-test="yonerge-baslik" onClick={() => degis("de")}>{baslik}</button> : baslik}</h1>;
