@@ -118,23 +118,27 @@ export function KonusanSeridi({ kim, ad, yer, mekan, rol = "partner", kucuk = fa
 
 /* ---------- Sonuç çekmecesi (HEDEF kural 4) ---------- */
 export type SonucTur = "dogru" | "yanlis" | "bilgi";
-export function SonucCekmecesi({ tur, baslik, alt, puan, seri, dogrusu, onNeden, onDevam, devamMetin, children, brezi = true }: {
+export function SonucCekmecesi({ tur, baslik, alt, puan, seri, dogrusu, onNeden, onDevam, devamMetin, children, brezi = true, testler = {}, kutuEk }: {
   tur: SonucTur; baslik: string; alt?: string | null; puan?: number; seri?: number;
   /** yanlışta doğru cevap (Almanca) */
   dogrusu?: string | null; onNeden?: () => void; onDevam: () => void; devamMetin?: string; children?: ComponentChildren; brezi?: boolean;
+  /** ekranın ölçü kancaları (kitap oynatıcısı eski adlarını korur) */ testler?: { puan?: string; seri?: string };
+  /** puan ve seri kutularının yanında kare ek düğme (ör. tamamlanan cümleyi dinle); ana eylemin yeri değişmez */ kutuEk?: ComponentChildren;
 }) {
   return (
     <section class={`kit kit-cekmece ${tur}`} data-test="geri-bildirim" data-tur={tur} role="status" aria-live="polite">
-      {brezi && tur !== "bilgi" && <span class="kit-cekmece-brezi"><Brezi poz={tur === "dogru" ? "sevinen" : "cesaretVeren"} boy={84} /></span>}
+      {/* HEDEF kural 4: Brezi yalnız doğru anında, çekmecenin kenarında sevinir; yanlışta içeriğin üstüne binmez */}
+      {brezi && tur === "dogru" && <span class="kit-cekmece-brezi"><Brezi poz="sevinen" boy={84} /></span>}
       <div class="kit-cekmece-bas">
         <span class="kit-cekmece-rozet" aria-hidden="true"><Simge ad={tur === "dogru" ? "tik" : tur === "yanlis" ? "kapat" : "ampul"} boy={28} /></span>
         <div class="kit-cekmece-yazi"><p class="kit-cekmece-baslik">{baslik}</p>{alt && <p class="kit-cekmece-alt">{alt}</p>}</div>
       </div>
-      {dogrusu && <div class="kit-cekmece-dogrusu"><span>Doğrusu</span><AlmancaMetin metin={dogrusu} baglam="liste" /></div>}
+      {dogrusu && <div class="kit-cekmece-dogrusu"><span>{tur === "bilgi" ? "Örnek cevap" : "Doğrusu"}</span><AlmancaMetin metin={dogrusu} baglam="liste" /></div>}
       {children}
       {(puan !== undefined || seri !== undefined) && <div class="kit-cekmece-kutular">
-        {puan !== undefined && <span class="kit-cekmece-kutu altin" data-test="puan"><i class="kit-raute" aria-hidden="true" />{puan} puan</span>}
-        {seri !== undefined && seri > 0 && <span class="kit-cekmece-kutu kehribar" data-test="ust-uste"><Simge ad="alev" boy={16} />{seri} üst üste</span>}
+        {puan !== undefined && <span class="kit-cekmece-kutu altin" data-test={testler.puan ?? "puan"}><i class="kit-raute" aria-hidden="true" />{puan} puan</span>}
+        {seri !== undefined && seri > 0 && <span class="kit-cekmece-kutu kehribar" data-test={testler.seri ?? "ust-uste"}><Simge ad="alev" boy={16} />{seri} üst üste</span>}
+        {kutuEk}
       </div>}
       <div class="kit-cekmece-eylem">
         {onNeden && <button type="button" class="kit-ikincil" data-test="neden" onClick={onNeden}><Simge ad="soru" boy={18} /><span>Neden?</span></button>}

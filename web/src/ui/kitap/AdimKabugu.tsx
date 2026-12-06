@@ -9,14 +9,15 @@ import { createContext, type ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Adim } from "../../core/kitapTur.ts";
 import { dokumAcilabilir, sayfaEtiketi, type Hukum } from "../../core/kitapOyna.ts";
-import { GeriBildirimPaneli, Simge } from "../tasarim/index.ts";
+import { Simge } from "../tasarim/index.ts";
 import { speak, stopSpeaking } from "../../services/speech.ts";
 import { haptic } from "../../services/haptics.ts";
 import { Kirpim } from "./Kirpim.tsx";
 import { CEVRIMDISI_NOT, cevrimici, type Neden } from "./yz.ts";
 import { AdimMenusu } from "./kit/HataBildir.tsx";
 import { UstSira, Yonerge } from "./kit/parcalar.tsx";
-import { SesKahramani } from "./kit/sahne.tsx";
+import { SesKahramani, SonucCekmecesi, type SonucTur } from "./kit/sahne.tsx";
+import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { hataBildir, hataIsaretliMi } from "../../services/kitapYol.ts";
 
 /**
@@ -209,10 +210,17 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
 
 /* ---------- Sonuç ---------- */
 /**
- * Cevabın sonucu: doğru (yeşil, puan, üst üste), yanlış (doğrusu, "Neden?"; çevrimdışıysa not), puansız (model).
- * Efekt ve titreşim burada değil, `oturum.sonucBildir`'de (cevap anında, bir kez).
+ * Cevabın sonucu kitin sonuç çekmecesidir (K-13 md. 3, HEDEF kural 4): doğruda yeşil çekmece, kısa övgü, tamamlanan cümle
+ * (dinlenir), puan ve seri kutuları, yeşil "Devam"; yanlışta sıcak ton, doğrusu ve "Neden?" (çevrimdışıysa not); puansızda
+ * (açık uçlu, model) bilgi çekmecesi. Efekt ve titreşim burada değil, `oturum.sonucBildir`'de (cevap anında, bir kez).
+ * Ölçü kancaları korunur: `geri-bildirim`, `puan-ucus`, `ustuste`, `cumle-dinle`, `not`, `neden`, `neden-metin`, `neden-cevrimdisi`, `devam`.
  */
-export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni = "Devam", sesli, nedenBaslangic = null, baslik: baslikVer }: {
+export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
+  h.dogru === true ? { tur: "dogru", baslik: "Tam isabet!" }
+    : h.dogru === false ? { tur: "yanlis", baslik: "Bu sefer olmadı." }
+    : { tur: "bilgi", baslik: h.oran === undefined ? "Cevabını örnekle karşılaştır." : "Bunu şimdi denetleyemedim." };
+
+export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer }: {
   h: Hukum; puan: number; ustUste: number; onDevam: () => void;
   /** "Neden?" (yalnız yanlışta) */ onNeden?: () => Promise<Neden>;
   devamMetni?: string;
@@ -221,25 +229,26 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni = "
   /** başlığın yerine */ baslik?: string;
 }) {
   const [neden, setNeden] = useState<Neden | "bekliyor" | null>(nedenBaslangic);
-  const tur = h.dogru === true ? "dogru" : h.dogru === false ? "yanlis" : "denetlenemedi";
-  const ek = h.dogru === true ? <span class="kt-puan" data-test="puan-ucus">{puan} puan</span> : undefined;
-  // kitap alıştırmasında kısa başlık (konuşma ekranlarının "Tam böyle söylenir"i burada yazılı cevaba da düşüyordu)
-  const baslik = baslikVer ?? (h.dogru === true ? "Doğru." : h.dogru === false ? "Olmadı. Doğrusuna bak." : h.oran === undefined ? "Örnek" : undefined);
+  const { tur, baslik } = sonucBasligi(h);
+  const nedenSor = h.dogru === false && onNeden && neden === null && cevrimici()
+    ? () => { setNeden("bekliyor"); void onNeden().then(setNeden, () => setNeden({ durum: "cevrimdisi" })); } : undefined;
+  // "Neden?" cevabı gelmedi (çevrimdışı ya da hata) ya da çevrimdışıyken hiç sorulamaz: tek satır not
+  const nedenYok = neden && neden !== "bekliyor" && neden.durum !== "tamam" ? (neden.durum === "hata" ? neden.ileti : CEVRIMDISI_NOT)
+    : h.dogru === false && onNeden && neden === null && !cevrimici() ? CEVRIMDISI_NOT : null;
   return (
-    <>
-      <GeriBildirimPaneli tur={tur} baslik={baslik} ek={ek}
-        dogrusu={h.dogru !== true && h.dogrusu ? h.dogrusu : undefined}
-        neden={<>
-          {h.dogru === true && h.cumle && <span class="kt-satir"><span class="grow" lang="de">{h.cumle}</span>{sesli && <button type="button" class="kt-ikon" aria-label="Cümleyi dinle" data-test="cumle-dinle" onClick={sesli}><Simge ad="hoparlor" boy={22} /></button>}</span>}
-          {h.not && <span class="kt-not" data-test="not">{h.not}</span>}
-          {ustUste >= 3 && <span class="kt-ustuste" data-test="ustuste"> {ustUste} üst üste</span>}
-          {neden && neden !== "bekliyor" && neden.durum === "tamam" && <span class="kt-neden" data-test="neden-metin">{neden.note_tr}</span>}
-          {neden && neden !== "bekliyor" && neden.durum !== "tamam" && <span class="kt-not" data-test="neden-cevrimdisi">{neden.durum === "cevrimdisi" ? CEVRIMDISI_NOT : neden.ileti}</span>}
-        </>} />
-      {h.dogru === false && onNeden && neden === null && (cevrimici()
-        ? <button type="button" class="kt-ikincil" data-test="neden" onClick={async () => { setNeden("bekliyor"); setNeden(await onNeden()); }}>Neden?</button>
-        : <p class="kt-not" data-test="neden-cevrimdisi">{CEVRIMDISI_NOT}</p>)}
-      <button type="button" class="btn primary kt-birincil" data-test="devam" onClick={onDevam}>{devamMetni}</button>
-    </>
+    <SonucCekmecesi tur={tur} baslik={baslikVer ?? baslik} onDevam={onDevam} devamMetin={devamMetni}
+      dogrusu={h.dogru !== true && h.dogrusu ? h.dogrusu : undefined}
+      puan={h.dogru === true ? puan : undefined} seri={h.dogru === true && ustUste >= 3 ? ustUste : undefined}
+      testler={{ puan: "puan-ucus", seri: "ustuste" }} onNeden={nedenSor}
+      // tamamlanan cümle çoğu gövdede zaten yazılı (aynı şey ekranda bir kez); çekmece onu yeniden dinletir
+      kutuEk={h.dogru === true && h.cumle && sesli
+        ? <button type="button" class="kit-cekmece-dinle" aria-label="Cümleyi dinle" data-test="cumle-dinle" onClick={sesli}><Simge ad="hoparlor" boy={22} /></button> : undefined}>
+      {/* tamamlanan cümle: gövdesi cevabı gösteren adımda kabuk bunu gizler (kitap.css), dikte gibi girdisi kapanan adımda doğru anının kartıdır */}
+      {h.dogru === true && h.cumle && <div class="kit-cekmece-cumle" data-test="sonuc-cumle"><AlmancaMetin metin={h.cumle} baglam="liste" /></div>}
+      {h.not && <p class="kit-cekmece-not" data-test="not">{h.not}</p>}
+      {neden === "bekliyor" && <p class="kit-cekmece-not soluk" aria-busy="true">Açıklama hazırlanıyor…</p>}
+      {neden && neden !== "bekliyor" && neden.durum === "tamam" && <p class="kit-cekmece-not" data-test="neden-metin">{neden.note_tr}</p>}
+      {nedenYok && <p class="kit-cekmece-not soluk" data-test="neden-cevrimdisi">{nedenYok}</p>}
+    </SonucCekmecesi>
   );
 }

@@ -182,7 +182,14 @@ button.kit-cip { min-height: 44px; box-shadow: 0 3px 0 var(--soft); }
 .kit-cekmece-alt { margin: 2px 0 0; font: 700 var(--y-kucuk)/1.35 var(--font-body); color: var(--muted); }
 .kit-cekmece-dogrusu { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 16px; background: var(--card); }
 .kit-cekmece-dogrusu > span { font: 800 13px/1 var(--font-body); color: var(--muted); }
-.kit-cekmece-kutular { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kit-cekmece-kutular { display: flex; gap: 10px; }
+.kit-cekmece-kutular > .kit-cekmece-kutu { flex: 1 1 0; min-width: 0; }
+/* çekmecenin içerik satırları: kısa not, "Neden?" cevabı; eylem sırasında kare "dinle" düğmesi */
+.kit-cekmece-cumle { padding: 12px 14px; border-radius: 16px; background: var(--card); }
+.kit-cekmece-dinle { flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--line); }
+.kit-cekmece-dinle:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+.kit-cekmece-not { margin: 0; font: 700 var(--y-kucuk)/1.4 var(--font-body); color: var(--ink); }
+.kit-cekmece-not.soluk { color: var(--muted); }
 .kit-cekmece-kutu { min-height: 52px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 900 17px/1 var(--font-display); }
 .kit-cekmece-kutu.altin { background: var(--altin-soft); color: var(--altin-ink); }
 .kit-cekmece-kutu.kehribar { background: var(--kehribar-soft); color: var(--kehribar-ink); }
