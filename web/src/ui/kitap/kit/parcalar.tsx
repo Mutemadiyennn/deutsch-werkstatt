@@ -121,15 +121,27 @@ export function Cip({ metin, tur = "notr", simge, onClick, de = false, test }: {
 }
 export type KaroDurum = "normal" | "secili" | "soluk" | "yerlesti";
 /** Harf ya da kelime karosu. `soluk`: seçilip yerine kesik çizgili boşluk kalmış (dokunulmaz). `egim` derece (oyun tahtası). */
-export function Karo({ metin, durum = "normal", egim = 0, onClick, test, buyuk = false }: { metin: string; durum?: KaroDurum; egim?: number; onClick?: () => void; test?: string; buyuk?: boolean }) {
+/** `veri`: ekranın kancaları (`data-*`; e2e ve tabaka testleri), parçanın görünüşünü değiştirmez */
+export type Veri = Record<`data-${string}`, string | number | undefined>;
+export function Karo({ metin, durum = "normal", egim = 0, onClick, test, buyuk = false, veri }: { metin: string; durum?: KaroDurum; egim?: number; onClick?: () => void; test?: string; buyuk?: boolean; veri?: Veri }) {
   /* seçilip yerine kesik boşluk kalmış karo düğme değildir (dokunulmaz, okunmaz); ölçüsünü gizli yazı tutar */
   if (durum === "soluk") return <span class={`kit kit-karo soluk${buyuk ? " buyuk" : ""}`} data-test={test} aria-hidden="true"><span class="kit-gizli">{metin}</span></span>;
-  return <button type="button" class={`kit kit-karo ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-pressed={durum === "secili"}
+  return <button type="button" class={`kit kit-karo ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-pressed={durum === "secili"} {...veri}
     style={egim ? { transform: `rotate(${egim}deg)` } : undefined} onClick={() => onClick?.()}>{metin}</button>;
 }
 export type YuvaDurum = "bos" | "aktif" | "dolu" | "dogru" | "yanlis";
-export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buyuk = false }: { metin?: string | null; durum?: YuvaDurum; onClick?: () => void; test?: string; buyuk?: boolean }) {
-  return <button type="button" class={`kit kit-yuva ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-label={metin ? undefined : "Boş yer"} onClick={() => onClick?.()}>{metin ?? ""}</button>;
+export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buyuk = false, veri, etiket }: { metin?: string | null; durum?: YuvaDurum; onClick?: () => void; test?: string; buyuk?: boolean; veri?: Veri;
+  /** dolu yuvanın ekran okuyucu adı (ör. "geri al") */ etiket?: string }) {
+  return <button type="button" class={`kit kit-yuva ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-label={metin ? (etiket ? `${metin}, ${etiket}` : undefined) : "Boş yer"} {...veri} onClick={() => onClick?.()}>{metin ?? ""}</button>;
+}
+
+/** Metinde işaretlenen kelime (metinde_isaretle; oyunlarda "resimde bul" metni). Seçilince dolu ve kabarık; kontrolden sonra doğru
+ *  (yeşil dolu), yanlış (sıcak zemin, üstü çizili), eksik (seçilmemiş hedef: kesik yeşil çerçeve). `kanca`: test sınıfı, stil taşımaz. */
+export type IsaretDurum = "normal" | "secili" | "dogru" | "yanlis" | "eksik";
+export function IsaretKelime({ metin, durum = "normal", kapali = false, onClick, kanca = "", veri }: { metin: string; durum?: IsaretDurum; kapali?: boolean;
+  onClick?: () => void; kanca?: string; veri?: Veri }) {
+  return <button type="button" class={`kit kit-isaret ${durum}${kanca ? ` ${kanca}` : ""}`} aria-pressed={durum === "secili" || durum === "dogru" || durum === "yanlis"}
+    disabled={kapali} {...veri} onClick={() => onClick?.()}>{metin}</button>;
 }
 
 /* ---------- Puan hapı ve sayı kutusu ---------- */

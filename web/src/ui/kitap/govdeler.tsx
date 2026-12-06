@@ -23,7 +23,7 @@ import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
 import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, konusanRolu, type BaglamSatir } from "./gorunumler.tsx";
 import { Balon, KonusanSeridi } from "./kit/sahne.tsx";
-import { Cip } from "./kit/parcalar.tsx";
+import { Cip, IsaretKelime, Karo, Yuva, type IsaretDurum, type YuvaDurum } from "./kit/parcalar.tsx";
 import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts";
 import { dersSayfalari, satirParcalari } from "../../core/dersKarti.ts";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
@@ -281,8 +281,8 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
   return <>
     <Sahne test="esle">
       {simdiki !== null
-        ? <div class="kt-satir kt-esle-simdiki"><p class="kt-de grow" lang="de" data-test="esle-simdiki" aria-live="polite">{g.sol[simdiki]}</p><Dinle de={g.sol[simdiki]!} /></div>
-        : <p class="kt-de" lang="de" data-test="esle-simdiki">{g.sol[g.ciftler[g.ciftler.length - 1]![0]]}</p>}
+        ? <div class="kt-satir kt-esle-simdiki"><div class="grow" aria-live="polite"><AlmancaMetin metin={g.sol[simdiki]!} test="esle-simdiki" /></div><Dinle de={g.sol[simdiki]!} /></div>
+        : <AlmancaMetin metin={g.sol[g.ciftler[g.ciftler.length - 1]![0]]!} test="esle-simdiki" />}
       <div class="kt-esle-liste" role="group" aria-label="Kitaptaki sıra">
         {g.sol.map((s, l) => {
           const c = cift(l);
@@ -300,20 +300,30 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
   </>;
 }
 
-/* 5. sirala: kurulan cümle büyük (dokun-seç; taşlar altta) */
+/* 5. sirala: kurulan cümle büyük; kitin yuvaları (her parça için bir yer, sıradaki yer etkin) ve karoları (kullanılan karonun yerinde
+   kesik çizgili boşluk kalır). Dolu yuvaya dokununca parça geri döner. Kontrolden sonra yuva yuva doğru/yanlış. */
 export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala"> }) {
   const karisik = useMemo(() => { const k = karistir(g.parcalar.map((_, i) => i), `${tohum}:sir`); return k.every((x, i) => x === g.dogru[i]) ? [...k].reverse() : k; }, [g, tohum]);
   const [dizi, setDizi] = useState<number[]>([]);
+  const yuvaDurum = (j: number): YuvaDurum => {
+    const i = dizi[j];
+    if (i === undefined) return !kilit && j === dizi.length ? "aktif" : "bos";
+    if (!kilit) return "dolu";
+    return g.parcalar[i] === g.parcalar[g.dogru[j]!] ? "dogru" : "yanlis";
+  };
   return <>
     <Sahne>
-      <div class="kt-dizi" lang="de" data-test="dizi" aria-label="Kurduğun cümle">{dizi.map((i, j) => (
-        <button type="button" key={`${i}-${j}`} class={`kt-tas${kilit ? (g.parcalar[i] === g.parcalar[g.dogru[j]!] ? " dogru" : " yanlis") : ""}`} disabled={kilit} onClick={() => setDizi(dizi.filter((_, x) => x !== j))}>{g.parcalar[i]}</button>))}</div>
+      <div class="kt-dizi kit-yuva-dizi" lang="de" data-test="dizi" data-dolu={dizi.length} role="group" aria-label="Kurduğun cümle">
+        {g.parcalar.map((_, j) => <Yuva key={j} buyuk metin={dizi[j] !== undefined ? g.parcalar[dizi[j]!] : null} durum={yuvaDurum(j)} etiket={kilit ? undefined : "geri al"}
+          veri={{ "data-yuva": j }} onClick={() => { if (!kilit && dizi[j] !== undefined) { haptic("selection"); setDizi(dizi.filter((_, x) => x !== j)); } }} />)}
+      </div>
     </Sahne>
-    <Alt>
-      <div class="kt-taslar" lang="de">{karisik.map((i) => <button type="button" key={i} class={`kt-tas${dizi.includes(i) ? " kullanildi" : ""}`} disabled={kilit || dizi.includes(i)} data-parca={i}
-        onClick={() => { haptic("selection"); setDizi((d) => (d.includes(i) ? d : [...d, i])); }}>{g.parcalar[i]}</button>)}</div>
-      {!kilit && <AnaDugme hazir={dizi.length === g.parcalar.length} onClick={() => onCevap({ tur: "sirala", sira: dizi })} />}
-    </Alt>
+    {/* kontrolden sonra karolar kalkar: hepsi kullanıldı, geriye yalnız kesik çizgili boşluk ızgarası kalırdı */}
+    {!kilit && <Alt>
+      <div class="kt-taslar kit-karo-dizi" lang="de">{karisik.map((i) => <Karo key={i} metin={g.parcalar[i]!} durum={dizi.includes(i) ? "soluk" : "normal"} veri={{ "data-parca": i }}
+        onClick={() => { haptic("selection"); setDizi((d) => (d.includes(i) ? d : [...d, i])); }} />)}</div>
+      <AnaDugme hazir={dizi.length === g.parcalar.length} onClick={() => onCevap({ tur: "sirala", sira: dizi })} />
+    </Alt>}
   </>;
 }
 
@@ -328,9 +338,9 @@ export function IsaretleGovde({ g, kilit, onCevap }: Ortak & { g: G<"metinde_isa
       <p class="kt-metin" lang="de" data-test="metin">{parca.map((p) => {
         if (/^\s+$/.test(p) || !p) return p;
         const i = ++n; const w = kelimeler(p)[0] ?? p; const s = sec.includes(i); const h = hedef.has(norm(w));
-        const durum = kilit ? (s && h ? " dogru" : s ? " yanlis" : h ? " eksik" : "") : s ? " sec" : "";
-        return <button type="button" key={i} class={`kt-kelime${durum}`} aria-pressed={s} disabled={kilit} data-kelime={w}
-          onClick={() => { haptic("selection"); setSec((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i])); }}>{p}</button>;
+        const durum: IsaretDurum = kilit ? (s && h ? "dogru" : s ? "yanlis" : h ? "eksik" : "normal") : s ? "secili" : "normal";
+        return <IsaretKelime key={i} metin={p} durum={durum} kapali={kilit} kanca="kt-kelime" veri={{ "data-kelime": w }}
+          onClick={() => { haptic("selection"); setSec((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i])); }} />;
       })}</p>
     </Sahne>
     {!kilit && <Kontrol hazir={sec.length > 0} onClick={() => { const w = parca.filter((p) => p && !/^\s+$/.test(p)); onCevap({ tur: "metinde_isaretle", secilen: sec.map((i) => kelimeler(w[i]!)[0] ?? w[i]!) }); }} />}
@@ -356,7 +366,7 @@ export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null }: Ortak 
   return <>
     <Sahne kendi={!!baglam}>{baglam
       ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}><p class="kt-de" lang="de" data-test="satir">{baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki}</p></OgeBaglami>
-      : <p class="kt-de" lang="de" data-test="satir">{satir}</p>}</Sahne>
+      : <AlmancaMetin metin={satir} test="satir" />}</Sahne>
     {!kilit && <Alt>
       {sttAvailable() ? <MicButton wide label="Sesli söyle" onText={(t) => onCevap({ tur: "tekrarla", duyulan: t })} />
         : <button type="button" class="btn primary kt-birincil" data-test="soyledim" onClick={() => onCevap({ tur: "tekrarla", duyulan: "" })}>Sesli söyledim</button>}

@@ -79,12 +79,27 @@ button.kit-cip { min-height: 44px; box-shadow: 0 3px 0 var(--soft); }
 .kit-gizli { visibility: hidden; }
 
 /* Yuva */
-.kit-yuva { min-width: 52px; min-height: 60px; padding: 0 12px; border-radius: 14px; border: 2px dashed var(--line); background: transparent; color: var(--ink); font: 900 22px/1 var(--font-display); }
+.kit-yuva { min-width: 64px; min-height: 60px; padding: 0 12px; border-radius: 14px; border: 2px dashed var(--line); background: transparent; color: var(--ink); font: 900 22px/1 var(--font-display); }
 .kit-yuva.buyuk { min-height: 64px; font-size: 28px; }
 .kit-yuva.aktif { border: 2px solid var(--himmel); background: var(--himmel-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--himmel) 20%, transparent); }
 .kit-yuva.dolu { border: 0; background: var(--dugme); color: var(--kit-beyaz); box-shadow: 0 4px 0 var(--himmel-alt); }
 .kit-yuva.dogru { border: 0; background: var(--ok); color: var(--kit-dogru-yazi); box-shadow: 0 4px 0 var(--ok-alt); }
 .kit-yuva.yanlis { border: 2px solid var(--bad); background: var(--bad-soft); color: var(--bad-ink); }
+/* Yuva ve karo dizileri (sırala; oyun tahtaları): yuva satırı asıl Almanca boyunda (28 px), karolar ortalı; dolan yuva yerine oturur */
+.kit-yuva-dizi { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 8px; min-height: 64px; font: 900 28px/1 var(--font-display); }
+.kit-karo-dizi { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; padding-bottom: 5px; }
+.kit-yuva.dolu, .kit-yuva.dogru { animation: kit-yuva-otur 180ms ease-out; }
+@keyframes kit-yuva-otur { from { transform: translateY(-6px) scale(.94); } to { transform: none; } }
+
+/* Metinde işaretlenen kelime: metnin yazısını taşır (punto ve kalınlık metinden); seçilince Yuva gibi dolu */
+.kit-isaret { min-height: 44px; min-width: 44px; padding: 0 5px; margin: 2px -1px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit;
+  cursor: pointer; transition: background 150ms, transform 150ms; }
+.kit-isaret:active:not(:disabled) { transform: translateY(2px); }
+.kit-isaret:disabled { cursor: default; opacity: 1; }
+.kit-isaret.secili { background: var(--dugme); color: var(--kit-beyaz); box-shadow: 0 3px 0 var(--himmel-alt); }
+.kit-isaret.dogru { background: var(--ok); color: var(--kit-dogru-yazi); box-shadow: 0 3px 0 var(--ok-alt); }
+.kit-isaret.yanlis { background: var(--bad-soft); color: var(--bad-ink); text-decoration: line-through 2px; }
+.kit-isaret.eksik { outline: 2px dashed var(--ok); outline-offset: -2px; }
 
 /* Puan hapı ve sayı kutusu */
 .kit-puan { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border-radius: var(--r-tam); background: var(--altin-soft); color: var(--altin-ink); font: 900 16px/1 var(--font-display); white-space: nowrap; }
@@ -100,7 +115,8 @@ button.kit-cip { min-height: 44px; box-shadow: 0 3px 0 var(--soft); }
 .kit-sayi.altin { background: var(--altin-soft); } .kit-sayi.altin b { color: var(--altin-ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .kit-cubuk-dolu, .kit-seri, .kit-ana, .kit-karo, .kit-ikincil { transition: none; }
+  .kit-cubuk-dolu, .kit-seri, .kit-ana, .kit-karo, .kit-ikincil, .kit-isaret { transition: none; }
+  .kit-yuva { animation: none !important; }
   .kit-cubuk-sar.centik-gecti .kit-cubuk { animation: none; }
   .kit-yaziyor i { animation: none; opacity: .7; }
   .kit-ses.oynuyor .kit-dalga i { animation: none; }

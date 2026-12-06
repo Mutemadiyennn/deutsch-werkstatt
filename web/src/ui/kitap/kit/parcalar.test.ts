@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { VNode } from "preact";
-import { AnaEylem, Cip, Karo, PuanHapi, SayiKutusu, SeriRozeti, UstSira, Yuva } from "./parcalar.tsx";
+import { AnaEylem, Cip, IsaretKelime, Karo, PuanHapi, SayiKutusu, SeriRozeti, UstSira, Yuva } from "./parcalar.tsx";
 
 type V = VNode<Record<string, unknown>>;
 const cocuklar = (v: V): V[] => { const c = v.props.children; return (Array.isArray(c) ? c.flat(9) : [c]).filter((x): x is V => !!x && typeof x === "object"); };
@@ -69,5 +69,25 @@ describe("kit parçaları durumlarını çizer", () => {
     expect(cocuklar(p).length + (p.props.children as unknown[]).length).toBeGreaterThan(0);
     expect((p.props.children as unknown[]).filter((x) => typeof x === "string" || typeof x === "number").join("")).toBe("15 puan");
     expect(sinif(SayiKutusu({ deger: "%92", etiket: "ilk denemede", renk: "wiese" }) as V)).toContain("wiese");
+  });
+  it("Karo ve Yuva: ekran kancaları (data-*) düğmeye geçer; soluk karo düğme değildir; dolu yuvanın adı geri alma söyler", () => {
+    const k = Karo({ metin: "heute", veri: { "data-parca": 3 } }) as V;
+    expect(k.type).toBe("button");
+    expect(k.props["data-parca"]).toBe(3);
+    const s = Karo({ metin: "heute", durum: "soluk", veri: { "data-parca": 3 } }) as V;
+    expect(s.type).toBe("span");
+    expect(s.props["data-parca"]).toBeUndefined();
+    const y = Yuva({ metin: "heute", etiket: "geri al", veri: { "data-yuva": 0 } }) as V;
+    expect(sinif(y)).toContain("dolu");
+    expect(y.props).toMatchObject({ "data-yuva": 0, "aria-label": "heute, geri al" });
+    expect(Yuva({ durum: "aktif" }).props["aria-label"]).toBe("Boş yer");
+  });
+  it("IsaretKelime: seçili dolu ve basılı; kontrolden sonra kapalı, eksik hedef basılı değil; kanca sınıfı ve data-* geçer", () => {
+    const v = IsaretKelime({ metin: "gehe", durum: "secili", kanca: "kt-kelime", veri: { "data-kelime": "gehe" } }) as V;
+    expect(sinif(v)).toContain("secili");
+    expect(sinif(v)).toContain("kt-kelime");
+    expect(v.props).toMatchObject({ "aria-pressed": true, "data-kelime": "gehe", disabled: false });
+    const e = IsaretKelime({ metin: "trinken", durum: "eksik", kapali: true }) as V;
+    expect(e.props).toMatchObject({ "aria-pressed": false, disabled: true });
   });
 });

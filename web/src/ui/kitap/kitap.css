@@ -119,9 +119,6 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt-tas.yanlis { box-shadow: 0 0 0 2px var(--bad) inset; background: var(--bad-soft); color: var(--bad-ink); opacity: 1; }
 .salla { animation: kt-salla .24s; }
 @keyframes kt-salla { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-.kt-dizi { font: 800 calc(var(--y-dev) - 2px)/1.15 var(--font-display); min-height: 72px; padding: var(--s2); border-radius: var(--r-orta); border: 2px dashed var(--gri); display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
-.kt-dizi .kt-tas { font: 800 calc(var(--y-dev) - 2px)/1.15 var(--font-display); padding: 6px 10px; min-height: 52px; }
-.kt-dizi:empty::before { content: "Buraya dizilecek"; color: var(--gri-ink); font-size: var(--y-govde); padding-left: 6px; }
 .kt-secenek { display: flex; flex-direction: column; gap: var(--s2); }
 .kt-secenek.izgara { display: grid; grid-template-columns: 1fr 1fr; }
 .kt-secenek .opt { margin: 0; min-height: 56px; font: 750 var(--y-bas)/1.2 var(--font-display); color: var(--ink); }
@@ -146,12 +143,6 @@ textarea.kt-girdi.cok { min-height: 132px; }
 
 /* metinde işaretle */
 .kt-metin { margin: 0; font: 800 calc(var(--y-dev) - 2px)/1.5 var(--font-display); color: var(--ink); }
-.kt-kelime { min-height: 44px; min-width: 44px; padding: 0 3px; margin: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
-.kt-kelime:disabled { cursor: default; }
-.kt-kelime.sec { background: var(--himmel-2); color: var(--himmel-ink); box-shadow: 0 0 0 2px var(--himmel) inset; }
-.kt-kelime.dogru { background: var(--ok-soft); color: var(--ok-ink); }
-.kt-kelime.eksik { box-shadow: 0 0 0 2px var(--ok) inset; }
-.kt-kelime.yanlis { background: var(--bad-soft); color: var(--bad-ink); }
 
 /* sohbet: önceki sözler küçük, son söz büyük */
 .kt-sohbet { display: flex; flex-direction: column; gap: var(--s2); }
@@ -271,7 +262,7 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt:has(.izgara.sik) .kt-cift { min-height: 44px; padding: 4px 10px; font-size: 15px; }
 /* K-4b: kısa sol öğe (yalnız numara ya da harf) de 44 px dokunma hedefi */
 .kt-cift { min-width: 44px; justify-content: center; }
-.kt-kelime, .kt-tas { min-width: 44px; }
+.kt-tas { min-width: 44px; }
 /* K-5: gün sonunda yedek hatırlatması (tek satır) */
 .kt-yedek-not { margin: 10px 0 0; font-size: var(--y-not); color: var(--muted); }
 .kt-yedek-not a { color: var(--himmel-ink); font-weight: 650; }
