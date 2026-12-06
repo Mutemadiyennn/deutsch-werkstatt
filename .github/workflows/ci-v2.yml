@@ -240,6 +240,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_hata.py
       - name: "Kitap dersi: tekrarla adımının tanımalı mikrofonu (izin açıklaması, dinliyor, izin reddi, ses gelmedi), üç boy, açık + koyu"
         run: cd tests/e2e && python v2_kitap_mik.py --out /tmp/shots/kitap-mik --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi: ses hiç çalınamazsa (cihaz sesi yok ya da hata verir) Türkçe özet açılabilir, açık + koyu"
+        run: cd tests/e2e && python v2_kitap_seshata.py --out /tmp/shots/kitap-seshata --browser "${E2E_BROWSER:-webkit}"
       - name: Görsel regresyon (açık + koyu)
         run: cd tests/e2e && python visual.py --out /tmp/visual --baseline "visual-baseline/${{ matrix.device }}"
       - uses: actions/upload-artifact@v4
