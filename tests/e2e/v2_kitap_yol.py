@@ -118,10 +118,19 @@ OLC = (r"""(kok) => {
   const altSinir = Math.min(alt, Math.max(ust, ...kutular.map((r) => r.bottom)));
   let bos = 0, y = Math.max(ust, k.getBoundingClientRect().top); for (const r of [...kutular].sort((a, b) => a.top - b.top)) { if (r.top > y) bos = Math.max(bos, r.top - y); y = Math.max(y, r.bottom); }
   const metin = k.innerText;
+  // kontrast (AA): yazının rengi ile ilk opak zemini; 24 px ve üstü (ya da 19 px kalın) için 3, öbürleri için 4,5
+  const rgb = (c) => { const m = c.match(/[\d.]+/g); return m ? m.map(Number) : [0, 0, 0, 1]; };
+  const lum = ([r, g, b]) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  // zemin: ilk opak renk; arada degrade zemin (birincil düğme) varsa onun başlangıç rengi
+  const zemin = (e) => { for (let x = e; x; x = x.parentElement) { const st = getComputedStyle(x); const g = x !== document.body && x !== document.documentElement && st.backgroundImage.match(/rgba?\([^)]*\)/); if (g) return rgb(g[0]);
+    const c = rgb(st.backgroundColor); if ((c[3] ?? 1) > 0.9) return c; } return rgb(getComputedStyle(document.body).backgroundColor); };
+  const dusuk = yazili.filter((e) => !e.closest('.skeleton, [aria-hidden=true]')).map((e) => { const r = lum(rgb(getComputedStyle(e).color)), z = lum(zemin(e)); const o = (Math.max(r, z) + 0.05) / (Math.min(r, z) + 0.05);
+    const buyuk = boy(e) >= 24 || (boy(e) >= 18.6 && Number(getComputedStyle(e).fontWeight) >= 700); return { o, esik: buyuk ? 3 : 4.5, t: e.innerText.slice(0, 20) }; })
+    .filter((x) => x.o < x.esik).map((x) => `${x.t} ${x.o.toFixed(2)}`);
   return { yatay: document.documentElement.scrollWidth - innerWidth, kucuk, kesik, enBuyukDe: !!enBuyuk && !!enBuyuk.closest('[lang=de]'), enBuyuk: enBuyuk ? enBuyuk.innerText.slice(0, 30) + ' ' + boy(enBuyuk) : '',
-    bosBant: Math.round(bos), yapimNotu: /\[(biçim|oyun)\s*:/i.test(metin), birincil: k.querySelectorAll('.btn.primary').length };
+    bosBant: Math.round(bos), dusuk, yapimNotu: /\[(biçim|oyun)\s*:/i.test(metin), birincil: k.querySelectorAll('.btn.primary').length };
 }""").replace("UST_", str(UST)).replace("ALT_", str(ALT))
-DENETIM = {"ekran": 0, "almanca_en_buyuk": 0, "tek_eylem": 0, "bos_bant": [], "kucuk": [], "kesik": [], "yapim": [], "yatay": []}
+DENETIM = {"kontrast": [], "ekran": 0, "almanca_en_buyuk": 0, "tek_eylem": 0, "bos_bant": [], "kucuk": [], "kesik": [], "yapim": [], "yatay": []}
 def olc(pg, kok, ad, almanca=True, eylem=True):
     o = pg.evaluate(OLC, kok)
     if not o: check(False, f"{ad}: {kok} yok"); return
@@ -134,6 +143,7 @@ def olc(pg, kok, ad, almanca=True, eylem=True):
     if o["yatay"] > 0: DENETIM["yatay"].append(ad)
     DENETIM["kucuk"] += [f"{ad}: {x}" for x in o["kucuk"]]; DENETIM["kesik"] += [f"{ad}: {x}" for x in o["kesik"]]
     if o["yapimNotu"]: DENETIM["yapim"].append(ad)
+    DENETIM["kontrast"] += [f"{ad}: {x}" for x in o["dusuk"]]
 
 def baglam(p, raf, tema="light", bayrak=True):
     b, ctx = launch(p, color_scheme=tema, viewport={"width": W, "height": H})
@@ -370,6 +380,8 @@ def main():
     check(not d["bos_bant"], "ortada 120 px'ten uzun boş bant 0" + ("" if not d["bos_bant"] else f": {d['bos_bant']}"))
     check(not d["kucuk"], "44 px altı hedef 0" + ("" if not d["kucuk"] else f": {sorted(set(d['kucuk']))[:6]}"))
     check(not d["kesik"], "güvenli alanda kesik 0" + ("" if not d["kesik"] else f": {sorted(set(d['kesik']))[:6]}"))
+    print(f"  kontrast AA altı yazı: {len(d['kontrast'])}", sorted(set(d["kontrast"]))[:12])
+    check(not d["kontrast"], f"kontrast AA altı yazı 0 ({len(d['kontrast'])})")
     check(not d["yapim"] and not d["yatay"], f"yapım notu 0, yatay taşma 0 ({d['yapim'][:3]} {d['yatay'][:3]})")
 
 main()

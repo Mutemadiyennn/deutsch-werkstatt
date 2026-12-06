@@ -87,7 +87,9 @@ export function KitapEkrani({ seviye, unite, bolum: harf, destek, gun }: { seviy
   if (gun !== undefined) {
     const adimlar = gunAdimlari(y.paket, gun);
     if (!adimlar.length) return <KitapHata baslik="Bu gün pakette yok" aciklama="Günü kontrol et." />;
-    const k: Kapsam = { tur: "gun", gun, adimlar, anahtar: gunKonumAnahtari(seviye, unite, gun), baslik: `${gun}. gün` };
+    // K-5: başlıkta ünitenin içindeki sıra ("2. gün"); paketteki gün numarası (202) öğrenciye görünmez
+    const sira = [...y.paket.gunler].map((g) => g.gun).sort((a, b) => a - b).indexOf(gun) + 1;
+    const k: Kapsam = { tur: "gun", gun, adimlar, anahtar: gunKonumAnahtari(seviye, unite, gun), baslik: `${sira || gun}. gün` };
     return <BolumOynatici key={`${seviye}/${unite}/gun/${gun}`} seviye={seviye} paket={y.paket} k={k} ornek={y.ornek} destek={destek} />;
   }
   const b = y.paket.bolumler.find((x) => x.harf === harf);

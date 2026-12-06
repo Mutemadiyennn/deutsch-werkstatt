@@ -10,7 +10,7 @@
 .ky-hatlar button span { font-size: 12px; }
 .ky-hatlar button.secili { background: var(--card); color: var(--himmel-ink); box-shadow: var(--golge-1); }
 .ky-isk-hat { display: inline-block; width: 76px; height: 44px; border-radius: var(--r-tam); }
-.ky-ozet { margin: 0; color: var(--muted); font-size: var(--y-kucuk); }
+.ky-ozet { margin: 0; color: var(--ink); font-size: var(--y-kucuk); }
 .ky-hata { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ky-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .ky-kart { position: relative; border-radius: var(--radius); background: var(--card); box-shadow: var(--golge-1); border: 2px solid transparent; transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease; }
@@ -31,17 +31,17 @@
 /* her durum ayrı renk + ayrı simge */
 .ky-durum.yakinda { background: var(--gri-zemin); color: var(--gri-ink); }
 .ky-durum.indir { background: var(--himmel-2); color: var(--himmel-ink); }
-.ky-durum.iniyor { background: var(--himmel); color: var(--card); }
+.ky-durum.iniyor { background: var(--dugme); color: #fff; }
 .ky-durum.hazir { background: var(--ok-soft); color: var(--ok-ink); }
 .ky-durum.suruyor { background: var(--brezel-soft); color: var(--kehribar-ink); }
-.ky-durum.bitti { background: var(--ok); color: var(--card); }
+.ky-durum.bitti { background: var(--ok-alt); color: #fff; }
 .ky-kart.yakinda { background: var(--soft); box-shadow: none; }
 .ky-kart.yakinda .ky-no { background: var(--gri-zemin); color: var(--gri-ink); }
 .ky-kart.yakinda .ky-baslik { color: var(--muted); font-size: 23px; }
 .ky-kart.suruyor { border-color: var(--kehribar); }
 .ky-kart.suruyor .ky-cubuk i { background: var(--kehribar); }
 .ky-kart.bitti { background: var(--ok-soft); }
-.ky-kart.bitti .ky-no { background: var(--ok); color: var(--card); }
+.ky-kart.bitti .ky-no { background: var(--ok-alt); color: #fff; }
 .ky-kart.simdi { border-color: var(--himmel); }
 .ky-brezi { position: absolute; right: -6px; top: -14px; pointer-events: none; }
 .ky-kart.yeni-bitti { animation: ky-bitti 220ms ease-out; }
@@ -81,7 +81,7 @@
 .ku-gun-sag { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: var(--y-not); color: var(--muted); }
 .ku-gun-sag b { color: var(--kehribar-ink); font-size: var(--y-kucuk); }
 .ku-gun.bitti { background: var(--ok-soft); }
-.ku-gun.bitti .ku-gun-no { background: var(--ok); color: var(--card); }
+.ku-gun.bitti .ku-gun-no { background: var(--ok-alt); color: #fff; }
 .ku-gun.simdi { border-color: var(--himmel); }
 .ku-gun.kaldi { border-color: var(--warn); }
 .ku-gun .ku-gun-kaldi { color: var(--warn); font-weight: 650; }
@@ -93,7 +93,7 @@
 .ku-indir-govde b { font: 750 var(--y-kucuk)/1.25 var(--font-body); color: var(--ink); }
 .ku-indir-dugme { grid-column: 1 / -1; min-height: 48px; }
 .ku-alt { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; padding: 12px 16px calc(var(--safe-bottom) + 12px); background: linear-gradient(to top, var(--papier) 70%, transparent); max-width: 640px; margin: 0 auto; }
-.ku-birincil { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; font-size: 18px; text-decoration: none; }
+.ku-birincil { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; font-size: 19px; font-weight: 800; text-decoration: none; }
 /* boş hâl: Brezi, açıklama ve tek eylem bir arada, üstte (ortada boş bant ya da alta yapışık düğme yok) */
 .ku-bos { justify-content: flex-start; }
 .ku-bos-orta { display: grid; place-items: center; padding-top: 16px; }
@@ -139,3 +139,7 @@
   .ky-kart, .ky-cubuk i { transition: none; }
   .ky-kart.yeni-bitti { animation: none; }
 }
+
+/* birincil düğme: kitap oynatıcısıyla aynı düz dolgu (koyu temada --dugme; beyaz yazı AA) */
+.ky .btn.primary, .ku .btn.primary, .kb .btn.primary, .kyd .btn.primary, .btn.primary.ku-birincil, .kb-kart .btn.primary { background: var(--dugme); color: #fff; box-shadow: 0 4px 0 var(--himmel-alt); }
+.ky .btn.primary:active, .ku .btn.primary:active, .kb .btn.primary:active, .kyd .btn.primary:active, .btn.primary.ku-birincil:active, .kb-kart .btn.primary:active { box-shadow: 0 1px 0 var(--himmel-alt); }

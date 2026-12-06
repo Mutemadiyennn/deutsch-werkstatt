@@ -22,7 +22,7 @@ import type { Paket } from "../core/kitapTur.ts";
 
 const HAT_ADI: Record<KitapSeviye, string> = { A1: "A1", A2: "A2" };
 const birimAdi = (s: string) => (s === "A1" ? "Ders" : "Ünite");
-const DURUM_SIMGE: Record<KartDurum, SimgeAd> = { yakinda: "saat", indir: "asagi", iniyor: "asagi", hazir: "tik", suruyor: "oynat", bitti: "kupa" };
+const DURUM_SIMGE: Record<KartDurum, SimgeAd> = { yakinda: "saat", indir: "asagi", iniyor: "yenile", hazir: "tik", suruyor: "oynat", bitti: "kupa" };
 const uniteAdresi = (s: string, u: number) => `#/kitap/${s}/${u}`;
 const mbMetni = (mb?: number) => (mb === undefined ? "" : `${String(mb).replace(".", ",")} MB`);
 const cevrimdisiMi = () => typeof navigator !== "undefined" && navigator.onLine === false;
@@ -271,7 +271,7 @@ export function IndirmeKutusu({ seviye, unite, dosya, hal, satir }: { seviye: Ki
         {durum === "raf-yok" && <><b>Raf bağlı değil</b><span><a href="#/ben/ayarlar/raf">Rafı bağla</a>, sonra indir.</span></>}
       </div>
       {(durum === "indirilmemis" || durum === "kismi" || durum === "kesildi" || durum === "kota") &&
-        <button type="button" class="btn ku-indir-dugme" data-test="indir-dugme" onClick={indir}>{durum === "indirilmemis" ? "Çevrimdışı için indir" : durum === "kota" ? "Yeniden dene" : "Kaldığı yerden sürdür"}</button>}
+        <button type="button" class="btn ku-indir-dugme" data-test="indir-dugme" onClick={indir}>{durum === "indirilmemis" ? "Çevrimdışı için indir" : durum === "kota" ? "Yeniden dene" : durum === "kismi" ? "Kalan dosyaları indir" : "Kaldığı yerden sürdür"}</button>}
     </section>
   );
 }

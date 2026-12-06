@@ -52,7 +52,7 @@ def cek(pg, ad, tema):
 BULMACA = re.compile(r"[→_]")
 def tek_harf(c):
     p = [x for x in re.split(r"[\s,;/·\-–]+", c) if x]
-    t = sum(1 for x in p if re.fullmatch(r"\w\.?", x))
+    t = sum(1 for x in p if re.fullmatch(r"[^\W\d_]\.?", x))  # yalnız harf (uygulamanın ucAdayMi kuralı; sayı dizisi bulmaca değil)
     return t >= 3 and t * 2 >= len(p)
 
 def paket_kos(p, yol, ilk):
