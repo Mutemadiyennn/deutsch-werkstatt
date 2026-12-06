@@ -1,8 +1,9 @@
 /**
  * Kitap paketi denetiminin dosya tarafı (K-3): paketi, rafın dosya listesini, beklenen maddeleri, yasak sözcükleri ve ünite
  * cümlelerini diskten okur, saf `paketDenetle`'ye verir. Komut satırı: kitap-denetle-kos.ts.
- * Varsayılanlar (rafın köküne göre, seviye küçük harfle): `<sv>/sicil/beklenen-uNN.json`, `<sv>/sicil/cumleler-uNN.json`,
- * `<sv>/sicil/yasak.txt`. Yoksa o denetim atlanır ve çıktıda "atlandı" satırı olur (sessiz geçmez).
+ * Varsayılanlar (rafın köküne göre; `<sv>` paketin `seviye` alanı küçük harfle: a1 ya da a2): `<sv>/sicil/beklenen-uNN.json`,
+ * `<sv>/sicil/cumleler-uNN.json`; yasak listesi `belge/yasak.txt` (tek dosya), yoksa eski yol `<sv>/sicil/yasak.txt`.
+ * Hiçbiri yoksa o denetim atlanır ve çıktıda "atlandı" satırı olur (sessiz geçmez).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -45,11 +46,11 @@ export function kitapDenetleKos(o: KitapKosSecenek): KitapKosu {
   const p = paket as { seviye?: unknown; unite?: unknown };
   const sv = typeof p.seviye === "string" ? p.seviye.toLowerCase() : "a2";
   const nn = String(typeof p.unite === "number" ? p.unite : 0).padStart(2, "0");
-  const yolBul = (verilen: string | undefined, varsayilan: string, ad: string) => {
+  const yolBul = (verilen: string | undefined, varsayilan: string | string[], ad: string) => {
     if (verilen) { if (!existsSync(verilen)) throw new Error(`${ad} yok: ${verilen}`); return verilen; }
-    const v = join(o.raf, varsayilan);
-    if (existsSync(v)) return v;
-    satirlar.push(`atlandı: ${ad} (${varsayilan} yok)`);
+    const adaylar = Array.isArray(varsayilan) ? varsayilan : [varsayilan];
+    for (const a of adaylar) { const v = join(o.raf, a); if (existsSync(v)) return v; }
+    satirlar.push(`atlandı: ${ad} (${adaylar.join(", ")} yok)`);
     return undefined;
   };
   let beklenen: KitapBeklenen | undefined, yasak: string[] | undefined, cumleler: KitapCumle[] | undefined;
@@ -57,7 +58,7 @@ export function kitapDenetleKos(o: KitapKosSecenek): KitapKosu {
     const b = yolBul(o.beklenen, `${sv}/sicil/beklenen-u${nn}.json`, "beklenen");
     if (b) beklenen = JSON.parse(readFileSync(b, "utf8")) as KitapBeklenen;
     if (beklenen && !Array.isArray(beklenen.maddeler)) return hata(`beklenen dosyasında maddeler[] yok: ${b}`);
-    const y = yolBul(o.yasak, `${sv}/sicil/yasak.txt`, "yasak sözcük listesi");
+    const y = yolBul(o.yasak, ["belge/yasak.txt", `${sv}/sicil/yasak.txt`], "yasak sözcük listesi");
     if (y) yasak = yasakOku(readFileSync(y, "utf8"));
     const c = yolBul(o.cumleler, `${sv}/sicil/cumleler-u${nn}.json`, "cümle listesi");
     if (c) cumleler = cumleOku(readFileSync(c, "utf8"), c.endsWith(".json"));
