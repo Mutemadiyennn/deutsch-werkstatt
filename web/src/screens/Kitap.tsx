@@ -21,6 +21,7 @@ import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
 import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
 import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
+import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
 import { BolumSonu, UniteSonu } from "../ui/kitap/sonlar.tsx";
 import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
@@ -119,6 +120,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const gorunumler = useMemo(() => adimlar.map((a) => gorunumSec(a)), [adimlar]);
   const nefes = useMemo(() => nefesNoktalari(gorunumler), [gorunumler]);
   const harfi = useMemo(() => new Map(paket.bolumler.flatMap((b) => b.adimlar.map((a) => [a.id, b.harf] as const))), [paket]);
+  // K-8a düzeltme md. 6: bölüm sınırları ilerleme çubuğunda çentik
+  const centikler = useMemo(() => adimlar.flatMap((a, i) => (i > 0 && harfi.get(a.id) !== harfi.get(adimlar[i - 1]!.id) ? [i] : [])), [adimlar, harfi]);
   const gs = ornek ? null : gercekSeviye(seviye);
   const [konum, setKonum] = useState<Konum | null>(null);
   const [hukum, setHukum] = useState<Hukum | null>(null);
@@ -132,6 +135,15 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const geri = yolda ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}` : GERI;
   const [yedekNotu, setYedekNotu] = useState(false);
   useEffect(() => { if (yolda) void Promise.all([sonYedek(), ilerlemeVarMi()]).then(([s, v]) => setYedekNotu(yedekEski(s, Date.now(), v))).catch(() => { /* yok */ }); }, []);
+  // K-8a düzeltme md. 3: A1 hikâye kareleri (şerit) ve sayfalarının adresleri
+  const kareAdimlari = useMemo(() => (paket.seviye === "A1" ? adimlar.filter((a) => a.kutu && hikayeKaresiNo(a.id) !== null) : []), [adimlar, paket]);
+  const [kareSrc, setKareSrc] = useState<Record<string, string | null>>({});
+  useEffect(() => {
+    let canli = true;
+    void Promise.all(kareAdimlari.map(async (a) => [a.id, await rafAdresi(adimSayfaYolu(paket, a), ornek)] as const))
+      .then((x) => { if (canli) setKareSrc(Object.fromEntries(x)); });
+    return () => { canli = false; };
+  }, [kareAdimlari]);
   const [src, setSrc] = useState<{ kirpim: string | null; ses: string | null; video: string | null; altyazi: string | null; hazir?: boolean }>({ kirpim: null, ses: null, video: null, altyazi: null });
 
   useEffect(() => {
@@ -242,7 +254,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const cerceveli = <CerceveGorunum.Provider value={ortak.gorunum}>{govde}</CerceveGorunum.Provider>;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
   return (
-    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
+    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} centikler={centikler} seri={ustUste}
+      serit={kareAdimlari.length > 1 && hikayeKaresiNo(adim.id) !== null ? <FotoSerit simdi={adim.id} kareler={kareAdimlari.map((a) => ({ id: a.id, no: hikayeKaresiNo(a.id)!, kutu: a.kutu!, src: kareSrc[a.id] ?? null }))} /> : undefined} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
       alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 : 0} ustUste={ustUste} onDevam={() => devam(hukum)}

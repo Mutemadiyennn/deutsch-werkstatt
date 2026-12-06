@@ -12,6 +12,7 @@ import { dokumAcilabilir, sayfaEtiketi, UZUN_OTURUM, type Hukum } from "../../co
 import { Rauten, type RState } from "../raute.tsx";
 import { GeriBildirimPaneli, Simge } from "../tasarim/index.ts";
 import { speak, stopSpeaking } from "../../services/speech.ts";
+import { haptic } from "../../services/haptics.ts";
 import { Kirpim } from "./Kirpim.tsx";
 import { CEVRIMDISI_NOT, cevrimici, type Neden } from "./yz.ts";
 
@@ -63,13 +64,33 @@ export function useArkaPlan(ref: { current: HTMLElement | null }) {
  * Tek ilerleme göstergesi: 10 adıma kadar Raute dizisi; daha uzun oturumda (gün oturumu 30+ adım) satıra sığmayan dizi
  * yerine ince çubuk ve "n / N" (K-4b md. 7).
  */
-export function Ilerleme({ toplam, sira }: { toplam: number; sira: number }) {
-  if (toplam <= UZUN_OTURUM) return <Rauten states={rauteDurumlari(toplam, sira, false)} label={`${toplam} adımın ${sira + 1}.`} size={rauteBoyu(toplam, 150)} test="kitap-ilerleme" />;
+/**
+ * K-8a düzeltme md. 6: çubuk ödül taşır. Adım geçince önceki yerinden yaylanarak dolar (220 ms); üst üste doğruda (3+) uçta
+ * küçük parıltı; bölüm sınırında çentik, çentik geçilince kısa kutlama ve titreşim. Yeni öğe yok; sayı küçük kalır.
+ * "Hareketi azalt"ta yalnız dolma (CSS). Kabuk her adımda yeniden kurulduğundan önceki konum modülde tutulur.
+ */
+let oncekiCubuk: { toplam: number; sira: number } | null = null;
+export const centikGecildi = (centikler: readonly number[], once: number | null, sira: number) => once !== null && once === sira - 1 && centikler.includes(sira);
+
+export function Ilerleme({ toplam, sira, centikler = [], seri = 0 }: { toplam: number; sira: number; centikler?: readonly number[]; seri?: number }) {
   const yuzde = Math.round((100 * sira) / Math.max(1, toplam));
+  const once = oncekiCubuk && oncekiCubuk.toplam === toplam ? oncekiCubuk.sira : null;
+  const gecti = centikGecildi(centikler, once, sira);
+  const [dolu, setDolu] = useState(once !== null && once < sira ? Math.round((100 * once) / Math.max(1, toplam)) : yuzde);
+  useEffect(() => {
+    oncekiCubuk = { toplam, sira };
+    const r = requestAnimationFrame(() => setDolu(yuzde));
+    if (gecti) haptic("success");
+    return () => cancelAnimationFrame(r);
+  }, [toplam, sira]);
+  if (toplam <= UZUN_OTURUM) return <Rauten states={rauteDurumlari(toplam, sira, false)} label={`${toplam} adımın ${sira + 1}.`} size={rauteBoyu(toplam, 150)} test="kitap-ilerleme" />;
   return (
-    <div class="kt-cubuk-sar" data-test="kitap-ilerleme" data-tur="cubuk">
-      <div class="kt-cubuk" role="progressbar" aria-label={`${toplam} adımın ${sira + 1}.`} aria-valuemin={0} aria-valuemax={toplam} aria-valuenow={sira + 1}><span style={{ width: `${yuzde}%` }} /></div>
-      <span class="kt-cubuk-sayi" aria-hidden="true">{sira + 1} / {toplam}</span>
+    <div class={`kt-cubuk-sar${seri >= 3 ? " seri" : ""}${gecti ? " centik-gecti" : ""}`} data-test="kitap-ilerleme" data-tur="cubuk" data-seri={seri >= 3 ? "1" : undefined} data-centik={gecti ? "gecti" : undefined}>
+      <div class="kt-cubuk" role="progressbar" aria-label={`${toplam} adımın ${sira + 1}.`} aria-valuemin={0} aria-valuemax={toplam} aria-valuenow={sira + 1}>
+        <span class="kt-cubuk-dolu" style={{ width: `${dolu}%` }} />
+        {centikler.filter((c) => c > 0 && c < toplam).map((c) => <i key={c} class={`kt-centik${c <= sira ? " gecildi" : ""}`} style={{ left: `${(100 * c) / toplam}%` }} aria-hidden="true" />)}
+      </div>
+      <span class="kt-cubuk-sayi" aria-hidden="true">{sira + 1}/{toplam}</span>
     </div>
   );
 }
@@ -86,11 +107,13 @@ export function Dokum({ metin, acik: ilk = false }: { metin: string; acik?: bool
   </>;
 }
 
-export function AdimKabugu({ adim, seviye, bolum, nefes = false, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
+export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri = 0, serit, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
   adim: Adim; adimSira: number; adimToplam: number; geri: string;
   /** paketin seviyesi: A1'de sayfa numarası gösterilmez (PDF sırası); kitap teması da buradan (K-8a) */ seviye?: string;
   /** K-8a: adımın bölüm harfi (rozet) */ bolum?: string;
   /** K-8a: tek tip akışta görsel nefes (aynı görünüm art arda 6'dan çok) */ nefes?: boolean;
+  /** K-8a düzeltme md. 3: A1 foto-hikâye şeridi (yalnız hikâye karelerinde) */ serit?: ComponentChildren;
+  /** K-8a düzeltme md. 6: bölüm sınırları (adım sırası) ve üst üste doğru sayısı */ centikler?: readonly number[]; seri?: number;
   kirpimSrc: string | null;
   /** sayfa görüntüsü raftan geliyor */
   kirpimYukleniyor?: boolean;
@@ -122,7 +145,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, adimSira, adimT
       data-kitap={kitapTemasi(seviye)} data-gorunum={gorunum ?? "yok"}>
       <header class="kt-bas">
         <a class="kt-ikon" href={geri} aria-label="Kapat" data-test="kapat"><Simge ad="kapat" boy={24} /></a>
-        <div class="kt-rauten"><Ilerleme toplam={adimToplam} sira={adimSira} /></div>
+        <div class="kt-rauten"><Ilerleme toplam={adimToplam} sira={adimSira} centikler={centikler} seri={seri} /></div>
         {etiket ? <span class="kt-cip" data-test="sayfa-etiketi">{etiket}</span> : <span class="kt-cip ek">ek alıştırma</span>}
       </header>
       <section class="kt-ust">
@@ -134,6 +157,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, adimSira, adimT
         {adim.yonerge_de && <p class="kt-yonerge-de" lang="de">{adim.yonerge_de}</p>}
         {adim.uyarlama && <p class="kt-uyarlama" data-test="uyarlama">{adim.uyarlama.not_tr}</p>}
       </section>
+      {serit}
       {sahne && <section class="kt-sahne" data-test="sahne-alani">{sahne}</section>}
       {medya && sahne !== medya && <div class="kt-medya-cubuk">{medya}</div>}
       {dokum && <div class="kt-dokum-satir"><Dokum key={`${adim.id}:${alt ? 1 : 0}`} metin={dokum} /></div>}

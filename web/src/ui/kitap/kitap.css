@@ -213,9 +213,20 @@ textarea.kt-girdi.cok { min-height: 132px; }
 
 /* K-4b: uzun oturumun ilerleme çubuğu (12'den çok adım), döküm kutusu, test sonucu */
 .kt-cubuk-sar { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
-.kt-cubuk { flex: 1; min-width: 0; height: 8px; border-radius: 4px; background: var(--line, rgba(0,0,0,.12)); overflow: hidden; }
-.kt-cubuk > span { display: block; height: 100%; border-radius: 4px; background: var(--himmel); transition: width .25s ease; }
-.kt-cubuk-sayi { flex: none; font: 700 13px/1 var(--font-ui, inherit); color: var(--muted, inherit); font-variant-numeric: tabular-nums; }
+/* K-8a düzeltme md. 6: çubuk öne çıkar (kalın, vurgu tonlu), sayı küçük; yaylanarak dolma, seri parıltısı, bölüm çentikleri */
+.kt-cubuk { position: relative; flex: 1; min-width: 0; height: 12px; border-radius: 6px; background: var(--line, rgba(0,0,0,.12)); overflow: hidden; }
+.kt-cubuk-dolu { display: block; height: 100%; border-radius: 6px; background: var(--kt-vurgu, var(--himmel)); transition: width 220ms cubic-bezier(.34, 1.56, .64, 1); }
+.kt-centik { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: var(--card); opacity: .9; }
+.kt-centik.gecildi { background: var(--card); opacity: .6; }
+.kt-cubuk-sayi { flex: none; font: 700 11px/1 var(--font-ui, inherit); color: var(--muted, inherit); font-variant-numeric: tabular-nums; }
+.kt-cubuk-sar.seri .kt-cubuk-dolu { box-shadow: 0 0 8px 1px color-mix(in srgb, var(--kt-vurgu, var(--himmel)) 70%, transparent); animation: kt-parilti 600ms ease-out 1; }
+.kt-cubuk-sar.centik-gecti .kt-cubuk { animation: kt-centik-kutla 520ms ease-out 1; }
+@keyframes kt-parilti { 0% { filter: brightness(1); } 40% { filter: brightness(1.35); } 100% { filter: brightness(1); } }
+@keyframes kt-centik-kutla { 0% { transform: scaleY(1); } 35% { transform: scaleY(1.6); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok, var(--wiese)) 45%, transparent); } 100% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .kt-cubuk-dolu { transition: width 220ms linear; }
+  .kt-cubuk-sar.seri .kt-cubuk-dolu, .kt-cubuk-sar.centik-gecti .kt-cubuk { animation: none; }
+}
 .kt-dokum-satir { display: flex; justify-content: flex-start; }
 .kt-dokum-ac { min-height: 44px; }
 .kt-dokum { position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-bottom) + 84px); z-index: 6; max-height: 46%; overflow: auto; overscroll-behavior: contain;
@@ -363,3 +374,14 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt-g-balon-ic.kt-g-balon-bos { border-radius: 18px 4px 18px 18px; background: transparent; box-shadow: 0 0 0 2px var(--kt-vurgu, var(--himmel)) inset; color: var(--kt-vurgu-ink, var(--himmel-ink)); font: 700 var(--y-kucuk)/1.3 var(--font-body); border: 0; outline: 2px dashed transparent; }
 .kt-cerceve-tablo { padding: var(--s3); border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line, var(--soft)) inset; background-image: linear-gradient(var(--kt-vurgu-2, var(--himmel-2)), var(--kt-vurgu-2, var(--himmel-2))); background-size: 100% 6px; background-repeat: no-repeat; padding-top: calc(var(--s3) + 6px); }
 .kt[data-sahne="0"] .kt-govde > .kt-govde-sahne:has(> .kt-g-dolgu) { flex: 1 1 auto; margin-top: 0; min-height: 0; }
+
+/* K-8a düzeltme md. 3: A1 foto-hikâye şeridi (yatay kayar; o anki kare öne gelir) */
+.kt-serit { display: flex; gap: var(--s2); margin: 0; padding: 4px 2px 2px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; flex: none; }
+.kt-serit::-webkit-scrollbar { display: none; }
+.kt-kare { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; scroll-snap-align: center; opacity: .62; transition: opacity .2s, transform .2s; }
+.kt-kare.simdi { opacity: 1; transform: translateY(-2px); }
+.kt-kare-resim { display: block; border-radius: var(--r-kucuk, 8px); background-color: var(--kt-vurgu-2, var(--soft)); background-repeat: no-repeat; box-shadow: 0 0 0 1.5px var(--line, rgba(0,0,0,.12)) inset; }
+.kt-kare.simdi .kt-kare-resim { box-shadow: 0 0 0 3px var(--kt-vurgu, var(--himmel)); }
+.kt-kare-no { font: 800 var(--y-not)/1 var(--font-body); color: var(--muted); }
+.kt-kare.simdi .kt-kare-no { color: var(--kt-vurgu-ink, var(--himmel-ink)); }
+@media (prefers-reduced-motion: reduce) { .kt-kare { transition: none; } }

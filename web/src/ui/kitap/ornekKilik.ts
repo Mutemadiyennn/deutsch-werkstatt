@@ -51,11 +51,20 @@ const CERCEVE: Adim[] = [
     yonerge_tr: "[biçim: tablo] Cümleyi kur.", govde: { tur: "sirala", parcalar: ["Ich", "wohne", "in", "Graz."], dogru: [0, 1, 2, 3] } }
 ];
 
+/** K-8a düzeltme md. 3: foto-hikâye kareleri (A1 kılığında şerit; `#/kitap/ornek/2/HIKAYE`) */
+const HIKAYE: Adim[] = [1, 2, 3, 4].map((n) => ({
+  id: `ek-02-HIKAYE-B${n}`, kaynak: "ek" as const, sayfa: 10, kutu: [n % 2 ? 0.05 : 0.52, n <= 2 ? 0.08 : 0.4, 0.43, 0.28] as [number, number, number, number],
+  evre: "girdi" as const, kulvar: "girdi" as const, sure_sn: 30, medya: { dokum_de: ["Hallo, ich bin Mara.", "Das ist Deniz.", "Wir wohnen in Graz.", "Tschüss!"][n - 1] },
+  yonerge_tr: `[biçim: resimli] Hikâye, resim ${n}: dinle, resme bak.`,
+  govde: { tur: "bilgi" as const, metin_tr: ["Mara kendini tanıtıyor: adı Mara.", "Mara arkadaşını gösteriyor: Deniz.", "İkisi aynı şehirde oturuyor.", "Vedalaşıyorlar."][n - 1] }
+}));
+
 const kilik = (seviye: "A1" | "A2", unite: number): Paket => ({
   surum: 1, seviye, unite, baslik_de: "Neu in der Stadt", hedefler_tr: ["Kendini tanıtmak", "Saate göre selamlaşmak"],
-  gunler: [{ gun: 1, rol: "B + C", adimlar: [...ADIMLAR, ...CERCEVE].map((a) => a.id) }],
+  gunler: [{ gun: 1, rol: "B + C", adimlar: [...ADIMLAR, ...CERCEVE].map((a) => a.id) }, { gun: 2, rol: "HIKAYE", adimlar: HIKAYE.map((a) => a.id) }],
   bolumler: [{ harf: "B", baslik_de: "Woher kommst du?", kb_sayfa: [12, 13], ub_sayfa: [], adimlar: ADIMLAR },
-    { harf: "C", baslik_de: "Und du?", kb_sayfa: [], ub_sayfa: [], adimlar: CERCEVE }],
+    { harf: "C", baslik_de: "Und du?", kb_sayfa: [], ub_sayfa: [], adimlar: CERCEVE },
+    { harf: "HIKAYE", baslik_de: "Foto-Story", kb_sayfa: [10], ub_sayfa: [], adimlar: HIKAYE }],
   kelimeler: []
 });
 /** A1 kılığı (sıcak ton, yuvarlak rozet) */
