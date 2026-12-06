@@ -11,3 +11,5 @@ export * from "./tespit.ts";
 // K-3 kitap paketi: ad alanıyla (m1.ts'teki Bolum ve Medya adlarıyla çakışmasın)
 export * as kitap from "./kitap.ts";
 export * from "./kitapDenetle.ts";
+export * from "./birTaneDaha.ts";
+export * from "./islevKelime.ts";

@@ -8,7 +8,7 @@ import { AiTasks, ERROR_TR, type AiInput, type AiOutput, type AiTaskName } from 
 import { ApiError, type Api } from "./api.ts";
 import { cacheGet, cachePut } from "../data/db.ts";
 
-const CACHED: AiTaskName[] = ["equiv_check", "explain_tr", "say_it_de"];
+const CACHED: AiTaskName[] = ["equiv_check", "explain_tr", "say_it_de", "ogretmene_sor", "bir_tane_daha"]; // K-6a kural 1: aynı girdi ikinci kez sunucuya gitmez
 /** Kalite gerektiren görevler: güçlü model; istemci 12 sn'de "Biraz uzun sürüyor" seçeneklerini gösterir, isteği kesmez */
 export const SLOW: AiTaskName[] = ["roleplay_turn", "feedback_tr", "gunsonu_konus"];
 export const QUICK_TIMEOUT_MS = 11_000;

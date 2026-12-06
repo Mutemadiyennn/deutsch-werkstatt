@@ -20,6 +20,8 @@ export interface Env {
   ALLOWED_ORIGINS: string;
   /** Günlük yapay zekâ istek sınırı (kullanıcı başına) */
   AI_DAILY_LIMIT?: string;
+  /** K-6a: sağlayıcının hesap geneli günlük istek sınırı (boşsa policy.json `sayac.gunluk_istek`); %80'inde partner hazır diyaloğa düşer */
+  AI_GUNLUK_ISTEK?: string;
   /** İsteğe bağlı sabit model tercihi (virgülle, öncelik sırası); boşsa listeden en yeni flash seçilir */
   GEMINI_MODELS?: string;
   /**
