@@ -92,8 +92,11 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <SohbetSatiri kim="Frau Weber" rol="karsi" durum="simdi"><AlmancaMetin metin="Geht es am Montag um zehn Uhr?" baglam="balon" genislik={280} /></SohbetSatiri>
         <SiraBalonu />
       </SohbetKutusu></Ornek>
-      <Ornek id="kit-bosluk-yer" ad="Cümle içi boşluk: boş, seçili, doğru, yanlış" genis><div class="kit-katalog-uc">
-        {(["bos", "secili", "dogru", "yanlis"] as const).map((d) => <p key={d} class="kt-de" lang="de">Woher <BoslukYeri test={`kit-bosluk-${d}`} durum={d} metin={d === "bos" ? null : d === "yanlis" ? "komme" : "kommst"} /> du?</p>)}
+      <Ornek id="kit-bosluk-yer" ad="Cümle içi boşluk: boş, seçili, doğru, yanlış" genis><div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <p class="kt-de" lang="de">Woher <BoslukYeri test="kit-bosluk-bos" /> du?</p>
+        <p class="kt-de" lang="de">Ich <BoslukYeri test="kit-bosluk-secili" metin="komme" /> aus Izmir.</p>
+        <p class="kt-de" lang="de">Wo <BoslukYeri test="kit-bosluk-dogru" durum="dogru" metin="wohnst" /> du?</p>
+        <p class="kt-de" lang="de">Wir <BoslukYeri test="kit-bosluk-yanlis" durum="yanlis" metin="lerne" /> Deutsch.</p>
       </div></Ornek>
       <Ornek id="kit-liste" ad="Liste: çözülen, o anki madde, sonraki" genis><ListeKutusu test="kit-liste-ornek">
         <ListeMaddesi no="1" durum="cozuldu" metin="Ich stehe um sieben Uhr auf." />

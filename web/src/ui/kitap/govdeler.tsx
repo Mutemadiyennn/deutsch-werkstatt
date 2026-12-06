@@ -482,10 +482,14 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
       rec.current = r; r.start(); setDurum("dinliyor"); haptic("selection");
     } catch { setDurum("yok"); }
   };
+  // kayıt alınamıyorsa da örnek cevap ancak öğrenci dokununca açılır: önce kendisi söyler (#373'ün düzeltmesi; ekran o hâlde de
+  // kaydırmasız kalır, 393×852). Soru soru akışta ilk dokunuş o sorunun örneğini açar, ikincisi sıradaki soruya geçer.
+  const [yokAcik, setYokAcik] = useState(false);
   const cevaplandi = !!kayit || durum === "yok" || durum === "hazir";
-  const modelGorunur = !!ornek && (cevaplandi || kilit);
+  const modelGorunur = !!ornek && (!!kayit || durum === "hazir" || kilit || (durum === "yok" && yokAcik));
   const ilerle = () => {
-    if (!son) { if (kayit) URL.revokeObjectURL(kayit); setKayit(null); setDurum(ilkDurum()); setSoru(soru + 1); haptic("selection"); return; }
+    if (!son && durum === "yok" && ornek && !yokAcik) { setYokAcik(true); haptic("selection"); return; }
+    if (!son) { if (kayit) URL.revokeObjectURL(kayit); setKayit(null); setYokAcik(false); setDurum(ilkDurum()); setSoru(soru + 1); haptic("selection"); return; }
     onCevap({ tur: "konus", kaydedildi: kaydedildi || !!kayit });
   };
   const mekan = mekanBul(adimYonerge, g.model_de, ...sorular);
@@ -508,7 +512,7 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
         {kayit && <button type="button" class="kt-dugme" data-test="kaydi-dinle" onClick={() => void new Audio(kayit).play()}><Simge ad="oynat" boy={20} />Kaydımı dinle</button>}
         <button type="button" class="kt-dugme" data-test="yeniden-kaydet" onClick={() => void bas()}><Simge ad="mik" boy={20} />Yeniden kaydet</button>
       </div>}
-      <AnaDugme hazir={cevaplandi} metin={son ? "Tamam" : "Sıradaki soru"} onClick={ilerle} />
+      <AnaDugme hazir={cevaplandi} metin={son ? "Tamam" : durum === "yok" && ornek && !yokAcik ? "Örneği göster" : "Sıradaki soru"} onClick={ilerle} />
     </Alt>}
   </>;
 }
