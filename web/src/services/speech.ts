@@ -493,10 +493,25 @@ export const STT_HATA_TR: Record<SttHata, string> = {
 /** Öğrenciye görünen metin; "diger"de ham metin de yazılır (ekran görüntüsüyle iletilebilsin; PM-137 md. 1) */
 export const sttHataMetni = (e: unknown) => { const t = sttHataTuru(e); return t === "diger" ? `${STT_HATA_TR.diger} (Kod: ${hamHata(e).slice(0, 100)})` : STT_HATA_TR[t]; };
 
+/**
+ * K-0 ("Sil, baştan söyle" kabukta çöküyordu): eklentinin (7.0.1, iOS) `stop`u ses motorunu durdurup hemen döner, tanıma görevi
+ * bir süre daha yaşar. Hemen gelen `start` eski görevi iptal edip yeni motoru kurar; eski görevin kapanışı yeni motoru durdurur ve
+ * paylaşılan isteği boşaltır (yerel tarafta zorunlu açma → uygulama kapanır). Bu yüzden kabukta: her eklenti çağrısı süre sınırlı
+ * ve yakalanır, durdurmadan sonra görevin bitişi ("stopped" olayı) beklenir, yeni oturum öncekinin tam kapanmasını bekler.
+ */
+export const KAPANIS_MS = 800;
+/** söz `ms` içinde çözülmezse `yedek` döner (asılı eklenti çağrısı akışı kilitlemez) */
+function sinirli<T>(p: unknown, ms: number, yedek: T): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([Promise.resolve(p as T), new Promise<T>((r) => { t = setTimeout(() => r(yedek), ms); })]).finally(() => clearTimeout(t));
+}
+/** K-0: kabukta tek anda tek tanıma oturumu; her yeni oturum öncekinin sonucunu (kapanış dahil) bekler */
+let yerelSira: Promise<void> = Promise.resolve();
+
 /** Kabukta açık kalmış konuşma tanımayı kapatır (seslendirmeden önce ve tanıma bitince; PM P0-8). Eski eklentide sessizce geçer. */
 async function tanimaKapat(N: any = NATIVE_SR()): Promise<void> {
   if (!N?.stop) return;
-  try { const d = await N.isListening?.(); if (d && d.listening === false) return; await N.stop(); } catch { /* eklenti yok ya da eski */ }
+  try { const d = await sinirli<any>(N.isListening?.(), KAPANIS_MS, undefined); if (d && d.listening === false) return; await sinirli(N.stop(), KAPANIS_MS, undefined); } catch { /* eklenti yok ya da eski */ }
 }
 /** PM-209 Kod-2 (b): kapatma dokunuşundan sonra bu kadar daha dinlenir; son sözcük yutulmaz */
 export const SON_DINLEME_MS = 600;
@@ -520,25 +535,49 @@ export function listenOnce(lang = "de-DE", maxMs = 9000, secenek: { onAra?: (t: 
     listening = true;
     const canli = !!onAra && typeof N.addListener === "function";
     let son: string[] = [], bitir: (() => void) | null = null, iptalEdildi = false, kapanis: ReturnType<typeof setTimeout> | undefined;
+    // K-0: başladı mı (başlamadan gelen durdurma eklentiye gitmez), görev kendiliğinden bitti mi, kapanış ve görev sonu bekleyicisi
+    let basladi = false, gorevBitti = false, kapaniyor: Promise<void> | null = null, gorevSonu: (() => void) | null = null;
+    /** K-0: durdur, durdurmanın bittiğini ve tanıma görevinin kapandığını bekle (toplam en çok KAPANIS_MS); hata yutulur */
+    const kapat = (): Promise<void> => (kapaniyor ??= (async () => {
+      if (gorevBitti) return;
+      const t0 = Date.now();
+      try { await sinirli(N.stop?.(), KAPANIS_MS, undefined); } catch { /* durdurma hatası: mikrofon yine kapalıya döner */ }
+      const kalan = KAPANIS_MS - (Date.now() - t0);
+      // durdurmanın kendi "stopped" olayı söz çözülmeden gelir; ondan sonraki olay görevin bitişidir
+      if (!gorevBitti && kalan > 0) await sinirli(new Promise<void>((r) => { gorevSonu = r; }), kalan, undefined);
+    })());
+    const onceki = yerelSira;
     // kabuk yolu (inceleme #117 P1-6): önce tanıma izni (verilmezse "izin"), sonra zaman aşımlı tanıma (takılı "Dinliyorum…" yok)
     const result = (async () => {
       const dinleyiciler: { remove?: () => unknown }[] = [];
       try {
+        // K-0: önceki oturum (iptal edilen, "Sil, baştan söyle") tamamen kapanmadan yenisi açılmaz
+        await onceki;
+        if (iptalEdildi) return [];
         const izinli = (x: any) => !x || x.speechRecognition === undefined || x.speechRecognition === "granted";
         let pm: any = null; try { pm = await N.checkPermissions?.(); } catch { /* eski eklenti */ }
         if (!izinli(pm)) { const r = await N.requestPermissions?.(); if (!izinli(r)) throw new Error("not-allowed"); }
+        if (iptalEdildi) return [];
         // önceki oturum açık kaldıysa ("Ongoing speech recognition") önce kapatılır (PM-137 md. 2)
-        try { if ((await N.isListening?.())?.listening) { await N.stop(); await new Promise((r) => setTimeout(r, 300)); } } catch { /* eski eklenti */ }
+        try { if ((await sinirli<any>(N.isListening?.(), KAPANIS_MS, undefined))?.listening) { await sinirli(N.stop(), KAPANIS_MS, undefined); await new Promise((r) => setTimeout(r, 300)); } } catch { /* eski eklenti */ }
         if (canli) {
           // ara sonuç kipi: start hemen döner; metin olaylarla gelir, dinleme "stopped" olayıyla, kapatmayla ya da süreyle biter
           const bitti = new Promise<void>((res) => { bitir = res; });
           try {
             dinleyiciler.push(await N.addListener("partialResults", (d: any) => { const m = (d?.matches ?? []) as string[]; if (m.length && !iptalEdildi) { son = m; onAra!(m[0] ?? ""); } }));
-            dinleyiciler.push(await N.addListener("listeningState", (d: any) => { if (d?.status === "stopped") bitir?.(); }));
+            dinleyiciler.push(await N.addListener("listeningState", (d: any) => {
+              if (d?.status !== "stopped") return;
+              if (gorevSonu) gorevSonu(); else if (!kapaniyor) gorevBitti = true;
+              bitir?.();
+            }));
           } catch { /* olay yoksa kapatma ya da süre bitirir */ }
+          if (iptalEdildi) return [];
           await N.start({ language: lang, maxResults: 4, partialResults: true, popup: false });
+          basladi = true;
           const zaman = setTimeout(() => bitir?.(), maxMs);
           try { await bitti; } finally { clearTimeout(zaman); }
+          // K-0: dinleyiciler kalkmadan ve sıra bırakılmadan önce eklentinin durması ve görevin kapanması beklenir
+          await kapat();
           return iptalEdildi ? [] : son;
         }
         // süre dolunca durdurulur ve eklentinin durdurma ile verdiği sonuç beklenir (atılmaz); zamanlayıcı her durumda temizlenir
@@ -547,7 +586,7 @@ export function listenOnce(lang = "de-DE", maxMs = 9000, secenek: { onAra?: (t: 
         let zaman: ReturnType<typeof setTimeout> | undefined;
         const sure = new Promise<any>((res, rej) => {
           zaman = setTimeout(() => {
-            try { void N.stop?.(); } catch { /* yok */ }
+            try { void Promise.resolve(N.stop?.()).catch(() => {}); } catch { /* yok */ }
             void Promise.race([bas, new Promise((_, j) => setTimeout(() => j(new Error("timeout")), 1500))]).then(res, rej);
           }, maxMs);
         });
@@ -558,14 +597,20 @@ export function listenOnce(lang = "de-DE", maxMs = 9000, secenek: { onAra?: (t: 
       } catch (e) { if (iptalEdildi) return []; taniYaz("hata", `${new Date().toISOString().slice(5, 16)} UTC yerel: ${hamHata(e)}`); throw e; }
       finally {
         clearTimeout(kapanis);
-        for (const d of dinleyiciler) { try { void d.remove?.(); } catch { /* yok */ } }
+        // K-0: dinleyicilerin kaldırılması beklenir (süre sınırlı); sonraki oturum eski dinleyicilerin olayını almaz
+        await Promise.all(dinleyiciler.map((d) => { try { return sinirli(d.remove?.(), KAPANIS_MS, undefined).catch(() => {}); } catch { return undefined; } }));
         // PM P0-8: eklenti ilk sonuçta çözülür ama ses motoru ve playAndRecord oturumu açık kalır; açık kalınca sonraki seslendirme
         // duyulmuyordu. Sonuç ya da hata gelir gelmez tanıma durdurulur ve bitişi beklenir.
         await tanimaKapat(N);
         listening = false;
       }
     })();
-    const durdur = () => { try { N.stop?.(); } catch { /* yok */ } bitir?.(); };
+    yerelSira = result.then(() => {}, () => {});
+    // K-0: başlamadan gelen durdurma eklentiye gitmez (başlangıç sonrası `kapat` çalışır); kapat yalnız bir kez
+    const durdur = () => {
+      try { if (!canli) void sinirli(N.stop?.(), KAPANIS_MS, undefined).catch(() => {}); else if (basladi) void kapat(); } catch { /* yok */ }
+      bitir?.();
+    };
     return {
       result,
       stop: () => { clearTimeout(kapanis); kapanis = setTimeout(durdur, SON_DINLEME_MS); },
