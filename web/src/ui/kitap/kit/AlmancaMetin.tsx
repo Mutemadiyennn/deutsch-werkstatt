@@ -30,8 +30,10 @@ export function AyniBoy({ children }: { children: ComponentChildren }) {
 /** ölçülemeyen ortamda (test, ilk çizim) 390 px ekranda kahraman kartının iç genişliği */
 export const VARSAYILAN_GENISLIK = 314;
 
-export function AlmancaMetin({ metin, baglam = "kahraman", tr, trGizli = false, genislik, test, sinif = "" }: {
+export function AlmancaMetin({ metin, baglam = "kahraman", tr, trGizli = false, genislik, test, sinif = "", parcalar }: {
   metin: string; baglam?: AlmancaBaglam; tr?: string | null; trGizli?: boolean;
+  /** vurgulu çizim (hedef 16: ek ve zamir); birleşince `metin`in kendisi olmalı, değilse düz metin çizilir. Ölçü `metin`le. */
+  parcalar?: readonly { t: string; tur?: "ek" | "zamir" }[];
   /** ölçüm yerine sabit genişlik (katalog, test) */
   genislik?: number; test?: string; sinif?: string;
 }) {
@@ -64,7 +66,9 @@ export function AlmancaMetin({ metin, baglam = "kahraman", tr, trGizli = false, 
   return (
     <div ref={ref} class={`kit-de-kap kit-de-${baglam}${sinif ? ` ${sinif}` : ""}`} data-test={test} data-px={b.px} data-satir={b.satirlar.length}
       data-uyari={b.uyari ?? undefined} data-kirilim={b.satirlar.join(" | ")}>
-      <p class="kit-de" lang="de" style={{ fontSize: `${b.px}px`, lineHeight: b.satirYuk }}>{metin}</p>
+      <p class="kit-de" lang="de" style={{ fontSize: `${b.px}px`, lineHeight: b.satirYuk }}>
+        {parcalar && parcalar.some((p) => p.tur) && parcalar.map((p) => p.t).join("") === metin
+          ? parcalar.map((p, i) => (p.tur ? <span key={i} class={`kit-vurgu-${p.tur}`} data-vurgu={p.tur}>{p.t}</span> : p.t)) : metin}</p>
       {tr && !trGizli && <p class="kit-tr">{tr}</p>}
     </div>
   );

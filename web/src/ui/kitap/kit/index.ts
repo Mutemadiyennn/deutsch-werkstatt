@@ -6,5 +6,6 @@ export type { UstSiraP, EylemTur, CipTur, KaroDurum, YuvaDurum, IsaretDurum, Sec
 export { Yuz, Balon, KonusanSeridi, SesKahramani, SahneSeridi, SonucCekmecesi, Mikrofon, Konfeti, dalga } from "./sahne.tsx";
 export type { Rol, BalonHal, SonucTur, MikHal } from "./sahne.tsx";
 export { Kagit, MetinParcasi, MetinSimdi, KagitNotu, KuralKarti, KuralOrnegi, KuralMaddeleri, type ParcaDurum } from "./kagit.tsx";
+export { SohbetKutusu, SohbetSatiri, SiraBalonu, ListeKutusu, ListeMaddesi, MaddeCercevesi, Tablo, TabloSatiri, TabloHucre, TabloCercevesi } from "./baglam.tsx";
 export { AdimMenusu, type HataKaydet } from "./HataBildir.tsx";
 export { TaniMikrofonu, MIK_IZIN_ANAHTAR } from "./TaniMikrofonu.tsx";

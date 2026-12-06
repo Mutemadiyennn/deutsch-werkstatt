@@ -7,6 +7,7 @@ import type { ComponentChildren } from "preact";
 import { AlmancaMetin, AyniBoy } from "./AlmancaMetin.tsx";
 import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
+import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
 import { AnaEylem, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
@@ -83,6 +84,31 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-cekmece-bilgi" ad="Sonuç: bilgi (açık uçlu, model)" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="bilgi" baslik="Şöyle de denir" dogrusu="Gern. Wann haben Sie Zeit?" onDevam={bos} /></div></Ornek>
       <Ornek id="kit-mik" ad="Mikrofon: hazır, dinliyor, işliyor, izin yok" genis><div class="kit-katalog-uc kit-katalog-iki"><Mikrofon onBas={bos} /><Mikrofon hal="dinliyor" onBas={bos} /><Mikrofon hal="isliyor" onBas={bos} /><Mikrofon hal="izinYok" onBas={bos} /></div></Ornek>
       <Ornek id="kit-konfeti" ad="Konfeti (üst yarı)" genis><div style={{ position: "relative", height: "180px" }}><Konfeti /></div></Ornek>
+    </Bolum>
+    <Bolum id="kit-baglam-ailesi" baslik="Hedef kiti: sohbet, liste ve tablo">
+      <Ornek id="kit-sohbet" ad="Sohbet: geçmiş satırlar, o anki satır, öğrencinin sırası" genis><SohbetKutusu test="kit-sohbet-ornek">
+        <SohbetSatiri kim="Frau Weber" rol="karsi" durum="cozuldu" de="Guten Tag! Was kann ich für Sie tun?" />
+        <SohbetSatiri kim="Herr Aydın" rol="partner" durum="cozuldu" de="Ich brauche einen Termin." />
+        <SohbetSatiri kim="Frau Weber" rol="karsi" durum="simdi"><AlmancaMetin metin="Geht es am Montag um zehn Uhr?" baglam="balon" genislik={280} /></SohbetSatiri>
+        <SiraBalonu />
+      </SohbetKutusu></Ornek>
+      <Ornek id="kit-liste" ad="Liste: çözülen, o anki madde, sonraki" genis><ListeKutusu test="kit-liste-ornek">
+        <ListeMaddesi no="1" durum="cozuldu" metin="Ich stehe um sieben Uhr auf." />
+        <ListeMaddesi no="2" durum="simdi"><AlmancaMetin metin="Dann frühstücke ich mit meiner Familie." baglam="liste" genislik={300} /></ListeMaddesi>
+        <ListeMaddesi no="3" durum="sonra" metin="Um acht … ich zur Arbeit." />
+      </ListeKutusu></Ornek>
+      <Ornek id="kit-madde-cerceve" ad="Tek madde: liste çerçevesi" genis><MaddeCercevesi test="kit-madde-ornek"><AlmancaMetin metin="Wo ist die Apotheke?" baglam="liste" /></MaddeCercevesi></Ornek>
+      <Ornek id="kit-tablo" ad="Tablo: satır başlıklı; çözülen, o anki, sonraki" genis><Tablo test="kit-tablo-ornek">
+        <TabloSatiri durum="cozuldu" bas="ich"><TabloHucre><AlmancaMetin metin="wohne" baglam="liste" /></TabloHucre></TabloSatiri>
+        <TabloSatiri durum="simdi" bas="du"><TabloHucre simdi><AlmancaMetin metin="wohnst" baglam="liste" /></TabloHucre></TabloSatiri>
+        <TabloSatiri durum="sonra" bas="er/sie"><TabloHucre><AlmancaMetin metin="…" baglam="liste" /></TabloHucre></TabloSatiri>
+      </Tablo></Ornek>
+      <Ornek id="kit-tablo-sutun" ad="Tablo ve seçim: sütun başlıkları, işaretli hücreler" genis><Tablo sutunlar={["richtig", "falsch"]} test="kit-tablo-sutun-ornek">
+        <TabloSatiri durum="cozuldu" bas="1"><TabloHucre isaret /><TabloHucre /></TabloSatiri>
+        <TabloSatiri durum="cozuldu" bas="2"><TabloHucre /><TabloHucre isaret /></TabloSatiri>
+        <TabloSatiri durum="sonra" bas="3"><TabloHucre /><TabloHucre /></TabloSatiri>
+      </Tablo></Ornek>
+      <Ornek id="kit-tablo-cerceve" ad="Tek madde: tablo çerçevesi" genis><TabloCercevesi test="kit-tablo-cerceve-ornek"><AlmancaMetin metin="Der Bus fährt um acht." baglam="liste" /></TabloCercevesi></Ornek>
     </Bolum>
     <Bolum id="kit-kagit-ailesi" baslik="Hedef kiti: kâğıt ve kural kartı">
       <Ornek id="kit-kagit" ad="Kâğıt: akan metin; çözülen, o anki yer, sonraki" genis><Kagit>

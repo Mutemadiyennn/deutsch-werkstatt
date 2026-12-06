@@ -84,7 +84,7 @@
 .kt-sonuc { gap: 0; margin: 0 -16px calc(-12px - var(--safe-bottom, 0px)); }
 
 /* asıl Almanca metin: ekranın en büyük öğesi (DESIGN §3: 28–32 px, 800) */
-.kt-de { margin: 0; font: 800 var(--y-dev)/1.25 var(--font-display); color: var(--ink); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+.kt-de { margin: 0; font: 800 var(--y-dev)/1.25 var(--font-display); color: var(--ink); hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; text-wrap: balance; }
 .kt-de.orta { font-size: calc(var(--y-dev) - 2px); }
 .kt-tr { margin: 0; font-size: var(--y-kucuk); color: var(--muted); }
 .kt-bosluk { display: inline-block; min-width: 84px; padding: 0 6px; margin: 0 2px; border-bottom: 4px solid var(--himmel); color: var(--himmel-ink); text-align: center; }
@@ -132,7 +132,7 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt-dikte-ipucu { margin: 0; font: 750 var(--y-kucuk)/1.3 var(--font-body); color: var(--muted); }
 /* dikte ipucu tek satırdır: kitap çerçevesi (kâğıt, madde kartı, ızgara) onu kutuya koymaz; düz yazı, kahraman ses paneli (HEDEF ekran 1) */
 .kt-cerceve:has(.kt-dikte-ipucu) { background: none; box-shadow: none; border: 0; padding: 0 var(--s1); }
-.kt-cerceve:has(.kt-dikte-ipucu) > .kt-g-no { display: none; }
+.kt-cerceve:has(.kt-dikte-ipucu) > .kit-madde-no { display: none; }
 /* K-13: ses kitin SesKahramani'sıdır (diktede büyük, başka adımda küçük); kabuk yalnız yerini verir */
 .kt-medya > .kit-ses { flex: 1 1 100%; min-width: 0; }
 .kt-medya.kahraman { display: block; }
@@ -271,51 +271,11 @@ textarea.kt-girdi.cok { min-height: 132px; }
 
 /* bağlam kutuları: kendi içinde kayar, sayfa kaymaz; yükseklik ekranın yarısını geçmez */
 .kt-g { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; text-align: start; }
-.kt[data-sahne="1"] .kt-g { max-height: 34dvh; }
-.kt[data-sonuc="1"] .kt-g { max-height: 26dvh; }
+.kt[data-sahne="1"] .kt-g, .kt[data-sahne="1"] .kit-baglam { max-height: 34dvh; }
+.kt[data-sonuc="1"] .kt-g, .kt[data-sonuc="1"] .kit-baglam { max-height: 26dvh; }
 .kt-g [lang="de"] { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
 
-/* sohbet: konuşmacı başına balon, yüz solda, sıra kitaptaki gibi; o anki satır büyük */
-.kt-g-sohbet { display: flex; flex-direction: column; gap: var(--s2); padding: 2px; }
-.kt-g-balon { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s2); align-items: end; }
-.kt-g-yuz { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; }
-.kt-g-yuz-bos { width: 36px; height: 36px; border-radius: 50%; background: var(--soft); color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
-.kt-g-balon-kol { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.kt-g-ad { margin: 0; font: 700 var(--y-not)/1.2 var(--font-body); color: var(--muted); }
-.kt-g-balon-ic { background: var(--card); border-radius: 4px 18px 18px 18px; padding: 10px 14px; box-shadow: var(--golge-1); }
-.kt-g-balon:not(.simdi) .kt-g-balon-ic { opacity: .86; }
-.kt-g-balon.simdi .kt-g-balon-ic { box-shadow: 0 0 0 2px var(--kt-vurgu, var(--himmel)) inset, var(--golge-1); padding: 12px 16px; }
-.kt-g-balon.simdi .kt-de { font-size: calc(var(--y-dev) - 2px); }
-
-/* liste: madde başına tek satır kart, kitap sırası; çözülen yeşil */
-.kt-g-liste { list-style: none; margin: 0; padding: 2px; display: flex; flex-direction: column; gap: var(--s1); }
-.kt-g-madde { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--s2); align-items: center; min-height: 44px; padding: 6px 12px; border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line) inset; }
-.kt-g-no { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--soft); color: var(--muted); font: 800 var(--y-not)/1 var(--font-body); }
-.kt-g-madde.cozuldu { background: var(--ok-soft); box-shadow: 0 0 0 1.5px var(--ok) inset; }
-.kt-g-madde.cozuldu .kt-g-no { background: var(--ok); color: var(--card); }
-/* bağlam satırları kitin `AlmancaMetin`i (liste bağlamı, en çok iki satır); durum yalnız rengi verir */
-.kt-g-madde.sonra .kit-de, .kt-g-tsatir.sonra .kit-de { color: var(--muted); }
-.kt-g-tsatir.cozuldu .kit-de { color: var(--ok-ink); }
-.kt-g-madde.simdi { padding: 10px 12px; box-shadow: 0 0 0 2px var(--kt-vurgu, var(--himmel)) inset; }
-.kt-g-madde.simdi .kt-g-no { background: var(--kt-vurgu, var(--himmel)); color: var(--card); }
-
-/* tablo: satır başlıklı ızgara; hücreler sarılır (yatay kaydırma yok) */
-.kt-g-tablo { display: flex; flex-direction: column; border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line) inset; }
-.kt-g-tsatir { display: grid; grid-template-columns: minmax(64px, 34%) repeat(var(--kt-sutun, 1), minmax(0, 1fr)); align-items: center; min-height: 44px; border-top: 1px solid var(--line); }
-.kt-g-tablo[data-sutun="tek"] .kt-g-tsatir { grid-template-columns: minmax(56px, 32%) minmax(0, 1fr); }
-.kt-g-tsatir:first-child { border-top: 0; }
-.kt-g-tsatir > span { padding: 8px 10px; min-width: 0; overflow-wrap: anywhere; }
-.kt-g-tbas { font: 800 var(--y-kucuk)/1.3 var(--font-body); color: var(--kt-vurgu-ink, var(--himmel-ink)); background: var(--kt-vurgu-2, var(--himmel-2)); align-self: stretch; display: flex; align-items: center; }
-.kt-g-tbaslik > span { font: 800 var(--y-not)/1.2 var(--font-body); color: var(--muted); text-align: center; }
-.kt-g-thucre { font: 650 var(--y-govde)/1.35 var(--font-body); color: var(--ink); text-align: start; }
-.kt-g-tsatir.sonra .kt-g-thucre { color: var(--muted); }
-.kt-g-tsatir.cozuldu .kt-g-thucre { color: var(--ok-ink, var(--wiese-ink)); }
-.kt-g-thucre.isaret { color: var(--ok); text-align: center; display: flex; justify-content: center; }
-.kt-g-tsatir.simdi { background: color-mix(in srgb, var(--kt-vurgu, var(--himmel)) 8%, transparent); box-shadow: 0 0 0 2px var(--kt-vurgu, var(--himmel)) inset; border-radius: var(--r-kucuk); }
-.kt-g-tsatir.simdi .kt-de { font-size: calc(var(--y-dev) - 4px); }
-@media (max-width: 380px) { .kt-g-tablo[data-sutun="coklu"] .kt-g-tsatir { grid-template-columns: repeat(var(--kt-sutun, 1), minmax(0, 1fr)); }
-  .kt-g-tablo[data-sutun="coklu"] .kt-g-tbas { grid-column: 1 / -1; } }
-
+/* sohbet, liste ve tablo kapları kitte (`kit/baglam.tsx`, kit.css "Bağlam ailesi"); burada yalnız ekran yerleşimi (yükseklik payı) */
 /* metin ve kart: kâğıt, akan Almanca parçalar ve kural kartı kitte (`kit/kagit.tsx`, kit.css "Kâğıt ailesi"); burada yalnız ekran yerleşimi */
 
 /* kart: kural kartı üstten başlar, Brezi anlatıcı, örnek büyük, açıklama maddelerle */
@@ -359,14 +319,7 @@ textarea.kt-girdi.cok { min-height: 132px; }
 
 /* K-8a düzeltme md. 1: kendi düzeni olmayan gövdenin kitap çerçevesi (kumanda dışarıda, yeri sabit) */
 .kt-cerceve { display: flex; flex-direction: column; gap: var(--s3); text-align: start; }
-.kt-cerceve.kt-g-madde { display: grid; align-items: start; }
-.kt-cerceve.kt-g-madde > .kt-g-madde-ic { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
 .kt-cerceve-sohbet > .kt-cerceve-ic { display: flex; flex-direction: column; gap: var(--s3); }
-.kt-g-balon.ogrenci { grid-template-columns: minmax(0, 1fr) 44px; }
-.kt-g-balon.ogrenci .kt-g-balon-kol { align-items: flex-end; }
-.kt-g-balon.ogrenci .kt-g-ad { text-align: end; }
-.kt-g-balon-ic.kt-g-balon-bos { border-radius: 18px 4px 18px 18px; background: transparent; box-shadow: 0 0 0 2px var(--kt-vurgu, var(--himmel)) inset; color: var(--kt-vurgu-ink, var(--himmel-ink)); font: 700 var(--y-kucuk)/1.3 var(--font-body); border: 0; outline: 2px dashed transparent; }
-.kt-cerceve-tablo { padding: var(--s3); border-radius: var(--r-orta); background: var(--card); box-shadow: 0 0 0 1.5px var(--line, var(--soft)) inset; background-image: linear-gradient(var(--kt-vurgu-2, var(--himmel-2)), var(--kt-vurgu-2, var(--himmel-2))); background-size: 100% 6px; background-repeat: no-repeat; padding-top: calc(var(--s3) + 6px); }
 
 /* K-8a düzeltme md. 3: A1 foto-hikâye şeridi (yatay kayar; o anki kare öne gelir) */
 .kt-serit { display: flex; gap: var(--s2); margin: 0; padding: 4px 2px 2px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; flex: none; }

@@ -25,7 +25,7 @@ import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, b
 import { Balon, KonusanSeridi } from "./kit/sahne.tsx";
 import { Cip, IsaretKelime, Karo, Secenek, Secenekler, Yuva, type IsaretDurum, type SecenekDurum, type YuvaDurum } from "./kit/parcalar.tsx";
 import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts";
-import { dersSayfalari, satirParcalari } from "../../core/dersKarti.ts";
+import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
@@ -104,9 +104,9 @@ export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", disab
 }
 
 /* 1. bilgi: Türkçe açıklama kartı; içindeki Almanca alıntılar büyük satır olarak (dinlenebilir) */
-/** satır içi Almanca („…“) kalın ve `lang="de"`; kalan Türkçe */
+/** satır içi Almanca („…“) kalın ve `lang="de"`; tek başına ek („-en“) hedef 16 gibi vurgulu; kalan Türkçe */
 function DersSatiri({ metin }: { metin: string }) {
-  return <>{satirParcalari(metin).map((p, i) => (p.de ? <b key={i} lang="de" class="kt-ders-de">{p.t}</b> : <span key={i}>{p.t}</span>))}</>;
+  return <>{satirParcalari(metin).map((p, i) => (p.de ? <b key={i} lang="de" class={`kt-ders-de${/^-\p{L}{1,4}$/u.test(p.t) ? " kit-vurgu-ek" : ""}`}>{p.t}</b> : <span key={i}>{p.t}</span>))}</>;
 }
 
 /**
@@ -115,6 +115,8 @@ function DersSatiri({ metin }: { metin: string }) {
  */
 export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"bilgi">; /** katalog ve tabaka */ baslangic?: number }) {
   const sayfalar = useMemo(() => dersSayfalari(g.metin_tr ?? ""), [g]);
+  // hedef 16 vurguları: dersin bütün biçimlerinden fiil ekleri ve zamirler (örnekte ek ve zamir, karoda ek)
+  const vurgu = useMemo(() => { const b = sayfalar.flatMap((x) => x.bicimler); return { ek: fiilEkleri(b), zamir: dersZamirleri(b), zamirEk: zamirEkleri(b) }; }, [sayfalar]);
   const [i, setI] = useState(Math.min(baslangic, Math.max(0, sayfalar.length - 1)));
   const s = sayfalar[i];
   const son = i >= sayfalar.length - 1;
@@ -127,13 +129,14 @@ export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"
           {sayfalar.map((_, j) => <i key={j} class={j <= i ? "dolu" : ""} />)}</div>}
         {s && <div class="kt-ders-sayfa" key={i} data-tur={s.tur} data-test="ders-sayfa">
           {s.tur === "ornek" ? <>
-            {s.ornekler.map((o) => <div key={o} class="kt-ders-ornek" data-test="ders-ornek"><div class="grow"><AlmancaMetin metin={o} baglam="balon" /></div><Dinle de={o} /></div>)}
+            {s.ornekler.map((o) => <div key={o} class="kt-ders-ornek" data-test="ders-ornek"><div class="grow"><AlmancaMetin metin={o} baglam="balon" parcalar={vurguParcalari(o, vurgu.ek, vurgu.zamir, vurgu.zamirEk)} /></div><Dinle de={o} /></div>)}
             {s.metin && <p class="kt-ders-soru"><DersSatiri metin={s.metin} /></p>}
           </> : <div class={`kt-ders-kart ${s.tur}`} data-test="ders-kart">
             <p class="kt-ders-etiket">{s.tur === "kural" && <Simge ad="ampul" boy={20} />}{s.tur === "hata" && <Simge ad="yardim" boy={20} />}{s.baslik}</p>
             {s.metin && <p class="kt-ders-metin"><DersSatiri metin={s.metin} /></p>}
             {s.bicimler.length > 0 && <div class="kt-ders-bicimler">{s.bicimler.map((b) =>
-              <button type="button" key={b} class="kt-ders-bicim" lang="de" data-test="ders-bicim" aria-label={`${b} — dinle`} onClick={() => void speak(b.replace(/\s*…\s*$/u, ""), "de")}>{b}</button>)}</div>}
+              <button type="button" key={b} class="kt-ders-bicim" lang="de" data-test="ders-bicim" aria-label={`${b} — dinle`} onClick={() => void speak(b.replace(/\s*…\s*$/u, ""), "de")}>
+                {vurguParcalari(b, vurgu.ek).map((p, j) => (p.tur ? <span key={j} class="kit-vurgu-ek" data-vurgu="ek">{p.t}</span> : p.t))}</button>)}</div>}
           </div>}
         </div>}
       </div></div>

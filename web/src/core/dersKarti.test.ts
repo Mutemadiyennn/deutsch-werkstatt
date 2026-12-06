@@ -43,3 +43,44 @@ describe("uzun yönerge (K-13 Ek md. 4d)", () => {
     expect(y.devam).toMatch(/^Bu ünitenin sonunda/);
   });
 });
+
+describe("hedef 16 vurguları (yarım 9)", () => {
+  it("biçim satırında yalnız alıntıların içi karo olur (Türkçe ara söz karoya düşmez)", async () => {
+    const { dersSayfalari: ds } = await import("./dersKarti.ts");
+    const s = ds("Kural: du yakınına, Sie tanımadığına.\nBiçimler: „du kommst · Sie kommen“; özel olanlar: „du bist · Sie sind“");
+    expect(s[0]!.bicimler).toEqual(["du kommst", "Sie kommen", "du bist", "Sie sind"]);
+    expect(ds("Biçimler: Gartenstraße 12 / 80331 München; ülke kodları D, A, CH, FL.")[0]!.bicimler).toHaveLength(2);
+    expect(ds("Biçimler: saate göre „Guten Morgen · Guten Tag“; samimi „Hallo · Tschüs“")[0]!.bicimler).toEqual(["Guten Morgen", "Guten Tag", "Hallo", "Tschüs"]);
+    expect(ds("Biçimler: J „yot“ · V „fau“")[0]!.bicimler).toEqual(["J yot", "V fau"]); // harf adı satırı eski düzende
+  });
+  it("fiil ekleri: ortak kök ≥ 3 harf, ek 1–3 harf; kökü değişen ve tek biçim vurgulanmaz", async () => {
+    const { fiilEkleri } = await import("./dersKarti.ts");
+    const e = fiilEkleri(["du kommst", "Sie kommen", "du sprichst", "Sie sprechen", "du heißt", "Sie heißen", "du bist", "Sie sind", "ich heiße …"]);
+    expect(e.get("kommst")).toEqual({ kok: "komm", ek: "st" });
+    expect(e.get("kommen")).toEqual({ kok: "komm", ek: "en" });
+    expect(e.get("heißt")).toEqual({ kok: "heiß", ek: "t" });
+    expect(e.has("sprichst")).toBe(false);
+    expect(e.has("bist")).toBe(false);
+  });
+  it("vurgu parçaları: ek ve zamir işaretli, birleşince cümlenin kendisi; büyük harfle başlayan fiil de bulunur", async () => {
+    const { fiilEkleri, dersZamirleri, vurguParcalari } = await import("./dersKarti.ts");
+    const b = ["du heißt", "Sie heißen", "du kommst", "Sie kommen"];
+    const p = vurguParcalari("Wie heißt du?", fiilEkleri(b), dersZamirleri(b));
+    expect(p).toEqual([{ t: "Wie heiß" }, { t: "t", tur: "ek" }, { t: " " }, { t: "du", tur: "zamir" }, { t: "?" }]);
+    const q = vurguParcalari("Kommen Sie aus der Türkei?", fiilEkleri(b), dersZamirleri(b));
+    expect(q.map((x) => x.t).join("")).toBe("Kommen Sie aus der Türkei?");
+    expect(q.filter((x) => x.tur).map((x) => x.t)).toEqual(["en", "Sie"]);
+    expect(vurguParcalari("Ich wohne hier.", new Map())).toEqual([{ t: "Ich wohne hier." }]);
+  });
+  it("zamirin yanındaki başka fiil de zamirin ekiyle vurgulanır (hedef 16: Wie heiß·t du? · Wie heiß·en Sie?)", async () => {
+    const { fiilEkleri, dersZamirleri, zamirEkleri, vurguParcalari } = await import("./dersKarti.ts");
+    const b = ["du kommst", "Sie kommen", "du wohnst", "Sie wohnen"];
+    const v = (c: string) => vurguParcalari(c, fiilEkleri(b), dersZamirleri(b), zamirEkleri(b)).filter((x) => x.tur).map((x) => `${x.tur}:${x.t}`);
+    expect(zamirEkleri(b).get("du")).toEqual(new Set(["st"]));
+    expect(v("Wie heißt du?")).toEqual(["ek:t", "zamir:du"]);
+    expect(v("Wie heißen Sie?")).toEqual(["ek:en", "zamir:Sie"]);
+    expect(v("Arbeitest du hier?")).toEqual(["ek:st", "zamir:du"]);
+    expect(v("Das ist gut.")).toEqual([]); // zamir yok: vurgu yok
+    expect(v("Bist du müde?")).toEqual(["zamir:du"]); // düzensiz fiil vurgulanmaz
+  });
+});

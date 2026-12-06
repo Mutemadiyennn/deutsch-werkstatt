@@ -5,15 +5,15 @@
  * - liste: kitap sırasıyla madde kartları; çözülen madde yerinde yeşil, o anki madde büyük.
  * - tablo: satır başlıklı ızgara (sütun başlıkları varsa üstte); boşluk hücrenin içinde; dar ekranda yatay kaydırma yok.
  * - metin: kâğıt kartında akan metin; o anki yer metnin içinde işaretli.
- * Yalnız Almanca `lang="de"`; ham renk yok (kitap.css).
+ * Kaplar kitte (`kit/baglam.tsx`, `kit/kagit.tsx`); burada yalnız hangi kabın hangi durumla çizileceği.
  */
-import { createContext, type ComponentChildren } from "preact";
+import { createContext, type ComponentChildren, type Ref } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { kartMaddeleri } from "../../core/kitapGorunum.ts";
 import { alintilar } from "../../core/kitapOyna.ts";
-import { Simge } from "../tasarim/index.ts";
-import { Yuz, type Rol } from "./kit/sahne.tsx";
+import type { Rol } from "./kit/sahne.tsx";
+import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./kit/baglam.tsx";
 import { AlmancaMetin, AyniBoy } from "./kit/AlmancaMetin.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kit/kagit.tsx";
 
@@ -60,18 +60,10 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
   if (gorunum === "sohbet") {
     // K-13 (HEDEF kural 3): konuşan herkesin yüzü var; bilinmeyen konuşmacı sırasına göre kendi rengiyle (gri kişi simgesi yok)
     const rol = konusanRolu(satirlar.map((s) => s.kim));
-    return <div class="kt-g kt-g-sohbet" data-test="gorunum-sohbet" ref={ref} role="log" aria-label="Konuşma">
-      {satirlar.slice(0, simdiki + 1).map((s, i) => {
-        const simdi = i === simdiki;
-        return <div key={s.no} class={`kt-g-balon${simdi ? " simdi" : ""}`} data-simdi={simdi ? "1" : undefined} data-durum={durum(i)}>
-          <span class="kt-g-yuz"><Yuz kim={s.kim} rol={rol(s.kim)} boy={44} ad={s.kim ?? "Konuşan"} konusuyor={simdi} /></span>
-          <div class="kt-g-balon-kol">
-            {s.kim && <p class="kt-g-ad">{s.kim}</p>}
-            <div class="kt-g-balon-ic">{simdi ? children : <AlmancaMetin metin={s.de} baglam="liste" sinif="kt-g-satir-de" />}</div>
-          </div>
-        </div>;
-      })}
-    </div>;
+    return <SohbetKutusu kutu={ref}>
+      {satirlar.slice(0, simdiki + 1).map((s, i) => <SohbetSatiri key={s.no} kim={s.kim} rol={rol(s.kim)} durum={i === simdiki ? "simdi" : "cozuldu"} de={s.de}>
+        {i === simdiki ? children : null}</SohbetSatiri>)}
+    </SohbetKutusu>;
   }
   if (gorunum === "metin") {
     return <div class="kt-g kt-g-metin" data-test="gorunum-metin" ref={ref}>
@@ -83,36 +75,23 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
     </div>;
   }
   if (gorunum === "tablo") {
-    const sutunVar = !!sutunlar?.length;
+    const n = sutunlar?.length ?? 0;
     const basVar = satirlar.some((s) => s.bas);
-    return <div class="kt-g kt-g-tablo" data-test="gorunum-tablo" ref={ref} role="table" aria-label="Tablo"
-      style={{ "--kt-sutun": String(sutunVar ? sutunlar!.length : 1) }} data-sutun={sutunVar ? "coklu" : "tek"}>
-      {sutunVar && <div class="kt-g-tsatir kt-g-tbaslik" role="row">
-        <span role="columnheader" class="kt-g-tbas" />
-        {sutunlar!.map((c) => <span key={c} role="columnheader" lang="de">{c}</span>)}
-      </div>}
+    return <Tablo sutunlar={sutunlar} kutu={ref}>
       {satirlar.map((s, i) => {
-        const simdi = i === simdiki;
-        return <div key={s.no} class={`kt-g-tsatir ${durum(i)}`} role="row" data-simdi={simdi ? "1" : undefined} data-durum={durum(i)}>
-          {(basVar || sutunVar) && <span role="rowheader" class="kt-g-tbas" lang="de">{s.bas || s.no}</span>}
-          {sutunVar
-            ? (simdi && !kilit ? <span role="cell" class="kt-g-thucre simdi" style={{ gridColumn: `span ${sutunlar!.length}` }}>{children}</span>
-              : sutunlar!.map((_, k) => <span key={k} role="cell" class={`kt-g-thucre${i < simdiki || (simdi && kilit) ? (s.sutun?.includes(k) ? " isaret" : "") : ""}`}>
-                {(i < simdiki || (simdi && kilit)) && s.sutun?.includes(k) && <Simge ad="tik" boy={18} />}</span>))
-            : <span role="cell" class={`kt-g-thucre${simdi ? " simdi" : ""}`}>{simdi ? children : <AlmancaMetin metin={i < simdiki ? s.de : s.bos} baglam="liste" />}</span>}
-        </div>;
+        const simdi = i === simdiki; const gecti = i < simdiki || (simdi && kilit);
+        return <TabloSatiri key={s.no} durum={durum(i)} bas={basVar || n ? (s.bas || s.no) : null}>
+          {n
+            ? (simdi && !kilit ? <TabloHucre simdi yayil={n}>{children}</TabloHucre>
+              : sutunlar!.map((_, k) => <TabloHucre key={k} isaret={gecti && !!s.sutun?.includes(k)} />))
+            : <TabloHucre simdi={simdi}>{simdi ? children : <AlmancaMetin metin={i < simdiki ? s.de : s.bos} baglam="liste" />}</TabloHucre>}
+        </TabloSatiri>;
       })}
-    </div>;
+    </Tablo>;
   }
-  return <ol class="kt-g kt-g-liste" data-test="gorunum-liste" ref={ref as unknown as { current: HTMLOListElement | null }}>
-    {satirlar.map((s, i) => {
-      const simdi = i === simdiki;
-      return <li key={s.no} class={`kt-g-madde ${durum(i)}`} data-simdi={simdi ? "1" : undefined} data-durum={durum(i)}>
-        <span class="kt-g-no" aria-hidden="true">{i < simdiki ? <Simge ad="tik" boy={16} /> : s.no}</span>
-        {simdi ? <div class="kt-g-madde-ic">{children}</div> : <AlmancaMetin metin={i < simdiki ? s.de : s.bos} baglam="liste" sinif="kt-g-madde-de" />}
-      </li>;
-    })}
-  </ol>;
+  return <ListeKutusu kutu={ref as unknown as Ref<HTMLOListElement>}>
+    {satirlar.map((s, i) => <ListeMaddesi key={s.no} no={s.no} durum={durum(i)} metin={i < simdiki ? s.de : s.bos}>{i === simdiki ? children : null}</ListeMaddesi>)}
+  </ListeKutusu>;
 }
 
 /** Açıklamadaki Almanca alıntıları çıkarır (alıntılar yukarıda büyük satır olarak durur; aynı cümle iki kez görünmesin) */
@@ -153,15 +132,10 @@ export function GorunumCercevesi({ gorunum, children }: { gorunum: Exclude<Gorun
   // görev ekranında süs yok (HEDEF kural 8, BASLAT "Brezi'nin yeri"): içerik üstte, kalan boşluk ana eylemin üstünde
   if (gorunum === "sohbet") return <div class="kt-cerceve kt-cerceve-sohbet" data-test="gorunum-sohbet">
     <div class="kt-cerceve-ic">{children}</div>
-    <div class="kt-g-balon ogrenci" data-test="sira-balon">
-      <div class="kt-g-balon-kol"><p class="kt-g-ad">Sen</p><div class="kt-g-balon-ic kt-g-balon-bos">Senin sıran</div></div>
-      <span class="kt-g-yuz" aria-hidden="true"><Yuz rol="ogrenci" boy={44} /></span>
-    </div>
+    <SiraBalonu />
   </div>;
   if (gorunum === "kart") return <KuralKarti baslik="Kart" brezi={40} kanca="kt-cerceve" test="gorunum-kart">{children}</KuralKarti>;
   if (gorunum === "metin") return <Kagit kanca="kt-cerceve" test="gorunum-metin">{children}</Kagit>;
-  if (gorunum === "liste") return <div class="kt-cerceve kt-g-madde simdi" data-test="gorunum-liste">
-    <span class="kt-g-no" aria-hidden="true"><Simge ad="liste" boy={16} /></span><div class="kt-g-madde-ic">{children}</div>
-  </div>;
-  return <div class="kt-cerceve kt-cerceve-tablo" data-test="gorunum-tablo" role="group" aria-label="Tablo">{children}</div>;
+  if (gorunum === "liste") return <MaddeCercevesi>{children}</MaddeCercevesi>;
+  return <TabloCercevesi>{children}</TabloCercevesi>;
 }
