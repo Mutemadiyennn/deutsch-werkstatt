@@ -7,6 +7,7 @@ import { Simge } from "../../tasarim/simge.tsx";
 import { KarakterYuzu } from "../../tasarim/karakter.tsx";
 import { Brezi } from "../../tasarim/brezi.tsx";
 import { karakterBul } from "../../tasarim/secim.ts";
+import { MEKANLAR } from "../../tasarim/sahne.tsx";
 import { AlmancaMetin } from "./AlmancaMetin.tsx";
 import { AnaEylem } from "./parcalar.tsx";
 import "./kit.css";
@@ -29,19 +30,30 @@ export function Yuz({ kim, rol = "karsi", boy = 44, ad, konusuyor = false }: { k
 }
 
 /* ---------- Balon (HEDEF kural 3): öğrenci sağda, mavi çerçeveli; sıradaki soluk; boşluk balonun içinde ---------- */
-export type BalonHal = "normal" | "aktif" | "siradaki" | "dogru" | "yanlis";
-export function Balon({ kimin = "karsi", hal = "normal", kim, ad, de, tr, children }: {
+export type BalonHal = "normal" | "aktif" | "siradaki" | "dogru" | "yanlis" | "yaziliyor";
+export function Balon({ kimin = "karsi", hal = "normal", kim, ad, adGoster = false, rol, de, tr, children, ek, kucuk = false, test = "kit-balon" }: {
   kimin?: "karsi" | "ogrenci"; hal?: BalonHal; kim?: string | null; ad?: string;
+  /** konuşanın adı balonun üstünde (sohbette birden çok konuşan varsa) */ adGoster?: boolean;
+  /** yüzün rengi (bilinmeyen konuşanda sırasına göre); verilmezse karşı taraf */ rol?: Rol;
   /** düz Almanca söz (`AlmancaMetin`, balon bağlamı); içinde yuva varsa `children` */
   de?: string; tr?: string | null; children?: ComponentChildren;
+  /** balonun yanında (dinle düğmesi) */ ek?: ComponentChildren;
+  /** geçmiş satır: küçük ve düz yazı (o anki satırla yarışmaz) */ kucuk?: boolean;
+  test?: string;
 }) {
   const ben = kimin === "ogrenci";
+  const ic = hal === "yaziliyor"
+    ? <div class="kit-balon-ic kit-yaziyor" aria-label="Yazıyor"><i /><i /><i /></div>
+    : de && kucuk ? <p class="kit-balon-ic kucuk" lang="de">{de}</p>
+    : de ? <AlmancaMetin metin={de} baglam="balon" tr={tr} /> : <div class="kit-balon-ic" lang="de">{children}</div>;
   return (
-    <div class={`kit kit-balon-sira${ben ? " ben" : ""} ${hal}`} data-test="kit-balon" data-kimin={kimin} data-hal={hal}>
-      {!ben && <Yuz kim={kim} rol="karsi" ad={ad} />}
-      <div class={`kit-balon${ben ? " ben" : ""} ${hal}`}>
-        {de ? <AlmancaMetin metin={de} baglam="balon" tr={tr} /> : <div class="kit-balon-ic" lang="de">{children}</div>}
+    <div class={`kit kit-balon-sira${ben ? " ben" : ""} ${hal}`} data-test={test} data-kimin={ben ? "ogrenci" : "karakter"} data-hal={hal} data-durum={hal}>
+      {!ben && <Yuz kim={kim} rol={rol ?? "karsi"} ad={ad} konusuyor={hal === "aktif" || hal === "yaziliyor"} />}
+      <div class="kit-balon-kol">
+        {adGoster && ad && !ben && <p class="kit-balon-ad">{ad}</p>}
+        <div class={`kit-balon${ben ? " ben" : ""}${kucuk ? " kucuk" : ""} ${hal}`}>{ic}</div>
       </div>
+      {ek}
       {ben && <Yuz rol="ogrenci" />}
     </div>
   );
@@ -62,10 +74,11 @@ export function SesKahramani({ tohum, oynuyor = false, ilerleme = 0, yavas = fal
   const dolu = Math.round(Math.max(0, Math.min(1, ilerleme)) * cubuk.length);
   return (
     <div class={`kit kit-ses${kucuk ? " kucuk" : ""}${oynuyor ? " oynuyor" : ""}`} data-test="ses-kahramani">
-      <button type="button" class="kit-ses-cal" data-test="medya-oynat" aria-label={oynuyor ? "Durdur" : kucuk ? "Cümleyi yeniden dinle" : "Dinle"} onClick={onCal}>
+      <button type="button" class="kit-ses-cal" data-test="medya-oynat" aria-label={oynuyor ? "Durdur" : "Dinle"} onClick={onCal}>
         <Simge ad={oynuyor ? "dur" : "oynat"} boy={kucuk ? 24 : 40} />
       </button>
       <div class="kit-dalga" aria-hidden="true">{cubuk.map((h, i) => <i key={i} class={i < dolu ? "dolu" : ""} style={{ height: `${kucuk ? h : h * 0.9}px` }} />)}</div>
+      {kucuk && onYavas && <button type="button" class="kit-ikincil kucuk" aria-pressed={yavas} data-test="medya-yavas" onClick={onYavas}><Simge ad="saat" boy={16} /><span>Yavaş</span></button>}
       {!kucuk && (onYavas || onKelime) && <div class="kit-ses-alt">
         {onYavas && <button type="button" class="kit-ikincil kucuk" aria-pressed={yavas} data-test="yavas" onClick={onYavas}><Simge ad="saat" boy={16} /><span>Yavaş</span></button>}
         {onKelime && <button type="button" class="kit-ikincil kucuk" aria-pressed={kelime} data-test="kelime-kelime" onClick={onKelime}><Simge ad="yenile" boy={16} /><span>Kelime kelime</span></button>}
@@ -84,6 +97,22 @@ export function SahneSeridi({ gorsel, baslik, alt, onDinle, mekan }: { gorsel: C
         {onDinle && <button type="button" class="kit-sahne-dinle" aria-label="Sahneyi dinle" data-test="dinle" onClick={onDinle}><Simge ad="hoparlor" boy={22} /></button>}
       </figcaption>
     </figure>
+  );
+}
+
+/* ---------- Konuşan şeridi (HEDEF kural 2–3, hedef 5): karşıdakinin yüzü, adı ve yeri; yazı yüzün üstüne binmez ---------- */
+/** Büyük biçim konuşmanın kahramanıdır (124 px yüz, altında ad ve yer); küçük biçim konuşma sürerken tek satırdır (44 px). */
+export function KonusanSeridi({ kim, ad, yer, mekan, rol = "partner", kucuk = false, konusuyor = false, boy = 124, yatay = false }: {
+  kim?: string | null; ad: string; yer?: string; mekan?: string; rol?: Rol; kucuk?: boolean; konusuyor?: boolean;
+  /** büyük biçimde yüzün boyu */ boy?: number;
+  /** büyük biçim yan yana (görev kartı gibi alçak yer): yüz solda, ad ve yer sağda */ yatay?: boolean;
+}) {
+  const yerAd = yer ?? (mekan && mekan in MEKANLAR ? MEKANLAR[mekan as keyof typeof MEKANLAR] : undefined);
+  return (
+    <div class={`kit kit-konusan${kucuk ? " kucuk" : yatay ? " yatay" : ""}`} data-test="sahne" data-kucuk={kucuk ? "1" : "0"} data-mekan={mekan}>
+      <Yuz kim={kim} rol={rol} boy={kucuk ? 44 : boy} ad={ad} konusuyor={konusuyor} />
+      <div class="kit-konusan-yazi"><b>{ad}</b>{yerAd && <span>{yerAd}</span>}</div>
+    </div>
   );
 }
 

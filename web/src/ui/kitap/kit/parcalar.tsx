@@ -19,20 +19,34 @@ export type UstSiraP = {
   seriArtti?: boolean;
   /** son cevap doğru: çubuk yeşil ve parlak */
   dogru?: boolean;
-  onKapat: () => void;
+  /** kapat düğmesi; `href` verilirse bağlantı olur (kabuk: dersten çıkış adresi) */
+  onKapat?: () => void;
+  href?: string;
   /** ekran okuyucu için "26 adımın 10'u" */
   etiket?: string;
+  /** çubuğun kabı: kabuk ölçü kancaları (data-test, data-seri, data-centik) ve kutlama sınıfları buradan verilir */
+  cubuk?: { test?: string; sinif?: string; seriParilti?: boolean; centikGecti?: boolean; centikSinif?: string };
+  /** seri rozetinden sonra (kabukta adım menüsü) */
+  ek?: ComponentChildren;
 };
-export function UstSira({ ilerleme, centikler = [], seri, seriArtti = false, dogru = false, onKapat, etiket }: UstSiraP) {
+export function UstSira({ ilerleme, centikler = [], seri, seriArtti = false, dogru = false, onKapat, href, etiket, cubuk = {}, ek }: UstSiraP) {
   const yuzde = Math.round(Math.max(0, Math.min(1, ilerleme)) * 100);
+  const kapat = href
+    ? <a class="kit-kapat" href={href} aria-label="Dersi kapat" data-test="kapat"><Simge ad="kapat" boy={20} /></a>
+    : <button type="button" class="kit-kapat" aria-label="Dersi kapat" data-test="kapat" onClick={() => onKapat?.()}><Simge ad="kapat" boy={20} /></button>;
+  const ek2 = cubuk.centikSinif ? ` ${cubuk.centikSinif}` : "";
   return (
     <div class="kit kit-ust" data-test="kit-ust">
-      <button type="button" class="kit-kapat" aria-label="Dersi kapat" data-test="kapat" onClick={onKapat}><Simge ad="kapat" boy={20} /></button>
-      <div class="kit-cubuk" role="progressbar" aria-label={etiket ?? "Bölüm ilerlemesi"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={yuzde}>
-        <div class={`kit-cubuk-dolu${dogru ? " dogru" : ""}`} style={{ width: `${yuzde}%` }} />
-        {centikler.map((c) => <i key={c} class={`kit-centik${c * 100 <= yuzde ? " gecildi" : ""}`} style={{ left: `calc(${c * 100}% - 7px)` }} aria-hidden="true" />)}
+      {kapat}
+      <div class={`kit-cubuk-sar${cubuk.sinif ? ` ${cubuk.sinif}` : ""}${cubuk.seriParilti ? " seri" : ""}${cubuk.centikGecti ? " centik-gecti" : ""}`}
+        data-test={cubuk.test} data-tur={cubuk.test ? "cubuk" : undefined} data-seri={cubuk.seriParilti ? "1" : undefined} data-centik={cubuk.centikGecti ? "gecti" : undefined}>
+        <div class="kit-cubuk" role="progressbar" aria-label={etiket ?? "Bölüm ilerlemesi"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={yuzde}>
+          <div class={`kit-cubuk-dolu${dogru ? " dogru" : ""}`} style={{ width: `${yuzde}%` }} />
+          {centikler.map((c) => <i key={c} class={`kit-centik${c * 100 <= yuzde ? " gecildi" : ""}${ek2}`} style={{ left: `calc(${c * 100}% - 7px)` }} aria-hidden="true" />)}
+        </div>
       </div>
       <SeriRozeti seri={seri} artti={seriArtti} />
+      {ek}
     </div>
   );
 }

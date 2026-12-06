@@ -14,14 +14,16 @@ import {
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
 import { MicButton } from "../kit.tsx";
-import { AltCekmece, IpucuKarti, KarakterYuzu, KonusmaBalonu, MikrofonDugmesi, SahneBandi, Simge } from "../tasarim/index.ts";
+import { AltCekmece, IpucuKarti, MikrofonDugmesi, Simge } from "../tasarim/index.ts";
 import { haptic } from "../../services/haptics.ts";
 import { speak, sttAvailable } from "../../services/speech.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
-import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, type BaglamSatir } from "./gorunumler.tsx";
+import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, konusanRolu, type BaglamSatir } from "./gorunumler.tsx";
+import { Balon, KonusanSeridi } from "./kit/sahne.tsx";
+import { cumleler } from "../../core/okuma.ts";
 import { cevrimici, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
 
 type G<T extends Govde["tur"]> = Extract<Govde, { tur: T }>;
@@ -143,6 +145,7 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap, basamak, gor
   const diyalog = !baglam && diyalogMu(g);
   const ayir = (x: { once?: string }) => { const k = konusanAyir(x.once); const t = baglam === "tablo" ? tabloHucre(k.metin) : { bas: "", hucre: k.metin }; return { kim: k.kim, bas: t.bas, metin: t.hucre }; };
   const { kim, metin: once } = ayir(o);
+  const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
   const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra }, x.kabul[0]!), bos: `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`) : null), [g, oge, basamak, tohum]);
   const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum) : null), [g, basamak, tohum]);
@@ -154,8 +157,8 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap, basamak, gor
       {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
       : diyalog
         ? <div class="kt-sohbet" data-test="sohbet">
-            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <KonusmaBalonu key={x.no} kim={null} de={boslukCumlesi({ once: k.metin, sonra: x.sonra }, x.kabul[0]!)} ad={k.kim ?? undefined} />; })}
-            <div class="ds ds-satir kt-son">{kim && <KarakterYuzu kim={null} boy={40} susle ad={kim} />}<div class="ds-balon-kol">{kim && <p class="ds-ad">{kim}</p>}<div class="ds-balon">{cumle}</div></div></div>
+            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra }, x.kabul[0]!)} />; })}
+            <div class="kt-son"><Balon test="balon" hal="aktif" kim={kim} rol={rol(kim)} ad={kim ?? undefined} adGoster>{cumle}</Balon></div>
           </div>
         : cumle}
       {!kilit && basamak === 2 && <p class="kt-ipucu" lang="de" data-test="basamak-ipucu" aria-label="İlk harf ipucu">{ilkHarf(o.kabul[0]!)}</p>}
@@ -351,8 +354,17 @@ export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic 
 /* 10. konus: soruları soran karakter (sahne bandı + balon), kayıt al, dinle, modelle karşılaştır */
 export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: Ortak & { g: G<"konus">; adimYonerge?: string;
   /** katalog ve tabaka */ baslangic?: "dinliyor" | "hazir" | "yok" }) {
-  const [durum, setDurum] = useState<"bos" | "dinliyor" | "hazir" | "yok">(() => baslangic ?? (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia ? "yok" : "bos"));
+  const ilkDurum = (): "bos" | "yok" => (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia ? "yok" : "bos");
+  const [durum, setDurum] = useState<"bos" | "dinliyor" | "hazir" | "yok">(() => baslangic ?? ilkDurum());
   const [kayit, setKayit] = useState<string | null>(null);
+  const [kaydedildi, setKaydedildi] = useState(false);
+  // K-13 md. 3: sorular tek tek gelir (karşıdaki sorar, öğrenci cevaplar, örnekle karşılaştırır, sonra sıradaki soru)
+  const sorular = g.sorular_de ?? [];
+  const [soru, setSoru] = useState(0);
+  const son = sorular.length === 0 || soru >= sorular.length - 1;
+  // örnek cevap soru başına bölünebiliyorsa o sorunun cümlesi, bölünemiyorsa bütünü son soruda
+  const modelParca = useMemo(() => { const c = g.model_de ? cumleler(g.model_de) : []; return c.length === sorular.length ? c : null; }, [g]);
+  const ornek = modelParca ? modelParca[soru] : son ? g.model_de : undefined;
   const rec = useRef<MediaRecorder | null>(null);
   useEffect(() => () => { rec.current?.stream.getTracks().forEach((t) => t.stop()); if (kayit) URL.revokeObjectURL(kayit); }, []);
   const bas = async () => {
@@ -361,19 +373,28 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
       const s = await navigator.mediaDevices.getUserMedia({ audio: true });
       const r = new MediaRecorder(s); const par: Blob[] = [];
       r.ondataavailable = (e) => par.push(e.data);
-      r.onstop = () => { s.getTracks().forEach((t) => t.stop()); setKayit(URL.createObjectURL(new Blob(par, { type: r.mimeType }))); setDurum("hazir"); };
+      r.onstop = () => { s.getTracks().forEach((t) => t.stop()); setKayit(URL.createObjectURL(new Blob(par, { type: r.mimeType }))); setKaydedildi(true); setDurum("hazir"); };
       rec.current = r; r.start(); setDurum("dinliyor"); haptic("selection");
     } catch { setDurum("yok"); }
   };
-  const modelGorunur = !!g.model_de && (!!kayit || durum === "yok" || durum === "hazir" || kilit);
-  const mekan = mekanBul(adimYonerge, g.model_de, ...(g.sorular_de ?? []));
+  const cevaplandi = !!kayit || durum === "yok" || durum === "hazir";
+  const modelGorunur = !!ornek && (cevaplandi || kilit);
+  const ilerle = () => {
+    if (!son) { if (kayit) URL.revokeObjectURL(kayit); setKayit(null); setDurum(ilkDurum()); setSoru(soru + 1); haptic("selection"); return; }
+    onCevap({ tur: "konus", kaydedildi: kaydedildi || !!kayit });
+  };
+  const mekan = mekanBul(adimYonerge, g.model_de, ...sorular);
   return <>
     <Sahne>
-      <SahneBandi kucuk kim={null} mekan={mekan} ad="Sana soruyor" hal={durum === "dinliyor" ? "gulumsuyor" : "konusuyor"} />
-      <div class="kt-sohbet kt-sorular" data-test="sorular">{g.sorular_de?.map((s) => <div key={s} class="kt-son"><KonusmaBalonu kim={null} de={s} ek={<Dinle de={s} etiket="Soruyu dinle" />} /></div>)}</div>
+      {/* soran kişinin yüzü balonda; ayrı "sana soruyor" şeridi aynı kişiyi ikinci kez gösteriyordu (yalnız sorusuz adımda şerit) */}
+      {sorular.length === 0 && <KonusanSeridi kucuk mekan={mekan} ad="Sana soruyor" rol="karsi" konusuyor={durum !== "dinliyor"} />}
+      {sorular.length > 0 && <div class="kt-sohbet kt-sorular" data-test="sorular" data-soru={soru} data-toplam={sorular.length}>
+        {sorular.slice(0, soru).map((q) => <Balon key={q} test="balon" kucuk hal="dogru" rol="karsi" de={q} />)}
+        <div class="kt-son" key={sorular[soru]}><Balon test="balon" hal="aktif" rol="karsi" de={sorular[soru]!} ek={<Dinle de={sorular[soru]!} etiket="Soruyu dinle" />} /></div>
+      </div>}
       {modelGorunur && <div class="kt-kart kt-model" data-test="model"><div class="kt-satir"><p class="kt-not grow">Örnek cevap</p>
-        <button type="button" class="kt-ikon" data-test="model-dinle" aria-label="Örnek cevabı dinle" onClick={() => void speak(g.model_de!, "de")}><Simge ad="hoparlor" boy={22} /></button></div>
-        <p lang="de" class="kt-de orta">{g.model_de}</p></div>}
+        <button type="button" class="kt-ikon" data-test="model-dinle" aria-label="Örnek cevabı dinle" onClick={() => void speak(ornek!, "de")}><Simge ad="hoparlor" boy={22} /></button></div>
+        <p lang="de" class="kt-de orta">{ornek}</p></div>}
     </Sahne>
     {!kilit && <Alt>
       {(durum === "bos" || durum === "dinliyor") && <MikrofonDugmesi durum={durum} etiket={durum === "dinliyor" ? "Kaydediyorum; bitince dokun" : "Dokun ve söyle"} onBas={() => void bas()} />}
@@ -382,7 +403,7 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
         {kayit && <button type="button" class="kt-dugme" data-test="kaydi-dinle" onClick={() => void new Audio(kayit).play()}><Simge ad="oynat" boy={20} />Kaydımı dinle</button>}
         <button type="button" class="kt-dugme" data-test="yeniden-kaydet" onClick={() => void bas()}><Simge ad="mik" boy={20} />Yeniden kaydet</button>
       </div>}
-      <AnaDugme hazir={!!kayit || durum === "yok" || durum === "hazir"} metin="Tamam" onClick={() => onCevap({ tur: "konus", kaydedildi: !!kayit })} />
+      <AnaDugme hazir={cevaplandi} metin={son ? "Tamam" : "Sıradaki soru"} onClick={ilerle} />
     </Alt>}
   </>;
 }
@@ -416,7 +437,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
   useEffect(() => { const gv = sohbetRef.current?.closest(".kt-govde"); if (gv) gv.scrollTop = gv.scrollHeight; }, [gecmis.length, bekliyor, cevrimdisi]);
   if (evre === "kart") return <>
     <Sahne test="gorev-karti">
-      <SahneBandi kim={null} mekan={mekan} ad={g.rol_partner_tr} />
+      <KonusanSeridi yatay boy={96} mekan={mekan} ad={g.rol_partner_tr} />
       <div class="kt-kart">
         <p>{g.durum_tr}</p>
         <p><b>Sen:</b> {g.rol_ogrenci_tr} <b>Karşındaki:</b> {g.rol_partner_tr}</p>
@@ -429,7 +450,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
   </>;
   if (evre === "rapor" || kilit) return <>
     <Sahne test="partner-rapor" kendi>
-      <SahneBandi kucuk kim={null} mekan={mekan} ad={g.rol_partner_tr} hal="gulumsuyor" />
+      <KonusanSeridi kucuk mekan={mekan} ad={g.rol_partner_tr} />
       <div class="kt-kart">
         <h3>Konuşma raporu</h3>
         {!rapor ? <p class="kt-not kt-bekle" data-test="rapor-bekliyor"><span class="ds-donen" aria-hidden="true" />Rapor hazırlanıyor…</p> : <>
@@ -446,12 +467,13 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
   const sonPartner = son.map((x) => x.r).lastIndexOf("partner");
   return <>
     <Sahne test="partner-sohbet-alani" kendi>
-      <SahneBandi kucuk kim={null} mekan={mekan} ad={g.rol_partner_tr} hal={bekliyor ? "konusuyor" : "normal"} />
+      <KonusanSeridi kucuk mekan={mekan} ad={g.rol_partner_tr} konusuyor={bekliyor} />
       <div class="kt-kaliplar" lang="de" data-test="hedef-kaliplar">{kullanilan.map((k) => <span key={k.kalip} class={`kt-kalip${k.kullandi ? " kullandi" : ""}`}>{k.kullandi && <Simge ad="tik" boy={16} />}{k.kalip}</span>)}</div>
       <div class="kt-sohbet" data-test="partner-sohbet" aria-live="polite" ref={sohbetRef}>
         {son.map((s, i) => <div key={`${gecmis.length}-${i}`} class={i === sonPartner ? "kt-son" : undefined}>
-          <KonusmaBalonu kimin={s.r === "learner" ? "ogrenci" : "karakter"} kim={s.r === "learner" ? undefined : null} de={s.de} ad={s.r === "partner" ? g.rol_partner_tr : undefined} /></div>)}
-        {bekliyor && <KonusmaBalonu durum="yaziliyor" kim={null} de="…" ad={g.rol_partner_tr} />}
+          <Balon test="balon" kimin={s.r === "learner" ? "ogrenci" : "karsi"} kucuk={i !== sonPartner} hal={i === sonPartner ? "aktif" : "normal"} rol="partner"
+            ad={s.r === "partner" ? g.rol_partner_tr : undefined} de={s.de} /></div>)}
+        {bekliyor && <Balon test="balon" hal="yaziliyor" rol="partner" ad={g.rol_partner_tr} />}
       </div>
       {cevrimdisi && <IpucuKarti simge="wifiyok"><>Şu kalıpla bir cümle kur: <span lang="de">{yerelKalip(g, ogrenciTur)}</span></></IpucuKarti>}
     </Sahne>

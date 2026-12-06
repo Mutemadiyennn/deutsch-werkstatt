@@ -67,7 +67,7 @@ export function Kirpim({ src, kutu, sayfa, etiket, yukleniyor = false }: { src: 
           : !yukleniyor && <SahteSayfa sinif="kt-sayfa" stil={stil} />}
         {g && !iskelet && <span class="kt-kirpim-isik" data-test="kirpim-kutu" aria-hidden="true"
           style={{ left: `${g.kutu.sol}px`, top: `${g.kutu.ust}px`, width: `${g.kutu.en}px`, height: `${g.kutu.boy}px` }} />}
-        <span class="kt-kirpim-etiket" aria-hidden="true"><Simge ad="kitap" boy={16} />{iskelet ? "Sayfa geliyor…" : etiket ?? "Sayfanın tamamı"}</span>
+        <span class="kt-kirpim-etiket" aria-hidden="true" data-test={etiket && !iskelet ? "sayfa-etiketi" : undefined}><Simge ad="kitap" boy={16} />{iskelet ? "Sayfa geliyor…" : etiket ?? "Sayfanın tamamı"}</span>
       </button>
       {acik && <TamSayfa src={src} kutu={kutu} sayfa={sayfa} onKapat={() => setAcik(false)} />}
     </>

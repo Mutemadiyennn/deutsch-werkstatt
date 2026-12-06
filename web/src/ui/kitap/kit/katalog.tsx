@@ -5,7 +5,7 @@
  */
 import type { ComponentChildren } from "preact";
 import { AlmancaMetin } from "./AlmancaMetin.tsx";
-import { Balon, Konfeti, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
+import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
 import { AnaEylem, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
@@ -52,6 +52,15 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <Balon de="Guten Tag! Was möchten Sie?" ad="Garson" />
         <Balon kimin="ogrenci" hal="aktif">Ich <Yuva metin="möchte" /> einen Kaffee, bitte.</Balon>
         <Balon de="Gern. Mit Milch?" hal="siradaki" ad="Garson" />
+      </div></Ornek>
+      <Ornek id="kit-balon-gecmis" ad="Sohbet: adlı konuşanlar, geçmiş satır küçük, yazıyor" genis><div class="kit-katalog-sutun">
+        <Balon kim="Kellnerin" ad="Kellnerin" adGoster kucuk de="Was möchten Sie trinken?" />
+        <Balon kim="Gast" rol="partner" ad="Gast" adGoster hal="aktif">Ich <Yuva /> gern einen Tee.</Balon>
+        <Balon hal="yaziliyor" rol="partner" ad="Garson" />
+      </div></Ornek>
+      <Ornek id="kit-konusan" ad="Konuşan şeridi: büyük ve küçük" genis><div class="kit-katalog-sutun">
+        <KonusanSeridi ad="Garson" mekan="kafe" />
+        <KonusanSeridi kucuk ad="Garson" mekan="kafe" konusuyor />
       </div></Ornek>
       <Ornek id="kit-ses" ad="Ses kahramanı: büyük" genis><SesKahramani tohum="Ich komme morgen um neun." ilerleme={0.4} onCal={bos} onYavas={bos} onKelime={bos} /></Ornek>
       <Ornek id="kit-ses-kucuk" ad="Ses kahramanı: küçük, çalıyor" genis><SesKahramani tohum="Ich komme morgen um neun." kucuk oynuyor ilerleme={0.6} onCal={bos} /></Ornek>

@@ -12,7 +12,15 @@ import { useEffect, useRef } from "preact/hooks";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { kartMaddeleri } from "../../core/kitapGorunum.ts";
 import { alintilar } from "../../core/kitapOyna.ts";
-import { Brezi, KarakterYuzu, Simge } from "../tasarim/index.ts";
+import { Brezi, Simge } from "../tasarim/index.ts";
+import { Yuz, type Rol } from "./kit/sahne.tsx";
+
+/** konuşmacının sırası rengini verir (ilk konuşan "karşı", ikinci "partner", sonrakiler "anlatıcı"); aynı kişi hep aynı renkte */
+export function konusanRolu(kimler: readonly (string | null | undefined)[]): (kim?: string | null) => Rol {
+  const sira = [...new Set(kimler.filter((k): k is string => !!k))];
+  const roller: Rol[] = ["karsi", "partner", "anlatici"];
+  return (kim) => (kim ? roller[Math.min(sira.indexOf(kim), roller.length - 1)] ?? "karsi" : "anlatici");
+}
 
 export type BaglamGorunum = Extract<Gorunum, "sohbet" | "liste" | "tablo" | "metin">;
 export const baglamli = (g: Gorunum | null | undefined): g is BaglamGorunum => g === "sohbet" || g === "liste" || g === "tablo" || g === "metin";
@@ -48,11 +56,13 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
   const ref = useGorunurTut(`${simdiki}:${kilit}`);
   const durum = (i: number) => (i < simdiki ? "cozuldu" : i === simdiki ? "simdi" : "sonra");
   if (gorunum === "sohbet") {
+    // K-13 (HEDEF kural 3): konuşan herkesin yüzü var; bilinmeyen konuşmacı sırasına göre kendi rengiyle (gri kişi simgesi yok)
+    const rol = konusanRolu(satirlar.map((s) => s.kim));
     return <div class="kt-g kt-g-sohbet" data-test="gorunum-sohbet" ref={ref} role="log" aria-label="Konuşma">
       {satirlar.slice(0, simdiki + 1).map((s, i) => {
         const simdi = i === simdiki;
         return <div key={s.no} class={`kt-g-balon${simdi ? " simdi" : ""}`} data-simdi={simdi ? "1" : undefined} data-durum={durum(i)}>
-          <span class="kt-g-yuz">{s.kim ? <KarakterYuzu kim={null} boy={36} ad={s.kim} /> : <span class="kt-g-yuz-bos" aria-hidden="true"><Simge ad="balon" boy={18} /></span>}</span>
+          <span class="kt-g-yuz"><Yuz kim={s.kim} rol={rol(s.kim)} boy={44} ad={s.kim ?? "Konuşan"} konusuyor={simdi} /></span>
           <div class="kt-g-balon-kol">
             {s.kim && <p class="kt-g-ad">{s.kim}</p>}
             <div class="kt-g-balon-ic">{simdi ? children : <p lang="de" class="kt-g-satir-de">{s.de}</p>}</div>
@@ -144,7 +154,7 @@ export function GorunumCercevesi({ gorunum, children }: { gorunum: Exclude<Gorun
     <div class="kt-cerceve-ic">{children}</div>
     <div class="kt-g-balon ogrenci" data-test="sira-balon">
       <div class="kt-g-balon-kol"><p class="kt-g-ad">Sen</p><div class="kt-g-balon-ic kt-g-balon-bos">Senin sıran</div></div>
-      <span class="kt-g-yuz" aria-hidden="true"><span class="kt-g-yuz-bos"><Simge ad="mik" boy={18} /></span></span>
+      <span class="kt-g-yuz" aria-hidden="true"><Yuz rol="ogrenci" boy={44} /></span>
     </div>
   </div>;
   if (gorunum === "kart") return <div class="kt-cerceve kt-bilgi-kart" data-test="gorunum-kart">
