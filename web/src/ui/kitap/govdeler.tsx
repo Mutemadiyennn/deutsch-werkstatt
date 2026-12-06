@@ -189,7 +189,7 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
   const ortakSutun = baglam === "tablo" && o.secenekler.length <= 4 && g.ogeler.every((x) => x.secenekler.join("|") === o.secenekler.join("|")) ? o.secenekler : undefined;
   const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => {
     const k = konusanAyir(x.soru_de); const cevap = x.dogru.map((d) => x.secenekler[d]).join(", ");
-    const de = /_{2,}/.test(k.metin) ? k.metin.replace(/_{2,}/, cevap) : `${k.metin} → ${cevap}`;
+    const de = /_{2,}/.test(k.metin) ? k.metin.replace(/_{2,}/, cevap) : `${k.metin} ${cevap}`;
     return { no: x.no, kim: k.kim, bas: ortakSutun ? k.metin : tabloHucre(k.metin).bas, de: ortakSutun ? cevap : de, bos: k.metin.replace(/_{2,}/, "…"), sutun: x.dogru };
   }) : [];
   return <>
