@@ -162,7 +162,9 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
   const dogruMu = (l: number, r: number) => g.ciftler.some(([a, b]) => a === l && b === r);
   const eslesir = useMemo(() => new Set(g.ciftler.map(([a]) => a)), [g]);
   const atla = g.sol.map((_, i) => i).filter((i) => !eslesir.has(i));
-  const solBitti = (l: number) => bitti.some(([a]) => a === l), sagBitti = (r: number) => bitti.some(([, b]) => b === r);
+  // sağdaki öğe birden çok sola gidebilir (kitabın gruplama görevi: "a" sütununa üç kelime): o öğeye giden bütün çiftler bitince kapanır
+  const solBitti = (l: number) => bitti.some(([a]) => a === l);
+  const sagBitti = (r: number) => g.ciftler.filter(([, b]) => b === r).every(([a]) => bitti.some(([x, y]) => x === a && y === r));
   const simdiki = kilit ? null : esleSiradaki(g.sol.length, [...bitti.map(([a]) => a), ...atla], tercih);
   const sagDokun = (r: number) => {
     if (simdiki === null || sagBitti(r)) return;
@@ -188,7 +190,7 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
       </div>
     </Sahne>
     <Alt>
-      <div class="kt-secenek izgara" role="group" aria-label="Türkçe karşılıklar">{sag.map((r) => <button type="button" key={`${r}${salla === r ? hata.length : ""}`}
+      <div class={`kt-secenek izgara${g.sag.length > 8 ? " sik" : ""}`} data-sik={g.sag.length > 8 ? "1" : undefined} role="group" aria-label="Türkçe karşılıklar">{sag.map((r) => <button type="button" key={`${r}${salla === r ? hata.length : ""}`}
         class={`opt kt-esle-sag${sagBitti(r) ? " right" : ""}${salla === r ? " salla" : ""}${son === r ? " yeni" : ""}`} disabled={kilit || sagBitti(r)} data-sag={r}
         onClick={() => sagDokun(r)}>{g.sag[r]}</button>)}</div>
     </Alt>

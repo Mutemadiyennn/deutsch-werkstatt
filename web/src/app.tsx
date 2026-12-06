@@ -112,7 +112,7 @@ type KitapModul = typeof import("./screens/Kitap.tsx");
 let kitapModul: Promise<KitapModul> | null = null;
 function KitapRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
   const m = useModul(() => (kitapModul ??= within(import("./screens/Kitap.tsx")).catch((e) => { kitapModul = null; throw e; })));
-  return m === "hata" ? yuklenemedi : m ? <m.KitapEkrani seviye={r.seviye} unite={r.unite} bolum={r.bolum} destek={r.destek} /> : <Loading />;
+  return m === "hata" ? yuklenemedi : m ? <m.KitapEkrani seviye={r.seviye} unite={r.unite} bolum={r.bolum} destek={r.destek} gun={r.gun} /> : <Loading />;
 }
 function HalkaTurRota() {
   const m = useModul(() => within(import("./screens/HalkaTurDeneme.tsx")));

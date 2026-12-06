@@ -6,7 +6,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Adim } from "../../core/kitapTur.ts";
-import { sayfaEtiketi, type Hukum } from "../../core/kitapOyna.ts";
+import { dokumAcilabilir, sayfaEtiketi, UZUN_OTURUM, type Hukum } from "../../core/kitapOyna.ts";
 import { Rauten, type RState } from "../raute.tsx";
 import { GeriBildirimPaneli, Simge } from "../tasarim/index.ts";
 import { speak, stopSpeaking } from "../../services/speech.ts";
@@ -51,8 +51,36 @@ export function useArkaPlan(ref: { current: HTMLElement | null }) {
   }, []);
 }
 
-export function AdimKabugu({ adim, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
+/**
+ * Tek ilerleme göstergesi: 10 adıma kadar Raute dizisi; daha uzun oturumda (gün oturumu 30+ adım) satıra sığmayan dizi
+ * yerine ince çubuk ve "n / N" (K-4b md. 7).
+ */
+export function Ilerleme({ toplam, sira }: { toplam: number; sira: number }) {
+  if (toplam <= UZUN_OTURUM) return <Rauten states={rauteDurumlari(toplam, sira, false)} label={`${toplam} adımın ${sira + 1}.`} size={rauteBoyu(toplam, 150)} test="kitap-ilerleme" />;
+  const yuzde = Math.round((100 * sira) / Math.max(1, toplam));
+  return (
+    <div class="kt-cubuk-sar" data-test="kitap-ilerleme" data-tur="cubuk">
+      <div class="kt-cubuk" role="progressbar" aria-label={`${toplam} adımın ${sira + 1}.`} aria-valuemin={0} aria-valuemax={toplam} aria-valuenow={sira + 1}><span style={{ width: `${yuzde}%` }} /></div>
+      <span class="kt-cubuk-sayi" aria-hidden="true">{sira + 1} / {toplam}</span>
+    </div>
+  );
+}
+
+/** Döküm (`medya.dokum_de`): düğmeyle açılan, kendi içinde kayan kutu; kapalı türde yalnız cevaptan sonra (K-4b md. 6) */
+export function Dokum({ metin, acik: ilk = false }: { metin: string; acik?: boolean }) {
+  const [acik, setAcik] = useState(ilk);
+  return <>
+    <button type="button" class="kt-dugme kt-dokum-ac" aria-expanded={acik} data-test="dokum-ac" onClick={() => setAcik(!acik)}><Simge ad="kitap" boy={20} />{acik ? "Dökümü kapat" : "Dökümü aç"}</button>
+    {acik && <div class="kt-dokum" role="region" aria-label="Döküm" data-test="dokum">
+      <p lang="de">{metin}</p>
+      <button type="button" class="kt-ikon kt-dokum-kapat" aria-label="Dökümü kapat" data-test="dokum-kapat" onClick={() => setAcik(false)}><Simge ad="kapat" boy={22} /></button>
+    </div>}
+  </>;
+}
+
+export function AdimKabugu({ adim, seviye, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
   adim: Adim; adimSira: number; adimToplam: number; geri: string;
+  /** paketin seviyesi: A1'de sayfa numarası gösterilmez (PDF sırası) */ seviye?: string;
   kirpimSrc: string | null;
   /** sayfa görüntüsü raftan geliyor */
   kirpimYukleniyor?: boolean;
@@ -62,7 +90,8 @@ export function AdimKabugu({ adim, adimSira, adimToplam, geri, kirpimSrc, kirpim
   tts?: string;
   children: ComponentChildren; alt?: ComponentChildren;
 }) {
-  const etiket = sayfaEtiketi(adim);
+  const etiket = sayfaEtiketi(adim, seviye);
+  const dokum = adim.medya?.dokum_de && dokumAcilabilir(adim, !!alt) ? adim.medya.dokum_de : null;
   const kok = useRef<HTMLDivElement>(null);
   useKlavye(kok); useArkaPlan(kok);
   const video = !!adim.medya?.video;
@@ -76,7 +105,7 @@ export function AdimKabugu({ adim, adimSira, adimToplam, geri, kirpimSrc, kirpim
     <div class="ds kt" ref={kok} data-test="kitap-adim" data-tur={adim.govde.tur} data-adim={adim.id} data-sahne={sahne ? "1" : "0"} data-sonuc={alt ? "1" : "0"}>
       <header class="kt-bas">
         <a class="kt-ikon" href={geri} aria-label="Kapat" data-test="kapat"><Simge ad="kapat" boy={24} /></a>
-        <div class="kt-rauten"><Rauten states={rauteDurumlari(adimToplam, adimSira, false)} label={`${adimToplam} adımın ${adimSira + 1}.`} size={rauteBoyu(adimToplam, 180)} test="kitap-ilerleme" /></div>
+        <div class="kt-rauten"><Ilerleme toplam={adimToplam} sira={adimSira} /></div>
         {etiket ? <span class="kt-cip" data-test="sayfa-etiketi">{etiket}</span> : <span class="kt-cip ek">ek alıştırma</span>}
       </header>
       <section class="kt-ust">
@@ -86,6 +115,7 @@ export function AdimKabugu({ adim, adimSira, adimToplam, geri, kirpimSrc, kirpim
       </section>
       {sahne && <section class="kt-sahne" data-test="sahne-alani">{sahne}</section>}
       {medya && sahne !== medya && <div class="kt-medya-cubuk">{medya}</div>}
+      {dokum && <div class="kt-dokum-satir"><Dokum key={`${adim.id}:${alt ? 1 : 0}`} metin={dokum} /></div>}
       <main class="kt-govde" data-test="govde">{children}</main>
       {alt && <footer class="kt-alt kt-sonuc">{alt}</footer>}
     </div>

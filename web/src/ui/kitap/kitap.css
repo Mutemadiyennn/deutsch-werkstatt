@@ -210,3 +210,30 @@ textarea.kt-girdi.cok { min-height: 132px; }
 @media (prefers-reduced-motion: reduce) {
   .salla, .opt.yeni, .kt-unite .ds-kutlama-ic > .ds-brezi, .kt-sandik.acik .sandik { animation: none !important; }
 }
+
+/* K-4b: uzun oturumun ilerleme çubuğu (12'den çok adım), döküm kutusu, test sonucu */
+.kt-cubuk-sar { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.kt-cubuk { flex: 1; min-width: 0; height: 8px; border-radius: 4px; background: var(--line, rgba(0,0,0,.12)); overflow: hidden; }
+.kt-cubuk > span { display: block; height: 100%; border-radius: 4px; background: var(--himmel); transition: width .25s ease; }
+.kt-cubuk-sayi { flex: none; font: 700 13px/1 var(--font-ui, inherit); color: var(--muted, inherit); font-variant-numeric: tabular-nums; }
+.kt-dokum-satir { display: flex; justify-content: flex-start; }
+.kt-dokum-ac { min-height: 44px; }
+.kt-dokum { position: absolute; left: 16px; right: 16px; bottom: calc(var(--safe-bottom) + 84px); z-index: 6; max-height: 46%; overflow: auto; overscroll-behavior: contain;
+  padding: 14px 52px 14px 16px; border-radius: var(--radius); background: var(--card); box-shadow: var(--golge-2, 0 8px 24px rgba(0,0,0,.18)); }
+.kt-dokum p { margin: 0; white-space: pre-line; font: 600 17px/1.5 var(--font-display); color: var(--ink); }
+.kt-dokum-kapat { position: absolute; top: 4px; right: 4px; }
+.kt-test { margin: 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.kt-test-cumle { margin: 0; font-weight: 700; }
+.kt[data-test=bolum-sonu] .kt-test[data-gecti="0"] .kt-test-cumle { color: var(--rot); }
+.kt-test-alan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.kt-test-alan li { display: grid; grid-template-columns: 14px 1fr auto auto; align-items: center; gap: 8px; }
+.kt-isik { width: 14px; height: 14px; border-radius: 50%; }
+.kt-isik.yesil { background: var(--wiese); } .kt-isik.sari { background: var(--brezel); } .kt-isik.kirmizi { background: var(--rot); }
+/* K-4b: uzun eşleştirme (kitabın 9+ kelimelik listesi): sağ sütun sık ızgara, sol liste küçük haplar; ekran kaydırmasız kalır */
+.kt-secenek.izgara.sik { gap: 4px; }
+.kt-secenek.izgara.sik > .opt { min-height: 44px; padding: 3px 10px; font-size: 15px; line-height: 1.15; }
+.kt:has(.izgara.sik) .kt-esle-liste { gap: 4px; }
+.kt:has(.izgara.sik) .kt-cift { min-height: 44px; padding: 4px 10px; font-size: 15px; }
+/* K-4b: kısa sol öğe (yalnız numara ya da harf) de 44 px dokunma hedefi */
+.kt-cift { min-width: 44px; justify-content: center; }
+.kt-kelime, .kt-tas { min-width: 44px; }

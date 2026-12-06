@@ -291,8 +291,10 @@ export function sonrakiBolum(p: Pick<Paket, "bolumler">, harf: string): string |
   return i >= 0 && i + 1 < p.bolumler.length ? p.bolumler[i + 1]!.harf : null;
 }
 /** Kitap sayfası etiketi: "kitapta: s. 10" */
-export function sayfaEtiketi(a: Pick<Adim, "kaynak" | "sayfa">): string | null {
+export function sayfaEtiketi(a: Pick<Adim, "kaynak" | "sayfa">, seviye?: string): string | null {
   if (a.kaynak === "ek" || !a.sayfa) return null;
+  // A1'de `sayfa` PDF sırasıdır, basılı sayfa değil: sayı gösterilmez (K-4b md. 2)
+  if (seviye === "A1") return a.kaynak === "kb" ? "kitapta" : "alıştırma kitabında";
   return a.kaynak === "kb" ? `kitapta: s. ${a.sayfa}` : `alıştırma kitabında: s. ${a.sayfa}`;
 }
 
@@ -333,3 +335,60 @@ export function kirpimSigdir(k: readonly [number, number, number, number], W: nu
   const sol = W / 2 - (x + w / 2) * P, ust = H / 2 - (y + h / 2) * P * oran;
   return { sayfaEn: P, sayfaBoy: P * oran, sol, ust, kutu: { sol: (W - kw) / 2, ust: (H - kh) / 2, en: kw, boy: kh } };
 }
+
+/* ---------- K-4b: gün oturumu, ilerleme kaydı, test puanı ---------- */
+/** Gün oturumunun kaldığı yeri: gün başına ayrı anahtar (bölüm konumlarından bağımsız) */
+export const gunKonumAnahtari = (seviye: string, unite: number, gun: number) => `kitap-oyna:${seviye}:u${String(unite).padStart(2, "0")}:gun${gun}`;
+/** Bir adımın ekranlarındaki ilk deneme sonuçları (puansız ekranlar sayılmaz) */
+function adimIlkleri(dizi: readonly Ekran[], sonuc: Konum["sonuc"], adimSira: number): boolean[] {
+  return dizi.filter((x) => x.adim === adimSira).map((x) => sonuc[x.anahtar]).filter((v): v is boolean => typeof v === "boolean");
+}
+/** Adımın doğru oranı (0..1): puanlı ekranı yoksa undefined */
+export function adimOrani(dizi: readonly Ekran[], sonuc: Konum["sonuc"], adimSira: number): number | undefined {
+  const v = adimIlkleri(dizi, sonuc, adimSira);
+  return v.length ? v.filter(Boolean).length / v.length : undefined;
+}
+/** Kitap puanı: adımın `puan`ı × doğru oranı (puanı ya da oranı yoksa 0) */
+export const adimPuani = (a: Pick<Adim, "puan">, oran: number | undefined) => (a.puan && oran !== undefined ? Math.round(a.puan * oran * 100) / 100 : 0);
+/**
+ * Ekran geçilince: adımın son ekranıysa ilerleme kaydına yazılacak sonuç (tamam, oran, puan); değilse null.
+ * `k` geçişten SONRAKİ konum (sonuç yazılmış).
+ */
+export function adimBitisi(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[], gecilen: number): { id: string; tamam: true; oran?: number; puan?: number } | null {
+  const e = dizi[gecilen];
+  if (!e) return null;
+  const a = adimlar[e.adim]!;
+  if (e.oge !== ogeSayisi(a.govde) - 1) return null;
+  const oran = adimOrani(dizi, k.sonuc, e.adim);
+  return { id: a.id, tamam: true, ...(oran !== undefined ? { oran } : {}), ...(a.puan ? { puan: adimPuani(a, oran) } : {}) };
+}
+
+export type TestAlani = NonNullable<Adim["test_alani"]>;
+export const TEST_ALANLARI: readonly TestAlani[] = ["kelime", "dilbilgisi", "iletisim"];
+export const TEST_ALANI_TR: Record<TestAlani, string> = { kelime: "Kelime", dilbilgisi: "Dil bilgisi", iletisim: "İletişim" };
+/** Alan rengi: toplamın %80'i ve üstü yeşil, %50'si ve üstü sarı, altı kırmızı (kitabın kendini değerlendirme ışıkları) */
+export type Isik = "yesil" | "sari" | "kirmizi";
+export const isik = (puan: number, toplam: number): Isik => (!toplam ? "yesil" : puan / toplam >= 0.8 ? "yesil" : puan / toplam >= 0.5 ? "sari" : "kirmizi");
+export type TestPuani = { puan: number; toplam: number; esik: number; gecti: boolean; alanlar: { alan: TestAlani; puan: number; toplam: number; isik: Isik }[] };
+/**
+ * TEST bölümünün kitap puanı: her adım `puan × doğru oranı`; eşik `gecme_esigi` puan üstünden. `test_alani` taşıyan adım
+ * varsa (A1) alanlar ayrı toplanır (kelime, dil bilgisi, iletişim). Bölümde `test` yoksa null.
+ */
+export function testPuani(b: Pick<KitapBolumT, "adimlar" | "test">, sonuc: Konum["sonuc"], dizi: readonly Ekran[] = ekranlar(b)): TestPuani | null {
+  if (!b.test) return null;
+  let puan = 0;
+  const alan = new Map<TestAlani, { puan: number; toplam: number }>();
+  b.adimlar.forEach((a, i) => {
+    const p = adimPuani(a, adimOrani(dizi, sonuc, i));
+    puan += p;
+    if (a.test_alani && a.puan) { const x = alan.get(a.test_alani) ?? { puan: 0, toplam: 0 }; x.puan += p; x.toplam += a.puan; alan.set(a.test_alani, x); }
+  });
+  puan = Math.round(puan * 100) / 100;
+  const alanlar = TEST_ALANLARI.filter((x) => alan.has(x)).map((x) => { const v = alan.get(x)!; const p = Math.round(v.puan * 100) / 100; return { alan: x, puan: p, toplam: v.toplam, isik: isik(p, v.toplam) }; });
+  return { puan, toplam: b.test.toplam, esik: b.test.gecme_esigi, gecti: puan >= b.test.gecme_esigi, alanlar };
+}
+/** Döküm (`medya.dokum_de`) ne zaman açılabilir: kapalı türde yalnız cevaptan sonra; `bilgi` ve açık türlerde baştan */
+export const dokumAcilabilir = (a: Pick<Adim, "govde" | "medya">, cevaplandi: boolean): boolean =>
+  !!a.medya?.dokum_de && (!(["bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte"] as const).some((t) => t === a.govde.tur) || cevaplandi);
+/** Uzun oturum: 10'dan çok adımda Raute dizisi yerine ince çubuk ve "n / N" (12 Raute 430 px satıra sığmıyordu) */
+export const UZUN_OTURUM = 10;

@@ -1,7 +1,9 @@
 /**
- * Kitap dersi oynatıcısı (K-4): `#/kitap/<seviye>/<unite>/<bolum>[/<destek>]`. Bölümü kitabın sırasıyla, tek adım tek
- * ekran oynatır; kapalı türlerde bir öğe bir ekran. Kaldığı yer her adımda `meta`ya yazılır, açılınca oradan sürer.
- * `<destek>` (0–3) `bosluk`un başlangıç destek basamağıdır (yoksa kayıttaki ya da 1). Sahte ünite: seviye `ornek`.
+ * Kitap dersi oynatıcısı (K-4, K-4b): `#/kitap/<seviye>/<unite>/<bolum>[/<destek>]` bölümü, `#/kitap/<seviye>/<unite>/gun/<gün>`
+ * paketin `gunler` kaydındaki günü (bölüm sınırını aşar) kitabın sırasıyla, tek adım tek ekran oynatır; kapalı türlerde bir
+ * öğe bir ekran. Kaldığı yer her ekranda `meta`ya yazılır (bölüm ve gün ayrı anahtar), açılınca oradan sürer; biten her
+ * adım ünite ilerlemesine de yazılır (`kitapAdimKaydet`). `<destek>` (0–3) `bosluk`un başlangıç destek basamağıdır.
+ * Paket tek kapıdan: gerçek ünite `services/kitap.ts`, sahte ünite (seviye `ornek`) `ui/kitap/yukle.ts`.
  */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
@@ -9,14 +11,16 @@ import "../ui/tasarim/index.ts";
 import { useApp } from "../state.ts";
 import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
 import {
-  ACIK_TURLER, degerlendir, dogruCevap, ekranlar, etkinBasamak, ilerle, konumAnahtari, konumUyar, ozet, sonrakiBolum, uniteBitti, yeniKonum,
-  type Basamak, type Cevap, type Hukum, type Konum
+  ACIK_TURLER, adimBitisi, degerlendir, dogruCevap, ekranlar, etkinBasamak, gunKonumAnahtari, ilerle, konumAnahtari, konumUyar, ozet, sonrakiBolum,
+  testPuani, uniteBitti, yeniKonum, type Basamak, type Cevap, type Hukum, type Konum
 } from "../core/kitapOyna.ts";
+import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
+import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
 import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
 import { BolumSonu, UniteSonu } from "../ui/kitap/sonlar.tsx";
 import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
-import { paketYukle, rafAdresi, sayfaYolu, type Yukleme } from "../ui/kitap/yukle.ts";
+import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
 import { nedenSor, type Kisi } from "../ui/kitap/yz.ts";
 import { speak } from "../services/speech.ts";
 import { BosDurumKarti, Brezi, Simge } from "../ui/tasarim/index.ts";
@@ -51,27 +55,60 @@ export function KitapHata({ baslik, aciklama }: { baslik: string; aciklama: stri
   );
 }
 
-export function KitapEkrani({ seviye, unite, bolum: harf, destek }: { seviye: string; unite: number; bolum: string; destek?: Basamak }) {
+/** Tek kapı: sahte ünite `yukle.ts`'ten, A1/A2 paketi raftan `kitapPaketi` ile (şemayla doğrulanmış) */
+async function paketGetir(seviye: string, unite: number): Promise<Yukleme> {
+  if (seviye === ORNEK) return paketYukle(seviye, unite);
+  if (seviye !== "A1" && seviye !== "A2") return { durum: "yok", ileti: "Böyle bir seviye yok." };
+  try {
+    const p = await kitapPaketi(seviye, unite);
+    return p ? { durum: "hazir", paket: p, ornek: false } : { durum: "yok", ileti: "Bu ünitenin paketi bu cihazda yok. Ayarlar'da raf bağlantını kontrol et." };
+  } catch { return { durum: "yok", ileti: "Ünite paketi okunamadı." }; }
+}
+const gercekSeviye = (s: string): "A1" | "A2" | null => (s === "A1" || s === "A2" ? s : null);
+
+/** Oynatılan kapsam: bir bölüm ya da bir gün (ikisi de adım listesi + kaldığı yer anahtarı) */
+type Kapsam = { tur: "bolum"; b: KitapBolumT; adimlar: Adim[]; anahtar: string; baslik: string }
+  | { tur: "gun"; gun: number; adimlar: Adim[]; anahtar: string; baslik: string };
+
+export function KitapEkrani({ seviye, unite, bolum: harf, destek, gun }: { seviye: string; unite: number; bolum: string; destek?: Basamak; gun?: number }) {
   const [y, setY] = useState<Yukleme | null>(null);
   useEffect(() => {
     let canli = true;
     // e2e tabakası: "yükleniyor" hâlini görüntülemek için paket bekletilir (yalnız e2e derlemesi)
     if (E2E && e2eBayrak("e2e-kitap-bekle")) return;
-    void paketYukle(seviye, unite).then((r) => { if (canli) setY(r); });
+    void paketGetir(seviye, unite).then((r) => { if (canli) setY(r); });
     return () => { canli = false; };
   }, [seviye, unite]);
   if (!y) return <KitapYukleniyor />;
   if (y.durum === "yok") return <KitapHata baslik="Ünite açılamadı" aciklama={y.ileti} />;
+  if (gun !== undefined) {
+    const adimlar = gunAdimlari(y.paket, gun);
+    if (!adimlar.length) return <KitapHata baslik="Bu gün pakette yok" aciklama="Günü kontrol et." />;
+    const k: Kapsam = { tur: "gun", gun, adimlar, anahtar: gunKonumAnahtari(seviye, unite, gun), baslik: `${gun}. gün` };
+    return <BolumOynatici key={`${seviye}/${unite}/gun/${gun}`} seviye={seviye} paket={y.paket} k={k} ornek={y.ornek} destek={destek} />;
+  }
   const b = y.paket.bolumler.find((x) => x.harf === harf);
   if (!b) return <KitapHata baslik="Bu bölüm pakette yok" aciklama="Bölüm adını kontrol et." />;
-  return <BolumOynatici key={`${seviye}/${unite}/${harf}`} seviye={seviye} paket={y.paket} b={b} ornek={y.ornek} destek={destek} />;
+  const k: Kapsam = { tur: "bolum", b, adimlar: b.adimlar, anahtar: konumAnahtari(seviye, unite, b.harf), baslik: b.baslik_de };
+  return <BolumOynatici key={`${seviye}/${unite}/${harf}`} seviye={seviye} paket={y.paket} k={k} ornek={y.ornek} destek={destek} />;
 }
 
-function BolumOynatici({ seviye, paket, b, ornek, destek }: { seviye: string; paket: Paket; b: KitapBolumT; ornek: boolean; destek?: Basamak }) {
+/** Oturumdaki TEST adımları (bölümün `test` ölçüsüyle): gün oturumunda yalnız o güne düşenler */
+function testKapsami(paket: Paket, adimlar: readonly Adim[]): Pick<KitapBolumT, "adimlar" | "test"> | null {
+  const t = paket.bolumler.find((x) => x.harf === "TEST" && x.test);
+  if (!t) return null;
+  const ids = new Set(adimlar.map((a) => a.id));
+  const ta = t.adimlar.filter((a) => ids.has(a.id));
+  return ta.some((a) => a.puan) ? { adimlar: ta, test: t.test } : null;
+}
+
+function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: string; paket: Paket; k: Kapsam; ornek: boolean; destek?: Basamak }) {
   const { api, profile } = useApp();
   const kisi: Kisi = { address: profile.address };
-  const anahtar = konumAnahtari(seviye, paket.unite, b.harf);
-  const dizi = useMemo(() => ekranlar(b), [b]);
+  const anahtar = kapsam.anahtar;
+  const adimlar = kapsam.adimlar;
+  const dizi = useMemo(() => ekranlar({ adimlar }), [adimlar]);
+  const gs = ornek ? null : gercekSeviye(seviye);
   const [konum, setKonum] = useState<Konum | null>(null);
   const [hukum, setHukum] = useState<Hukum | null>(null);
   const [ustUste, setUstUste] = useState(0);
@@ -92,12 +129,12 @@ function BolumOynatici({ seviye, paket, b, ornek, destek }: { seviye: string; pa
   }, [anahtar]);
 
   const e = konum && !konum.bitti ? dizi[konum.ekran] : undefined;
-  const adim: Adim | undefined = e ? b.adimlar[e.adim] : undefined;
+  const adim: Adim | undefined = e ? adimlar[e.adim] : undefined;
   useEffect(() => {
     if (!adim) return;
     let canli = true;
     setSrc({ kirpim: null, ses: null, video: null, altyazi: null, hazir: false });
-    const sayfa = adim.kutu ? sayfaYolu(paket.seviye, adim) : null;
+    const sayfa = adim.kutu ? adimSayfaYolu(paket, adim) : null;
     void Promise.all([rafAdresi(sayfa, ornek), rafAdresi(adim.medya?.ses, ornek), rafAdresi(adim.medya?.video, ornek), rafAdresi(adim.medya?.altyazi, ornek)])
       .then(([kirpim, ses, video, altyazi]) => { if (canli) setSrc({ kirpim, ses, video, altyazi, hazir: true }); });
     return () => { canli = false; };
@@ -106,11 +143,35 @@ function BolumOynatici({ seviye, paket, b, ornek, destek }: { seviye: string; pa
   if (!konum) return <KitapYukleniyor metin="Kaldığın yer açılıyor…" />;
 
   if (konum.bitti || !e || !adim) {
-    const sonraki = sonrakiBolum(paket, b.harf);
     if (unite) return <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} onGec={() => katmandanCik(() => go("yol"))} />;
+    const tk = testKapsami(paket, adimlar);
+    const test = tk ? testPuani(tk, konum.sonuc) : null;
+    const o = ozet(konum, kapsam.tur === "bolum" ? kapsam.b : undefined);
+    if (test) o.gecti = test.gecti;
+    if (kapsam.tur === "gun") {
+      const gunler = [...paket.gunler].map((g) => g.gun).sort((a, b) => a - b);
+      const sonrakiGun = gunler.find((g) => g > kapsam.gun) ?? null;
+      return <div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
+        <div class="kt-arka" aria-hidden="true">{kutlamaAcik() && <Brezi poz="sevinen" boy={120} />}<h2>{kapsam.baslik}</h2></div>
+        <BolumSonu baslik={kapsam.baslik} o={o} test={test} cumleler={konum.cumleler} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
+          onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
+          onBitir={async (uc) => {
+            const k = { ...konum, uc }; await konumYaz(anahtar, k);
+            const bitti = gs ? uniteYuzde(paket, await kitapIlerleme(gs, paket.unite)) === 100 : false;
+            katmandanCik(() => {
+              cikiyor.current = !bitti;
+              setKonum(k);
+              if (bitti) { setUniteninPuani(k.puan); setUnite(true); }
+              else location.hash = sonrakiGun !== null ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/gun/${sonrakiGun}` : GERI;
+            });
+          }} />
+      </div>;
+    }
+    const b = kapsam.b;
+    const sonraki = sonrakiBolum(paket, b.harf);
     return <div class="ds kt" data-test="bolum-sonu">
       <div class="kt-arka" aria-hidden="true">{kutlamaAcik() && <Brezi poz="sevinen" boy={120} />}<h2 lang="de">{b.baslik_de}</h2></div>
-      <BolumSonu baslik={b.baslik_de} o={ozet(konum, b)} cumleler={konum.cumleler} secili={konum.uc} sonraki={sonraki}
+      <BolumSonu baslik={b.baslik_de} o={o} test={test} cumleler={konum.cumleler} secili={konum.uc} sonraki={sonraki}
         onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
         onBitir={async (uc) => {
           const k = { ...konum, uc }; await konumYaz(anahtar, k);
@@ -132,7 +193,12 @@ function BolumOynatici({ seviye, paket, b, ornek, destek }: { seviye: string; pa
   const tur = adim.govde.tur;
   const tohum = `${adim.id}`;
   const basamak = tur === "bosluk" ? etkinBasamak(konum.basamak, adim.govde as Extract<Adim["govde"], { tur: "bosluk" }>, e.oge, `${tohum}:${e.oge}`) : konum.basamak;
-  const devam = (h: Hukum) => { const k = ilerle(konum, dizi, b.adimlar, h); setKonum(k); setHukum(null); void konumYaz(anahtar, k); };
+  const devam = (h: Hukum) => {
+    const k = ilerle(konum, dizi, adimlar, h); setKonum(k); setHukum(null); void konumYaz(anahtar, k);
+    // biten adım ünite ilerlemesine (uniteYuzde, gunYuzde, kaldigiAdim bundan dolar); sahte ünitede kayıt yok
+    const bitis = adimBitisi(k, dizi, adimlar, konum.ekran);
+    if (bitis && gs) { const { id, ...s } = bitis; void kitapAdimKaydet(gs, paket.unite, id, s).catch(() => { /* depolama yoksa yalnız bu oturum */ }); }
+  };
   const onCevap = (c: Cevap) => {
     if (hukum) return;
     const h = degerlendir(adim, e.oge, c);
@@ -157,7 +223,7 @@ function BolumOynatici({ seviye, paket, b, ornek, destek }: { seviye: string; pa
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
   return (
-    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} adimSira={e.adim} adimToplam={b.adimlar.length} geri={GERI} kirpimSrc={src.kirpim}
+    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} adimSira={e.adim} adimToplam={adimlar.length} geri={GERI} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
       alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 : 0} ustUste={ustUste} onDevam={() => devam(hukum)}

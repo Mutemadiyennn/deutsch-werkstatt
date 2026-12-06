@@ -4,7 +4,7 @@
  * azalt"ta değer hemen gelir, büyüme hareketi yoktur).
  */
 import { useEffect, useState } from "preact/hooks";
-import { ucSec, type Ozet } from "../../core/kitapOyna.ts";
+import { TEST_ALANI_TR, ucSec, type Ozet, type TestPuani } from "../../core/kitapOyna.ts";
 import { AltCekmece, KutlamaKatmani, Simge } from "../tasarim/index.ts";
 import { Sandik } from "../gorev.tsx";
 import { useSayac } from "../durakSonu.tsx";
@@ -12,8 +12,25 @@ import { efekt, kutlamaAcik } from "../../services/efekt.ts";
 import { haptic } from "../../services/haptics.ts";
 import { speak } from "../../services/speech.ts";
 
-export function BolumSonu({ baslik, o, cumleler, secili: ilk = [], sonraki, onBitir, onKapat, yerinde = false }: {
+const sayi = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
+const ISIK_TR = { yesil: "iyi", sari: "biraz daha", kirmizi: "tekrar et" } as const;
+/** Test sonucu: kitap puanı ve eşik; A1'de üç alan ayrı (yeşil, sarı, kırmızı); geçilemezse açıkça söylenir (K-4b md. 5) */
+export function TestSonucu({ t }: { t: TestPuani }) {
+  return (
+    <div class="kt-test" data-test="test-sonucu" data-gecti={t.gecti ? "1" : "0"} data-puan={t.puan} data-toplam={t.toplam} data-esik={t.esik}>
+      <p class="kt-test-cumle" data-test="test-cumle">{t.gecti
+        ? `Testi geçtin: ${sayi(t.puan)} / ${t.toplam} puan (geçmek için ${t.esik}).`
+        : `Testi bu sefer geçemedin: ${sayi(t.puan)} / ${t.toplam} puan, geçmek için ${t.esik} gerekiyor. Eksik kalan alıştırmalara dönüp yeniden dene.`}</p>
+      {t.alanlar.length > 0 && <ul class="kt-test-alan" data-test="test-alanlar">
+        {t.alanlar.map((a) => <li key={a.alan} data-alan={a.alan} data-isik={a.isik}><span class={`kt-isik ${a.isik}`} aria-hidden="true" /><b>{TEST_ALANI_TR[a.alan]}</b><span>{sayi(a.puan)} / {a.toplam}</span><span class="kt-not">{ISIK_TR[a.isik]}</span></li>)}
+      </ul>}
+    </div>
+  );
+}
+
+export function BolumSonu({ baslik, o, test, cumleler, secili: ilk = [], sonraki, sonrakiMetin = "Sonraki bölüm", onBitir, onKapat, yerinde = false }: {
   baslik: string; o: Ozet; cumleler: string[]; secili?: string[];
+  /** TEST adımı varsa kitap puanı */ test?: TestPuani | null; sonrakiMetin?: string;
   /** sıradaki bölüm varsa düğme metni */ sonraki?: string | null;
   onBitir: (uc: string[]) => void; onKapat?: () => void; yerinde?: boolean;
 }) {
@@ -27,6 +44,7 @@ export function BolumSonu({ baslik, o, cumleler, secili: ilk = [], sonraki, onBi
         <div class="puan"><b data-test="puan" data-puan={o.puan}><Simge ad="puan" boy={22} />{puan}</b><span>puan</span></div>
         {o.gecti !== undefined && <div><b>{o.gecti ? "Geçtin" : "Tekrar"}</b><span>{o.gecti ? "eşiği aştın" : "biraz daha çalış"}</span></div>}
       </div>
+      {test && <TestSonucu t={test} />}
       {cumleler.length > 0 && <>
         <p class="kt-yonerge" style={{ margin: "12px 0 8px" }}>Bugünün üç cümlesini seç</p>
         <div class="kt-uc" role="group" aria-label="Bugünün üç cümlesi" data-test="uc-cumle">
@@ -35,7 +53,7 @@ export function BolumSonu({ baslik, o, cumleler, secili: ilk = [], sonraki, onBi
         </div>
       </>}
       <div class="kt-alt" style={{ marginTop: 12 }}>
-        <button type="button" class="btn primary kt-birincil" data-test="bolum-bitir" onClick={() => onBitir(uc)}>{sonraki ? "Sonraki bölüm" : "Bitir"}</button>
+        <button type="button" class="btn primary kt-birincil" data-test="bolum-bitir" onClick={() => onBitir(uc)}>{sonraki ? sonrakiMetin : "Bitir"}</button>
       </div>
     </AltCekmece>
   );
