@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, ilkHarf, karistir, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, boslukCumlesi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, ilkHarf, karistir, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, type Basamak, type Cevap, type Hukum
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -237,7 +237,7 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
   const o = g.ogeler[oge]!;
   const coklu = o.dogru.length > 1;
   const [sec, setSec] = useState<number[]>([]);
-  const sira = useMemo(() => (o.secenekler.length > 2 && !o.secenekler.every((s) => /^(richtig|falsch|ja|nein)$/i.test(s)) ? karistir(o.secenekler.map((_, i) => i), `${tohum}:${oge}`) : o.secenekler.map((_, i) => i)), [o, tohum, oge]);
+  const sira = useMemo(() => secimSirasi(o.secenekler, `${tohum}:${oge}`), [o, tohum, oge]);
   const soru = o.soru_de?.split(/_{2,}/);
   const soruP = soru && <p class="kt-de" lang="de" data-test="cumle">{soru.map((p, i) => <>{i > 0 && <BoslukYeri test="soru-bosluk" metin={kilit ? o.secenekler[o.dogru[0]!] : null} durum={kilit ? "dogru" : "bos"} />}{p}</>)}</p>;
   // K-8a: soru metni olan çok maddeli seçimde kitap biçimi; tabloda ortak seçenekler sütun başlığı olur ("kim neyi söylüyor?")

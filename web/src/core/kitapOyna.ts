@@ -199,6 +199,15 @@ export function karistir<T>(x: readonly T[], tohum: string): T[] {
   for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j]!, o[i]!]; }
   return o;
 }
+/** Seçim şıklarının ekran sırası (K-13): iki şıklı soru da tohumlu karışır (paket doğruyu çoğu kez ilk sıraya yazar);
+ *  yalnız richtig/falsch ve ja/nein çiftleri kitaptaki olağan sırada durur (richtig, ja önce): sıra cevabı ele vermez */
+const SABIT_SIK: Record<string, number> = { richtig: 0, ja: 0, falsch: 1, nein: 1 };
+export function secimSirasi(secenekler: readonly string[], tohum: string): number[] {
+  const n = secenekler.map((_, i) => i);
+  const sabit = secenekler.map((s) => SABIT_SIK[s.trim().toLowerCase()]);
+  if (sabit.every((x) => x !== undefined)) return n.sort((a, b) => sabit[a]! - sabit[b]! || a - b);
+  return secenekler.length > 1 ? karistir(n, tohum) : n;
+}
 /** Şık basamağı: doğru biçim + havuzdan ya da öteki öğelerin cevaplarından en çok iki çeldirici; çeldirici yoksa null */
 export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string): string[] | null {
   const dogru = g.ogeler[oge]!.kabul[0]!;
