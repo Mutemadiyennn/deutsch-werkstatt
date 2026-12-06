@@ -37,6 +37,10 @@ describe("uzun yönerge (K-13 Ek md. 4d)", () => {
     expect(yonergeBol("Soruları tek tek cevapla.")).toEqual({ baslik: "Soruları tek tek cevapla.", devam: null });
     expect(yonergeBol("a".repeat(90))).toEqual({ baslik: "a".repeat(90), devam: null });
   });
+  it("iki cümleli orta uzunlukta yönergede ilk cümle başlık (başlık tek satır)", () => {
+    expect(yonergeBol("Sesletim: dinle ve tekrar et. Kısa hâliyle uzun hâli aynı vurguyla söylenir.")).toEqual({ baslik: "Sesletim: dinle ve tekrar et.", devam: "Kısa hâliyle uzun hâli aynı vurguyla söylenir." });
+    expect(yonergeBol("Dinle. Sonra yaz.")).toEqual({ baslik: "Dinle. Sonra yaz.", devam: null });
+  });
   it("uzun paragrafta ilk cümle başlık, gerisi düz yazı", () => {
     const y = yonergeBol("Ünite yönlendirmesi. Bu ünitenin sonunda kendini tanıtabilecek, du ya da Sie demeyi konuşabileceksin. A1'den hatırla: Perfekt.");
     expect(y.baslik).toBe("Ünite yönlendirmesi.");

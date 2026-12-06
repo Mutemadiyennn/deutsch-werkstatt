@@ -45,7 +45,8 @@ export function yonergeAyir(yonerge_tr: string, alan: { gorunum?: string; oyun?:
  */
 export function yonergeBol(metin: string): { baslik: string; devam: string | null } {
   const t = metin.trim();
-  if (t.length <= 80) return { baslik: t, devam: null };
+  // K-13 md. 4: başlık tek satır; iki cümleli yönerge 48 karakteri geçince ilk cümle başlık olur (393 px'te üç satıra düşüyordu)
+  if (t.length <= 48) return { baslik: t, devam: null };
   const m = /^(.{8,}?[.!?])\s+(?=\p{Lu}|\d)/u.exec(t);
   if (!m) return { baslik: t, devam: null };
   return { baslik: m[1]!, devam: t.slice(m[0].length).trim() || null };

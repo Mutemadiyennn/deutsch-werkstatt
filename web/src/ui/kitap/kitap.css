@@ -118,7 +118,7 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt:has(.kit-secenekler.sik) .kt-esle-liste { gap: 4px; }
 
 /* metinde işaretle */
-.kt-metin { margin: 0; font: 800 calc(var(--y-dev) - 2px)/1.5 var(--font-display); color: var(--ink); }
+.kt-metin { margin: 0; font: 800 calc(var(--y-dev) - 2px)/1.5 var(--font-display); color: var(--ink); text-wrap: pretty; /* K-13 md. 2: akan metinde son satır tek kelime kalmaz */ }
 
 /* sohbet: önceki sözler küçük, son söz büyük */
 .kt-sohbet { display: flex; flex-direction: column; gap: var(--s2); }
@@ -259,8 +259,9 @@ textarea.kt-girdi.cok { min-height: 132px; }
 @media (prefers-reduced-motion: no-preference) { .kt-nefes { animation: kt-nefes 220ms ease-out both; } }
 @keyframes kt-nefes { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
-/* resimli: kırpım ekranın kahramanı, en az üçte biri */
-.kt[data-gorunum="resimli"] .kt-sahne { flex: 1 0 auto; min-height: 33dvh; }
+/* resimli: kırpım ekranın kahramanı, en az üçte biri; K-13 md. 2: sığmayan ekranda (375×667 foto-hikâye) önce o küçülür, en az %22 */
+.kt[data-gorunum="resimli"] .kt-sahne { flex: 1 1 33dvh; min-height: 33dvh; }
+@media (max-height: 760px) { .kt[data-gorunum="resimli"] .kt-sahne { min-height: 22dvh; } }
 .kt[data-gorunum="resimli"][data-sonuc="1"] .kt-sahne { min-height: 22dvh; }
 /* kırpım ve video birlikte (video medya çubuğunda): ikisi de küçülür; gövde (mikrofon, ana eylem) ekrandan düşmez */
 .kt[data-sahne="1"]:has(.kt-medya-cubuk .kt-video, .kt-medya-cubuk .kt-video-yok) .kt-sahne { flex: 1 1 auto; min-height: 18dvh; }
@@ -332,6 +333,8 @@ textarea.kt-girdi.cok { min-height: 132px; }
 /* K-13 md. 2, ekran yüksekliği (yarım 8): 375×667 gibi alçak ekranda önce yan öğeler küçülür, sonra Almanca bir basamak iner;
    sohbette yalnız bir önceki satır kalır (öncekiler sohbet geçmişindedir); ana eylem hep görünür, kaydırma son çare */
 @media (max-height: 700px) {
+  /* foto-hikâye şeridi bir basamak küçülür (64 → 48 px kare) */
+  .kt-serit { zoom: .75; }
   .kt-sohbet > :first-child:nth-last-child(3) { display: none; }
   .kt-sohbet .kt-son .ds-de, .kt-sohbet .kt-son .kt-de { font-size: calc(var(--y-dev) - 6px); }
   [data-test=gorev-karti] .kt-hedefler .kt-de { font-size: 22px; line-height: 1.25; }
