@@ -134,7 +134,10 @@ with sync_playwright() as p:
                                        reduced_motion="no-preference" if HAREKET else "reduce", locale="tr-TR", service_workers="block")
             ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK); ctx.add_init_script(MIK_YOK); ctx.grant_permissions(["microphone"]); yoksun_ekle(ctx)
             pg = new_page(ctx, ai); konsol = []
-            pg.on("console", lambda m, k=konsol: k.append(m.text) if m.type == "error" else None); pg.on("pageerror", lambda e, k=konsol: k.append(str(e)))
+            # Chromium, sayfaya henüz dokunulmadan gelen titreşimi engeller ve bunu konsola hata diye yazar. Bu test ekranı adresle doğrudan
+            # (dokunuşsuz) açtığı için kutlamanın titreşimi bazen dokunuştan önce gelir; öğrenci bu ekrana hep dokunarak varır ve iPhone'da
+            # navigator.vibrate yoktur. Uygulama hatası değil: ayrı sayılır (ön uçuş 6 Aralık 21:10'da bu satırla kırmızı verdi).
+            pg.on("console", lambda m, k=konsol: k.append(m.text) if m.type == "error" and "Blocked call to navigator.vibrate" not in m.text else None); pg.on("pageerror", lambda e, k=konsol: k.append(str(e)))
             login_onboard(pg, PORT)
             def kare(durum, aile=aile, tema=tema, pg=pg):
                 pg.evaluate("() => document.fonts && document.fonts.ready"); pg.wait_for_timeout(120)
