@@ -162,13 +162,17 @@ def launch(p, color_scheme="light", viewport=None, service_workers="block"):
     return b, ctx
 
 IPTAL = []
+# yalnız bu adlar ve yalnız bu WebKit iletisi; sürüm dosyası (`surumOku` hatayı yutar) yeniden yüklemede iptal edilir (K-10)
+IPTAL_DESEN = (r"/content/\S+\.json due to access control checks", r"/api\.e2e\.test/v1/health due to access control checks",
+               r"/sw-assets\.json due to access control checks")
+def _iptal_mi(m): return any(re.search(d, m) for d in IPTAL_DESEN)
 def _sayfa_hatasi(page, e):
     """WebKit, test sayfayı yeniden yüklerken ya da gezinirken iptal ettiği içerik isteğini (yalnızca /content/ altındaki
-    JSON ve sahte sunucunun /v1/health yoklaması) "due to access control checks" sayfa hatası olarak bildirir; uygulama hatası değildir (inceleme #66 3. tur).
+    JSON, sahte sunucunun /v1/health yoklaması ve sw-assets.json) "due to access control checks" sayfa hatası olarak bildirir; uygulama hatası değildir (inceleme #66 3. tur).
     Bunlar ayrı sayılır ve raporlanır; başka her sayfa hatası testi kırar."""
     m = str(e)
     # sahte sunucunun sağlık yoklaması (GET /v1/health) da sayfa yeniden yüklenirken aynı biçimde iptal edilir (#152, #159 CI)
-    if re.search(r"/content/\S+\.json due to access control checks", m) or re.search(r"/api\.e2e\.test/v1/health due to access control checks", m):
+    if _iptal_mi(m):
         IPTAL.append(m); print("   (iptal edilen içerik isteği, WebKit:", m[-90:], ")"); return
     ERR.append("sayfa hatası: " + m)
 
