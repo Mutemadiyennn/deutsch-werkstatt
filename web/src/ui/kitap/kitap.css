@@ -378,3 +378,14 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt-kare-no { font: 800 var(--y-not)/1 var(--font-body); color: var(--muted); }
 .kt-kare.simdi .kt-kare-no { color: var(--kt-vurgu-ink, var(--himmel-ink)); }
 @media (prefers-reduced-motion: reduce) { .kt-kare { transition: none; } }
+
+/* K-13 md. 2, ekran yüksekliği (yarım 8): 375×667 gibi alçak ekranda önce yan öğeler küçülür, sonra Almanca bir basamak iner;
+   sohbette yalnız bir önceki satır kalır (öncekiler sohbet geçmişindedir); ana eylem hep görünür, kaydırma son çare */
+@media (max-height: 700px) {
+  .kt-sohbet > :first-child:nth-last-child(3) { display: none; }
+  .kt-sohbet .kt-son .ds-de, .kt-sohbet .kt-son .kt-de { font-size: calc(var(--y-dev) - 6px); }
+  [data-test=gorev-karti] .kt-hedefler .kt-de { font-size: 22px; line-height: 1.25; }
+  [data-test=gorev-karti] .kt-kart { gap: 2px; }
+  [data-test=gorev-karti] .kt-kart p { line-height: 1.35; }
+  .kt-sohbet .kt-son .ds-balon { padding: 8px 12px; }
+}

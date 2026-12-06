@@ -329,3 +329,15 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-kural-ornek { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-orta); background: var(--kt-vurgu-2, var(--himmel-2)); }
 .kit-kural-ornek-ic { flex: 1; min-width: 0; }
 .kit-kural-maddeler { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--s1); font: 500 var(--y-govde)/1.5 var(--font-body); color: var(--ink); }
+/* alçak ekran (≤ 700 px; K-13 md. 2): küçük ses şeridi ve görev kartının yüzü bir basamak daha incelir (dokunma hedefi ≥ 44 px) */
+@media (max-height: 700px) {
+  .kit-ses.kucuk { gap: 10px; }
+  .kit-ses.kucuk .kit-dalga { height: 32px; }
+  .kit-ses.kucuk { padding: 6px 12px; }
+  .kit-ses.kucuk .kit-ses-cal { width: 44px; height: 44px; }
+  .kit.kit-secenek.opt { min-height: 48px; padding: 8px 12px; }
+  .kit-secenekler { gap: 8px; }
+  .kit-balon { padding: 8px 12px; }
+  .kit-konusan.yatay { padding: 4px 12px; --yuz-ust: 44px; }
+  .kit-konusan.yatay .kit-konusan-yazi b { font-size: 20px; }
+}
