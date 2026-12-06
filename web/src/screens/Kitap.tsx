@@ -15,6 +15,7 @@ import {
   testPuani, uniteBitti, yeniKonum, type Basamak, type Cevap, type Hukum, type Konum
 } from "../core/kitapOyna.ts";
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
+import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
 import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
@@ -27,6 +28,8 @@ import { BosDurumKarti, Brezi, Simge } from "../ui/tasarim/index.ts";
 import { kutlamaAcik } from "../services/efekt.ts";
 import { go } from "../state.ts";
 import { katmandanCik } from "../ui/tasarim/katman.ts";
+import { ilerlemeVarMi, kitapYoluAcik, sonYedek } from "../services/kitapYol.ts";
+import { yedekEski } from "../core/kitapYol.ts";
 
 const E2E = import.meta.env.MODE === "e2e";
 const GERI = "#/yol";
@@ -116,6 +119,11 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const [uniteninPuani, setUniteninPuani] = useState(0);
   /** çekmeceden adresle çıkılıyor: adres değişiminin popstate'i çekmeceyi "geri" sanıp ikinci kez yönlendirmesin */
   const cikiyor = useRef(false);
+  // K-5: kitap yolu açıkken gün oturumu ünite ekranından açılır ve oraya döner (gün sonunda "Sonraki gün" yerine ünite ekranı)
+  const yolda = kitapYoluAcik() && !!gs;
+  const geri = yolda ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}` : GERI;
+  const [yedekNotu, setYedekNotu] = useState(false);
+  useEffect(() => { if (yolda) void Promise.all([sonYedek(), ilerlemeVarMi()]).then(([s, v]) => setYedekNotu(yedekEski(s, Date.now(), v))).catch(() => { /* yok */ }); }, []);
   const [src, setSrc] = useState<{ kirpim: string | null; ses: string | null; video: string | null; altyazi: string | null; hazir?: boolean }>({ kirpim: null, ses: null, video: null, altyazi: null });
 
   useEffect(() => {
@@ -150,11 +158,12 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (test) o.gecti = test.gecti;
     if (kapsam.tur === "gun") {
       const gunler = [...paket.gunler].map((g) => g.gun).sort((a, b) => a - b);
-      const sonrakiGun = gunler.find((g) => g > kapsam.gun) ?? null;
+      const sonrakiGun = yolda ? null : gunler.find((g) => g > kapsam.gun) ?? null;
       return <div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
         <div class="kt-arka" aria-hidden="true">{kutlamaAcik() && <Brezi poz="sevinen" boy={120} />}<h2>{kapsam.baslik}</h2></div>
-        <BolumSonu baslik={kapsam.baslik} o={o} test={test} cumleler={konum.cumleler} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
-          onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
+        <BolumSonu baslik={kapsam.baslik} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
+          not={yedekNotu ? <p class="kt-yedek-not" data-test="yedek-hatirlatma">Son yedeğin bir haftadan eski. <a href="#/ben">Ben'de ilerlemeni dışa aktar.</a></p> : undefined}
+          onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = geri; }); }}
           onBitir={async (uc) => {
             const k = { ...konum, uc }; await konumYaz(anahtar, k);
             const bitti = gs ? uniteYuzde(paket, await kitapIlerleme(gs, paket.unite)) === 100 : false;
@@ -162,7 +171,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
               cikiyor.current = !bitti;
               setKonum(k);
               if (bitti) { setUniteninPuani(k.puan); setUnite(true); }
-              else location.hash = sonrakiGun !== null ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/gun/${sonrakiGun}` : GERI;
+              else location.hash = sonrakiGun !== null ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/gun/${sonrakiGun}` : geri;
             });
           }} />
       </div>;
@@ -171,7 +180,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     const sonraki = sonrakiBolum(paket, b.harf);
     return <div class="ds kt" data-test="bolum-sonu">
       <div class="kt-arka" aria-hidden="true">{kutlamaAcik() && <Brezi poz="sevinen" boy={120} />}<h2 lang="de">{b.baslik_de}</h2></div>
-      <BolumSonu baslik={b.baslik_de} o={o} test={test} cumleler={konum.cumleler} secili={konum.uc} sonraki={sonraki}
+      <BolumSonu baslik={b.baslik_de} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonraki}
         onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
         onBitir={async (uc) => {
           const k = { ...konum, uc }; await konumYaz(anahtar, k);
@@ -218,16 +227,16 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "dikte" ? <DikteGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "tekrarla" ? <TekrarlaGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
-    : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={adim.yonerge_tr} api={api} kisi={kisi} />
-    : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={adim.yonerge_tr} />
+    : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} />
+    : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} />
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
   return (
-    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} adimSira={e.adim} adimToplam={adimlar.length} geri={GERI} kirpimSrc={src.kirpim}
+    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
       alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 : 0} ustUste={ustUste} onDevam={() => devam(hukum)}
-        onNeden={() => nedenSor(api, hukum.dogrusu ?? "", `${adim.yonerge_tr}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
+        onNeden={() => nedenSor(api, hukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
         sesli={hukum.cumle ? () => void speak(hukum.cumle!, "de") : undefined} /> : undefined}>
       {E2E && <span hidden data-test="e2e-cevap" data-basamak={basamak} data-cevap={JSON.stringify(dogruCevap(adim, e.oge))} />}
       {govde}

@@ -7,7 +7,7 @@ import type { Api } from "./services/api.ts";
 import { mekanMi, type MekanId } from "./core/koy.ts";
 
 export type Route =
-  /** K-4 kitap dersi: `#/kitap/<seviye>/<unite>/<bolum>[/<destek 0–3>]` (sahte ünite: seviye `ornek`); K-4b gün oturumu
+  /** K-5 ünite ekranı: `#/kitap/<seviye>/<unite>` (`bolum` boş). K-4 kitap dersi: `#/kitap/<seviye>/<unite>/<bolum>[/<destek 0–3>]` (sahte ünite: seviye `ornek`); K-4b gün oturumu
    *  `#/kitap/<seviye>/<unite>/gun/<gün>` (`bolum` "gun", `gun` paketteki gün numarası) */
   | { name: "kitap"; seviye: string; unite: number; bolum: string; destek?: 0 | 1 | 2 | 3; gun?: number }
   | { name: "today" }
@@ -75,7 +75,8 @@ export function parseHash(h: string): Route {
     case "odak": return { name: "odak" };
     case "kalip": return { name: "kalip", id: p[1] || undefined };
     case "akis": return { name: "akis", day: Number(p[1]) || 1 };
-    case "kitap": { if (p[3] === "gun" && Number.isInteger(Number(p[4])) && Number(p[4]) > 0) return { name: "kitap", seviye: p[1] || "A2", unite: Number(p[2]) || 1, bolum: "gun", gun: Number(p[4]) };
+    case "kitap": { if (p.length === 3 && p[1] && Number.isInteger(Number(p[2])) && Number(p[2]) > 0) return { name: "kitap", seviye: p[1], unite: Number(p[2]), bolum: "" };
+      if (p[3] === "gun" && Number.isInteger(Number(p[4])) && Number(p[4]) > 0) return { name: "kitap", seviye: p[1] || "A2", unite: Number(p[2]) || 1, bolum: "gun", gun: Number(p[4]) };
       const d = Number(p[4]); return { name: "kitap", seviye: p[1] || "A2", unite: Number(p[2]) || 1, bolum: p[3] || "A", ...(p[4] !== undefined && p[4] !== "" && (d === 0 || d === 1 || d === 2 || d === 3) ? { destek: d } : {}) }; }
     // #/hafta/<H>/tekrar/<g,g,…>: düşük sonuçta zayıf "yapabiliyorum" cümlelerinin tekrarı (#243 takip a)
     // #/sinav/<gün>[/<bölüm>]: sınav günü denemesi (PM-110); bölümle o bölümü yeniden çözdürür

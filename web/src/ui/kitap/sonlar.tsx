@@ -3,6 +3,7 @@
  * büyüyen Brezi ve sandık, puan sayımı; düzeltme md. 5). Puan sayacı durak sonunun sayacıdır (`useSayac`; "hareketi
  * azalt"ta değer hemen gelir, büyüme hareketi yoktur).
  */
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { TEST_ALANI_TR, ucSec, type Ozet, type TestPuani } from "../../core/kitapOyna.ts";
 import { AltCekmece, KutlamaKatmani, Simge } from "../tasarim/index.ts";
@@ -28,8 +29,8 @@ export function TestSonucu({ t }: { t: TestPuani }) {
   );
 }
 
-export function BolumSonu({ baslik, o, test, cumleler, secili: ilk = [], sonraki, sonrakiMetin = "Sonraki bölüm", onBitir, onKapat, yerinde = false }: {
-  baslik: string; o: Ozet; cumleler: string[]; secili?: string[];
+export function BolumSonu({ baslik, o, test, cumleler, secili: ilk = [], sonraki, sonrakiMetin = "Sonraki bölüm", onBitir, onKapat, yerinde = false, not }: {
+  baslik: string; o: Ozet; cumleler: string[]; secili?: string[]; /** K-5: tek satır not (yedek hatırlatması) */ not?: ComponentChildren;
   /** TEST adımı varsa kitap puanı */ test?: TestPuani | null; sonrakiMetin?: string;
   /** sıradaki bölüm varsa düğme metni */ sonraki?: string | null;
   onBitir: (uc: string[]) => void; onKapat?: () => void; yerinde?: boolean;
@@ -52,6 +53,7 @@ export function BolumSonu({ baslik, o, test, cumleler, secili: ilk = [], sonraki
             onClick={() => { haptic("selection"); if (!uc.includes(c)) void speak(c, "de"); setUc(ucSec(uc, c)); }}>{uc.includes(c) && <Simge ad="tik" boy={18} />}{c}</button>)}
         </div>
       </>}
+      {not}
       <div class="kt-alt" style={{ marginTop: 12 }}>
         <button type="button" class="btn primary kt-birincil" data-test="bolum-bitir" onClick={() => onBitir(uc)}>{sonraki ? sonrakiMetin : "Bitir"}</button>
       </div>

@@ -3,6 +3,7 @@
  * bir Raute) ve "kitapta: s. N" etiketi; altında kısa yönerge; ortada kahraman sahne (kitabın kırpımı ya da video; düzeltme
  * md. 1–2); altta, başparmak bölgesinde gövde (büyük Almanca metin, seçenekler, tek ana eylem) ve sonuç.
  */
+import { yonergeMetni } from "../../core/kitapYonerge.ts";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Adim } from "../../core/kitapTur.ts";
@@ -109,7 +110,7 @@ export function AdimKabugu({ adim, seviye, adimSira, adimToplam, geri, kirpimSrc
         {etiket ? <span class="kt-cip" data-test="sayfa-etiketi">{etiket}</span> : <span class="kt-cip ek">ek alıştırma</span>}
       </header>
       <section class="kt-ust">
-        <p class="kt-yonerge" data-test="yonerge">{adim.yonerge_tr}</p>
+        <p class="kt-yonerge" data-test="yonerge">{yonergeMetni(adim)}</p>
         {adim.yonerge_de && <p class="kt-yonerge-de" lang="de">{adim.yonerge_de}</p>}
         {adim.uyarlama && <p class="kt-uyarlama" data-test="uyarlama">{adim.uyarlama.not_tr}</p>}
       </section>

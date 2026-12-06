@@ -237,3 +237,6 @@ textarea.kt-girdi.cok { min-height: 132px; }
 /* K-4b: kısa sol öğe (yalnız numara ya da harf) de 44 px dokunma hedefi */
 .kt-cift { min-width: 44px; justify-content: center; }
 .kt-kelime, .kt-tas { min-width: 44px; }
+/* K-5: gün sonunda yedek hatırlatması (tek satır) */
+.kt-yedek-not { margin: 10px 0 0; font-size: var(--y-not); color: var(--muted); }
+.kt-yedek-not a { color: var(--himmel-ink); font-weight: 650; }

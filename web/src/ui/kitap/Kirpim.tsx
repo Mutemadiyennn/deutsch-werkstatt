@@ -47,9 +47,14 @@ export function Kirpim({ src, kutu, sayfa, etiket, yukleniyor = false }: { src: 
   /** görüntü raftan geliyor: iskelet */ yukleniyor?: boolean }) {
   const [oran, setOran] = useState(SAYFA_ORAN);
   const [acik, setAcik] = useState(false);
-  const [yuklendi, setYuklendi] = useState(!src);
+  // K-5 md. 0b: hangi adresin yüklendiği tutulur (src değişince durum kendiliğinden sıfırlanır). Eskiden src değişiminde çalışan
+  // sıfırlama, önbellekteki görüntünün `onLoad`'undan SONRA çalışıp kırpımı "Sayfa geliyor…"da bırakıyordu.
+  const [yuklenen, setYuklenen] = useState<string | null>(null);
+  const yuklendi = !src || yuklenen === src;
+  const img = useRef<HTMLImageElement>(null);
   const [ref, olcu] = useOlcu<HTMLButtonElement>();
-  useEffect(() => setYuklendi(!src), [src]);
+  // görüntü önbellekten, ilk çizimden önce gelmiş olabilir (onLoad kaçtı): tamamlanmışsa yüklendi say
+  useEffect(() => { const i = img.current; if (src && i?.complete && i.naturalWidth) { setOran(i.naturalHeight / i.naturalWidth); setYuklenen(src); } }, [src]);
   const g = olcu ? kirpimSigdir(kutu, olcu.en, olcu.boy, oran) : null;
   const stil: Record<string, string> = g ? { width: `${g.sayfaEn}px`, height: `${g.sayfaBoy}px`, left: `${g.sol}px`, top: `${g.ust}px` } : { visibility: "hidden" };
   const iskelet = yukleniyor || (!!src && !yuklendi);
@@ -58,7 +63,7 @@ export function Kirpim({ src, kutu, sayfa, etiket, yukleniyor = false }: { src: 
       <button type="button" ref={ref} class={`kt-kirpim${iskelet ? " iskelet" : ""}`} data-test="kirpim" data-durum={iskelet ? "yukleniyor" : "hazir"}
         aria-label={`Kitaptaki görev${sayfa ? `, sayfa ${sayfa}` : ""}. Sayfanın tamamını aç.`} onClick={() => setAcik(true)}>
         {src
-          ? <img src={src} alt="" style={stil} onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setOran(i.naturalHeight / i.naturalWidth); setYuklendi(true); }} onError={() => setYuklendi(true)} />
+          ? <img ref={img} src={src} alt="" style={stil} onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth) setOran(i.naturalHeight / i.naturalWidth); setYuklenen(src); }} onError={() => setYuklenen(src)} />
           : !yukleniyor && <SahteSayfa sinif="kt-sayfa" stil={stil} />}
         {g && !iskelet && <span class="kt-kirpim-isik" data-test="kirpim-kutu" aria-hidden="true"
           style={{ left: `${g.kutu.sol}px`, top: `${g.kutu.ust}px`, width: `${g.kutu.en}px`, height: `${g.kutu.boy}px` }} />}

@@ -39,6 +39,7 @@ import { kaliciGocUygula } from "./services/kaliciGoc.ts";
 import { Login } from "./screens/Login.tsx";
 import { Onboarding } from "./screens/Onboarding.tsx";
 import { Today } from "./screens/Today.tsx";
+import { kitapYoluAcik } from "./services/kitapYol.ts";
 import { DomainView } from "./screens/Learn.tsx";
 import { KoyEkrani, MekanEkrani } from "./screens/Koy.tsx";
 import { PlayerHome, PlayerSection } from "./screens/Player.tsx";
@@ -111,8 +112,25 @@ function SinavRota({ day, bolum }: { day: number; bolum?: string }) {
 type KitapModul = typeof import("./screens/Kitap.tsx");
 let kitapModul: Promise<KitapModul> | null = null;
 function KitapRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
+  if (r.bolum === "") return <UniteRota seviye={r.seviye} unite={r.unite} />;
+  return <KitapDersRota r={r} />;
+}
+function KitapDersRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
   const m = useModul(() => (kitapModul ??= within(import("./screens/Kitap.tsx")).catch((e) => { kitapModul = null; throw e; })));
   return m === "hata" ? yuklenemedi : m ? <m.KitapEkrani seviye={r.seviye} unite={r.unite} bolum={r.bolum} destek={r.destek} gun={r.gun} /> : <Loading />;
+}
+/** K-5 kitap yolu (Yol haritası, Bugün'ün dersi, ilerleme yedeği) ayrı parçada; bayrak kapalıyken hiç yüklenmez */
+type KitapYolModul = typeof import("./screens/KitapYol.tsx");
+let kitapYolModul: Promise<KitapYolModul> | null = null;
+const kitapYolYukle = () => (kitapYolModul ??= within(import("./screens/KitapYol.tsx")).catch((e) => { kitapYolModul = null; throw e; }));
+function KitapYolRota({ ekran }: { ekran: "yol" | "bugun" }) {
+  const m = useModul(kitapYolYukle);
+  return m === "hata" ? yuklenemedi : m ? (ekran === "yol" ? <m.KitapHaritasi /> : <m.KitapBugun />) : <Loading />;
+}
+/** K-5 ünite ekranı `#/kitap/<seviye>/<unite>` */
+function UniteRota({ seviye, unite }: { seviye: string; unite: number }) {
+  const m = useModul(kitapYolYukle);
+  return m === "hata" ? yuklenemedi : m ? <m.UniteEkrani seviye={seviye} unite={unite} /> : <Loading />;
 }
 function HalkaTurRota() {
   const m = useModul(() => within(import("./screens/HalkaTurDeneme.tsx")));
@@ -281,7 +299,7 @@ export function App() {
     case "assessResult": screen = <AssessResult id={route.id} />; break;
     case "call": screen = <Call id={route.id} />; break;
     case "garden": screen = route.day ? <GunKapisi key={location.hash} day={route.day}><Garden key={route.day} day={route.day} /></GunKapisi> : <Garden key={0} day={route.day} />; break;
-    case "yol": screen = <YolEkrani />; break;
+    case "yol": screen = kitapYoluAcik() ? <KitapYolRota ekran="yol" /> : <YolEkrani />; break;
     case "ders": screen = <DersEkrani key={route.id} id={route.id} />; break;
     case "prova": screen = <GunKapisi key={location.hash} day={route.day}><ProvaEkrani key={route.day} day={route.day} /></GunKapisi>; break;
     case "okuma": screen = <GunKapisi key={location.hash} day={route.day}><OkumaEkrani key={route.day} day={route.day} /></GunKapisi>; break;
@@ -304,7 +322,7 @@ export function App() {
     case "m1medya": screen = <GunKapisi key={location.hash} day={route.day}><MedyaEkrani key={`${route.id}:${route.tur ?? ""}`} day={route.day} id={route.id} tur={route.tur} /></GunKapisi>; break;
     case "kitap": screen = <KitapRota key={location.hash} r={route} />; break;
     // yalnız e2e: AK-10 3. adımın iki türü, ekran (4. adım) gelene kadar (üretimde bu dal ve modül paketten düşer)
-    default: screen = import.meta.env.MODE === "e2e" && location.hash === "#/__crash" ? <Crash /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__halka-turleri") ? <HalkaTurRota key={location.hash} /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__dil-noktasi/") ? <DilNoktasiRota key={location.hash} /> : <Today />;
+    default: screen = import.meta.env.MODE === "e2e" && location.hash === "#/__crash" ? <Crash /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__halka-turleri") ? <HalkaTurRota key={location.hash} /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__dil-noktasi/") ? <DilNoktasiRota key={location.hash} /> : kitapYoluAcik() ? <KitapYolRota ekran="bugun" /> : <Today />;
   }
   // tam ekran akışta (ders, sınav, tespit …) sekme çubuğu yok; tek çıkış X / geri (PM-133 md. 4)
   const tabs = !!profile.onboardedAt && !(import.meta.env.MODE === "e2e" && (location.hash.startsWith("#/__halka-turleri") || location.hash.startsWith("#/__dil-noktasi/"))) && !tamEkran(route.name);

@@ -4,6 +4,8 @@
  * (eski İlerlemem, sıfırsız) ve Ayarlar (Profil). Sesli günlük özelliği olmadığı için o kutu çizilmez.
  */
 import { serbestKonusAcik } from "../services/konusma.ts";
+import { kitapYoluAcik } from "../services/kitapYol.ts";
+import { IlerlemeYedegi } from "../ui/kitap/yedek.tsx";
 import { useTespitDurumu } from "../ui/tespitDurum.tsx";
 import { useEffect, useState } from "preact/hooks";
 import type { Gun, LearnerItem } from "@dw/shared";
@@ -95,6 +97,8 @@ export function BenEkrani() {
       {/* PM-099: raf bağlı değilse tek satır (bağlıysa hiçbir şey); fotoğraflar açık lisanslı yedekle sürer. Satır doğrudan
           Ayarlar'daki Medya rafı kartına iner (#208 PM finali takip d) */}
       {rafYok && <a class="ben-raf" href="#/ben/ayarlar/raf" data-test="raf-bagla">Fotoğraf rafı bağlı değil. Bağla</a>}
+      {/* K-5 md. 7: ilerleme yedeği (kitap yolu bayrağıyla) */}
+      {kitapYoluAcik() && <IlerlemeYedegi />}
       <div class="ben-satirlar">
         <a class="ben-satir" href="#/harita" data-test="kelime-haritam">
           <span class="ben-ic" style={{ background: "var(--m-bahce)" }} aria-hidden="true"><Icon name="harita" size={22} /></span>
