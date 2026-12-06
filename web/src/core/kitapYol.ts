@@ -4,6 +4,7 @@
  */
 import { KITAP_HATLARI, type DizinUnite, type KitapDizin, type KitapSeviye } from "@dw/shared";
 import type { Paket } from "./kitapTur.ts";
+import { yerelGun } from "./gun.ts";
 import { gunAdimlari, gunYuzde, kaldigiAdim, testSonucu, type KitapIlerleme } from "./kitap.ts";
 
 /** Kartın durumu: rafta paketi yok · indirilmemiş · iniyor · cihazda hazır · sürüyor · bitti */
@@ -125,6 +126,47 @@ export function kitapYuzdesi(seviye: KitapSeviye, yuzdeler: ReadonlyMap<string, 
   let t = 0;
   for (let u = 1; u <= n; u++) t += Math.min(100, Math.max(0, yuzdeler.get(uniteAnahtari(seviye, u)) ?? 0));
   return Math.round(t / n);
+}
+
+/* ---------- K-12 md. 4–5: uzun gün, bugünün dakikası, yolda dinle ---------- */
+/** 45 dakikayı aşan gün iki oturuma bölünebilir (ünite ekranında tek satır) */
+export const UZUN_GUN_DK = 45;
+export const uzunGunMu = (dakika: number) => dakika > UZUN_GUN_DK;
+/** Bugün kitapta geçen dakika: son kaydı `gunBasi`ndan (yerel gece yarısı, ms) sonra olan adımların süresi */
+export function bugunDakika(iller: readonly (KitapIlerleme | null | undefined)[], gunBasi: number): number {
+  let sn = 0;
+  for (const il of iller) for (const k of Object.values(il?.adimlar ?? {})) if (k && k.son >= gunBasi) sn += Math.max(0, k.sure_sn || 0);
+  return Math.round(sn / 60);
+}
+/** "Yolda dinle": biten günlerin ses dosyaları, gün ve adım sırasıyla, tekrarsız (biten gün yoksa boş: kart görünmez) */
+export function bitenGunSesleri(p: Paket, il: KitapIlerleme): string[] {
+  const out: string[] = [];
+  for (const g of [...p.gunler].sort((a, b) => a.gun - b.gun)) {
+    const a = gunAdimlari(p, g.gun);
+    if (!a.length || gunYuzde(p, il, g.gun) < 100) continue;
+    for (const x of a) { const y = x.medya?.ses?.replace(/^\/+/, ""); if (y && !out.includes(y)) out.push(y); }
+  }
+  return out;
+}
+
+/** Bugün ekranının hafta şeridi: son yedi gün (eskiden yeniye), çalışılan ya da dondurulan gün dolu; son öğe bugün */
+export interface HaftaGunu { tarih: string; harf: string; dolu: boolean; bugun: boolean }
+const GUN_HARF = ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"];
+export function haftaSeridi(gunler: Readonly<Record<string, number>>, dondurulan: readonly string[] = [], simdi: Date): HaftaGunu[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(simdi); d.setDate(d.getDate() - (6 - i));
+    const t = yerelGun(d);
+    return { tarih: t, harf: GUN_HARF[d.getDay()]!, dolu: (gunler[t] ?? 0) > 0 || dondurulan.includes(t), bugun: i === 6 };
+  });
+}
+
+/** Yüzdenin iyelik eki, sayının okunuşuna göre: %10'u, %36'sı, %3'ü, %100'ü, %40'ı ("Kitabın %10'u sende") */
+const BIRLER = ["ı", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u"];
+const ONLAR = ["", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı"];
+export function yuzdeEki(n: number): string {
+  const y = Math.max(0, Math.round(n));
+  const ek = y === 0 ? "ı" : y % 100 === 0 ? "ü" : y % 10 !== 0 ? BIRLER[y % 10]! : ONLAR[(y % 100) / 10]!;
+  return `%${y}'${ek}`;
 }
 
 /* ---------- İlerleme yedeği (md. 7) ---------- */

@@ -4,7 +4,7 @@
  * Hangi ünitenin hazır olduğu yalnız raftaki dizinden (`kitap/dizin.json`) öğrenilir. Kitap içeriği açık depoda yoktur:
  * başlıklar ve paketler gizli raftan gelir.
  */
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
 import "../ui/kitap/yol.css";
 import type { DizinUnite, KitapSeviye } from "@dw/shared";
@@ -13,14 +13,16 @@ import { kutlamaAcik } from "../services/efekt.ts";
 import { haptic } from "../services/haptics.ts";
 import { getMeta, setMeta } from "../data/db.ts";
 import { xpOku } from "../services/ilerleme.ts";
-import { seri } from "../core/gun.ts";
+import { seri, type XpKayit } from "../core/gun.ts";
 import { kitapPaketi } from "../services/kitap.ts";
 import { rafDosya } from "../services/raf.ts";
 import { KitapHalkasi } from "../ui/kitap/sonlar.tsx";
-import { kitapYuzdesi } from "../core/kitapYol.ts";
+import { kitapYuzdesi, yuzdeEki } from "../core/kitapYol.ts";
 import { indirmeDinle, indirmeDurumlari, indirmeHali, kitapDizini, uniteDosyaDurumu, uniteIlerlemesi, uniteYuzdeleri, uniteyiIndir, type DizinSonuc, type IndirmeHali } from "../services/kitapYol.ts";
-import { anaEylem, bugunUnitesi, gunSatirlari, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
+import { anaEylem, bitenGunSesleri, bugunUnitesi, haftaSeridi, gunSatirlari, uzunGunMu, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
 import { kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
+import { gunKonumAnahtari } from "../core/kitapOyna.ts";
+import { konumOku } from "../ui/kitap/oturum.ts";
 import type { Paket } from "../core/kitapTur.ts";
 
 const HAT_ADI: Record<KitapSeviye, string> = { A1: "A1", A2: "A2" };
@@ -100,7 +102,7 @@ export function KitapHaritasi() {
       {d.raf && d.kaynak === "yok" && (cevrimdisiMi()
         ? <DurumSatiri tur="bilgi"><span data-test="harita-cevrimdisi">Çevrimdışısın. Ünite listesi ilk bağlantıda gelir.</span></DurumSatiri>
         : <div class="ky-hata" data-test="harita-hata"><DurumSatiri tur="bad">Ünite listesi alınamadı.</DurumSatiri><button type="button" class="btn" onClick={yenile}>Tekrar dene</button></div>)}
-      <div class="ky-kitap" data-test="kitap-yuzde"><KitapHalkasi yuzde={kitapYuzdesi(hat, yuzde)} boy={56} etiket="" /><b>{`Kitabın %${kitapYuzdesi(hat, yuzde)}'i sende`}</b></div>
+      <div class="ky-kitap" data-test="kitap-yuzde"><KitapHalkasi yuzde={kitapYuzdesi(hat, yuzde)} boy={56} etiket="" /><b>{`Kitabın ${yuzdeEki(kitapYuzdesi(hat, yuzde))} sende`}</b></div>
       <p class="ky-ozet" data-test="harita-ozet">{hazirSayi ? `${liste.length} ${hat === "A1" ? "dersin" : "ünitenin"} ${hazirSayi} tanesi hazır.` : `${liste.length} ${hat === "A1" ? "ders" : "ünite"} var; ilki hazırlanıyor.`}</p>
       <ol class="ky-liste" data-test="unite-listesi">
         {liste.map((k) => {
@@ -130,15 +132,26 @@ export function kapakStili(kutu: readonly [number, number, number, number], src:
     backgroundPosition: `${w < 1 ? ((100 * x) / (1 - w)).toFixed(2) : "0"}% ${h < 1 ? ((100 * y) / (1 - h)).toFixed(2) : "0"}%` };
 }
 /** Ünite kapağı: raftan sayfa görüntüsü; yüklenemezse (raf yok, çevrimdışı, dosya yok) renkli yer tutucu */
-function Kapak({ u }: { u: DizinUnite }) {
+function Kapak({ u, sinif = "ky-kapak", test = "kart-kapak", no }: { u: DizinUnite; sinif?: string; test?: string; no?: string }) {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let canli = true;
     if (u.kapak) void rafDosya(u.kapak.yol).then((x) => { if (canli) setSrc(x); }).catch(() => { /* yer tutucu kalır */ });
     return () => { canli = false; };
   }, [u.kapak?.yol]);
-  return <span class={`ky-kapak${src ? " dolu" : ""}`} data-test="kart-kapak" data-dolu={src ? "1" : "0"} aria-hidden="true"
-    style={src && u.kapak ? kapakStili(u.kapak.kutu, src) : undefined} />;
+  return <span class={`${sinif}${src ? " dolu" : ""}`} data-test={test} data-dolu={src ? "1" : "0"} aria-hidden="true"
+    style={src && u.kapak ? kapakStili(u.kapak.kutu, src) : undefined}>{!src && no && <span class="ku-kapak-yer"><Simge ad="kitap" boy={44} /></span>}</span>;
+}
+
+/** Kartın ilerleme halkası (sürüyor): yüzde ortada */
+function HalkaMini({ yuzde }: { yuzde: number }) {
+  const r = 20, c = 2 * Math.PI * r, y = Math.max(0, Math.min(100, Math.round(yuzde)));
+  return (
+    <span class="ky-halka" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r={r} class="ky-halka-iz" /><circle cx="24" cy="24" r={r} class="ky-halka-dolu" style={{ strokeDasharray: c, strokeDashoffset: c * (1 - y / 100) }} /></svg>
+      <b>{`%${y}`}</b>
+    </span>
+  );
 }
 
 export function UniteKartiG({ k, simdi, yeniBitti, onYakinda }: { k: UniteKarti; simdi: boolean; yeniBitti: boolean; onYakinda: () => void }) {
@@ -154,12 +167,13 @@ export function UniteKartiG({ k, simdi, yeniBitti, onYakinda }: { k: UniteKarti;
         <span class="ky-birim">{`${birimAdi(u.seviye)} ${u.unite}`}</span>
         <b class="ky-baslik" lang="de" data-test="unite-baslik">{baslik}</b>
         <span class="ky-meta">{meta}</span>
-        {(k.durum === "suruyor" || k.durum === "iniyor") && <span class="ky-cubuk" aria-hidden="true"><i style={{ width: `${k.durum === "iniyor" ? Math.round((k.oran ?? 0) * 100) : k.yuzde}%` }} /></span>}
+        {k.durum === "iniyor" && <span class="ky-cubuk" aria-hidden="true"><i style={{ width: `${Math.round((k.oran ?? 0) * 100)}%` }} /></span>}
       </span>
+      {k.durum === "suruyor" ? <span class="ky-durum suruyor halka" data-test="kart-durum"><HalkaMini yuzde={k.yuzde} /></span> :
       <span class={`ky-durum ${k.durum}${((k.durum === "indir" || k.durum === "hazir") && !simdi) || k.durum === "bitti" ? " simge" : ""}`} data-test="kart-durum">
         <Simge ad={DURUM_SIMGE[k.durum]} boy={18} />
-        <span>{k.durum === "suruyor" ? `%${k.yuzde}` : k.durum === "iniyor" ? `%${Math.round((k.oran ?? 0) * 100)}` : KART_DURUM_TR[k.durum]}</span>
-      </span>
+        <span>{k.durum === "iniyor" ? `%${Math.round((k.oran ?? 0) * 100)}` : KART_DURUM_TR[k.durum]}</span>
+      </span>}
       {simdi && kutlamaAcik() && <span class="ky-brezi" aria-hidden="true"><Brezi poz="isaretEden" boy={40} yon="sol" /></span>}
     </>
   );
@@ -189,6 +203,7 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
   const [y, setY] = useState<UniteYukleme | null>(null);
   const [dosya, setDosya] = useState<IndirmeDurumu | null>(null);
   const [hal, setHal] = useState<IndirmeHali | undefined>(() => indirmeHali(seviye, unite));
+  const [puanlar, setPuanlar] = useState<Map<number, number>>(new Map());
   useEffect(() => {
     let canli = true;
     (async () => {
@@ -201,6 +216,10 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
       const il = await uniteIlerlemesi(seviye, unite);
       if (!canli) return;
       setY({ durum: "hazir", paket: p, il, satir });
+      // K-12 md. 4: biten günün puanı gün oturumunun kaydından (yoksa puan gösterilmez)
+      const pm = new Map<number, number>();
+      for (const g of p.gunler) { const k = await konumOku(gunKonumAnahtari(seviye, unite, g.gun)); if (k && k.puan > 0) pm.set(g.gun, k.puan); }
+      if (canli) setPuanlar(pm);
       setDosya(await uniteDosyaDurumu(p));
     })().catch(() => { if (canli) setY({ durum: "yok", neden: "paket", satir: null }); });
     return () => { canli = false; };
@@ -209,7 +228,7 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
     const h = indirmeHali(seviye, unite); setHal(h);
     if (h && h.durum !== "iniyor" && y?.durum === "hazir") void uniteDosyaDurumu(y.paket).then(setDosya);
   }), [y]);
-  const geri = <a class="kt-ikon" href="#/yol" aria-label="Yol'a dön" data-test="unite-geri"><Simge ad="geri" boy={24} /></a>;
+  const geri = <a class="kt-ikon ku-geri" href="#/yol" aria-label="Yol'a dön" data-test="unite-geri"><Simge ad="geri" boy={24} /></a>;
   if (!y) return <div class="ds ku" data-test="unite-yukleniyor" aria-busy="true"><header class="ku-bas">{geri}</header><div class="ku-kahraman"><span class="skeleton ky-isk-satir" /><span class="skeleton ky-isk-baslik" /></div><ol class="ku-gunler">{[0, 1, 2, 3, 4, 5, 6].map((i) => <li key={i} class="ku-gun iskelet"><span class="skeleton ky-isk-satir" /></li>)}</ol></div>;
   if (y.durum === "yok") {
     const b = y.neden === "cevrimdisi" ? { baslik: "Bu ünite cihazda yok", aciklama: "Çevrimdışısın ve bu ünite henüz indirilmedi. İnternete bağlanınca açılır; indirirsen sonra bağlantısız da çalışırsın." }
@@ -229,17 +248,17 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
   const gunler = gunSatirlari(p, il);
   const eylem = anaEylem(p, il);
   const kaldigi = kaldigiAdim(p, il);
-  const poz = evre === "bitti" ? "sevinen" : evre === "suruyor" ? "cesaretVeren" : "isaretEden";
-  const soz = evre === "bitti" ? "Bu ünite bitti. İstersen günleri yeniden açabilirsin." : evre === "suruyor" ? `Yüzde ${yuzde} tamam. Kaldığın yerden sürdür.` : `${gunler.length} günlük bir yol. İlk günle başla.`;
+  const toplamDk = gunler.reduce((t, g) => t + g.dakika, 0);
+  const durumMetni = evre === "bitti" ? "Bitti" : evre === "suruyor" ? `%${yuzde} tamam` : "Başlamadın";
   return (
     <div class="ds ku" data-test="unite-ekrani" data-seviye={p.seviye} data-unite={p.unite} data-evre={evre} data-yuzde={yuzde}>
-      <header class="ku-bas">{geri}<span class="ku-cip">{`${seviye}, ${birimAdi(seviye)} ${p.unite}`}</span></header>
+      <section class="ku-ust" aria-label="Ünite kapağı">
+        {satir?.paket ? <Kapak u={satir} sinif="ku-kapak" test="unite-kapak" no="1" /> : <span class="ku-kapak" data-test="unite-kapak" data-dolu="0" aria-hidden="true"><span class="ku-kapak-yer"><Simge ad="kitap" boy={44} /></span></span>}
+        <header class="ku-bas">{geri}<span class="ku-cip">{`${seviye}, ${birimAdi(seviye)} ${p.unite}`}</span></header>
+      </section>
       <section class="ku-kahraman">
-        {kutlamaAcik() && <span class="ku-brezi"><Brezi poz={poz} boy={72} /></span>}
-        <div>
-          <h1 lang="de" data-test="unite-ekran-baslik">{p.baslik_de}</h1>
-          <p class="ku-soz" data-test="unite-soz">{soz}</p>
-        </div>
+        <h1 lang="de" data-test="unite-ekran-baslik">{p.baslik_de}</h1>
+        <p class="ku-soz" data-test="unite-soz"><b class={`ku-evre ${evre}`}>{durumMetni}</b><span>{`${gunler.length} gün, toplam ${toplamDk} dakika`}</span></p>
       </section>
       <div class={`ku-yuzde ${evre}`} role="progressbar" aria-label="Ünitenin tamamı" aria-valuemin={0} aria-valuemax={100} aria-valuenow={yuzde}><i style={{ width: `${yuzde}%` }} /></div>
       <section class="ku-hedefler" aria-label="Bu ünitede">
@@ -251,15 +270,16 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
         <h2>{`${gunler.length} gün`}</h2>
         <ol class="ku-gunler" data-test="gun-listesi">
           {gunler.map((g) => (
-            <li key={g.gun} class={`ku-gun${g.bitti ? " bitti" : ""}${kaldigi?.gun === g.gun ? " simdi" : ""}${g.testGecilemedi ? " kaldi" : ""}`} data-test="gun-satiri" data-gun={g.gun} data-yuzde={g.yuzde} data-bitti={g.bitti ? "1" : "0"}>
-              <a href={`#/kitap/${p.seviye}/${p.unite}/gun/${g.gun}`} aria-label={`${g.sira}. gün: ${g.rolTr}. ${g.bitti ? "Bitti" : `Yüzde ${g.yuzde}`}. Yaklaşık ${g.dakika} dakika.`}>
+            <li key={g.gun} class={`ku-gun${g.bitti ? " bitti" : ""}${kaldigi?.gun === g.gun ? " simdi" : ""}${!g.bitti && uzunGunMu(g.dakika) ? " uzun" : ""}${g.testGecilemedi ? " kaldi" : ""}`} data-test="gun-satiri" data-gun={g.gun} data-yuzde={g.yuzde} data-bitti={g.bitti ? "1" : "0"}>
+              <a href={`#/kitap/${p.seviye}/${p.unite}/gun/${g.gun}`} aria-label={`${g.sira}. gün: ${g.rolTr}. ${g.bitti ? `Bitti${puanlar.has(g.gun) ? `, ${puanlar.get(g.gun)} puan` : ""}` : `Yüzde ${g.yuzde}`}. Yaklaşık ${g.dakika} dakika.`}>
                 <span class="ku-gun-no" aria-hidden="true">{g.bitti ? <Simge ad="tik" boy={20} /> : g.sira}</span>
                 <span class="ku-gun-govde">
                   <b>{`${g.sira}. gün`}</b>
                   <span>{g.rolTr}</span>
+                  {!g.bitti && uzunGunMu(g.dakika) && <span class="ku-gun-uzun" data-test="uzun-gun">Uzun gün: iki oturumda bitirebilirsin.</span>}
                   {g.testGecilemedi && <span class="ku-gun-kaldi" data-test="test-gecilemedi">{`Test geçilemedi: ${g.testGecilemedi.puan} / ${g.testGecilemedi.toplam} puan, ${g.testGecilemedi.esik} gerekiyor. Yeniden dene.`}</span>}
                 </span>
-                <span class="ku-gun-sag"><span>{`${g.dakika} dk`}</span>{!g.bitti && g.yuzde > 0 && <b>{`%${g.yuzde}`}</b>}</span>
+                <span class="ku-gun-sag"><span>{`${g.dakika} dk`}</span>{!g.bitti && g.yuzde > 0 && <b>{`%${g.yuzde}`}</b>}{g.bitti && puanlar.has(g.gun) && <b class="ku-gun-puan" data-test="gun-puan"><Simge ad="puan" boy={14} />{puanlar.get(g.gun)}</b>}</span>
               </a>
             </li>))}
         </ol>
@@ -312,6 +332,7 @@ async function dersBul(dz: DizinSonuc, seviye: KitapSeviye, yuzdeler: Map<string
 export function KitapBugun() {
   const [v, setV] = useState<{ dz: DizinSonuc; ana: BugunDers | null; ikinci: BugunDers | null } | null>(null);
   const [gunSeri, setGunSeri] = useState(0);
+  const [xp, setXp] = useState<XpKayit | null>(null);
   useEffect(() => {
     let canli = true;
     void (async () => {
@@ -320,7 +341,7 @@ export function KitapBugun() {
       const [ana, ikinci] = await Promise.all([dersBul(dz, "A1", y), dersBul(dz, "A2", y)]);
       if (canli) setV({ dz, ana, ikinci });
     })().catch(() => { if (canli) setV({ dz: { dizin: null, kaynak: "yok", raf: false }, ana: null, ikinci: null }); });
-    void xpOku().then((x) => { if (canli) setGunSeri(seri(x)); }).catch(() => { /* yok */ });
+    void xpOku().then((x) => { if (canli) { setGunSeri(seri(x)); setXp(x); } }).catch(() => { /* yok */ });
     return () => { canli = false; };
   }, []);
   return (
@@ -334,10 +355,67 @@ export function KitapBugun() {
         : v.ana ? <BugunKarti d={v.ana} ana />
         : <section class="kb-bos" data-test="bugun-bos"><BosDurumKarti baslik={v.dz.dizin ? "Hazır ders kalmadı" : "Ders listesi gelmedi"} aciklama={v.dz.dizin ? "Hazır olan bütün A1 derslerini bitirdin. Yenisi hazırlanınca burada görünür." : "İnternete bağlanınca bugünün dersi burada görünür."} brezi={kutlamaAcik()} /></section>}
       {v?.ikinci && <BugunKarti d={v.ikinci} ana={false} />}
+      {xp && <HaftaSeridi xp={xp} />}
+      {v && <YoldaDinle sesler={[v.ana, v.ikinci].flatMap((d) => d?.paket && d.il ? bitenGunSesleri(d.paket, d.il) : [])} />}
       <a class="kb-tekrar" href="#/garden" data-test="garden-start"><Simge ad="yenile" boy={22} /><span><b>Kelime Bahçesi</b><span>Tekrar sırası gelen kelimeler</span></span><Simge ad="ileri" boy={20} /></a>
     </div>
   );
 }
+/** K-12 md. 5: son yedi gün; çalışılan gün dolu alev, bugün halkalı */
+export function HaftaSeridi({ xp, simdi = new Date() }: { xp: XpKayit; simdi?: Date }) {
+  const g = haftaSeridi(xp.gunler, xp.dondurulan ?? [], simdi);
+  const n = g.filter((x) => x.dolu).length;
+  return (
+    <section class="kb-hafta" data-test="hafta-seridi" aria-label={`Son yedi günün ${n} gününde çalıştın`}>
+      <b>Bu hafta</b>
+      <ol>{g.map((x) => <li key={x.tarih} class={`${x.dolu ? "dolu" : ""}${x.bugun ? " bugun" : ""}`} data-dolu={x.dolu ? "1" : "0"}>
+        <span class="kb-hafta-nokta" aria-hidden="true">{x.dolu && <Simge ad="alev" boy={16} />}</span><small aria-hidden="true">{x.harf}</small></li>)}</ol>
+    </section>
+  );
+}
+
+/** K-12 md. 5: "Yolda dinle": biten günlerin sesleri art arda (raftan); ses yoksa kart yok; açılmayan ses atlanır */
+export function YoldaDinle({ sesler }: { sesler: string[] }) {
+  const [cal, setCal] = useState(false);
+  const [i, setI] = useState(0);
+  const [hata, setHata] = useState(false);
+  const a = useRef<HTMLAudioElement | null>(null);
+  const calindi = useRef(false);
+  const nesil = useRef(0);
+  useEffect(() => () => { nesil.current++; a.current?.pause(); }, []);
+  if (!sesler.length) return null;
+  const oynat = async (n: number, ns: number): Promise<void> => {
+    if (ns !== nesil.current) return;
+    if (n >= sesler.length) { setCal(false); setI(0); if (!calindi.current) setHata(true); calindi.current = false; return; }
+    setI(n); setCal(true);
+    const src = await rafDosya(sesler[n]!).catch(() => null);
+    if (ns !== nesil.current) return;
+    if (!src) return oynat(n + 1, ns);
+    const el = a.current ?? new Audio(); a.current = el;
+    el.onended = () => void oynat(n + 1, ns);
+    el.onerror = () => void oynat(n + 1, ns);
+    el.src = src;
+    try { await el.play(); calindi.current = true; setHata(false); } catch { if (ns === nesil.current) void oynat(n + 1, ns); }
+  };
+  const dokun = () => {
+    haptic("selection");
+    if (cal) { nesil.current++; a.current?.pause(); setCal(false); return; }
+    setHata(false); void oynat(i, ++nesil.current);
+  };
+  return (
+    <section class={`kb-dinle${cal ? " caliyor" : ""}`} data-test="yolda-dinle" data-ses={sesler.length}>
+      <button type="button" class="kb-dinle-dugme" onClick={dokun} aria-label={cal ? "Durdur" : "Dinlemeye başla"} data-test="yolda-dinle-dugme">
+        <Simge ad={cal ? "dur" : "oynat"} boy={26} />
+      </button>
+      <span class="kb-dinle-govde">
+        <b>Yolda dinle</b>
+        <span>{hata ? "Sesler şu an açılamadı. Bağlantı gelince yeniden dene." : cal ? `${i + 1} / ${sesler.length} çalıyor` : `Biten günlerinden ${sesler.length} kayıt`}</span>
+      </span>
+      <Simge ad="kulaklik" boy={22} />
+    </section>
+  );
+}
+
 export function BugunKarti({ d, ana }: { d: BugunDers; ana: boolean }) {
   const u = d.satir;
   const k = d.paket && d.il ? kaldigiAdim(d.paket, d.il) : null;
@@ -359,13 +437,42 @@ export function BugunKarti({ d, ana }: { d: BugunDers; ana: boolean }) {
       <p class="kb-alt">{`${u.seviye}, ${birimAdi(u.seviye)} ${u.unite}`}{g ? `. Sırada ${g.sira}. gün: ${g.rolTr}` : ""}</p>
       <div class="kb-bilgi">
         <span><Simge ad="saat" boy={18} />{g ? `Yaklaşık ${g.dakika} dakika` : u.dakika ? `Toplam ${u.dakika} dakika` : "Hazırlanıyor"}</span>
-        <span><Simge ad="hedef" boy={18} />{`Ünitenin %${d.yuzde}'i tamam`}</span>
+        <span><Simge ad="hedef" boy={18} />{`Ünitenin ${yuzdeEki(d.yuzde)} tamam`}</span>
       </div>
       <div class="ku-yuzde" aria-hidden="true"><i style={{ width: `${d.yuzde}%` }} /></div>
       {kutlamaAcik() && <span class="kb-brezi" aria-hidden="true"><Brezi poz={basladi ? "cesaretVeren" : "isaretEden"} boy={64} yon="sol" /></span>}
       <a class="btn primary ku-birincil" href={href} data-test="bugun-surdur">{basladi ? "Sürdür" : "Başla"}</a>
       <a class="kb-unite-bag" href={uniteAdresi(u.seviye, u.unite)} data-test="bugun-unite">Ünitenin günleri</a>
     </section>
+  );
+}
+
+/* ---------- Ben'in üstü (K-12 md. 5): kitap yolundan ünite, gün, yüzde ---------- */
+export function KitapBenOzet() {
+  const [v, setV] = useState<{ d: BugunDers | null; kitap: number } | null>(null);
+  useEffect(() => {
+    let canli = true;
+    void (async () => {
+      const dz = await kitapDizini();
+      const y = await uniteYuzdeleri(dz.dizin);
+      const d = await dersBul(dz, "A1", y);
+      if (canli) setV({ d, kitap: kitapYuzdesi(d?.satir.seviye ?? "A1", y) });
+    })().catch(() => { if (canli) setV({ d: null, kitap: 0 }); });
+    return () => { canli = false; };
+  }, []);
+  if (!v?.d) return null;
+  const u = v.d.satir;
+  const k = v.d.paket && v.d.il ? kaldigiAdim(v.d.paket, v.d.il) : null;
+  const g = k && v.d.paket && v.d.il ? gunSatirlari(v.d.paket, v.d.il).find((x) => x.gun === k.gun) ?? null : null;
+  return (
+    <a class="kb-ben" href={uniteAdresi(u.seviye, u.unite)} data-test="ben-kitap" data-seviye={u.seviye} data-unite={u.unite}>
+      <KitapHalkasi yuzde={v.kitap} boy={72} etiket="" />
+      <span class="kb-ben-govde">
+        <span>{`${u.seviye}, ${birimAdi(u.seviye)} ${u.unite}${g ? `, ${g.sira}. gün` : ""}`}</span>
+        <b lang="de">{u.baslik_de || `${birimAdi(u.seviye)} ${u.unite}`}</b>
+        <span>{`Ünitenin ${yuzdeEki(v.d.yuzde)}, kitabın ${yuzdeEki(v.kitap)} tamam`}</span>
+      </span>
+    </a>
   );
 }
 

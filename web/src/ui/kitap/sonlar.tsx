@@ -7,6 +7,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { TEST_ALANI_TR, ucSec, type Ozet, type TestPuani } from "../../core/kitapOyna.ts";
 import type { UniteSonuOzeti } from "../../core/kitapYol.ts";
+import { yuzdeEki } from "../../core/kitapYol.ts";
 import "./kutlama.css";
 import { Brezi, Simge } from "../tasarim/index.ts";
 import { useKatman } from "../tasarim/katman.ts";
@@ -97,7 +98,7 @@ export function BolumSonu({ baslik, ust = "Bölüm bitti", o, test, cumleler, se
 export function KitapHalkasi({ yuzde, boy = 96, etiket = "kitabın" }: { yuzde: number; boy?: number; etiket?: string }) {
   const r = 42, c = 2 * Math.PI * r, y = Math.max(0, Math.min(100, Math.round(yuzde)));
   return (
-    <div class="kk-halka" style={{ width: boy, height: boy }} data-test="kitap-halkasi" data-yuzde={y} role="img" aria-label={`${etiket} yüzde ${y}'i sende`}>
+    <div class="kk-halka" style={{ width: boy, height: boy }} data-test="kitap-halkasi" data-yuzde={y} role="img" aria-label={`${etiket} ${yuzdeEki(y)} sende`.trim()}>
       <svg viewBox="0 0 100 100" width={boy} height={boy} aria-hidden="true">
         <circle cx="50" cy="50" r={r} class="kk-halka-iz" />
         <circle cx="50" cy="50" r={r} class="kk-halka-dolu" style={{ strokeDasharray: c, "--bos": c * (1 - y / 100), "--tam": c } as Record<string, string | number>} />
@@ -175,7 +176,7 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
       {(kitapYuzde !== undefined || hedef) && <section class="kk-kitap" data-test="unite-hedefler" aria-label={kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}>
         {kitapYuzde !== undefined && <KitapHalkasi yuzde={kitapYuzde} boy={64} etiket="" />}
         <div>
-          <p class="kk-kitap-bas">{kitapYuzde !== undefined ? `Kitabın %${kitapYuzde}'i sende` : kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}</p>
+          <p class="kk-kitap-bas">{kitapYuzde !== undefined ? `Kitabın ${yuzdeEki(kitapYuzde)} sende` : kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}</p>
           {hedef && <p class="kk-kitap-alt">{kaldi ? "Testi geçince: " : "Artık yapabiliyorsun: "}{hedef}</p>}
         </div>
       </section>}

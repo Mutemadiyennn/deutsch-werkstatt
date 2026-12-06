@@ -51,3 +51,47 @@ describe("K-12 md. 1 ve 3: kitabın yüzdesi", () => {
     expect(kitapYuzdesi("A2", new Map([[uniteAnahtari("A2", 1), 250]]))).toBe(5);
   });
 });
+
+describe("K-12 md. 4–5: uzun gün, bugünün dakikası, yolda dinle", () => {
+  it("45 dakikayı aşan gün uzundur", async () => {
+    const { uzunGunMu } = await import("./kitapYol.ts");
+    expect(uzunGunMu(45)).toBe(false); expect(uzunGunMu(46)).toBe(true); expect(uzunGunMu(0)).toBe(false);
+  });
+  it("bugünün dakikası yalnız bugün kaydı olan adımlardan; boş ve null ilerleme 0", async () => {
+    const { bugunDakika } = await import("./kitapYol.ts");
+    const k = (son: number, sure_sn: number) => ({ tamam: true, deneme: 1, sure_sn, ilk: son, son });
+    const il: KitapIlerleme = { surum: 1, adimlar: { a: k(1000, 600), b: k(500, 900), c: k(2000, 300) } };
+    expect(bugunDakika([il, null, undefined], 1000)).toBe(15);
+    expect(bugunDakika([], 0)).toBe(0);
+  });
+  it("yolda dinle: yalnız biten günlerin sesleri, sıralı ve tekrarsız; biten gün yoksa boş", async () => {
+    const { bitenGunSesleri } = await import("./kitapYol.ts");
+    const { gunAdimlari } = await import("./kitap.ts");
+    const P = ORNEK_UNITE;
+    expect(bitenGunSesleri(P, bosIlerleme())).toEqual([]);
+    const g1 = [...P.gunler].sort((a, b) => a.gun - b.gun)[0]!.gun;
+    const il: KitapIlerleme = { surum: 1, adimlar: Object.fromEntries(gunAdimlari(P, g1).map((a) => [a.id, { tamam: true, deneme: 1, sure_sn: 10, ilk: 1, son: 1 }])) };
+    const beklenen = [...new Set(gunAdimlari(P, g1).map((a) => a.medya?.ses).filter((x): x is string => !!x))];
+    expect(bitenGunSesleri(P, il)).toEqual(beklenen);
+  });
+});
+
+describe("K-12 md. 5: Bugün'ün hafta şeridi", () => {
+  it("son yedi gün, son öğe bugün; çalışılan ve dondurulan gün dolu", async () => {
+    const { haftaSeridi } = await import("./kitapYol.ts");
+    const s = haftaSeridi({ "2026-03-10": 20, "2026-03-08": 0, "2026-03-05": 4 }, ["2026-03-07"], new Date(2026, 2, 10, 9));
+    expect(s.map((x) => x.tarih)).toEqual(["2026-03-04", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-10"]);
+    expect(s.map((x) => x.dolu)).toEqual([false, true, false, true, false, false, true]);
+    expect(s[6]!.bugun).toBe(true); expect(s[6]!.harf).toBe("Sa");
+    expect(s.filter((x) => x.bugun)).toHaveLength(1);
+  });
+});
+
+describe("K-12: yüzdenin iyelik eki okunuşa göre", () => {
+  it("birler, onlar, yüz ve sıfır", async () => {
+    const { yuzdeEki } = await import("./kitapYol.ts");
+    const b: Record<number, string> = { 0: "%0'ı", 1: "%1'i", 2: "%2'si", 3: "%3'ü", 4: "%4'ü", 5: "%5'i", 6: "%6'sı", 7: "%7'si", 8: "%8'i", 9: "%9'u",
+      10: "%10'u", 20: "%20'si", 30: "%30'u", 40: "%40'ı", 50: "%50'si", 60: "%60'ı", 70: "%70'i", 80: "%80'i", 90: "%90'ı", 100: "%100'ü", 36: "%36'sı", 55: "%55'i", 99: "%99'u" };
+    for (const [n, e] of Object.entries(b)) expect(yuzdeEki(Number(n))).toBe(e);
+  });
+});

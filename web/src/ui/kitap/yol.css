@@ -148,7 +148,8 @@
 .ky-kitap { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--card); box-shadow: var(--golge-1); }
 .ky-kitap b { font: 900 1.0625rem/1.25 var(--font-display); color: var(--ink); }
 .ky-liste { position: relative; }
-.ky-liste::before { content: ""; position: absolute; left: 39px; top: 20px; bottom: 20px; width: 4px; border-radius: 2px; background: var(--line); }
+.ky-liste::before { content: ""; position: absolute; left: 37px; top: 20px; bottom: 20px; width: 8px; border-radius: 4px; background: repeating-linear-gradient(to bottom, var(--himmel-2) 0 10px, transparent 10px 16px); }
+.ky-liste { gap: 18px; }
 .ky-kart { overflow: hidden; }
 .ky-kart:has(.ky-kapak) .ky-dokun { grid-template-columns: 52px minmax(0, 1fr) auto; grid-template-rows: auto auto; padding-top: 0; }
 .ky-kapak { grid-column: 1 / -1; display: block; height: 116px; margin: 0 -14px 0; background-color: var(--himmel-2); background-repeat: no-repeat;
@@ -162,3 +163,60 @@
 .ky-kart:has(.ky-kapak) .ky-brezi { right: 10px; top: 10px; padding: 4px; border-radius: 50%; background: var(--card); box-shadow: var(--golge-1); }
 .ky-kart.bitti .ky-durum.simge { background: var(--ok-alt); color: #fff; box-shadow: none; }
 .ky-kart.bitti .ky-durum.simge { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- K-12 md. 4: ünite ekranı kapaklı (kapak üstte kendi alanında; yazı altında düz zeminde, HEDEF kural 1) ---------- */
+.ku-ust { position: relative; margin: calc(-1 * (var(--safe-top) + 4px)) -16px 0; }
+.ku-kapak { display: block; height: calc(var(--safe-top) + 232px); background-color: var(--himmel-2); background-repeat: no-repeat;
+  background-image: linear-gradient(135deg, var(--himmel-2), var(--brezel-soft)); border-radius: 0 0 28px 28px; }
+.ku-kapak.dolu { background-color: #fff; }
+.ku-ust .ku-bas { position: absolute; left: 16px; right: 16px; top: calc(var(--safe-top) + 4px); }
+.ku-ust .ku-geri { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink); box-shadow: var(--golge-1); }
+.ku-ust .ku-cip { background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink); box-shadow: var(--golge-1); }
+.ku-kahraman { display: block; }
+.ku-kahraman h1 { font-weight: 900; text-wrap: balance; }
+.ku-soz { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.ku-evre { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 10px; border-radius: var(--r-tam); font: 800 var(--y-not)/1 var(--font-body); background: var(--soft); color: var(--ink); }
+.ku-evre.suruyor { background: var(--brezel-soft); color: var(--kehribar-ink); }
+.ku-evre.bitti { background: var(--ok-alt); color: #fff; }
+.ku-gun.simdi { border-color: var(--himmel); background: var(--card); box-shadow: 0 0 0 4px var(--himmel-2), var(--golge-1); }
+.ku-gun.simdi .ku-gun-no { background: var(--dugme); color: #fff; }
+.ku-gun.uzun .ku-gun-uzun { color: var(--kehribar-ink); font-weight: 650; }
+.ku-gun-puan { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: var(--r-tam); background: var(--brezel-soft); color: var(--kehribar-ink) !important; font: 800 var(--y-not)/1.2 var(--font-body) !important; }
+.ku-gun-puan svg { color: var(--brezel); }
+
+/* ---------- K-12 md. 5: Bugün'ün alt kısmı (hafta şeridi, yolda dinle) ---------- */
+.kb-hafta { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--r-orta); background: var(--card); box-shadow: var(--golge-1); }
+.kb-hafta > b { font: 800 var(--y-govde)/1.2 var(--font-body); color: var(--ink); }
+.kb-hafta ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.kb-hafta li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.kb-hafta small { font: 700 12px/1 var(--font-body); color: var(--muted); }
+.kb-hafta-nokta { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: #fff; }
+.kb-hafta li.dolu .kb-hafta-nokta { background: var(--kehribar); box-shadow: 0 3px 0 var(--kehribar-ink); }
+.kb-hafta li.bugun .kb-hafta-nokta { outline: 3px solid var(--himmel); outline-offset: 2px; }
+.kb-hafta li.bugun small { color: var(--himmel-ink); }
+.kb-dinle { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px 12px 12px; border-radius: var(--r-orta); background: var(--card); box-shadow: var(--golge-1); color: var(--ink); }
+.kb-dinle > svg { color: var(--muted); }
+.kb-dinle-dugme { width: 56px; height: 56px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--dugme); color: #fff; box-shadow: 0 4px 0 var(--himmel-alt); cursor: pointer; }
+.kb-dinle-dugme:active { box-shadow: 0 1px 0 var(--himmel-alt); transform: translateY(3px); }
+.kb-dinle.caliyor .kb-dinle-dugme { box-shadow: 0 4px 0 var(--himmel-alt), 0 0 0 6px var(--himmel-2); }
+.kb-dinle-govde { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kb-dinle-govde b { font: 800 var(--y-govde)/1.2 var(--font-body); }
+.kb-dinle-govde span { font-size: var(--y-not); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .kb-dinle-dugme:active { transform: none; } }
+.ku-kapak { position: relative; overflow: hidden; }
+/* kapak gelmezse (raf yok, çevrimdışı, dosya yok) renkli yer tutucu ve kitap simgesi */
+.ku-kapak-yer { position: absolute; left: 50%; top: calc(50% + var(--safe-top) / 2); transform: translate(-50%, -50%); width: 88px; height: 88px; border-radius: 28px; display: grid; place-items: center; background: color-mix(in srgb, var(--card) 70%, transparent); color: var(--himmel-ink); }
+.ky-durum.halka { padding: 0; background: transparent; min-height: 48px; }
+.ky-halka { position: relative; width: 48px; height: 48px; display: grid; place-items: center; }
+.ky-halka svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ky-halka circle { fill: none; stroke-width: 6; }
+.ky-halka-iz { stroke: var(--soft); }
+.ky-halka-dolu { stroke: var(--kehribar); stroke-linecap: round; transition: stroke-dashoffset 400ms ease-out; }
+.ky-halka b { position: relative; font: 900 12px/1 var(--font-body); color: var(--kehribar-ink); }
+@media (prefers-reduced-motion: reduce) { .ky-halka-dolu { transition: none; } }
+/* Ben'in üstü (K-12 md. 5) */
+.kb-ben { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px; border-radius: var(--radius); background: var(--card); box-shadow: var(--golge-1); color: var(--ink); text-decoration: none; min-height: 100px; }
+.kb-ben-govde { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.kb-ben-govde > span { font-size: var(--y-not); color: var(--muted); }
+.kb-ben-govde b { font: 900 24px/1.15 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
+.kb-ben .kk-halka > span small { display: none; }
