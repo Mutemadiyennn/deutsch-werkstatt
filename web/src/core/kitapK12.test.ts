@@ -125,4 +125,23 @@ describe("K-12 md. 1: ünite sonunda tek cümlelik hedef", () => {
     expect(tekHedef(["  (yalnız not)  ", "Hesabı istemek."])).toBe("Hesabı istemek");
     expect(tekHedef([])).toBe("");
   });
+
+  it("hedef cümlesi: mastar öbeği tam cümle olur; ad, Almanca not ve yüklem olmayan mastar korunur (üslup, PM 6 Ara 12:45)", async () => {
+    const { hedefCumlesi } = await import("./kitapYonerge.ts");
+    expect(hedefCumlesi("kendini tanıtmak")).toBe("Kendini tanıtacaksın.");
+    expect(hedefCumlesi("selamlaşmak ve vedalaşmak (resmî ve samimi)")).toBe("Selamlaşacak ve vedalaşacaksın (resmî ve samimi).");
+    expect(hedefCumlesi("yiyeceklerin fiyatını ve miktarını sormak, söylemek ve anlamak")).toBe("Yiyeceklerin fiyatını ve miktarını soracak, söyleyecek ve anlayacaksın.");
+    expect(hedefCumlesi("büfede yemek ve içecek istemek (nesne: den, einen, keinen)")).toBe("Büfede yemek ve içecek isteyeceksin (nesne: den, einen, keinen).");
+    expect(hedefCumlesi("ne yapmak istediğini söylemek ve öneride bulunmak")).toBe("Ne yapmak istediğini söyleyecek ve öneride bulunacaksın.");
+    expect(hedefCumlesi("kısa bir şiir yazmak; önemli kelimeleri kendin için seçmek")).toBe("Kısa bir şiir yazacaksın; önemli kelimeleri kendin için seçeceksin.");
+    expect(hedefCumlesi("öneriye evet ya da kibarca hayır demek")).toBe("Öneriye evet ya da kibarca hayır diyeceksin.");
+    expect(hedefCumlesi("rica etmek ve gitmek")).toBe("Rica edecek ve gideceksin.");
+    expect(hedefCumlesi("dass ile yan cümle kurmak (fiil sonda): Ich denke, dass …")).toBe("dass ile yan cümle kuracaksın (fiil sonda): Ich denke, dass …");
+    expect(hedefCumlesi("kendini tanıtmak", "yeterlilik", false)).toBe("kendini tanıtabilirsin.");
+    expect(hedefCumlesi("yardım istemek", "yeterlilikGelecek", false)).toBe("yardım isteyebileceksin.");
+    expect(hedefCumlesi("Kafede kibarca sipariş vermek", "yeterlilik", false)).toBe("kafede kibarca sipariş verebilirsin.");
+    expect(hedefCumlesi("Almanca konuşulan ülkeleri tanımak", "yeterlilik", false)).toBe("Almanca konuşulan ülkeleri tanıyabilirsin.");
+    expect(hedefCumlesi("")).toBe("");
+  });
 });
+

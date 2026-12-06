@@ -18,6 +18,7 @@ import { kitapPaketi } from "../services/kitap.ts";
 import { rafDosya } from "../services/raf.ts";
 import { KitapHalkasi } from "../ui/kitap/sonlar.tsx";
 import { kapakKirp, kitapYuzdesi, yuzdeEki } from "../core/kitapYol.ts";
+import { hedefCumlesi } from "../core/kitapYonerge.ts";
 import { indirmeDinle, indirmeDurumlari, indirmeHali, kitapDizini, uniteDosyaDurumu, uniteIlerlemesi, uniteYuzdeleri, uniteyiIndir, type DizinSonuc, type IndirmeHali } from "../services/kitapYol.ts";
 import { anaEylem, bitenGunSesleri, bugunUnitesi, haftaSeridi, gunSatirlari, uzunGunMu, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
 import { kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
@@ -284,8 +285,8 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
       <div class={`ku-yuzde ${evre}`} role="progressbar" aria-label="Ünitenin tamamı" aria-valuemin={0} aria-valuemax={100} aria-valuenow={yuzde}><i style={{ width: `${yuzde}%` }} /></div>
       <section class="ku-hedefler" aria-label="Bu ünitede">
         <h2>Bu ünitede</h2>
-        <ul data-test="unite-hedefler">{p.hedefler_tr.slice(0, 4).map((h) => <li key={h}><Simge ad="hedef" boy={18} /><span>{h}</span></li>)}</ul>
-        {p.hedefler_tr.length > 4 && <details><summary>{`${p.hedefler_tr.length - 4} hedef daha`}</summary><ul>{p.hedefler_tr.slice(4).map((h) => <li key={h}><Simge ad="hedef" boy={18} /><span>{h}</span></li>)}</ul></details>}
+        <ul data-test="unite-hedefler">{p.hedefler_tr.slice(0, 4).map((h) => <li key={h}><Simge ad="hedef" boy={18} /><span>{hedefCumlesi(h)}</span></li>)}</ul>
+        {p.hedefler_tr.length > 4 && <details><summary>{`${p.hedefler_tr.length - 4} hedef daha`}</summary><ul>{p.hedefler_tr.slice(4).map((h) => <li key={h}><Simge ad="hedef" boy={18} /><span>{hedefCumlesi(h)}</span></li>)}</ul></details>}
       </section>
       <section class="ku-gunler-bolum" aria-label="Günler">
         <h2>{`${gunler.length} gün`}</h2>

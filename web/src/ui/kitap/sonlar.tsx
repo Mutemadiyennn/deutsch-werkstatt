@@ -8,7 +8,7 @@ import { useEffect, useState } from "preact/hooks";
 import { TEST_ALANI_TR, ucSec, type Ozet, type TestPuani } from "../../core/kitapOyna.ts";
 import type { UniteSonuOzeti } from "../../core/kitapYol.ts";
 import { yuzdeEki } from "../../core/kitapYol.ts";
-import { tekHedef } from "../../core/kitapYonerge.ts";
+import { hedefCumlesi, tekHedef } from "../../core/kitapYonerge.ts";
 import "./kutlama.css";
 import { Brezi, Simge } from "../tasarim/index.ts";
 import { useKatman } from "../tasarim/katman.ts";
@@ -178,7 +178,7 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
         {kitapYuzde !== undefined && <KitapHalkasi yuzde={kitapYuzde} boy={64} etiket="" />}
         <div>
           <p class="kk-kitap-bas">{kitapYuzde !== undefined ? `Kitabın ${yuzdeEki(kitapYuzde)} sende` : kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}</p>
-          {hedef && <p class="kk-kitap-alt">{kaldi ? "Testi geçince: " : "Artık yapabiliyorsun: "}{hedef}</p>}
+          {hedef && <p class="kk-kitap-alt">{kaldi ? `Testi geçince ${hedefCumlesi(hedef, "yeterlilikGelecek", false)}` : `Artık ${hedefCumlesi(hedef, "yeterlilik", false)}`}</p>}
         </div>
       </section>}
       <div class="kk-bosluk" />

@@ -2,9 +2,11 @@
 K-12 tabakası ve uçtan uca denetim: ünite sonu (geçti, eşik altı), bölüm ve gün sonu. Sahte ünite, sahte sunucu, e2e derlemesi;
 430×932, güvenli alan 59/34, açık ve koyu. Oynatma yardımcıları K-4 tabakasından (`v2_kitap_tabaka.py`) aynen alınır (dosya
 değişmez). Ölçümler: Almanca başlık en büyük yazı, 120 px'ten uzun boş bant, 44 px altı hedef, tek ana eylem, konsol hatası.
-  python3 tests/e2e/v2_kitap_k12.py [--out docs/v2/qa/kitap/tabaka] [--aile unite-sonu,bolum-sonu] [--hareket]
+  python3 tests/e2e/v2_kitap_k12.py [--out docs/v2/qa/kitap/tabaka] [--aile unite-sonu,bolum-sonu] [--hareket] [--rastgele 300]
+--rastgele N: her ailenin ilk hâlinde (açık tema) ekrana N saniye rastgele dokunur; ekrandan çıkılırsa ekrana yeniden oynanarak
+dönülür. Konsol ve sayfa hatası 0, ekran boş kalmaz (BASLAT "İlk teslimde uzman düzeyi" md. 6).
 """
-import os, sys
+import os, random, sys, time
 from playwright.sync_api import sync_playwright
 
 _yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2_kitap_tabaka.py")
@@ -16,6 +18,34 @@ oyna, ai, GUVENLI, TANIMA_YOK, MIK_YOK, W, H = (_g[k] for k in ("oyna", "ai", "G
 PORT = int(os.environ.get("PORT", "4264")); _g["PORT"] = PORT
 OUT = arg("--out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "v2", "qa", "kitap", "tabaka"))
 HAREKET = "--hareket" in sys.argv
+RASTGELE = float(arg("--rastgele", "0"))
+HEDEFLER = """() => {
+  const h = [...document.querySelectorAll('a[href], button, summary, [role=tab], [role=button]')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; });
+  if (!h.length) return null;
+  const e = h[Math.floor(Math.random() * h.length)]; const r = e.getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2];
+}"""
+
+def rastgele(pg, ad, kok, ulas, konsol, sure):
+    """`sure` saniye görünen hedeflere rastgele dokunur; ekrandan çıkılırsa `ulas` ile yeniden oynanır."""
+    random.seed(12); son = time.time() + sure; n = 0; donus = 0; once = len(konsol)
+    while time.time() < son:
+        if not pg.locator(kok).count():
+            pg.wait_for_timeout(300)
+            if not pg.locator(kok).count():
+                donus += 1; ulas(pg); pg.wait_for_selector(kok, timeout=30000); continue
+        h = pg.evaluate(HEDEFLER)
+        if h is None: pg.wait_for_timeout(200); continue
+        try: pg.mouse.click(h[0], h[1])
+        except Exception: pass
+        n += 1
+        pg.wait_for_timeout(random.choice((40, 120, 250)))
+        if random.random() < 0.15: pg.mouse.wheel(0, random.choice((-400, 400)))
+    yeni = konsol[once:]
+    check(not yeni, f"rastgele dokunma {ad}: {n} dokunma, {sure:.0f} sn, ekrana {donus} kez yeniden oynandı, konsol/sayfa hatası {len(yeni)} {yeni[:2]}")
+    if not pg.locator(kok).count(): ulas(pg); pg.wait_for_selector(kok, timeout=30000)
+    bos = pg.evaluate("(k) => (document.querySelector(k)?.innerText || '').trim().length", kok)
+    check(bos > 0, f"rastgele dokunma {ad}: ekran boş kalmadı ({bos} harf)")
 
 OLC = """(kok) => {
   const r = document.querySelector(kok); if (!r) return null;
@@ -50,10 +80,17 @@ def olc(pg, kok, ad, de=True):
     check(o["yineleme"] == 0, f"{ad}: yinelenen yazı {o['yineleme']}")
     return o
 
-def unite_sonu(pg, kare, gecti=True):
+def unite_sonuna(pg, gecti=True):
     oyna(pg, "A", dogru=True); pg.tap("[data-test=bolum-bitir]"); pg.wait_for_function("() => location.hash.includes('/TEST')")
     oyna(pg, "TEST", dogru=gecti)
     pg.tap("[data-test=bolum-bitir]"); pg.wait_for_selector("[data-test=unite-sonu]")
+
+def unite_sonuna_yeniden(pg):
+    """rastgele dokunmada ekrandan çıkılınca: A bölümü zaten bitti, yalnız test yeniden oynanır"""
+    oyna(pg, "TEST", dogru=True); pg.tap("[data-test=bolum-bitir]"); pg.wait_for_selector("[data-test=unite-sonu]")
+
+def unite_sonu(pg, kare, gecti=True):
+    unite_sonuna(pg, gecti)
     if gecti: pg.wait_for_selector("[data-test=sandik][data-durum=acik]")
     pg.wait_for_selector("[data-test=unite-sayilar]"); pg.wait_for_timeout(1400 if HAREKET else 300)
     kok = "[data-test=unite-sonu]"
@@ -78,6 +115,8 @@ def bolum_sonu(pg, kare, dogru=True):
     t = pg.get_attribute("[data-test=bolum-ozet-kok]", "data-tepki"); check(t == ("hepsi" if dogru else "zor"), f"{ad}: Brezi tepkisi {t}")
     kare("hepsi-dogru" if dogru else "zor")
 
+ULAS = {"bolum-sonu": ("[data-test=bolum-sonu]", lambda pg: oyna(pg, "A", dogru=True)),
+        "unite-sonu": ("[data-test=unite-sonu]", lambda pg: unite_sonuna_yeniden(pg))}
 AILE = {"bolum-sonu": [lambda pg, kare: bolum_sonu(pg, kare, True), lambda pg, kare: bolum_sonu(pg, kare, False)],
         "unite-sonu": [lambda pg, kare: unite_sonu(pg, kare, True), lambda pg, kare: unite_sonu(pg, kare, False)]}
 SECIM = arg("--aile")
@@ -99,7 +138,10 @@ with sync_playwright() as p:
             def kare(durum, aile=aile, tema=tema, pg=pg):
                 pg.evaluate("() => document.fonts && document.fonts.ready"); pg.wait_for_timeout(120)
                 pg.screenshot(path=os.path.join(OUT, f"k12-{aile}-{durum}-{tema}.png"))
-            try: adim(pg, kare)
+            try:
+                adim(pg, kare)
+                if RASTGELE and tema == "acik" and adim is AILE[aile][0]:
+                    rastgele(pg, aile, ULAS[aile][0], ULAS[aile][1], konsol, RASTGELE)
             except Exception as e: check(False, f"{aile} {tema}: {str(e)[:200]}")
             check(not konsol, f"{aile} {tema}: konsol hatası {len(konsol)} {konsol[:2]}")
             ctx.close()
