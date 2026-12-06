@@ -1,0 +1,394 @@
+/**
+ * K-4 kitap dersi oynatıcısının saf motoru: bölümün ekran dizisi, 11 gövde türünün değerlendirmesi, `bosluk` destek
+ * basamağı kuralı, kaldığı yer kaydı ve bölüm özeti. Ekran, depo ve saat bilmez; ekran (`screens/Kitap.tsx`) ve testler
+ * aynı işlevleri kullanır.
+ */
+import type { Adim, Govde, KitapBolumT, Paket } from "./kitapTur.ts";
+import { esEsit, umlautEksik, yazimNotu } from "./esdeger.ts";
+import { norm, scoreHeard } from "./grading.ts";
+import { eksikZorunlu } from "./medya.ts";
+
+export type Tur = Govde["tur"];
+export const TURLER: readonly Tur[] = ["bilgi", "bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte", "tekrarla", "yaz", "konus", "partner"];
+/** Açık uçlu türler: doğru/yanlış yok, tamamlanınca geçilir (puan payı küçük) */
+export const ACIK_TURLER: readonly Tur[] = ["bilgi", "yaz", "konus", "partner"];
+
+/* ---------- Ekran dizisi ---------- */
+/** Kapalı türlerde bir öğe bir ekran (bosluk, sec, dikte, tekrarla öğe öğe); diğerleri tek ekran */
+export function ogeSayisi(g: Govde): number {
+  switch (g.tur) {
+    case "bosluk": case "sec": return g.ogeler.length;
+    case "dikte": return g.cumleler.length;
+    case "tekrarla": return g.satirlar.length;
+    default: return 1;
+  }
+}
+export type Ekran = { adim: number; oge: number; anahtar: string };
+export function ekranlar(b: Pick<KitapBolumT, "adimlar">): Ekran[] {
+  const out: Ekran[] = [];
+  b.adimlar.forEach((a, i) => { for (let o = 0; o < ogeSayisi(a.govde); o++) out.push({ adim: i, oge: o, anahtar: `${a.id}#${o}` }); });
+  return out;
+}
+
+/* ---------- Cevap ve hüküm ---------- */
+export type Cevap =
+  | { tur: "bilgi" }
+  | { tur: "bosluk"; metin: string }
+  | { tur: "sec"; secilen: number[] }
+  | { tur: "esle"; ciftler: [number, number][] }
+  | { tur: "sirala"; sira: number[] }
+  | { tur: "metinde_isaretle"; secilen: string[] }
+  | { tur: "dikte"; metin: string }
+  /** `duyulan` boş: tanıma yok, öğrenci "Söyledim" dedi (puansız) */
+  | { tur: "tekrarla"; duyulan: string }
+  | { tur: "yaz"; metin: string }
+  | { tur: "konus"; kaydedildi: boolean }
+  | { tur: "partner"; ogrenciTur: number };
+
+export type Hukum = {
+  /** true doğru · false yanlış · null puansız (açık uçlu ya da tanımasız) */
+  dogru: boolean | null;
+  /** gösterilecek doğrusu (Almanca) */
+  dogrusu?: string;
+  /** tamamlanan Almanca cümle: doğruda seslenir, bölüm sonunda "bugünün üç cümlesi" adayı */
+  cumle?: string;
+  /** yazım notu ya da eksik zorunlu kelimeler (Türkçe) */
+  not?: string;
+  /** tekrarla: tanıma puanı 0..1 */
+  oran?: number;
+};
+
+const bosluklu = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").trim();
+/** Boşluğun cümlesi: önce + cevap + sonra */
+export const boslukCumlesi = (o: { once?: string; sonra?: string }, cevap: string) => bosluklu(`${o.once ?? ""} ${cevap} ${o.sonra ?? ""}`);
+/** Diyalog satırı mı: "Ad: …" ile başlayan öğeler sohbet balonu olarak açılır */
+export const KONUSAN = /^([\p{Lu}][\p{L}.]*(?: [\p{Lu}][\p{L}.]*)?):\s*/u;
+export function diyalogMu(g: Extract<Govde, { tur: "bosluk" }>): boolean { return g.ogeler.length > 1 && g.ogeler.every((o) => KONUSAN.test(o.once ?? "")); }
+export function konusanAyir(once = ""): { kim: string | null; metin: string } {
+  const m = KONUSAN.exec(once);
+  return m ? { kim: m[1]!, metin: once.slice(m[0].length) } : { kim: null, metin: once };
+}
+
+/** Kabul listesindeki bir biçimle eşdeğer mi (saat/sayı eşdeğerliği; ümlautu unutulmuş biçim doğru sayılmaz) */
+export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolean; best: string } {
+  const c = cevap.trim();
+  if (!c) return { ok: false, best: kabul[0]! };
+  for (const k of kabul) if (esEsit(k, c) && !umlautEksik(k, c)) return { ok: true, best: k };
+  return { ok: false, best: kabul[0]! };
+}
+const ayniKume = (a: readonly (string | number)[], b: readonly (string | number)[]) => { const x = new Set(a.map(String)), y = new Set(b.map(String)); return x.size === y.size && [...x].every((v) => y.has(v)); };
+/** metinde_isaretle: metnin kelimeleri (noktalamasız) */
+export const kelimeler = (metin: string): string[] => metin.split(/\s+/).map((w) => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).filter(Boolean);
+const hedefKelimeleri = (h: readonly string[]) => [...new Set(h.flatMap((x) => kelimeler(x).map(norm)))];
+export const TEKRAR_ESIK = 0.8;
+
+export function degerlendir(a: Adim, oge: number, c: Cevap): Hukum {
+  const g = a.govde;
+  if (g.tur !== c.tur) throw new Error(`tür uyuşmuyor: ${g.tur} ≠ ${c.tur}`);
+  switch (g.tur) {
+    case "bilgi": return { dogru: null };
+    case "bosluk": {
+      const o = g.ogeler[oge]!; const metin = (c as { metin: string }).metin;
+      const r = kabulEder(o.kabul, metin);
+      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
+    }
+    case "sec": {
+      const o = g.ogeler[oge]!; const s = (c as { secilen: number[] }).secilen;
+      const d = o.dogru.map((i) => o.secenekler[i]!).join(", ");
+      const cumle = o.soru_de && /_{2,}/.test(o.soru_de) && o.dogru.length === 1 ? bosluklu(o.soru_de.replace(/_{2,}/, o.secenekler[o.dogru[0]!]!)) : undefined;
+      return { dogru: ayniKume(s, o.dogru), dogrusu: d, cumle };
+    }
+    case "esle": {
+      const s = (c as { ciftler: [number, number][] }).ciftler;
+      const k = (p: readonly [number, number]) => `${p[0]}-${p[1]}`;
+      return { dogru: ayniKume(s.map(k), g.ciftler.map(k)), dogrusu: g.ciftler.map(([l, r]) => `${g.sol[l]} – ${g.sag[r]}`).join(" · ") };
+    }
+    case "sirala": {
+      const s = (c as { sira: number[] }).sira; const d = g.dogru.map((i) => g.parcalar[i]!).join(" ");
+      return { dogru: s.length === g.dogru.length && s.every((x, i) => x === g.dogru[i] || g.parcalar[x] === g.parcalar[g.dogru[i]!]), dogrusu: d, cumle: bosluklu(d) };
+    }
+    case "metinde_isaretle": {
+      const s = (c as { secilen: string[] }).secilen;
+      return { dogru: ayniKume(s.map(norm), hedefKelimeleri(g.hedefler)), dogrusu: g.hedefler.join(", ") };
+    }
+    case "dikte": {
+      const k = g.cumleler[oge]!; const metin = (c as { metin: string }).metin;
+      const r = kabulEder([k], metin);
+      return { dogru: r.ok, dogrusu: k, cumle: k, not: r.ok ? yazimNotu(k, metin.trim()) : undefined };
+    }
+    case "tekrarla": {
+      const k = g.satirlar[oge]!; const d = (c as { duyulan: string }).duyulan.trim();
+      if (!d) return { dogru: null, dogrusu: k, cumle: k };
+      const oran = scoreHeard(k, d).score;
+      return { dogru: oran >= TEKRAR_ESIK, dogrusu: k, cumle: k, oran };
+    }
+    case "yaz": {
+      const metin = (c as { metin: string }).metin; const eksik = eksikZorunlu(metin, g.zorunlu ?? []);
+      return { dogru: null, dogrusu: g.model_de, not: eksik.length ? `Şunları da kullanmayı dene: ${eksik.join(", ")}` : undefined };
+    }
+    case "konus": return { dogru: null, dogrusu: g.model_de };
+    case "partner": return { dogru: null };
+  }
+}
+
+/** Testlerin ve e2e'nin doğru cevabı: ekranın kendisi bunu bilmez, yalnız `data-cevap` (e2e derlemesi) taşır */
+export function dogruCevap(a: Adim, oge: number): Cevap {
+  const g = a.govde;
+  switch (g.tur) {
+    case "bilgi": return { tur: "bilgi" };
+    case "bosluk": return { tur: "bosluk", metin: g.ogeler[oge]!.kabul[0]! };
+    case "sec": return { tur: "sec", secilen: [...g.ogeler[oge]!.dogru] };
+    case "esle": return { tur: "esle", ciftler: g.ciftler.map(([l, r]) => [l, r] as [number, number]) };
+    case "sirala": return { tur: "sirala", sira: [...g.dogru] };
+    case "metinde_isaretle": return { tur: "metinde_isaretle", secilen: hedefKelimeleri(g.hedefler) };
+    case "dikte": return { tur: "dikte", metin: g.cumleler[oge]! };
+    case "tekrarla": return { tur: "tekrarla", duyulan: g.satirlar[oge]! };
+    case "yaz": return { tur: "yaz", metin: g.model_de };
+    case "konus": return { tur: "konus", kaydedildi: true };
+    case "partner": return { tur: "partner", ogrenciTur: g.en_az_tur };
+  }
+}
+
+/* ---------- Partner ---------- */
+/** Konuşma `en_az_tur` öğrenci cevabına ulaşınca bitirilebilir */
+export const partnerBitebilir = (g: Extract<Govde, { tur: "partner" }>, ogrenciTur: number) => ogrenciTur >= g.en_az_tur;
+/** Hedef kalıplardan konuşmada kullanılanlar (çevrimdışı raporun yerel ölçümü) */
+export function kullanilanKaliplar(kaliplar: readonly string[], ogrenciSatirlari: readonly string[]): { kalip: string; kullandi: boolean }[] {
+  const t = ` ${norm(ogrenciSatirlari.join(" "))} `;
+  return kaliplar.map((k) => {
+    // kalıptaki "…" ve köşeli yer tutucular atılır: "Ich hätte gern …" → "ich haette gern"
+    const ozu = norm(k.replace(/…|\.\.\.|\[[^\]]*\]/g, " "));
+    return { kalip: k, kullandi: !!ozu && t.includes(` ${ozu} `) };
+  });
+}
+
+/* ---------- Destek basamağı (bosluk) ---------- */
+/** 0 şıktan seç (en çok destek) · 1 havuzdan yerleştir · 2 ilk harf ipucu · 3 serbest yaz */
+export type Basamak = 0 | 1 | 2 | 3;
+export const BASAMAK_AD = ["sec", "yerlestir", "ipucu", "serbest"] as const;
+export const DESTEK_ALT = 0.8;
+export const DESTEK_UST = 0.9;
+/**
+ * Bir `bosluk` adımı bitince: o adımdaki ilk deneme doğru oranı %80'in altındaysa bir basamak destek artar (basamak bir
+ * azalır), %90'ın üstündeyse destek azalır (basamak bir artar); arada aynı kalır. Sınırlar 0 ve 3.
+ */
+export function destekGuncelle(b: Basamak, ilkDeneme: readonly boolean[]): Basamak {
+  if (!ilkDeneme.length) return b;
+  const oran = ilkDeneme.filter(Boolean).length / ilkDeneme.length;
+  if (oran < DESTEK_ALT) return Math.max(0, b - 1) as Basamak;
+  if (oran > DESTEK_UST) return Math.min(3, b + 1) as Basamak;
+  return b;
+}
+export const basamakGecerli = (n: unknown): n is Basamak => n === 0 || n === 1 || n === 2 || n === 3;
+
+/** Tohumlu karıştırma (aynı tohum aynı sıra: öğrenci ekrana dönünce şıklar yer değiştirmez) */
+export function karistir<T>(x: readonly T[], tohum: string): T[] {
+  let h = 2166136261;
+  for (const ch of tohum) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const r = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; };
+  const o = [...x];
+  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j]!, o[i]!]; }
+  return o;
+}
+/** Şık basamağı: doğru biçim + havuzdan ya da öteki öğelerin cevaplarından en çok iki çeldirici; çeldirici yoksa null */
+export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string): string[] | null {
+  const dogru = g.ogeler[oge]!.kabul[0]!;
+  const aday = [...(g.havuz ?? []), ...g.ogeler.map((o) => o.kabul[0]!)];
+  const gorulen = new Set([norm(dogru)]);
+  const celdirici: string[] = [];
+  for (const a of karistir(aday, `${tohum}:c`)) { const n = norm(a); if (!n || gorulen.has(n)) continue; gorulen.add(n); celdirici.push(a); if (celdirici.length === 2) break; }
+  return celdirici.length ? karistir([dogru, ...celdirici], `${tohum}:s`) : null;
+}
+/** Yerleştirme havuzu: paketin havuzu ya da bütün öğelerin cevapları (en az iki farklı taş yoksa null) */
+export function boslukHavuzu(g: Extract<Govde, { tur: "bosluk" }>, tohum: string): string[] | null {
+  const h = g.havuz?.length ? g.havuz : g.ogeler.map((o) => o.kabul[0]!);
+  // büyük/küçük harf farkı ayrı taş: cümle başındaki "Möchten" ile ortadaki "möchten" ikisi de yerleştirilebilsin
+  const tekil = [...new Set(h)];
+  return tekil.length >= 2 ? karistir(tekil, `${tohum}:h`) : null;
+}
+/** İlk harf ipucu: "m _ _ _ _" (kelime aralarındaki boşluk korunur) */
+export const ilkHarf = (k: string) => k.split(" ").map((w, i) => (i === 0 ? w[0] + " _".repeat(Math.max(0, w.length - 1)) : "_ ".repeat(w.length).trim())).join("   ");
+/** Öğenin gerçekten kullanılabilecek basamağı: şık ya da havuz kurulamıyorsa ipucuna iner */
+export function etkinBasamak(b: Basamak, g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string): Basamak {
+  if (b === 0 && !boslukSecenekleri(g, oge, tohum)) return 2;
+  if (b === 1 && !boslukHavuzu(g, tohum)) return 2;
+  return b;
+}
+
+/* ---------- Kaldığı yer ---------- */
+export type Konum = {
+  surum: 1;
+  /** sıradaki ekranın sırası (ekranlar() dizisinde) */
+  ekran: number;
+  /** ekran anahtarı → ilk (ve tek) denemenin sonucu; null puansız */
+  sonuc: Record<string, boolean | null>;
+  puan: number;
+  basamak: Basamak;
+  /** doğru tamamlanan Almanca cümleler (sırasıyla, tekil) */
+  cumleler: string[];
+  bitti: boolean;
+  /** bölüm sonunda seçilen "bugünün üç cümlesi" */
+  uc?: string[];
+};
+export const konumAnahtari = (seviye: string, unite: number, harf: string) => `kitap-oyna:${seviye}:u${String(unite).padStart(2, "0")}:${harf}`;
+export const yeniKonum = (basamak: Basamak = 1): Konum => ({ surum: 1, ekran: 0, sonuc: {}, puan: 0, basamak, cumleler: [], bitti: false });
+export function konumGecerli(x: unknown): x is Konum {
+  const k = x as Konum;
+  return !!k && typeof k === "object" && k.surum === 1 && Number.isInteger(k.ekran) && k.ekran >= 0 && typeof k.sonuc === "object" && k.sonuc !== null
+    && typeof k.puan === "number" && basamakGecerli(k.basamak) && Array.isArray(k.cumleler) && typeof k.bitti === "boolean";
+}
+/** Kayıtlı konum bu bölüme uyar mı: ekran sırası dizinin içinde (paket değiştiyse baştan) */
+export function konumUyar(k: Konum | undefined, toplam: number): Konum | undefined {
+  if (!k || !konumGecerli(k)) return undefined;
+  if (k.ekran > toplam) return undefined;
+  return k.ekran === toplam ? { ...k, bitti: true } : k;
+}
+export const DOGRU_PUAN = 10;
+export const ACIK_PUAN = 5;
+export const hukumPuani = (h: Hukum) => (h.dogru === true ? DOGRU_PUAN : h.dogru === null ? ACIK_PUAN : 0);
+
+/**
+ * Ekranın sonucu yazılır ve sıradaki ekrana geçilir. Aynı ekrana ikinci kez sonuç yazılmaz (ilk deneme sayılır).
+ * `bosluk` adımının son öğesinde destek basamağı o adımın ilk deneme oranına göre güncellenir.
+ */
+export function ilerle(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[], h: Hukum): Konum {
+  const e = dizi[k.ekran];
+  if (!e || k.bitti) return k;
+  const ilk = !(e.anahtar in k.sonuc);
+  const sonuc = ilk ? { ...k.sonuc, [e.anahtar]: h.dogru } : k.sonuc;
+  const puan = k.puan + (ilk ? hukumPuani(h) : 0);
+  const cumleler = h.dogru !== false && h.cumle && !k.cumleler.includes(h.cumle) ? [...k.cumleler, h.cumle] : k.cumleler;
+  const a = adimlar[e.adim]!;
+  let basamak = k.basamak;
+  const sonOge = e.oge === ogeSayisi(a.govde) - 1;
+  if (a.govde.tur === "bosluk" && sonOge) {
+    const ilkler = dizi.filter((x) => x.adim === e.adim).map((x) => sonuc[x.anahtar]).filter((v): v is boolean => typeof v === "boolean");
+    basamak = destekGuncelle(k.basamak, ilkler);
+  }
+  const ekran = k.ekran + 1;
+  return { ...k, ekran, sonuc, puan, cumleler, basamak, bitti: ekran >= dizi.length };
+}
+
+/* ---------- Özet ---------- */
+export type Ozet = { dogru: number; toplam: number; oran: number; puan: number; gecti?: boolean };
+export function ozet(k: Konum, b?: Pick<KitapBolumT, "test">): Ozet {
+  const v = Object.values(k.sonuc).filter((x): x is boolean => typeof x === "boolean");
+  const dogru = v.filter(Boolean).length, toplam = v.length;
+  const oran = toplam ? dogru / toplam : 1;
+  // TEST bölümü: kitabın geçme eşiği (toplamın oranı olarak) doğru oranına uygulanır
+  return { dogru, toplam, oran, puan: k.puan, ...(b?.test ? { gecti: oran >= b.test.gecme_esigi / b.test.toplam } : {}) };
+}
+/** Bugünün üç cümlesi: en çok üç, sıra korunur */
+export function ucSec(secili: readonly string[], cumle: string): string[] {
+  if (secili.includes(cumle)) return secili.filter((c) => c !== cumle);
+  return secili.length >= 3 ? [...secili] : [...secili, cumle];
+}
+/** Ünite bitti mi: paketin bütün bölümleri bitmiş */
+export const uniteBitti = (p: Pick<Paket, "bolumler">, konumlar: Record<string, Konum | undefined>) => p.bolumler.every((b) => konumlar[b.harf]?.bitti === true);
+/** Bölümden sonraki bölüm (yoksa null) */
+export function sonrakiBolum(p: Pick<Paket, "bolumler">, harf: string): string | null {
+  const i = p.bolumler.findIndex((b) => b.harf === harf);
+  return i >= 0 && i + 1 < p.bolumler.length ? p.bolumler[i + 1]!.harf : null;
+}
+/** Kitap sayfası etiketi: "kitapta: s. 10" */
+export function sayfaEtiketi(a: Pick<Adim, "kaynak" | "sayfa">, seviye?: string): string | null {
+  if (a.kaynak === "ek" || !a.sayfa) return null;
+  // A1'de `sayfa` PDF sırasıdır, basılı sayfa değil: sayı gösterilmez (K-4b md. 2)
+  if (seviye === "A1") return a.kaynak === "kb" ? "kitapta" : "alıştırma kitabında";
+  return a.kaynak === "kb" ? `kitapta: s. ${a.sayfa}` : `alıştırma kitabında: s. ${a.sayfa}`;
+}
+
+/* ---------- K-4 düzeltme turu: sunum yardımcıları (saf) ---------- */
+/** Türkçe açıklamadaki Almanca alıntılar („…“ ya da "…"): bilgi ekranında büyük Almanca satır olarak gösterilir */
+export function alintilar(metin = ""): string[] {
+  const out: string[] = [];
+  for (const m of metin.matchAll(/[„"“]([^„"“”]{2,80})[“”"]/gu)) { const s = m[1]!.trim(); if (s && !out.includes(s)) out.push(s); }
+  return out;
+}
+/** Partner ve konuşma sahnesinin mekânı: durum metnindeki kelimelerden (bilinmiyorsa yok; sahne çizimsiz kalır) */
+export type SahneMekan = "kafe" | "praxis" | "baeckerei" | "buero" | "haus";
+const MEKAN_KURAL: [SahneMekan, RegExp][] = [
+  ["praxis", /\b(doktor|muayene|eczane|hastane|hekim|praxis)/iu],
+  ["baeckerei", /\b(fırın|ekmek|pastane|bäckerei)/iu],
+  ["kafe", /\b(kafe|café|kahve|restoran|lokanta|garson|bistro)/iu],
+  ["buero", /\b(iş yeri|işyeri|ofis|büro|şirket|patron|toplantı|iş arkadaş)/iu],
+  ["haus", /\b(ev\b|evde|evin|evine|evi\b|daire|komşu|oda\b|wohnung)/iu]
+];
+export function mekanBul(...metinler: (string | undefined)[]): SahneMekan | undefined {
+  const t = metinler.filter(Boolean).join(" ");
+  return MEKAN_KURAL.find(([, r]) => r.test(t))?.[0];
+}
+/** Eşleştirmede sıradaki sol öğe: istenen (`tercih`) hâlâ eşleşmemişse o, değilse kitap sırasıyla ilk eşleşmemiş */
+export function esleSiradaki(solSayisi: number, biten: readonly number[], tercih: number | null = null): number | null {
+  if (tercih !== null && tercih >= 0 && tercih < solSayisi && !biten.includes(tercih)) return tercih;
+  for (let i = 0; i < solSayisi; i++) if (!biten.includes(i)) return i;
+  return null;
+}
+/**
+ * Kırpımın ölçeği (saf): kutuyu W×H alana sığdıran sayfa genişliği (px) ve sayfanın kayması; kutu ortada, çevresi görünür.
+ * `oran` sayfanın boy/en oranı. Dönen `kutu` kutunun ekrandaki yeri (spot ışığı).
+ */
+export function kirpimSigdir(k: readonly [number, number, number, number], W: number, H: number, oran: number) {
+  const [x, y, w, h] = k;
+  const P = Math.max(1, Math.min(W / Math.max(w, 0.01), H / Math.max(h * oran, 0.01)));
+  const kw = w * P, kh = h * P * oran;
+  const sol = W / 2 - (x + w / 2) * P, ust = H / 2 - (y + h / 2) * P * oran;
+  return { sayfaEn: P, sayfaBoy: P * oran, sol, ust, kutu: { sol: (W - kw) / 2, ust: (H - kh) / 2, en: kw, boy: kh } };
+}
+
+/* ---------- K-4b: gün oturumu, ilerleme kaydı, test puanı ---------- */
+/** Gün oturumunun kaldığı yeri: gün başına ayrı anahtar (bölüm konumlarından bağımsız) */
+export const gunKonumAnahtari = (seviye: string, unite: number, gun: number) => `kitap-oyna:${seviye}:u${String(unite).padStart(2, "0")}:gun${gun}`;
+/** Bir adımın ekranlarındaki ilk deneme sonuçları (puansız ekranlar sayılmaz) */
+function adimIlkleri(dizi: readonly Ekran[], sonuc: Konum["sonuc"], adimSira: number): boolean[] {
+  return dizi.filter((x) => x.adim === adimSira).map((x) => sonuc[x.anahtar]).filter((v): v is boolean => typeof v === "boolean");
+}
+/** Adımın doğru oranı (0..1): puanlı ekranı yoksa undefined */
+export function adimOrani(dizi: readonly Ekran[], sonuc: Konum["sonuc"], adimSira: number): number | undefined {
+  const v = adimIlkleri(dizi, sonuc, adimSira);
+  return v.length ? v.filter(Boolean).length / v.length : undefined;
+}
+/** Kitap puanı: adımın `puan`ı × doğru oranı (puanı ya da oranı yoksa 0) */
+export const adimPuani = (a: Pick<Adim, "puan">, oran: number | undefined) => (a.puan && oran !== undefined ? Math.round(a.puan * oran * 100) / 100 : 0);
+/**
+ * Ekran geçilince: adımın son ekranıysa ilerleme kaydına yazılacak sonuç (tamam, oran, puan); değilse null.
+ * `k` geçişten SONRAKİ konum (sonuç yazılmış).
+ */
+export function adimBitisi(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[], gecilen: number): { id: string; tamam: true; oran?: number; puan?: number } | null {
+  const e = dizi[gecilen];
+  if (!e) return null;
+  const a = adimlar[e.adim]!;
+  if (e.oge !== ogeSayisi(a.govde) - 1) return null;
+  const oran = adimOrani(dizi, k.sonuc, e.adim);
+  return { id: a.id, tamam: true, ...(oran !== undefined ? { oran } : {}), ...(a.puan ? { puan: adimPuani(a, oran) } : {}) };
+}
+
+export type TestAlani = NonNullable<Adim["test_alani"]>;
+export const TEST_ALANLARI: readonly TestAlani[] = ["kelime", "dilbilgisi", "iletisim"];
+export const TEST_ALANI_TR: Record<TestAlani, string> = { kelime: "Kelime", dilbilgisi: "Dil bilgisi", iletisim: "İletişim" };
+/** Alan rengi: toplamın %80'i ve üstü yeşil, %50'si ve üstü sarı, altı kırmızı (kitabın kendini değerlendirme ışıkları) */
+export type Isik = "yesil" | "sari" | "kirmizi";
+export const isik = (puan: number, toplam: number): Isik => (!toplam ? "yesil" : puan / toplam >= 0.8 ? "yesil" : puan / toplam >= 0.5 ? "sari" : "kirmizi");
+export type TestPuani = { puan: number; toplam: number; esik: number; gecti: boolean; alanlar: { alan: TestAlani; puan: number; toplam: number; isik: Isik }[] };
+/**
+ * TEST bölümünün kitap puanı: her adım `puan × doğru oranı`; eşik `gecme_esigi` puan üstünden. `test_alani` taşıyan adım
+ * varsa (A1) alanlar ayrı toplanır (kelime, dil bilgisi, iletişim). Bölümde `test` yoksa null.
+ */
+export function testPuani(b: Pick<KitapBolumT, "adimlar" | "test">, sonuc: Konum["sonuc"], dizi: readonly Ekran[] = ekranlar(b)): TestPuani | null {
+  if (!b.test) return null;
+  let puan = 0;
+  const alan = new Map<TestAlani, { puan: number; toplam: number }>();
+  b.adimlar.forEach((a, i) => {
+    const p = adimPuani(a, adimOrani(dizi, sonuc, i));
+    puan += p;
+    if (a.test_alani && a.puan) { const x = alan.get(a.test_alani) ?? { puan: 0, toplam: 0 }; x.puan += p; x.toplam += a.puan; alan.set(a.test_alani, x); }
+  });
+  puan = Math.round(puan * 100) / 100;
+  const alanlar = TEST_ALANLARI.filter((x) => alan.has(x)).map((x) => { const v = alan.get(x)!; const p = Math.round(v.puan * 100) / 100; return { alan: x, puan: p, toplam: v.toplam, isik: isik(p, v.toplam) }; });
+  return { puan, toplam: b.test.toplam, esik: b.test.gecme_esigi, gecti: puan >= b.test.gecme_esigi, alanlar };
+}
+/** Döküm (`medya.dokum_de`) ne zaman açılabilir: kapalı türde yalnız cevaptan sonra; `bilgi` ve açık türlerde baştan */
+export const dokumAcilabilir = (a: Pick<Adim, "govde" | "medya">, cevaplandi: boolean): boolean =>
+  !!a.medya?.dokum_de && (!(["bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte"] as const).some((t) => t === a.govde.tur) || cevaplandi);
+/** Uzun oturum: 10'dan çok adımda Raute dizisi yerine ince çubuk ve "n / N" (12 Raute 430 px satıra sığmıyordu) */
+export const UZUN_OTURUM = 10;

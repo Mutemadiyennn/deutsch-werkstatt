@@ -9,8 +9,8 @@ const a1 = (ders: number): kitap.Paket => ({ ...structuredClone(KITAP_ORNEK), se
 describe("K-3b: A1 sayfa görüntüleri indirme listesinde", () => {
   it("ders 3 → cilt 1: kb ve ub sayfaları pNNN.webp, medya da listede", () => {
     const d = uniteDosyalari(a1(3));
-    expect(d.filter((y) => y.startsWith("a1/"))).toEqual(["a1/cilt1/sayfa/p008.webp", "a1/cilt1/sayfa/p009.webp", "a1/cilt1/sayfa/p004.webp",
-      "a1/cilt1/sayfa/p010.webp", "a1/cilt1/sayfa/p005.webp", "a1/cilt1/sayfa/p006.webp"]);
+    expect(d.filter((y) => y.startsWith("a1/"))).toEqual(["a1/cilt1b/sayfa/p008.webp", "a1/cilt1b/sayfa/p009.webp", "a1/cilt1b/sayfa/p004.webp",
+      "a1/cilt1b/sayfa/p010.webp", "a1/cilt1b/sayfa/p005.webp", "a1/cilt1b/sayfa/p006.webp"]);
     expect(d.some((y) => y.startsWith("a2/sayfa"))).toBe(false);
     expect(d).toContain("a2/ses/kb-1-02.mp3");
   });

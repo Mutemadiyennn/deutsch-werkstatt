@@ -21,7 +21,7 @@ export async function kitapPaketi(seviye: Seviye, unite: number): Promise<Paket 
 
 /**
  * Ünitenin indirilecek dosyaları: adımların ses, video ve altyazısı; A2'de bölümlerin sayfa görüntüleri
- * (`a2/sayfa/kb|ub/NNN.webp`); A1'de `a1/cilt<1|2>/sayfa/pNNN.webp` (ders 1–7 cilt 1, 8–14 cilt 2; numara o cildin PDF sırası).
+ * (`a2/sayfa/kb|ub/NNN.webp`); A1'de `a1/cilt1b/sayfa/pNNN.webp` (ders 1–7) ya da `a1/cilt2/sayfa/pNNN.webp` (ders 8–14; numara o cildin PDF sırası).
  */
 export function uniteDosyalari(p: Paket): string[] {
   const s = new Set<string>();
@@ -36,9 +36,19 @@ export function uniteDosyalari(p: Paket): string[] {
 const uc = (n: number) => String(n).padStart(3, "0");
 /** A1 ders 1–7 cilt 1, 8–14 cilt 2 */
 export const a1Cilt = (ders: number): 1 | 2 => (ders <= 7 ? 1 : 2);
-/** Bölümün sayfa görüntüsü yolları: A2 `a2/sayfa/<kb|ub>/NNN.webp`; A1 `a1/cilt<N>/sayfa/pNNN.webp` (iki kitap aynı ciltte, PDF sırası) */
+/** A1 cildin raftaki klasörü (K-4b): cilt 1'in görüntüleri yeniden işlendi, `a1/cilt1b/`; cilt 2 `a1/cilt2/` */
+export const a1CiltKlasoru = (ders: number) => (a1Cilt(ders) === 1 ? "a1/cilt1b" : "a1/cilt2");
+/** Bölümün sayfa görüntüsü yolları: A2 `a2/sayfa/<kb|ub>/NNN.webp`; A1 `a1/cilt1b|cilt2/sayfa/pNNN.webp` (iki kitap aynı ciltte, PDF sırası) */
 export function sayfaYollari(p: Pick<Paket, "seviye" | "unite">, sayfalar: readonly number[], kitap_: "kb" | "ub"): string[] {
-  return p.seviye === "A1" ? sayfalar.map((n) => `a1/cilt${a1Cilt(p.unite)}/sayfa/p${uc(n)}.webp`) : sayfalar.map((n) => `a2/sayfa/${kitap_}/${uc(n)}.webp`);
+  return p.seviye === "A1" ? sayfalar.map((n) => `${a1CiltKlasoru(p.unite)}/sayfa/p${uc(n)}.webp`) : sayfalar.map((n) => `a2/sayfa/${kitap_}/${uc(n)}.webp`);
+}
+/**
+ * Adımın kırpımının sayfa görüntüsü (sayfasız adımda null); seviye A1/A2 değilse (sahte ünite) null. Sayfası ve kutusu olan
+ * ek adım (A1 foto-hikâyesinin kareleri) ders kitabının sayfasını kırpar.
+ */
+export function adimSayfaYolu(p: Pick<Paket, "unite"> & { seviye: string }, a: { kaynak: string; sayfa?: number }): string | null {
+  if ((p.seviye !== "A1" && p.seviye !== "A2") || !a.sayfa) return null;
+  return sayfaYollari({ seviye: p.seviye, unite: p.unite }, [a.sayfa], a.kaynak === "ub" ? "ub" : "kb")[0] ?? null;
 }
 
 export const uniteIndir = (p: Paket, ilerleme?: (oran: number) => void): Promise<RafIndirSonuc> => rafIndir(uniteDosyalari(p), ilerleme);

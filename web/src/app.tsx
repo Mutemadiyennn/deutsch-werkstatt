@@ -107,6 +107,13 @@ function SinavRota({ day, bolum }: { day: number; bolum?: string }) {
   const m = useModul(() => (sinavModul ??= within(import("./screens/Sinav.tsx")).catch((e) => { sinavModul = null; throw e; })));
   return m === "hata" ? yuklenemedi : m ? <m.SinavEkrani day={day} bolum={bolum} /> : <Loading />;
 }
+/** K-4 kitap dersi ayrı parçada: ilk açılış paketine girmez */
+type KitapModul = typeof import("./screens/Kitap.tsx");
+let kitapModul: Promise<KitapModul> | null = null;
+function KitapRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
+  const m = useModul(() => (kitapModul ??= within(import("./screens/Kitap.tsx")).catch((e) => { kitapModul = null; throw e; })));
+  return m === "hata" ? yuklenemedi : m ? <m.KitapEkrani seviye={r.seviye} unite={r.unite} bolum={r.bolum} destek={r.destek} gun={r.gun} /> : <Loading />;
+}
 function HalkaTurRota() {
   const m = useModul(() => within(import("./screens/HalkaTurDeneme.tsx")));
   return m === "hata" ? yuklenemedi : m ? <m.HalkaTurDeneme /> : <Loading />;
@@ -295,6 +302,7 @@ export function App() {
     case "seviyePlan": screen = <SeviyeRota key="plan" ekran="plan" />; break;
     case "seviyeTekrar": screen = <HaftaTekrarEkrani key={location.hash} hafta={0} gunler={route.gunler} seviye />; break;
     case "m1medya": screen = <GunKapisi key={location.hash} day={route.day}><MedyaEkrani key={`${route.id}:${route.tur ?? ""}`} day={route.day} id={route.id} tur={route.tur} /></GunKapisi>; break;
+    case "kitap": screen = <KitapRota key={location.hash} r={route} />; break;
     // yalnız e2e: AK-10 3. adımın iki türü, ekran (4. adım) gelene kadar (üretimde bu dal ve modül paketten düşer)
     default: screen = import.meta.env.MODE === "e2e" && location.hash === "#/__crash" ? <Crash /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__halka-turleri") ? <HalkaTurRota key={location.hash} /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__dil-noktasi/") ? <DilNoktasiRota key={location.hash} /> : <Today />;
   }
