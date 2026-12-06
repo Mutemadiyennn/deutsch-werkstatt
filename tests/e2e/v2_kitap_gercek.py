@@ -98,12 +98,14 @@ OLC = (r"""() => {
 # K-13 kabul md. 2: yetim satır (Almanca metnin son satırında tek kelime) ve yinelenen yönerge (başlığın metni ekranda ikinci kez)
 YETIM = r"""() => {
   const gorunur = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden], [aria-hidden=true]'); };
-  const kaplar = [...document.querySelectorAll('.kt [lang=de]')].filter((e) => gorunur(e) && !e.querySelector('[lang=de]') && !e.closest('button, .kt-kelime, [data-test=yaz-alan], input, textarea'));
+  const kaplar = [...document.querySelectorAll('.kt [lang=de]')].filter((e) => gorunur(e) && !e.querySelector('[lang=de]') && !e.closest('button, .kt-kelime, [data-test=yaz-alan], input, textarea')
+    // satır içi parça (akan metnin cümlesi) yetim sayılmaz: metin onun ardından sürer
+    && !getComputedStyle(e).display.startsWith('inline'));
   const yetim = [];
   for (const k of kaplar) {
     const kelimeler = []; const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) { const t = n.textContent; const re = /\S+/g; let m;
-      while ((m = re.exec(t))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const q = r.getClientRects()[0]; if (q && q.width) kelimeler.push({ s: m[0], y: q.top, h: q.height }); } }
+      while ((m = re.exec(t))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); for (const q of r.getClientRects()) if (q.width) kelimeler.push({ s: m[0], y: q.top, h: q.height }); } }
     if (kelimeler.length < 3) continue;
     const satirlar = []; for (const x of kelimeler) { const l = satirlar[satirlar.length - 1]; if (l && Math.abs(x.y - l.y) < x.h * 0.5) l.n.push(x.s); else satirlar.push({ y: x.y, n: [x.s] }); }
     if (satirlar.length > 1 && satirlar[satirlar.length - 1].n.length === 1) yetim.push((k.className || k.tagName) + ': ' + k.innerText.replace(/\s+/g, ' ').slice(-40));
