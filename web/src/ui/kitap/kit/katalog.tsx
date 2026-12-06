@@ -1,9 +1,12 @@
 /**
  * `#/tasarim?kitap` kataloğunun "Hedef kiti" bölümü (K-13 md. 1): her parça bütün durumlarıyla; açık ve koyu tema katalogun
- * tema düğmesiyle. `AlmancaMetin` üç kap genişliğinde (375, 393, 430 px ekranın kahraman kartı) kısa, orta, uzun ve bileşik cümleyle.
+ * tema düğmesiyle. `AlmancaMetin` kısa, orta, "am" sonlu, bileşik ve uzun cümleyle; kart genişliği 375, 393, 430 px ekranlarınki (dar
+ * ekranda kap sığdığı kadar daralır, metin ölçülen genişliğe göre seçilir). Üç genişliğin hepsi birim testinde.
  */
 import type { ComponentChildren } from "preact";
 import { AlmancaMetin } from "./AlmancaMetin.tsx";
+import { Balon, Konfeti, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
+import { Kirpim } from "../Kirpim.tsx";
 import { AnaEylem, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
@@ -31,8 +34,8 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-ikincil" ad="İkincil düğmeler" genis><div class="kit-katalog-sira"><IkincilDugme simge="saat" metin="Yavaş" kucuk onClick={bos} /><IkincilDugme simge="yenile" metin="Kelime kelime" kucuk basili onClick={bos} /><IkincilDugme simge="ampul" metin="İpucu" onClick={bos} /></div></Ornek>
     </Bolum>
     <Bolum id="kit-almanca" baslik="Hedef kiti: Almanca metin (duruma göre)">
-      {KIT_CUMLELER.map(([k, m]) => GENISLIK.map(([g, ekran]) =>
-        <Ornek key={`${k}-${g}`} id={`kit-de-${k}-${ekran}`} ad={`${k} · ${ekran} px ekran`} genis><div class="kit-katalog-kap" style={{ width: `${g}px` }}><AlmancaMetin metin={m} genislik={g} tr={k === "orta" ? "Yarın dokuzda geliyorum." : null} /></div></Ornek>))}
+      {KIT_CUMLELER.map(([k, m], i) => { const [g, ekran] = GENISLIK[i % GENISLIK.length]!; return (
+        <Ornek key={k} id={`kit-de-${k}`} ad={`${k} · ${ekran} px ekranın kartı`} genis><div class="kit-katalog-kap" style={{ width: `${g + 36}px` }}><AlmancaMetin metin={m} tr={k === "orta" ? "Yarın dokuzda geliyorum." : null} /></div></Ornek>); })}
       <Ornek id="kit-de-balon" ad="Balon bağlamı" genis><div class="kit-katalog-kap" style={{ width: "270px" }}><AlmancaMetin metin="Guten Tag! Was möchten Sie?" baglam="balon" genislik={270} /></div></Ornek>
       <Ornek id="kit-de-liste" ad="Liste maddesi" genis><div class="kit-katalog-kap" style={{ width: "317px" }}><AlmancaMetin metin="Was möchten Sie trinken, einen Kaffee oder einen Tee?" baglam="liste" genislik={317} /></div></Ornek>
     </Bolum>
@@ -42,6 +45,22 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-yuva" ad="Yuvalar: dolu, aktif, boş, doğru, yanlış" genis><div class="kit-katalog-sira"><Yuva metin="T" /><Yuva durum="aktif" /><Yuva /><Yuva metin="E" durum="dogru" /><Yuva metin="R" durum="yanlis" /></div></Ornek>
       <Ornek id="kit-puan" ad="Puan hapı: küçük, büyük" genis><div class="kit-katalog-sira"><PuanHapi puan={15} /><PuanHapi puan={250} buyuk /></div></Ornek>
       <Ornek id="kit-sayi" ad="Sayı kutuları" genis><div class="kit-katalog-uc"><SayiKutusu deger="%92" etiket="ilk denemede" renk="wiese" /><SayiKutusu deger={38} etiket="yeni kelime" renk="himmel" /><SayiKutusu deger="14 dk" etiket="konuştun" renk="kehribar" /></div></Ornek>
+    </Bolum>
+    <Bolum id="kit-sahne" baslik="Hedef kiti: yüz, balon, ses, sahne, sonuç, mikrofon">
+      <Ornek id="kit-yuz" ad="Yüzler: karakter, nötr renkli, öğrenci, 124 px" genis><div class="kit-katalog-sira"><Yuz kim="ch:huber" /><Yuz rol="karsi" ad="Garson" /><Yuz rol="partner" /><Yuz rol="ogrenci" /><Yuz rol="karsi" boy={124} ad="Sekreter" /></div></Ornek>
+      <Ornek id="kit-balon" ad="Sohbet balonları: karşı, öğrenci (boşluklu), sıradaki" genis><div class="kit-katalog-sutun">
+        <Balon de="Guten Tag! Was möchten Sie?" ad="Garson" />
+        <Balon kimin="ogrenci" hal="aktif">Ich <Yuva metin="möchte" /> einen Kaffee, bitte.</Balon>
+        <Balon de="Gern. Mit Milch?" hal="siradaki" ad="Garson" />
+      </div></Ornek>
+      <Ornek id="kit-ses" ad="Ses kahramanı: büyük" genis><SesKahramani tohum="Ich komme morgen um neun." ilerleme={0.4} onCal={bos} onYavas={bos} onKelime={bos} /></Ornek>
+      <Ornek id="kit-ses-kucuk" ad="Ses kahramanı: küçük, çalıyor" genis><SesKahramani tohum="Ich komme morgen um neun." kucuk oynuyor ilerleme={0.6} onCal={bos} /></Ornek>
+      <Ornek id="kit-sahne-seridi" ad="Sahne şeridi (yazı görselin altında)" genis><div style={{ height: "220px", display: "flex" }}><SahneSeridi gorsel={<Kirpim src={null} kutu={[0.06, 0.1, 0.88, 0.3]} sayfa={8} />} baslik="Im Café" alt="Sipariş veriyorsun" onDinle={bos} /></div></Ornek>
+      <Ornek id="kit-cekmece-dogru" ad="Sonuç: doğru" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="dogru" baslik="Tam isabet" alt="İlk dinleyişte, yardımsız." puan={15} seri={4} onDevam={bos} /></div></Ornek>
+      <Ornek id="kit-cekmece-yanlis" ad="Sonuç: yanlış, doğrusu ve Neden?" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="yanlis" baslik="Az kaldı" dogrusu="Ich hätte gern einen Kaffee." onNeden={bos} onDevam={bos} /></div></Ornek>
+      <Ornek id="kit-cekmece-bilgi" ad="Sonuç: bilgi (açık uçlu, model)" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="bilgi" baslik="Şöyle de denir" dogrusu="Gern. Wann haben Sie Zeit?" onDevam={bos} /></div></Ornek>
+      <Ornek id="kit-mik" ad="Mikrofon: hazır, dinliyor, işliyor, izin yok" genis><div class="kit-katalog-uc kit-katalog-iki"><Mikrofon onBas={bos} /><Mikrofon hal="dinliyor" onBas={bos} /><Mikrofon hal="isliyor" onBas={bos} /><Mikrofon hal="izinYok" onBas={bos} /></div></Ornek>
+      <Ornek id="kit-konfeti" ad="Konfeti (üst yarı)" genis><div style={{ position: "relative", height: "180px" }}><Konfeti /></div></Ornek>
     </Bolum>
   </>;
 }

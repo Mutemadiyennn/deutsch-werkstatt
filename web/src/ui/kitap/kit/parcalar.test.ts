@@ -39,12 +39,12 @@ describe("kit parçaları durumlarını çizer", () => {
     expect(v.props["aria-label"]).toBe("Seri 6");
     expect(sinif(v)).toContain("artti");
   });
-  it("Karo: soluk (yerinde kesik boşluk) dokunulmaz; seçili aria-pressed", () => {
+  it("Karo: soluk (yerinde kesik boşluk) düğme değil, dokunulmaz; seçili aria-pressed", () => {
     const f = vi.fn();
     const s = Karo({ metin: "N", durum: "soluk", onClick: f }) as V;
-    (s.props.onClick as () => void)();
-    expect(f).not.toHaveBeenCalled();
-    expect(s.props["aria-disabled"]).toBe(true);
+    expect(s.type).toBe("span");
+    expect(s.props["aria-hidden"]).toBe("true");
+    expect(s.props.onClick).toBeUndefined();
     expect((Karo({ metin: "N", durum: "secili", onClick: f }) as V).props["aria-pressed"]).toBe(true);
     const e = Karo({ metin: "O", egim: -3, onClick: f }) as V;
     expect((e.props.style as Record<string, string>).transform).toBe("rotate(-3deg)");
@@ -67,7 +67,7 @@ describe("kit parçaları durumlarını çizer", () => {
   it("PuanHapi ve SayiKutusu", () => {
     const p = PuanHapi({ puan: 15 }) as V;
     expect(cocuklar(p).length + (p.props.children as unknown[]).length).toBeGreaterThan(0);
-    expect((p.props.children as unknown[]).filter((x) => typeof x === "string" || typeof x === "number").join("")).toBe("+15 puan");
+    expect((p.props.children as unknown[]).filter((x) => typeof x === "string" || typeof x === "number").join("")).toBe("15 puan");
     expect(sinif(SayiKutusu({ deger: "%92", etiket: "ilk denemede", renk: "wiese" }) as V)).toContain("wiese");
   });
 });

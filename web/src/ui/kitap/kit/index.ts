@@ -3,3 +3,5 @@ export { almancaBoyut, dugmeBoyut, BASAMAKLAR, type AlmancaBaglam, type BoyutSon
 export { AlmancaMetin } from "./AlmancaMetin.tsx";
 export { UstSira, SeriRozeti, Yonerge, AnaEylem, IkincilDugme, Cip, Karo, Yuva, PuanHapi, SayiKutusu } from "./parcalar.tsx";
 export type { UstSiraP, EylemTur, CipTur, KaroDurum, YuvaDurum, SayiRenk } from "./parcalar.tsx";
+export { Yuz, Balon, SesKahramani, SahneSeridi, SonucCekmecesi, Mikrofon, Konfeti, dalga } from "./sahne.tsx";
+export type { Rol, BalonHal, SonucTur, MikHal } from "./sahne.tsx";

@@ -86,9 +86,10 @@ export function Cip({ metin, tur = "notr", simge, onClick, de = false, test }: {
 export type KaroDurum = "normal" | "secili" | "soluk" | "yerlesti";
 /** Harf ya da kelime karosu. `soluk`: seçilip yerine kesik çizgili boşluk kalmış (dokunulmaz). `egim` derece (oyun tahtası). */
 export function Karo({ metin, durum = "normal", egim = 0, onClick, test, buyuk = false }: { metin: string; durum?: KaroDurum; egim?: number; onClick?: () => void; test?: string; buyuk?: boolean }) {
-  const pasif = durum === "soluk";
-  return <button type="button" class={`kit kit-karo ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-pressed={durum === "secili"} aria-disabled={pasif || undefined}
-    style={egim ? { transform: `rotate(${egim}deg)` } : undefined} onClick={() => { if (!pasif) onClick?.(); }}>{pasif ? <span class="kit-gizli">{metin}</span> : metin}</button>;
+  /* seçilip yerine kesik boşluk kalmış karo düğme değildir (dokunulmaz, okunmaz); ölçüsünü gizli yazı tutar */
+  if (durum === "soluk") return <span class={`kit kit-karo soluk${buyuk ? " buyuk" : ""}`} data-test={test} aria-hidden="true"><span class="kit-gizli">{metin}</span></span>;
+  return <button type="button" class={`kit kit-karo ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-pressed={durum === "secili"}
+    style={egim ? { transform: `rotate(${egim}deg)` } : undefined} onClick={() => onClick?.()}>{metin}</button>;
 }
 export type YuvaDurum = "bos" | "aktif" | "dolu" | "dogru" | "yanlis";
 export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buyuk = false }: { metin?: string | null; durum?: YuvaDurum; onClick?: () => void; test?: string; buyuk?: boolean }) {
@@ -96,8 +97,8 @@ export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buy
 }
 
 /* ---------- Puan hapı ve sayı kutusu ---------- */
-export function PuanHapi({ puan, buyuk = false, isaret = true }: { puan: number; buyuk?: boolean; isaret?: boolean }) {
-  return <span class={`kit kit-puan${buyuk ? " buyuk" : ""}`} data-test="puan"><i class="kit-raute" aria-hidden="true" />{isaret && puan > 0 ? "+" : ""}{puan} puan</span>;
+export function PuanHapi({ puan, buyuk = false }: { puan: number; buyuk?: boolean }) {
+  return <span class={`kit kit-puan${buyuk ? " buyuk" : ""}`} data-test="puan"><i class="kit-raute" aria-hidden="true" />{puan} puan</span>;
 }
 export type SayiRenk = "wiese" | "himmel" | "kehribar" | "altin";
 export function SayiKutusu({ deger, etiket, renk = "himmel", children }: { deger: string | number; etiket: string; renk?: SayiRenk; children?: ComponentChildren }) {
