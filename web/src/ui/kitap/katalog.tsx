@@ -68,9 +68,9 @@ function KitapParcalari({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) {
       <Ornek id="kitap-sonuc-dogru" ad="Sonuç: doğru" genis><SonucPaneli h={{ dogru: true, dogrusu: "möchten", cumle: "Was möchten Sie trinken?" }} puan={10} ustUste={3} onDevam={bos} sesli={bos} /></Ornek>
       <Ornek id="kitap-sonuc-yanlis" ad="Sonuç: yanlış, Neden?" genis><SonucPaneli h={{ dogru: false, dogrusu: "hätte" }} puan={0} ustUste={0} onDevam={bos} onNeden={async () => ({ durum: "cevrimdisi" })} /></Ornek>
       <Ornek id="kitap-sonuc-cevrimdisi" ad="Sonuç: Neden? çevrimdışı" genis><SonucPaneli baslik="Olmadı; açıklama sonra gelir" h={{ dogru: false, dogrusu: "gehen" }} puan={0} ustUste={0} onDevam={bos} onNeden={async () => ({ durum: "cevrimdisi" })} nedenBaslangic={{ durum: "cevrimdisi" }} /></Ornek>
-      <Ornek id="kitap-anadugme-bos" ad="Ana eylem: önce cevapla (boş hâl)" genis><div class="kt-alt"><AnaDugme hazir={false} onClick={bos} /></div></Ornek>
+      <Ornek id="kitap-anadugme-bos" ad="Ana eylem: boş (soluk)" genis><div class="kt-alt"><AnaDugme hazir={false} onClick={bos} /></div></Ornek>
       <Ornek id="kitap-anadugme-hazir" ad="Ana eylem: hazır" genis><div class="kt-alt"><AnaDugme hazir onClick={bos} /></div></Ornek>
-      <Ornek id="kitap-girdi" ad="Cevap alanı (büyük Almanca, harf şeridi)" genis><div class="kt-alt"><KitapGirdi placeholder="Cümleyi yaz" bos="Önce cümleyi yaz" onSubmit={bos} /></div></Ornek>
+      <Ornek id="kitap-girdi" ad="Cevap alanı (büyük Almanca, harf şeridi)" genis><div class="kt-alt"><KitapGirdi placeholder="Cümleyi yaz" onSubmit={bos} /></div></Ornek>
       <Ornek id="kitap-sonuc-ornek" ad="Sonuç: açık uçlu (model)" genis><SonucPaneli h={{ dogru: null, dogrusu: "Ich hätte gern einen Kaffee.", not: "Şunları da kullanmayı dene: hätte gern" }} puan={0} ustUste={0} onDevam={bos} /></Ornek>
     </Bolum>
     <Bolum id="kitap-govde" baslik="Kitap dersi: 11 gövde">

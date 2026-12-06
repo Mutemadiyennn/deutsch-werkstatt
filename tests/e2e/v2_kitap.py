@@ -131,7 +131,8 @@ def bolum_oyna(pg, ad, durum, cek, yeniden_yukle=False, cevrimdisi_yanlis=False)
         if o["kirpim"]: durum["kirpim"].append((adim, tur, o["kirpim"]))
         if o["anaBos"] and o["anaBos"]["hazir"] == "0":
             durum["bos_hal"] += 1
-            if not (o["anaBos"]["bos"] and o["anaBos"]["metin"].startswith("Önce")): durum["bos_kotu"].append(f"{adim}: {o['anaBos']}")
+            # HEDEF "Ana eylem" ve K-8a inceleme md. 7: boşken soluk ve aynı yazı ("Kontrol et" ya da gövdenin eylemi); yönergeyi yinelemez
+            if not (o["anaBos"]["bos"] and not o["anaBos"]["metin"].startswith("Önce")): durum["bos_kotu"].append(f"{adim}: {o['anaBos']}")
         durum["turler"].add(tur)
         if tur not in durum["cekilen"]:
             durum["cekilen"].add(tur); cek(f"{tur}")
@@ -198,7 +199,7 @@ def kos(p, w, h, tema, yeniden):
     if durum["kirpim"]:
         print("     kırpım (kutu en×boy / alan en×boy, px):", "; ".join(sorted(set(f"{a} {k['kutuEn']}×{k['kutuBoy']} / {k['en']}×{k['boy']}" for a, t, k in durum["kirpim"]))))
     check(not kb, f"{ad}: kırpım her kutulu adımda ≥ 280 px ya da tam genişlik ({len(durum['kirpim'])} ekran)" + ("" if not kb else ": " + "; ".join(f"{a} {k}" for a, t, k in kb[:4])))
-    check(not durum["bos_kotu"] and durum["bos_hal"] > 0, f"{ad}: cevapsız ana eylem {durum['bos_hal']} ekranda çerçeveli boş hâl + 'Önce …'" + ("" if not durum["bos_kotu"] else ": " + "; ".join(durum["bos_kotu"][:4])))
+    check(not durum["bos_kotu"] and durum["bos_hal"] > 0, f"{ad}: cevapsız ana eylem {durum['bos_hal']} ekranda soluk boş hâl, yönerge yinelenmiyor ('Önce …' yok)" + ("" if not durum["bos_kotu"] else ": " + "; ".join(durum["bos_kotu"][:4])))
     ses = pg.evaluate("() => window.__ses || []")
     kendi = [x for x in ses if not x["girdi"] or x["t"] - x["girdi"] > 1500]
     check(not kendi, f"{ad}: ses yalnız dokunuşla ({len(ses)} çağrı, dokunuşsuz {len(kendi)})")

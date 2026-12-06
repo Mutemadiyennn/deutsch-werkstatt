@@ -1,0 +1,96 @@
+/**
+ * K-8a: kitap kılığı. Adımın görünümü (kitaptaki biçim) ve kitap teması; tek tip akış denetimi. Ekran, depo ve saat bilmez.
+ * Görünüm seçimi: adımda şema alanı (`gorunum`) varsa o, yoksa yönergenin başındaki `[biçim: …]` işareti, o da yoksa yok
+ * (bugünkü gövde). Görev çeşitlenir, kumanda sabit kalır: görünüm yalnız gövdenin sahnesini değiştirir.
+ */
+import { yonergeAyir, type Gorunum } from "./kitapYonerge.ts";
+
+export type { Gorunum } from "./kitapYonerge.ts";
+export type KitapTema = "a1" | "a2";
+
+/** Adımın görünümü: alan → işaret → null */
+export function gorunumSec(a: { yonerge_tr: string; gorunum?: string; oyun?: string }): Gorunum | null {
+  return yonergeAyir(a.yonerge_tr, a).bicim ?? null;
+}
+
+/** Paket seviyesinden kitap teması (sahte ünite A2 kılığıyla çizilir) */
+export const kitapTemasi = (seviye: string | undefined): KitapTema => (seviye === "A1" ? "a1" : "a2");
+
+/** Art arda en çok bu kadar aynı görünüm; fazlası gelirse araya görsel nefes girer */
+export const TEK_TIP_SINIR = 6;
+
+/**
+ * Tek tip akış denetimi: aynı görünüm art arda `TEK_TIP_SINIR`'dan çok gelirse, sınırı aşan her dizinin başında (7., 13., …
+ * adım) nefes noktası. Görünümsüz (null) adım diziyi keser. Dönen küme adım sıralarıdır.
+ */
+export function nefesNoktalari(gorunumler: readonly (Gorunum | null)[], sinir = TEK_TIP_SINIR): Set<number> {
+  const nokta = new Set<number>();
+  let seri = 0;
+  gorunumler.forEach((g, i) => {
+    seri = g !== null && i > 0 && gorunumler[i - 1] === g ? seri + 1 : 1;
+    if (g !== null && seri > sinir && (seri - 1) % sinir === 0) nokta.add(i);
+  });
+  return nokta;
+}
+
+/** En uzun aynı görünüm dizisi (ölçüm; nefes sayılmadan) */
+export function enUzunSeri(gorunumler: readonly (Gorunum | null)[]): number {
+  let en = 0, seri = 0;
+  gorunumler.forEach((g, i) => { seri = g !== null && i > 0 && gorunumler[i - 1] === g ? seri + 1 : g === null ? 0 : 1; en = Math.max(en, seri); });
+  return en;
+}
+
+/** Bölüm harfinin rozette görünen kısa adı (A–E harfin kendisi; özel bölümler kısaltma) */
+const ROZET: Record<string, string> = { HIKAYE: "Foto", OZET: "Özet", ANTRENMAN: "Ses", ARA: "Ara", ODAK: "Odak", YAZIM: "Yazım", TEST: "Test", DERGI: "Dergi", KELIME: "Kelime", SINAV: "Sınav", BECERI: "Beceri" };
+export const bolumRozeti = (harf: string | undefined): string | null => (!harf ? null : harf.length === 1 ? harf : ROZET[harf] ?? harf);
+
+/**
+ * Kart görünümü: uzun Türkçe açıklama tek paragraf olmaz; satır sonu, madde işareti ya da cümle sonundan maddelere bölünür.
+ * Kısa metin (tek cümle) tek madde kalır.
+ */
+export function kartMaddeleri(metin: string | undefined): string[] {
+  if (!metin?.trim()) return [];
+  const satir = metin.split(/\n+|\s*[•·]\s+/u).map((s) => s.trim()).filter(Boolean);
+  if (satir.length > 1) return satir;
+  return metin.split(/(?<=[.!?;:])\s+(?=[\p{Lu}"„«(])/u).map((s) => s.trim()).filter(Boolean);
+}
+
+/**
+ * Tablo görünümü: kitabın tablo satırı paketlerde "satır başı – hücre" diye yazılır ("06:00 – Guten", "Karte 2 – Vorname:").
+ * Ayraç yoksa ilk kelime satır başıdır ("du komm" → "du" | "komm"). Tek kelimede satır başı boş kalır.
+ */
+export function tabloHucre(once: string | undefined): { bas: string; hucre: string } {
+  const t = (once ?? "").trim();
+  const m = /^(.+?)\s+[–—-]\s+(.*)$/u.exec(t);
+  if (m) return { bas: m[1]!.trim(), hucre: m[2]!.trim() };
+  if (/[–—-]$/u.test(t)) return { bas: t.replace(/\s*[–—-]$/u, ""), hucre: "" };
+  const i = t.indexOf(" ");
+  return i > 0 ? { bas: t.slice(0, i), hucre: t.slice(i + 1) } : { bas: "", hucre: t };
+}
+
+/**
+ * K-8a düzeltme md. 5 (sahibinin isteği): girdi adımında (dinle, oku) Türkçe özet ve çeviri baştan açık durmaz. Girdi adımı:
+ * bilgi gövdesi, Türkçe metni var, kulvarı "girdi" ve (medyası var ya da evresi "giriş" değil; giriş evresi ders yönlendirmesidir).
+ */
+export function girdiKapali(a: { kulvar: string; evre: string; medya?: unknown; govde: { tur: string; metin_tr?: string } }): boolean {
+  return a.govde.tur === "bilgi" && !!a.govde.metin_tr?.trim() && a.kulvar === "girdi" && (!!a.medya || a.evre !== "giris");
+}
+
+/**
+ * Kapalı Türkçe metnin yerinde duran tek satırlık bağlam (kim, nerede): ilk iki noktaya kadarki kısa baş ("Lara kendini
+ * tanıtıyor"). Uzunsa, Almanca alıntı ya da parantez taşıyorsa bağlam yok (özetin kendisini erken vermesin).
+ */
+export function girdiBaglami(metin: string | undefined): string | null {
+  const m = /^([^:.!?„"“(]{3,60}):/u.exec((metin ?? "").trim());
+  return m ? m[1]!.trim() : null;
+}
+
+/**
+ * K-8a düzeltme md. 1 (ölçüm): adımın oynatıcıda hangi kitap görünümüyle çizildiği. Kendi düzeni olan gövdeler (bağlamlı
+ * boşluk, seçim, tekrar; bilgi kartı ve kâğıdı) o düzenle, kalanlar sahne çerçevesiyle çizilir; resimli görünümün kahramanı
+ * kırpımdır, kırpımı (kutu) olmayan resimli adım kendi görünümüyle çizilemez (null).
+ */
+export function cizilenGorunum(a: { yonerge_tr: string; gorunum?: string; oyun?: string; kutu?: unknown }): Gorunum | null {
+  const g = gorunumSec(a);
+  return g === "resimli" && !a.kutu ? null : g;
+}

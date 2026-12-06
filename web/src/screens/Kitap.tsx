@@ -17,8 +17,11 @@ import {
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
 import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
+import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
 import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
+import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
+import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
 import { BolumSonu, UniteSonu, type UniteSonuVeri } from "../ui/kitap/sonlar.tsx";
 import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
@@ -116,6 +119,12 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const anahtar = kapsam.anahtar;
   const adimlar = kapsam.adimlar;
   const dizi = useMemo(() => ekranlar({ adimlar }), [adimlar]);
+  // K-8a: kitap kılığı — adım başına görünüm, tek tip akışta nefes noktaları, adımın bölüm harfi
+  const gorunumler = useMemo(() => adimlar.map((a) => gorunumSec(a)), [adimlar]);
+  const nefes = useMemo(() => nefesNoktalari(gorunumler), [gorunumler]);
+  const harfi = useMemo(() => new Map(paket.bolumler.flatMap((b) => b.adimlar.map((a) => [a.id, b.harf] as const))), [paket]);
+  // K-8a düzeltme md. 6: bölüm sınırları ilerleme çubuğunda çentik
+  const centikler = useMemo(() => adimlar.flatMap((a, i) => (i > 0 && harfi.get(a.id) !== harfi.get(adimlar[i - 1]!.id) ? [i] : [])), [adimlar, harfi]);
   const gs = ornek ? null : gercekSeviye(seviye);
   const [konum, setKonum] = useState<Konum | null>(null);
   const [hukum, setHukum] = useState<Hukum | null>(null);
@@ -155,6 +164,15 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const [seri, setSeri] = useState(0);
   useEffect(() => { void xpOku().then((x) => setSeri(gunSerisi(x))).catch(() => { /* yok */ }); }, []);
   useEffect(() => { if (yolda) void Promise.all([sonYedek(), ilerlemeVarMi()]).then(([s, v]) => setYedekNotu(yedekEski(s, Date.now(), v))).catch(() => { /* yok */ }); }, []);
+  // K-8a düzeltme md. 3: A1 hikâye kareleri (şerit) ve sayfalarının adresleri
+  const kareAdimlari = useMemo(() => (paket.seviye === "A1" ? adimlar.filter((a) => a.kutu && hikayeKaresiNo(a.id) !== null) : []), [adimlar, paket]);
+  const [kareSrc, setKareSrc] = useState<Record<string, string | null>>({});
+  useEffect(() => {
+    let canli = true;
+    void Promise.all(kareAdimlari.map(async (a) => [a.id, await rafAdresi(adimSayfaYolu(paket, a), ornek)] as const))
+      .then((x) => { if (canli) setKareSrc(Object.fromEntries(x)); });
+    return () => { canli = false; };
+  }, [kareAdimlari]);
   const [src, setSrc] = useState<{ kirpim: string | null; ses: string | null; video: string | null; altyazi: string | null; hazir?: boolean }>({ kirpim: null, ses: null, video: null, altyazi: null });
 
   useEffect(() => {
@@ -253,7 +271,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (h.dogru === true && h.cumle && !adim.medya?.ses) void speak(h.cumle, "de");
     setHukum(h);
   };
-  const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap };
+  const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
   const g = adim.govde;
   const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} />
     : g.tur === "bosluk" ? <BoslukGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} basamak={basamak} />
@@ -266,16 +284,19 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} />
     : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} />
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
+  // K-8a düzeltme md. 1: kendi düzeni olmayan gövdenin sahnesi kitabın biçimiyle çerçevelenir
+  const cerceveli = <CerceveGorunum.Provider value={ortak.gorunum}>{govde}</CerceveGorunum.Provider>;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
   return (
-    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
+    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} centikler={centikler} seri={ustUste}
+      serit={kareAdimlari.length > 1 && hikayeKaresiNo(adim.id) !== null ? <FotoSerit simdi={adim.id} kareler={kareAdimlari.map((a) => ({ id: a.id, no: hikayeKaresiNo(a.id)!, kutu: a.kutu!, src: kareSrc[a.id] ?? null }))} /> : undefined} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
       alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 : 0} ustUste={ustUste} onDevam={() => devam(hukum)}
         onNeden={() => nedenSor(api, hukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
         sesli={hukum.cumle ? () => void speak(hukum.cumle!, "de") : undefined} /> : undefined}>
       {E2E && <span hidden data-test="e2e-cevap" data-basamak={basamak} data-cevap={JSON.stringify(dogruCevap(adim, e.oge))} />}
-      {govde}
+      {cerceveli}
     </AdimKabugu>
   );
 }
