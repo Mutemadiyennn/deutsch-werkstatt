@@ -316,27 +316,15 @@ textarea.kt-girdi.cok { min-height: 132px; }
 @media (max-width: 380px) { .kt-g-tablo[data-sutun="coklu"] .kt-g-tsatir { grid-template-columns: repeat(var(--kt-sutun, 1), minmax(0, 1fr)); }
   .kt-g-tablo[data-sutun="coklu"] .kt-g-tbas { grid-column: 1 / -1; } }
 
-/* metin: kâğıt kartı, geniş satır aralığı; o anki yer metnin içinde */
-.kt-kagit { background: var(--kt-kagit, var(--card)); border-radius: var(--radius); padding: var(--s4); box-shadow: var(--golge-1); line-height: 1.7; text-align: start; }
-.kt-g-metin-parca { font: 500 var(--y-govde)/1.7 var(--font-body); color: var(--ink); }
-.kt-g-metin-parca.sonra { color: var(--muted); }
-.kt-g-metin-parca.cozuldu { color: var(--ok-ink, var(--wiese-ink)); }
-.kt-g-metin-simdi { margin: var(--s2) 0; padding: var(--s2) var(--s3); border-left: 4px solid var(--kt-vurgu, var(--himmel)); background: color-mix(in srgb, var(--kt-vurgu, var(--himmel)) 7%, transparent); border-radius: 0 var(--r-kucuk) var(--r-kucuk) 0; }
-.kt-kagit-metin { margin: 0; font: 500 var(--y-govde)/1.7 var(--font-body); color: var(--ink); }
-.kt-kagit .kt-satir + .kt-kagit-metin { margin-top: var(--s3); }
+/* metin ve kart: kâğıt, akan Almanca parçalar ve kural kartı kitte (`kit/kagit.tsx`, kit.css "Kâğıt ailesi"); burada yalnız ekran yerleşimi */
 
 /* kart: kural kartı üstten başlar, Brezi anlatıcı, örnek büyük, açıklama maddelerle */
 .kt[data-gorunum="kart"] .kt-govde > .kt-govde-sahne, .kt[data-gorunum="metin"] .kt-govde > .kt-govde-sahne { margin-top: 0; }
-.kt-bilgi-kart { background: var(--card); border-radius: var(--radius); padding: var(--s4); box-shadow: var(--golge-1); border-top: 6px solid var(--kt-vurgu, var(--himmel)); display: flex; flex-direction: column; gap: var(--s3); }
-.kt-bilgi-bas { display: flex; align-items: center; gap: var(--s2); }
-.kt-bilgi-baslik { margin: 0; font: 800 var(--y-kucuk)/1.2 var(--font-body); color: var(--kt-vurgu-ink, var(--himmel-ink)); text-transform: uppercase; letter-spacing: .04em; }
-.kt-bilgi-maddeler { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--s1); font: 500 var(--y-govde)/1.5 var(--font-body); color: var(--ink); }
-.kt-bilgi-ornek { padding: var(--s2) var(--s3); border-radius: var(--r-orta); background: var(--kt-vurgu-2, var(--himmel-2)); }
 /* kart ve metin kırpımsız ekranda boş bant bırakmaz: kart kalan yüksekliği alır, alt kısmı anlatıcı ve örnekle dolar */
 .kt[data-sahne="0"][data-gorunum="kart"] .kt-govde > .kt-govde-sahne, .kt[data-sahne="0"][data-gorunum="metin"] .kt-govde > .kt-govde-sahne { flex: 1 1 auto; }
 .kt[data-sahne="0"] .kt-g-kart, .kt[data-sahne="0"][data-gorunum="metin"] .kt-g-metin { flex: 1 1 auto; max-height: none; display: flex; flex-direction: column; }
 /* K-8a düzeltme md. 2: kart ve kâğıt içeriği kadar (içinde boş bant yok); kalan boşluk ana eylemin üstünde kalır (HEDEF kural 8; süs yok) */
-.kt-g-kart > .kt-bilgi-kart, .kt-g-metin > .kt-kagit { flex: 0 0 auto; }
+.kt-g-kart > .kit-kural, .kt-g-metin > .kit-kagit { flex: 0 0 auto; }
 /* "Ders: …" kartı (K-13 Ek md. 5, hedef 16): sayfa çizgileri, örnek kartları, altın çerçeveli kural, dinlenir biçim karoları */
 .kt-ders { display: flex; flex-direction: column; gap: var(--s3); }
 .kt-ders-sayfalar { display: flex; gap: 6px; }
@@ -361,8 +349,7 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt-ders-bicim { min-height: 48px; padding: 0 16px; border: 0; border-radius: var(--r-orta); background: var(--soft); color: var(--ink); font: 900 18px/1.2 var(--font-display); box-shadow: 0 4px 0 var(--line); cursor: pointer; }
 .kt-ders-bicim:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 .kt-ders-sirada { margin: 0 0 var(--s2); text-align: center; font: 700 var(--y-not)/1.3 var(--font-body); color: var(--muted); }
-.kt[data-sahne="0"][data-gorunum="metin"] .kt-kagit { display: flex; flex-direction: column; gap: var(--s3); }
-.kt[data-sahne="0"][data-gorunum="metin"] .kt-kagit-metin { font-size: calc(var(--y-govde) + 2px); }
+.kt[data-sahne="0"][data-gorunum="metin"] .kit-kagit-not { font-size: calc(var(--y-govde) + 2px); }
 
 /* K-8a düzeltme md. 5: girdi adımında Türkçe özet kapalı (ses bitince "Özeti göster") */
 .kt-ozet-kapali { display: flex; align-items: flex-start; gap: var(--s2); padding: var(--s3); border-radius: var(--radius); background: var(--kt-vurgu-2, var(--himmel-2)); color: var(--kt-vurgu-ink, var(--himmel-ink)); }

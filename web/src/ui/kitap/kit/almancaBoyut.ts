@@ -92,13 +92,15 @@ export function yetimVar(satirlar: string[]): boolean {
   return !son.includes(" ") && toplam > satirlar.length;
 }
 
-export function almancaBoyut(metin: string, genislik: number, baglam: AlmancaBaglam, olcer: Olcer = metinGenisligi): BoyutSonuc {
+/** `enBuyuk`: üst sınır (aynı kartta yan yana duran örnekler aynı boyda olsun diye grubun en küçüğü; `AyniBoy`) */
+export function almancaBoyut(metin: string, genislik: number, baglam: AlmancaBaglam, olcer: Olcer = metinGenisligi, enBuyuk?: number): BoyutSonuc {
   const onceki = olc; olc = olcer;
-  try { return boyutSec(metin, genislik, baglam); } finally { olc = onceki; }
+  try { return boyutSec(metin, genislik, baglam, enBuyuk); } finally { olc = onceki; }
 }
-function boyutSec(metin: string, genislik: number, baglam: AlmancaBaglam): BoyutSonuc {
+function boyutSec(metin: string, genislik: number, baglam: AlmancaBaglam, enBuyuk = Infinity): BoyutSonuc {
   const b = BAGLAM[baglam];
-  const adaylar = BASAMAKLAR.filter((p) => p <= b.ilk);
+  const sinir = BASAMAKLAR.filter((p) => p <= b.ilk);
+  const adaylar = sinir.filter((p) => p <= enBuyuk).length ? sinir.filter((p) => p <= enBuyuk) : sinir.slice(-1);
   const kelimeler = metin.trim().split(/\s+/).filter(Boolean);
   let ilkUyari: BoyutSonuc["uyari"] = null;
   for (const px of adaylar) {

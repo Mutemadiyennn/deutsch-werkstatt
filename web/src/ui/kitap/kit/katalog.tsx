@@ -4,9 +4,10 @@
  * ekranda kap sığdığı kadar daralır, metin ölçülen genişliğe göre seçilir). Üç genişliğin hepsi birim testinde.
  */
 import type { ComponentChildren } from "preact";
-import { AlmancaMetin } from "./AlmancaMetin.tsx";
+import { AlmancaMetin, AyniBoy } from "./AlmancaMetin.tsx";
 import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
+import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
 import { AnaEylem, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
@@ -82,6 +83,24 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-cekmece-bilgi" ad="Sonuç: bilgi (açık uçlu, model)" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="bilgi" baslik="Şöyle de denir" dogrusu="Gern. Wann haben Sie Zeit?" onDevam={bos} /></div></Ornek>
       <Ornek id="kit-mik" ad="Mikrofon: hazır, dinliyor, işliyor, izin yok" genis><div class="kit-katalog-uc kit-katalog-iki"><Mikrofon onBas={bos} /><Mikrofon hal="dinliyor" onBas={bos} /><Mikrofon hal="isliyor" onBas={bos} /><Mikrofon hal="izinYok" onBas={bos} /></div></Ornek>
       <Ornek id="kit-konfeti" ad="Konfeti (üst yarı)" genis><div style={{ position: "relative", height: "180px" }}><Konfeti /></div></Ornek>
+    </Bolum>
+    <Bolum id="kit-kagit-ailesi" baslik="Hedef kiti: kâğıt ve kural kartı">
+      <Ornek id="kit-kagit" ad="Kâğıt: akan metin; çözülen, o anki yer, sonraki" genis><Kagit>
+        <MetinParcasi metin="Liebe Anna, wie geht es dir?" durum="cozuldu" />
+        <MetinParcasi metin="Ich wohne jetzt in München." durum="cozuldu" />
+        <MetinSimdi><AlmancaMetin metin="Die Wohnung ist klein, aber hell." baglam="balon" genislik={290} /></MetinSimdi>
+        <MetinParcasi metin="Am Wochenende … ich oft im Park." durum="sonra" />
+        <MetinParcasi metin="Viele Grüße …" durum="sonra" />
+      </Kagit></Ornek>
+      <Ornek id="kit-kagit-akis" ad="Kâğıt: bilgi metni (Almanca örnek ve Türkçe not)" genis><Kagit akis>
+        <AlmancaMetin metin="Ich wohne seit zwei Jahren hier." baglam="balon" genislik={290} />
+        <KagitNotu metin="Ne zamandan beri bir yerde yaşadığını söylerken seit kullanırız. Fiil şimdiki zamanda kalır." />
+      </Kagit></Ornek>
+      <Ornek id="kit-kural" ad="Kural kartı: örnek satırları aynı boyda ve maddeler" genis><KuralKarti baslik="Kural"><AyniBoy>
+        <KuralOrnegi><AlmancaMetin metin="Ich habe einen Bruder." baglam="balon" /></KuralOrnegi>
+        <KuralOrnegi><AlmancaMetin metin="Ich habe keine Schwester." baglam="balon" /></KuralOrnegi></AyniBoy>
+        <KuralMaddeleri maddeler={["Olumsuz isimde kein kullanırız.", "Dişil ve çoğul isimde keine olur."]} />
+      </KuralKarti></Ornek>
     </Bolum>
   </>;
 }

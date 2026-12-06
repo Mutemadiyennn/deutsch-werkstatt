@@ -12,9 +12,10 @@ import { useEffect, useRef } from "preact/hooks";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { kartMaddeleri } from "../../core/kitapGorunum.ts";
 import { alintilar } from "../../core/kitapOyna.ts";
-import { Brezi, Simge } from "../tasarim/index.ts";
+import { Simge } from "../tasarim/index.ts";
 import { Yuz, type Rol } from "./kit/sahne.tsx";
-import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
+import { AlmancaMetin, AyniBoy } from "./kit/AlmancaMetin.tsx";
+import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kit/kagit.tsx";
 
 /** konuşmacının sırası rengini verir (ilk konuşan "karşı", ikinci "partner", sonrakiler "anlatıcı"); aynı kişi hep aynı renkte */
 export function konusanRolu(kimler: readonly (string | null | undefined)[]): (kim?: string | null) => Rol {
@@ -74,11 +75,11 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
   }
   if (gorunum === "metin") {
     return <div class="kt-g kt-g-metin" data-test="gorunum-metin" ref={ref}>
-      <div class="kt-kagit">
+      <Kagit>
         {satirlar.map((s, i) => i === simdiki
-          ? <div key={s.no} class="kt-g-metin-simdi" data-simdi="1">{children}</div>
-          : <span key={s.no} lang="de" class={`kt-g-metin-parca ${durum(i)}`}>{i < simdiki ? s.de : s.bos} </span>)}
-      </div>
+          ? <MetinSimdi key={s.no}>{children}</MetinSimdi>
+          : <MetinParcasi key={s.no} metin={i < simdiki ? s.de : s.bos} durum={i < simdiki ? "cozuldu" : "sonra"} />)}
+      </Kagit>
     </div>;
   }
   if (gorunum === "tablo") {
@@ -122,11 +123,10 @@ export function BilgiKarti({ metin, dinle }: { metin?: string; dinle: (de: strin
   const ornek = alintilar(metin);
   const madde = kartMaddeleri(alintisiz(metin));
   return <div class="kt-g kt-g-kart" data-test="gorunum-kart">
-    <div class="kt-bilgi-kart">
-      <div class="kt-bilgi-bas"><Brezi poz="isaretEden" boy={44} /><p class="kt-bilgi-baslik">Kural</p></div>
-      {ornek.map((a) => <div key={a} class="kt-satir kt-bilgi-ornek"><div class="grow"><AlmancaMetin metin={a} baglam="balon" /></div>{dinle(a)}</div>)}
-      {madde.length > 0 && <ul class="kt-bilgi-maddeler">{madde.map((m) => <li key={m}>{m}</li>)}</ul>}
-    </div>
+    <KuralKarti baslik="Kural">
+      <AyniBoy>{ornek.map((a) => <KuralOrnegi key={a} dinle={dinle(a)}><AlmancaMetin metin={a} baglam="balon" /></KuralOrnegi>)}</AyniBoy>
+      <KuralMaddeleri maddeler={madde} />
+    </KuralKarti>
   </div>;
 }
 
@@ -134,10 +134,10 @@ export function BilgiKarti({ metin, dinle }: { metin?: string; dinle: (de: strin
 export function BilgiMetni({ metin, dinle }: { metin?: string; dinle: (de: string) => ComponentChildren }) {
   const ornek = alintilar(metin);
   return <div class="kt-g kt-g-metin" data-test="gorunum-metin">
-    <div class="kt-kagit">
-      {ornek.map((a) => <div key={a} class="kt-satir"><div class="grow"><AlmancaMetin metin={a} baglam="balon" /></div>{dinle(a)}</div>)}
-      {alintisiz(metin) && <p class="kt-kagit-metin">{alintisiz(metin)}</p>}
-    </div>
+    <Kagit akis>
+      <AyniBoy>{ornek.map((a) => <div key={a} class="kt-satir"><div class="grow"><AlmancaMetin metin={a} baglam="balon" /></div>{dinle(a)}</div>)}</AyniBoy>
+      {alintisiz(metin) && <KagitNotu metin={alintisiz(metin)!} />}
+    </Kagit>
   </div>;
 }
 
@@ -158,10 +158,8 @@ export function GorunumCercevesi({ gorunum, children }: { gorunum: Exclude<Gorun
       <span class="kt-g-yuz" aria-hidden="true"><Yuz rol="ogrenci" boy={44} /></span>
     </div>
   </div>;
-  if (gorunum === "kart") return <div class="kt-cerceve kt-bilgi-kart" data-test="gorunum-kart">
-    <div class="kt-bilgi-bas"><Brezi poz="isaretEden" boy={40} /><p class="kt-bilgi-baslik">Kart</p></div>{children}
-  </div>;
-  if (gorunum === "metin") return <div class="kt-cerceve kt-kagit" data-test="gorunum-metin">{children}</div>;
+  if (gorunum === "kart") return <KuralKarti baslik="Kart" brezi={40} kanca="kt-cerceve" test="gorunum-kart">{children}</KuralKarti>;
+  if (gorunum === "metin") return <Kagit kanca="kt-cerceve" test="gorunum-metin">{children}</Kagit>;
   if (gorunum === "liste") return <div class="kt-cerceve kt-g-madde simdi" data-test="gorunum-liste">
     <span class="kt-g-no" aria-hidden="true"><Simge ad="liste" boy={16} /></span><div class="kt-g-madde-ic">{children}</div>
   </div>;

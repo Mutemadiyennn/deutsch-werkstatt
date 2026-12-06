@@ -313,3 +313,19 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-konusan-yazi b { font: 900 20px/1.2 var(--font-display); color: var(--ink); }
 .kit-konusan.kucuk .kit-konusan-yazi b { font-size: 17px; }
 .kit-konusan-yazi span { font: 700 14px/1.2 var(--font-body); color: var(--muted); }
+
+/* Kâğıt ailesi (yarım 8): okuma metni kâğıdı, akan Almanca parçalar, o anki yer, kural kartı. Kitap teması `--kt-kagit` ve `--kt-vurgu*`
+   verir (A1 sıcak kâğıt, A2 kart); yoksa kitin zemini. Almanca parça kitin Almanca yazısıyla, Türkçe not gövde yazısıyla. */
+.kit-kagit { background: var(--kt-kagit, var(--card)); border-radius: var(--radius); padding: var(--s4); box-shadow: var(--golge-1); line-height: 1.6; text-align: start; font-family: var(--font-body); }
+.kit-kagit.akis { display: flex; flex-direction: column; gap: var(--s3); }
+.kit-metin-parca { font: 800 19px/1.6 var(--font-display); color: var(--ink); letter-spacing: -.1px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.kit-metin-parca.sonra { color: var(--muted); font-weight: 700; }
+.kit-metin-parca.cozuldu { color: var(--ok-ink, var(--wiese-ink)); }
+.kit-metin-simdi { margin: var(--s2) 0; padding: var(--s2) var(--s3); border-left: 4px solid var(--kt-vurgu, var(--himmel)); background: color-mix(in srgb, var(--kt-vurgu, var(--himmel)) 7%, transparent); border-radius: 0 var(--r-kucuk) var(--r-kucuk) 0; }
+.kit-kagit-not { margin: 0; font: 500 var(--y-govde)/1.65 var(--font-body); color: var(--ink); }
+.kit-kural { background: var(--card); border-radius: var(--radius); padding: calc(var(--s4) + 6px) var(--s4) var(--s4); box-shadow: var(--golge-1); background-image: linear-gradient(var(--kt-vurgu, var(--himmel)), var(--kt-vurgu, var(--himmel))); background-size: 100% 6px; background-repeat: no-repeat; overflow: hidden; display: flex; flex-direction: column; gap: var(--s3); text-align: start; }
+.kit-kural-bas { display: flex; align-items: center; gap: var(--s2); }
+.kit-kural-baslik { margin: 0; font: 800 var(--y-kucuk)/1.2 var(--font-body); color: var(--kt-vurgu-ink, var(--himmel-ink)); text-transform: uppercase; letter-spacing: .04em; }
+.kit-kural-ornek { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-orta); background: var(--kt-vurgu-2, var(--himmel-2)); }
+.kit-kural-ornek-ic { flex: 1; min-width: 0; }
+.kit-kural-maddeler { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--s1); font: 500 var(--y-govde)/1.5 var(--font-body); color: var(--ink); }

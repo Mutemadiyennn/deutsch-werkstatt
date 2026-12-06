@@ -77,3 +77,15 @@ describe("almancaBoyut", () => {
     expect(dugmeBoyut("Türkçesini göster ve yeniden dinle", 150)).toBe(15);
   });
 });
+
+describe("almancaBoyut üst sınırı (AyniBoy)", () => {
+  it("üst sınır en büyük basamağı keser; sınırın altında kurallar yine geçerli", () => {
+    const serbest = almancaBoyut("Ich habe einen Bruder.", 330, "balon");
+    expect(serbest.px).toBe(26);
+    expect(almancaBoyut("Ich habe einen Bruder.", 330, "balon", undefined, 22).px).toBe(22);
+    expect(almancaBoyut("Ich habe einen Bruder.", 330, "balon", undefined, 24).px).toBe(22);
+  });
+  it("sınır bütün basamakların altındaysa en küçük basamak döner", () => {
+    expect(almancaBoyut("Guten Tag!", 330, "kahraman", undefined, 10).px).toBe(19);
+  });
+});
