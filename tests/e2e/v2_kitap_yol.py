@@ -23,6 +23,9 @@ UST, ALT = 59, 34
 GUVENLI = "document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root{--safe-top:59px!important;--safe-bottom:34px!important}'; document.head.appendChild(s); });"
 BAYRAK = "try { sessionStorage.setItem('e2e-kitap-yolu', '1'); } catch (e) {}"
 TANIMA_YOK = "try { delete window.webkitSpeechRecognition; delete window.SpeechRecognition; } catch (e) {}"
+# ortamın yetenekleri (WebKit denetim ortamı yerel tarayıcıdan farklı olabilir): kırmızıda tanı için yazılır
+ORTAM = """() => ({ onLine: navigator.onLine, konusmaSesi: 'speechSynthesis' in window, mikrofon: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+  kayit: typeof MediaRecorder !== 'undefined', depo: !!(navigator.storage && navigator.storage.estimate), onbellek: typeof caches !== 'undefined' })"""
 
 # sahte ünite: packages/shared/src/kitapOrnek.ts (bu depo için yazıldı) → A1 ders 1 ve A2 ünite 1
 ORNEK = json.loads(subprocess.check_output(["node", "--experimental-strip-types", "--no-warnings", "-e",
@@ -199,8 +202,16 @@ def akis(p):
     olc(pg, "[data-test=kitap-harita]", "Yol A1")
     harita(pg, "A2"); a2 = pg.locator("[data-test=unite-karti]").count()
     check((a1, a2) == (14, 20), f"bayrak açık: Yol'da 34 kart (A1 {a1} + A2 {a2})")
+    # kartlar önce iskeletle ("yakında") çizilir, dizin raftan gelince durum alır: dizin beklenir (sabit süre değil)
+    try: pg.wait_for_function("() => document.querySelector('[data-test=unite-karti]')?.dataset.durum !== 'yakinda'", timeout=10000)
+    except Exception: pass
     durumlar = pg.eval_on_selector_all("[data-test=unite-karti]", "(l) => l.map((e) => e.dataset.durum)")
-    check(durumlar[:2] == ["indir", "indir"] and all(x == "yakinda" for x in durumlar[2:]), f"A2: paketli iki ünite 'indir', kalanı 'yakında' ({durumlar[:4]})")
+    tamam = durumlar[:2] == ["indir", "indir"] and all(x == "yakinda" for x in durumlar[2:])
+    if not tamam:  # tanı: dizin neden gelmedi (istek atıldı mı, ortam çevrimdışı mı görüyor, konsol ne diyor)
+        print("    tanı: ortam", json.dumps(pg.evaluate(ORTAM), ensure_ascii=False))
+        print("    tanı: rafa giden son istekler", raf.istek[-12:], "· dizin isteği", raf.istek.count("kitap/dizin.json"))
+        print("    tanı: cihazdaki dizin kopyası", pg.evaluate(META_OKU, "kitap:dizin:son") is not None, "· konsol", konsol[-5:])
+    check(tamam, f"A2: paketli iki ünite 'indir', kalanı 'yakında' ({durumlar[:4]})")
     pg.click("[data-test=unite-karti][data-unite='5'] .ky-dokun"); pg.wait_for_selector("[data-test=yakinda-notu]")
     check(pg.locator("[data-test=kitap-hata]").count() == 0 and pg.url.endswith("#/yol"), "yakında kartı: açıklama, hata değil, sayfa değişmez")
     # iki hatta birer ünite: Yol → ünite → gün → ders → gün sonu → ünite ekranı
