@@ -131,7 +131,10 @@ export function MicButton({ onText, disabled, wide = false, label = "Sesli söyl
   const btnRef = useRef<HTMLButtonElement>(null);
   const sessizIptal = () => { if (state !== "rec") { setErr(null); return; } iptalEdildi.current = true; iptalH.current(); setErr(null); };
   /** (c) Sil, baştan söyle: duyulan atılır, sonuç gelince dinleme yeniden başlar */
-  const sil = () => { if (state !== "rec") return; yeniden.current = true; iptalEdildi.current = true; setAra(""); onAra?.(""); iptalH.current(); haptic("selection"); };
+  // K-0: işleyici hiçbir durumda fırlatmaz; yeniden başlatma önceki oturum kapanınca (speech.ts sırası) olur
+  const sil = () => { if (state !== "rec") return; yeniden.current = true; iptalEdildi.current = true; setAra(""); onAra?.(""); try { iptalH.current(); } catch { /* oturum zaten kapalı */ } haptic("selection"); };
+  /** K-0: ekrandan çıkınca bekleyen "baştan söyle" yeni oturum açmaz */
+  const bagli = useRef(true);
   useEffect(() => { onKayit?.({ kayitta: state === "rec", sil }); }, [state]);
   if (iptalRef) iptalRef.current = sessizIptal;
   const stopRef = useRef<() => void>(() => {});
@@ -145,7 +148,8 @@ export function MicButton({ onText, disabled, wide = false, label = "Sesli söyl
     const mola = () => stopRef.current();
     document.addEventListener("visibilitychange", vis);
     window.addEventListener("dw:mola", mola);
-    return () => { document.removeEventListener("visibilitychange", vis); window.removeEventListener("dw:mola", mola); iptalH.current(); clearTimeout(hataT.current); };
+    bagli.current = true;
+    return () => { bagli.current = false; yeniden.current = false; document.removeEventListener("visibilitychange", vis); window.removeEventListener("dw:mola", mola); try { iptalH.current(); } catch { /* yok */ } clearTimeout(hataT.current); };
   }, []);
   // P0-9 md. 3: dinlerken başka bir yere dokunmak = iptal (hata mesajı yok)
   useEffect(() => {
@@ -160,14 +164,18 @@ export function MicButton({ onText, disabled, wide = false, label = "Sesli söyl
     if (!localStorage.getItem(MIC_OK_KEY)) { setState("explain"); return; }
     iptalEdildi.current = false; yeniden.current = false;
     setErr(null); setAra(""); setState("rec"); stopSpeaking();
-    const h = listenOnce("de-DE", 12000, { onAra: (t) => { setAra(t); onAra?.(t); } }); stopRef.current = h.stop; iptalH.current = h.iptal;
+    let h: ReturnType<typeof listenOnce>;
+    try { h = listenOnce("de-DE", 12000, { onAra: (t) => { if (bagli.current) { setAra(t); onAra?.(t); } } }); }
+    catch (e) { setState("idle"); setAra(""); setErr(sttHataMetni(e)); return; }
+    stopRef.current = h.stop; iptalH.current = h.iptal;
     try {
       const alts = await h.result;
+      if (!bagli.current) return;
       if (yeniden.current) { void start(); return; }
       setState("idle"); setAra("");
       if (iptalEdildi.current) return; if (alts[0]) { haptic("selection"); onText(alts[0]); } else setErr(STT_HATA_TR.sessiz);
     }
-    catch (e) { setState("idle"); setAra(""); if (yeniden.current) { void start(); return; } if (!iptalEdildi.current) setErr(sttHataMetni(e)); }
+    catch (e) { if (!bagli.current) return; setState("idle"); setAra(""); if (yeniden.current) { void start(); return; } if (!iptalEdildi.current) setErr(sttHataMetni(e)); }
   };
   return (
     <>
