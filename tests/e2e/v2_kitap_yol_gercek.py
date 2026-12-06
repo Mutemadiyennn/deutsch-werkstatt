@@ -5,7 +5,7 @@ ders → gün sonu → ünite ekranı yoluyla baştan sona oynanır (e2e derleme
   - kutulu her ekranda kırpım `data-durum="hazir"` ve görev çerçevesi (`kirpim-kutu`) görünür
   - gün sonunda "üç cümle" adaylarında bulmaca öğesi (→, _, tek harf dizisi) 0; gün sonu ünite ekranına döner, gün bitti işaretli
   - konsol hatası 0
-  - görüntü: 8 (açık ve koyu) `--out` klasörüne (gizli rafa konur; açık depoya değil)
+  - görüntü: en çok 16 (açık ve koyu; K-12: ünite sonu dahil) `--out` klasörüne (gizli rafa konur; açık depoya değil)
   python3 tests/e2e/v2_kitap_yol_gercek.py --raf ../dw-medya [--out DIR] [--paket a1/u01,a2/u01,a2/u02] [--browser webkit]
 """
 import os, re, sys, json, mimetypes
@@ -43,13 +43,14 @@ def raf(route):
 
 GORUNTU = {"n": 0}
 def cek(pg, ad, tema):
-    if GORUNTU["n"] >= 8: return
+    if GORUNTU["n"] >= 16: return
     pg.emulate_media(color_scheme=tema); pg.wait_for_timeout(450)
     os.makedirs(OUT, exist_ok=True)
-    pg.screenshot(path=os.path.join(OUT, f"k5-{ad}-{'acik' if tema == 'light' else 'koyu'}.png")); GORUNTU["n"] += 1
+    pg.screenshot(path=os.path.join(OUT, f"k12-{ad}-{'acik' if tema == 'light' else 'koyu'}.png")); GORUNTU["n"] += 1
     pg.emulate_media(color_scheme="light")
 
 BULMACA = re.compile(r"[→_]")
+ETIKET = re.compile(r"^(\w|\d{1,2})\s*[-–—:)]\s+")   # K-12: etiket ve başlık satırı ("A – … und …") üç cümle adayı olmaz
 def tek_harf(c):
     p = [x for x in re.split(r"[\s,;/·\-–]+", c) if x]
     t = sum(1 for x in p if re.fullmatch(r"[^\W\d_]\.?", x))  # yalnız harf (uygulamanın ucAdayMi kuralı; sayı dizisi bulmaca değil)
@@ -67,7 +68,7 @@ def paket_kos(p, yol, ilk):
     pg.route(f"{RAF}/**", raf)
     login_onboard(pg, PORT)
     check(raf_bagla(pg, BASE, RAF) == "bagli", f"{yol}: sahte raf bağlandı")
-    d = {"ekran": 0, "yapim": [], "kutu": 0, "cerceveli": 0, "cercevesiz": [], "aday": 0, "bulmaca": [], "gun": 0, "donus": [], "acilamayan": []}
+    d = {"ekran": 0, "yapim": [], "kutu": 0, "cerceveli": 0, "cercevesiz": [], "aday": 0, "bulmaca": [], "etiket": [], "gun": 0, "donus": [], "acilamayan": []}
     # Yol → ünite ekranı
     pg.goto(BASE + "#/yol"); pg.wait_for_selector("[data-test=kitap-harita]", timeout=30000)
     if pg.get_attribute("[data-test=kitap-harita]", "data-hat") != sv: pg.click(f"[data-test=hat-{sv}]"); pg.wait_for_selector(f"[data-test=kitap-harita][data-hat={sv}]")
@@ -105,12 +106,14 @@ def paket_kos(p, yol, ilk):
         if not pg.locator("[data-test=bolum-sonu]").count(): continue
         d["gun"] += 1
         aday = pg.eval_on_selector_all("[data-test=uc-cumle] button", "(l) => l.map((e) => e.innerText)")
-        d["aday"] += len(aday); d["bulmaca"] += [x for x in aday if BULMACA.search(x) or tek_harf(x)]
+        d["aday"] += len(aday); d["bulmaca"] += [x for x in aday if BULMACA.search(x) or tek_harf(x)]; d["etiket"] += [x for x in aday if ETIKET.match(x.strip())]
         if ilk and i == 1: cek(pg, f"gun-sonu-{sv.lower()}", "dark")
         pg.click("[data-test=bolum-bitir]")
         pg.wait_for_selector("[data-test=unite-ekrani], [data-test=unite-sonu]", state="attached", timeout=30000)
         if pg.locator("[data-test=unite-sonu]").count():
-            pg.click("[data-test=unite-devam]"); pg.wait_for_selector("[data-test=kitap-harita]", timeout=30000)
+            if ilk: pg.wait_for_timeout(1600); cek(pg, f"unite-sonu-{sv.lower()}", "light"); cek(pg, f"unite-sonu-{sv.lower()}", "dark")
+            # K-12: ünite sonunun ana eylemi "Sıradaki ünite" (sıradaki ünitenin ekranı); son ünitede Yol
+            pg.click("[data-test=unite-devam]"); pg.wait_for_selector("[data-test=kitap-harita], [data-test=unite-ekrani], [data-test=unite-bos]", timeout=30000)
             pg.goto(BASE + f"#/kitap/{sv}/{u}"); pg.wait_for_selector("[data-test=unite-ekrani]", timeout=30000)
         satir = pg.get_attribute(f"[data-test=gun-satiri][data-gun='{gun}']", "data-bitti")
         if satir != "1": d["donus"].append(f"{gun}: gün satırı bitti değil ({satir})")
@@ -118,6 +121,7 @@ def paket_kos(p, yol, ilk):
     if ilk: cek(pg, f"unite-{sv.lower()}-u{u:02d}-bitti", "dark")
     if ilk:
         pg.goto(BASE + "#/today"); pg.wait_for_selector("[data-test=bugun-dersi], [data-test=bugun-bos]", timeout=30000); cek(pg, "bugun", "light")
+        pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben]", timeout=30000); pg.wait_for_timeout(800); cek(pg, f"ben-{sv.lower()}", "dark")
     b.close()
     return pk, d, konsol, evre
 
@@ -135,6 +139,7 @@ def main():
             check(not d["yapim"], f"{ad}: yapım notu görünen ekran 0 ({d['ekran']} ekran)" + ("" if not d["yapim"] else f": {d['yapim'][:5]}"))
             check(not d["cercevesiz"], f"{ad}: kutulu {d['kutu']} ekranın {d['cerceveli']}'inde çerçeve çizili" + ("" if not d["cercevesiz"] else f"; çizilmeyen: {d['cercevesiz'][:5]}"))
             check(not d["bulmaca"], f"{ad}: üç cümle adaylarında bulmaca öğesi 0 ({d['aday']} aday)" + ("" if not d["bulmaca"] else f": {d['bulmaca'][:5]}"))
+            check(not d["etiket"], f"{ad}: üç cümle adaylarında etiket satırı 0 ({d['aday']} aday)" + ("" if not d["etiket"] else f": {d['etiket'][:5]}"))
             check(not konsol, f"{ad}: konsol hatası 0" + ("" if not konsol else f": {sorted(set(konsol))[:4]}"))
             for k in ("ekran", "kutu", "cerceveli", "gun"): toplam[k] += d[k]
             toplam["yapim"] += len(d["yapim"]); toplam["bulmaca"] += len(d["bulmaca"])

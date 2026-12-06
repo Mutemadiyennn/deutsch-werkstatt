@@ -6,6 +6,7 @@
 import { serbestKonusAcik } from "../services/konusma.ts";
 import { kitapYoluAcik } from "../services/kitapYol.ts";
 import { IlerlemeYedegi } from "../ui/kitap/yedek.tsx";
+import { KitapBenOzet } from "./KitapYol.tsx";
 import { useTespitDurumu } from "../ui/tespitDurum.tsx";
 import { useEffect, useState } from "preact/hooks";
 import type { Gun, LearnerItem } from "@dw/shared";
@@ -73,6 +74,8 @@ export function BenEkrani() {
         <h1>Ne kazandım</h1>
         <p data-test="ben-hafta">{haftaSatiri(seviye, hafta)}</p>
       </header>
+      {/* K-12 md. 5: bayrak açıkken üstte kitap yolu (ünite, gün, yüzde) */}
+      {kitapYoluAcik() && <KitapBenOzet />}
       {v.gunler.length > 0 && <>
         <section class="ben-cando" data-test="ben-cando" aria-label="Yapabildiklerim">
           {v.gunler.map((g) => {

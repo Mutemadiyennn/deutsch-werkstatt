@@ -247,6 +247,18 @@ jobs:
         run: cd tests/e2e && python v2_serbest.py --shots /tmp/shots && python v2_serbest.py --scheme dark --shots /tmp/shots
       - name: "Yapbozda profil boşken yuva (O-1b md. 2, D-1 P1-3): taş yok, sabit '…'; bayrak açık o an sor + Kaydet/geç; açık + koyu"
         run: cd tests/e2e && python v2_yapboz_yuva.py --shots /tmp/shots && python v2_yapboz_yuva.py --scheme dark --shots /tmp/shots
+      - name: "Kitap dersi oynatıcısı: 11 gövde, kumanda sabitliği, klavye, arka plan, iki boy, açık + koyu"
+        run: cd tests/e2e && python v2_kitap.py --out /tmp/shots/kitap
+      - name: "Kitap yolu: Yol'da ünite haritası, ünite ekranı, indirme, Bugün'den derse giriş, ilerleme yedeği"
+        run: cd tests/e2e && python v2_kitap_yol.py
+      - name: "Kitap kılığı: kitap başına tema, altı görünüm ve çerçeveler, foto şeridi, ilerleme çubuğu"
+        run: cd tests/e2e && python v2_kitap_kilik.py --out /tmp/shots/kitap-kilik --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi: dinleme ve okuma adımında Türkçe özet ses bitmeden açılmaz"
+        run: cd tests/e2e && python v2_kitap_ozet.py --out /tmp/shots/kitap-ozet --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kutlama ekranları (K-12): ünite sonu (geçti, eşik altı), bölüm ve gün sonu; açık + koyu, 60 sn rastgele dokunma"
+        run: cd tests/e2e && python v2_kitap_k12.py --out /tmp/shots/k12 --rastgele 60 --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap yolu (K-12): kapak ve yer tutucu, ünite ekranı, Bugün, Ben'in üstü, hareketi azalt; 60 sn rastgele dokunma"
+        run: cd tests/e2e && python v2_kitap_k12_yol.py --sure 60 --browser "${E2E_BROWSER:-webkit}"
       - name: Görsel regresyon (açık + koyu)
         run: cd tests/e2e && python visual.py --out /tmp/visual --baseline "visual-baseline/${{ matrix.device }}"
       - uses: actions/upload-artifact@v4

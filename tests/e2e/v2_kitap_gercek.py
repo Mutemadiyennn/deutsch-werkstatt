@@ -7,6 +7,8 @@ K-4b gerçek paket yürüyüşü: gizli raftaki üç kitap paketinin (A2 ünite 
     `kutu`lu adımda kırpımın görüntüsü geldi mi; `medya.ses` ve `medya.video` raftan açıldı mı; ilerleme göstergesi taşmıyor mu.
   - döküm: kapalı adımda cevaptan önce düğme yok, cevaptan sonra açılır; gün sonunda o günün adımlarının hepsi ilerlemede tamam.
   - görüntü: paket başına 6 (açık ve koyu karışık) `--out` klasörüne (gizli rafa konur; açık depoya değil).
+  - K-8a: görünüm başına ekran sayısı ve kendi görünümüyle çizilen işaretli ekran (≥ %95); girdi adımında Türkçe özet kapalı
+    (çalınacak ses varken açılışta "Özeti göster" yok); görünüm başına iki görüntü `--goruntu` klasörüne (açık ve koyu).
   python3 tests/e2e/v2_kitap_gercek.py --raf ../dw-medya [--out DIR] [--paket a2/u01,a2/u02,a1/u01] [--browser webkit]
 """
 import os, sys, json, mimetypes
@@ -119,7 +121,9 @@ def cevapla(pg, tur, c, basamak):
     if tur == "tekrarla": bas(pg, "[data-test=soyledim]"); return
     if tur == "yaz": pg.fill("[data-test=yaz-alan]", "Ich hätte gern einen Tee. Was kostet der Kuchen?"); bas(pg, "[data-test=kontrol]"); return
     if tur == "konus":
-        bas(pg, "[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
+        pg.wait_for_selector("[data-test=mikrofon] button, [data-test=kayit-yok]", timeout=10000)
+        if pg.locator("[data-test=kayit-yok]").count() == 0:
+            bas(pg, "[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
         bas(pg, "[data-test=kontrol]"); return
     if tur == "partner":
         bas(pg, "[data-test=kontrol]")  # Başla
@@ -143,6 +147,14 @@ MEDYA = r"""() => { const k = document.querySelector('[data-test=kirpim]'); cons
     video: document.querySelectorAll('video[data-test=video]').length, videoYok: document.querySelectorAll('[data-test=video-yok]').length,
     dokum: document.querySelectorAll('[data-test=dokum-ac]').length }; }"""
 KAPALI = {"bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte"}
+# K-8a: görünüm başına iki görüntü (gerçek paket; gizli rafa konur), `--goruntu` klasörüne
+GORUNTU = arg("--goruntu", os.path.join(OUT, "gorunum")); GORUNTU_SAY = {}
+yol_ad = lambda pk: f"{pk['seviye'].lower()}-u{pk['unite']:02d}"
+GORUNUM = r"""() => { const kt = document.querySelector('.kt'); const g = kt ? kt.dataset.gorunum : 'yok';
+  const kendi = !!document.querySelector('.kt-govde [data-test^=gorunum-]') || (g === 'resimli' && !!document.querySelector('[data-test=kirpim]'));
+  const ok = document.querySelector('[data-test=ozet-kapali]');
+  return { gorunum: g || 'yok', kendi, ozetKapali: !!ok, ozetDugme: ok ? !!document.querySelector('[data-test=ozet-goster]') : null,
+    oynat: !!document.querySelector('[data-test=medya-oynat], video[data-test=video]') }; }"""
 
 def ilerleme_oku(pg, sv, u):
     return pg.evaluate("""async (k) => { const d = await new Promise((ok, no) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); q.onerror = no; });
@@ -169,10 +181,26 @@ def gun_oyna(pg, pk, gun, d, cek, sec_ekran, yeniden):
         except Exception: pass
         pg.wait_for_timeout(80)
         o = pg.evaluate(OLC); md = pg.evaluate(MEDYA)
+        # K-8a: görünüm (işaretli adım kendi görünümüyle mi çizildi) ve girdi adımında kapalı Türkçe özet
+        gv = pg.evaluate(GORUNUM)
+        if gv["gorunum"] != "yok":
+            d["gorunum"].setdefault(gv["gorunum"], [0, 0])[0] += 1
+            if gv["kendi"]: d["gorunum"][gv["gorunum"]][1] += 1
+            else: d["gorunum_degil"].append(f"{gun} {aid} ({tur}, {gv['gorunum']})")
+            if gv["kendi"] and GORUNTU_SAY.get(gv["gorunum"], 0) < 2 and (gv["gorunum"] != "resimli" or md["img"]):
+                k = GORUNTU_SAY[gv["gorunum"]] = GORUNTU_SAY.get(gv["gorunum"], 0) + 1
+                tema = "light" if k == 1 else "dark"; pg.emulate_media(color_scheme=tema); pg.wait_for_timeout(250)
+                os.makedirs(GORUNTU, exist_ok=True)
+                pg.screenshot(path=os.path.join(GORUNTU, f"{gv['gorunum']}-{k}-{yol_ad(pk)}-{aid}-{'acik' if k == 1 else 'koyu'}.png"))
+                pg.emulate_media(color_scheme="light")
+        if gv["ozetKapali"]:
+            d["ozet_kapali"] += 1
+            if gv["ozetDugme"] and gv["oynat"]: d["ozet_erken"].append(f"{gun} {aid}")
         d["ekran"] += 1; d["gun_ekran"][gun] = d["gun_ekran"].get(gun, 0) + 1; n += 1
         # sayfa taşması: sayfanın kendisi kayar; gövdenin kendi kutusunda kayması (uzun metin, sohbet) ayrı sayılır (tarif md. 7)
         if o["sayfa"] > o["pencere"]: d["tasan"].append(f"{gun} {aid} ({tur}) sayfa {o['sayfa']}/{o['pencere']}")
         if o["govde"] > 1: d["govde_kayan"].append(f"{gun} {aid} ({tur}) +{o['govde']}")
+        if pg.evaluate("() => { const g = document.querySelector('.kt-govde'); return !!g && g.children.length > 0 && g.clientHeight < 96; }"): d["sikisan"].append(f"{gun} {aid} ({tur})")
         if o["yatay"] > 0: d["yatay"].append(f"{gun} {aid} ({tur}) yatay {o['yatay']}")
         if o.get("ilerleme") and o["ilerleme"]["tasma"] > 0: d["ilerleme_tasan"].append(f"{gun} {aid} {o['ilerleme']}")
         d["kucuk"] += [f"{aid}: {x}" for x in o["kucuk"]]; d["kesik"] += [f"{aid}: {x}" for x in o["kesik"]]
@@ -220,7 +248,8 @@ def paket_kos(p, yol, tema_sira):
     check(raf_bagla(pg, f"http://127.0.0.1:{PORT}/", RAF) == "bagli", f"{yol}: sahte raf bağlandı")
     d = {"ekran": 0, "gun_ekran": {}, "tasan": [], "yatay": [], "ilerleme_tasan": [], "kucuk": [], "kesik": [], "kutu": 0, "kirpim_yok": [],
          "ses": 0, "ses_yok": [], "video": 0, "video_yok": [], "dokum_once": [], "dokum_sonra_yok": [], "dokum_acik_yok": [], "dokum_acildi": 0,
-         "acilamayan": [], "yeniden": [], "gun_yuzde": {}, "govde_kayan": []}
+         "acilamayan": [], "yeniden": [], "gun_yuzde": {}, "govde_kayan": [],
+         "gorunum": {}, "gorunum_degil": [], "sikisan": [], "ozet_kapali": 0, "ozet_erken": []}
     gunler = sorted(g["gun"] for g in pk["gunler"])
     # paket başına 6 görüntü: toplam ekran sayısını bilmeden, gün içinde dağılmış sıralar
     toplam_tahmin = sum(len(g["adimlar"]) for g in pk["gunler"]) * 2
@@ -269,6 +298,7 @@ def main():
             check(not konsol, f"{ad}: konsol hatası 0" + ("" if not konsol else f" ({len(konsol)}): " + "; ".join(sorted(set(konsol))[:5])))
             check(not d["tasan"], f"{ad}: sayfa taşması 0 ({d['ekran']} ekran)" + ("" if not d["tasan"] else f" ({len(d['tasan'])}): " + "; ".join(d["tasan"][:6])))
             print(f"   gövdesi kendi kutusunda kayan ekran: {len(d['govde_kayan'])} (sayfa kaymaz):", "; ".join(d["govde_kayan"][:8]))
+            check(not d["sikisan"], f"{ad}: gövdesi 96 px'ten kısa kalan (kumandası ekrandan düşen) ekran 0" + ("" if not d["sikisan"] else f" ({len(d['sikisan'])}): " + "; ".join(d["sikisan"][:6])))
             check(not d["yatay"], f"{ad}: yatay taşma 0" + ("" if not d["yatay"] else ": " + "; ".join(d["yatay"][:6])))
             check(not d["ilerleme_tasan"], f"{ad}: ilerleme göstergesi taşmıyor" + ("" if not d["ilerleme_tasan"] else ": " + "; ".join(d["ilerleme_tasan"][:4])))
             check(not d["kucuk"], f"{ad}: 44 px altı hedef 0" + ("" if not d["kucuk"] else f" ({len(set(d['kucuk']))}): " + "; ".join(sorted(set(d["kucuk"]))[:6])))
@@ -279,13 +309,18 @@ def main():
             check(not d["dokum_once"] and not d["dokum_sonra_yok"] and not d["dokum_acik_yok"] and d["dokum_acildi"] > 0,
                   f"{ad}: döküm kapalı adımda cevaptan önce yok, sonra var; açık adımda baştan ({d['dokum_acildi']} kez açıldı)"
                   + ("" if not (d["dokum_once"] or d["dokum_sonra_yok"] or d["dokum_acik_yok"]) else f": önce {d['dokum_once'][:3]} sonra-yok {d['dokum_sonra_yok'][:3]} açık-yok {d['dokum_acik_yok'][:3]}"))
+            gs = d["gorunum"]; isaretli = sum(v[0] for v in gs.values()); kendi = sum(v[1] for v in gs.values())
+            print("   görünüm başına ekran (toplam/kendi görünümüyle):", ", ".join(f"{g}: {v[0]}/{v[1]}" for g, v in sorted(gs.items())))
+            print(f"   kendi görünümüyle olmayan işaretli ekran: {len(d['gorunum_degil'])}:", "; ".join(d["gorunum_degil"][:8]))
+            check(isaretli and kendi / isaretli >= 0.95, f"{ad}: işaretli ekranların kendi görünümüyle çizileni {kendi}/{isaretli} (≥ %95)")
+            check(not d["ozet_erken"], f"{ad}: girdi adımında Türkçe özet kapalı ({d['ozet_kapali']} ekran), ses çalınmadan 'Özeti göster' 0" + ("" if not d["ozet_erken"] else ": " + "; ".join(d["ozet_erken"][:5])))
             check(all(x == y for x, y in d["yeniden"]) and d["yeniden"], f"{ad}: yeniden yüklemede kaldığı ekrandan sürdü {d['yeniden']}")
             sonuc.append((yol, d))
     check(not DOKUNAMADI, f"dokunulamayan hedef 0" + ("" if not DOKUNAMADI else f" ({len(DOKUNAMADI)}): " + "; ".join(DOKUNAMADI[:6])))
     print("\n  raf isteğinde bulunamayan:", sorted(set(ISTEK["yok"]))[:10])
     n = len([f for f in os.listdir(OUT) if f.endswith(".png")]) if os.path.isdir(OUT) else 0
     print(f"  görüntü: {n} ({OUT})")
-    json.dump({y: {"gun_ekran": d["gun_ekran"], "ekran": d["ekran"], "govde_kayan": d["govde_kayan"], "tasan": d["tasan"], "kesik": d["kesik"]} for y, d in sonuc}, open(os.path.join(OUT, "ozet.json"), "w"), ensure_ascii=False)
+    json.dump({y: {"gun_ekran": d["gun_ekran"], "ekran": d["ekran"], "govde_kayan": d["govde_kayan"], "tasan": d["tasan"], "kesik": d["kesik"], "gorunum": d["gorunum"], "gorunum_degil": d["gorunum_degil"], "ozet_kapali": d["ozet_kapali"]} for y, d in sonuc}, open(os.path.join(OUT, "ozet.json"), "w"), ensure_ascii=False)
 
 main()
 finish()

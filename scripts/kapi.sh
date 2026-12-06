@@ -59,6 +59,18 @@ import fcntl, socket, struct
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 f = struct.unpack("16sH14s", fcntl.ioctl(s, 0x8913, struct.pack("16sH14s", b"lo", 0, b"\0" * 14)))[1]
 fcntl.ioctl(s, 0x8914, struct.pack("16sH14s", b"lo", f | 1, b"\0" * 14))
+# Ad alanında yalnız lo varken WebKit "çevrimdışı" görür (navigator.onLine false): uygulama raf dizinini istemez, kitap yolu adımları
+# yanlış kırmızı verir (6 Aralık denetimi). Çare: lo üstünden "yerel" varsayılan yol (local default dev lo). Tarayıcı çevrimiçi görür;
+# dış adrese giden bağlantı beklemeden reddedilir (düz varsayılan yol 8–12 sn bekletirdi), ad çözümü eskisi gibi hemen düşer.
+# Eklenemezse koşu sürer (eski davranış); uyarı günlüğe düşer.
+try:
+    n = socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, 0); n.bind((0, 0))
+    govde = struct.pack("BBBBBBBBI", socket.AF_INET, 0, 0, 0, 254, 4, 254, 2, 0) + struct.pack("HHI", 8, 4, socket.if_nametoindex("lo"))
+    n.send(struct.pack("IHHII", 16 + len(govde), 24, 0x1 | 0x4 | 0x400 | 0x200, 1, 0) + govde)
+    hata = struct.unpack("i", n.recv(4096)[16:20])[0]
+    if hata: raise OSError(-hata, "netlink")
+except Exception as e:
+    import sys; print("uyarı: ad alanında varsayılan yol eklenemedi, tarayıcı çevrimdışı görebilir:", e, file=sys.stderr)
 PY
   fi
   mkdir -p "$CIHAZ_DIR/tmp/shots" "$CIHAZ_DIR/tmp/visual" "$CIHAZ_DIR/gunluk"; : > "$CIHAZ_DIR/sonuc.tsv"

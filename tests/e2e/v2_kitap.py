@@ -26,6 +26,10 @@ OUT = arg("--out", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 BOYLAR = [tuple(int(x) for x in b.split("x")) for b in arg("--boy", "430x932,393x852").split(",")]
 # konuşma tanıma ve kayıt yok: tekrarla "Sesli söyledim", partner yazarak (sahte sunucu), konuş kayıtsız yol
 TANIMA_YOK = "try { delete window.webkitSpeechRecognition; delete window.SpeechRecognition; } catch (e) {}"
+# --kayitsiz: kayıt alınamayan cihazı benzetir (MediaRecorder yok; konuşma adımı baştan "kayıt yok" hâlinde açılır ve o hâl de kaydırmasız olmalı)
+# --yoksun kayit,titresim,…: denetim ortamında olmayan yetenekler burada da kaldırılır (v2_kitap_ortak.YOKSUN; --kayitsiz = kayit)
+from v2_kitap_ortak import YOKSUN_BETIK
+if YOKSUN_BETIK: TANIMA_YOK = YOKSUN_BETIK + " " + TANIMA_YOK
 # iPhone 15 Pro Max güvenli alanları (env() tarayıcıda 0; kabuk belirteçleri üstüne yazılır)
 GUVENLI = "document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root{--safe-top:59px!important;--safe-bottom:34px!important}'; document.head.appendChild(s); });"
 UST, ALT = 59, 34
@@ -33,10 +37,20 @@ UST, ALT = 59, 34
 SES_IZ = """(() => { window.__girdi = 0; window.__ses = [];
   for (const t of ['pointerdown', 'touchstart', 'click', 'keydown']) addEventListener(t, () => { window.__girdi = performance.now(); }, true);
   const kaydet = (tur) => window.__ses.push({ tur, t: performance.now(), girdi: window.__girdi });
-  try { const s = window.speechSynthesis; if (s) { const o = s.speak.bind(s); s.speak = (u) => { kaydet('konusma'); return o(u); }; const c = s.cancel.bind(s); s.cancel = () => { window.__iptal = (window.__iptal || 0) + 1; return c(); }; } } catch (e) {}
+  // kanca örnekte değil prototipte: WebKit örneğe yazılan özelliği yok sayıyor (kanca hiç çalışmıyor, ses ve iptal 0 sayılıyordu)
+  try { const P = window.SpeechSynthesis && SpeechSynthesis.prototype; if (P) { const o = P.speak; P.speak = function (u) { kaydet('konusma'); return o.call(this, u); };
+    const c = P.cancel; P.cancel = function () { window.__iptal = (window.__iptal || 0) + 1; return c.call(this); }; } } catch (e) {}
   try { const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { kaydet('medya'); return p.apply(this, arguments); }; } catch (e) {}
 })();"""
 DOKUN = BROWSER == "webkit" or "--dokun" in sys.argv
+# ortamın yetenekleri (WebKit denetim ortamı yerel tarayıcıdan farklı olabilir): koşunun başında bir kez yazılır, kırmızıda tanı içindir
+ORTAM = """() => ({ onLine: navigator.onLine, konusmaSesi: 'speechSynthesis' in window, tanima: 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window,
+  mikrofon: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), kayit: typeof MediaRecorder !== 'undefined', titresim: 'vibrate' in navigator,
+  depo: !!(navigator.storage && navigator.storage.estimate), onbellek: typeof caches !== 'undefined' })"""
+def bekle(pg, kosul, arg, sure=3000):
+    """Sabit bekleme yerine koşul beklenir (üç cihaz yan yana koşarken 150–200 ms yetmeyebiliyor); süre dolarsa denetim satırı kırmızıyı yazar."""
+    try: pg.wait_for_function(kosul, arg=arg, timeout=sure)
+    except Exception: pass
 def bas(pg, sel):
     """WebKit'te dokunma olayı (tap); Chromium'da tıklama (--dokun ile orada da dokunma)"""
     if DOKUN: pg.locator(sel).first.tap()
@@ -97,7 +111,10 @@ def cevapla(pg, tur, c, basamak):
     if tur == "tekrarla": bas(pg, "[data-test=soyledim]"); return
     if tur == "yaz": pg.fill("[data-test=yaz-alan]", "Ich hätte gern einen Tee. Was kostet der Kuchen?"); bas(pg, "[data-test=kontrol]"); return
     if tur == "konus":
-        bas(pg, "[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
+        # kayıt alınamayan ortamda (MediaRecorder ya da getUserMedia yok) gövde baştan "kayıt yok" hâlinde açılır: mikrofon düğmesi yoktur
+        pg.wait_for_selector("[data-test=mikrofon] button, [data-test=kayit-yok]", timeout=10000)
+        if pg.locator("[data-test=kayit-yok]").count() == 0:
+            bas(pg, "[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
         bas(pg, "[data-test=kontrol]"); return
     if tur == "partner":
         bas(pg, "[data-test=kontrol]")  # Başla
@@ -131,7 +148,8 @@ def bolum_oyna(pg, ad, durum, cek, yeniden_yukle=False, cevrimdisi_yanlis=False)
         if o["kirpim"]: durum["kirpim"].append((adim, tur, o["kirpim"]))
         if o["anaBos"] and o["anaBos"]["hazir"] == "0":
             durum["bos_hal"] += 1
-            if not (o["anaBos"]["bos"] and o["anaBos"]["metin"].startswith("Önce")): durum["bos_kotu"].append(f"{adim}: {o['anaBos']}")
+            # HEDEF "Ana eylem" ve K-8a inceleme md. 7: boşken soluk ve aynı yazı ("Kontrol et" ya da gövdenin eylemi); yönergeyi yinelemez
+            if not (o["anaBos"]["bos"] and not o["anaBos"]["metin"].startswith("Önce")): durum["bos_kotu"].append(f"{adim}: {o['anaBos']}")
         durum["turler"].add(tur)
         if tur not in durum["cekilen"]:
             durum["cekilen"].add(tur); cek(f"{tur}")
@@ -198,7 +216,7 @@ def kos(p, w, h, tema, yeniden):
     if durum["kirpim"]:
         print("     kırpım (kutu en×boy / alan en×boy, px):", "; ".join(sorted(set(f"{a} {k['kutuEn']}×{k['kutuBoy']} / {k['en']}×{k['boy']}" for a, t, k in durum["kirpim"]))))
     check(not kb, f"{ad}: kırpım her kutulu adımda ≥ 280 px ya da tam genişlik ({len(durum['kirpim'])} ekran)" + ("" if not kb else ": " + "; ".join(f"{a} {k}" for a, t, k in kb[:4])))
-    check(not durum["bos_kotu"] and durum["bos_hal"] > 0, f"{ad}: cevapsız ana eylem {durum['bos_hal']} ekranda çerçeveli boş hâl + 'Önce …'" + ("" if not durum["bos_kotu"] else ": " + "; ".join(durum["bos_kotu"][:4])))
+    check(not durum["bos_kotu"] and durum["bos_hal"] > 0, f"{ad}: cevapsız ana eylem {durum['bos_hal']} ekranda soluk boş hâl, yönerge yinelenmiyor ('Önce …' yok)" + ("" if not durum["bos_kotu"] else ": " + "; ".join(durum["bos_kotu"][:4])))
     ses = pg.evaluate("() => window.__ses || []")
     kendi = [x for x in ses if not x["girdi"] or x["t"] - x["girdi"] > 1500]
     check(not kendi, f"{ad}: ses yalnız dokunuşla ({len(ses)} çağrı, dokunuşsuz {len(kendi)})")
@@ -230,6 +248,7 @@ def iphone_denetle(p, w=430, h=932):
     b, ctx = launch(p, viewport={"width": w, "height": h})
     ctx.add_init_script(TANIMA_YOK); ctx.add_init_script(GUVENLI); ctx.add_init_script(KLAVYE); ctx.add_init_script(SES_IZ)
     pg = new_page(ctx); login_onboard(pg, PORT)
+    print("  ortam:", json.dumps(pg.evaluate(ORTAM), ensure_ascii=False))
     # sahte ünitede yazı alanı olan ekranlar: dikte (11), yaz (15), partner yazarak (sohbet), boşluk serbest (destek 3)
     olcu = """(kb) => { const g = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { ust: Math.round(r.top), alt: Math.round(r.bottom) }; };
       return { alan: g('[data-test=answer], [data-test=yaz-alan]'), gonder: g('.kt-govde [data-test=submit], .kt-govde [data-test=kontrol]'), sinir: innerHeight - kb,
@@ -238,12 +257,12 @@ def iphone_denetle(p, w=430, h=932):
     def kb_olc(ad):
         alan = pg.locator("[data-test=answer], [data-test=yaz-alan]").first
         alan.focus(); alan.fill("Ich zahle")
-        pg.evaluate(f"() => window.__klavye({KLAVYE_BOY})"); pg.wait_for_timeout(150)
+        pg.evaluate(f"() => window.__klavye({KLAVYE_BOY})"); bekle(pg, "() => !!document.querySelector('.kt.kt-klavye')", None)
         o = pg.evaluate(olcu, KLAVYE_BOY)
         ok = o["alan"] and o["gonder"] and o["alan"]["ust"] >= UST and o["gonder"]["alt"] <= o["sinir"] and o["alan"]["alt"] <= o["sinir"] and o["klavyeSinifi"] and not o["kirpim"]
         durumlar.append(ad)
         check(ok, f"klavye ({KLAVYE_BOY} px) açıkken {ad}: cevap alanı {o['alan']} ve gönder {o['gonder']} görünür alanda (sınır {o['sinir']}), kırpım çekildi")
-        pg.evaluate("() => window.__klavye(0)"); pg.wait_for_timeout(100)
+        pg.evaluate("() => window.__klavye(0)"); bekle(pg, "() => !document.querySelector('.kt.kt-klavye')", None)
         check(not pg.evaluate("() => !!document.querySelector('.kt.kt-klavye')"), f"klavye kapanınca {ad}: kabuk eski yerleşimine döndü")
     ekrana_git(pg, "A", 11); kb_olc("dikte")
     ekrana_git(pg, "A", 15); kb_olc("yaz")
@@ -256,15 +275,15 @@ def iphone_denetle(p, w=430, h=932):
     bas(pg, "[data-test=medya-oynat]"); pg.wait_for_timeout(100)
     iptal0 = pg.evaluate("() => window.__iptal || 0")
     pg.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
-    pg.wait_for_timeout(200)
+    bekle(pg, "(n) => (window.__iptal || 0) > n", iptal0)
     iptal1 = pg.evaluate("() => window.__iptal || 0")
     pg.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
-    pg.wait_for_timeout(200)
+    bekle(pg, "(a) => document.querySelector('[data-test=kitap-adim]')?.dataset.adim === a && document.querySelector('[data-test=medya-oynat]')?.getAttribute('aria-label') === 'Dinle'", adim)
     check(iptal1 > iptal0, f"arka plana geçince ses durdu (cihaz sesi iptal çağrısı {iptal0} → {iptal1})")
     check(pg.get_attribute("[data-test=kitap-adim]", "data-adim") == adim and pg.get_attribute("[data-test=medya-oynat]", "aria-label") == "Dinle",
           f"arka plandan dönünce aynı adım ({adim}) ve dinle düğmesi yeniden başlatmaya hazır")
     n0 = len(pg.evaluate("() => window.__ses"))
-    bas(pg, "[data-test=medya-oynat]"); pg.wait_for_timeout(150)
+    bas(pg, "[data-test=medya-oynat]"); bekle(pg, "(n) => window.__ses.length > n", n0)
     check(len(pg.evaluate("() => window.__ses")) > n0, "dönüşte ses dokunuşla yeniden başladı")
     # ekran açılışında kendiliğinden ses yok
     ses = pg.evaluate("() => window.__ses")
