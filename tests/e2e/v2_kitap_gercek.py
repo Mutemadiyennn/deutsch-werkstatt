@@ -93,8 +93,12 @@ OLC = (r"""() => {
     govde: g ? g.scrollHeight - g.clientHeight : 0, langsiz, kucuk, kesik, asilBoy, enBuyukDe, enBuyukMetin: enBuyuk ? enBuyuk.innerText.slice(0, 24) + ' ' + boy(enBuyuk) : '', kirpim, anaBos };
 }""").replace("UST_", str(UST)).replace("ALT_", str(ALT))
 
+DERS_SAYFA = []
 def cevapla(pg, tur, c, basamak):
-    if tur == "bilgi": bas(pg, "[data-test=kontrol]"); return
+    if tur == "bilgi":
+        # K-13 Ek md. 5: "Ders: …" kartı sayfa sayfa ("Devam"), son sayfada "Anladım"
+        while pg.locator(".kt-govde [data-test=ders-devam]").count(): bas(pg, ".kt-govde [data-test=ders-devam]"); DERS_SAYFA.append(1)
+        bas(pg, "[data-test=kontrol]"); return
     if tur == "bosluk":
         m = c["metin"]
         if basamak == 0: bas(pg, f".opt[data-secenek={json.dumps(m, ensure_ascii=False)}]")

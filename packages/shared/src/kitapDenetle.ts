@@ -69,7 +69,7 @@ export function adimMetinleri(a: Adim): string[] {
     case "metinde_isaretle": ekle(g.metin_de, ...g.hedefler); break;
     case "dikte": ekle(...g.cumleler); break;
     case "tekrarla": ekle(...g.satirlar); break;
-    case "yaz": ekle(g.model_de, ...(g.zorunlu ?? []), ...(g.kalip_de ?? [])); break;
+    case "yaz": ekle(g.model_de, ...(g.zorunlu ?? []), ...(g.kalip_de ?? []), ...(g.sorular_de ?? [])); break;
     case "konus": ekle(g.model_de, ...(g.sorular_de ?? [])); break;
     case "partner": ekle(g.acilis_de, ...g.hedef_kalip_de); break;
     case "bilgi": break;

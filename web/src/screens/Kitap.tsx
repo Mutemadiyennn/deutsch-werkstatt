@@ -19,6 +19,7 @@ import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
 import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
 import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
+import { dersBasligi } from "../core/dersKarti.ts";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
 import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
 import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
@@ -239,7 +240,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   };
   const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
   const g = adim.govde;
-  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} />
+  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} />
     : g.tur === "bosluk" ? <BoslukGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} basamak={basamak} />
     : g.tur === "sec" ? <SecGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "esle" ? <EsleGovde key={adim.id} {...ortak} g={g} />

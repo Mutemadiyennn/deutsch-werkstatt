@@ -23,6 +23,10 @@ import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
 import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, konusanRolu, type BaglamSatir } from "./gorunumler.tsx";
 import { Balon, KonusanSeridi } from "./kit/sahne.tsx";
+import { Cip } from "./kit/parcalar.tsx";
+import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts";
+import { dersSayfalari, satirParcalari } from "../../core/dersKarti.ts";
+import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { cumleler } from "../../core/okuma.ts";
 import { cevrimici, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
 
@@ -98,7 +102,47 @@ export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", disab
 }
 
 /* 1. bilgi: Türkçe açıklama kartı; içindeki Almanca alıntılar büyük satır olarak (dinlenebilir) */
-export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi"> }) {
+/** satır içi Almanca („…“) kalın ve `lang="de"`; kalan Türkçe */
+function DersSatiri({ metin }: { metin: string }) {
+  return <>{satirParcalari(metin).map((p, i) => (p.de ? <b key={i} lang="de" class="kt-ders-de">{p.t}</b> : <span key={i}>{p.t}</span>))}</>;
+}
+
+/**
+ * "Ders: …" kartı (K-13 Ek md. 5, hedef 16): açıklama sayfa sayfa, her sayfa bir fikir. Üstte sayfa çizgileri; örnek sayfasında kitabın
+ * cümleleri büyük ve dinlenir; kural sayfası altın çerçeveli, biçimler dokunulur ve dinlenir karolar; altta "Sırada: …" ve tek ana eylem.
+ */
+export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"bilgi">; /** katalog ve tabaka */ baslangic?: number }) {
+  const sayfalar = useMemo(() => dersSayfalari(g.metin_tr ?? ""), [g]);
+  const [i, setI] = useState(Math.min(baslangic, Math.max(0, sayfalar.length - 1)));
+  const s = sayfalar[i];
+  const son = i >= sayfalar.length - 1;
+  const sonraki = sayfalar[i + 1];
+  return <>
+    <Sahne test="bilgi-metin" kendi>
+      <div class="kt-ders" data-test="ders" data-sayfa={i} data-toplam={sayfalar.length}>
+        {sayfalar.length > 1 && <div class="kt-ders-sayfalar" role="img" aria-label={`Sayfa ${i + 1} / ${sayfalar.length}`}>
+          {sayfalar.map((_, j) => <i key={j} class={j <= i ? "dolu" : ""} />)}</div>}
+        {s && <div class="kt-ders-sayfa" key={i} data-tur={s.tur} data-test="ders-sayfa">
+          {s.tur === "ornek" ? <>
+            {s.ornekler.map((o) => <div key={o} class="kt-ders-ornek" data-test="ders-ornek"><div class="grow"><AlmancaMetin metin={o} baglam="balon" /></div><Dinle de={o} /></div>)}
+            {s.metin && <p class="kt-ders-soru"><DersSatiri metin={s.metin} /></p>}
+          </> : <div class={`kt-ders-kart ${s.tur}`} data-test="ders-kart">
+            <p class="kt-ders-etiket">{s.tur === "kural" && <Simge ad="ampul" boy={20} />}{s.tur === "hata" && <Simge ad="yardim" boy={20} />}{s.baslik}</p>
+            {s.metin && <p class="kt-ders-metin"><DersSatiri metin={s.metin} /></p>}
+            {s.bicimler.length > 0 && <div class="kt-ders-bicimler">{s.bicimler.map((b) =>
+              <button type="button" key={b} class="kt-ders-bicim" lang="de" data-test="ders-bicim" aria-label={`${b} — dinle`} onClick={() => void speak(b.replace(/\s*…\s*$/u, ""), "de")}>{b}</button>)}</div>}
+          </div>}
+        </div>}
+      </div>
+    </Sahne>
+    {!kilit && <Alt>
+      {sonraki && <p class="kt-ders-sirada" data-test="ders-sirada">Sırada: {sonraki.baslik}</p>}
+      <AnaDugme hazir test={son ? "kontrol" : "ders-devam"} metin={son ? "Anladım" : "Devam"} onClick={() => { if (son) onCevap({ tur: "bilgi" }); else { setI(i + 1); haptic("selection"); } }} />
+    </Alt>}
+  </>;
+}
+
+export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null }) {
   const al = alintilar(g.metin_tr);
   const girdi = useContext(GirdiDurum);
   const [ozetAcik, setOzetAcik] = useState(false);
@@ -121,6 +165,7 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi
       {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
     </>;
   }
+  if (ders !== null && dersSayfalari(g.metin_tr ?? "").length > 0) return <DersGovde g={g} kilit={kilit} onCevap={onCevap} oge={0} tohum="" hukum={null} />;
   if (gorunum === "kart" || gorunum === "metin") return <>
     <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} />}</Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
@@ -318,24 +363,62 @@ export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null }: Ortak 
   </>;
 }
 
-/* 9. yaz: büyük cevap alanı, hazır kalıp çekmecesi; gönderince model cevap ve geri bildirim */
+/* 9. yaz: büyük cevap alanı, hazır kalıp çekmecesi; gönderince model cevap ve geri bildirim.
+   `sorular_de` varsa soru soru (K-13 Ek md. 1, hedef 17): soru karşıdakinin balonunda, cevap alanı altta, kalıplar ve kapalı örnek cevap */
 export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic }: Ortak & { g: G<"yaz">; adimYonerge: string; api: Api; kisi: Kisi;
-  /** katalog ve tabaka: hazır metin ve sonuç */ baslangic?: { metin?: string; sonuc?: YazSonuc | "bekliyor" } }) {
+  /** katalog ve tabaka: hazır metin ve sonuç; soru soru kipinde hangi soruda, önceki cevaplar, örnek açık mı */
+  baslangic?: { metin?: string; sonuc?: YazSonuc | "bekliyor"; soru?: number; cevaplar?: string[]; ornekAcik?: boolean } }) {
   const [metin, setMetin] = useState(baslangic?.metin ?? "");
   const [cekmece, setCekmece] = useState(false);
   const [sonuc, setSonuc] = useState<YazSonuc | "bekliyor" | null>(baslangic?.sonuc ?? null);
   const alan = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
+  const sorular = g.sorular_de ?? [];
+  const soruKipi = sorular.length > 0;
+  const ornekler = useMemo(() => (soruKipi ? soruOrnekleri(g.model_de, sorular) : []), [g]);
+  const [soru, setSoru] = useState(Math.min(baslangic?.soru ?? 0, Math.max(0, sorular.length - 1)));
+  const [cevaplar, setCevaplar] = useState<string[]>(baslangic?.cevaplar ?? []);
+  const [ornekAcik, setOrnekAcik] = useState(baslangic?.ornekAcik ?? false);
   const ekle = (k: string) => { const t = k.includes("…") ? `${k.slice(0, k.indexOf("…")).trimEnd()} ` : `${k} `; setMetin((m) => (m && !/\s$/.test(m) ? `${m} ${t}` : m + t)); setCekmece(false); requestAnimationFrame(() => alan.current?.focus()); };
   const gonder = async (m: string) => { onCevap({ tur: "yaz", metin: m }); setSonuc("bekliyor"); setSonuc(await yazGeriBildirim(api, g, adimYonerge, m, kisi)); };
+  const sonSoru = soru >= sorular.length - 1;
+  const soruCevapla = (m: string) => {
+    const yeni = [...cevaplar.slice(0, soru), m];
+    setCevaplar(yeni);
+    if (!sonSoru) { setMetin(""); setOrnekAcik(false); setSoru(soru + 1); haptic("selection"); requestAnimationFrame(() => alan.current?.focus()); return; }
+    const tum = yazMetni(yeni); setMetin(tum); void gonder(tum);
+  };
   if (kilit) return <Sahne test="yaz-sonuc" kendi>
     <div class="kt-kart">
-      <h3>Senin metnin</h3><p class="kt-de orta" lang="de">{metin}</p>
+      <h3>Senin metnin</h3><p class="kt-de orta kt-yaz-metin" lang="de">{metin}</p>
       {sonuc === "bekliyor" && <p class="kt-not kt-bekle" data-test="yaz-bekliyor"><span class="ds-donen" aria-hidden="true" />Geri bildirim hazırlanıyor…</p>}
       {sonuc && sonuc !== "bekliyor" && (sonuc.geri
         ? <>{sonuc.geri.ozet && <p>{sonuc.geri.ozet}</p>}{sonuc.geri.duzeltmeler.map((d) => <p key={d.said} class="kt-not"><span lang="de">{d.better}</span> · {d.why_tr}</p>)}</>
         : <p class="kt-not" data-test="yaz-cevrimdisi">{cevrimici() ? "Geri bildirim şu an alınamadı; model cevapla karşılaştır." : "Çevrimdışısın: model cevapla karşılaştır; ayrıntılı geri bildirim çevrimiçi olunca."}</p>)}
     </div>
   </Sahne>;
+  if (soruKipi) {
+    const ornek = ornekler[soru] ?? "";
+    return <>
+      <Sahne>
+        <div class="kt-soru-serit" data-test="soru-serit" data-soru={soru} data-toplam={sorular.length} role="group" aria-label={`Soru ${soru + 1} / ${sorular.length}`}>
+          {sorular.map((_, i) => <Cip key={i} test="soru-cip" metin={i === soru ? `Soru ${i + 1}` : String(i + 1)} tur={i < soru ? "dogru" : i === soru ? "secili" : "notr"} />)}
+        </div>
+        <div class="kt-sohbet kt-sorular" data-test="sorular">
+          {soru > 0 && cevaplar[soru - 1] && <Balon test="onceki-cevap" kimin="ogrenci" kucuk hal="dogru" de={cevaplar[soru - 1]!} />}
+          <div class="kt-son" key={sorular[soru]}><Balon test="soru" hal="aktif" rol="karsi" de={sorular[soru]!} ek={<Dinle de={sorular[soru]!} etiket="Soruyu dinle" />} /></div>
+        </div>
+        {(!!g.kalip_de?.length || !!ornek) && <div class="kt-kaliplar kt-yaz-yardim" data-test="kalip-satiri">
+          {(g.kalip_de ?? []).slice(0, 4).map((k) => { const kul = kalipKullanildi(k, metin);
+            return <button type="button" key={k} lang="de" class={`kt-kalip${kul ? " kullanildi" : ""}`} data-test="kalip" data-kullanildi={kul ? "1" : "0"} aria-pressed={kul} onClick={() => ekle(k)}>{k}</button>; })}
+          {!!ornek && <Cip test="ornek-ac" simge="ampul" tur={ornekAcik ? "secili" : "notr"} metin={ornekAcik ? "Örneği gizle" : "Örnek cevap"} onClick={() => setOrnekAcik(!ornekAcik)} />}
+        </div>}
+        {ornekAcik && !!ornek && <div class="kt-kart kt-model" data-test="model"><div class="kt-satir"><p class="kt-not grow">Örnek cevap</p>
+          <button type="button" class="kt-ikon" data-test="model-dinle" aria-label="Örnek cevabı dinle" onClick={() => void speak(ornek, "de")}><Simge ad="hoparlor" boy={22} /></button></div>
+          <p lang="de" class="kt-de orta">{ornek}</p></div>}
+      </Sahne>
+      <Alt><KitapGirdi cok placeholder="Cevabını Almanca yaz…" deger={metin} onDeger={setMetin} alanRef={alan} submit={sonSoru ? "Gönder" : "Sıradaki soru"} onSubmit={soruCevapla} /></Alt>
+    </>;
+  }
   return <>
     <Sahne>
       {!!g.kalip_de?.length && <div class="kt-kart kt-kalip-kart" data-test="kalip-satiri">
