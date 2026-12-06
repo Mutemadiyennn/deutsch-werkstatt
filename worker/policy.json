@@ -18,5 +18,11 @@
     "gunluk_en_cok": 48,
     "ogrenci_payi_orani": 0.5,
     "gecme_ms": 12000
+  },
+  "sayac": {
+    "_not": "K-6a (Gemini verimlilik kuralları 2, 3, 8): sağlayıcı çağrıları görev türü başına günlük tek KV kaydında toplanır (istek, girdi, çıktı, düşünme). gunluk_istek: hesabın günlük istek sınırı (AI_GUNLUK_ISTEK ile değişir; kesin sayı sahibinin hesabındaki sınır sayfasında). Bu sınırın %80'inde (YEDEK_ESIGI, @dw/shared) partner görevleri hazır diyaloğa düşer. Günde yazma_tavani yazmadan sonra bellekte biriktirilir, seyrek_her çağrıda bir yazılır (ücretsiz KV: günde 1.000 yazma).",
+    "gunluk_istek": 250,
+    "yazma_tavani": 300,
+    "seyrek_her": 25
   }
 }

@@ -127,6 +127,52 @@ export const AiTasks = {
       summary_tr: z.string().max(500)
     }),
     tier: "default" as const
+  },
+  /**
+   * K-6a "Öğretmene sor": kitap dersinde öğrencinin takıldığı adım hakkında Türkçe sorusu. Öğrencinin adı ve kitap adı gitmez.
+   * En küçük model, düşünme en düşükte. Cevap en çok 60 sözcük (sunucu keser).
+   */
+  ogretmene_sor: {
+    input: z.object({
+      yonerge_tr: z.string().max(300),
+      cumle_de: z.string().max(300),
+      dogru: z.string().max(200),
+      ogrenci_cevap: z.string().max(200).optional(),
+      soru_tr: z.string().min(1).max(200)
+    }),
+    output: z.object({ cevap_tr: z.string().min(1).max(600), ornek_de: z.string().min(1).max(200), ornek_tr: z.string().min(1).max(200) }),
+    tier: "quick" as const
+  },
+  /**
+   * K-6a "Bir tane daha": kapalı bir maddeden (`bosluk` ya da `sec`) aynı biçimde BİR yeni madde. Sunucu çıktıyı şemayla ve
+   * `birTaneDahaDenetle` kurallarıyla doğrular; iki ret → `{ yok: true }` (istemci "bugünlük bu kadar" der).
+   * `output` uç sözleşmesidir; modele giden şema `model_output`'tur (düz nesne; `yok` modele sorulmaz).
+   */
+  bir_tane_daha: {
+    input: z.object({
+      madde: z.union([
+        z.object({ tur: z.literal("bosluk"), once: z.string().max(200).optional(), sonra: z.string().max(200).optional(), kabul: z.array(z.string().min(1).max(80)).min(1).max(6) }),
+        z.object({ tur: z.literal("sec"), soru_de: z.string().max(200).optional(), secenekler: z.array(z.string().min(1).max(80)).min(2).max(6), dogru: z.array(z.number().int().min(0)).min(1).max(6) })
+      ]),
+      kelimeler: z.array(z.string().min(1).max(60)).min(1).max(120),
+      yapi: z.string().min(1).max(80)
+    }),
+    output: z.union([
+      z.object({ tur: z.literal("bosluk"), once: z.string().max(200).optional(), sonra: z.string().max(200).optional(), kabul: z.array(z.string().min(1).max(80)).min(1).max(4), tr: z.string().min(1).max(300) }),
+      z.object({ tur: z.literal("sec"), soru_de: z.string().max(200).optional(), secenekler: z.array(z.string().min(1).max(80)).min(2).max(4), dogru: z.array(z.number().int().min(0).max(3)).length(1), tr: z.string().min(1).max(300) }),
+      z.object({ yok: z.literal(true) })
+    ]),
+    model_output: z.object({
+      tur: z.enum(["bosluk", "sec"]),
+      once: z.string().max(200).optional(),
+      sonra: z.string().max(200).optional(),
+      kabul: z.array(z.string().min(1).max(80)).max(4).optional(),
+      soru_de: z.string().max(200).optional(),
+      secenekler: z.array(z.string().min(1).max(80)).max(4).optional(),
+      dogru: z.array(z.number().int().min(0).max(3)).max(4).optional(),
+      tr: z.string().min(1).max(300)
+    }),
+    tier: "quick" as const
   }
 } as const;
 export type AiTaskName = keyof typeof AiTasks;
@@ -134,7 +180,15 @@ export type AiInput<T extends AiTaskName> = z.infer<(typeof AiTasks)[T]["input"]
 export type AiOutput<T extends AiTaskName> = z.infer<(typeof AiTasks)[T]["output"]>;
 
 export const AiRunRequest = z.object({ task: z.string(), vars: z.unknown(), idempotencyKey: z.string().max(80).optional() });
-export interface AiRunResponse<T extends AiTaskName = AiTaskName> { task: T; output: AiOutput<T>; model: string; ms: number }
+/**
+ * K-6a: `pay` sağlayıcının bugünkü istek payı (hesap geneli; `kalan` = sınır − istek). `yedek`: partner görevi (rol oyunu, gün sonu
+ * konuşması) günlük sınırın %80'ine ulaşıldığı ya da sağlayıcı 429 verdiği için çağrılmadı; `output` null, istemci hazır diyaloğa geçer.
+ */
+export interface YzPay { gun: string; istek: number; sinir: number; kalan: number }
+export interface AiRunResponse<T extends AiTaskName = AiTaskName> { task: T; output: AiOutput<T> | null; model: string; ms: number; pay?: YzPay; yedek?: true }
+/** K-6a: sağlayıcı payı bu oranı geçince partner görevleri hazır diyaloğa düşer (kural 8) */
+export const PARTNER_GOREVLERI: readonly AiTaskName[] = ["roleplay_turn", "gunsonu_konus"];
+export const YEDEK_ESIGI = 0.8;
 
 export interface PhotoResult { id: number; src: string; w: number; h: number; alt: string; credit: string; url: string }
 export interface UsageResponse { day: string; ai: { used: number; limit: number } }
