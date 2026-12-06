@@ -54,6 +54,8 @@ export function trAlanlari(gorev: AiTaskName, o: any): [string, string][] {
     gorev === "equiv_check" ? [["reason_tr", o?.reason_tr]]
     : gorev === "explain_tr" ? [["tr", o?.tr], ["note_tr", o?.note_tr], ...((o?.examples ?? []) as any[]).map((e, i) => [`examples.${i}.tr`, e?.tr] as [string, unknown])]
     : gorev === "say_it_de" ? [["note_tr", o?.note_tr]]
+    : gorev === "ogretmene_sor" ? [["cevap_tr", o?.cevap_tr], ["ornek_tr", o?.ornek_tr]]
+    : gorev === "bir_tane_daha" ? [["tr", o?.tr]]
     : gorev === "feedback_tr" ? [
         ...((o?.strengths_tr ?? []) as unknown[]).map((s, i) => [`strengths_tr.${i}`, s] as [string, unknown]),
         ...((o?.fixes ?? []) as any[]).map((f, i) => [`fixes.${i}.why_tr`, f?.why_tr] as [string, unknown]),
@@ -95,6 +97,8 @@ export function dilYedegi(gorev: AiTaskName, o: any, bozuk: string[]): unknown |
       examples: ((o.examples ?? []) as unknown[]).filter((_, i) => !b.has(`examples.${i}.tr`))
     };
   }
+  // K-6a: öğretmen cevabının ve yeni maddenin Türkçesi uydurulmaz; yedek yok (istemci yapay zekâsız yola, "bir tane daha" `yok`a düşer)
+  if (gorev === "ogretmene_sor" || gorev === "bir_tane_daha") return null;
   if (gorev === "say_it_de") { const { note_tr: _n, ...geri } = o; return b.has("note_tr") ? geri : o; }
   if (gorev === "feedback_tr") {
     const hedef = (o.goals ?? []) as { done: boolean }[], yapildi = hedef.filter((g) => g.done).length;

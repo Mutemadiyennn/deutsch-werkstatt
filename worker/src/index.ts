@@ -2,7 +2,7 @@
  * Deutsch Werkstatt API (Cloudflare Worker).
  *   GET  /v1/health   — kimlik gerekmez; yalnızca yapılandırma durumu (gizli değer döndürmez)
  *   GET  /v1/usage    — günlük yapay zekâ kullanımı
- *   POST /v1/ai/run   — { task, vars } → { task, output, model, ms }
+ *   POST /v1/ai/run   — { task, vars } → { task, output, model, ms, pay } (partner görevinde pay %80'i aştıysa ya da 429: output null, yedek: true)
  *   GET  /v1/ai/selftest — kimliksiz canlı öz-sınama (PM-087 A); yalnız geçti/kaldı + ms + model (ai/selftest.ts)
  *   POST /v1/ai/olcum — izinli hesap: equiv_check doğruluk ölçümü, parça başına ≤10 madde (ai/olcum.ts)
  *   GET  /v1/pixabay  — MEDYA aracı: yalnız RAF_ARAC_JETONU ile (pixabay.ts)
@@ -12,6 +12,7 @@ import { authenticate } from "./auth.ts";
 import { HttpError, corsHeaders, errorResponse, json } from "./http.ts";
 import { aiUsage, takeAi } from "./quota.ts";
 import { runTask } from "./ai/tasks.ts";
+import { partnerMi, payDurumu, yedekGerekir } from "./ai/sayac.ts";
 import { ozSinamaUc, OzSinamaDO } from "./ai/selftest.ts";
 import { olcumUc } from "./ai/olcum.ts";
 import { searchPhotos } from "./photos.ts";
@@ -59,10 +60,20 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       // İnceleme #41 P1-3: sağlayıcı kapalıysa kota sayacına hiç yazılmaz
       const prov = (env.AI_PROVIDER || "none").trim();
       if (!(prov === "gemini" || (prov === "workers-ai" && env.AI))) throw new HttpError("not_configured", "ai_disabled");
-      await takeAi(env, u.uid);
+      // K-6a kural 8: sağlayıcı payının %80'inde partner görevi çağrılmaz, hazır diyaloğa düşer (kullanıcı kotası da düşmez)
       const t0 = Date.now();
-      const r = await runTask(env, p.data.task, p.data.vars);
-      return json({ task: p.data.task, output: r.output, model: r.model, ms: Date.now() - t0 }, 200, cors);
+      const yedek = async () => json({ task: p.data.task, output: null, yedek: true, model: "", ms: Date.now() - t0, pay: payOzet(await payDurumu(env)) }, 200, cors);
+      if (partnerMi(p.data.task) && yedekGerekir(p.data.task, await payDurumu(env))) return await yedek();
+      await takeAi(env, u.uid);
+      let r: Awaited<ReturnType<typeof runTask>>;
+      try {
+        r = await runTask(env, p.data.task, p.data.vars, { sayac: true });
+      } catch (e) {
+        // 429: runTask yedek modelle bir kez daha denedi; yine 429 ise partner hazır diyaloğa düşer, diğer görevler hata döner
+        if (e instanceof HttpError && e.code === "quota_upstream" && partnerMi(p.data.task)) return await yedek();
+        throw e;
+      }
+      return json({ task: p.data.task, output: r.output, model: r.model, ms: Date.now() - t0, pay: payOzet(await payDurumu(env)) }, 200, cors);
     }
     return json({ error: { code: "invalid_request", message_tr: "Bulunamadı.", retryable: false } }, 404, cors);
   } catch (e) {
@@ -70,6 +81,9 @@ export async function handle(req: Request, env: Env): Promise<Response> {
     return errorResponse("internal", cors);
   }
 }
+
+/** Yanıt zarfındaki kalan pay (görev ayrıntısı istemciye gitmez) */
+const payOzet = (p: { gun: string; istek: number; sinir: number; kalan: number }) => ({ gun: p.gun, istek: p.istek, sinir: p.sinir, kalan: p.kalan });
 
 export { OzSinamaDO };
 export default { fetch: (req: Request, env: Env) => handle(req, env) };
