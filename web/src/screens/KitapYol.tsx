@@ -15,6 +15,9 @@ import { getMeta, setMeta } from "../data/db.ts";
 import { xpOku } from "../services/ilerleme.ts";
 import { seri } from "../core/gun.ts";
 import { kitapPaketi } from "../services/kitap.ts";
+import { rafDosya } from "../services/raf.ts";
+import { KitapHalkasi } from "../ui/kitap/sonlar.tsx";
+import { kitapYuzdesi } from "../core/kitapYol.ts";
 import { indirmeDinle, indirmeDurumlari, indirmeHali, kitapDizini, uniteDosyaDurumu, uniteIlerlemesi, uniteYuzdeleri, uniteyiIndir, type DizinSonuc, type IndirmeHali } from "../services/kitapYol.ts";
 import { anaEylem, bugunUnitesi, gunSatirlari, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
 import { kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
@@ -97,6 +100,7 @@ export function KitapHaritasi() {
       {d.raf && d.kaynak === "yok" && (cevrimdisiMi()
         ? <DurumSatiri tur="bilgi"><span data-test="harita-cevrimdisi">Çevrimdışısın. Ünite listesi ilk bağlantıda gelir.</span></DurumSatiri>
         : <div class="ky-hata" data-test="harita-hata"><DurumSatiri tur="bad">Ünite listesi alınamadı.</DurumSatiri><button type="button" class="btn" onClick={yenile}>Tekrar dene</button></div>)}
+      <div class="ky-kitap" data-test="kitap-yuzde"><KitapHalkasi yuzde={kitapYuzdesi(hat, yuzde)} boy={56} etiket="" /><b>{`Kitabın %${kitapYuzdesi(hat, yuzde)}'i sende`}</b></div>
       <p class="ky-ozet" data-test="harita-ozet">{hazirSayi ? `${liste.length} ${hat === "A1" ? "dersin" : "ünitenin"} ${hazirSayi} tanesi hazır.` : `${liste.length} ${hat === "A1" ? "ders" : "ünite"} var; ilki hazırlanıyor.`}</p>
       <ol class="ky-liste" data-test="unite-listesi">
         {liste.map((k) => {
@@ -119,12 +123,32 @@ function HaritaIskelet() {
   );
 }
 
+/** K-12 md. 3: kırpım kutusunu arka plan ölçüsüne çevirir (kırpım kartın enini doldurur, dikeyde kutunun üstünden başlar) */
+export function kapakStili(kutu: readonly [number, number, number, number], src: string): Record<string, string> {
+  const [x, y, w, h] = kutu;
+  return { backgroundImage: `url("${src}")`, backgroundSize: `${(100 / Math.max(0.05, w)).toFixed(2)}% auto`,
+    backgroundPosition: `${w < 1 ? ((100 * x) / (1 - w)).toFixed(2) : "0"}% ${h < 1 ? ((100 * y) / (1 - h)).toFixed(2) : "0"}%` };
+}
+/** Ünite kapağı: raftan sayfa görüntüsü; yüklenemezse (raf yok, çevrimdışı, dosya yok) renkli yer tutucu */
+function Kapak({ u }: { u: DizinUnite }) {
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => {
+    let canli = true;
+    if (u.kapak) void rafDosya(u.kapak.yol).then((x) => { if (canli) setSrc(x); }).catch(() => { /* yer tutucu kalır */ });
+    return () => { canli = false; };
+  }, [u.kapak?.yol]);
+  return <span class={`ky-kapak${src ? " dolu" : ""}`} data-test="kart-kapak" data-dolu={src ? "1" : "0"} aria-hidden="true"
+    style={src && u.kapak ? kapakStili(u.kapak.kutu, src) : undefined} />;
+}
+
 export function UniteKartiG({ k, simdi, yeniBitti, onYakinda }: { k: UniteKarti; simdi: boolean; yeniBitti: boolean; onYakinda: () => void }) {
   const u = k.satir;
   const baslik = u.baslik_de || `${birimAdi(u.seviye)} ${u.unite}`;
   const meta = u.paket && u.gunler ? `${u.gunler.length} gün, yaklaşık ${u.dakika ?? 0} dakika` : "Henüz hazırlanıyor";
   const ic = (
     <>
+      {u.paket ? <Kapak u={u} /> : <span class="ky-kapak yok" aria-hidden="true" />}
+      {k.durum === "bitti" && <span class="ky-rozet" aria-hidden="true"><Simge ad="kupa" boy={18} /></span>}
       <span class="ky-no" aria-hidden="true">{u.unite}</span>
       <span class="ky-govde">
         <span class="ky-birim">{`${birimAdi(u.seviye)} ${u.unite}`}</span>
@@ -132,11 +156,11 @@ export function UniteKartiG({ k, simdi, yeniBitti, onYakinda }: { k: UniteKarti;
         <span class="ky-meta">{meta}</span>
         {(k.durum === "suruyor" || k.durum === "iniyor") && <span class="ky-cubuk" aria-hidden="true"><i style={{ width: `${k.durum === "iniyor" ? Math.round((k.oran ?? 0) * 100) : k.yuzde}%` }} /></span>}
       </span>
-      <span class={`ky-durum ${k.durum}`} data-test="kart-durum">
+      <span class={`ky-durum ${k.durum}${((k.durum === "indir" || k.durum === "hazir") && !simdi) || k.durum === "bitti" ? " simge" : ""}`} data-test="kart-durum">
         <Simge ad={DURUM_SIMGE[k.durum]} boy={18} />
         <span>{k.durum === "suruyor" ? `%${k.yuzde}` : k.durum === "iniyor" ? `%${Math.round((k.oran ?? 0) * 100)}` : KART_DURUM_TR[k.durum]}</span>
       </span>
-      {simdi && kutlamaAcik() && <span class="ky-brezi" aria-hidden="true"><Brezi poz="isaretEden" boy={32} yon="sol" /></span>}
+      {simdi && kutlamaAcik() && <span class="ky-brezi" aria-hidden="true"><Brezi poz="isaretEden" boy={40} yon="sol" /></span>}
     </>
   );
   const etiket = `${birimAdi(u.seviye)} ${u.unite}: ${baslik}. ${k.durum === "suruyor" ? `Sürüyor, yüzde ${k.yuzde}` : KART_DURUM_TR[k.durum]}.`;
