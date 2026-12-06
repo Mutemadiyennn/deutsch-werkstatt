@@ -140,5 +140,5 @@ describe("içerik taraması: haritadaki her kelime kartın görünen biçimi (in
     }
     // incelemenin örnekleri gerçekten tarandı ve doğru biçimle görünüyor
     for (const k of ["möchten", "leidtun", "weh (tun)", "deutsch, Deutsch"]) expect(tumu.has(k), k).toBe(true);
-  });
+  }, 30_000);   // gerçek içerik taraması; yük altında 5 sn yetmiyor (K-12 ön uçuş: tek başına 7,2 sn)
 });
