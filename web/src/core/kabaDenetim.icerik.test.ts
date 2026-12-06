@@ -47,7 +47,7 @@ describe("kaba denetim gerçek içerikte doğru cevabı reddetmez (PM, #334 2. t
     if (red.length) console.log(red.slice(0, 40).join("\n"));
     expect(red, `${deneme} denemede yanlış red`).toEqual([]);
     console.log(`kaba denetim: ${m.length} madde, ${deneme} bir-dışarıda deneme, 0 yanlış red`);
-  });
+  }, 60_000);  // gerçek içerikle tam tarama: yük altında (denetim koşusu, iki çekirdek) 5 sn varsayılanı aşıyor
   it("dilbilimci Tablo A sıraları ve inceleme örnekleri 'yanlış' değil; kesin yanlışlar yakalanır", () => {
     const iyi: [string[], string][] = [
       [["Es gibt am Mittwoch Gemüse mit Käse."], "Gemüse mit Käse gibt es am Mittwoch."],
@@ -81,5 +81,5 @@ describe("kaba denetim gerçek içerikte doğru cevabı reddetmez (PM, #334 2. t
     // kesin olmayan durumlarda hüküm yok (nötr panel): ortaç/önek yeri, eksik ya da fazladan sözcük
     for (const [acc, c] of [[["Warum ist die Praxis geschlossen?"], "Warum ist geschlossen die Praxis?"], [["Ich habe am Montag Zeit."], "Ich habe Zeit."], [["Mir tut der Kopf weh."], "Mir tut der Kopf sehr weh."]] as [string[], string][])
       expect(kabaDenetim(acc, c, acc[0]!), c).toBeNull();
-  });
+  }, 60_000);
 });
