@@ -73,7 +73,7 @@ export function BolumSonu({ baslik, ust = "Bölüm bitti", o, test, cumleler, se
       </div>
       <div class="kk-bolum-govde">
         <p class="kk-ust">{ust}</p>
-        <h1 class="kk-baslik kucuk" lang="de">{baslik}</h1>
+        <h1 class="kk-kutlama-baslik kucuk" lang="de">{baslik}</h1>
         <div class="kk-ozet" data-test="bolum-ozet">
           <div><b data-test="oran">%{yuzde}</b><span>ilk denemede doğru</span></div>
           <div class="puan"><b data-test="puan" data-puan={o.puan}><Simge ad="puan" boy={20} />{puan}</b><span>puan</span></div>
@@ -161,7 +161,7 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
       </div>
       <div class="kk-govde">
         <p class="kk-ust">{unite ? `${birimAdi} ${unite} ` : ""}{kaldi ? "· test eşiğin altında" : "tamam"}</p>
-        <h1 class="kk-baslik" lang="de" data-test="unite-baslik">{baslik}</h1>
+        <h1 class="kk-kutlama-baslik" lang="de" data-test="unite-baslik">{baslik}</h1>
       </div>
       {kaldi && ozet?.test
         ? <p class="kk-hap notr" data-test="unite-esik"><span class={`kk-sandik ${evre}`} data-test="sandik" data-durum="kilitli"><Sandik durum="kilitli" boy={30} /></span>
