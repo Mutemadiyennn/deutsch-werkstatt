@@ -4,6 +4,7 @@
  * md. 1–2); altta, başparmak bölgesinde gövde (büyük Almanca metin, seçenekler, tek ana eylem) ve sonuç.
  */
 import { yonergeMetni } from "../../core/kitapYonerge.ts";
+import { bolumRozeti, gorunumSec, kitapTemasi } from "../../core/kitapGorunum.ts";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Adim } from "../../core/kitapTur.ts";
@@ -79,9 +80,11 @@ export function Dokum({ metin, acik: ilk = false }: { metin: string; acik?: bool
   </>;
 }
 
-export function AdimKabugu({ adim, seviye, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
+export function AdimKabugu({ adim, seviye, bolum, nefes = false, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
   adim: Adim; adimSira: number; adimToplam: number; geri: string;
-  /** paketin seviyesi: A1'de sayfa numarası gösterilmez (PDF sırası) */ seviye?: string;
+  /** paketin seviyesi: A1'de sayfa numarası gösterilmez (PDF sırası); kitap teması da buradan (K-8a) */ seviye?: string;
+  /** K-8a: adımın bölüm harfi (rozet) */ bolum?: string;
+  /** K-8a: tek tip akışta görsel nefes (aynı görünüm art arda 6'dan çok) */ nefes?: boolean;
   kirpimSrc: string | null;
   /** sayfa görüntüsü raftan geliyor */
   kirpimYukleniyor?: boolean;
@@ -92,6 +95,8 @@ export function AdimKabugu({ adim, seviye, adimSira, adimToplam, geri, kirpimSrc
   children: ComponentChildren; alt?: ComponentChildren;
 }) {
   const etiket = sayfaEtiketi(adim, seviye);
+  const gorunum = gorunumSec(adim);
+  const rozet = bolumRozeti(bolum);
   const dokum = adim.medya?.dokum_de && dokumAcilabilir(adim, !!alt) ? adim.medya.dokum_de : null;
   const kok = useRef<HTMLDivElement>(null);
   useKlavye(kok); useArkaPlan(kok);
@@ -103,14 +108,19 @@ export function AdimKabugu({ adim, seviye, adimSira, adimToplam, geri, kirpimSrc
     ? <Kirpim src={kirpimSrc} kutu={adim.kutu} sayfa={adim.sayfa} yukleniyor={kirpimYukleniyor} />
     : video ? medya : null;
   return (
-    <div class="ds kt" ref={kok} data-test="kitap-adim" data-tur={adim.govde.tur} data-adim={adim.id} data-sahne={sahne ? "1" : "0"} data-sonuc={alt ? "1" : "0"}>
+    <div class="ds kt" ref={kok} data-test="kitap-adim" data-tur={adim.govde.tur} data-adim={adim.id} data-sahne={sahne ? "1" : "0"} data-sonuc={alt ? "1" : "0"}
+      data-kitap={kitapTemasi(seviye)} data-gorunum={gorunum ?? "yok"}>
       <header class="kt-bas">
         <a class="kt-ikon" href={geri} aria-label="Kapat" data-test="kapat"><Simge ad="kapat" boy={24} /></a>
         <div class="kt-rauten"><Ilerleme toplam={adimToplam} sira={adimSira} /></div>
         {etiket ? <span class="kt-cip" data-test="sayfa-etiketi">{etiket}</span> : <span class="kt-cip ek">ek alıştırma</span>}
       </header>
       <section class="kt-ust">
-        <p class="kt-yonerge" data-test="yonerge">{yonergeMetni(adim)}</p>
+        {nefes && <p class="kt-nefes" data-test="nefes" role="status"><Simge ad="yildiz" boy={20} />{rozet ? `${rozet} bölümü: ` : ""}{adimSira} adım geride kaldı. Yeni sayfaya geçiyoruz.</p>}
+        <div class="kt-adim-bas">
+          {rozet && <span class="kt-rozet" data-test="bolum-rozeti" data-uzun={rozet.length > 1 ? "1" : undefined} aria-label={`Bölüm ${rozet}`}>{rozet}</span>}
+          <p class="kt-yonerge" data-test="yonerge">{yonergeMetni(adim)}</p>
+        </div>
         {adim.yonerge_de && <p class="kt-yonerge-de" lang="de">{adim.yonerge_de}</p>}
         {adim.uyarlama && <p class="kt-uyarlama" data-test="uyarlama">{adim.uyarlama.not_tr}</p>}
       </section>

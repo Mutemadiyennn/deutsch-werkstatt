@@ -17,6 +17,7 @@ import {
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
 import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
+import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
 import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
 import { BolumSonu, UniteSonu } from "../ui/kitap/sonlar.tsx";
@@ -113,6 +114,10 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const anahtar = kapsam.anahtar;
   const adimlar = kapsam.adimlar;
   const dizi = useMemo(() => ekranlar({ adimlar }), [adimlar]);
+  // K-8a: kitap kılığı — adım başına görünüm, tek tip akışta nefes noktaları, adımın bölüm harfi
+  const gorunumler = useMemo(() => adimlar.map((a) => gorunumSec(a)), [adimlar]);
+  const nefes = useMemo(() => nefesNoktalari(gorunumler), [gorunumler]);
+  const harfi = useMemo(() => new Map(paket.bolumler.flatMap((b) => b.adimlar.map((a) => [a.id, b.harf] as const))), [paket]);
   const gs = ornek ? null : gercekSeviye(seviye);
   const [konum, setKonum] = useState<Konum | null>(null);
   const [hukum, setHukum] = useState<Hukum | null>(null);
@@ -219,7 +224,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (h.dogru === true && h.cumle && !adim.medya?.ses) void speak(h.cumle, "de");
     setHukum(h);
   };
-  const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap };
+  const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
   const g = adim.govde;
   const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} />
     : g.tur === "bosluk" ? <BoslukGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} basamak={basamak} />
@@ -234,7 +239,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
   return (
-    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
+    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
       alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 : 0} ustUste={ustUste} onDevam={() => devam(hukum)}

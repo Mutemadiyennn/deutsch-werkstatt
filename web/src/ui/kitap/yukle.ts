@@ -6,13 +6,15 @@
 import type { Paket } from "../../core/kitapTur.ts";
 import { rafDosya } from "../../services/raf.ts";
 import { ORNEK_UNITE } from "./ornekUnite.ts";
+import { ORNEK_KILIK_A1, ORNEK_KILIK_A2 } from "./ornekKilik.ts";
 
 export const ORNEK = "ornek";
 export type Yukleme = { durum: "hazir"; paket: Paket; ornek: boolean } | { durum: "yok"; ileti: string };
 
 /** Sahte ünite (seviye `ornek`); başka seviye bu kapıdan gelmez */
-export async function paketYukle(seviye: string, _unite: number): Promise<Yukleme> {
-  if (seviye === ORNEK) return { durum: "hazir", paket: ORNEK_UNITE, ornek: true };
+export async function paketYukle(seviye: string, unite: number): Promise<Yukleme> {
+  // K-8a: 2 ve 3 kitap kılığının sahte üniteleri (A1 ve A2 teması); öbürü K-4'ün sahte ünitesi
+  if (seviye === ORNEK) return { durum: "hazir", paket: unite === 2 ? ORNEK_KILIK_A1 : unite === 3 ? ORNEK_KILIK_A2 : ORNEK_UNITE, ornek: true };
   return { durum: "yok", ileti: "Bu ünite bu kapıdan açılmaz." };
 }
 /** Raftaki dosyanın yerel adresi; sahte ünitede hiçbir zaman (null → çağıran yedeği gösterir) */
