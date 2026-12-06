@@ -1,0 +1,12 @@
+# Denetim sırasına (ci-v2.yml) bilerek girmeyen tests/e2e dosyaları (K-21 md. 6). Biçim: <dosya> <tek satır gerekçe>
+# scripts/kapi_adimlar.py, sırada olmayan ve burada da olmayan .py dosyası görürse uyarı verir (kapı özeti "Sıra dışı test uyarısı").
+# Bir dosya sıraya girince bu listeden çıkarılır (ikisinde birden olursa da uyarı).
+common.py yardımcı modül (başka testlerin ortak işlevleri), kendi başına test değil
+v2_kitap_ortak.py yardımcı modül (kitap testlerinin ortak işlevleri), kendi başına test değil
+compare_v1_v2.py araç: v1 sitesini ayrıca ister (app/tests/srv.sh), yan yana görüntü üretir; geçti/kaldı vermez
+perf.py ölçüm: makine gerçek iPhone değil, değerler göreli; geçti/kaldı vermez, gerçek cihaz kontrol listesinden gelir
+ogrenci_akis.py araç: öğrenci benzetimi raporu ("öğretilmeden istenen" sayımı), içerik denetiminde elle koşulur
+v2_kitap_tabaka.py araç: tasarım kapısı tabakası (birleşik görüntü üretir), geçti/kaldı vermez
+v2_kitap_gercek.py gerçek kitap paketi ister (gizli raf ve parola); denetim ortamında raf yok
+v2_kitap_yol_gercek.py gerçek kitap paketi ister (gizli raf ve parola); denetim ortamında raf yok
+v2_yarim_ses.py geçici: bugün kırmızı (6 Ara, Chromium'da da `[data-test=adim]` 30 sn zaman aşımı); düzeltilince sıraya girer, düzeltme işi açılmalı
