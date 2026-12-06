@@ -15,6 +15,7 @@ import { MedyaCubugu, SonucPaneli } from "./AdimKabugu.tsx";
 import { AnaDugme, BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde, KitapGirdi } from "./govdeler.tsx";
 import { BolumSonu, UniteSonu } from "./sonlar.tsx";
 import { ORNEK_UNITE } from "./ornekUnite.ts";
+import { KitKatalogu } from "./kit/katalog.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
 type BolumT = (p: { id: string; baslik: string; children: ComponentChildren }) => preact.JSX.Element;
@@ -61,6 +62,7 @@ const BASAMAK_ADIMI: Adim = { id: "ek-01-K-01", kaynak: "ek", evre: "alistir", k
     { no: "c", once: "Sie", sonra: "aus Ankara.", kabul: ["kommt"] }, { no: "d", once: "Ich", sonra: "einen Tee.", kabul: ["trinke"] }] } };
 function KitapParcalari({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) {
   return <>
+    <KitKatalogu Ornek={Ornek} Bolum={Bolum} />
     <Bolum id="kitap-parca" baslik="Kitap dersi: kırpım, medya, sonuç">
       <Ornek id="kitap-kirpim" ad="Kırpım (dokununca sayfanın tamamı)" genis><Kirpim src={null} kutu={[0.06, 0.1, 0.88, 0.22]} sayfa={8} /></Ornek>
       <Ornek id="kitap-medya-ses" ad="Medya çubuğu: ses, yavaş/normal" genis><MedyaCubugu medya={{ ses: "a2/ses/ornek.mp3" }} src={{ ses: null, video: null, altyazi: null }} tts="Die Rechnung, bitte." /></Ornek>

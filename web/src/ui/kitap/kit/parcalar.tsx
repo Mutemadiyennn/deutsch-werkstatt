@@ -1,0 +1,105 @@
+/**
+ * Hedef kiti, temel parçalar (K-13 md. 1; HEDEF "Değişmez parçalar"). Saf sunum: iç durum yalnız açılır yönergede; olay çağırana
+ * bildirilir. Stil yalnız `kit.css`'te ve yalnız belirteçlerle. Bundan sonraki ekranlar bu parçaları kullanır, kendi stilini yazmaz.
+ */
+import type { ComponentChildren } from "preact";
+import { useState } from "preact/hooks";
+import { Simge, type SimgeAd } from "../../tasarim/simge.tsx";
+import { dugmeBoyut } from "./almancaBoyut.ts";
+import "./kit.css";
+
+/* ---------- Üst sıra: kapat · çentikli ilerleme · seri rozeti ---------- */
+export type UstSiraP = {
+  /** 0..1 */
+  ilerleme: number;
+  /** bölüm sınırları, 0..1 (Raute çentiği; geçilen altın) */
+  centikler?: number[];
+  seri: number;
+  /** seri bu adımda arttı: rozet dolu turuncu */
+  seriArtti?: boolean;
+  /** son cevap doğru: çubuk yeşil ve parlak */
+  dogru?: boolean;
+  onKapat: () => void;
+  /** ekran okuyucu için "26 adımın 10'u" */
+  etiket?: string;
+};
+export function UstSira({ ilerleme, centikler = [], seri, seriArtti = false, dogru = false, onKapat, etiket }: UstSiraP) {
+  const yuzde = Math.round(Math.max(0, Math.min(1, ilerleme)) * 100);
+  return (
+    <div class="kit kit-ust" data-test="kit-ust">
+      <button type="button" class="kit-kapat" aria-label="Dersi kapat" data-test="kapat" onClick={onKapat}><Simge ad="kapat" boy={20} /></button>
+      <div class="kit-cubuk" role="progressbar" aria-label={etiket ?? "Bölüm ilerlemesi"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={yuzde}>
+        <div class={`kit-cubuk-dolu${dogru ? " dogru" : ""}`} style={{ width: `${yuzde}%` }} />
+        {centikler.map((c) => <i key={c} class={`kit-centik${c * 100 <= yuzde ? " gecildi" : ""}`} style={{ left: `calc(${c * 100}% - 7px)` }} aria-hidden="true" />)}
+      </div>
+      <SeriRozeti seri={seri} artti={seriArtti} />
+    </div>
+  );
+}
+export function SeriRozeti({ seri, artti = false }: { seri: number; artti?: boolean }) {
+  return <span class={`kit-seri${artti ? " artti" : ""}`} data-test="seri" role="img" aria-label={`Seri ${seri}`}>
+    <Simge ad="alev" boy={16} /><span aria-hidden="true">{seri}</span></span>;
+}
+
+/* ---------- Yönerge: bölüm rozeti + tek satır; Almancası başlığa dokununca, uyarlama bilgi simgesinin arkasında ---------- */
+export function Yonerge({ harf, baslik, de, uyarlama }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null }) {
+  const [acik, setAcik] = useState<null | "de" | "not">(null);
+  const degis = (k: "de" | "not") => setAcik((a) => (a === k ? null : k));
+  return (
+    <div class="kit kit-yonerge" data-test="kit-yonerge">
+      <div class="kit-yonerge-sira">
+        {harf && <span class="kit-bolum" aria-label={`Bölüm ${harf}`}>{harf}</span>}
+        {de ? <button type="button" class="kit-baslik dugme" aria-expanded={acik === "de"} data-test="yonerge-baslik" onClick={() => degis("de")}><h1>{baslik}</h1></button>
+          : <h1 class="kit-baslik">{baslik}</h1>}
+        {uyarlama && <button type="button" class="kit-bilgi" aria-label="Kitaptan farkı" aria-expanded={acik === "not"} data-test="uyarlama-ac" onClick={() => degis("not")}><Simge ad="soru" boy={20} /></button>}
+      </div>
+      {acik === "de" && de && <p class="kit-yonerge-ek" lang="de" data-test="yonerge-de">{de}</p>}
+      {acik === "not" && uyarlama && <p class="kit-yonerge-ek" data-test="uyarlama">{uyarlama}</p>}
+    </div>
+  );
+}
+
+/* ---------- Ana eylem ve ikincil düğme ---------- */
+export type EylemTur = "eylem" | "dogru" | "yanlis";
+/** Tam genişlik 60 px, köşe 20, altında 5 px koyu kenar. Boşken soluk ve aynı yazıyla. Yazı tek satır (17 → 15 px). */
+export function AnaEylem({ metin = "Kontrol et", hazir = true, tur = "eylem", onClick, test = "kontrol", genislik = 350 }: {
+  metin?: string; hazir?: boolean; tur?: EylemTur; onClick: () => void; test?: string; genislik?: number;
+}) {
+  return <button type="button" class={`kit kit-ana ${tur}${hazir ? "" : " bos"}`} data-test={test} data-hazir={hazir ? "1" : "0"} aria-disabled={!hazir || undefined}
+    style={{ fontSize: `${dugmeBoyut(metin, genislik - 40)}px` }} onClick={() => { if (hazir) onClick(); }}>{metin}</button>;
+}
+export function IkincilDugme({ metin, simge, onClick, basili, test, kucuk = false }: {
+  metin: string; simge?: SimgeAd; onClick: () => void; basili?: boolean; test?: string; kucuk?: boolean;
+}) {
+  return <button type="button" class={`kit kit-ikincil${kucuk ? " kucuk" : ""}`} aria-pressed={basili} data-test={test} onClick={onClick}>
+    {simge && <Simge ad={simge} boy={kucuk ? 16 : 20} />}<span>{metin}</span></button>;
+}
+
+/* ---------- Çip, karo, yuva (kabartmalı) ---------- */
+export type CipTur = "notr" | "dogru" | "secili" | "soluk";
+export function Cip({ metin, tur = "notr", simge, onClick, de = false, test }: { metin: string; tur?: CipTur; simge?: SimgeAd; onClick?: () => void; de?: boolean; test?: string }) {
+  const ic = <>{(simge ?? (tur === "dogru" ? "tik" : undefined)) && <Simge ad={(simge ?? "tik") as SimgeAd} boy={14} />}<span lang={de ? "de" : undefined}>{metin}</span></>;
+  return onClick
+    ? <button type="button" class={`kit kit-cip ${tur}`} data-test={test} aria-pressed={tur === "secili"} onClick={onClick}>{ic}</button>
+    : <span class={`kit kit-cip ${tur}`} data-test={test}>{ic}</span>;
+}
+export type KaroDurum = "normal" | "secili" | "soluk" | "yerlesti";
+/** Harf ya da kelime karosu. `soluk`: seçilip yerine kesik çizgili boşluk kalmış (dokunulmaz). `egim` derece (oyun tahtası). */
+export function Karo({ metin, durum = "normal", egim = 0, onClick, test, buyuk = false }: { metin: string; durum?: KaroDurum; egim?: number; onClick?: () => void; test?: string; buyuk?: boolean }) {
+  const pasif = durum === "soluk";
+  return <button type="button" class={`kit kit-karo ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-pressed={durum === "secili"} aria-disabled={pasif || undefined}
+    style={egim ? { transform: `rotate(${egim}deg)` } : undefined} onClick={() => { if (!pasif) onClick?.(); }}>{pasif ? <span class="kit-gizli">{metin}</span> : metin}</button>;
+}
+export type YuvaDurum = "bos" | "aktif" | "dolu" | "dogru" | "yanlis";
+export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buyuk = false }: { metin?: string | null; durum?: YuvaDurum; onClick?: () => void; test?: string; buyuk?: boolean }) {
+  return <button type="button" class={`kit kit-yuva ${durum}${buyuk ? " buyuk" : ""}`} lang="de" data-test={test} aria-label={metin ? undefined : "Boş yer"} onClick={() => onClick?.()}>{metin ?? ""}</button>;
+}
+
+/* ---------- Puan hapı ve sayı kutusu ---------- */
+export function PuanHapi({ puan, buyuk = false, isaret = true }: { puan: number; buyuk?: boolean; isaret?: boolean }) {
+  return <span class={`kit kit-puan${buyuk ? " buyuk" : ""}`} data-test="puan"><i class="kit-raute" aria-hidden="true" />{isaret && puan > 0 ? "+" : ""}{puan} puan</span>;
+}
+export type SayiRenk = "wiese" | "himmel" | "kehribar" | "altin";
+export function SayiKutusu({ deger, etiket, renk = "himmel", children }: { deger: string | number; etiket: string; renk?: SayiRenk; children?: ComponentChildren }) {
+  return <div class={`kit kit-sayi ${renk}`} data-test="sayi-kutusu"><b>{deger}</b><span>{etiket}</span>{children}</div>;
+}

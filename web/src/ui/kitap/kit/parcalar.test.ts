@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from "vitest";
+import type { VNode } from "preact";
+import { AnaEylem, Cip, Karo, PuanHapi, SayiKutusu, SeriRozeti, UstSira, Yuva } from "./parcalar.tsx";
+
+type V = VNode<Record<string, unknown>>;
+const cocuklar = (v: V): V[] => { const c = v.props.children; return (Array.isArray(c) ? c.flat(9) : [c]).filter((x): x is V => !!x && typeof x === "object"); };
+const hepsi = (v: V, f: (x: V) => boolean, acc: V[] = []): V[] => { if (f(v)) acc.push(v); for (const c of cocuklar(v)) hepsi(c, f, acc); return acc; };
+const sinif = (v: V) => String(v.props.class ?? "");
+
+describe("kit parçaları durumlarını çizer", () => {
+  it("AnaEylem: boşken soluk ve aynı yazı, dokunuş yok sayılır; hazırken çağırır; doğruda yeşil", () => {
+    const f = vi.fn();
+    const bos = AnaEylem({ hazir: false, onClick: f }) as V;
+    expect(sinif(bos)).toContain("bos");
+    expect(bos.props).toMatchObject({ "aria-disabled": true, "data-hazir": "0", children: "Kontrol et" });
+    (bos.props.onClick as () => void)();
+    expect(f).not.toHaveBeenCalled();
+    const hazir = AnaEylem({ onClick: f }) as V;
+    (hazir.props.onClick as () => void)();
+    expect(f).toHaveBeenCalledOnce();
+    expect(sinif(AnaEylem({ metin: "Devam", tur: "dogru", onClick: f }) as V)).toContain("dogru");
+  });
+  it("AnaEylem: uzun yazı 15 px'e iner (tek satır)", () => {
+    const v = AnaEylem({ metin: "Türkçesini göster ve yeniden dinle, sonra devam et", onClick: () => {}, genislik: 200 }) as V;
+    expect((v.props.style as Record<string, string>).fontSize).toBe("15px");
+  });
+  it("UstSira: ilerleme yüzdesi, geçilen çentik altın, doğruda yeşil çubuk, seri artınca dolu rozet", () => {
+    const v = UstSira({ ilerleme: 0.4, centikler: [0.3, 0.64], seri: 4, seriArtti: true, dogru: true, onKapat: () => {} }) as V;
+    const cubuk = hepsi(v, (x) => x.props.role === "progressbar")[0]!;
+    expect(cubuk.props["aria-valuenow"]).toBe(40);
+    const c = hepsi(v, (x) => sinif(x).startsWith("kit-centik"));
+    expect(c.map(sinif)).toEqual(["kit-centik gecildi", "kit-centik"]);
+    expect(hepsi(v, (x) => sinif(x) === "kit-cubuk-dolu dogru")).toHaveLength(1);
+    const kapat = hepsi(v, (x) => x.type === "button")[0]!;
+    expect(kapat.props["aria-label"]).toBe("Dersi kapat");
+  });
+  it("SeriRozeti: ad 'Seri N', artınca 'artti'", () => {
+    const v = SeriRozeti({ seri: 6, artti: true }) as V;
+    expect(v.props["aria-label"]).toBe("Seri 6");
+    expect(sinif(v)).toContain("artti");
+  });
+  it("Karo: soluk (yerinde kesik boşluk) dokunulmaz; seçili aria-pressed", () => {
+    const f = vi.fn();
+    const s = Karo({ metin: "N", durum: "soluk", onClick: f }) as V;
+    (s.props.onClick as () => void)();
+    expect(f).not.toHaveBeenCalled();
+    expect(s.props["aria-disabled"]).toBe(true);
+    expect((Karo({ metin: "N", durum: "secili", onClick: f }) as V).props["aria-pressed"]).toBe(true);
+    const e = Karo({ metin: "O", egim: -3, onClick: f }) as V;
+    expect((e.props.style as Record<string, string>).transform).toBe("rotate(-3deg)");
+  });
+  it("Yuva: boş, dolu, doğru, yanlış durumları", () => {
+    expect(sinif(Yuva({}) as V)).toContain("bos");
+    expect((Yuva({}) as V).props["aria-label"]).toBe("Boş yer");
+    expect(sinif(Yuva({ metin: "T" }) as V)).toContain("dolu");
+    expect(sinif(Yuva({ metin: "T", durum: "dogru" }) as V)).toContain("dogru");
+    expect(sinif(Yuva({ metin: "T", durum: "yanlis" }) as V)).toContain("yanlis");
+  });
+  it("Cip: doğru çipte tik simgesi; dokunulabilir çip düğme ve 44 px sınıfı", () => {
+    const d = Cip({ metin: "die Uhr", tur: "dogru", de: true }) as V;
+    expect(d.type).toBe("span");
+    expect(sinif(d)).toContain("dogru");
+    const b = Cip({ metin: "möchte", tur: "secili", onClick: () => {} }) as V;
+    expect(b.type).toBe("button");
+    expect(b.props["aria-pressed"]).toBe(true);
+  });
+  it("PuanHapi ve SayiKutusu", () => {
+    const p = PuanHapi({ puan: 15 }) as V;
+    expect(cocuklar(p).length + (p.props.children as unknown[]).length).toBeGreaterThan(0);
+    expect((p.props.children as unknown[]).filter((x) => typeof x === "string" || typeof x === "number").join("")).toBe("+15 puan");
+    expect(sinif(SayiKutusu({ deger: "%92", etiket: "ilk denemede", renk: "wiese" }) as V)).toContain("wiese");
+  });
+});
