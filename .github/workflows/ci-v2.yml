@@ -246,6 +246,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_baglam.py --out /tmp/shots/kitap-baglam --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: bitişik boşluk (kutu yapışacağı sözcüğe boşluksuz, bölünmez), üç genişlik, açık + koyu"
         run: cd tests/e2e && python v2_kitap_bitisik.py --out /tmp/shots/kitap-bitisik --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi: \"Ders:\" kartı sayfa sayfa (örnek ve kural sayfası, vurgular), açık + koyu"
+        run: cd tests/e2e && python v2_kitap_ders.py --out /tmp/shots/kitap-ders --browser "${E2E_BROWSER:-webkit}"
       - name: Görsel regresyon (açık + koyu)
         run: cd tests/e2e && python visual.py --out /tmp/visual --baseline "visual-baseline/${{ matrix.device }}"
       - uses: actions/upload-artifact@v4
