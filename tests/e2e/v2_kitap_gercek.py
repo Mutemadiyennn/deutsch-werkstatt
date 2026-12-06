@@ -121,7 +121,9 @@ def cevapla(pg, tur, c, basamak):
     if tur == "tekrarla": bas(pg, "[data-test=soyledim]"); return
     if tur == "yaz": pg.fill("[data-test=yaz-alan]", "Ich hätte gern einen Tee. Was kostet der Kuchen?"); bas(pg, "[data-test=kontrol]"); return
     if tur == "konus":
-        bas(pg, "[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
+        pg.wait_for_selector("[data-test=mikrofon] button, [data-test=kayit-yok]", timeout=10000)
+        if pg.locator("[data-test=kayit-yok]").count() == 0:
+            bas(pg, "[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
         bas(pg, "[data-test=kontrol]"); return
     if tur == "partner":
         bas(pg, "[data-test=kontrol]")  # Başla

@@ -30,7 +30,10 @@ def cevapla_basit(pg, tur, c, basamak):
     if tur == "tekrarla": pg.click("[data-test=soyledim]"); return
     if tur == "yaz": pg.fill("[data-test=yaz-alan]", "Ich hätte gern einen Tee. Was kostet der Kuchen?"); pg.click("[data-test=kontrol]"); return
     if tur == "konus":
-        pg.click("[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
+        # kayıt alınamayan ortamda gövde baştan "kayıt yok" hâlinde açılır: mikrofon düğmesi yoktur
+        pg.wait_for_selector("[data-test=mikrofon] button, [data-test=kayit-yok]", timeout=10000)
+        if pg.locator("[data-test=kayit-yok]").count() == 0:
+            pg.click("[data-test=mikrofon] button"); pg.wait_for_selector("[data-test=kayit-yok], [data-test=kaydi-dinle]", timeout=5000)
         pg.click("[data-test=kontrol]"); return
     if tur == "partner":
         pg.click("[data-test=kontrol]")

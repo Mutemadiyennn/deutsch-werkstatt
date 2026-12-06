@@ -365,7 +365,8 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
       rec.current = r; r.start(); setDurum("dinliyor"); haptic("selection");
     } catch { setDurum("yok"); }
   };
-  const modelGorunur = !!g.model_de && (!!kayit || durum === "yok" || durum === "hazir" || kilit);
+  // kayıt alınamıyorsa da örnek cevap öğrenci "Tamam" deyince açılır: önce kendisi söyler; ekran o hâlde de kaydırmasız kalır (393×852)
+  const modelGorunur = !!g.model_de && (!!kayit || durum === "hazir" || kilit);
   const mekan = mekanBul(adimYonerge, g.model_de, ...(g.sorular_de ?? []));
   return <>
     <Sahne>
