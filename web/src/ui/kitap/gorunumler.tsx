@@ -7,7 +7,7 @@
  * - metin: kâğıt kartında akan metin; o anki yer metnin içinde işaretli.
  * Yalnız Almanca `lang="de"`; ham renk yok (kitap.css).
  */
-import type { ComponentChildren } from "preact";
+import { createContext, type ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { kartMaddeleri } from "../../core/kitapGorunum.ts";
@@ -115,8 +115,8 @@ export function BilgiKarti({ metin, dinle }: { metin?: string; dinle: (de: strin
       <div class="kt-bilgi-bas"><Brezi poz="isaretEden" boy={44} /><p class="kt-bilgi-baslik">Kural</p></div>
       {ornek.map((a) => <div key={a} class="kt-satir kt-bilgi-ornek"><p class="kt-de grow" lang="de">{a}</p>{dinle(a)}</div>)}
       {madde.length > 0 && <ul class="kt-bilgi-maddeler">{madde.map((m) => <li key={m}>{m}</li>)}</ul>}
-      {ornek.length > 0 && <div class="kt-bilgi-anlatici"><Brezi poz="cesaretVeren" boy={72} /><p class="kt-bilgi-soz">Örnekleri dinle, sonra sesli söyle.</p></div>}
     </div>
+    <Dolgu soz={ornek.length > 0 ? "Örnekleri dinle, sonra sesli söyle." : "Kuralı bir örnekle sesli söyle."} poz="cesaretVeren" />
   </div>;
 }
 
@@ -128,5 +128,41 @@ export function BilgiMetni({ metin, dinle }: { metin?: string; dinle: (de: strin
       {ornek.map((a) => <div key={a} class="kt-satir"><p class="kt-de grow" lang="de">{a}</p>{dinle(a)}</div>)}
       {alintisiz(metin) && <p class="kt-kagit-metin">{alintisiz(metin)}</p>}
     </div>
+    <Dolgu soz="Okuduğunu kendi sözlerinle bir cümleyle söyle." poz="bekleyen" />
   </div>;
+}
+
+/**
+ * K-8a düzeltme md. 2: kart ve kâğıt içeriği kadar uzar (içinde boş bant kalmaz); kısa metinde altta kalan yer Brezi ve
+ * kısa sözüyle dolar. Yer yoksa dolgu kendiliğinden küçülür ve gizlenir (min-height 0, taşan kesilir).
+ */
+export function Dolgu({ soz, poz }: { soz: string; poz: "cesaretVeren" | "bekleyen" }) {
+  return <div class="kt-g-dolgu" data-test="dolgu" aria-hidden="true"><div class="kt-bilgi-anlatici"><Brezi poz={poz} boy={88} /><p class="kt-bilgi-soz">{soz}</p></div></div>;
+}
+
+/** K-8a düzeltme md. 1: ekranın verdiği kitap görünümü (gövdenin `Sahne`si okur; katalogda yok) */
+export const CerceveGorunum = createContext<Gorunum | null>(null);
+
+/**
+ * Kendi düzeni olmayan gövdenin (konuş, yaz, eşle, sırala, dikte, işaretle, tek maddeli boşluk, partner görev kartı…) sahnesi
+ * kitabın biçimiyle: sohbet balonlu sahne ve öğrencinin boş balonu; liste madde kartı; metin kâğıt; kart kural kartı; tablo
+ * ızgara hücresi. Kumanda (`Alt`) çerçevenin dışında kalır; yeri değişmez.
+ */
+export function GorunumCercevesi({ gorunum, children }: { gorunum: Exclude<Gorunum, "resimli">; children: ComponentChildren }) {
+  if (gorunum === "sohbet") return <div class="kt-cerceve kt-cerceve-sohbet" data-test="gorunum-sohbet">
+    <div class="kt-cerceve-ic">{children}</div>
+    <div class="kt-g-balon ogrenci" data-test="sira-balon">
+      <div class="kt-g-balon-kol"><p class="kt-g-ad">Sen</p><div class="kt-g-balon-ic kt-g-balon-bos">Senin sıran</div></div>
+      <span class="kt-g-yuz" aria-hidden="true"><span class="kt-g-yuz-bos"><Simge ad="mik" boy={18} /></span></span>
+    </div>
+  </div>;
+  // kırpımsız ekranda kalan yer Brezi ve kısa sözüyle dolar (düzeltme md. 2; kırpım varsa dolgu gizli)
+  if (gorunum === "kart") return <><div class="kt-cerceve kt-bilgi-kart" data-test="gorunum-kart">
+    <div class="kt-bilgi-bas"><Brezi poz="isaretEden" boy={40} /><p class="kt-bilgi-baslik">Kart</p></div>{children}
+  </div><Dolgu soz="Kartı oku; her eşi sesli söyle." poz="cesaretVeren" /></>;
+  if (gorunum === "metin") return <><div class="kt-cerceve kt-kagit" data-test="gorunum-metin">{children}</div><Dolgu soz="Önce dinle ya da oku; sonra yap." poz="bekleyen" /></>;
+  if (gorunum === "liste") return <><div class="kt-cerceve kt-g-madde simdi" data-test="gorunum-liste">
+    <span class="kt-g-no" aria-hidden="true"><Simge ad="liste" boy={16} /></span><div class="kt-g-madde-ic">{children}</div>
+  </div><Dolgu soz="Kitaptaki sırayla, madde madde." poz="bekleyen" /></>;
+  return <><div class="kt-cerceve kt-cerceve-tablo" data-test="gorunum-tablo" role="group" aria-label="Tablo">{children}</div><Dolgu soz="Tabloyu satır satır doldur." poz="bekleyen" /></>;
 }

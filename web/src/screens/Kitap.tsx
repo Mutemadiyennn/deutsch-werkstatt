@@ -20,6 +20,7 @@ import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../s
 import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
 import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
+import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
 import { BolumSonu, UniteSonu } from "../ui/kitap/sonlar.tsx";
 import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
@@ -237,6 +238,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} />
     : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} />
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
+  // K-8a düzeltme md. 1: kendi düzeni olmayan gövdenin sahnesi kitabın biçimiyle çerçevelenir
+  const cerceveli = <CerceveGorunum.Provider value={ortak.gorunum}>{govde}</CerceveGorunum.Provider>;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
   return (
     <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
@@ -246,7 +249,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
         onNeden={() => nedenSor(api, hukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
         sesli={hukum.cumle ? () => void speak(hukum.cumle!, "de") : undefined} /> : undefined}>
       {E2E && <span hidden data-test="e2e-cevap" data-basamak={basamak} data-cevap={JSON.stringify(dogruCevap(adim, e.oge))} />}
-      {govde}
+      {cerceveli}
     </AdimKabugu>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Adim, Paket } from "./kitapTur.ts";
-import { bolumRozeti, enUzunSeri, gorunumSec, kartMaddeleri, kitapTemasi, nefesNoktalari } from "./kitapGorunum.ts";
+import { bolumRozeti, cizilenGorunum, enUzunSeri, girdiBaglami, girdiKapali, gorunumSec, kartMaddeleri, kitapTemasi, nefesNoktalari } from "./kitapGorunum.ts";
 import { ORNEK_UNITE } from "../ui/kitap/ornekUnite.ts";
 
 describe("K-8a md. 1: görünüm seçimi", () => {
@@ -72,5 +72,34 @@ describe("K-8a: kılık sahte ünitesi", () => {
       expect(p.bolumler[0]!.adimlar.map((a) => gorunumSec(a)).sort()).toEqual(["kart", "liste", "metin", "resimli", "sohbet", "tablo"]);
     }
     expect(kitapTemasi(ORNEK_KILIK_A1.seviye)).toBe("a1");
+  });
+});
+
+describe("K-8a md. 5: girdi adımında Türkçe kapalı", () => {
+  const a = (kulvar: string, evre: string, medya: boolean, metin_tr = "Lara kendini tanıtıyor: adı Lara.") =>
+    ({ kulvar, evre, medya: medya ? { ses: "x.mp3" } : undefined, govde: { tur: "bilgi", metin_tr } });
+  it("dinleme ve okuma adımı kapalı; ders yönlendirmesi ve dil adımı açık", () => {
+    expect(girdiKapali(a("girdi", "girdi", true))).toBe(true);
+    expect(girdiKapali(a("girdi", "kesfet", false))).toBe(true);
+    expect(girdiKapali(a("girdi", "giris", true))).toBe(true);
+    expect(girdiKapali(a("girdi", "giris", false))).toBe(false);
+    expect(girdiKapali(a("dil", "kesfet", true))).toBe(false);
+    expect(girdiKapali(a("girdi", "girdi", true, " "))).toBe(false);
+    expect(girdiKapali({ kulvar: "girdi", evre: "girdi", govde: { tur: "sec" } })).toBe(false);
+  });
+  it("bağlam satırı yalnız kısa baş; alıntı ya da uzun cümle vermez", () => {
+    expect(girdiBaglami("Lara kendini tanıtıyor: adı Lara Nowak.")).toBe("Lara kendini tanıtıyor");
+    expect(girdiBaglami("Walter önce istemiyor („Nein.“), Lara ısrar ediyor.")).toBeNull();
+    expect(girdiBaglami("Son olarak hep birlikte bir fotoğraf.")).toBeNull();
+    expect(girdiBaglami(undefined)).toBeNull();
+  });
+});
+
+describe("K-8a md. 1: çizilen görünüm", () => {
+  it("işaretli adım kendi görünümüyle; kırpımsız resimli çizilemez; işaretsiz yok", () => {
+    expect(cizilenGorunum({ yonerge_tr: "[biçim: kart] Eşleştir." })).toBe("kart");
+    expect(cizilenGorunum({ yonerge_tr: "[biçim: resimli] Bak.", kutu: [0, 0, 1, 1] })).toBe("resimli");
+    expect(cizilenGorunum({ yonerge_tr: "[biçim: resimli] Bak." })).toBeNull();
+    expect(cizilenGorunum({ yonerge_tr: "Dinle." })).toBeNull();
   });
 });

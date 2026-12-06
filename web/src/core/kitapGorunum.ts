@@ -67,3 +67,30 @@ export function tabloHucre(once: string | undefined): { bas: string; hucre: stri
   const i = t.indexOf(" ");
   return i > 0 ? { bas: t.slice(0, i), hucre: t.slice(i + 1) } : { bas: "", hucre: t };
 }
+
+/**
+ * K-8a düzeltme md. 5 (sahibinin isteği): girdi adımında (dinle, oku) Türkçe özet ve çeviri baştan açık durmaz. Girdi adımı:
+ * bilgi gövdesi, Türkçe metni var, kulvarı "girdi" ve (medyası var ya da evresi "giriş" değil; giriş evresi ders yönlendirmesidir).
+ */
+export function girdiKapali(a: { kulvar: string; evre: string; medya?: unknown; govde: { tur: string; metin_tr?: string } }): boolean {
+  return a.govde.tur === "bilgi" && !!a.govde.metin_tr?.trim() && a.kulvar === "girdi" && (!!a.medya || a.evre !== "giris");
+}
+
+/**
+ * Kapalı Türkçe metnin yerinde duran tek satırlık bağlam (kim, nerede): ilk iki noktaya kadarki kısa baş ("Lara kendini
+ * tanıtıyor"). Uzunsa, Almanca alıntı ya da parantez taşıyorsa bağlam yok (özetin kendisini erken vermesin).
+ */
+export function girdiBaglami(metin: string | undefined): string | null {
+  const m = /^([^:.!?„"“(]{3,60}):/u.exec((metin ?? "").trim());
+  return m ? m[1]!.trim() : null;
+}
+
+/**
+ * K-8a düzeltme md. 1 (ölçüm): adımın oynatıcıda hangi kitap görünümüyle çizildiği. Kendi düzeni olan gövdeler (bağlamlı
+ * boşluk, seçim, tekrar; bilgi kartı ve kâğıdı) o düzenle, kalanlar sahne çerçevesiyle çizilir; resimli görünümün kahramanı
+ * kırpımdır, kırpımı (kutu) olmayan resimli adım kendi görünümüyle çizilemez (null).
+ */
+export function cizilenGorunum(a: { yonerge_tr: string; gorunum?: string; oyun?: string; kutu?: unknown }): Gorunum | null {
+  const g = gorunumSec(a);
+  return g === "resimli" && !a.kutu ? null : g;
+}

@@ -4,8 +4,8 @@
  * md. 1–2); altta, başparmak bölgesinde gövde (büyük Almanca metin, seçenekler, tek ana eylem) ve sonuç.
  */
 import { yonergeMetni } from "../../core/kitapYonerge.ts";
-import { bolumRozeti, gorunumSec, kitapTemasi } from "../../core/kitapGorunum.ts";
-import type { ComponentChildren } from "preact";
+import { bolumRozeti, girdiKapali, gorunumSec, kitapTemasi } from "../../core/kitapGorunum.ts";
+import { createContext, type ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Adim } from "../../core/kitapTur.ts";
 import { dokumAcilabilir, sayfaEtiketi, UZUN_OTURUM, type Hukum } from "../../core/kitapOyna.ts";
@@ -14,6 +14,12 @@ import { GeriBildirimPaneli, Simge } from "../tasarim/index.ts";
 import { speak, stopSpeaking } from "../../services/speech.ts";
 import { Kirpim } from "./Kirpim.tsx";
 import { CEVRIMDISI_NOT, cevrimici, type Neden } from "./yz.ts";
+
+/**
+ * K-8a md. 5: girdi adımında (dinle, oku) Türkçe özet kapalı gelir; ses en az bir kez sonuna kadar çalınınca "Özeti göster"
+ * düğmesi çıkar. Kabuk bu durumu gövdeye bağlamla verir (varsayılan: kapalı değil, katalog ve eski gövdeler etkilenmez).
+ */
+export const GirdiDurum = createContext<{ kapali: boolean; dinlendi: boolean }>({ kapali: false, dinlendi: true });
 
 /** Raute boyu: adım sayısı arttıkça küçülür (en az 8, en çok 18 px); dizi satıra sığar */
 export const rauteBoyu = (n: number, en = 300) => Math.max(8, Math.min(18, Math.floor(en / Math.max(1, n) / 1.3)));
@@ -102,7 +108,11 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, adimSira, adimT
   useKlavye(kok); useArkaPlan(kok);
   const video = !!adim.medya?.video;
   const sesVar = !!(adim.medya?.ses || tts);
-  const medya = (video || sesVar) && <MedyaCubugu medya={adim.medya ?? {}} src={medyaSrc} tts={tts} />;
+  const kapali = girdiKapali(adim);
+  const [dinlendi, setDinlendi] = useState(false);
+  // çalınacak bir şey yoksa (okuma adımı, cihazda olmayan video ya da ses) beklenecek son da yok
+  const calinir = video ? !!medyaSrc.video : !!(medyaSrc.ses || tts || adim.medya?.dokum_de);
+  const medya = (video || sesVar) && <MedyaCubugu medya={adim.medya ?? {}} src={medyaSrc} tts={tts} onBitti={() => setDinlendi(true)} />;
   // ortadaki sahne: kırpım (kahraman) ya da video; ikisi de yoksa gövde ortayı alır
   const sahne = adim.kutu
     ? <Kirpim src={kirpimSrc} kutu={adim.kutu} sayfa={adim.sayfa} yukleniyor={kirpimYukleniyor} />
@@ -127,7 +137,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, adimSira, adimT
       {sahne && <section class="kt-sahne" data-test="sahne-alani">{sahne}</section>}
       {medya && sahne !== medya && <div class="kt-medya-cubuk">{medya}</div>}
       {dokum && <div class="kt-dokum-satir"><Dokum key={`${adim.id}:${alt ? 1 : 0}`} metin={dokum} /></div>}
-      <main class="kt-govde" data-test="govde">{children}</main>
+      <main class="kt-govde" data-test="govde"><GirdiDurum.Provider value={{ kapali, dinlendi: dinlendi || !calinir }}>{children}</GirdiDurum.Provider></main>
       {alt && <footer class="kt-alt kt-sonuc">{alt}</footer>}
     </div>
   );
@@ -135,7 +145,8 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, adimSira, adimT
 
 /* ---------- Medya çubuğu ---------- */
 /** Ses: oynat/durdur + yavaş/normal (kayıt varsa kaydın hızı, yoksa cihaz sesi). Video: önce altyazısız; altyazı düğmeyle. */
-export function MedyaCubugu({ medya, src, tts }: { medya: NonNullable<Adim["medya"]>; src: { ses: string | null; video: string | null; altyazi: string | null }; tts?: string }) {
+export function MedyaCubugu({ medya, src, tts, onBitti }: { medya: NonNullable<Adim["medya"]>; src: { ses: string | null; video: string | null; altyazi: string | null }; tts?: string;
+  /** K-8a md. 5: kayıt, video ya da cihaz sesi sonuna kadar çaldı */ onBitti?: () => void }) {
   const [yavas, setYavas] = useState(false);
   const [caliyor, setCaliyor] = useState(false);
   const [altyazi, setAltyazi] = useState(false);
@@ -149,20 +160,20 @@ export function MedyaCubugu({ medya, src, tts }: { medya: NonNullable<Adim["medy
     if (caliyor) { stopSpeaking(); ses.current?.pause(); setCaliyor(false); return; }
     setCaliyor(true);
     if (src.ses && ses.current) { ses.current.currentTime = 0; try { await ses.current.play(); return; } catch { /* kayıt çalınamadı: cihaz sesine düş */ } }
-    if (metin) await speak(metin, "de", yavas ? "slow" : "normal", true);
+    if (metin) { await speak(metin, "de", yavas ? "slow" : "normal", true); onBitti?.(); }
     setCaliyor(false);
   };
   const sesVar = !!(medya.ses || metin);
   return (
     <div class="kt-medya" data-test="medya">
       {medya.video && (src.video
-        ? <video ref={video} class="kt-video" src={src.video} playsInline controls preload="metadata" data-test="video" data-altyazi={altyazi ? "acik" : "kapali"}>
+        ? <video ref={video} class="kt-video" src={src.video} playsInline controls preload="metadata" data-test="video" data-altyazi={altyazi ? "acik" : "kapali"} onEnded={() => onBitti?.()}>
             {src.altyazi && <track kind="subtitles" srclang="de" label="Deutsch" src={src.altyazi} />}
           </video>
         : <div class="kt-video-yok" data-test="video-yok"><Simge ad="kamera" boy={24} /><span>Video bu cihazda yok; raf bağlanınca burada oynar.</span></div>)}
       {sesVar && !medya.video && <button type="button" class="kt-dugme yuvarlak" data-test="medya-oynat" aria-label={caliyor ? "Durdur" : "Dinle"} onClick={() => void cal()}>
         <Simge ad={caliyor ? "dur" : "hoparlor"} boy={24} /></button>}
-      {src.ses && <audio ref={ses} src={src.ses} preload="auto" onEnded={() => setCaliyor(false)} onPause={() => setCaliyor(false)} />}
+      {src.ses && <audio ref={ses} src={src.ses} preload="auto" onEnded={() => { setCaliyor(false); onBitti?.(); }} onPause={() => setCaliyor(false)} />}
       <button type="button" class="kt-dugme" aria-pressed={yavas} data-test="medya-yavas" onClick={() => setYavas(!yavas)}><Simge ad="saat" boy={20} />Yavaş</button>
       {medya.video && <button type="button" class="kt-dugme" aria-pressed={altyazi} data-test="altyazi" disabled={!src.video || !src.altyazi} onClick={() => setAltyazi(!altyazi)}>Altyazı</button>}
     </div>

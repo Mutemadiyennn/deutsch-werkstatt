@@ -6,7 +6,7 @@
  * Ana düğme cevapsızken soluk değil, çerçeveli "boş hâl"dir ve ne beklendiğini söyler (md. 7).
  */
 import type { ComponentChildren } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
   alintilar, boslukCumlesi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, ilkHarf, karistir, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
@@ -19,8 +19,9 @@ import { haptic } from "../../services/haptics.ts";
 import { speak, sttAvailable } from "../../services/speech.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
-import { tabloHucre } from "../../core/kitapGorunum.ts";
-import { BilgiKarti, BilgiMetni, OgeBaglami, baglamli, type BaglamSatir } from "./gorunumler.tsx";
+import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
+import { GirdiDurum } from "./AdimKabugu.tsx";
+import { BilgiKarti, BilgiMetni, CerceveGorunum, Dolgu, GorunumCercevesi, OgeBaglami, baglamli, type BaglamSatir } from "./gorunumler.tsx";
 import { cevrimici, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
 
 type G<T extends Govde["tur"]> = Extract<Govde, { tur: T }>;
@@ -30,7 +31,15 @@ type Ortak = { oge: number; tohum: string; kilit: boolean; hukum: Hukum | null; 
 /** Gövdenin altındaki başparmak bölgesi (seçenekler ve tek ana eylem); gövdeyle birlikte en alta yapışır */
 export function Alt({ children, test }: { children: ComponentChildren; test?: string }) { return <div class="kt-alt kt-yapis" data-test={test}>{children}</div>; }
 /** Gövdenin üst parçası: asıl Almanca metin (sahne); boş alanda dikeyde ortalanır */
-export function Sahne({ children, test }: { children: ComponentChildren; test?: string }) { return <div class="kt-govde-sahne" data-test={test}>{children}</div>; }
+/**
+ * K-8a düzeltme md. 1: kendi kitap düzeni olmayan gövdenin sahnesi kitabın biçimiyle çerçevelenir (sohbet: balonlu sahne ve
+ * öğrencinin boş balonu; liste: madde kartı; metin: kâğıt; kart: kural kartı; tablo: ızgara hücresi). Görünümü ekran verir
+ * (`CerceveGorunum`); kendi düzenini çizen gövde `kendi` ile çerçeveyi atlar. Resimli görünümün kahramanı kabuktaki kırpımdır.
+ */
+export function Sahne({ children, test, kendi = false }: { children: ComponentChildren; test?: string; kendi?: boolean }) {
+  const g = useContext(CerceveGorunum);
+  return <div class="kt-govde-sahne" data-test={test}>{!kendi && g && g !== "resimli" ? <GorunumCercevesi gorunum={g}>{children}</GorunumCercevesi> : children}</div>;
+}
 
 /**
  * Tek ana eylem. Hazır değilken "boş hâl": çerçeveli, dolgusuz, ne beklendiğini söyleyen metin ("Önce bir cevap seç");
@@ -89,8 +98,30 @@ export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", bos =
 /* 1. bilgi: Türkçe açıklama kartı; içindeki Almanca alıntılar büyük satır olarak (dinlenebilir) */
 export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi"> }) {
   const al = alintilar(g.metin_tr);
+  const girdi = useContext(GirdiDurum);
+  const [ozetAcik, setOzetAcik] = useState(false);
+  // K-8a md. 5: girdi adımında Türkçe kapalı; ses bitmeden düğme yok, bitince "Özeti göster", açınca adım boyunca açık kalır
+  if (girdi.kapali && !ozetAcik) {
+    const baglam = girdiBaglami(g.metin_tr);
+    return <>
+      <Sahne test="bilgi-metin">
+        {al.map((x) => <div key={x} class="kt-satir"><p class="kt-de grow" lang="de">{x}</p><Dinle de={x} /></div>)}
+        <div class="kt-ozet-kapali" data-test="ozet-kapali">
+          <Simge ad={girdi.dinlendi ? "kitap" : "hoparlor"} boy={22} />
+          <div class="grow">
+            {baglam && <p class="kt-ozet-baglam" data-test="ozet-baglam">{baglam}</p>}
+            {girdi.dinlendi
+              ? <button type="button" class="kt-dugme kt-ozet-goster" data-test="ozet-goster" onClick={() => setOzetAcik(true)}>Özeti göster</button>
+              : <p class="kt-not" data-test="ozet-bekle">Önce sesi sonuna kadar dinle; Türkçe özet sonra açılır.</p>}
+          </div>
+        </div>
+      </Sahne>
+      <Dolgu soz={girdi.dinlendi ? "Anladığını kendi sözlerinle söyle; sonra özete bak." : "Önce dinle; Türkçesi sonra."} poz={girdi.dinlendi ? "cesaretVeren" : "bekleyen"} />
+      {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
+    </>;
+  }
   if (gorunum === "kart" || gorunum === "metin") return <>
-    <Sahne test="bilgi-metin">{gorunum === "kart" ? <BilgiKarti metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} />}</Sahne>
+    <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} />}</Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
   </>;
   return <>
@@ -120,7 +151,7 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap, basamak, gor
   const bosluk = <span class={`kt-bosluk${kilit ? (hukum?.dogru ? " dolu" : " yanlis") : dolu ? " dolu" : ""}`} data-test="bosluk">{dolu || " "}</span>;
   const cumle = <p class="kt-de" lang="de" data-test="cumle">{once} {bosluk} {o.sonra ?? ""}</p>;
   return <>
-    <Sahne>
+    <Sahne kendi={!!baglam}>
       {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
       : diyalog
         ? <div class="kt-sohbet" data-test="sohbet">
@@ -151,7 +182,8 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
   const soru = o.soru_de?.split(/_{2,}/);
   const soruP = soru && <p class="kt-de" lang="de" data-test="cumle">{soru.map((p, i) => <>{i > 0 && <span class={`kt-bosluk${kilit ? " dolu" : ""}`}>{kilit ? o.secenekler[o.dogru[0]!] : " "}</span>}{p}</>)}</p>;
   // K-8a: soru metni olan çok maddeli seçimde kitap biçimi; tabloda ortak seçenekler sütun başlığı olur ("kim neyi söylüyor?")
-  const baglam = baglamli(gorunum) && g.ogeler.length > 1 && g.ogeler.every((x) => x.soru_de) ? gorunum : null;
+  // soru metni olmayan çok maddeli seçim liste görünümünde madde kartı olur (o anki madde numarasıyla; düzeltme md. 1)
+  const baglam = baglamli(gorunum) && g.ogeler.length > 1 && (g.ogeler.every((x) => x.soru_de) || gorunum === "liste") ? gorunum : null;
   const ortakSutun = baglam === "tablo" && o.secenekler.length <= 4 && g.ogeler.every((x) => x.secenekler.join("|") === o.secenekler.join("|")) ? o.secenekler : undefined;
   const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => {
     const k = konusanAyir(x.soru_de); const cevap = x.dogru.map((d) => x.secenekler[d]).join(", ");
@@ -159,8 +191,8 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
     return { no: x.no, kim: k.kim, bas: ortakSutun ? k.metin : tabloHucre(k.metin).bas, de: ortakSutun ? cevap : de, bos: k.metin.replace(/_{2,}/, "…"), sutun: x.dogru };
   }) : [];
   return <>
-    {baglam ? <Sahne><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{ortakSutun ? <p class="kt-de" lang="de" data-test="cumle">{o.soru_de}</p> : soruP}</OgeBaglami></Sahne>
-      : soru && <Sahne>{soruP}</Sahne>}
+    {baglam ? <Sahne kendi><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{ortakSutun ? <p class="kt-de" lang="de" data-test="cumle">{o.soru_de}</p> : soruP ?? <p class="kt-de orta" data-test="madde-sec">{o.no}</p>}</OgeBaglami></Sahne>
+      : soru ? <Sahne>{soruP}</Sahne> : gorunum && gorunum !== "resimli" && <Sahne><p class="kt-de orta" data-test="madde-sec">{o.no}</p></Sahne>}
     <Alt>
       <div class={`kt-secenek${kisaMi(o.secenekler) ? " izgara" : ""}${soru ? "" : " buyuk"}`} role="group" aria-label="Seçenekler">
         {sira.map((i) => {
@@ -272,7 +304,7 @@ export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null }: Ortak 
   const satirlar: BaglamSatir[] = baglam ? g.satirlar.map((x, i) => { const k = konusanAyir(x); const t = baglam === "tablo" ? tabloHucre(k.metin) : { bas: "", hucre: k.metin }; return { no: String(i + 1), kim: k.kim, bas: t.bas, de: t.hucre, bos: t.hucre }; }) : [];
   const simdiki = baglam ? konusanAyir(satir).metin : satir;
   return <>
-    <Sahne>{baglam
+    <Sahne kendi={!!baglam}>{baglam
       ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}><p class="kt-de" lang="de" data-test="satir">{baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki}</p></OgeBaglami>
       : <p class="kt-de" lang="de" data-test="satir">{satir}</p>}</Sahne>
     {!kilit && <Alt>
@@ -291,7 +323,7 @@ export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic 
   const alan = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
   const ekle = (k: string) => { const t = k.includes("…") ? `${k.slice(0, k.indexOf("…")).trimEnd()} ` : `${k} `; setMetin((m) => (m && !/\s$/.test(m) ? `${m} ${t}` : m + t)); setCekmece(false); requestAnimationFrame(() => alan.current?.focus()); };
   const gonder = async (m: string) => { onCevap({ tur: "yaz", metin: m }); setSonuc("bekliyor"); setSonuc(await yazGeriBildirim(api, g, adimYonerge, m, kisi)); };
-  if (kilit) return <Sahne test="yaz-sonuc">
+  if (kilit) return <Sahne test="yaz-sonuc" kendi>
     <div class="kt-kart">
       <h3>Senin metnin</h3><p class="kt-de orta" lang="de">{metin}</p>
       {sonuc === "bekliyor" && <p class="kt-not kt-bekle" data-test="yaz-bekliyor"><span class="ds-donen" aria-hidden="true" />Geri bildirim hazırlanıyor…</p>}
@@ -395,7 +427,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
     <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de"); }} metin="Başla" />
   </>;
   if (evre === "rapor" || kilit) return <>
-    <Sahne test="partner-rapor">
+    <Sahne test="partner-rapor" kendi>
       <SahneBandi kucuk kim={null} mekan={mekan} ad={g.rol_partner_tr} hal="gulumsuyor" />
       <div class="kt-kart">
         <h3>Konuşma raporu</h3>
@@ -412,7 +444,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
   const son = gecmis.slice(-3);
   const sonPartner = son.map((x) => x.r).lastIndexOf("partner");
   return <>
-    <Sahne test="partner-sohbet-alani">
+    <Sahne test="partner-sohbet-alani" kendi>
       <SahneBandi kucuk kim={null} mekan={mekan} ad={g.rol_partner_tr} hal={bekliyor ? "konusuyor" : "normal"} />
       <div class="kt-kaliplar" lang="de" data-test="hedef-kaliplar">{kullanilan.map((k) => <span key={k.kalip} class={`kt-kalip${k.kullandi ? " kullandi" : ""}`}>{k.kullandi && <Simge ad="tik" boy={16} />}{k.kalip}</span>)}</div>
       <div class="kt-sohbet" data-test="partner-sohbet" aria-live="polite" ref={sohbetRef}>

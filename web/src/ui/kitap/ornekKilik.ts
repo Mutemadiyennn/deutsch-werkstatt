@@ -37,10 +37,25 @@ const ADIMLAR: Adim[] = [
     govde: { tur: "bilgi", metin_tr: "Düz cümlede fiil ikinci yerdedir: „Ich wohne in Graz.“ Zaman başa gelirse fiil yine ikinci kalır: „Heute wohne ich in Graz.“ Özne fiilin hemen arkasına geçer." } }
 ];
 
+/** K-8a düzeltme md. 1: kendi düzeni olmayan gövdeler kitabın biçimiyle çerçevelenir (bölüm C, `#/kitap/ornek/3/C`) */
+const CERCEVE: Adim[] = [
+  { id: "ek-02-B-03", kaynak: "ek", evre: "uret", kulvar: "uretim", sure_sn: 60,
+    yonerge_tr: "[biçim: sohbet] Soruları cevapla.", govde: { tur: "konus", sorular_de: ["Wie heißt du?", "Woher kommst du?"], model_de: "Ich heiße Deniz. Ich komme aus Izmir." } },
+  { id: "ek-02-B-04", kaynak: "ek", evre: "uret", kulvar: "uretim", sure_sn: 90,
+    yonerge_tr: "[biçim: liste] Kendini üç cümleyle tanıt.", govde: { tur: "yaz", model_de: "Ich heiße Deniz. Ich wohne in Graz. Ich lerne Deutsch.", kalip_de: ["Ich heiße …", "Ich wohne in …", "Ich lerne …"] } },
+  { id: "ek-02-B-05", kaynak: "ek", evre: "alistir", kulvar: "dil", sure_sn: 60,
+    yonerge_tr: "[biçim: kart] Selamı saatle eşleştir.", govde: { tur: "esle", sol: ["Guten Morgen", "Guten Abend", "Gute Nacht"], sag: ["sabah", "akşam", "gece"], ciftler: [[0, 0], [1, 1], [2, 2]] } },
+  { id: "ek-02-B-06", kaynak: "ek", evre: "alistir", kulvar: "girdi", sure_sn: 45,
+    yonerge_tr: "[biçim: metin] Dinle ve yaz.", govde: { tur: "dikte", cumleler: ["Ich wohne in Graz."] } },
+  { id: "ek-02-B-07", kaynak: "ek", evre: "alistir", kulvar: "dil", sure_sn: 45,
+    yonerge_tr: "[biçim: tablo] Cümleyi kur.", govde: { tur: "sirala", parcalar: ["Ich", "wohne", "in", "Graz."], dogru: [0, 1, 2, 3] } }
+];
+
 const kilik = (seviye: "A1" | "A2", unite: number): Paket => ({
   surum: 1, seviye, unite, baslik_de: "Neu in der Stadt", hedefler_tr: ["Kendini tanıtmak", "Saate göre selamlaşmak"],
-  gunler: [{ gun: 1, rol: "B", adimlar: ADIMLAR.map((a) => a.id) }],
-  bolumler: [{ harf: "B", baslik_de: "Woher kommst du?", kb_sayfa: [12, 13], ub_sayfa: [], adimlar: ADIMLAR }],
+  gunler: [{ gun: 1, rol: "B + C", adimlar: [...ADIMLAR, ...CERCEVE].map((a) => a.id) }],
+  bolumler: [{ harf: "B", baslik_de: "Woher kommst du?", kb_sayfa: [12, 13], ub_sayfa: [], adimlar: ADIMLAR },
+    { harf: "C", baslik_de: "Und du?", kb_sayfa: [], ub_sayfa: [], adimlar: CERCEVE }],
   kelimeler: []
 });
 /** A1 kılığı (sıcak ton, yuvarlak rozet) */
