@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { VNode } from "preact";
-import { AnaEylem, Cip, IsaretKelime, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, SeriRozeti, UstSira, Yuva } from "./parcalar.tsx";
+import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IsaretKelime, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, SeriRozeti, UstSira, Yuva } from "./parcalar.tsx";
 
 type V = VNode<Record<string, unknown>>;
 const cocuklar = (v: V): V[] => { const c = v.props.children; return (Array.isArray(c) ? c.flat(9) : [c]).filter((x): x is V => !!x && typeof x === "object"); };
@@ -128,5 +128,28 @@ describe("kit parçaları durumlarını çizer", () => {
     expect(hepsi(c, (x) => sinif(x) === "kit-cip-ek")[0]!.props.lang).toBe("tr");
     expect(sinif(Karo({ metin: "heute", kanca: "kt-tas" }) as V)).toContain("kt-tas");
     expect(sinif(Karo({ metin: "heute", durum: "soluk", kanca: "kt-tas" }) as V)).toContain("kt-tas");
+  });
+});
+
+describe("bitişik boşluk (K-13 Ek 8)", () => {
+  const duz = (v: V | string | null | undefined): string => (v == null ? "" : typeof v !== "object" ? String(v) : sinif(v).includes("kit-bosluk-yer") ? "[]" : (Array.isArray(v.props.children) ? v.props.children.flat(9) : [v.props.children]).map((c) => duz(c as V)).join(""));
+  const kutu = (b?: "once" | "sonra" | "iki") => BoslukYeri({ bitisik: b }) as V;
+  it("BoslukYeri: yapıştığı yanda boşluk payı yok (sınıf), alan yoksa sınıf yok", () => {
+    expect(sinif(kutu())).not.toMatch(/yap-/);
+    expect(sinif(kutu("once"))).toContain("yap-sol");
+    expect(sinif(kutu("sonra"))).toContain("yap-sag");
+    expect(sinif(kutu("iki"))).toMatch(/yap-sol yap-sag/);
+  });
+  it("BoslukCumle: alan yoksa bugünkü düzen (önce, boşluk, kutu, boşluk, sonra)", () => {
+    expect(duz(BoslukCumle({ once: "Woher", sonra: "du?", children: kutu() }) as V)).toBe("Woher [] du?");
+  });
+  it("BoslukCumle: once/sonra/iki yapışan sözcük kutuyla bölünmez tek parça", () => {
+    const o = BoslukCumle({ once: "Woher du komm", sonra: "?", bitisik: "once", children: kutu("once") }) as V;
+    expect(duz(o)).toBe("Woher du komm[]?");
+    expect(duz(hepsi(o, (x) => sinif(x) === "kit-bitisik")[0]!)).toBe("komm[]");
+    const s = BoslukCumle({ once: "Wir gehen", sonra: "kaufen heute.", bitisik: "sonra", children: kutu("sonra") }) as V;
+    expect(duz(s)).toBe("Wir gehen []kaufen heute.");
+    expect(duz(hepsi(s, (x) => sinif(x) === "kit-bitisik")[0]!)).toBe("[]kaufen");
+    expect(duz(BoslukCumle({ once: "das Nachbar", sonra: "haus", bitisik: "iki", children: kutu("iki") }) as V)).toBe("das Nachbar[]haus");
   });
 });

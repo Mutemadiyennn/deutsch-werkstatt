@@ -334,6 +334,10 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-bosluk-yer.secili { border: 2px solid transparent; background: var(--dugme); color: var(--kit-beyaz); box-shadow: 0 3px 0 var(--himmel-alt); }
 .kit-bosluk-yer.dogru { border: 2px solid transparent; background: var(--ok); color: var(--kit-dogru-yazi); box-shadow: 0 3px 0 var(--ok-alt); }
 .kit-bosluk-yer.yanlis { border: 2px solid var(--bad); background: var(--bad-soft); color: var(--bad-ink); }
+.kit-bosluk-yer.yap-sol { margin-left: 0; padding-left: .1em; border-top-left-radius: .18em; border-bottom-left-radius: .18em; }
+.kit-bosluk-yer.yap-sag { margin-right: 0; padding-right: .1em; border-top-right-radius: .18em; border-bottom-right-radius: .18em; }
+.kit-bosluk-yer.yap-sol:not(.bos), .kit-bosluk-yer.yap-sag:not(.bos) { min-width: 0; }
+.kit-bitisik { white-space: nowrap; }
 .kit-bosluk-yer.secili, .kit-bosluk-yer.dogru { animation: kit-yuva-otur 180ms ease-out; }
 @media (prefers-reduced-motion: reduce) { .kit-bosluk-yer { animation: none !important; } }
 /* Vurgu (hedef 16; yarım 9): fiilin eki kehribar ve altı çizili, dersin zamiri mavi küçük çip. Yalnız renk değil, çizgi ve zemin de ayırt eder. */

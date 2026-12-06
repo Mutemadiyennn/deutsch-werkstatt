@@ -60,8 +60,16 @@ export type Hukum = {
 };
 
 const bosluklu = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").trim();
-/** Boşluğun cümlesi: önce + cevap + sonra */
-export const boslukCumlesi = (o: { once?: string; sonra?: string }, cevap: string) => bosluklu(`${o.once ?? ""} ${cevap} ${o.sonra ?? ""}`);
+/** Bitişik yazım (K-13 Ek 8): boşluk kelimenin parçasıysa cevap `once`'nin son sözcüğüne, `sonra`'nın ilk sözcüğüne ya da ikisine yapışır */
+export type Bitisik = "once" | "sonra" | "iki";
+export const solaYapisir = (b?: Bitisik) => b === "once" || b === "iki";
+export const sagaYapisir = (b?: Bitisik) => b === "sonra" || b === "iki";
+/** Boşluğun cümlesi: önce + cevap + sonra (alan yoksa araya boşluk; `bitisik` varsa o yanda boşluksuz) */
+export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Bitisik }, cevap: string) => {
+  const sol = solaYapisir(o.bitisik), sag = sagaYapisir(o.bitisik);
+  const once = sol ? (o.once ?? "").replace(/\s+$/, "") : o.once ?? "", sonra = sag ? (o.sonra ?? "").replace(/^\s+/, "") : o.sonra ?? "";
+  return bosluklu(`${once}${sol ? "" : " "}${cevap.trim()}${sag ? "" : " "}${sonra}`);
+};
 /** Diyalog satırı mı: "Ad: …" ile başlayan öğeler sohbet balonu olarak açılır */
 export const KONUSAN = /^([\p{Lu}][\p{L}.]*(?: [\p{Lu}][\p{L}.]*)?):\s*/u;
 export function diyalogMu(g: Extract<Govde, { tur: "bosluk" }>): boolean { return g.ogeler.length > 1 && g.ogeler.every((o) => KONUSAN.test(o.once ?? "")); }
@@ -91,7 +99,7 @@ export function degerlendir(a: Adim, oge: number, c: Cevap): Hukum {
     case "bosluk": {
       const o = g.ogeler[oge]!; const metin = (c as { metin: string }).metin;
       const r = kabulEder(o.kabul, metin);
-      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
+      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra, bitisik: o.bitisik }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
     }
     case "sec": {
       const o = g.ogeler[oge]!; const s = (c as { secilen: number[] }).secilen;

@@ -13,7 +13,7 @@ export const Evre = z.enum(["isinma", "giris", "girdi", "kesfet", "otomatik", "a
 export const Medya = z.object({ ses: z.string().optional(), video: z.string().optional(), altyazi: z.string().optional(), dokum_de: z.string().optional() }).strict();
 export const Govde = z.discriminatedUnion("tur", [
   z.object({ tur: z.literal("bilgi"), metin_tr: z.string().optional() }).strict(),
-  z.object({ tur: z.literal("bosluk"), ogeler: z.array(z.object({ no: z.string(), once: z.string().optional(), sonra: z.string().optional(), kabul: z.array(z.string().min(1)).min(1) }).strict()).min(1), havuz: z.array(z.string()).optional() }).strict(),
+  z.object({ tur: z.literal("bosluk"), ogeler: z.array(z.object({ no: z.string(), once: z.string().optional(), sonra: z.string().optional(), kabul: z.array(z.string().min(1)).min(1), bitisik: z.enum(["once", "sonra", "iki"]).optional() }).strict()).min(1), havuz: z.array(z.string()).optional() }).strict(),
   z.object({ tur: z.literal("sec"), ogeler: z.array(z.object({ no: z.string(), soru_de: z.string().optional(), secenekler: z.array(z.string()).min(2), dogru: z.array(z.number().int().min(0)).min(1) }).strict()).min(1) }).strict(),
   z.object({ tur: z.literal("esle"), sol: z.array(z.string()).min(2), sag: z.array(z.string()).min(2), ciftler: z.array(z.tuple([z.number().int(), z.number().int()])).min(1) }).strict(),
   z.object({ tur: z.literal("sirala"), parcalar: z.array(z.string()).min(2), dogru: z.array(z.number().int()).min(2) }).strict(),

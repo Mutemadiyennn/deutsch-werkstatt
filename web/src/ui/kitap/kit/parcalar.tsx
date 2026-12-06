@@ -172,8 +172,23 @@ export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buy
  * (yeşil çip) ya da yanlış (sıcak zemin). Dokunulmaz (cevap seçeneklerden gelir); satırın yazı boyunu izler. `kanca`: test sınıfı.
  */
 export type BoslukDurum = "bos" | "secili" | "dogru" | "yanlis";
-export function BoslukYeri({ metin, durum = metin ? "secili" : "bos", test = "bosluk" }: { metin?: string | null; durum?: BoslukDurum; test?: string }) {
-  return <span class={`kit-bosluk-yer ${durum}`} lang="de" data-test={test} data-durum={durum} aria-label={metin ? undefined : "Boş yer"}>{metin || "\u00a0"}</span>;
+export type BoslukBitisik = "once" | "sonra" | "iki";
+export function BoslukYeri({ metin, durum = metin ? "secili" : "bos", test = "bosluk", bitisik }: { metin?: string | null; durum?: BoslukDurum; test?: string;
+  /** Ek 8: kutu bu yandaki sözcüğe boşluksuz yapışır (kelimenin parçası) */ bitisik?: BoslukBitisik }) {
+  const yap = bitisik === "iki" ? " yap-sol yap-sag" : bitisik === "once" ? " yap-sol" : bitisik === "sonra" ? " yap-sag" : "";
+  return <span class={`kit-bosluk-yer ${durum}${yap}`} lang="de" data-test={test} data-durum={durum} data-bitisik={bitisik} aria-label={metin ? undefined : "Boş yer"}>{metin || "\u00a0"}</span>;
+}
+
+/**
+ * Boşluklu cümle (K-13 Ek 8, bitişik yazım): `bitisik` yoksa "önce [kutu] sonra" (bugünkü düzen); varsa kutu o yandaki sözcüğe boşluksuz
+ * yapışır ve sözcükle birlikte bölünmez („du komm[st]“, „[ein]kaufen“). `children` kutunun kendisidir (`BoslukYeri`).
+ */
+export function BoslukCumle({ once = "", sonra = "", bitisik, children }: { once?: string; sonra?: string; bitisik?: BoslukBitisik; children: ComponentChildren }) {
+  const sol = bitisik === "once" || bitisik === "iki", sag = bitisik === "sonra" || bitisik === "iki";
+  if (!sol && !sag) return <>{once} {children} {sonra}</>;
+  const o = sol ? /^([\s\S]*?)(\S*)$/.exec(once.replace(/\s+$/, ""))! : null;
+  const s = sag ? /^(\S*)([\s\S]*)$/.exec(sonra.replace(/^\s+/, ""))! : null;
+  return <>{o ? o[1] : once ? `${once} ` : ""}<span class="kit-bitisik">{o?.[2]}{children}{s?.[1]}</span>{s ? s[2] : sonra ? (/^[.,!?;:]/.test(sonra) ? sonra : ` ${sonra}`) : ""}</>;
 }
 
 /** Metinde işaretlenen kelime (metinde_isaretle; oyunlarda "resimde bul" metni). Seçilince dolu ve kabarık; kontrolden sonra doğru

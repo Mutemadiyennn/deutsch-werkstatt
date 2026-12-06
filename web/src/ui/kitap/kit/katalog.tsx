@@ -9,7 +9,7 @@ import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, Son
 import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
-import { AnaEylem, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
+import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
 type BolumT = (p: { id: string; baslik: string; children: ComponentChildren }) => preact.JSX.Element;
@@ -97,6 +97,11 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <p class="kt-de" lang="de">Ich <BoslukYeri test="kit-bosluk-secili" metin="komme" /> aus Izmir.</p>
         <p class="kt-de" lang="de">Wo <BoslukYeri test="kit-bosluk-dogru" durum="dogru" metin="wohnst" /> du?</p>
         <p class="kt-de" lang="de">Wir <BoslukYeri test="kit-bosluk-yanlis" durum="yanlis" metin="lerne" /> Deutsch.</p>
+      </div></Ornek>
+      <Ornek id="kit-bosluk-bitisik" ad="Bitişik boşluk: kelimenin parçası (önce, sonra, iki yana)" genis><div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <p class="kt-de" lang="de"><BoslukCumle once="Woher du komm" sonra="?" bitisik="once"><BoslukYeri test="kit-bitisik-once" bitisik="once" /></BoslukCumle></p>
+        <p class="kt-de" lang="de"><BoslukCumle once="Wir gehen heute" sonra="kaufen." bitisik="sonra"><BoslukYeri test="kit-bitisik-sonra" bitisik="sonra" metin="ein" /></BoslukCumle></p>
+        <p class="kt-de" lang="de"><BoslukCumle once="Ich bin" sonra="lich." bitisik="sonra"><BoslukYeri test="kit-bitisik-dogru" bitisik="sonra" durum="dogru" metin="glück" /></BoslukCumle></p>
       </div></Ornek>
       <Ornek id="kit-liste" ad="Liste: çözülen, o anki madde, sonraki" genis><ListeKutusu test="kit-liste-ornek">
         <ListeMaddesi no="1" durum="cozuldu" metin="Ich stehe um sieben Uhr auf." />

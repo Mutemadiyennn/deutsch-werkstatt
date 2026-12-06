@@ -244,6 +244,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_seshata.py --out /tmp/shots/kitap-seshata --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: sohbet, liste ve tablo kapları kitte; ders kartında ek ve zamir vurgusu (hedef 16), üç genişlik, açık + koyu"
         run: cd tests/e2e && python v2_kitap_baglam.py --out /tmp/shots/kitap-baglam --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi: bitişik boşluk (kutu yapışacağı sözcüğe boşluksuz, bölünmez), üç genişlik, açık + koyu"
+        run: cd tests/e2e && python v2_kitap_bitisik.py --out /tmp/shots/kitap-bitisik --browser "${E2E_BROWSER:-webkit}"
       - name: Görsel regresyon (açık + koyu)
         run: cd tests/e2e && python visual.py --out /tmp/visual --baseline "visual-baseline/${{ matrix.device }}"
       - uses: actions/upload-artifact@v4
