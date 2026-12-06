@@ -353,10 +353,11 @@ textarea.kt-girdi.cok { min-height: 132px; }
 .kt[data-sahne="0"] .kt-g-dolgu { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; align-items: center; justify-content: center; padding-top: var(--s3); }
 /* dolgu çok kısa kalırsa (ör. kart ile eşleştirme arasında) cüce Brezi çizilmez: alan boş değil, sıkı */
 .kt-g-dolgu { container-type: size; }
-@container (max-height: 104px) { .kt-g-dolgu .kt-bilgi-anlatici { display: none; } }
 .kt-g-dolgu .kt-bilgi-anlatici { margin-top: 0; flex: 1 1 auto; min-height: 0; max-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s2); }
 .kt-g-dolgu .ds-brezi { flex: 1 1 auto; min-height: 0; height: 100%; max-height: 300px; width: auto; }
 .kt-g-dolgu .kt-bilgi-soz { flex: 0 0 auto; border-radius: 18px; text-align: center; }
+/* (sıra önemli: temel kuraldan sonra gelir) */
+@container (max-height: 104px) { .kt-g-dolgu .kt-bilgi-anlatici { display: none; } }
 .kt-govde:has(> .kt-g-dolgu) > .kt-govde-sahne { flex: 0 0 auto; }
 .kt-bilgi-anlatici { margin-top: 0; display: flex; align-items: flex-end; gap: var(--s2); }
 .kt-bilgi-soz { margin: 0; padding: 10px 14px; border-radius: 18px 18px 18px 4px; background: var(--kt-vurgu-2, var(--himmel-2)); color: var(--kt-vurgu-ink, var(--himmel-ink)); font: 700 var(--y-kucuk)/1.35 var(--font-body); }
