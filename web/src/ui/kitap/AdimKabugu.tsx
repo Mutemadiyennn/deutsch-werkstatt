@@ -179,6 +179,8 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
     if (caliyor) { stopSpeaking(); ses.current?.pause(); setCaliyor(false); return; }
     setCaliyor(true);
     if (src.ses && ses.current) { ses.current.currentTime = 0; try { await ses.current.play(); return; } catch { /* kayıt çalınamadı: cihaz sesine düş */ } }
+    // K-13 Ek md. 4c: kayıt çalınamadı ve okunacak metin de yok: beklenecek son yok, özet kapalı kalmasın
+    if (!metin) { if (no === calNo.current) { setCaliyor(false); onBitti?.(); } return; }
     if (metin) { await speak(metin, "de", yavas ? "slow" : "normal", true); if (no === calNo.current) onBitti?.(); }
     if (no === calNo.current) setCaliyor(false);
   };
@@ -195,6 +197,7 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
       {sesVar && !medya.video && <SesKahramani tohum={metin ?? src.ses ?? "ses"} oynuyor={caliyor} ilerleme={caliyor ? oran : 0} kucuk={!kahraman}
         yavas={yavas} onYavas={() => setYavas(!yavas)} onCal={() => void cal()} />}
       {src.ses && <audio ref={ses} src={src.ses} preload="auto" onEnded={() => { setCaliyor(false); setOran(0); onBitti?.(); }} onPause={() => setCaliyor(false)}
+        onError={() => { setCaliyor(false); if (!metin) onBitti?.(); }}
         onTimeUpdate={(e) => { const a = e.currentTarget; if (a.duration > 0) setOran(a.currentTime / a.duration); }} />}
       {medya.video && <>
         <button type="button" class="kt-dugme" aria-pressed={yavas} data-test="medya-yavas" onClick={() => setYavas(!yavas)}><Simge ad="saat" boy={20} />Yavaş</button>

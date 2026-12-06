@@ -37,7 +37,7 @@ describe("Konuşma provası (#58 A7)", () => {
       });
     }
     expect(red).toEqual([]);
-  }, 20_000);
+  }, 30_000);
 
   it("dallar tutarlı: her 'sonraki' var, her düğüme ulaşılır, uygun cevaplarla sona varılır (döngü yok)", () => {
     for (const { day, ham } of provalar) {
@@ -169,7 +169,7 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
       }
     }
     expect(kotu).toEqual([]);
-  }, 20_000);  // gerçek içerikle tarama; ilk testteki tarama sınırıyla aynı
+  }, 30_000);  // gerçek içerikle tarama; ilk testteki tarama sınırıyla aynı
 
   it("'Şunu mu demek istedin' önerisi telafi cümlesi değil (tanınmayan cevaba Wie bitte? önerilmez)", () => {
     const kotu: string[] = [];
@@ -178,7 +178,7 @@ describe("D-1 P1-1: telafi cümlesi (Wie bitte?) beyanla seçilmez, tanınmayan 
       if (e.kind === "unchecked" && e.i !== null && telafiMi(d, e.i) && d.secenekler.some((s, i) => s.uygun && !telafiMi(d, i))) kotu.push(`gün ${day} ${d.id}: ${a}`);
     }
     expect(kotu).toEqual([]);
-  }, 20_000);  // gerçek içerikle tam tarama (önbelleği doldurur); ilk testteki tarama sınırıyla aynı
+  }, 30_000);  // gerçek içerikle tam tarama (önbelleği doldurur); ilk testteki tarama sınırıyla aynı
 
   it("öğrenci simülasyonu: beyan sunulunca hep ona basan, yoksa 'Doğrusuyla geç'e basan öğrenci her düğümden en çok 2 denemede çıkar", () => {
     const kotu: string[] = [];

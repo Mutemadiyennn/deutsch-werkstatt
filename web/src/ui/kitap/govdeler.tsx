@@ -114,7 +114,7 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum }: Ortak & { g: G<"bilgi
             {baglam && <p class="kt-ozet-baglam" data-test="ozet-baglam">{baglam}</p>}
             {girdi.dinlendi
               ? <button type="button" class="kt-dugme kt-ozet-goster" data-test="ozet-goster" onClick={() => setOzetAcik(true)}>Özeti göster</button>
-              : <p class="kt-not" data-test="ozet-bekle">Önce sesi sonuna kadar dinle; Türkçe özet sonra açılır.</p>}
+              : <p class="kt-not" data-test="ozet-bekle">Türkçe özet · dinleyince açılır</p>}
           </div>
         </div>
       </Sahne>
