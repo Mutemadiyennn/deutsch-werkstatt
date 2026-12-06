@@ -1,5 +1,6 @@
 """K-5: kitap oynatıcısında e2e cevabıyla bir ekranı geçmek (v2_kitap_gercek.py'deki cevaplama kuralı; dokunma bulgusu toplamaz)."""
 import json, sys
+from playwright.sync_api import TimeoutError as SureDoldu
 from common import check
 
 def cevapla_basit(pg, tur, c, basamak):
@@ -59,9 +60,10 @@ def bekle_kosul(pg, js, arg=None, sure=5000):
     except Exception: return False
 
 def hep(pg, js, sure, arg=None):
-    """Yokluk denetimi: koşul `sure` ms boyunca hiç bozulmadı mı (tek okuma yerine süre boyunca gözlenir; bozulduğu an False)"""
+    """Yokluk denetimi: koşul `sure` ms boyunca hiç bozulmadı mı (tek okuma yerine süre boyunca gözlenir; bozulduğu an False).
+    Yalnız sürenin dolması "bozulmadı" sayılır: koşulun kendisi hata verirse (öğe yok, sayfa değişti) hata yukarı çıkar, yeşil sayılmaz."""
     try: pg.wait_for_function(f"(a) => !(({js})(a))", arg=arg, timeout=sure, polling=50); return False
-    except Exception: return True
+    except SureDoldu: return True
 
 def mikrofon_bas(pg, bas):
     """Konuşma gövdesi: mikrofon düğmesi ya da kayıt alınamayan cihazın "kayıt yok" hâli beklenir; düğme varsa dokunulur (koşulsuz dokunuş yok).
