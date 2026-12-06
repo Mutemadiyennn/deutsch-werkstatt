@@ -306,6 +306,8 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
    kesik çizgili boşluk kalır). Dolu yuvaya dokununca parça geri döner. Kontrolden sonra yuva yuva doğru/yanlış. */
 export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala"> }) {
   const karisik = useMemo(() => { const k = karistir(g.parcalar.map((_, i) => i), `${tohum}:sir`); return k.every((x, i) => x === g.dogru[i]) ? [...k].reverse() : k; }, [g, tohum]);
+  // kelime parçaları kitin kelime boyunda (52 px, 21 px): daha çok karo bir sıraya sığar; harf parçaları büyük karoda kalır
+  const kelimeParca = g.parcalar.some((p) => [...p].length > 2);
   const [dizi, setDizi] = useState<number[]>([]);
   const yuvaDurum = (j: number): YuvaDurum => {
     const i = dizi[j];
@@ -322,7 +324,7 @@ export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala
     </Sahne>
     {/* kontrolden sonra karolar kalkar: hepsi kullanıldı, geriye yalnız kesik çizgili boşluk ızgarası kalırdı */}
     {!kilit && <Alt>
-      <div class="kt-taslar kit-karo-dizi" lang="de">{karisik.map((i) => <Karo key={i} metin={g.parcalar[i]!} durum={dizi.includes(i) ? "soluk" : "normal"} veri={{ "data-parca": i }}
+      <div class="kt-taslar kit-karo-dizi" lang="de">{karisik.map((i) => <Karo key={i} metin={g.parcalar[i]!} kelime={kelimeParca} durum={dizi.includes(i) ? "soluk" : "normal"} veri={{ "data-parca": i }}
         onClick={() => { haptic("selection"); setDizi((d) => (d.includes(i) ? d : [...d, i])); }} />)}</div>
       <AnaDugme hazir={dizi.length === g.parcalar.length} onClick={() => onCevap({ tur: "sirala", sira: dizi })} />
     </Alt>}
