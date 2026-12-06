@@ -228,6 +228,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_yol.py
       - name: "Kitap kılığı: kitap başına tema, altı görünüm ve çerçeveler, foto şeridi, ilerleme çubuğu"
         run: cd tests/e2e && python v2_kitap_kilik.py --out /tmp/shots/kitap-kilik --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap oyunları (K-8b): bulmaca ailesi, harf, hece ve kelime karoları; ipucu, geri al, yanlış karo; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_oyun.py --out /tmp/shots/kitap-oyun --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: dinleme ve okuma adımında Türkçe özet ses bitmeden açılmaz"
         run: cd tests/e2e && python v2_kitap_ozet.py --out /tmp/shots/kitap-ozet --browser "${E2E_BROWSER:-webkit}"
       - name: "Kutlama ekranları (K-12): ünite sonu (geçti, eşik altı), bölüm ve gün sonu; açık + koyu, 60 sn rastgele dokunma"

@@ -7,6 +7,9 @@
  */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
+import { BulmacaOyun } from "../ui/kitap/oyun/BulmacaOyun.tsx";
+import { oyunBulmaca } from "../ui/kitap/oyun/sec.ts";
+import { bulmacaCevabi, kelimeAnlami } from "../core/kitapOyun.ts";
 import "../ui/tasarim/index.ts";
 import { useApp } from "../state.ts";
 import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
@@ -274,7 +277,10 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   };
   const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
   const g = adim.govde;
+  // K-8b: oyun seçimi kancası; oyun ekranı gövdenin verisini kuramıyorsa adım K-8a görünümüyle çizilir
+  const bulmaca = oyunBulmaca(adim);
   const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} />
+    : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
     : g.tur === "bosluk" ? <BoslukGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} basamak={basamak} />
     : g.tur === "sec" ? <SecGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "esle" ? <EsleGovde key={adim.id} {...ortak} g={g} />
