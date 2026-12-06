@@ -30,3 +30,16 @@ describe("Ders kartı (K-13 Ek md. 5)", () => {
     expect(satirParcalari("düz metin")).toEqual([{ de: false, t: "düz metin" }]);
   });
 });
+
+import { yonergeBol } from "./kitapYonerge.ts";
+describe("uzun yönerge (K-13 Ek md. 4d)", () => {
+  it("kısa ya da tek cümleli yönerge olduğu gibi başlık", () => {
+    expect(yonergeBol("Soruları tek tek cevapla.")).toEqual({ baslik: "Soruları tek tek cevapla.", devam: null });
+    expect(yonergeBol("a".repeat(90))).toEqual({ baslik: "a".repeat(90), devam: null });
+  });
+  it("uzun paragrafta ilk cümle başlık, gerisi düz yazı", () => {
+    const y = yonergeBol("Ünite yönlendirmesi. Bu ünitenin sonunda kendini tanıtabilecek, du ya da Sie demeyi konuşabileceksin. A1'den hatırla: Perfekt.");
+    expect(y.baslik).toBe("Ünite yönlendirmesi.");
+    expect(y.devam).toMatch(/^Bu ünitenin sonunda/);
+  });
+});

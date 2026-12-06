@@ -45,6 +45,7 @@ a.kit-kapat { text-decoration: none; }
   text-decoration: underline dotted color-mix(in srgb, var(--muted) 60%, transparent); text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .kit-bilgi { flex: none; width: 44px; height: 44px; border: 0; border-radius: 14px; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
 .kit-yonerge-ek { margin: 0 0 0 40px; font: 700 var(--y-kucuk)/1.4 var(--font-body); color: var(--muted); }
+.kit-yonerge-devam { margin: 0; font: 600 var(--y-govde)/1.45 var(--font-body); color: var(--ink); }
 
 /* Ana eylem (60 px, köşe 20, 5 px koyu kenar) */
 .kit-ana { width: 100%; min-height: 60px; padding: 0 20px; border: 0; border-radius: 20px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

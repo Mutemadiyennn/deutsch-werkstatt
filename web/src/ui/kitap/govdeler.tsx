@@ -119,7 +119,8 @@ export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"
   const sonraki = sayfalar[i + 1];
   return <>
     <Sahne test="bilgi-metin" kendi>
-      <div class="kt-ders" data-test="ders" data-sayfa={i} data-toplam={sayfalar.length}>
+      {/* kitabın kart biçimi: ders kartı kart görünümünün kendisidir (gerçek paket yürüyüşünün görünüm sayımı) */}
+      <div data-test="gorunum-kart"><div class="kt-ders" data-test="ders" data-sayfa={i} data-toplam={sayfalar.length}>
         {sayfalar.length > 1 && <div class="kt-ders-sayfalar" role="img" aria-label={`Sayfa ${i + 1} / ${sayfalar.length}`}>
           {sayfalar.map((_, j) => <i key={j} class={j <= i ? "dolu" : ""} />)}</div>}
         {s && <div class="kt-ders-sayfa" key={i} data-tur={s.tur} data-test="ders-sayfa">
@@ -133,7 +134,7 @@ export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"
               <button type="button" key={b} class="kt-ders-bicim" lang="de" data-test="ders-bicim" aria-label={`${b} — dinle`} onClick={() => void speak(b.replace(/\s*…\s*$/u, ""), "de")}>{b}</button>)}</div>}
           </div>}
         </div>}
-      </div>
+      </div></div>
     </Sahne>
     {!kilit && <Alt>
       {sonraki && <p class="kt-ders-sirada" data-test="ders-sirada">Sırada: {sonraki.baslik}</p>}

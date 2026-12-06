@@ -61,7 +61,8 @@ export function yonergeBoyut(metin: string, genislik: number, olcer: Olcer = met
   for (const px of [24, 20] as const) if (olcer(metin, px) <= genislik) return { px, tekSatir: true };
   return { px: 17, tekSatir: olcer(metin, 17) <= genislik };
 }
-export function Yonerge({ harf, baslik, de, uyarlama }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null }) {
+export function Yonerge({ harf, baslik, de, uyarlama, devam = null }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null;
+  /** uzun yönergenin başlıktan sonraki kısmı: düz yazı, başlığın altında (K-13 Ek md. 4d) */ devam?: string | null }) {
   const [acik, setAcik] = useState<null | "de" | "not">(null);
   const degis = (k: "de" | "not") => setAcik((a) => (a === k ? null : k));
   const ref = useRef<HTMLDivElement>(null);
@@ -87,6 +88,7 @@ export function Yonerge({ harf, baslik, de, uyarlama }: { harf?: string | null; 
         <div class="kit-baslik">{yazi}</div>
         {uyarlama && <button type="button" class="kit-bilgi" aria-label="Kitaptan farkı" aria-expanded={acik === "not"} data-test="uyarlama-ac" onClick={() => degis("not")}><Simge ad="soru" boy={20} /></button>}
       </div>
+      {devam && <p class="kit-yonerge-devam" data-test="yonerge-devam">{devam}</p>}
       {acik === "de" && de && <p class="kit-yonerge-ek" lang="de" data-test="yonerge-de">{de}</p>}
       {acik === "not" && uyarlama && <p class="kit-yonerge-ek" data-test="uyarlama">{uyarlama}</p>}
     </div>

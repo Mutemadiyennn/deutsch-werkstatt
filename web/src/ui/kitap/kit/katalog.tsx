@@ -27,6 +27,7 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-ustsira" ad="Üst sıra: ilerleme, çentik, seri" genis><UstSira ilerleme={0.34} centikler={[0.3, 0.64]} seri={3} onKapat={bos} /></Ornek>
       <Ornek id="kit-ustsira-dogru" ad="Üst sıra: doğru anı, seri arttı" genis><UstSira ilerleme={0.4} centikler={[0.3, 0.64]} seri={4} seriArtti dogru onKapat={bos} /></Ornek>
       <Ornek id="kit-yonerge" ad="Yönerge: tek satır (Almancası dokununca)" genis><Yonerge harf="C" baslik="Dinle ve yaz" de="Hören Sie und schreiben Sie." uyarlama="Kitapta eşinle; burada tek başına." /></Ornek>
+      <Ornek id="kit-yonerge-uzun" ad="Yönerge: uzun paragraf (ilk cümle başlık, gerisi düz yazı)" genis><Yonerge harf="A" baslik="Ünite yönlendirmesi." devam="Bu ünitenin sonunda kendini tanıtabilecek, du ya da Sie demeyi konuşabilecek ve ilk gününü anlatabileceksin." /></Ornek>
       <Ornek id="kit-ana-bos" ad="Ana eylem: boş" genis><AnaEylem hazir={false} onClick={bos} /></Ornek>
       <Ornek id="kit-ana-hazir" ad="Ana eylem: hazır" genis><AnaEylem onClick={bos} /></Ornek>
       <Ornek id="kit-ana-dogru" ad="Ana eylem: doğru" genis><AnaEylem metin="Devam" tur="dogru" onClick={bos} /></Ornek>

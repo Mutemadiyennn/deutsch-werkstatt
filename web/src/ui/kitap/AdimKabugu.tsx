@@ -3,7 +3,7 @@
  * bir Raute) ve "kitapta: s. N" etiketi; altında kısa yönerge; ortada kahraman sahne (kitabın kırpımı ya da video; düzeltme
  * md. 1–2); altta, başparmak bölgesinde gövde (büyük Almanca metin, seçenekler, tek ana eylem) ve sonuç.
  */
-import { yonergeMetni } from "../../core/kitapYonerge.ts";
+import { yonergeBol, yonergeMetni } from "../../core/kitapYonerge.ts";
 import { bolumRozeti, girdiKapali, gorunumSec, kitapTemasi } from "../../core/kitapGorunum.ts";
 import { createContext, type ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -121,7 +121,10 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
   const etiket = sayfaEtiketi(adim, seviye);
   const gorunum = gorunumSec(adim);
   const rozet = bolumRozeti(bolum);
-  const dokum = adim.medya?.dokum_de && dokumAcilabilir(adim, !!alt) ? adim.medya.dokum_de : null;
+  const yb = yonergeBol(yonergeMetni(adim));
+  // K-13 Ek md. 3: "Dökümü aç" yalnız sesi, videosu ya da okuma metni olan adımda (boş ya da sessiz adımda panel çizilmez)
+  const okunur = !!adim.medya?.ses || !!adim.medya?.video || adim.govde.tur === "bilgi" || adim.govde.tur === "metinde_isaretle";
+  const dokum = adim.medya?.dokum_de?.trim() && okunur && dokumAcilabilir(adim, !!alt) ? adim.medya.dokum_de : null;
   const kok = useRef<HTMLDivElement>(null);
   useKlavye(kok); useArkaPlan(kok);
   const video = !!adim.medya?.video;
@@ -147,7 +150,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
       <section class="kt-ust">
         {nefes && <p class="kt-nefes" data-test="nefes" role="status"><Simge ad="yildiz" boy={20} />{rozet ? `${rozet} bölümü: ` : ""}{adimSira} adım geride kaldı. Yeni sayfaya geçiyoruz.</p>}
         {/* K-13 md. 4: tek yönerge (tek satır Türkçe); kitabın Almanca yönergesi başlığa dokununca, uyarlama notu bilgi simgesinin arkasında */}
-        <Yonerge key={adim.id} harf={rozet} baslik={yonergeMetni(adim)} de={adim.yonerge_de} uyarlama={adim.uyarlama?.not_tr} />
+        <Yonerge key={adim.id} harf={rozet} baslik={yb.baslik} devam={yb.devam} de={adim.yonerge_de} uyarlama={adim.uyarlama?.not_tr} />
       </section>
       {serit}
       {sahne && <section class="kt-sahne" data-test="sahne-alani">{sahne}</section>}

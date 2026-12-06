@@ -216,7 +216,10 @@ def gun_oyna(pg, pk, gun, d, cek, sec_ekran, yeniden):
             d["video"] += 1
             if not md["video"]: d["video_yok"].append(f"{gun} {aid} {m['video']}")
         if m.get("dokum_de") and tur in KAPALI and md["dokum"]: d["dokum_once"].append(f"{gun} {aid}")
-        if m.get("dokum_de") and tur not in KAPALI and not md["dokum"]: d["dokum_acik_yok"].append(f"{gun} {aid}")
+        # K-13 Ek md. 3: döküm yalnız sesi, videosu ya da okuma metni olan adımda; sessiz adımda düğme çizilmez
+        okunur = bool(m.get("ses") or m.get("video") or tur in ("bilgi", "metinde_isaretle"))
+        if m.get("dokum_de") and tur not in KAPALI and okunur and not md["dokum"]: d["dokum_acik_yok"].append(f"{gun} {aid}")
+        if m.get("dokum_de") and not okunur and md["dokum"]: d["dokum_once"].append(f"{gun} {aid} (sessiz adımda döküm)")
         if d["ekran"] in sec_ekran: cek(f"{gun}-{aid}")
         if yeniden and n == 4:
             pg.reload(); pg.wait_for_selector("[data-test=kitap-adim]", timeout=30000)
@@ -226,7 +229,7 @@ def gun_oyna(pg, pk, gun, d, cek, sec_ekran, yeniden):
             pg.wait_for_selector("[data-test=geri-bildirim]", timeout=15000)
             o = pg.evaluate(OLC)
             if o["sayfa"] > o["pencere"] or o["yatay"] > 0: d["tasan"].append(f"{gun} {aid} ({tur}) sonuçta sayfa {o['sayfa']}/{o['pencere']} yatay {o['yatay']}")
-            if m.get("dokum_de") and tur in KAPALI:
+            if m.get("dokum_de") and tur in KAPALI and okunur:
                 if not pg.locator("[data-test=dokum-ac]").count(): d["dokum_sonra_yok"].append(f"{gun} {aid}")
                 elif not dokum_bakildi:
                     bas(pg, "[data-test=dokum-ac]"); pg.wait_for_selector("[data-test=dokum]")
