@@ -21,18 +21,24 @@ export async function kitapPaketi(seviye: Seviye, unite: number): Promise<Paket 
 
 /**
  * Ünitenin indirilecek dosyaları: adımların ses, video ve altyazısı; A2'de bölümlerin sayfa görüntüleri
- * (`a2/sayfa/kb|ub/NNN.webp`). A1 sayfa adları PDF sırasıdır ve pakette yoktur; A1'de yalnız medya.
+ * (`a2/sayfa/kb|ub/NNN.webp`); A1'de `a1/cilt<1|2>/sayfa/pNNN.webp` (ders 1–7 cilt 1, 8–14 cilt 2; numara o cildin PDF sırası).
  */
 export function uniteDosyalari(p: Paket): string[] {
   const s = new Set<string>();
   for (const b of p.bolumler) {
-    if (p.seviye === "A2") {
-      for (const n of b.kb_sayfa) s.add(`a2/sayfa/kb/${String(n).padStart(3, "0")}.webp`);
-      for (const n of b.ub_sayfa) s.add(`a2/sayfa/ub/${String(n).padStart(3, "0")}.webp`);
-    }
+    for (const y of sayfaYollari(p, b.kb_sayfa, "kb")) s.add(y);
+    for (const y of sayfaYollari(p, b.ub_sayfa, "ub")) s.add(y);
     for (const a of b.adimlar) for (const y of [a.medya?.ses, a.medya?.video, a.medya?.altyazi]) if (y) s.add(y.replace(/^\/+/, ""));
   }
   return [...s];
+}
+
+const uc = (n: number) => String(n).padStart(3, "0");
+/** A1 ders 1–7 cilt 1, 8–14 cilt 2 */
+export const a1Cilt = (ders: number): 1 | 2 => (ders <= 7 ? 1 : 2);
+/** Bölümün sayfa görüntüsü yolları: A2 `a2/sayfa/<kb|ub>/NNN.webp`; A1 `a1/cilt<N>/sayfa/pNNN.webp` (iki kitap aynı ciltte, PDF sırası) */
+export function sayfaYollari(p: Pick<Paket, "seviye" | "unite">, sayfalar: readonly number[], kitap_: "kb" | "ub"): string[] {
+  return p.seviye === "A1" ? sayfalar.map((n) => `a1/cilt${a1Cilt(p.unite)}/sayfa/p${uc(n)}.webp`) : sayfalar.map((n) => `a2/sayfa/${kitap_}/${uc(n)}.webp`);
 }
 
 export const uniteIndir = (p: Paket, ilerleme?: (oran: number) => void): Promise<RafIndirSonuc> => rafIndir(uniteDosyalari(p), ilerleme);

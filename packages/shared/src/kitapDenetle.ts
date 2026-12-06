@@ -56,7 +56,13 @@ export function adimMetinleri(a: Adim): string[] {
   ekle(a.yonerge_de, a.medya?.dokum_de);
   const g: Govde = a.govde;
   switch (g.tur) {
-    case "bosluk": for (const o of g.ogeler) { ekle(o.once, o.sonra, ...o.kabul); ekle([o.once, o.kabul[0], o.sonra].filter(Boolean).join(" ")); } ekle(...(g.havuz ?? [])); break;
+    case "bosluk": {
+      const parca = g.ogeler.map((o) => [o.once, o.kabul[0], o.sonra].filter(Boolean).join(" "));
+      for (const o of g.ogeler) ekle(o.once, o.sonra, ...o.kabul);
+      ekle(...parca, parca.join(" ")); // öğe öğe ve bütün öğeler sırayla tek akan metin (çok boşluklu cümle, K-3b)
+      ekle(...(g.havuz ?? []));
+      break;
+    }
     case "sec": for (const o of g.ogeler) ekle(o.soru_de, ...o.secenekler); break;
     case "esle": ekle(...g.sol, ...g.sag); break;
     case "sirala": ekle(...g.parcalar, g.dogru.map((i) => g.parcalar[i] ?? "").join(" ")); break;
@@ -142,7 +148,10 @@ export function paketDenetle(ham: unknown, s: KitapDenetleSecenek = {}): KitapBu
     const h = (ileti: string) => bul(3, ileti, a.id);
     if (g.tur === "bosluk") {
       for (const o of g.ogeler) if (o.kabul.some(bos)) h(`boşluk ${o.no}: boş kabul`);
-      if (g.havuz) for (const o of g.ogeler) if (!o.kabul.some((k) => g.havuz!.includes(k))) h(`boşluk ${o.no}: kabul havuzda yok`);
+      if (g.havuz) {
+        const yok = g.ogeler.filter((o) => !o.kabul.some((k) => g.havuz!.includes(k)));
+        if (yok.length) h(`${yok.length} boşluğun kabulü havuzda yok (ilk: ${yok[0]!.no})`); // adım başına tek satır (K-3b)
+      }
     } else if (g.tur === "sec") {
       for (const o of g.ogeler) {
         if (o.secenekler.some(bos)) h(`seçim ${o.no}: boş seçenek`);
