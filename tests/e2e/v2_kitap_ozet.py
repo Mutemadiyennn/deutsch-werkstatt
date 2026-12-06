@@ -12,6 +12,7 @@ taklit edilir (her söz `SES_MS` sonra biter; `cancel` bekleyen sözü kesip hat
 import os
 from playwright.sync_api import sync_playwright
 from common import serve, new_page, login_onboard, arg, check, finish
+from v2_kitap_ortak import bekle_kosul, hep, yoksun_ekle
 
 PORT = int(os.environ.get("PORT", "4265"))
 OUT = arg("--out", "/tmp/kitap_ozet")
@@ -51,6 +52,7 @@ with sync_playwright() as p:
     for sema in ("light", "dark"):
         ad = "acik" if sema == "light" else "koyu"
         ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema, reduced_motion="reduce", locale="tr-TR", service_workers="block")
+        yoksun_ekle(ctx)
         ctx.add_init_script(GUVENLI); ctx.add_init_script(SES)
         pg = new_page(ctx); login_onboard(pg, PORT)
         pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
@@ -63,21 +65,20 @@ with sync_playwright() as p:
         check(not ozet_gorunur(pg), f"{ad}: Türkçe özet açılışta görünmüyor")
         pg.screenshot(path=os.path.join(OUT, f"ozet-{ad}-kapali.png"))
         # 2. yarıda durdurma sayılmaz
-        pg.tap("[data-test=medya-oynat]"); pg.wait_for_timeout(150); pg.tap("[data-test=medya-oynat]"); pg.wait_for_timeout(SES_MS + 300)
-        check(pg.evaluate("() => window.__sozler || 0") >= 1, f"{ad}: cihaz sesi çağrıldı")
-        check(say(pg, "[data-test=ozet-goster]") == 0, f"{ad}: yarıda durdurulan sesten sonra 'Özeti göster' yok")
+        pg.tap("[data-test=medya-oynat]"); bekle_kosul(pg, "() => document.querySelector('[data-test=medya-oynat]')?.getAttribute('aria-label') === 'Durdur'"); pg.tap("[data-test=medya-oynat]")
+        check(bekle_kosul(pg, "() => (window.__sozler || 0) >= 1"), f"{ad}: cihaz sesi çağrıldı")
+        check(hep(pg, "() => !document.querySelector('[data-test=ozet-goster]')", SES_MS + 300), f"{ad}: yarıda durdurulan sesten sonra 'Özeti göster' yok")
         # 3. sonuna kadar çalınca düğme gelir
         pg.tap("[data-test=medya-oynat]"); pg.wait_for_selector("[data-test=ozet-goster]", timeout=SES_MS * 6)
         check(say(pg, "[data-test=ozet-goster]") == 1 and say(pg, "[data-test=ozet-bekle]") == 0, f"{ad}: ses bitince 'Özeti göster' var")
         check(not ozet_gorunur(pg), f"{ad}: düğmeye dokunmadan özet yine kapalı")
         pg.screenshot(path=os.path.join(OUT, f"ozet-{ad}-dugme.png"))
         # 4. açınca kalır
-        pg.tap("[data-test=ozet-goster]"); pg.wait_for_timeout(200)
+        pg.tap("[data-test=ozet-goster]"); bekle_kosul(pg, "() => !document.querySelector('[data-test=ozet-kapali]') && document.querySelector('[data-test=govde]').innerText.includes('adı Mara')")
         check(ozet_gorunur(pg) and say(pg, "[data-test=ozet-kapali]") == 0, f"{ad}: dokununca Türkçe özet açıldı")
-        pg.tap("[data-test=medya-oynat]"); pg.wait_for_timeout(SES_MS + 400)
-        check(ozet_gorunur(pg) and say(pg, "[data-test=ozet-kapali]") == 0, f"{ad}: ses yeniden çalınınca özet açık kaldı")
-        pg.wait_for_timeout(1000)
-        check(ozet_gorunur(pg), f"{ad}: özet 1 sn sonra da açık")
+        pg.tap("[data-test=medya-oynat]")
+        check(hep(pg, "() => !document.querySelector('[data-test=ozet-kapali]') && document.querySelector('[data-test=govde]').innerText.includes('adı Mara')", SES_MS + 400) and ozet_gorunur(pg) and say(pg, "[data-test=ozet-kapali]") == 0, f"{ad}: ses yeniden çalınınca özet açık kaldı")
+        check(hep(pg, "() => !document.querySelector('[data-test=ozet-kapali]') && document.querySelector('[data-test=govde]').innerText.includes('adı Mara')", 1000), f"{ad}: özet 1 sn sonra da açık")
         pg.screenshot(path=os.path.join(OUT, f"ozet-{ad}-acik.png"))
         # yeniden açılan adım yine kapalı gelir (açıklık adıma bağlı, kalıcı ayar değil)
         ac(pg)

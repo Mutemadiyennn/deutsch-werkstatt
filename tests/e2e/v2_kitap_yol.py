@@ -151,12 +151,16 @@ def olc(pg, kok, ad, almanca=True, eylem=True):
 
 def baglam(p, raf, tema="light", bayrak=True):
     b, ctx = launch(p, color_scheme=tema, viewport={"width": W, "height": H})
-    ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK)
+    ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK); yoksun_ekle(ctx)
     if bayrak: ctx.add_init_script(BAYRAK)
     pg = new_page(ctx)
     konsol = []
-    # testin kendi kestiği bağlantılar (kesik indirme, çevrimdışı) konsolda kaynak hatası yazar: uygulama hatası değil, ayrı sayılır
-    pg.on("console", lambda m: konsol.append(m.text[:160] + " @ " + str((m.location or {}).get("url", ""))[:80]) if m.type == "error" and not re.search(r"ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED", m.text) else None)
+    # testin kendi kestiği bağlantılar (kesik indirme, çevrimdışı) konsolda kaynak hatası yazar: uygulama hatası değil, ayrı sayılır.
+    # WebKit kesilen isteği "WebKit encountered an internal error" diye yazar: yalnız sahte rafın adresinde ayrı sayılır
+    def kesik(m):
+        u = str((m.location or {}).get("url", ""))
+        return bool(re.search(r"ERR_CONNECTION_RESET|ERR_INTERNET_DISCONNECTED", m.text)) or (u.startswith(RAF) and "WebKit encountered an internal error" in m.text)
+    pg.on("console", lambda m: konsol.append(m.text[:160] + " @ " + str((m.location or {}).get("url", ""))[:80]) if m.type == "error" and not kesik(m) else None)
     pg.route(f"{RAF}/**", raf)
     return b, ctx, pg, konsol
 
@@ -164,10 +168,15 @@ def harita(pg, hat="A1"):
     pg.goto(BASE + "#/yol"); pg.wait_for_selector("[data-test=kitap-harita]", timeout=20000)
     if pg.get_attribute("[data-test=kitap-harita]", "data-hat") != hat: pg.click(f"[data-test=hat-{hat}]"); pg.wait_for_selector(f"[data-test=kitap-harita][data-hat={hat}]")
 
-from v2_kitap_ortak import cevapla_basit
+from v2_kitap_ortak import cevapla_basit, yoksun_ekle
 
 def indirme_bekle(pg, durumlar, timeout=20000):
-    pg.wait_for_function("(d) => { const e = document.querySelector('[data-test=indirme]'); return !!e && d.includes(e.dataset.durum); }", arg=list(durumlar), timeout=timeout)
+    try: pg.wait_for_function("(d) => { const e = document.querySelector('[data-test=indirme]'); return !!e && d.includes(e.dataset.durum); }", arg=list(durumlar), timeout=timeout)
+    except Exception:  # tanı: ekranda ne var (indirme kutusu hangi durumda, ünite ekranı mı, yükleniyor mu, boş hâl mi)
+        print("    tanı: indirme beklenen", list(durumlar), "·", pg.url.split("#")[-1], "·", json.dumps(pg.evaluate("""() => ({ indirme: document.querySelector('[data-test=indirme]')?.dataset.durum ?? null,
+          ekran: document.querySelector('[data-test=unite-ekrani], [data-test=unite-yukleniyor], [data-test=unite-bos], [data-test=kitap-hata]')?.dataset.test ?? null,
+          onLine: navigator.onLine })"""), ensure_ascii=False))
+        raise
 
 def gun_bitir(pg):
     """açık gün oturumunu e2e cevaplarıyla sonuna kadar oynar; gün sonu çekmecesine kadar"""
@@ -188,6 +197,10 @@ def akis(p):
     raf = Raf()
     b, ctx, pg, konsol = baglam(p, raf, bayrak=False)
     login_onboard(pg, PORT)
+    # 6 Aralık denetim tanısı: ağsız sınama ortamında WebKit `onLine: false` görüyordu; uygulama o zaman dizini ağdan istemez (cihazdaki
+    # kopyaya bakar) ve bütün kartlar "yakında" kalır. Bu uygulama kusuru değil, ortam kusurudur: koşunun başında adıyla yazılır.
+    print("  ortam:", json.dumps(pg.evaluate(ORTAM), ensure_ascii=False))
+    check(pg.evaluate("() => navigator.onLine"), "ortam: tarayıcı çevrimiçi görüyor (false ise sınama ortamı ağsız: dizin istenmez, kartlar 'yakında' kalır)")
     # bayrak kapalı: eski yol
     pg.goto(BASE + "#/yol"); pg.wait_for_selector("[data-test=yol]", timeout=20000)
     check(pg.locator("[data-test=kitap-harita]").count() == 0, "bayrak kapalı: Yol eski hâliyle (kitap haritası yok)")
@@ -260,7 +273,10 @@ def akis(p):
     pg.click("[data-test=indir-dugme]"); pg.wait_for_selector("[data-test=indirme][data-durum=kota]", timeout=60000)
     check("yer" in pg.inner_text("[data-test=indirme]") and pg.evaluate(META_OKU, "kitap:A1:u01") == once, "kota: 'yer kalmadı' yazar, ilerleme değişmez")
     pg.evaluate("() => sessionStorage.removeItem('e2e-kitap-kota')")
-    # indirilmeden çevrimiçi oynar (A2 ünite 1 hiç indirilmedi)
+    # indirilmeden çevrimiçi oynar (A2 ünite 1 hiç indirilmedi). Sahte A2 ünite 1 ve 2 aynı dosya yollarını taşır: A2 ünite 2'nin
+    # "yer yok" denemesinde inen dosyalar ünite 1'i de "hazır" gösterir (WebKit'te bütünü iniyor). Cihazdaki A2 sayfaları silinir
+    # (ses ve video yolları A1 sahte ünitesiyle ortak, onlar kalır: durum "kismi").
+    pg.evaluate(META_ONEK_SIL, [f"raf:depo:{RAF}/a2/sayfa/", "kitap:indirme:A2"])
     pg.goto(BASE + "#/kitap/A2/1"); indirme_bekle(pg, ("kismi", "indirilmemis"))
     pg.click("[data-test=gun-satiri] >> nth=1"); pg.wait_for_selector("[data-test=kitap-adim]", timeout=20000)
     check(pg.locator("[data-test=kitap-hata]").count() == 0, "indirilmemiş ünite çevrimiçiyken oynar (2. gün açıldı)")

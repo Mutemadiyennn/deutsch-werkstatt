@@ -27,7 +27,9 @@ BOYLAR = [tuple(int(x) for x in b.split("x")) for b in arg("--boy", "430x932,393
 # konuşma tanıma ve kayıt yok: tekrarla "Sesli söyledim", partner yazarak (sahte sunucu), konuş kayıtsız yol
 TANIMA_YOK = "try { delete window.webkitSpeechRecognition; delete window.SpeechRecognition; } catch (e) {}"
 # --kayitsiz: kayıt alınamayan cihazı benzetir (MediaRecorder yok; konuşma adımı baştan "kayıt yok" hâlinde açılır ve o hâl de kaydırmasız olmalı)
-if "--kayitsiz" in sys.argv: TANIMA_YOK = "try { delete window.MediaRecorder; } catch (e) {} " + TANIMA_YOK
+# --yoksun kayit,titresim,…: denetim ortamında olmayan yetenekler burada da kaldırılır (v2_kitap_ortak.YOKSUN; --kayitsiz = kayit)
+from v2_kitap_ortak import YOKSUN_BETIK
+if YOKSUN_BETIK: TANIMA_YOK = YOKSUN_BETIK + " " + TANIMA_YOK
 # iPhone 15 Pro Max güvenli alanları (env() tarayıcıda 0; kabuk belirteçleri üstüne yazılır)
 GUVENLI = "document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root{--safe-top:59px!important;--safe-bottom:34px!important}'; document.head.appendChild(s); });"
 UST, ALT = 59, 34
@@ -35,7 +37,9 @@ UST, ALT = 59, 34
 SES_IZ = """(() => { window.__girdi = 0; window.__ses = [];
   for (const t of ['pointerdown', 'touchstart', 'click', 'keydown']) addEventListener(t, () => { window.__girdi = performance.now(); }, true);
   const kaydet = (tur) => window.__ses.push({ tur, t: performance.now(), girdi: window.__girdi });
-  try { const s = window.speechSynthesis; if (s) { const o = s.speak.bind(s); s.speak = (u) => { kaydet('konusma'); return o(u); }; const c = s.cancel.bind(s); s.cancel = () => { window.__iptal = (window.__iptal || 0) + 1; return c(); }; } } catch (e) {}
+  // kanca örnekte değil prototipte: WebKit örneğe yazılan özelliği yok sayıyor (kanca hiç çalışmıyor, ses ve iptal 0 sayılıyordu)
+  try { const P = window.SpeechSynthesis && SpeechSynthesis.prototype; if (P) { const o = P.speak; P.speak = function (u) { kaydet('konusma'); return o.call(this, u); };
+    const c = P.cancel; P.cancel = function () { window.__iptal = (window.__iptal || 0) + 1; return c.call(this); }; } } catch (e) {}
   try { const p = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { kaydet('medya'); return p.apply(this, arguments); }; } catch (e) {}
 })();"""
 DOKUN = BROWSER == "webkit" or "--dokun" in sys.argv
@@ -253,12 +257,12 @@ def iphone_denetle(p, w=430, h=932):
     def kb_olc(ad):
         alan = pg.locator("[data-test=answer], [data-test=yaz-alan]").first
         alan.focus(); alan.fill("Ich zahle")
-        pg.evaluate(f"() => window.__klavye({KLAVYE_BOY})"); pg.wait_for_timeout(150)
+        pg.evaluate(f"() => window.__klavye({KLAVYE_BOY})"); bekle(pg, "() => !!document.querySelector('.kt.kt-klavye')", None)
         o = pg.evaluate(olcu, KLAVYE_BOY)
         ok = o["alan"] and o["gonder"] and o["alan"]["ust"] >= UST and o["gonder"]["alt"] <= o["sinir"] and o["alan"]["alt"] <= o["sinir"] and o["klavyeSinifi"] and not o["kirpim"]
         durumlar.append(ad)
         check(ok, f"klavye ({KLAVYE_BOY} px) açıkken {ad}: cevap alanı {o['alan']} ve gönder {o['gonder']} görünür alanda (sınır {o['sinir']}), kırpım çekildi")
-        pg.evaluate("() => window.__klavye(0)"); pg.wait_for_timeout(100)
+        pg.evaluate("() => window.__klavye(0)"); bekle(pg, "() => !document.querySelector('.kt.kt-klavye')", None)
         check(not pg.evaluate("() => !!document.querySelector('.kt.kt-klavye')"), f"klavye kapanınca {ad}: kabuk eski yerleşimine döndü")
     ekrana_git(pg, "A", 11); kb_olc("dikte")
     ekrana_git(pg, "A", 15); kb_olc("yaz")
@@ -274,7 +278,7 @@ def iphone_denetle(p, w=430, h=932):
     bekle(pg, "(n) => (window.__iptal || 0) > n", iptal0)
     iptal1 = pg.evaluate("() => window.__iptal || 0")
     pg.evaluate("() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }")
-    pg.wait_for_timeout(200)
+    bekle(pg, "(a) => document.querySelector('[data-test=kitap-adim]')?.dataset.adim === a && document.querySelector('[data-test=medya-oynat]')?.getAttribute('aria-label') === 'Dinle'", adim)
     check(iptal1 > iptal0, f"arka plana geçince ses durdu (cihaz sesi iptal çağrısı {iptal0} → {iptal1})")
     check(pg.get_attribute("[data-test=kitap-adim]", "data-adim") == adim and pg.get_attribute("[data-test=medya-oynat]", "aria-label") == "Dinle",
           f"arka plandan dönünce aynı adım ({adim}) ve dinle düğmesi yeniden başlatmaya hazır")
