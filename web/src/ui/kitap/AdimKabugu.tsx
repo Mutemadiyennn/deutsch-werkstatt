@@ -1,6 +1,7 @@
 /**
- * Adım kabuğu (K-4): tek adım tek ekran. Üstte X (çıkış), tek ilerleme göstergesi (Raute dizisi; adım başına bir Raute)
- * ve "kitapta: s. N" etiketi; altında yönerge, kırpım ve medya çubuğu; ortada gövde; altta sonuç ve tek ana eylem.
+ * Adım kabuğu (K-4): tek adım tek ekran. Üstte tek satırda X (çıkış), tek ilerleme göstergesi (Raute dizisi; adım başına
+ * bir Raute) ve "kitapta: s. N" etiketi; altında kısa yönerge; ortada kahraman sahne (kitabın kırpımı ya da video; düzeltme
+ * md. 1–2); altta, başparmak bölgesinde gövde (büyük Almanca metin, seçenekler, tek ana eylem) ve sonuç.
  */
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -18,9 +19,43 @@ export function rauteDurumlari(toplam: number, simdiki: number, bitti: boolean):
   return Array.from({ length: toplam }, (_, i) => (bitti || i < simdiki ? 1 : i === simdiki ? 0.5 : 0));
 }
 
-export function AdimKabugu({ adim, adimSira, adimToplam, geri, kirpimSrc, medyaSrc, tts, children, alt }: {
+/**
+ * Klavye açıkken (iOS: görünür alan küçülür, düzen alanı küçülmez) kabuk klavyenin üstünde biter: cevap alanı ve gönder
+ * görünür kalır, kırpım ve ikincil satırlar gizlenir (iPhone kabulü md. 2). `--kt-kb` klavyenin yüksekliği.
+ */
+export function useKlavye(ref: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    const el = ref.current;
+    if (!vv || !el) return;
+    const f = () => {
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      const acik = kb > 120;
+      el.style.setProperty("--kt-kb", acik ? `${kb}px` : "0px");
+      el.classList.toggle("kt-klavye", acik);
+    };
+    vv.addEventListener("resize", f); vv.addEventListener("scroll", f); f();
+    return () => { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); };
+  }, []);
+}
+/** Uygulama arka plana geçince ses ve video durur (iPhone kabulü md. 7); adım yerinde kalır, dönünce yeniden başlatılır. */
+export function useArkaPlan(ref: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const f = () => {
+      if (document.visibilityState !== "hidden") return;
+      stopSpeaking();
+      ref.current?.querySelectorAll("audio, video").forEach((m) => { try { (m as HTMLMediaElement).pause(); } catch { /* yok */ } });
+    };
+    document.addEventListener("visibilitychange", f);
+    return () => document.removeEventListener("visibilitychange", f);
+  }, []);
+}
+
+export function AdimKabugu({ adim, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
   adim: Adim; adimSira: number; adimToplam: number; geri: string;
   kirpimSrc: string | null;
+  /** sayfa görüntüsü raftan geliyor */
+  kirpimYukleniyor?: boolean;
   /** raftaki ses/video/altyazı adresleri (yoksa null) */
   medyaSrc: { ses: string | null; video: string | null; altyazi: string | null };
   /** kayıt yoksa cihaz sesiyle okunacak Almanca metin */
@@ -28,23 +63,31 @@ export function AdimKabugu({ adim, adimSira, adimToplam, geri, kirpimSrc, medyaS
   children: ComponentChildren; alt?: ComponentChildren;
 }) {
   const etiket = sayfaEtiketi(adim);
+  const kok = useRef<HTMLDivElement>(null);
+  useKlavye(kok); useArkaPlan(kok);
+  const video = !!adim.medya?.video;
+  const sesVar = !!(adim.medya?.ses || tts);
+  const medya = (video || sesVar) && <MedyaCubugu medya={adim.medya ?? {}} src={medyaSrc} tts={tts} />;
+  // ortadaki sahne: kırpım (kahraman) ya da video; ikisi de yoksa gövde ortayı alır
+  const sahne = adim.kutu
+    ? <Kirpim src={kirpimSrc} kutu={adim.kutu} sayfa={adim.sayfa} yukleniyor={kirpimYukleniyor} />
+    : video ? medya : null;
   return (
-    <div class="ds kt" data-test="kitap-adim" data-tur={adim.govde.tur} data-adim={adim.id}>
+    <div class="ds kt" ref={kok} data-test="kitap-adim" data-tur={adim.govde.tur} data-adim={adim.id} data-sahne={sahne ? "1" : "0"} data-sonuc={alt ? "1" : "0"}>
       <header class="kt-bas">
         <a class="kt-ikon" href={geri} aria-label="Kapat" data-test="kapat"><Simge ad="kapat" boy={24} /></a>
-        <span class="kt-bosluk-dol" />
+        <div class="kt-rauten"><Rauten states={rauteDurumlari(adimToplam, adimSira, false)} label={`${adimToplam} adımın ${adimSira + 1}.`} size={rauteBoyu(adimToplam, 180)} test="kitap-ilerleme" /></div>
         {etiket ? <span class="kt-cip" data-test="sayfa-etiketi">{etiket}</span> : <span class="kt-cip ek">ek alıştırma</span>}
       </header>
-      <div class="kt-rauten"><Rauten states={rauteDurumlari(adimToplam, adimSira, false)} label={`${adimToplam} adımın ${adimSira + 1}.`} size={rauteBoyu(adimToplam, 360)} test="kitap-ilerleme" /></div>
       <section class="kt-ust">
         <p class="kt-yonerge" data-test="yonerge">{adim.yonerge_tr}</p>
         {adim.yonerge_de && <p class="kt-yonerge-de" lang="de">{adim.yonerge_de}</p>}
         {adim.uyarlama && <p class="kt-uyarlama" data-test="uyarlama">{adim.uyarlama.not_tr}</p>}
-        {adim.kutu && <Kirpim src={kirpimSrc} kutu={adim.kutu} sayfa={adim.sayfa} />}
-        {(adim.medya?.ses || adim.medya?.video || tts) && <MedyaCubugu medya={adim.medya ?? {}} src={medyaSrc} tts={tts} />}
       </section>
+      {sahne && <section class="kt-sahne" data-test="sahne-alani">{sahne}</section>}
+      {medya && sahne !== medya && <div class="kt-medya-cubuk">{medya}</div>}
       <main class="kt-govde" data-test="govde">{children}</main>
-      {alt && <footer class="kt-alt">{alt}</footer>}
+      {alt && <footer class="kt-alt kt-sonuc">{alt}</footer>}
     </div>
   );
 }
@@ -79,7 +122,7 @@ export function MedyaCubugu({ medya, src, tts }: { medya: NonNullable<Adim["medy
       {sesVar && !medya.video && <button type="button" class="kt-dugme yuvarlak" data-test="medya-oynat" aria-label={caliyor ? "Durdur" : "Dinle"} onClick={() => void cal()}>
         <Simge ad={caliyor ? "dur" : "hoparlor"} boy={24} /></button>}
       {src.ses && <audio ref={ses} src={src.ses} preload="auto" onEnded={() => setCaliyor(false)} onPause={() => setCaliyor(false)} />}
-      <button type="button" class="kt-dugme" aria-pressed={yavas} data-test="medya-yavas" onClick={() => setYavas(!yavas)}>{yavas ? "Yavaş" : "Normal"}</button>
+      <button type="button" class="kt-dugme" aria-pressed={yavas} data-test="medya-yavas" onClick={() => setYavas(!yavas)}><Simge ad="saat" boy={20} />Yavaş</button>
       {medya.video && <button type="button" class="kt-dugme" aria-pressed={altyazi} data-test="altyazi" disabled={!src.video || !src.altyazi} onClick={() => setAltyazi(!altyazi)}>Altyazı</button>}
     </div>
   );

@@ -29,8 +29,8 @@ export interface DurakSonuProps {
   brezi?: boolean;
 }
 
-/** sayı sayacı (≤ 600 ms; hareketi azaltta hemen) */
-function useSayac(hedef: number): number {
+/** sayı sayacı (≤ 600 ms; hareketi azaltta hemen); kitap oynatıcısının bölüm ve ünite sonu da kullanır */
+export function useSayac(hedef: number): number {
   const [n, setN] = useState(() => (hareketAzalt() ? hedef : 0));
   const bas = useRef<{ t: number; from: number } | null>(null);
   useEffect(() => {

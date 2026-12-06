@@ -295,3 +295,41 @@ export function sayfaEtiketi(a: Pick<Adim, "kaynak" | "sayfa">): string | null {
   if (a.kaynak === "ek" || !a.sayfa) return null;
   return a.kaynak === "kb" ? `kitapta: s. ${a.sayfa}` : `alıştırma kitabında: s. ${a.sayfa}`;
 }
+
+/* ---------- K-4 düzeltme turu: sunum yardımcıları (saf) ---------- */
+/** Türkçe açıklamadaki Almanca alıntılar („…“ ya da "…"): bilgi ekranında büyük Almanca satır olarak gösterilir */
+export function alintilar(metin = ""): string[] {
+  const out: string[] = [];
+  for (const m of metin.matchAll(/[„"“]([^„"“”]{2,80})[“”"]/gu)) { const s = m[1]!.trim(); if (s && !out.includes(s)) out.push(s); }
+  return out;
+}
+/** Partner ve konuşma sahnesinin mekânı: durum metnindeki kelimelerden (bilinmiyorsa yok; sahne çizimsiz kalır) */
+export type SahneMekan = "kafe" | "praxis" | "baeckerei" | "buero" | "haus";
+const MEKAN_KURAL: [SahneMekan, RegExp][] = [
+  ["praxis", /\b(doktor|muayene|eczane|hastane|hekim|praxis)/iu],
+  ["baeckerei", /\b(fırın|ekmek|pastane|bäckerei)/iu],
+  ["kafe", /\b(kafe|café|kahve|restoran|lokanta|garson|bistro)/iu],
+  ["buero", /\b(iş yeri|işyeri|ofis|büro|şirket|patron|toplantı|iş arkadaş)/iu],
+  ["haus", /\b(ev\b|evde|evin|evine|evi\b|daire|komşu|oda\b|wohnung)/iu]
+];
+export function mekanBul(...metinler: (string | undefined)[]): SahneMekan | undefined {
+  const t = metinler.filter(Boolean).join(" ");
+  return MEKAN_KURAL.find(([, r]) => r.test(t))?.[0];
+}
+/** Eşleştirmede sıradaki sol öğe: istenen (`tercih`) hâlâ eşleşmemişse o, değilse kitap sırasıyla ilk eşleşmemiş */
+export function esleSiradaki(solSayisi: number, biten: readonly number[], tercih: number | null = null): number | null {
+  if (tercih !== null && tercih >= 0 && tercih < solSayisi && !biten.includes(tercih)) return tercih;
+  for (let i = 0; i < solSayisi; i++) if (!biten.includes(i)) return i;
+  return null;
+}
+/**
+ * Kırpımın ölçeği (saf): kutuyu W×H alana sığdıran sayfa genişliği (px) ve sayfanın kayması; kutu ortada, çevresi görünür.
+ * `oran` sayfanın boy/en oranı. Dönen `kutu` kutunun ekrandaki yeri (spot ışığı).
+ */
+export function kirpimSigdir(k: readonly [number, number, number, number], W: number, H: number, oran: number) {
+  const [x, y, w, h] = k;
+  const P = Math.max(1, Math.min(W / Math.max(w, 0.01), H / Math.max(h * oran, 0.01)));
+  const kw = w * P, kh = h * P * oran;
+  const sol = W / 2 - (x + w / 2) * P, ust = H / 2 - (y + h / 2) * P * oran;
+  return { sayfaEn: P, sayfaBoy: P * oran, sol, ust, kutu: { sol: (W - kw) / 2, ust: (H - kh) / 2, en: kw, boy: kh } };
+}

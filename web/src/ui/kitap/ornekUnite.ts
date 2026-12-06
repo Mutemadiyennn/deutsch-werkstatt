@@ -17,7 +17,7 @@ export const ORNEK_UNITE: Paket = {
       harf: "A", baslik_de: "Was darf es sein?", kb_sayfa: [8, 9], ub_sayfa: [4],
       adimlar: [
         { id: "ek-01-A-01", kaynak: "ek", evre: "giris", kulvar: "dil", sure_sn: 40, yonerge_tr: "Kafede kibar istek böyle kurulur.",
-          govde: { tur: "bilgi", metin_tr: "İstediğini söylerken „Ich hätte gern …“ dersin. Kısa ve kibardır; garson da „Gern!“ diye karşılık verir." } },
+          govde: { tur: "bilgi", metin_tr: "İstediğini „Ich hätte gern einen Kaffee.“ diye söylersin. Kısa ve kibardır; garson da „Gern!“ diye karşılık verir." } },
         { id: "kb-01-A-1a", kaynak: "kb", sayfa: 8, kutu: [0.06, 0.1, 0.88, 0.22], evre: "girdi", kulvar: "girdi", sure_sn: 90,
           yonerge_de: "Hören Sie und ergänzen Sie.", yonerge_tr: "Dinle ve konuşmadaki boşlukları doldur.",
           medya: { ses: "a2/ses/ornek-1-01.mp3", dokum_de: "Was möchten Sie trinken? Ich hätte gern einen Tee. Möchten Sie auch etwas essen?" },
