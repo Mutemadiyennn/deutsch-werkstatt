@@ -3,9 +3,9 @@
  * bildirilir. Stil yalnız `kit.css`'te ve yalnız belirteçlerle. Bundan sonraki ekranlar bu parçaları kullanır, kendi stilini yazmaz.
  */
 import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Simge, type SimgeAd } from "../../tasarim/simge.tsx";
-import { dugmeBoyut } from "./almancaBoyut.ts";
+import { dugmeBoyut, metinGenisligi, tuvalOlcer, type Olcer } from "./almancaBoyut.ts";
 import "./kit.css";
 
 /* ---------- Üst sıra: kapat · çentikli ilerleme · seri rozeti ---------- */
@@ -42,15 +42,35 @@ export function SeriRozeti({ seri, artti = false }: { seri: number; artti?: bool
 }
 
 /* ---------- Yönerge: bölüm rozeti + tek satır; Almancası başlığa dokununca, uyarlama bilgi simgesinin arkasında ---------- */
+/** başlık tek satıra sığsın diye 24 → 20 px; 20'de de sığmazsa 17 px ve en çok iki satır (kesilmez; kitap yönergesi uzun olabilir) */
+export function yonergeBoyut(metin: string, genislik: number, olcer: Olcer = metinGenisligi): { px: 24 | 20 | 17; tekSatir: boolean } {
+  for (const px of [24, 20] as const) if (olcer(metin, px) <= genislik) return { px, tekSatir: true };
+  return { px: 17, tekSatir: olcer(metin, 17) <= genislik };
+}
 export function Yonerge({ harf, baslik, de, uyarlama }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null }) {
   const [acik, setAcik] = useState<null | "de" | "not">(null);
   const degis = (k: "de" | "not") => setAcik((a) => (a === k ? null : k));
+  const ref = useRef<HTMLDivElement>(null);
+  const [olcu, setOlcu] = useState<{ w: number; o: Olcer }>({ w: 300, o: metinGenisligi });
+  useLayoutEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>(".kit-baslik");
+    if (!el || typeof getComputedStyle === "undefined") return;
+    const st = getComputedStyle(el);
+    const o = tuvalOlcer(st.fontFamily, 900, -0.2);
+    const al = () => { if (el.clientWidth > 0) setOlcu({ w: el.clientWidth, o }); };
+    al();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(al); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const b = yonergeBoyut(baslik, olcu.w, olcu.o);
+  const yazi = <h1 class="kit-baslik-yazi" data-test="yonerge" data-px={b.px} style={{ fontSize: `${b.px}px` }}>
+    {de ? <button type="button" class="kit-baslik-dugme" aria-expanded={acik === "de"} data-test="yonerge-baslik" onClick={() => degis("de")}>{baslik}</button> : baslik}</h1>;
   return (
-    <div class="kit kit-yonerge" data-test="kit-yonerge">
+    <div class="kit kit-yonerge" data-test="kit-yonerge" ref={ref}>
       <div class="kit-yonerge-sira">
-        {harf && <span class="kit-bolum" aria-label={`Bölüm ${harf}`}>{harf}</span>}
-        {de ? <button type="button" class="kit-baslik dugme" aria-expanded={acik === "de"} data-test="yonerge-baslik" onClick={() => degis("de")}><h1>{baslik}</h1></button>
-          : <h1 class="kit-baslik">{baslik}</h1>}
+        {harf && <span class="kit-bolum" data-test="bolum-rozeti" data-uzun={harf.length > 1 ? "1" : undefined} aria-label={`Bölüm ${harf}`}>{harf}</span>}
+        <div class="kit-baslik">{yazi}</div>
         {uyarlama && <button type="button" class="kit-bilgi" aria-label="Kitaptan farkı" aria-expanded={acik === "not"} data-test="uyarlama-ac" onClick={() => degis("not")}><Simge ad="soru" boy={20} /></button>}
       </div>
       {acik === "de" && de && <p class="kit-yonerge-ek" lang="de" data-test="yonerge-de">{de}</p>}
