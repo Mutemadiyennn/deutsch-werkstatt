@@ -107,11 +107,13 @@ export function KitapHalkasi({ yuzde, boy = 96, etiket = "kitabın" }: { yuzde: 
   );
 }
 
-const KONFETI_RENK = ["var(--brezel)", "var(--himmel)", "var(--wiese)", "var(--sandik-kilit)", "var(--rot)"];
-/** Sandık açılınca üstten yağan konfeti (36 parça, 1,8 sn); yalnız kutlama açık ve "hareketi azalt" kapalıyken */
-function Konfeti() {
-  return <div class="kk-konfeti" aria-hidden="true">{Array.from({ length: 36 }, (_, i) =>
-    <i key={i} style={{ "--x": `${(i * 29) % 100}%`, "--r": `${(i * 47) % 360}deg`, "--g": `${(i % 9) * 55}ms`, "--d": `${(i % 5) * 18 - 36}px`, background: KONFETI_RENK[i % KONFETI_RENK.length] } as Record<string, string>} />)}</div>;
+const KONFETI_RENK = ["var(--kk-altin)", "var(--himmel)", "var(--wiese)", "var(--brezel)", "var(--kk-mor)", "var(--rot)"];
+/** Raute biçimli konfeti (hedef kural 6): üst yarıda, yazının arkasına düşmez; hareketle düşer, "hareketi azalt"ta yerinde durur */
+function Konfeti({ hareket }: { hareket: boolean }) {
+  return <div class={`kk-konfeti${hareket ? " duser" : ""}`} aria-hidden="true">{Array.from({ length: 24 }, (_, i) => {
+    const x = (i * 83 + 17) % 400, y = (i * 53 + 11) % 300, k = 8 + (i % 4) * 2;
+    return <i key={i} style={{ left: `${x}px`, top: `${y}px`, width: `${k}px`, height: `${k}px`, "--r": `${45 + (i * 23) % 40}deg`, "--g": `${(i % 8) * 70}ms`, background: KONFETI_RENK[i % KONFETI_RENK.length] } as Record<string, string>} />;
+  })}</div>;
 }
 
 export interface UniteSonuVeri {
@@ -125,9 +127,9 @@ export interface UniteSonuVeri {
  * eylem (sıradaki ünite), ikincil eylem (hatalarımı temizle). Test eşiğinin altında: Brezi cesaret verir, sandık kapalı kalır,
  * ana eylem testi yeniden açar. `yerinde`: katalog ve tabaka (hareketsiz, son kare).
  */
-export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, ozet, kitapYuzde, anaMetin = "Sıradaki ünite", onIkincil, ikincilMetin = "Hatalarımı temizle",
+export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAdi = "Ünite", ozet, kitapYuzde, anaMetin = "Sıradaki ünite", onIkincil, ikincilMetin = "Hatalarımı temizle",
   testBaslik, onTest }: {
-  baslik: string; puan: number; onGec: () => void; yerinde?: boolean; anaMetin?: string;
+  baslik: string; puan: number; onGec: () => void; yerinde?: boolean; anaMetin?: string; /** A1 "Ders", A2 "Ünite" */ birimAdi?: string;
   onIkincil?: () => void; ikincilMetin?: string;
   /** eşik altı hâlinin ana eylemi: test bölümünün Almanca adı ve açılışı */ testBaslik?: string; onTest?: () => void;
 } & UniteSonuVeri) {
@@ -146,45 +148,46 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, ozet, k
   const acik = evre === "acik" && !kaldi;
   const n = useSayac(acik ? puan : 0);
   const brezi = kutlamaAcik();
+  const hedef = ozet?.hedefler.length ? ozet.hedefler.join(" · ") : "";
   return (
-    <div class={`ds kk-unite${yerinde ? " yerinde" : ""}${kaldi ? " kaldi" : ""}`} data-test="unite-sonu" data-hal={kaldi ? "kaldi" : "gecti"}
+    <div class={`ds kk-unite${yerinde ? " yerinde" : ""}${kaldi ? " kaldi" : ""}`} data-test="unite-sonu" data-hal={kaldi ? "kaldi" : "gecti"} data-evre={evre}
       role="dialog" aria-modal={yerinde ? undefined : "true"} aria-label={`${baslik}: ünite bitti`} tabIndex={-1} ref={kok}>
-      <div class="kk-sahne" data-evre={evre}>
-        <div class="kk-isik" aria-hidden="true" />
-        {acik && hareket && <Konfeti />}
-        {brezi && <div class="kk-brezi" data-test="brezi" data-poz={kaldi ? "cesaretVeren" : "sevinen"}><Brezi poz={kaldi ? "cesaretVeren" : "sevinen"} boy={264} /></div>}
-        <div class={`kk-sandik ${evre}`} data-test="sandik" data-durum={kaldi ? "kilitli" : acik ? "acik" : "hazir"}>
-          <Sandik durum={kaldi ? "kilitli" : acik ? "acik" : "hazir"} boy={brezi ? 172 : 210} />
-          {acik && <span class="kk-arti" aria-hidden="true">+{puan}</span>}
-        </div>
+      {!kaldi && (acik || !hareket) && <Konfeti hareket={hareket} />}
+      <div class="kk-sahne">
+        <span class="kk-hale" aria-hidden="true" />
+        {brezi && <div class="kk-brezi" data-test="brezi" data-poz={kaldi ? "cesaretVeren" : "sevinen"}><Brezi poz={kaldi ? "cesaretVeren" : "sevinen"} boy={172} /></div>}
       </div>
       <div class="kk-govde">
-        <p class="kk-ust">{unite ? `Ünite ${unite} · ` : ""}{kaldi ? "son test eşiğin altında" : "bitti"}</p>
+        <p class="kk-ust">{unite ? `${birimAdi} ${unite} ` : ""}{kaldi ? "· test eşiğin altında" : "tamam"}</p>
         <h1 class="kk-baslik" lang="de" data-test="unite-baslik">{baslik}</h1>
-        {kaldi && ozet?.test
-          ? <p class="kk-test" data-test="unite-esik">Test: <b>{sayi(ozet.test.puan)} / {ozet.test.toplam}</b> puan, geçmek için {ozet.test.esik}.</p>
-          : <p class="kk-puan" data-test="unite-puan" data-puan={puan}><Simge ad="puan" boy={26} /><b aria-hidden="true">{n}</b><span aria-hidden="true">puan</span><span class="sr-only">{`${puan} puan topladın`}</span></p>}
-        {(ozet || kitapYuzde !== undefined) && <div class="kk-sayilar" data-test="unite-sayilar">
-          {kitapYuzde !== undefined && <KitapHalkasi yuzde={kitapYuzde} boy={92} />}
-          {ozet && <dl>
-            <div><dt>ilk denemede doğru</dt><dd>%{ozet.ilkDogru}</dd></div>
-            <div><dt>kelime</dt><dd>{ozet.kelime}</dd></div>
-            <div><dt>kurulan cümle</dt><dd>{ozet.cumle}</dd></div>
-          </dl>}
-        </div>}
-        {ozet && ozet.hedefler.length > 0 && <section class={`kk-hedef${kaldi ? " bekliyor" : ""}`} data-test="unite-hedefler" aria-label={kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}>
-          <h2>{kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}</h2>
-          <ul>{ozet.hedefler.slice(0, 4).map((h, i) => <li key={h} style={{ "--i": i } as Record<string, number>}>{kaldi ? <span class="kk-bos-tik" aria-hidden="true" /> : <Simge ad="tik" boy={18} />}{h}</li>)}</ul>
-        </section>}
       </div>
+      {kaldi && ozet?.test
+        ? <p class="kk-hap notr" data-test="unite-esik"><span class={`kk-sandik ${evre}`} data-test="sandik" data-durum="kilitli"><Sandik durum="kilitli" boy={30} /></span>
+          <span>Test {sayi(ozet.test.puan)} / {ozet.test.toplam} · geçmek için {ozet.test.esik}</span></p>
+        : <p class="kk-hap" data-test="unite-puan" data-puan={puan}>
+          <span class={`kk-sandik ${evre}`} data-test="sandik" data-durum={acik ? "acik" : "hazir"}><Sandik durum={acik ? "acik" : "hazir"} boy={34} /></span>
+          <b aria-hidden="true">+{n} puan</b><span class="sr-only">{`${puan} puan topladın`}</span></p>}
+      {ozet && <div class="kk-kutular" data-test="unite-sayilar">
+        <div class="yesil"><b>%{ozet.ilkDogru}</b><span>ilk denemede</span></div>
+        <div class="mavi"><b>{ozet.kelime}</b><span>yeni kelime</span></div>
+        <div class="mor"><b>{ozet.cumle}</b><span>cümle kurdun</span></div>
+      </div>}
+      {(kitapYuzde !== undefined || hedef) && <section class="kk-kitap" data-test="unite-hedefler" aria-label={kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}>
+        {kitapYuzde !== undefined && <KitapHalkasi yuzde={kitapYuzde} boy={64} etiket="" />}
+        <div>
+          <p class="kk-kitap-bas">{kitapYuzde !== undefined ? `Kitabın %${kitapYuzde}'i sende` : kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}</p>
+          {hedef && <p class="kk-kitap-alt">{kaldi ? "Testi geçince: " : "Artık yapabiliyorsun: "}{hedef}</p>}
+        </div>
+      </section>}
+      <div class="kk-bosluk" />
       <div class="kk-eylem">
         {kaldi && onTest
           ? <>
-            <button type="button" class="btn primary kt-birincil" data-test="unite-tekrar" onClick={onTest}><span lang="de">{(testBaslik ?? "Test").trim()}</span>{"yeniden"}</button>
+            <button type="button" class="btn primary kt-birincil kk-ana" data-test="unite-tekrar" onClick={onTest}><span><span lang="de">{(testBaslik ?? "Test").trim()}</span> yeniden</span></button>
             <button type="button" class="kk-ikincil" data-test="unite-devam" onClick={onGec}>Yola dön</button>
           </>
           : <>
-            <button type="button" class="btn primary kt-birincil" data-test="unite-devam" onClick={onGec}>{anaMetin}</button>
+            <button type="button" class="btn primary kt-birincil kk-ana" data-test="unite-devam" onClick={onGec}>{anaMetin}</button>
             {onIkincil && <button type="button" class="kk-ikincil" data-test="unite-hata" onClick={onIkincil}>{ikincilMetin}</button>}
           </>}
       </div>

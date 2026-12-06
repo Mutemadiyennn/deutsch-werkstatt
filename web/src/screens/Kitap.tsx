@@ -185,7 +185,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (unite) {
       const tb = paket.bolumler.find((x) => x.harf === "TEST" && x.test);
       const { sonraki, ...veri } = uniteVeri;
-      return <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} {...veri}
+      return <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} {...veri} birimAdi={paket.seviye === "A1" ? "Ders" : "Ünite"}
         anaMetin={sonraki !== undefined ? "Sıradaki ünite" : "Yola dön"}
         onGec={() => katmandanCik(() => { if (sonraki !== undefined) location.hash = `#/kitap/${encodeURIComponent(seviye)}/${sonraki}`; else go("yol"); })}
         {...(tb ? { testBaslik: tb.baslik_de, onTest: () => katmandanCik(() => { location.hash = `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/TEST`; }) } : {})} />;

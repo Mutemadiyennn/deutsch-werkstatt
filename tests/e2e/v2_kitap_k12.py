@@ -58,12 +58,13 @@ def unite_sonu(pg, kare, gecti=True):
     pg.wait_for_selector("[data-test=unite-sayilar]"); pg.wait_for_timeout(1400 if HAREKET else 300)
     kok = "[data-test=unite-sonu]"
     o = olc(pg, kok, f"ünite sonu {'geçti' if gecti else 'eşik altı'}")
-    b = pg.evaluate("() => { const e = document.querySelector('[data-test=unite-sonu] [data-test=brezi]'); if (!e) return null; const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height }; }")
+    # hedef (HEDEF.md md. 6): Brezi hale içinde; Brezi sahnesi ekranın en az dörtte biri, sahne + sandık hapı üst yarıda
+    b = pg.evaluate("() => { const e = document.querySelector('[data-test=unite-sonu] .kk-sahne'); const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: r.height }; }")
     s = pg.evaluate("() => { const r = document.querySelector('[data-test=sandik]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }")
-    if b: check(b["h"] >= H / 4 - 1 and b["top"] >= 0 and max(b["bottom"], s["bottom"]) <= H / 2 + 40, f"ünite sonu: Brezi {b['h']:.0f} px (≥{H/4:.0f}), Brezi + sandık üst yarıda ({b['top']:.0f}–{max(b['bottom'], s['bottom']):.0f})")
+    check(b["h"] >= H / 4 - 1 and b["top"] >= 0 and max(b["bottom"], s["bottom"]) <= H / 2 + 40, f"ünite sonu: Brezi sahnesi {b['h']:.0f} px (≥{H/4:.0f}), sahne + sandık üst yarıda ({b['top']:.0f}–{max(b['bottom'], s['bottom']):.0f})")
     poz = pg.get_attribute("[data-test=unite-sonu] [data-test=brezi]", "data-poz")
     check(poz == ("sevinen" if gecti else "cesaretVeren"), f"ünite sonu: Brezi duruma göre ({poz})")
-    if gecti: check(pg.locator("[data-test=unite-hedefler] li").count() >= 1, "ünite sonu: hedefler tikli")
+    if gecti: check(pg.locator("[data-test=unite-hedefler]").count() == 1, "ünite sonu: kitap halkası ve \"artık yapabiliyorsun\" satırı")
     else: check(pg.locator("[data-test=unite-tekrar]").count() == 1 and pg.locator("[data-test=unite-esik]").count() == 1, "ünite sonu eşik altı: test yeniden ana eylem, eşik yazılı")
     kare("gecti" if gecti else "kaldi")
 
