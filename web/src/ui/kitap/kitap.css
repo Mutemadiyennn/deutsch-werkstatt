@@ -260,8 +260,7 @@ textarea.kt-girdi.cok { min-height: 132px; }
 @keyframes kt-nefes { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
 /* resimli: kırpım ekranın kahramanı, en az üçte biri; K-13 md. 2: sığmayan ekranda (375×667 foto-hikâye) önce o küçülür, en az %22 */
-.kt[data-gorunum="resimli"] .kt-sahne { flex: 1 1 33dvh; min-height: 33dvh; }
-@media (max-height: 760px) { .kt[data-gorunum="resimli"] .kt-sahne { min-height: 22dvh; } }
+.kt[data-gorunum="resimli"] .kt-sahne { flex: 1 4 33dvh; min-height: 22dvh; }
 .kt[data-gorunum="resimli"][data-sonuc="1"] .kt-sahne { min-height: 22dvh; }
 /* kırpım ve video birlikte (video medya çubuğunda): ikisi de küçülür; gövde (mikrofon, ana eylem) ekrandan düşmez */
 .kt[data-sahne="1"]:has(.kt-medya-cubuk .kt-video, .kt-medya-cubuk .kt-video-yok) .kt-sahne { flex: 1 1 auto; min-height: 18dvh; }
