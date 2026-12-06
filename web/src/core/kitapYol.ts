@@ -100,6 +100,33 @@ export function bugunUnitesi(dizin: KitapDizin | null, seviye: KitapSeviye, yuzd
   return p.find((u) => y(u) > 0 && y(u) < 100) ?? p.find((u) => y(u) < 100) ?? null;
 }
 
+/* ---------- K-12: ünite sonu ve kitap yüzdesi ---------- */
+/** Cümle kurulan adım türleri (ünite sonunun "kurulan cümle" sayısı) */
+const CUMLE_TUR = new Set(["yaz", "konus", "partner", "dikte", "tekrarla", "sirala"]);
+export interface UniteSonuOzeti {
+  /** puanlı adımlarda ilk denemede tam doğru yüzdesi (0–100) */ ilkDogru: number;
+  kelime: number; cumle: number; hedefler: string[];
+  /** test bölümü varsa kitabın puanı ve eşiği */ test: { puan: number; toplam: number; esik: number; gecti: boolean } | null;
+}
+/** Ünite sonunun üç sayısı, hedefleri ve test hâli (ekran, depo ve saat bilmez) */
+export function uniteSonuOzeti(p: Paket, il: KitapIlerleme): UniteSonuOzeti {
+  const adimlar = p.bolumler.flatMap((b) => b.adimlar);
+  const puanli = adimlar.map((a) => il.adimlar[a.id]).filter((k): k is NonNullable<typeof k> => !!k && k.oran !== undefined);
+  const ilk = puanli.filter((k) => k.deneme <= 1 && (k.oran ?? 0) >= 0.999).length;
+  const cumle = adimlar.filter((a) => CUMLE_TUR.has(a.govde.tur) && il.adimlar[a.id]?.tamam).length;
+  const t = testSonucu(p, il);
+  const esik = p.bolumler.find((b) => b.harf === "TEST" && b.test)?.test?.gecme_esigi ?? 0;
+  return { ilkDogru: puanli.length ? Math.round((100 * ilk) / puanli.length) : 0, kelime: p.kelimeler.length, cumle, hedefler: [...p.hedefler_tr],
+    test: t ? { ...t, esik } : null };
+}
+/** Kitabın yüzde kaçı bitti: hattın bütün üniteleri (A1 14, A2 20) eşit ağırlıkla */
+export function kitapYuzdesi(seviye: KitapSeviye, yuzdeler: ReadonlyMap<string, number>): number {
+  const n = KITAP_HATLARI[seviye];
+  let t = 0;
+  for (let u = 1; u <= n; u++) t += Math.min(100, Math.max(0, yuzdeler.get(uniteAnahtari(seviye, u)) ?? 0));
+  return Math.round(t / n);
+}
+
 /* ---------- İlerleme yedeği (md. 7) ---------- */
 /** Yedeğe giren `meta` anahtarları: kitap ilerlemesi ve kaldığı yer, var olan ilerleme (gün, ders, akış, puan). Kişisel bilgi,
  *  raf ayarı (parola), raf dosyaları ve önbellek girmez. */

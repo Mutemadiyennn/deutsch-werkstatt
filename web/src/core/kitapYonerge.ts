@@ -42,6 +42,23 @@ export function yonergeAyir(yonerge_tr: string, alan: { gorunum?: string; oyun?:
 /** Adımın öğrenciye görünen yönergesi */
 export const yonergeMetni = (a: { yonerge_tr: string; gorunum?: string; oyun?: string }): string => yonergeAyir(a.yonerge_tr, a).metin;
 
+/** Başlığın içinde kalabilen küçük harfli işlev sözcükleri (fiil değil) */
+const ISLEV = new Set(["und", "oder", "mit", "im", "in", "am", "an", "auf", "aus", "bei", "von", "vom", "zum", "zur", "zu", "für", "der", "die", "das",
+  "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "nach", "über", "unter", "vor", "hinter", "neben", "ohne", "um", "bis", "&"]);
+/**
+ * K-12 md. 2: etiket ve başlık satırı ("A – Im Café und im Restaurant", "B: Wohnen", "Familie und Freunde"). Harf ya da sayı +
+ * tire/iki nokta ile başlayan satır her zaman etikettir; noktalamasız ve işlev sözcüğü dışında küçük harfli sözcük taşımayan
+ * (fiilsiz) satır, üç sözcük ya da bir işlev sözcüğü taşıyorsa başlıktır. Cümle sonu işareti (. ! ? …) taşıyan satır başlık sayılmaz.
+ */
+export function etiketSatiriMi(c: string): boolean {
+  const t = c.trim();
+  if (/^(\p{L}|\d{1,2})\s*[-–—:)]\s+/u.test(t)) return true;
+  if (/[.!?…]["“”»]?$/u.test(t)) return false;
+  const s = t.split(/\s+/u).filter(Boolean);
+  const islev = (w: string) => ISLEV.has(w.toLocaleLowerCase("de"));
+  // iki büyük harfli sözcük ("Guten Morgen", "Frau Weber") selamlama ya da hitap olabilir: başlık sayılmak için üç sözcük ya da işlev sözcüğü gerekir
+  return (s.length >= 3 || s.some(islev)) && s.every((w) => /^[\p{Lu}\d&]/u.test(w) || islev(w));
+}
 /**
  * K-5 md. 0c: "bugünün üç cümlesi" adayı olabilir mi. Bulmaca öğesi aday olmaz: ok (`→`), alt çizgi (`_`) ya da tek harf
  * dizisi ("H a u s", "a-b-c") içeren metin. Boş metin de aday değildir.
@@ -49,6 +66,7 @@ export const yonergeMetni = (a: { yonerge_tr: string; gorunum?: string; oyun?: s
 export function ucAdayMi(c: string): boolean {
   const t = c.trim();
   if (!t || /[→_]/u.test(t)) return false;
+  if (etiketSatiriMi(t)) return false;
   const parca = t.split(/[\s,;/·\-–]+/u).filter(Boolean);
   const tek = parca.filter((p) => /^\p{L}\.?$/u.test(p)).length;
   return !(tek >= 3 && tek * 2 >= parca.length);
