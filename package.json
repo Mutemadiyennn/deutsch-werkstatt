@@ -15,6 +15,7 @@
     "content:validate": "node --experimental-strip-types content/tools/validate.ts",
     "content:build": "node --experimental-strip-types content/tools/build.ts",
     "content:explain-audit": "node --experimental-strip-types content/tools/explain_audit.ts",
+    "kitap:denetle": "node --experimental-strip-types content/tools/kitap-denetle-kos.ts",
     "build": "npm run content:validate && npm run content:build && npm run build -w web",
     "check": "npm run typecheck && npm test && npm run content:validate"
   },
