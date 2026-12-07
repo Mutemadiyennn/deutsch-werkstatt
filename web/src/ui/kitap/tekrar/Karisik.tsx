@@ -14,7 +14,7 @@ import { xpVer } from "../../../services/ilerleme.ts";
 import { efekt } from "../../../services/efekt.ts";
 import { haptic } from "../../../services/haptics.ts";
 import { Brezi } from "../../tasarim/brezi.tsx";
-import { AnaEylem, IkincilDugme } from "../kit/index.ts";
+import { AnaEylem, Cip, IkincilDugme } from "../kit/index.ts";
 import { IsinmaSorusu } from "./Isinma.tsx";
 import { karisikAnahtari, karisikAtla, karisikOzeti, karisikGorunur, karisikKaydet, karisikSorulari, type KarisikKayit, type KarisikOzet, type KarisikSoru } from "./karisik.ts";
 import "../kit/kit.css";
@@ -49,18 +49,19 @@ export function KarisikKapisi({ seviye, unite, children }: { seviye: string; uni
     return () => { canli = false; };
   }, [seviye, unite]);
 
-  if (hal.tur === "bekle") return <div class="ds isn" data-test="karisik-bekle" aria-busy="true" />;
+  if (hal.tur === "bekle") return <div class="ds isn isn-karisik-katman" data-test="karisik-bekle" aria-busy="true" />;
   if (hal.tur === "yok") return children(hal.ozet);
   const atla = () => { void (sv ? karisikAtla(sv, unite) : Promise.resolve()).catch(() => { /* depolama yok: yalnız bu oturum */ }).then(() => setHal({ tur: "yok", ozet: null })); };
   if (hal.tur === "kart") {
     const birim = seviye.toUpperCase() === "A1" ? "Ders" : "Ünite";
     const uniteler = [...new Set(hal.sorular.map((s) => s.unite))].sort((a, b) => a - b);
     return (
-      <section class="ds isn isn-karisik-kart" data-test="karisik-karti" data-sayi={hal.sorular.length}>
+      <section class="ds isn isn-karisik-katman isn-karisik-kart" data-test="karisik-karti" data-sayi={hal.sorular.length}>
         <div class="isn-karisik-ust">
           <Brezi poz="isaretEden" boy={72} />
           <p class="isn-kart-alt">{birim} {unite} bitti</p>
           <h1 class="isn-karisik-baslik">Eski konulardan {hal.sorular.length} soru</h1>
+          <div class="isn-karisik-cipler" data-test="karisik-uniteler">{uniteler.map((u) => <Cip key={u} metin={`${birim} ${u}`} ek={`${hal.sorular.filter((x) => x.unite === u).length} soru`} />)}</div>
           <p class="isn-karisik-not">Önceki {uniteler.length > 1 ? `${uniteler.length} ` : ""}{birim === "Ders" ? "dersten" : "üniteden"} karışık sorular geliyor. Unuttuğun yer yarın ısınmada yeniden gelir.</p>
         </div>
         <div class="isn-karisik-eylem">

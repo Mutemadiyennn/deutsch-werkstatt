@@ -27,8 +27,20 @@ export const karisikAnahtari = (sv: string, unite: number) => `tekrar:karisik:${
 const numarasiz = (s: string) => s.replace(/^\s*\d+[.)]\s*/, "").trim();
 /** kitap yönergesinin kayıta bağlı ön eki ısınmada anlamsız ("Bir daha dinle: …", "Dersi dene: …") */
 export function karisikYonerge(a: Pick<Adim, "yonerge_tr">): string {
-  const m = yonergeMetni(a as { yonerge_tr: string }).replace(/^(bir daha |tekrar )?dinle[^:]*:\s*/i, "").replace(/^dersi dene:\s*/i, "").trim();
+  const m = yonergeMetni(a as { yonerge_tr: string }).replace(/^(bir daha |tekrar )?dinle[^:]*:\s*/i, "").replace(/^(bir daha |tekrar )?dinle(,| ve)\s*/i, "").replace(/^dersi dene:\s*/i, "").trim();
   return m ? m.charAt(0).toLocaleUpperCase("tr") + m.slice(1) : "Doğru olanı seç.";
+}
+/** kitabın madde imi ve konuşma çizgisi ("a – …", "3 – …") ısınmada gereksiz */
+export const imsiz = (s: string) => s.replace(/^\s*[a-z0-9]{1,2}[.)]?\s+[–-]\s+/i, "").replace(/^\s*[–-]\s+/, "").trim();
+/** boşluğun çevresinde en az iki kelime bağlam var mı (bağlamsız tek boşluk sorulmaz) */
+const baglamli = (once = "", sonra = "") => (`${once} ${sonra}`.match(/\p{L}{2,}/gu)?.length ?? 0) >= 2;
+/** yönerge kitaptaki bir metne ya da kayda bağlı mı ("oku", "metin", "dinle"): o metin olmadan soru cevaplanamaz */
+const metneBagli = (a: Pick<Adim, "yonerge_tr" | "medya">) => !!a.medya?.ses || /(dinle|oku|metn|metin)/i.test(yonergeMetni(a as { yonerge_tr: string }));
+/** sıralamada gösterilen önceki parçalar: en çok ~120 harf (uzun konuşmada yalnız son satırlar) */
+function sonParcalar(l: readonly string[], en = 120): string {
+  const out: string[] = [];
+  for (let i = l.length - 1; i >= 0; i--) { if (out.length && [...out, l[i]].join(" ").length > en) break; out.unshift(l[i]!); }
+  return (out.length < l.length ? "… " : "") + out.join(" ");
 }
 /** boşluk işareti ("…", "___") bir kez geçiyorsa cümleyi ikiye ayırır */
 function boslukAyir(s: string): { once: string; sonra: string } | null {
@@ -55,18 +67,22 @@ export function karisikSorusu(k: TKarisik, a: Adim | undefined): KarisikSoru | n
   };
   switch (g.tur) {
     case "bosluk": {
-      const o = oge(g.ogeler, k.no, (x) => x.kabul.length > 0);
+      // uzun cevap (dört kelime ve üstü) metin olmadan tahmin edilemez; dönüştürme ("… →") ayrık
+      const o = oge(g.ogeler, k.no, (x) => x.kabul.length > 0 && baglamli(x.once, x.sonra) && ((x.kabul[0]!.match(/\S+/g)?.length ?? 0) <= 3 || /→/.test(x.once ?? "")));
       if (!o) return null;
-      return { madde: k, unite: k.unite, yonerge: "Boşluğa gelen kelimeyi yaz.", soru: { gorev: "bosluk_yaz", id, once: konusanAyir(o.once).metin, sonra: o.sonra ?? "", cevap: o.kabul[0]!, tr: "", cumle: null } };
+      return { madde: k, unite: k.unite, yonerge: "Boşluğa gelen kelimeyi yaz.", soru: { gorev: "bosluk_yaz", id, once: imsiz(konusanAyir(o.once).metin), sonra: o.sonra ?? "", cevap: o.kabul[0]!, tr: "", cumle: null } };
     }
     case "sec": {
+      if (metneBagli(a)) return null;
       const o = oge(g.ogeler, k.no, (x) => x.dogru.length === 1 && !!x.soru_de);
       if (!o) return null;
       const d = o.secenekler[o.dogru[0]!]!;
       const b = boslukAyir(o.soru_de!);
-      return b ? sec(b.once, b.sonra, d, o.secenekler) : sec(o.soru_de!, "", d, o.secenekler);
+      if (b) return sec(imsiz(b.once), b.sonra, d, o.secenekler);
+      return sec(imsiz(o.soru_de!), "", d, o.secenekler);
     }
     case "esle": {
+      if (metneBagli(a)) return null;
       const cift = g.ciftler[Math.floor(karistir(g.ciftler.map((_, i) => i), tohum)[0] ?? 0)];
       if (!cift) return null;
       const sol = numarasiz(g.sol[cift[0]] ?? ""), sag = numarasiz(g.sag[cift[1]] ?? "");
@@ -76,11 +92,13 @@ export function karisikSorusu(k: TKarisik, a: Adim | undefined): KarisikSoru | n
     case "sirala": {
       if (g.dogru.length < 3) return null;
       const i = 1 + Math.floor(karistir(g.dogru.slice(1).map((_, j) => j), tohum)[0] ?? 0);
-      const once = g.dogru.slice(0, i).map((x) => g.parcalar[x]!).join(" "), dogru = g.parcalar[g.dogru[i]!]!;
+      const once = sonParcalar(g.dogru.slice(0, i).map((x) => g.parcalar[x]!)), dogru = g.parcalar[g.dogru[i]!]!;
       return sec(once, "", dogru, g.dogru.slice(i + 1).map((x) => g.parcalar[x]!).concat(g.dogru.slice(0, i).map((x) => g.parcalar[x]!)), "Sıradaki parçayı seç.");
     }
     case "metinde_isaretle": {
-      const hedef = kelimeler(g.hedefler.join(" "));
+      // yalnız tek kelimelik hedefler (sözcük grubu ya da metindeki yer işaretlenen maddeler metin olmadan sorulamaz)
+      if (g.hedefler.some((x) => /\s/.test(x.trim()))) return null;
+      const hedef = kelimeler(g.hedefler.join(" ")).filter((w) => w.length > 2);
       const h = karistir(hedef, tohum)[0];
       const norm = (s: string) => s.toLocaleLowerCase("de");
       const hs = new Set(hedef.map(norm));

@@ -203,7 +203,8 @@ def karisik_akis(p, tema="light"):
     pg.wait_for_selector("[data-test=karisik-karti], [data-test=unite-sonu]", timeout=20000)
     kart = pg.locator("[data-test=karisik-karti]").count() == 1
     n = int(pg.get_attribute("[data-test=karisik-karti]", "data-sayi") or 0) if kart else 0
-    check(kart and n == 6 and "Eski konulardan 6 soru" in pg.inner_text("[data-test=karisik-karti]"), f"ünite sonu: kutlamadan önce karışık tekrar kartı ({n} soru)")
+    # altı maddeden kayda bağlı seçim (dinleme) ve sözcük grubu işaretleten madde sorulmaz: dört soru
+    check(kart and n == 4 and "Eski konulardan 4 soru" in pg.inner_text("[data-test=karisik-karti]"), f"ünite sonu: kutlamadan önce karışık tekrar kartı ({n} soru; kayda ya da metne bağlı madde sorulmaz)")
     goruntu(pg, f"karisik-kart-{tema}")
     pg.click("[data-test=karisik-basla]"); pg.wait_for_selector("[data-test=isinma-soru][data-kaynak=karisik]", timeout=10000)
     turler, dogru = [], 0
@@ -216,19 +217,19 @@ def karisik_akis(p, tema="light"):
         pg.click("[data-test=devam]")
         # son sorudan sonra kayıt yazılır, sonra kutlama (önce kayıt, sonra ekran): eski soru o arada ekranda kalabilir
         pg.wait_for_selector("[data-test=unite-sonu]" if i + 1 >= n else "[data-test=isinma-soru]", timeout=8000)
-    check(len(turler) == 6 and len(set(turler)) >= 3, f"karışık tekrar: altı soru, ısınma oynatıcısıyla ({turler})")
+    check(len(turler) == n and len(set(turler)) >= 3, f"karışık tekrar: {n} soru, ısınma oynatıcısıyla ({turler})")
     pg.wait_for_selector("[data-test=unite-karisik]", timeout=8000)
     ks = pg.inner_text("[data-test=unite-karisik]")
-    check(f"{dogru}/6" in ks and "eski konulardan" in ks, f"kutlamanın üçüncü sayısı: {ks!r} (doğru {dogru})")
-    goruntu(pg, f"karisik-kutlama-{tema}")
+    check(f"{dogru}/{n}" in ks and "eski konulardan" in ks, f"kutlamanın üçüncü sayısı: {ks!r} (doğru {dogru})")
+    pg.wait_for_timeout(1400); goruntu(pg, f"karisik-kutlama-{tema}")
     kayit = pg.evaluate(META_OKU, "tekrar:karisik:a2:u02")
     # atlama: kayıt silinip ünite sonu yeniden açılınca kart gelir; "Şimdi atla" → kutlama eskisi gibi (üçüncü sayı "cümle kurdun")
     pg.evaluate(META_YAZ, ["tekrar:karisik:a2:u02", None])
     unite_sonuna(pg, 2); pg.click("[data-test=bolum-bitir]"); pg.wait_for_selector("[data-test=karisik-karti]", timeout=20000)
     pg.click("[data-test=karisik-atla]"); pg.wait_for_selector("[data-test=unite-sonu]", timeout=8000)
     check(pg.locator("[data-test=unite-karisik]").count() == 0 and "cümle kurdun" in pg.inner_text("[data-test=unite-sayilar]")
-          and (pg.evaluate(META_OKU, "tekrar:karisik:a2:u02") or {}).get("atlandi") is True and kayit and kayit.get("toplam") == 6,
-          "atlama: kutlama eskisi gibi, kayıt 'atlandı'; önceki sonuç kaydı 6 soruluk")
+          and (pg.evaluate(META_OKU, "tekrar:karisik:a2:u02") or {}).get("atlandi") is True and kayit and kayit.get("toplam") == n,
+          f"atlama: kutlama eskisi gibi, kayıt 'atlandı'; önceki sonuç kaydı {n} soruluk")
     # ilk ünite: ekran yok
     unite_sonuna(pg, 1); pg.click("[data-test=bolum-bitir]"); pg.wait_for_selector("[data-test=karisik-karti], [data-test=unite-sonu]", timeout=20000)
     check(pg.locator("[data-test=karisik-karti]").count() == 0, "ilk ünitede karışık tekrar ekranı yok")

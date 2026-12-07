@@ -91,7 +91,9 @@
 :root[data-theme="dark"] .isn-kart-alt { color: #9fd9be; }
 
 /* K-6c3: ünite sonu karışık tekrar kartı (kutlamadan önce) */
+.isn-karisik-katman { position: fixed; inset: 0; z-index: 70; max-width: 640px; margin: 0 auto; min-height: 0; overflow: hidden auto; }
 .isn-karisik-kart { justify-content: space-between; }
+.isn-karisik-cipler { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .isn-karisik-ust { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
 .isn-karisik-baslik { margin: 0; font: 900 28px/1.15 var(--font-display); letter-spacing: -0.2px; }
 .isn-karisik-not { margin: 0; max-width: 34ch; font-size: 16px; font-weight: 700; line-height: 1.4; color: var(--muted); }

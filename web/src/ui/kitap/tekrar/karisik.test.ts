@@ -7,7 +7,7 @@ import { setMeta } from "../../../data/db.ts";
 import { ilerle, ozet, yeniKonum } from "../../../core/kitapOyna.ts";
 import { isinmaHazirla } from "../../../services/tekrar.ts";
 import { gunSonuPuani } from "../sonlar.tsx";
-import { ZAYIF_ANAHTAR, karisikAnahtari, karisikAtla, karisikGorunur, karisikKaydet, karisikOzeti, karisikSorulari, karisikSorusu, zayifOnekleri, type KarisikKayit } from "./karisik.ts";
+import { ZAYIF_ANAHTAR, karisikAnahtari, karisikAtla, karisikGorunur, karisikKaydet, karisikOzeti, karisikSorulari, karisikSorusu, karisikYonerge, imsiz, zayifOnekleri, type KarisikKayit } from "./karisik.ts";
 
 type Paket = kitap.Paket;
 type Adim = Paket["bolumler"][number]["adimlar"][number];
@@ -91,10 +91,18 @@ describe("K-6c3: kitap maddesinden ısınma sorusu (biçim veriden, uydurma yok)
     const sec = s("s", "sec", "1")!;
     expect(sec.soru).toMatchObject({ gorev: "baska_sec", once: "Ich", sonra: "mit dem Zug gefahren." });
     expect(sec.yonerge).toBe("Haben mi, sein mi?");
-    const sec2 = s("s2", "sec", "1")!;
-    expect(sec2.yonerge).toBe("Doğru mu yanlış mı?");
-    expect(sec2.soru.gorev === "baska_sec" && sec2.soru.secenekler.sort()).toEqual(["falsch", "richtig"]);
+    // dinleme sorusu (kayda bağlı, boşluksuz) kayıt olmadan cevaplanamaz: atlanır
+    expect(s("s2", "sec", "1")).toBeNull();
+    const sec3 = karisikSorusu(k("s2", "sec", 2, "1"), { ...paket.get("s2")!, yonerge_tr: "[biçim: tablo] Doğru mu yanlış mı?" } as Adim)!;
+    expect(sec3.soru.gorev === "baska_sec" && sec3.soru.secenekler.sort()).toEqual(["falsch", "richtig"]);
     expect(s("sc", "sec", "1")).toBeNull();
+    // kayda ya da metne bağlı seçim (dinle, oku) o kayıt ve metin olmadan sorulmaz; yönergenin kayda bağlı ön eki düşer
+    expect(karisikSorusu(k("s", "sec", 2, "1"), { ...paket.get("s")!, yonerge_tr: "[biçim: liste] Web sayfasını oku. Hangi cümleler doğru?" } as Adim)).toBeNull();
+    expect(karisikYonerge({ yonerge_tr: "[biçim: liste] Dinle ve doğru şıkkı seç." })).toBe("Doğru şıkkı seç.");
+    expect(imsiz("a – Das ist")).toBe("Das ist"); expect(imsiz("3 – Wo liegt Köln? Im")).toBe("Wo liegt Köln? Im");
+    // sözcük grubu işaretleten madde metin olmadan sorulmaz
+    expect(karisikSorusu(k("m", "metinde_isaretle", 2), { ...paket.get("m")!, govde: { tur: "metinde_isaretle", metin_de: "Der große Topf ist neu.", hedefler: ["der große Topf"] } } as Adim)).toBeNull();
+    expect(karisikSorusu(k("s", "sec", 2, "1"), { ...paket.get("s")!, yonerge_tr: "[biçim: liste] Dersi dene: doğru hitabı seç." } as Adim)!.yonerge).toBe("Doğru hitabı seç.");
     const e = s("e", "esle")!.soru;
     expect(e.gorev === "baska_sec" && e.secenekler.every((x) => !/^\d/.test(x))).toBe(true);
     expect(e.gorev === "baska_sec" && e.secenekler.length).toBe(3);
