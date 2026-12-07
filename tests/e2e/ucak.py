@@ -79,6 +79,14 @@ def main():
               await new Promise(r => setTimeout(r, 250)); } return 0; }""", len(medya))
             check(mt >= len(medya), f"A: M1 medyası önbellekte ({mt}/{len(medya)} dosya)")
         ctx.set_offline(True)
+        # Bazı WebKit sürümlerinde (26.6, Playwright 1.63) çevrimdışı öykünmesi servis işçisini de keser: önbellekteki dosya bile gelmez,
+        # soğuk açılış "WebKit encountered an internal error" verir (27.2'de ve Chromium'da gelir). Gerçek uçak modunda servis işçisi
+        # çalışır; o sürümde ağ, sunucu kapatılarak kesilir (bağlantı reddedilir), sayfa çevrimdışı bilgisini yine görür.
+        sw_kesik = pg.evaluate("async () => { try { return !(await fetch('index.html')).ok; } catch { return true; } }")
+        if sw_kesik:
+            ctx.set_offline(False); srv.shutdown(); srv.server_close()
+            ctx.add_init_script("Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false });")
+            print("   (çevrimdışı öykünmesi bu tarayıcı sürümünde servis işçisini kesiyor: ağ, sunucu kapatılarak kesildi)")
         pg.close(); pg = new_page(ctx)  # soğuk açılış: yeni sekme, ağ yok
         pg.goto(base); pg.wait_for_selector("[data-tab=today]", timeout=10_000)
         check(True, "A: uçak modunda soğuk açılış")
@@ -145,6 +153,7 @@ def main():
                 rs = pg.evaluate("() => ({ rs: document.querySelector('video')?.readyState ?? -1, yok: !!document.querySelector('[data-test=video-yok]') })")
                 check(rs["rs"] >= 1 and not rs["yok"], f"A: video internetsiz yüklendi (readyState {rs['rs']}, video-yok {rs['yok']})")
         ctx.set_offline(False); b.close()
+        if sw_kesik: srv = serve(PORT)
 
         # ---------- B) mikrofonsuz ----------
         b, ctx = launch(p)
