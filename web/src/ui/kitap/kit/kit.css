@@ -546,15 +546,15 @@ p.kit-hazir-yanlis { margin: 0; font: 800 16px/1.35 var(--font-body); color: var
 /* K-23: önceki yazı kartı (yazma alanının üstünde; kendi metni yeşil çizgili ve tikli, model "Örnek" soluk). Metin 19 px'ten başlar
    (yazma alanının Almancasından küçük); ekran yüksekliğine göre en çok 3 / 2 / 1 satır görünür, sığmayan metin soluklaşır ve dokununca
    açılır. Kart varken küçük ekranda yazma alanı iki satır olur (ekran kaymaz; 375×667). */
-.kit-onceki { --onceki-satir: 3; position: relative; padding: 6px var(--s3) var(--s2) calc(var(--s3) + 2px); border-inline-start: 5px solid var(--ok, var(--wiese)); display: flex; flex-direction: column; gap: 0; line-height: 1.35; flex: none; }
+.kit-onceki { --onceki-satir: 3; padding: 6px 4px var(--s2) calc(var(--s3) + 2px); border-inline-start: 5px solid var(--ok, var(--wiese)); display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 4px; align-items: start; line-height: 1.35; flex: none; }
 .kit-onceki.ornek { border-inline-start-color: var(--muted); }
-.kit-onceki-bas { display: flex; align-items: center; gap: 6px; min-block-size: 26px; padding-inline-end: 40px; }
+.kit-onceki-bas { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 6px; min-block-size: 26px; }
 .kit-onceki-tik { display: inline-grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--ok, var(--wiese)); color: #fff; flex: none; }
 .kit-onceki-etiket { margin: 0; flex: 1; font: 800 var(--y-kucuk)/1.2 var(--font-body); color: var(--ok-ink, var(--wiese-ink)); text-transform: uppercase; letter-spacing: .04em; }
 .kit-onceki.ornek .kit-onceki-etiket { color: var(--muted); }
-.kit-onceki-dinle { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: inline-grid; place-items: center; inline-size: 48px; block-size: 44px; border: 0; border-radius: 0 var(--radius) 0 var(--r-orta); background: transparent; color: var(--himmel-ink, var(--himmel)); cursor: pointer; }
+.kit-onceki-dinle { grid-column: 2; grid-row: 1 / span 2; margin-block-start: -4px; display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; border: 0; border-radius: var(--r-orta); background: transparent; color: var(--himmel-ink, var(--himmel)); cursor: pointer; }
 .kit-onceki-dinle:active { transform: translateY(1px); }
-.kit-onceki-metin { max-block-size: calc(var(--onceki-satir) * 1.4 * 19px + 2px); overflow: hidden; }
+.kit-onceki-metin { grid-column: 1; grid-row: 2; max-block-size: calc(var(--onceki-satir) * 1.4 * 19px + 2px); overflow: hidden; }
 .kit-onceki-metin[role=button] { cursor: pointer; }
 .kit-onceki-metin[data-tasar="1"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
 .kit-onceki.acik .kit-onceki-metin { max-block-size: none; }

@@ -81,8 +81,8 @@ export function OncekiYaziGorunum({ metin, ornek, onDinle, tasar = false, acik =
     <div class="kit-onceki-bas">
       {!ornek && <span class="kit-onceki-tik" aria-hidden="true"><Simge ad="tik" boy={14} /></span>}
       <p class="kit-onceki-etiket">{ornek ? "Örnek" : "Senin metnin"}</p>
-      {onDinle && <button type="button" class="kit-onceki-dinle" data-test="onceki-dinle" aria-label={ornek ? "Örneği dinle" : "Metnini dinle"} onClick={onDinle}><Simge ad="hoparlor" boy={20} /></button>}
     </div>
+    {onDinle && <button type="button" class="kit-onceki-dinle" data-test="onceki-dinle" aria-label={ornek ? "Örneği dinle" : "Metnini dinle"} onClick={onDinle}><Simge ad="hoparlor" boy={20} /></button>}
     <div ref={govdeRef} class="kit-onceki-metin" data-tasar={tasar && !acik ? "1" : undefined} data-test="onceki-metin"
       {...(ac ? { role: "button", tabIndex: 0, "aria-expanded": acik, "aria-label": acik ? "Metni daralt" : "Metnin tamamını gör", onClick: ac,
         onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ac(); } } } : {})}>
