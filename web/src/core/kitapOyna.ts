@@ -60,8 +60,16 @@ export type Hukum = {
 };
 
 const bosluklu = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").trim();
-/** Boşluğun cümlesi: önce + cevap + sonra */
-export const boslukCumlesi = (o: { once?: string; sonra?: string }, cevap: string) => bosluklu(`${o.once ?? ""} ${cevap} ${o.sonra ?? ""}`);
+/** Bitişik yazım (K-13 Ek 8): boşluk kelimenin parçasıysa cevap `once`'nin son sözcüğüne, `sonra`'nın ilk sözcüğüne ya da ikisine yapışır */
+export type Bitisik = "once" | "sonra" | "iki";
+export const solaYapisir = (b?: Bitisik) => b === "once" || b === "iki";
+export const sagaYapisir = (b?: Bitisik) => b === "sonra" || b === "iki";
+/** Boşluğun cümlesi: önce + cevap + sonra (alan yoksa araya boşluk; `bitisik` varsa o yanda boşluksuz) */
+export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Bitisik }, cevap: string) => {
+  const sol = solaYapisir(o.bitisik), sag = sagaYapisir(o.bitisik);
+  const once = sol ? (o.once ?? "").replace(/\s+$/, "") : o.once ?? "", sonra = sag ? (o.sonra ?? "").replace(/^\s+/, "") : o.sonra ?? "";
+  return bosluklu(`${once}${sol ? "" : " "}${cevap.trim()}${sag ? "" : " "}${sonra}`);
+};
 /** Diyalog satırı mı: "Ad: …" ile başlayan öğeler sohbet balonu olarak açılır */
 export const KONUSAN = /^([\p{Lu}][\p{L}.]*(?: [\p{Lu}][\p{L}.]*)?):\s*/u;
 export function diyalogMu(g: Extract<Govde, { tur: "bosluk" }>): boolean { return g.ogeler.length > 1 && g.ogeler.every((o) => KONUSAN.test(o.once ?? "")); }
@@ -91,7 +99,7 @@ export function degerlendir(a: Adim, oge: number, c: Cevap): Hukum {
     case "bosluk": {
       const o = g.ogeler[oge]!; const metin = (c as { metin: string }).metin;
       const r = kabulEder(o.kabul, metin);
-      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
+      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra, bitisik: o.bitisik }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
     }
     case "sec": {
       const o = g.ogeler[oge]!; const s = (c as { secilen: number[] }).secilen;
@@ -190,6 +198,15 @@ export function karistir<T>(x: readonly T[], tohum: string): T[] {
   const o = [...x];
   for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j]!, o[i]!]; }
   return o;
+}
+/** Seçim şıklarının ekran sırası (K-13): iki şıklı soru da tohumlu karışır (paket doğruyu çoğu kez ilk sıraya yazar);
+ *  yalnız richtig/falsch ve ja/nein çiftleri kitaptaki olağan sırada durur (richtig, ja önce): sıra cevabı ele vermez */
+const SABIT_SIK: Record<string, number> = { richtig: 0, ja: 0, falsch: 1, nein: 1 };
+export function secimSirasi(secenekler: readonly string[], tohum: string): number[] {
+  const n = secenekler.map((_, i) => i);
+  const sabit = secenekler.map((s) => SABIT_SIK[s.trim().toLowerCase()]);
+  if (sabit.every((x) => x !== undefined)) return n.sort((a, b) => sabit[a]! - sabit[b]! || a - b);
+  return secenekler.length > 1 ? karistir(n, tohum) : n;
 }
 /** Şık basamağı: doğru biçim + havuzdan ya da öteki öğelerin cevaplarından en çok iki çeldirici; çeldirici yoksa null */
 export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string): string[] | null {

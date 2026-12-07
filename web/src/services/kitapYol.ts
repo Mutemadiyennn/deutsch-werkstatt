@@ -10,6 +10,7 @@ import { ilerlemeAnahtari, kitapIlerleme, kitapPaketi, uniteDosyalari, uniteDuru
 import { ilerlemeYuzde, uniteAnahtari, yedekAnahtariMi, yedekKur, type IndirmeDurumu, type Yedek } from "../core/kitapYol.ts";
 import type { KitapIlerleme } from "../core/kitap.ts";
 import type { Paket } from "../core/kitapTur.ts";
+import { HATA_ONEK, hataAnahtari, hataKaydiKur, type HataKaydi } from "../core/kitapHata.ts";
 
 /**
  * Bayrak `policy.kitap_yolu.acik` (varsayılan açık): açıkken Yol ve Bugün yalnız iki kitabı gösterir. Yalnız e2e paketinde
@@ -164,3 +165,13 @@ export async function yedekGeriYukle(y: Yedek): Promise<number> {
 }
 /** Kayıtlı ünite ilerlemesi (ekranlar için ince sarmalayıcı) */
 export const uniteIlerlemesi = (seviye: KitapSeviye, unite: number) => kitapIlerleme(seviye, unite);
+
+/* ---------- "Bu adımda hata var" (K-13 md. 5): yalnız cihazda, yedeğe girer ---------- */
+export async function hataBildir(adim: string, not?: string | null, simdi = new Date()): Promise<HataKaydi> {
+  const k = hataKaydiKur(adim, not, simdi);
+  await setMeta(hataAnahtari(adim), k);
+  return k;
+}
+export const hataIsaretliMi = async (adim: string): Promise<boolean> => !!(await getMeta<HataKaydi>(hataAnahtari(adim)).catch(() => undefined));
+/** işaretlenen adım sayısı (Ben ekranı) */
+export const hataSayisiOku = async (): Promise<number> => db.meta.where("key").startsWith(HATA_ONEK).count().catch(() => 0);

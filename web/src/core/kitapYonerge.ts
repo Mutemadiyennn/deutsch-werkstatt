@@ -39,6 +39,18 @@ export function yonergeAyir(yonerge_tr: string, alan: { gorunum?: string; oyun?:
   metin = metin.trim();
   return { metin, ...(bicim ? { bicim } : {}), ...(oyun ? { oyun } : {}) };
 }
+/**
+ * K-13 Ek md. 4d: uzun yönerge (ünite yönlendirmesi gibi paragraf) başlıkta kalın durmaz. 80 karakteri aşan ve birden çok cümleli
+ * yönergede ilk cümle başlık, gerisi başlığın altında düz yazı. Kısa ya da tek cümleli yönerge olduğu gibi başlıktır.
+ */
+export function yonergeBol(metin: string): { baslik: string; devam: string | null } {
+  const t = metin.trim();
+  // K-13 md. 4: başlık tek satır; iki cümleli yönerge 48 karakteri geçince ilk cümle başlık olur (393 px'te üç satıra düşüyordu)
+  if (t.length <= 48) return { baslik: t, devam: null };
+  const m = /^(.{8,}?[.!?])\s+(?=\p{Lu}|\d)/u.exec(t);
+  if (!m) return { baslik: t, devam: null };
+  return { baslik: m[1]!, devam: t.slice(m[0].length).trim() || null };
+}
 /** Adımın öğrenciye görünen yönergesi */
 export const yonergeMetni = (a: { yonerge_tr: string; gorunum?: string; oyun?: string }): string => yonergeAyir(a.yonerge_tr, a).metin;
 
