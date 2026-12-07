@@ -179,7 +179,8 @@ export function App() {
   useEffect(() => {
     // ekran değişince "üst üste" sayacı sıfırlanır (inceleme #87 P2)
     // eski sekme adresi (#/learn, #/progress, #/profile) yenisiyle değişir; geçmişe ikinci kayıt düşmez (PM-084 md. 3.2)
-    const duzelt = () => { const y = yeniAdres(location.hash); if (y) history.replaceState(history.state, "", y); };
+    // kitap yolunda #/profile → #/ben/ayarlar/diger (raf ve hesap orada; K-14c)
+    const duzelt = () => { const y = yeniAdres(location.hash, kitapYoluAcik()); if (y) history.replaceState(history.state, "", y); };
     // gezinme kuralı (PM-133): giriş noktası her adres değişiminde, ekran çizilmeden önce kaydedilir
     const on = (e: HashChangeEvent) => { duzelt(); gezinmeGecis(new URL(e.oldURL).hash, location.hash); ustUsteSifirla(); setRoute(parseHash(location.hash)); };
     duzelt();

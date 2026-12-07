@@ -92,9 +92,12 @@ export function parseHash(h: string): Route {
 /** Eski sekme adresleri yeni yerlerine yönlenir (PM-084 md. 3.2); yönlenecek bir şey yoksa null. Kayıtlı bağlantı ve
  *  geri düğmesi kırılmaz: ekran aynı kalır, yalnız adres yenisiyle değişir. */
 const ESKI_ADRES = new Map([["learn", "#/koy"], ["progress", "#/ben"], ["profile", "#/ben/ayarlar"]]);
-export function yeniAdres(h: string): string | null {
+/** `kitapYolu` (K-14c): kitap yolunda `#/ben/ayarlar` hedef 14 Ayarlar'dır; eski "Profil ve ayarlar" adresi (`#/profile`) eski
+ *  ekranın yalın hâline ("Hesap ve diğer ayarlar": raf, hesap, sürüm) iner, kayıtlı bağlantı aradığını orada bulur. */
+export function yeniAdres(h: string, kitapYolu = false): string | null {
   const p = h.replace(/^#\/?/, "").split("/");
-  return p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  const y = p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  return kitapYolu && p[0] === "profile" && y ? "#/ben/ayarlar/diger" : y;
 }
 export const go = (path: string) => { location.hash = "#/" + path.replace(/^#?\/?/, ""); };
 

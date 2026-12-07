@@ -4,7 +4,7 @@ import { Profile, defaultProfile } from "@dw/shared";
 import { boyutYazi, hedefYaz, HEDEF_SECENEK, partnerAtamasi, partnerSesi, partnerSesiYaz, PARTNER_SES_ANAHTAR, payGorunumu, yedekCumlesi } from "./ayarlar.ts";
 import { hatirlatmaPlani } from "./hatirlatma.ts";
 import { hoparlorYavasMi, setBaslangicHizi } from "./speech.ts";
-import { parseHash } from "../state.ts";
+import { parseHash, yeniAdres } from "../state.ts";
 import { Anahtar, Bolumlu } from "../ui/kitap/kit/ayar.tsx";
 
 type V = VNode<Record<string, unknown>>;
@@ -95,5 +95,14 @@ describe("K-14c Ayarlar: her ayar kalıcı ve etkili", () => {
     expect(parseHash("#/ben/ayarlar/raf")).toEqual({ name: "profile", bolum: "raf" });
     expect(parseHash("#/ben/ayarlar/diger")).toEqual({ name: "profile", bolum: "diger" });
     expect(parseHash("#/profile")).toEqual({ name: "profile" });
+  });
+
+  it("eski #/profile adresi: kitap yolunda raf ve hesabın olduğu 'diğer' ekranına, bayrak kapalıyken eskisi gibi", () => {
+    expect(yeniAdres("#/profile", true)).toBe("#/ben/ayarlar/diger");
+    expect(yeniAdres("#/profile/", true)).toBe("#/ben/ayarlar/diger");
+    expect(yeniAdres("#/profile", false)).toBe("#/ben/ayarlar");
+    expect(yeniAdres("#/profile")).toBe("#/ben/ayarlar");
+    expect(yeniAdres("#/learn", true)).toBe("#/koy");
+    expect(yeniAdres("#/ben/ayarlar", true)).toBeNull();
   });
 });
