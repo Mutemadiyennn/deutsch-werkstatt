@@ -608,6 +608,29 @@ p.kit-hazir-yanlis { margin: 0; font: 800 16px/1.35 var(--font-body); color: var
 .kit-partner-eniyi > :not(.kit-konfeti) { z-index: 2; }
 @media (prefers-reduced-motion: reduce) { .kit-partner-puan { display: none; } }
 .kit-partner-eniyi > .kit-konfeti { left: 55%; }
+
+/* K-6c3: tekrar ailesi (`kit/tekrar.tsx`): üç sayı ve altı basamaklı merdiven */
+.kit-tekrar-sayilar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.kit-tekrar-sayi { height: 84px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.kit-tekrar-sayi b { font: 900 28px/1 var(--font-display); }
+.kit-tekrar-sayi span { font-size: 13px; font-weight: 800; }
+.kit-tekrar-sayi.mavi { background: #e4eefd; color: #1d4f9c; }
+.kit-tekrar-sayi.mor { background: #efe6fd; color: #5b33a6; }
+.kit-tekrar-sayi.turuncu { background: #fdeedd; color: #8a4a0e; }
+.kit-tekrar-sayi.altin { background: #fdf3d6; color: #7a5a06; }
+.kit-tekrar-merdiven { display: flex; gap: 4px; flex-shrink: 0; }
+.kit-tekrar-merdiven i { width: 9px; height: 18px; border-radius: 4px; background: var(--line); }
+.kit-tekrar-merdiven i.dolu { background: var(--ok, #3fbf85); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kit-tekrar-sayi.mavi { background: #18294a; color: #8dbbf7; }
+  :root:not([data-theme="light"]) .kit-tekrar-sayi.mor { background: #2b1d3f; color: #c9a8ff; }
+  :root:not([data-theme="light"]) .kit-tekrar-sayi.turuncu { background: #3a2612; color: #ffb46b; }
+  :root:not([data-theme="light"]) .kit-tekrar-sayi.altin { background: #3a3012; color: #ffd46b; }
+}
+:root[data-theme="dark"] .kit-tekrar-sayi.mavi { background: #18294a; color: #8dbbf7; }
+:root[data-theme="dark"] .kit-tekrar-sayi.mor { background: #2b1d3f; color: #c9a8ff; }
+:root[data-theme="dark"] .kit-tekrar-sayi.turuncu { background: #3a2612; color: #ffb46b; }
+:root[data-theme="dark"] .kit-tekrar-sayi.altin { background: #3a3012; color: #ffd46b; }
 /* Ayarlar (K-14c; hedef 14): öbek başlığı, yuvarlak kart, satır, bölümlü seçim, anahtar, pay çubuğu. Dokunulan her şey ≥ 44 px. */
 .kit-ayar-ekran { display: flex; flex-direction: column; gap: 8px; padding-bottom: 24px; }
 .kit-ayar-bas { display: flex; align-items: center; gap: 12px; min-height: 44px; }
