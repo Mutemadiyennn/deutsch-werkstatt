@@ -1,12 +1,12 @@
 /**
  * K-5 md. 7: Ben ekranında ilerleme yedeği. "İlerlemeyi dışa aktar" tek JSON dosyası indirir (kitap ilerlemesi ve var olan
  * ilerleme anahtarları; kişisel ad, raf ayarı ve önbellek yok). "Geri yükle" dosyayı şemayla denetler, önce onay ister;
- * bozuk dosyada cihazdaki veri değişmez. Son yedeğin tarihi görünür.
+ * bozuk dosyada cihazdaki veri değişmez. Son yedeğin tarihi görünür. K-13 md. 5: "bu adımda hata var" kayıtlarının sayısı.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import "./yol.css";
 import { yedekOku, type Yedek } from "../../core/kitapYol.ts";
-import { sonYedek, yedekDisaAktar, yedekGeriYukle } from "../../services/kitapYol.ts";
+import { hataSayisiOku, sonYedek, yedekDisaAktar, yedekGeriYukle } from "../../services/kitapYol.ts";
 import { DurumSatiri } from "../tasarim/index.ts";
 
 const tarihTr = (iso: string) => { try { return new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }); } catch { return iso.slice(0, 10); } };
@@ -15,8 +15,9 @@ export function IlerlemeYedegi() {
   const [son, setSon] = useState<string | undefined | null>(null);
   const [bekleyen, setBekleyen] = useState<Yedek | null>(null);
   const [ileti, setIleti] = useState<{ tur: "ok" | "bad"; metin: string } | null>(null);
+  const [hata, setHata] = useState(0);
   const dosya = useRef<HTMLInputElement>(null);
-  useEffect(() => { void sonYedek().then(setSon).catch(() => setSon(undefined)); }, []);
+  useEffect(() => { void sonYedek().then(setSon).catch(() => setSon(undefined)); void hataSayisiOku().then(setHata); }, []);
   const disa = async () => {
     try {
       const { metin, dosyaAdi, yedek } = await yedekDisaAktar();
@@ -42,6 +43,7 @@ export function IlerlemeYedegi() {
     <section class="ds kyd" data-test="yedek" aria-label="İlerleme yedeği">
       <h2>İlerleme yedeği</h2>
       <p data-test="yedek-son">{son === null ? "…" : son ? `Son yedek: ${tarihTr(son)}.` : "Henüz yedek almadın. Telefon değişirse ilerlemen bu dosyayla geri gelir."}</p>
+      {hata > 0 && <p data-test="hata-sayaci">{`Hatalı diye işaretlediğin adım: ${hata}. Yedekle birlikte saklanır.`}</p>}
       <div class="kyd-dugmeler">
         <button type="button" class="btn" data-test="yedek-disa" onClick={() => void disa()}>İlerlemeyi dışa aktar</button>
         <button type="button" class="btn" data-test="yedek-geri" onClick={() => dosya.current?.click()}>Geri yükle</button>

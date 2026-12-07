@@ -4,7 +4,10 @@
  * ve sıraya koy maddelerinde her kabul cevabı, öbür kabuller listedeyken "öğrencinin cevabı" olarak denenir (bir-dışarıda): kaba
  * denetim hiçbirine "yanlış" demez. Ek olarak dilbilimci taramasının Tablo A sıraları ve incelemenin örnekleri.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// K-13 Ek md. 6: iki çekirdekli makinede yük altında 5 sn sınırı yalancı kırmızı verir; test mantığı değişmez
+vi.setConfig({ testTimeout: 30_000 });
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { kabaDenetim } from "./answer.ts";

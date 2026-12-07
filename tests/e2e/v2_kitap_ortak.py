@@ -4,7 +4,10 @@ from playwright.sync_api import TimeoutError as SureDoldu
 from common import check
 
 def cevapla_basit(pg, tur, c, basamak):
-    if tur == "bilgi": pg.click("[data-test=kontrol]"); return
+    if tur == "bilgi":
+        # K-13 Ek md. 5: "Ders: …" kartı sayfa sayfa ("Devam"), son sayfada "Anladım"
+        while pg.locator(".kt-govde [data-test=ders-devam]").count(): pg.click(".kt-govde [data-test=ders-devam]")
+        pg.click("[data-test=kontrol]"); return
     if tur == "bosluk":
         m = c["metin"]
         if basamak == 0: pg.click(f".opt[data-secenek={json.dumps(m, ensure_ascii=False)}]")
