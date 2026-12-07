@@ -631,6 +631,47 @@ p.kit-hazir-yanlis { margin: 0; font: 800 16px/1.35 var(--font-body); color: var
 :root[data-theme="dark"] .kit-tekrar-sayi.mor { background: #2b1d3f; color: #c9a8ff; }
 :root[data-theme="dark"] .kit-tekrar-sayi.turuncu { background: #3a2612; color: #ffb46b; }
 :root[data-theme="dark"] .kit-tekrar-sayi.altin { background: #3a3012; color: #ffd46b; }
+/* K-6c4: yedi günlük kalıcı kelime çizgisi (Ben) ve dersin içerik çipi (Bugün kartı, hedef 7) */
+.kit-tekrar-cizgi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.kit-tekrar-cizgi-gun { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.kit-tekrar-cizgi-kutu { position: relative; width: 100%; max-width: 30px; height: 64px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.kit-tekrar-cizgi-kutu i { display: block; width: 100%; border-radius: 8px; background: #c9dcfa; }
+.kit-tekrar-cizgi-gun.bugun .kit-tekrar-cizgi-kutu i { background: var(--himmel, #4c93f0); box-shadow: 0 3px 0 #1d4f9c; }
+.kit-tekrar-cizgi-gun small { font-size: 12px; font-weight: 800; color: var(--muted); }
+.kit-tekrar-cizgi-gun.bugun small { color: var(--ink); }
+.kit-tekrar-cizgi-kap { display: flex; flex-direction: column; gap: 10px; }
+.kit-tekrar-cizgi-bas { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 800; color: var(--muted); }
+.kit-tekrar-cizgi-bas b { color: var(--ok-ink, #0f5a3a); font-weight: 900; white-space: nowrap; }
+.kit-tekrar-bolum { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
+.kit-tekrar-bolum-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.kit-tekrar-bolum-bas b { font: 900 18px/1.2 var(--font-body); color: var(--ink); }
+.kit-tekrar-bolum-bas a { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -8px 0; font-size: 15px; font-weight: 900; color: var(--himmel-ink, #1d4f9c); text-decoration: none; white-space: nowrap; }
+.kit-tekrar-cip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 900; white-space: nowrap; }
+.kit-tekrar-cip > i { width: 12px; height: 12px; border-radius: 3px; background: currentColor; transform: rotate(45deg) scale(.85); }
+.kit-tekrar-cip.oyun { background: #efe6fd; color: #5b33a6; }
+.kit-tekrar-cip.dinleme { background: #e4eefd; color: #1d4f9c; }
+.kit-tekrar-cip.konusma { background: #daf4ef; color: #0d5a50; }
+.kit-tekrar-cip.yazma { background: #fdf3d6; color: #7a5a06; }
+.kit-tekrar-cip.okuma { background: #fdeedd; color: #8a4a0e; }
+.kit-tekrar-cip.alistirma { background: var(--soft); color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .kit-tekrar-cizgi-kutu i { background: #22375c; }
+  :root:not([data-theme="light"]) .kit-tekrar-cizgi-gun.bugun .kit-tekrar-cizgi-kutu i { background: #4c93f0; box-shadow: 0 3px 0 #1b4c94; }
+  :root:not([data-theme="light"]) .kit-tekrar-cizgi-bas b { color: #7be3b1; }
+  :root:not([data-theme="light"]) .kit-tekrar-cip.oyun { background: #2b1d3f; color: #c9a8ff; }
+  :root:not([data-theme="light"]) .kit-tekrar-cip.dinleme { background: #18294a; color: #8dbbf7; }
+  :root:not([data-theme="light"]) .kit-tekrar-cip.konusma { background: #0e3f3a; color: #7be3d4; }
+  :root:not([data-theme="light"]) .kit-tekrar-cip.yazma { background: #3a3012; color: #ffd46b; }
+  :root:not([data-theme="light"]) .kit-tekrar-cip.okuma { background: #3a2612; color: #ffb46b; }
+}
+:root[data-theme="dark"] .kit-tekrar-cizgi-kutu i { background: #22375c; }
+:root[data-theme="dark"] .kit-tekrar-cizgi-gun.bugun .kit-tekrar-cizgi-kutu i { background: #4c93f0; box-shadow: 0 3px 0 #1b4c94; }
+:root[data-theme="dark"] .kit-tekrar-cizgi-bas b { color: #7be3b1; }
+:root[data-theme="dark"] .kit-tekrar-cip.oyun { background: #2b1d3f; color: #c9a8ff; }
+:root[data-theme="dark"] .kit-tekrar-cip.dinleme { background: #18294a; color: #8dbbf7; }
+:root[data-theme="dark"] .kit-tekrar-cip.konusma { background: #0e3f3a; color: #7be3d4; }
+:root[data-theme="dark"] .kit-tekrar-cip.yazma { background: #3a3012; color: #ffd46b; }
+:root[data-theme="dark"] .kit-tekrar-cip.okuma { background: #3a2612; color: #ffb46b; }
 /* ---------- K-6b3: balonun altında tek satır düzeltme; 12 sn ve hata kartı ---------- */
 .kit-partner-duzeltme { align-self: flex-end; max-width: 92%; margin-top: -2px; padding: 8px 12px; border-radius: 14px; background: var(--himmel-2); color: var(--himmel-ink); display: flex; flex-direction: column; gap: 4px; }
 .kit-partner-duzeltme-etiket { margin: 0; font: 800 14px/1.3 var(--font-body); }

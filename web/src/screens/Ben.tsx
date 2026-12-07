@@ -11,7 +11,7 @@ import { useTespitDurumu } from "../ui/tespitDurum.tsx";
 import { useEffect, useState } from "preact/hooks";
 import type { Gun, LearnerItem } from "@dw/shared";
 import { useApp } from "../state.ts";
-import { db } from "../data/db.ts";
+import { db, getMeta } from "../data/db.ts";
 import { loadM1Gun } from "../services/content.ts";
 import { ilerlemeOku } from "../services/ilerleme.ts";
 import { rafOku } from "../services/raf.ts";
@@ -28,6 +28,11 @@ import { almancaMi, KALITE_TR } from "../core/sesSec.ts";
 import { adayListesi } from "../services/provaAday.ts";
 import type { Aday } from "../core/prova.ts";
 import { SesimBolumu } from "../ui/kitap/prova/Sesim.tsx";
+import { TekrarBolumu, TekrarCizgi, TekrarSayi, TekrarSayilari } from "../ui/kitap/kit/tekrar.tsx";
+import "../ui/kitap/kit/kit.css";
+import { GECMIS_ANAHTAR, type Gecmis } from "../core/merdiven.ts";
+import { merdivenOku } from "../services/tekrar.ts";
+import { benOlcusu, type BenOlcusu } from "../core/bugunOlcu.ts";
 
 const NOKTA_TR = ["anlıyorum", "söyleyebiliyorum", "kendiliğimden kullanıyorum"] as const;
 
@@ -78,6 +83,8 @@ export function BenEkrani() {
       </header>
       {/* K-12 md. 5: bayrak açıkken üstte kitap yolu (ünite, gün, yüzde) */}
       {kitapYoluAcik() && <KitapBenOzet />}
+      {/* K-6c4 md. 1: kelime ölçüsü (kalıcı, pekişiyor, unutuluyor) ve yedi günlük çizgi; kayıt yoksa bölüm yok */}
+      {kitapYoluAcik() && <KelimeOlcusu />}
       {v.gunler.length > 0 && <>
         <section class="ben-cando" data-test="ben-cando" aria-label="Yapabildiklerim">
           {v.gunler.map((g) => {
@@ -172,6 +179,30 @@ function Tanilama() {
         Provada senaryoda olmayan cevaplar: <span data-test="aday-sayi">{adaylar.length}</span></p>
       {adaylar.length > 0 && <button class="btn sm" data-test="aday-indir" onClick={adayIndir}>Bu listeyi indir</button>}
     </details>
+  );
+}
+
+/** K-6c4 md. 1 (hedef 13): öğrenci ilerlemesini sayıyla ve dürüstçe görür; "unutuluyor" sayısı Bahçe'ye götürür */
+function KelimeOlcusu() {
+  const [o, setO] = useState<BenOlcusu | null>(null);
+  useEffect(() => {
+    let canli = true;
+    const simdi = new Date();
+    void Promise.all([merdivenOku(), getMeta<Gecmis>(GECMIS_ANAHTAR).catch(() => undefined)])
+      .then(([m, g]) => { if (canli) setO(benOlcusu(m, g && typeof g === "object" ? g : {}, simdi)); }, () => { /* kayıt okunamadı: bölüm yok */ });
+    return () => { canli = false; };
+  }, []);
+  if (!o) return null;
+  const u = o.olcu.unutulmak;
+  return (
+    <TekrarBolumu test="ben-olcu" baslik="Kelimelerin" bag={{ href: "#/isinma", metin: u ? `${u} kelimeyi tazele` : "Bahçe", test: "ben-olcu-bahce" }}>
+      <TekrarSayilari>
+        <TekrarSayi renk="mavi" test="ben-olcu-kalici" deger={o.olcu.kalici} ad="kalıcı" />
+        <TekrarSayi renk="mor" test="ben-olcu-pekisiyor" deger={o.olcu.pekisiyor} ad="pekişiyor" />
+        <TekrarSayi renk="turuncu" test="ben-olcu-unutulmak" deger={u} ad="unutuluyor" />
+      </TekrarSayilari>
+      <TekrarCizgi test="ben-olcu-cizgi" gunler={o.cizgi} baslik="Son yedi günde kalıcı" {...(o.artis ? { artis: `Bu hafta +${o.artis}` } : {})} />
+    </TekrarBolumu>
   );
 }
 
