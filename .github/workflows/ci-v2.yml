@@ -240,6 +240,12 @@ jobs:
         run: cd tests/e2e && python v2_kitap_yaz.py --out /tmp/shots/kitap-yaz --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: 'Bu adımda hata var' bildirimi (kayıt, yedek, Ben sayacı)"
         run: cd tests/e2e && python v2_kitap_hata.py
+      - name: "Kitap dersi (K-6b): Öğretmene sor (önbellek, 12 sn, hata, çevrimdışı) ve Bir tane daha (3 sınırı, yok, ilerleme değişmez), eski sunucu; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_k6b.py --out /tmp/shots/kitap-k6b --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi (K-6b md. 3): kalan pay halkası, Ben satırı, hazır konuşma (yedek ve %20 altı; sağlayıcı isteği 0), ertesi gün dönüş; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_k6b_pay.py --out /tmp/shots/kitap-k6b-pay --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi (K-6b2): partner ekranı (karakter yüzü, sahne bandı ≥ dörtte bir, 72 px mikrofon ve kayıtta dalga, kalıp tiki ve puan uçuşu, üç kartlı rapor, yönerge bir kez), 375×667 kaydırmasız; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_k6b2_partner.py --out /tmp/shots/kitap-k6b2 --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: tekrarla adımının tanımalı mikrofonu (izin açıklaması, dinliyor, izin reddi, ses gelmedi), üç boy, açık + koyu"
         run: cd tests/e2e && python v2_kitap_mik.py --out /tmp/shots/kitap-mik --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: ses hiç çalınamazsa (cihaz sesi yok ya da hata verir) Türkçe özet açılabilir, açık + koyu"
