@@ -14,11 +14,14 @@ import { AnaEylem, IkincilDugme } from "./parcalar.tsx";
 export const MIK_IZIN_ANAHTAR = "dw2-mic-explained";
 const izinAciklandi = () => { try { return !!localStorage.getItem(MIK_IZIN_ANAHTAR); } catch { return true; } };
 
-export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar, onSure }: {
+export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar, onSure, onBasla, onBitis, onAra, izinYazisi }: {
   onText: (t: string) => void;
   /** K-19b konuşma sayacı: konuşmanın algılandığı ilk andan sonuca kadar geçen süre (ms; tahmin değil, ölçüm) */ onSure?: (ms: number) => void;
   /** izin reddedildi: çağıran yedek yolu gösterir ("Sesli söyledim", yazarak) */ onIzinYok?: () => void;
   sure?: number; /** halkanın altındaki yazılar (ekranın görevine göre) */ yazilar?: Partial<Record<MikHal, string>>;
+  /** K-19b ünite sonu sahnesi: dinleme başladı / bitti (sonuç ya da hata; kayıt bununla durur), ara metin (canlı kalıp sayımı) */
+  onBasla?: () => void; onBitis?: () => void; onAra?: (t: string) => void;
+  /** izin açıklamasının yazısı (ekran kayıt da alıyorsa onu söyler) */ izinYazisi?: string;
 }) {
   const [hal, setHal] = useState<MikHal | "acikla">("hazir");
   const [ara, setAra] = useState("");
@@ -43,16 +46,16 @@ export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar, onSure
     setHata(null); setAra(""); stopSpeaking();
     let h: Dinleme;
     let ilkSes = 0;
-    try { h = listenOnce("de-DE", sure, { onAra: (t) => { if (t && !ilkSes) ilkSes = Date.now(); if (bagli.current) setAra(t); } }); }
+    try { h = listenOnce("de-DE", sure, { onAra: (t) => { if (t && !ilkSes) ilkSes = Date.now(); if (bagli.current) { setAra(t); onAra?.(t); } } }); }
     catch (e) { hataVer(e); return; }
-    d.current = h; setHal("dinliyor"); haptic("selection");
+    d.current = h; setHal("dinliyor"); haptic("selection"); onBasla?.();
     try {
       const sonuc = await h.result;
       if (!bagli.current) return;
-      d.current = null; setHal("hazir"); setAra("");
+      d.current = null; setHal("hazir"); setAra(""); onBitis?.();
       if (sonuc[0] && ilkSes) onSure?.(Date.now() - ilkSes);
       if (sonuc[0]) onText(sonuc[0]); else setHata(STT_HATA_TR.sessiz);
-    } catch (e) { if (!bagli.current) return; d.current = null; hataVer(e); }
+    } catch (e) { if (!bagli.current) return; d.current = null; onBitis?.(); hataVer(e); }
   };
   const bas = () => {
     if (hal === "dinliyor") { setHal("isliyor"); d.current?.stop(); return; }
@@ -60,7 +63,7 @@ export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar, onSure
   };
   if (hal === "acikla") return (
     <div class="kit kit-mik-izin" role="dialog" aria-label="Mikrofon izni" data-test="mik-izin">
-      <p class="kit-mik-izin-yazi">Söylediğin cümleyi yazıya çevirip kontrol etmek için mikrofonu kullanacağız. Ses kaydedilmez, yalnız bu cevap için kullanılır.</p>
+      <p class="kit-mik-izin-yazi">{izinYazisi ?? "Söylediğin cümleyi yazıya çevirip kontrol etmek için mikrofonu kullanacağız. Ses kaydedilmez, yalnız bu cevap için kullanılır."}</p>
       <AnaEylem metin="Tamam, başlayalım" test="mik-izin-tamam" onClick={() => { try { localStorage.setItem(MIK_IZIN_ANAHTAR, "1"); } catch { /* özel kip */ } setHal("hazir"); void baslat(); }} />
       <IkincilDugme metin="Şimdi değil" test="mik-izin-vazgec" onClick={() => setHal("hazir")} />
     </div>

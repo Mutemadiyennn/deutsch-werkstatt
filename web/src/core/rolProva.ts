@@ -243,6 +243,14 @@ export function yildiz(tani: number, toplam: number): 0 | 1 | 2 | 3 {
 /** `ornek_de` listeden derlenmiş ayrı cümlelerdir: ekranda "şöyle denebilir" diye cümle cümle */
 export const ornekCumleleri = (ornek: string) => ornek.split(/(?<=[.!?])\s+(?=[„"«»]?[A-ZÄÖÜ])/u).map((x) => x.trim()).filter(Boolean);
 
+/** Görev yazısı: "Kendini tanıt: adın, nerelisin, …" → başlık + maddeler (iki nokta yoksa tek başlık) */
+export function gorevParcala(g: string): { baslik: string; maddeler: string[] } {
+  const i = g.indexOf(":");
+  if (i < 0) return { baslik: g.trim(), maddeler: [] };
+  const baslik = `${g.slice(0, i).trim()}.`;
+  const maddeler = g.slice(i + 1).replace(/\.\s*$/, "").split(/,\s*|\s+ve\s+/).map((x) => x.trim()).filter(Boolean);
+  return { baslik, maddeler };
+}
 // ---------- konuşma sayacı ----------
 /** Gün anahtarı (yerel tarih, YYYY-MM-DD) → mikrofonun açık olduğu ve konuşma algılanan süre, söylenen satır, metinsiz satır */
 export interface KonusmaGunu { ms: number; satir: number; metinsiz: number }
@@ -304,3 +312,12 @@ export function sesBudama(var_: readonly SesKaydiOzet[], yeni: SesKaydiOzet, sin
   // yine sığmıyor: yeni kayıt atlanır, eski kayıtlara dokunulmaz (yeni gelmeyince önceki son kayıt "son" olarak kalır)
   return { sil: [], sigmaz: true };
 }
+
+/** Ben satırının alt yazısı (sayılar): ölçüm yoksa davet cümlesi */
+export function sesimAltYazi(o: KonusmaOzeti): string {
+  if (!o.haftaMs && !o.metinsizToplam) return "Ünite sonu konuşmaların ve konuşma süren burada";
+  const parca = [o.bugunMs ? `Bugün ${sureMetni(o.bugunMs)} Almanca konuştun` : `Bu hafta ${sureMetni(o.haftaMs)} konuştun`];
+  if (o.metinsizToplam) parca.push(`metinsiz ${o.metinsizToplam} satır`);
+  return parca.join(" · ");
+}
+
