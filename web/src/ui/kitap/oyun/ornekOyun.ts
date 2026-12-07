@@ -29,7 +29,7 @@ export const ORNEK_OYUN: Paket = {
         { id: "ek-04-A-03", kaynak: "ek", evre: "alistir", kulvar: "dil", sure_sn: 90,
           yonerge_tr: "[oyun: bulmaca] Harf yılanında cümleyi bul ve yaz.",
           govde: { tur: "bosluk", ogeler: [
-            { no: "1", once: "WIRTREFFENUNSMORGENUMACHTUHR →", kabul: ["Wir treffen uns morgen um acht Uhr.", "Wir treffen uns morgen um acht Uhr"] }
+            { no: "1", once: "WIRTREFFENUNSMORGENUMACHTUHR", kabul: ["Wir treffen uns morgen um acht Uhr.", "Wir treffen uns morgen um acht Uhr"] }
           ] } },
         { id: "ek-04-A-04", kaynak: "ek", evre: "otomatik", kulvar: "dil", sure_sn: 90,
           yonerge_tr: "[oyun: hafıza] Kartları çevir, kelimeyi anlamıyla eşleştir.",
