@@ -134,8 +134,8 @@ export async function karisikSorulari(maddeler: readonly TKarisik[], paketAl: (u
 
 /** zayıf ünitelerin merdiven önekleri (`a2:u02:`); ısınma bunlarla başlayan maddeleri öne alır */
 export async function zayifOnekleri(): Promise<string[]> {
-  const v = await getMeta<unknown>(ZAYIF_ANAHTAR).catch(() => undefined);
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  const v = (await getMeta<unknown>(ZAYIF_ANAHTAR).catch(() => undefined)) as { onekler?: unknown } | undefined;
+  return Array.isArray(v?.onekler) ? v.onekler.filter((x): x is string => typeof x === "string") : [];
 }
 
 export interface KarisikKayit { dogru: number; toplam: number; zayif: number[]; atlandi?: boolean }
@@ -158,9 +158,10 @@ export async function karisikKaydet(sv: Sv, unite: number, cevaplar: readonly { 
   const r = karisikSonuc(cevaplar);
   const kayit: KarisikKayit = { dogru: r.dogru, toplam: r.toplam, zayif: r.zayif };
   await setMeta(karisikAnahtari(sv, unite), kayit);
-  const eski = (await getMeta<string[]>(ZAYIF_ANAHTAR).catch(() => undefined)) ?? [];
+  const eski = await zayifOnekleri();
   const yeni = [...new Set([...eski.filter((x) => !r.zayif.some((u) => x === merdivenId(sv, u, ""))), ...r.zayif.map((u) => merdivenId(sv, u, ""))])];
-  await setMeta(ZAYIF_ANAHTAR, yeni);
+  // kayıt nesne olarak tutulur: ilerleme yedeği `tekrar:` kayıtlarını yalnız nesneyse geri yükler
+  await setMeta(ZAYIF_ANAHTAR, { onekler: yeni });
   return kayit;
 }
 

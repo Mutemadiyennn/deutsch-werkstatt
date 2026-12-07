@@ -6,6 +6,7 @@ import { MERDIVEN_ANAHTAR, merdiveneEkle, merdivenId, type TKarisik } from "../.
 import { setMeta } from "../../../data/db.ts";
 import { ilerle, ozet, yeniKonum } from "../../../core/kitapOyna.ts";
 import { isinmaHazirla } from "../../../services/tekrar.ts";
+import { yedekKur, yedekOku } from "../../../core/kitapYol.ts";
 import { gunSonuPuani } from "../sonlar.tsx";
 import { ZAYIF_ANAHTAR, karisikAnahtari, karisikAtla, karisikGorunur, karisikKaydet, karisikOzeti, karisikSorulari, karisikSorusu, karisikYonerge, imsiz, zayifOnekleri, type KarisikKayit } from "./karisik.ts";
 
@@ -43,7 +44,10 @@ describe("K-6c3 ünite sonu karışık tekrar: kapı", () => {
     const once = await isinmaHazirla([], {}, G(1));
     expect(once.filter((x) => x.id.startsWith("a2:u02:")).length).toBe(0);
     await karisikKaydet("a2", 3, [{ unite: 1, dogru: true }, { unite: 2, dogru: false }, { unite: 2, dogru: false }]);
-    expect(await getMeta<string[]>(ZAYIF_ANAHTAR)).toEqual(["a2:u02:"]);
+    expect(await getMeta(ZAYIF_ANAHTAR)).toEqual({ onekler: ["a2:u02:"] });
+    // ilerleme yedeği bu kayıtları geri yükleyebilir (tekrar kayıtları nesne olmalı)
+    const y = yedekOku(JSON.stringify(yedekKur([{ key: ZAYIF_ANAHTAR, value: await getMeta(ZAYIF_ANAHTAR) }, { key: karisikAnahtari("a2", 3), value: await getMeta(karisikAnahtari("a2", 3)) }], "2026-01-06T09:00:00.000Z")));
+    expect("yedek" in y && Object.keys(y.yedek.anahtarlar).length).toBe(2);
     const onek = await zayifOnekleri();
     const oncelikli = new Set(Object.keys(m).filter((id) => onek.some((o) => id.startsWith(o))));
     const sonra = await isinmaHazirla([], { oncelikli }, G(1));
