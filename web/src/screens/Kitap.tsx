@@ -22,7 +22,7 @@ import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
 import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
 import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
-import { BolumSonu, UniteSonu } from "../ui/kitap/sonlar.tsx";
+import { BolumSonu, UniteSonu, type UniteSonuVeri } from "../ui/kitap/sonlar.tsx";
 import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
 import { nedenSor, type Kisi } from "../ui/kitap/yz.ts";
@@ -31,8 +31,11 @@ import { BosDurumKarti, Brezi, Simge } from "../ui/tasarim/index.ts";
 import { kutlamaAcik } from "../services/efekt.ts";
 import { go } from "../state.ts";
 import { katmandanCik } from "../ui/tasarim/katman.ts";
-import { ilerlemeVarMi, kitapYoluAcik, sonYedek } from "../services/kitapYol.ts";
-import { yedekEski } from "../core/kitapYol.ts";
+import { ilerlemeVarMi, kitapDizini, kitapYoluAcik, sonYedek, uniteYuzdeleri } from "../services/kitapYol.ts";
+import { kitapYuzdesi, uniteAnahtari, uniteSonuOzeti, yedekEski } from "../core/kitapYol.ts";
+import { bosIlerleme } from "../core/kitap.ts";
+import { xpOku } from "../services/ilerleme.ts";
+import { seri as gunSerisi } from "../core/gun.ts";
 
 const E2E = import.meta.env.MODE === "e2e";
 const GERI = "#/yol";
@@ -128,12 +131,38 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const [ustUste, setUstUste] = useState(0);
   const [unite, setUnite] = useState(false);
   const [uniteninPuani, setUniteninPuani] = useState(0);
+  /** K-12: ünite sonunun sayıları, kitap yüzdesi ve sıradaki ünite (okunamazsa ekran yalnız puanla açılır) */
+  const [uniteVeri, setUniteVeri] = useState<UniteSonuVeri & { sonraki?: number }>({});
+  async function uniteVerisiKur(hepsi: readonly (Konum | undefined)[]) {
+    try {
+      let oz = uniteSonuOzeti(paket, gs ? await kitapIlerleme(gs, paket.unite) : bosIlerleme());
+      let kitapYuzde: number | undefined, sonraki: number | undefined;
+      if (gs) {
+        const d = await kitapDizini();
+        kitapYuzde = kitapYuzdesi(gs, await uniteYuzdeleri(d.dizin));
+        sonraki = d.dizin?.uniteler.find((u) => u.seviye === gs && u.unite === paket.unite + 1 && u.paket)?.unite;
+      } else {
+        // sahte ünite ilerleme yazmaz: ilk deneme sonuçları ve kurulan cümleler oturum kayıtlarından
+        const v = hepsi.flatMap((k) => Object.values(k?.sonuc ?? {})).filter((x): x is boolean => typeof x === "boolean");
+        const tb = paket.bolumler.find((x) => x.harf === "TEST" && x.test);
+        const tk = tb ? hepsi[paket.bolumler.indexOf(tb)] : undefined;
+        const tp = tb && tk ? testPuani({ adimlar: tb.adimlar, test: tb.test }, tk.sonuc) : null;
+        oz = { ...oz, ilkDogru: v.length ? Math.round((100 * v.filter(Boolean).length) / v.length) : 0, cumle: new Set(hepsi.flatMap((k) => k?.cumleler ?? [])).size,
+          test: tp ? { puan: tp.puan, toplam: tp.toplam, esik: tp.esik, gecti: tp.gecti } : null };
+        kitapYuzde = kitapYuzdesi("A2", new Map([[uniteAnahtari("A2", paket.unite), 100]]));
+      }
+      setUniteVeri({ unite: paket.unite, ozet: oz, ...(kitapYuzde !== undefined ? { kitapYuzde } : {}), ...(sonraki !== undefined ? { sonraki } : {}) });
+    } catch { /* depo ya da dizin okunamadı: ünite sonu puanla açılır */ }
+  }
   /** çekmeceden adresle çıkılıyor: adres değişiminin popstate'i çekmeceyi "geri" sanıp ikinci kez yönlendirmesin */
   const cikiyor = useRef(false);
   // K-5: kitap yolu açıkken gün oturumu ünite ekranından açılır ve oraya döner (gün sonunda "Sonraki gün" yerine ünite ekranı)
   const yolda = kitapYoluAcik() && !!gs;
   const geri = yolda ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}` : GERI;
   const [yedekNotu, setYedekNotu] = useState(false);
+  /** K-12: üst üste çalışılan gün (bölüm ve gün sonu rozeti) */
+  const [seri, setSeri] = useState(0);
+  useEffect(() => { void xpOku().then((x) => setSeri(gunSerisi(x))).catch(() => { /* yok */ }); }, []);
   useEffect(() => { if (yolda) void Promise.all([sonYedek(), ilerlemeVarMi()]).then(([s, v]) => setYedekNotu(yedekEski(s, Date.now(), v))).catch(() => { /* yok */ }); }, []);
   // K-8a düzeltme md. 3: A1 hikâye kareleri (şerit) ve sayfalarının adresleri
   const kareAdimlari = useMemo(() => (paket.seviye === "A1" ? adimlar.filter((a) => a.kutu && hikayeKaresiNo(a.id) !== null) : []), [adimlar, paket]);
@@ -171,7 +200,14 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   if (!konum) return <KitapYukleniyor metin="Kaldığın yer açılıyor…" />;
 
   if (konum.bitti || !e || !adim) {
-    if (unite) return <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} onGec={() => katmandanCik(() => go("yol"))} />;
+    if (unite) {
+      const tb = paket.bolumler.find((x) => x.harf === "TEST" && x.test);
+      const { sonraki, ...veri } = uniteVeri;
+      return <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} {...veri} birimAdi={paket.seviye === "A1" ? "Ders" : "Ünite"}
+        anaMetin={sonraki !== undefined ? "Sıradaki ünite" : "Yola dön"}
+        onGec={() => katmandanCik(() => { if (sonraki !== undefined) location.hash = `#/kitap/${encodeURIComponent(seviye)}/${sonraki}`; else go("yol"); })}
+        {...(tb ? { testBaslik: tb.baslik_de, onTest: () => katmandanCik(() => { location.hash = `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/TEST`; }) } : {})} />;
+    }
     const tk = testKapsami(paket, adimlar);
     const test = tk ? testPuani(tk, konum.sonuc) : null;
     const o = ozet(konum, kapsam.tur === "bolum" ? kapsam.b : undefined);
@@ -180,8 +216,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
       const gunler = [...paket.gunler].map((g) => g.gun).sort((a, b) => a - b);
       const sonrakiGun = yolda ? null : gunler.find((g) => g > kapsam.gun) ?? null;
       return <div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
-        <div class="kt-arka" aria-hidden="true">{kutlamaAcik() && <Brezi poz="sevinen" boy={120} />}<h2>{kapsam.baslik}</h2></div>
-        <BolumSonu baslik={kapsam.baslik} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
+        <BolumSonu baslik={paket.baslik_de} ust={`${kapsam.baslik} bitti`} seri={seri} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
           not={yedekNotu ? <p class="kt-yedek-not" data-test="yedek-hatirlatma">Son yedeğin bir haftadan eski. <a href="#/ben">Ben'de ilerlemeni dışa aktar.</a></p> : undefined}
           onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = geri; }); }}
           onBitir={async (uc) => {
@@ -190,7 +225,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
             katmandanCik(() => {
               cikiyor.current = !bitti;
               setKonum(k);
-              if (bitti) { setUniteninPuani(k.puan); setUnite(true); }
+              if (bitti) { setUniteninPuani(k.puan); void uniteVerisiKur([k]); setUnite(true); }
               else location.hash = sonrakiGun !== null ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/gun/${sonrakiGun}` : geri;
             });
           }} />
@@ -199,8 +234,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     const b = kapsam.b;
     const sonraki = sonrakiBolum(paket, b.harf);
     return <div class="ds kt" data-test="bolum-sonu">
-      <div class="kt-arka" aria-hidden="true">{kutlamaAcik() && <Brezi poz="sevinen" boy={120} />}<h2 lang="de">{b.baslik_de}</h2></div>
-      <BolumSonu baslik={b.baslik_de} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonraki}
+      <BolumSonu baslik={b.baslik_de} seri={seri} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonraki}
         onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
         onBitir={async (uc) => {
           const k = { ...konum, uc }; await konumYaz(anahtar, k);
@@ -212,7 +246,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
           katmandanCik(() => {
             cikiyor.current = !bitti;
             setKonum(k);
-            if (bitti) setUnite(true);
+            if (bitti) { void uniteVerisiKur(paket.bolumler.map((x) => hepsi[x.harf])); setUnite(true); }
             else location.hash = sonraki ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/${sonraki}` : GERI;
           });
         }} />

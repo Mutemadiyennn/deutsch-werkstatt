@@ -7,7 +7,7 @@ K-5 kitap yolu uçtan uca (sahte raf, sahte ünite; açık depoda kitap içeriğ
   - yedek: dışa aktar → temizle → geri yükle → aynı yüzde ve aynı kaldığı gün; bozuk dosyada veri değişmez
   - her ekranda: yatay taşma, 44 px altı hedef, güvenli alan (59/34), Almanca başlık en büyük yazı, 120 px'ten uzun boş bant; konsol hatası 0
   --tabaka DIR: Yol haritası, ünite ekranı, indirme, Bugün kartı ve yedeğin bütün durumları, açık ve koyu, 430×932
-  python3 tests/e2e/v2_kitap_yol.py [--tabaka docs/v2/qa/kitap/tabaka] [--browser webkit]
+  python3 tests/e2e/v2_kitap_yol.py [--tabaka docs/v2/qa/kitap/tabaka] [--onek k12] [--browser webkit]
 """
 import io, json, os, re, subprocess, sys, tempfile
 from playwright.sync_api import sync_playwright
@@ -18,6 +18,7 @@ BASE = f"http://127.0.0.1:{PORT}/"
 RAF = "https://raf.test"
 W, H = 430, 932
 TABAKA = arg("--tabaka")
+ONEK = arg("--onek") or "k12"   # K-12: tabaka adları k12-* (eski k5-* yerine)
 UST, ALT = 59, 34
 GUVENLI = "document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root{--safe-top:59px!important;--safe-bottom:34px!important}'; document.head.appendChild(s); });"
 BAYRAK = "try { sessionStorage.setItem('e2e-kitap-yolu', '1'); } catch (e) {}"
@@ -270,6 +271,9 @@ def akis(p):
     check(pg.get_attribute("[data-test=unite-bos]", "data-neden") == "cevrimdisi", "çevrimdışı ve inmemiş ünite: boş hâl 'Bu ünite cihazda yok'")
     olc(pg, "[data-test=unite-bos]", "ünite çevrimdışı boş", almanca=False)
     pg.evaluate("() => { location.hash = '#/kitap/A1/1'; }"); pg.wait_for_selector("[data-test=unite-ekrani]", timeout=30000)
+    # indirme durumu ünite açıldıktan sonra cihazdaki dosyalardan ölçülür: ölçüm beklenir (önceki ünitenin durumu ekranda kalmaz)
+    try: indirme_bekle(pg, ("hazir",), 10000)
+    except Exception: pass
     check(pg.get_attribute("[data-test=indirme]", "data-durum") == "hazir", "çevrimdışı: indirilen ünite açılır, 'Cihazda hazır'")
     ctx.set_offline(False); raf.kapali = False
     # yedek: dışa aktar → temizle → geri yükle
@@ -305,10 +309,10 @@ def tabaka(p):
         ek = "acik" if tema == "light" else "koyu"
         def cek(pg, ad):
             nonlocal n
-            pg.wait_for_timeout(450); pg.screenshot(path=os.path.join(TABAKA, f"k5-{ad}-{ek}.png")); n += 1
-            kok = "[data-test=yedek]" if ad.startswith("yedek") else "[data-test=kitap-harita]" if ad.startswith("yol") else "[data-test=kitap-bugun]" if ad.startswith("bugun") \
+            pg.wait_for_timeout(450); pg.screenshot(path=os.path.join(TABAKA, f"{ONEK}-{ad}-{ek}.png")); n += 1
+            kok = "[data-test=yedek]" if ad.startswith("yedek") else "[data-test=ben]" if ad.startswith("ben") else "[data-test=kitap-harita]" if ad.startswith("yol") else "[data-test=kitap-bugun]" if ad.startswith("bugun") \
                 else "[data-test=unite-bos]" if pg.locator("[data-test=unite-bos]").count() else "[data-test=unite-ekrani]"
-            olc(pg, kok, f"tabaka {ad} {ek}", almanca=not (ad.startswith("yedek") or ad.endswith("raf-yok") or kok.endswith("unite-bos]")), eylem=not ad.startswith("yedek"))
+            olc(pg, kok, f"tabaka {ad} {ek}", almanca=not (ad.startswith("yedek") or ad.startswith("ben") or ad.endswith("raf-yok") or kok.endswith("unite-bos]")), eylem=not ad.startswith("yedek"))
         raf = Raf()
         b, ctx, pg, konsol = baglam(p, raf, tema=tema)
         login_onboard(pg, PORT); raf_bagla(pg, BASE, RAF)
@@ -361,7 +365,8 @@ def tabaka(p):
         raf = Raf(); b, ctx, pg, konsol = baglam(p, raf, tema=tema)
         login_onboard(pg, PORT); raf_bagla(pg, BASE, RAF)
         ilerleme_yaz(pg, "A1", 1, gun_ids(A1, 0) + gun_ids(A1, 1)); ilerleme_yaz(pg, "A2", 1, gun_ids(PAKETLER["a2/u01/paket.json"], 0))
-        pg.goto(BASE + "#/today"); pg.wait_for_selector("[data-test=bugun-dersi]", timeout=20000); cek(pg, "bugun-suruyor")
+        pg.goto(BASE + "#/today"); pg.wait_for_selector("[data-test=bugun-dersi]", timeout=20000); pg.wait_for_selector("[data-test=yolda-dinle]", timeout=20000); cek(pg, "bugun-suruyor")
+        pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben-kitap]", timeout=20000); cek(pg, "ben-ust")
         # yedek: boş, onay, hata, tamam
         pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=yedek]"); pg.evaluate("() => document.querySelector('[data-test=yedek]').scrollIntoView({ block: 'center' })"); cek(pg, "yedek-bos")
         with pg.expect_download() as dl: pg.click("[data-test=yedek-disa]")
@@ -378,7 +383,7 @@ def tabaka(p):
         pg.goto(BASE + "#/today"); pg.wait_for_selector("[data-test=bugun-raf-yok]", timeout=20000); cek(pg, "bugun-raf-yok")
         b.close()
     print(f"  tabaka: {n} görüntü ({TABAKA})")
-    check(n >= 38, f"tabaka: {n} görüntü (açık ve koyu)")
+    check(n >= 40, f"tabaka: {n} görüntü (açık ve koyu)")
 
 def main():
     serve(PORT)
