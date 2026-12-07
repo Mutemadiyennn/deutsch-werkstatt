@@ -62,12 +62,14 @@ export function BolumSonu({ baslik, ust = "Bölüm bitti", o, test, cumleler, se
   const kok = useKatman<HTMLDivElement>(!yerinde, onKapat);
   const hareket = !yerinde && kutlamaAcik() && !hareketAzalt();
   useEffect(() => { if (yerinde) return; if (tepki === "hepsi") { efekt("kutlama"); haptic("success"); } else haptic("selection"); }, []);
+  // uzun ekranda (iPhone 16 Pro Max, 956 px) sahne büyür; Brezi aynı kalırsa üstünde ve altında 120 px'i aşan boş bant kalıyordu
+  const uzunEkran = typeof window !== "undefined" && window.innerHeight >= 940;
   return (
     <div class={`ds kk-bolum${yerinde ? " yerinde" : ""}`} data-test="bolum-ozet-kok" data-tepki={tepki} role="dialog" aria-modal={yerinde ? undefined : "true"}
       aria-label={`${baslik}: ${ust}`} tabIndex={-1} ref={kok}>
       {onKapat && <button type="button" class="ds-ikon-dugme kk-kapat" aria-label="Kapat" data-test="bolum-kapat" onClick={onKapat}><Simge ad="kapat" boy={22} /></button>}
       <div class={`kk-bolum-sahne ${tepki}`}>
-        {kutlamaAcik() && <div class="kk-brezi" data-test="brezi" data-poz={TEPKI_POZ[tepki]}><Brezi poz={TEPKI_POZ[tepki]} boy={cumleler.length > 3 ? 176 : cumleler.length ? 220 : 272} /></div>}
+        {kutlamaAcik() && <div class="kk-brezi" data-test="brezi" data-poz={TEPKI_POZ[tepki]}><Brezi poz={TEPKI_POZ[tepki]} boy={cumleler.length > 3 ? 176 : cumleler.length ? 220 : uzunEkran ? 304 : 272} /></div>}
         {o.puan > 0 && hareket && <span class="kk-ucan" aria-hidden="true">+{o.puan}</span>}
         {seri >= 2 && <span class="kk-seri" data-test="seri-rozet"><Simge ad="alev" boy={18} />{seri} gün üst üste</span>}
       </div>
