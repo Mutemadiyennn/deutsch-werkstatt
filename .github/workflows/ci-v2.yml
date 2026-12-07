@@ -263,6 +263,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_k12_yol.py --sure 60 --browser "${E2E_BROWSER:-webkit}"
       - name: "Kelime Bahçesi ve günlük ısınma (K-6c2): Bahçe, dört görev türü, yanlışta doğrusu, Hatalarım, çevrimdışı, Bugün durağı; açık + koyu"
         run: cd tests/e2e && python v2_isinma.py --tabaka /tmp/shots/isinma --browser "${E2E_BROWSER:-webkit}"
+      - name: "Köy ve Mekân (K-14b): Köy → mekân → konuşma → yıldız, kilitli mekân, pay dolu, çevrimdışı, koy.json yok, sekme çubuğu; açık + koyu"
+        run: cd tests/e2e && python v2_koy_kitap.py --out /tmp/shots/koy-kitap --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: soru soru yazma (soru şeridi, örnek cevap, kalıp, kilit), üç boy, açık + koyu"
         run: cd tests/e2e && python v2_kitap_yaz.py --out /tmp/shots/kitap-yaz --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: 'Bu adımda hata var' bildirimi (kayıt, yedek, Ben sayacı)"
