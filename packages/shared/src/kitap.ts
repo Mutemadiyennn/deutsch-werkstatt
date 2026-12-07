@@ -1,6 +1,7 @@
 /**
  * Kitap paketi sözleşmesi (sürüm 1). K-3 bu dosyayı `packages/shared/src/kitap.ts` olarak AYNEN ekler; K-4 dosya yoksa
  * aynı baytlarla ekler (iki dalda aynı içerik çakışmaz). Değişiklik yalnız PM'den gelir. Tarif: PAKET-BICIMI.md.
+ * 6 Aralık: adımda isteğe bağlı `gorunum` ve `oyun` (K-8a açık depoya aynı baytlarla taşır; eski paketler geçerli).
  */
 import { z } from "zod";
 
@@ -24,13 +25,17 @@ export const Govde = z.discriminatedUnion("tur", [
   z.object({ tur: z.literal("partner"), durum_tr: z.string().min(1), rol_ogrenci_tr: z.string().min(1), rol_partner_tr: z.string().min(1), acilis_de: z.string().min(1), hedef_kalip_de: z.array(z.string()).min(1), en_az_tur: z.number().int().min(2) }).strict()
 ]);
 export type Govde = z.infer<typeof Govde>;
+/** K-8 (yalnız ekleme, isteğe bağlı): kitaptaki biçim ve oyun türü. Alan yoksa oynatıcı yönergenin başındaki `[biçim: …]` / `[oyun: …]` notunu okur. */
+export const Gorunum = z.enum(["liste", "kart", "sohbet", "metin", "resimli", "tablo"]);
+export const Oyun = z.enum(["bulmaca", "kelime_avi", "tahmin", "zincir", "anket", "resimde_bul", "kart", "hafiza", "sarki", "zar", "bingo", "domino", "quiz"]);
 export const KAPALI_TURLER = ["bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte"] as const;
 export const Adim = z.object({
   id: z.string().regex(ADIM_ID), kaynak: z.enum(["kb", "ub", "ek"]), sayfa: z.number().int().positive().optional(),
   kutu: z.tuple([Oran, Oran, Oran, Oran]).optional(), evre: Evre, kulvar: Kulvar, sure_sn: z.number().int().positive(),
   yonerge_de: z.string().optional(), yonerge_tr: z.string().min(1), medya: Medya.optional(),
   uyarlama: z.object({ neden: z.enum(["sinif", "esli", "proje"]), not_tr: z.string().min(1) }).strict().optional(),
-  puan: z.number().positive().optional(), zorluk: z.enum(["temel", "ileri"]).optional(), test_alani: z.enum(["kelime", "dilbilgisi", "iletisim"]).optional(), govde: Govde
+  puan: z.number().positive().optional(), zorluk: z.enum(["temel", "ileri"]).optional(), test_alani: z.enum(["kelime", "dilbilgisi", "iletisim"]).optional(),
+  gorunum: Gorunum.optional(), oyun: Oyun.optional(), govde: Govde
 }).strict();
 export type Adim = z.infer<typeof Adim>;
 /** A–E kitabın bölümleri. A1 kitabı: HIKAYE (foto-hikâye), OZET, ANTRENMAN (sesli antrenman), ARA (ara sayfa), ODAK. A2 kitabı: YAZIM;
