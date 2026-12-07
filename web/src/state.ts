@@ -48,6 +48,7 @@ export type Route =
   | { name: "okuma"; day: number }
   | { name: "sozluk"; q?: string; id?: string; /** Ben → "Kelime haritam" girişi: geri tek basışla Köy (PM, #339) */ harita?: boolean }
   | { name: "ses" }
+  | { name: "canliDeneme" }
   | { name: "kalip"; id?: string };
 
 export function parseHash(h: string): Route {
@@ -71,6 +72,7 @@ export function parseHash(h: string): Route {
     case "prova": return { name: "prova", day: Number(p[1]) || 1 };
     case "okuma": return { name: "okuma", day: Number(p[1]) || 1 };
     case "ses": return { name: "ses" };
+    case "canli-deneme": return { name: "canliDeneme" };
     case "sozluk": return { name: "sozluk", q: p[1] || undefined, id: p[2] || undefined };
     case "harita": return { name: "sozluk", harita: true };
     case "rehber": return { name: "rehber", day: Number(p[1]) || 1 };
@@ -109,7 +111,7 @@ export function sekme(r: Route["name"]): string {
   switch (r) {
     case "yol": case "rehber": return "yol";
     case "koy": case "mekan": case "domain": case "scenario": case "sozluk": case "kalip": case "m1day": return "koy";
-    case "ben": case "benDuzen": case "benKurs": case "benHakkimda": case "profile": case "ses": return "ben";
+    case "ben": case "benDuzen": case "benKurs": case "benHakkimda": case "profile": case "ses": case "canliDeneme": return "ben";
     default: return "today";
   }
 }
