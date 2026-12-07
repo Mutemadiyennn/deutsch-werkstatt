@@ -10,12 +10,13 @@ import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
   alintilar, boslukCumlesi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, ilkHarf, karistir, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
-  kullanilanKaliplar, type Basamak, type Cevap, type Hukum
+  kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
 import { AltCekmece, IpucuKarti, Simge } from "../tasarim/index.ts";
 import { haptic } from "../../services/haptics.ts";
-import { speak, sttAvailable } from "../../services/speech.ts";
+import { cihazSesleri, speak, sttAvailable } from "../../services/speech.ts";
+import { partnerAtamasi } from "../../services/ayarlar.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
@@ -26,13 +27,16 @@ import { BoslukCumle, BoslukYeri, Cip, IsaretKelime, Karo, Secenek, Secenekler, 
 import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts";
 import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
+import { OncekiYaziKarti } from "./kit/kagit.tsx";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
 import { cumleler } from "../../core/okuma.ts";
 import { HazirNot } from "./kit/PayHalka.tsx";
-import { KalipOdulu, KayitDalgasi, PartnerRaporu, PartnerSahnesi, enIyiCumle, partnerKimlik, yeniKaliplar } from "./kit/partner.tsx";
+import { DuzeltmeSatiri, KalipOdulu, KayitDalgasi, PartnerBekleme, PartnerRaporu, PartnerSahnesi, enIyiCumle, partnerKimlik, yeniKaliplar, type BeklemeHal } from "./kit/partner.tsx";
+import { IkincilDugme } from "./kit/parcalar.tsx";
+import { SOFT_WAIT_MS } from "../../services/ai.ts";
 import { hazirKonusmaMi, kalanYuzde } from "../../services/yzPay.ts";
-import { cevrimici, hazirEslesir, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
+import { cevrimici, hazirEslesir, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerDuzeltme, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
 
 type G<T extends Govde["tur"]> = Extract<Govde, { tur: T }>;
 type Ortak = { oge: number; tohum: string; kilit: boolean; hukum: Hukum | null; onCevap: (c: Cevap) => void;
@@ -75,9 +79,10 @@ const UML = ["ä", "ö", "ü", "ß"];
  * Kitap cevap alanı: büyük Almanca yazı (28 px), Almanca harf şeridi, tek ana eylem (boş hâlli). `cok`: çok satırlı.
  * `data-test` adları eski cevap alanıyla aynı (`answer`, `submit`).
  */
-export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", disabled = false, cok = false, deger, onDeger, alanRef }: {
+export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", disabled = false, cok = false, deger, onDeger, alanRef, satir }: {
   placeholder: string; onSubmit: (s: string) => void; submit?: string; disabled?: boolean; cok?: boolean;
   /** denetimli kullanım (yaz) */ deger?: string; onDeger?: (s: string) => void; alanRef?: { current: HTMLTextAreaElement | HTMLInputElement | null };
+  /** çok satırlı alanın satır sayısı (K-23: düzeltme adımında öğrencinin metni sığsın) */ satir?: number;
 }) {
   const [ic, setIc] = useState("");
   const v = deger ?? ic;
@@ -97,7 +102,7 @@ export function KitapGirdi({ placeholder, onSubmit, submit = "Kontrol et", disab
   return (
     <form class="kt-girdi-form" onSubmit={(e) => { e.preventDefault(); gonder(); }}>
       {cok
-        ? <textarea class={sinif} lang="de" rows={3} value={v} placeholder={placeholder} disabled={disabled} aria-label="Almanca metnin" data-test="yaz-alan"
+        ? <textarea class={sinif} lang="de" rows={satir ?? 3} value={v} placeholder={placeholder} disabled={disabled} aria-label="Almanca metnin" data-test="yaz-alan"
             autoCorrect="off" autoCapitalize="sentences" spellcheck={false} onInput={giris} ref={(el) => { ref.current = el; if (alanRef) alanRef.current = el; }} />
         : <input class={sinif} lang="de" value={v} placeholder={placeholder} disabled={disabled} aria-label="Almanca cevabın" data-test="answer" inputMode="text" enterKeyHint="send"
             autoComplete="off" autoCorrect="off" autoCapitalize="off" spellcheck={false} onInput={giris} ref={(el) => { ref.current = el; if (alanRef) alanRef.current = el; }} />}
@@ -120,7 +125,8 @@ function DersSatiri({ metin }: { metin: string }) {
  * "Ders: …" kartı (K-13 Ek md. 5, hedef 16): açıklama sayfa sayfa, her sayfa bir fikir. Üstte sayfa çizgileri; örnek sayfasında kitabın
  * cümleleri büyük ve dinlenir; kural sayfası altın çerçeveli, biçimler dokunulur ve dinlenir karolar; altta "Sırada: …" ve tek ana eylem.
  */
-export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"bilgi">; /** katalog ve tabaka */ baslangic?: number }) {
+export function DersGovde({ g, kilit, onCevap, baslangic = 0, onSor }: Ortak & { g: G<"bilgi">; /** katalog ve tabaka */ baslangic?: number;
+  /** K-6b3 md. 3: "Ders:" kartında "Öğretmene sor" (ikincil; ana eylem tek kalır) */ onSor?: () => void }) {
   const sayfalar = useMemo(() => dersSayfalari(g.metin_tr ?? ""), [g]);
   // hedef 16 vurguları: dersin bütün biçimlerinden fiil ekleri ve zamirler (örnekte ek ve zamir, karoda ek)
   const vurgu = useMemo(() => { const b = sayfalar.flatMap((x) => x.bicimler); return { ek: fiilEkleri(b), zamir: dersZamirleri(b), zamirEk: zamirEkleri(b) }; }, [sayfalar]);
@@ -149,13 +155,18 @@ export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"
       </div></div>
     </Sahne>
     {!kilit && <Alt>
-      {sonraki && <p class="kt-ders-sirada" data-test="ders-sirada">Sırada: {sonraki.baslik}</p>}
+      {!onSor && sonraki && <p class="kt-ders-sirada" data-test="ders-sirada">Sırada: {sonraki.baslik}</p>}
+      {onSor && <div class="kt-satir">
+        {sonraki ? <p class="kt-ders-sirada grow" data-test="ders-sirada">Sırada: {sonraki.baslik}</p> : <span class="grow" />}
+        <IkincilDugme kucuk metin="Öğretmene sor" simge="soru" test="ogretmene-sor" onClick={onSor} />
+      </div>}
       <AnaDugme hazir test={son ? "kontrol" : "ders-devam"} metin={son ? "Anladım" : "Devam"} onClick={() => { if (son) onCevap({ tur: "bilgi" }); else { setI(i + 1); haptic("selection"); } }} />
     </Alt>}
   </>;
 }
 
-export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null }) {
+export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null;
+  /** K-6b3: ders kartında "Öğretmene sor" */ onSor?: () => void }) {
   const al = alintilar(g.metin_tr);
   const girdi = useContext(GirdiDurum);
   const [ozetAcik, setOzetAcik] = useState(false);
@@ -178,7 +189,7 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null }: Ortak & 
       {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
     </>;
   }
-  if (ders !== null && dersSayfalari(g.metin_tr ?? "").length > 0) return <DersGovde g={g} kilit={kilit} onCevap={onCevap} oge={0} tohum="" hukum={null} />;
+  if (ders !== null && dersSayfalari(g.metin_tr ?? "").length > 0) return <DersGovde g={g} kilit={kilit} onCevap={onCevap} oge={0} tohum="" hukum={null} onSor={onSor} />;
   if (gorunum === "kart" || gorunum === "metin") return <>
     <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} />}</Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
@@ -395,10 +406,22 @@ export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null }: Ortak 
 
 /* 9. yaz: büyük cevap alanı, hazır kalıp çekmecesi; gönderince model cevap ve geri bildirim.
    `sorular_de` varsa soru soru (K-13 Ek md. 1, hedef 17): soru karşıdakinin balonunda, cevap alanı altta, kalıplar ve kapalı örnek cevap */
-export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic }: Ortak & { g: G<"yaz">; adimYonerge: string; api: Api; kisi: Kisi;
+export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic, onceki = null, duzeltme = false }: Ortak & { g: G<"yaz">; adimYonerge: string; api: Api; kisi: Kisi;
   /** katalog ve tabaka: hazır metin ve sonuç; soru soru kipinde hangi soruda, önceki cevaplar, örnek açık mı */
-  baslangic?: { metin?: string; sonuc?: YazSonuc | "bekliyor"; soru?: number; cevaplar?: string[]; ornekAcik?: boolean } }) {
-  const [metin, setMetin] = useState(baslangic?.metin ?? "");
+  baslangic?: { metin?: string; sonuc?: YazSonuc | "bekliyor"; soru?: number; cevaplar?: string[]; ornekAcik?: boolean };
+  /** K-23 (`yaz.onceki`): önceki adımın metni (öğrencinin ya da "Örnek"); düzeltme adımında alan öğrencinin metniyle dolu açılır */
+  onceki?: OncekiYazi | null; duzeltme?: boolean }) {
+  const [metin, setMetin] = useState(baslangic?.metin ?? yaziBaslangic(onceki, duzeltme));
+  // önceki yazı depodan sonradan gelirse (ilk çizimde yoktu) ve öğrenci henüz yazmadıysa alan bir kez doldurulur
+  const doldu = useRef(!!baslangic?.metin || !!yaziBaslangic(onceki, duzeltme));
+  useEffect(() => {
+    if (doldu.current || kilit) return;
+    const ilk = yaziBaslangic(onceki, duzeltme);
+    if (!ilk) return;
+    doldu.current = true;
+    setMetin((m) => (m.trim() ? m : ilk));
+  }, [onceki, duzeltme]);
+  const oncekiKart = onceki && !kilit ? <OncekiYaziKarti metin={onceki.metin} ornek={onceki.ornek} onDinle={() => void speak(onceki.metin, "de")} /> : null;
   const [cekmece, setCekmece] = useState(false);
   const [sonuc, setSonuc] = useState<YazSonuc | "bekliyor" | null>(baslangic?.sonuc ?? null);
   const alan = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
@@ -430,6 +453,7 @@ export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic 
     const ornek = ornekler[soru] ?? "";
     return <>
       <Sahne>
+        {oncekiKart}
         <div class="kt-soru-serit" data-test="soru-serit" data-soru={soru} data-toplam={sorular.length} role="group" aria-label={`Soru ${soru + 1} / ${sorular.length}`}>
           {sorular.map((_, i) => <Cip key={i} test="soru-cip" metin={i === soru ? `Soru ${i + 1}` : String(i + 1)} tur={i < soru ? "dogru" : i === soru ? "secili" : "notr"} />)}
         </div>
@@ -451,6 +475,7 @@ export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic 
   }
   return <>
     <Sahne>
+      {oncekiKart}
       {!!g.kalip_de?.length && <div class="kt-kart kt-kalip-kart" data-test="kalip-satiri">
         <p class="kt-not">Hazır kalıplar: dokun, metnine eklensin.</p>
         <div class="kt-kaliplar" lang="de">{g.kalip_de.slice(0, 4).map((k) => <button type="button" key={k} class="kt-kalip" data-test="kalip" onClick={() => ekle(k)}>{k}</button>)}</div>
@@ -460,7 +485,8 @@ export function YazGovde({ g, adimYonerge, kilit, onCevap, api, kisi, baslangic 
         <div class="kt-kaliplar" lang="de" data-test="kaliplar">{g.kalip_de!.map((k) => <button type="button" key={k} class="kt-kalip" onClick={() => ekle(k)}>{k}</button>)}</div>
       </AltCekmece>}
     </Sahne>
-    <Alt><KitapGirdi cok placeholder="Almanca yaz…" deger={metin} onDeger={setMetin} alanRef={alan} submit="Gönder" onSubmit={(m) => void gonder(m)} /></Alt>
+    <Alt><KitapGirdi cok placeholder="Almanca yaz…" deger={metin} onDeger={setMetin} alanRef={alan} submit="Gönder" onSubmit={(m) => void gonder(m)}
+      satir={duzeltme && onceki && !onceki.ornek ? 5 : 3} /></Alt>
   </>;
 }
 
@@ -529,7 +555,7 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
 /* 11. partner: görev kartı (büyük sahne) → sohbet (küçük sahne bandı, balonlar; son söz büyük) → rapor */
 export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak & { g: G<"partner">; api: Api; kisi: Kisi;
   /** katalog ve tabaka: hazır evre ve geçmiş */ baslangic?: { evre?: "kart" | "sohbet" | "rapor"; gecmis?: Satir[]; bekliyor?: boolean; rapor?: PartnerRapor | null; cevrimdisi?: boolean;
-    hazir?: boolean; gecilen?: string[]; yanlis?: string | null; pay?: number | null } }) {
+    hazir?: boolean; gecilen?: string[]; yanlis?: string | null; pay?: number | null; bekleme?: BeklemeHal | null; duzeltme?: PartnerDuzeltme | null } }) {
   const [evre, setEvre] = useState<"kart" | "sohbet" | "rapor">(baslangic?.evre ?? "kart");
   const [gecmis, setGecmis] = useState<Satir[]>(baslangic?.gecmis ?? [{ r: "partner", de: g.acilis_de }]);
   const [bekliyor, setBekliyor] = useState(baslangic?.bekliyor ?? false);
@@ -556,18 +582,46 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
     // tanıma öğrenciyi cezalandırmaz: ne duyulduğu yazılır, bir daha dene ya da sıradakine geç
     setYanlis(de.trim()); haptic("selection");
   };
+  // K-6b3: 12 sn kuralı ve hata yolları. İstek kesilmez; "Tekrar dene" yeni istek açar, eski istek geç gelirse yok sayılır (istek no).
+  const [bekleme, setBekleme] = useState<BeklemeHal | null>(baslangic?.bekleme ?? null);
+  const [secim, setSecim] = useState(false);
+  // öğrencinin sözüne düzeltme notu (öğrenci sözünün sırasıyla; tur başına en çok bir)
+  const [duzeltmeler, setDuzeltmeler] = useState<Record<number, PartnerDuzeltme>>(() => {
+    const n = (baslangic?.gecmis ?? []).filter((s) => s.r === "learner").length - 1;
+    return baslangic?.duzeltme && n >= 0 ? { [n]: baslangic.duzeltme } : {};
+  });
+  const istekNo = useRef(0);
+  const bagli = useRef(true);
+  useEffect(() => {
+    bagli.current = true;
+    // ağ geri gelince sohbet yapay zekâyla sürer (yerel prova kalıcı değil)
+    const geldi = () => setCevrimdisi(false);
+    window.addEventListener("online", geldi);
+    return () => { bagli.current = false; istekNo.current++; window.removeEventListener("online", geldi); };
+  }, []);
+  const iste = async (yeni: readonly Satir[]) => {
+    const no = ++istekNo.current;
+    setBekliyor(true); setBekleme(null);
+    const sure = setTimeout(() => { if (bagli.current && istekNo.current === no) setBekleme((b) => b ?? "uzun"); }, SOFT_WAIT_MS);
+    const y = await partnerYanit(api, g, yeni, kisi);
+    clearTimeout(sure);
+    if (!bagli.current || istekNo.current !== no) return;
+    setBekliyor(false); setBekleme(null);
+    if (y.durum === "cevrimdisi") { setCevrimdisi(true); return; }
+    if (y.durum === "hazir") { setHazir(true); return; }
+    if (y.durum === "hata") { setBekleme(y.neden); haptic("selection"); return; }
+    const oi = yeni.filter((s) => s.r === "learner").length - 1;
+    if (y.duzeltme) setDuzeltmeler((d) => ({ ...d, [oi]: y.duzeltme! }));
+    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de", "normal", false, partnerAtamasi(cihazSesleri()));
+  };
+  const yapayZekasiz = () => { istekNo.current++; setBekliyor(false); setBekleme(null); setSecim(true); setHazir(true); haptic("selection"); };
   const soyle = async (de: string) => {
     if (!de.trim() || bekliyor) return;
     if (hazir) { hazirSoyle(de); return; }
     const yeni: Satir[] = [...gecmis, { r: "learner", de: de.trim() }];
     setGecmis(yeni); haptic("selection");
     if (cevrimdisi) return;
-    setBekliyor(true);
-    const y = await partnerYanit(api, g, yeni, kisi);
-    setBekliyor(false);
-    if (y.durum === "cevrimdisi") { setCevrimdisi(true); return; }
-    if (y.durum === "hazir") { setHazir(true); return; }
-    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de");
+    await iste(yeni);
   };
   const bitir = async () => { setEvre("rapor"); setRapor(await partnerRaporu(api, g, gecmis, kisi, hazir)); };
   // yeni söz gelince sohbetin sonu görünür kalır
@@ -585,7 +639,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
       {cevrimdisi ? <IpucuKarti simge="wifiyok">İnternet yok: karşı taraf yalnız açılışı söyler, sen kalıpları sırayla kullanırsın. Rapor yerel olur.</IpucuKarti>
         : hazir && <HazirNot />}
     </Sahne>
-    <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de"); }} metin="Başla" />
+    <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de", "normal", false, partnerAtamasi(cihazSesleri())); }} metin="Başla" />
   </>;
   if (evre === "rapor" || kilit) {
     const kullanilmayan = (rapor?.kaliplar ?? kullanilan).find((k) => !k.kullandi)?.kalip;
@@ -613,7 +667,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
   const ogrenciSira = (i: number) => gecmis.slice(0, gecmis.length - son.length + i + 1).filter((x) => x.r === "learner").length - 1;
   return <>
     <Sahne test="partner-sohbet-alani" kendi>
-      {hazir && !cevrimdisi && <HazirNot />}
+      {hazir && !cevrimdisi && <HazirNot secim={secim} />}
       <PartnerSahnesi kim={kisiP.kim} ad={kisiP.ad} mekan={mekan} tur={ogrenciTur} pay={cevrimdisi ? null : pay} konusuyor={bekliyor} />
       <div class="kt-kaliplar kit-partner-kaliplar" lang="de" data-test="hedef-kaliplar">{kullanilan.map((k) => <span key={k.kalip} class={`kt-kalip${k.kullandi ? " kullandi" : ""}${k.kalip === hazirSira ? " sirada" : ""}`}>{k.kullandi && <Simge ad="tik" boy={16} />}{k.kalip}</span>)}</div>
       <div class="kt-sohbet kit-partner-sohbet" data-test="partner-sohbet" aria-live="polite" ref={sohbetRef}>
@@ -626,7 +680,10 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
           return <div key={`${gecmis.length}-${i}`} class={i === sonPartner ? "kt-son" : eskiSoru ? "kit-partner-gecmis" : undefined} aria-hidden={eskiSoru || undefined}>
             <Balon test="balon" kimin={ben ? "ogrenci" : "karsi"} kucuk={i !== sonPartner} hal={i === sonPartner ? "aktif" : yeni > 0 ? "dogru" : "normal"} rol="partner"
               kim={ben ? undefined : kisiP.kim} ad={ben ? undefined : kisiP.ad} de={s.de}
-              ek={ben ? <KalipOdulu yeni={yeni} uc={oi === ogrenciSoz.length - 1} /> : undefined} /></div>;
+              ek={ben ? <KalipOdulu yeni={yeni} uc={oi === ogrenciSoz.length - 1} /> : undefined} />
+            {/* K-6b3: düzeltme yalnız öğrencinin son sözünün altında, tek satır (rol bozulmaz) */}
+            {ben && oi === ogrenciSoz.length - 1 && duzeltmeler[oi] && <DuzeltmeSatiri d={duzeltmeler[oi]!} dinle={(x) => void speak(x, "de")}
+              onSec={hazir || bekliyor ? undefined : (x) => void soyle(x)} />}</div>;
         })}
         {bekliyor && <Balon test="balon" hal="yaziliyor" rol="partner" kim={kisiP.kim} ad={kisiP.ad} />}
       </div>
@@ -641,6 +698,8 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
     </Sahne>
     {bitti ? <Kontrol hazir onClick={() => void bitir()} metin="Raporu gör" /> : <Alt>
       {(() => {
+        // K-6b3: 12 sn ya da hata: karar alanı mikrofonun yerinde (ana eylem bölgesi; sohbetin altında kırpılmaz)
+        if (bekleme && !hazir) return <PartnerBekleme hal={bekleme} onBekle={() => setBekleme(null)} onTekrar={() => void iste(gecmis)} onYapayZekasiz={yapayZekasiz} />;
         const gec = hazir && yanlis !== null && hazirSira ? <button type="button" class={yazarak ? "kt-ikincil" : "kit-partner-yan"} data-test="hazir-gec" onClick={() => { setGecilen([...gecilen, hazirSira]); setYanlis(null); }}>{!yazarak && <Simge ad="ileri" boy={22} />}Sıradakine geç</button> : null;
         const bit = !hazir && partnerBitebilir(g, ogrenciTur) ? <button type="button" class={yazarak ? "kt-ikincil" : "kit-partner-yan"} data-test="partner-bitir" onClick={() => void bitir()}>{!yazarak && <Simge ad="bitir" boy={22} />}Bitir</button> : null;
         if (yazarak) return <>

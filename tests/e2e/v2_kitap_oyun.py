@@ -52,6 +52,41 @@ def coz(pg, yanlis_dene=False):
         pg.locator(f"[data-test=oyun-karolar] [data-karo='{aday[0]}']:not(.soluk)").first.tap()
         pg.wait_for_timeout(60)
 
+def izgara_hucre(pg, s_, t_):
+    """ızgaranın (s, t) hücresi; başka sayfadaysa o sayfaya geçer (sayfa = satır bandı × sütun bandı; sayfalar arası kaydırma yok, düğmeyle)"""
+    z = pg.locator("[data-test=oyun-izgara]")
+    ss, sr, sb = (int(z.get_attribute(a)) for a in ("data-sayfa-sutun", "data-sayfa-satir", "data-sutun-bant"))
+    hedef_sayfa = (s_ // sr) * sb + t_ // ss + 1
+    for _ in range(8):
+        simdi = int(z.get_attribute("data-sayfa").split("/")[0])
+        if simdi == hedef_sayfa: break
+        pg.tap("[data-test=izgara-sonraki]" if simdi < hedef_sayfa else "[data-test=izgara-onceki]"); pg.wait_for_timeout(60)
+    return pg.locator(f"[data-test=izgara-hucre][data-s='{s_}'][data-t='{t_}']")
+
+def izgara_ayni_sayfa(pg, i):
+    z = pg.locator("[data-test=oyun-izgara]")
+    ss, sr = int(z.get_attribute("data-sayfa-sutun")), int(z.get_attribute("data-sayfa-satir"))
+    a, b = izgara_yer(pg, i)
+    return a[0] // sr == b[0] // sr and a[1] // ss == b[1] // ss
+
+def izgara_yer(pg, i):
+    s_, t_, yon, n = json.loads(pg.get_attribute("[data-test=oyun-izgara]", "data-yer"))[i]
+    son = (s_, t_ + n - 1) if yon == "yatay" else (s_ + n - 1, t_)
+    return (s_, t_), son
+
+def izgara_dokun(pg, i):
+    """K-8c1 dokunuş yolu: ilk harfe, sonra son harfe dokun"""
+    a, b = izgara_yer(pg, i)
+    izgara_hucre(pg, *a).tap(); pg.wait_for_timeout(40); izgara_hucre(pg, *b).tap(); pg.wait_for_timeout(80)
+
+def izgara_surukle(pg, i):
+    """K-8c1 sürükleme yolu: parmak ilk harften son harfe (kelime tek sayfadaysa; değilse dokunuş yolu)"""
+    if not izgara_ayni_sayfa(pg, i): return izgara_dokun(pg, i)
+    a, b = izgara_yer(pg, i)
+    ba = izgara_hucre(pg, *a).bounding_box(); bb = pg.locator(f"[data-test=izgara-hucre][data-s='{b[0]}'][data-t='{b[1]}']").bounding_box()
+    pg.mouse.move(ba["x"] + ba["width"] / 2, ba["y"] + ba["height"] / 2); pg.mouse.down()
+    pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2, steps=8); pg.mouse.up(); pg.wait_for_timeout(80)
+
 with sync_playwright() as p:
     tar = getattr(p, TARAYICI).launch()
     srv = serve(PORT)
@@ -183,6 +218,73 @@ with sync_playwright() as p:
         check(pg.locator("[data-test=devam]").count() == 1, f"zar oyunu biter, doğru çekmecesi ({tur} tur)")
         check(pg.locator("[data-test=oyun-bitti]").count() == 1, "puan tablosu ve sonuç")
         if OUT: pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(OUT, f"k8b-zar-bitti-{s}.png"))
+        # 10) K-8c1 quiz: cümle ve şıklar tek blokta (boş bant ≤ 120 px), son soruda tur özeti ve "Yeniden oyna"
+        ac(pg, 8, "[data-test=oyun-quiz]")
+        bant = pg.evaluate("() => { const c = document.querySelector('[data-test=cumle]').getBoundingClientRect(); const o = document.querySelector('[data-test=quiz-secenekler]').getBoundingClientRect(); return o.top - c.bottom; }")
+        check(bant <= 120, f"quizde cümle ile şıklar arası boş bant ≤ 120 px ({bant:.0f})")
+        for q in range(3):
+            d = json.loads(pg.locator("[data-test=e2e-cevap]").get_attribute("data-cevap"))["secilen"][0]
+            pg.locator(f"[data-secenek='{d}']").first.tap(); pg.wait_for_selector("[data-test=devam]", timeout=4000)
+            if q < 2: pg.tap("[data-test=devam]"); pg.wait_for_selector("[data-test=oyun-quiz]")
+        check(pg.locator("[data-test=quiz-ozet]").count() == 1 and pg.get_attribute("[data-test=quiz-ozet]", "data-dogru") == "3", "quiz sonunda tur özeti (3/3)")
+        if OUT: pg.wait_for_timeout(400); pg.screenshot(path=os.path.join(OUT, f"k8c1-quiz-son-{s}.png"))
+        pg.tap("[data-test=quiz-yeniden]"); pg.wait_for_selector("[data-test=oyun-quiz]")
+        check(pg.locator("[data-test=devam]").count() == 0 and pg.locator("[data-test=quiz-ozet]").count() == 0 and pg.locator("[data-test=oyun-rauten] .on, [data-test=oyun-rauten] [data-on='1']").count() == 0 and pg.locator("[data-test=cumle]").count() == 1,
+              "\"Yeniden oyna\" turu ilk sorudan başlatır")
+        # 11) K-8c1 zar sonu kutlama anı (bitti ekranında kutlama katmanı ve skor)
+        # 12) K-8c1 kelime ızgarası: 12 sütun iki sayfa, hücre ≥ 44 px, sürükleme ve dokunuş yolu, yanlış seçim, başka kelime
+        ac(pg, 12, "[data-test=oyun-izgara]")
+        z = pg.locator("[data-test=oyun-izgara]")
+        check(z.get_attribute("data-boy") == "12" and int(z.get_attribute("data-sutun-bant")) == 2 and z.get_attribute("data-sayfa").startswith("1/"), f"12 sütunlu ızgara iki sütun sayfası ({z.get_attribute('data-boy')}, {z.get_attribute('data-sayfa')})")
+        hm = pg.evaluate("() => Math.min(...[...document.querySelectorAll('[data-test=izgara-hucre]')].map((e) => { const b = e.getBoundingClientRect(); return Math.min(b.width, b.height); }))")
+        check(hm >= 44, f"12 sütunlu ızgarada en küçük hücre ≥ 44 px ({hm:.0f})")
+        o = pg.evaluate(OLC); check(not o["tasma"], "ızgarada yatay taşma yok")
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k8c1-izgara-baslangic-{s}.png"))
+        sy0 = pg.evaluate("() => scrollY")
+        izgara_dokun(pg, 2)  # başka kelime (sıradaki değil): cevap gitmez
+        check(pg.locator("[data-test=devam]").count() == 0 and pg.locator("[data-test=izgara-hucre].baska").count() >= 2, "ızgarada başka kelime kehribar yanar, cevap gitmez")
+        check(abs(pg.evaluate("() => scrollY") - sy0) < 1, "sürükleme sırasında sayfa kaymaz")
+        pg.wait_for_timeout(800)
+        izgara_surukle(pg, 0); pg.wait_for_selector("[data-test=devam]", timeout=4000)
+        check(pg.locator("[data-test=izgara-bulunan]").count() == 1, "bulunan kelime listede yeşil")
+        if OUT: pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(OUT, f"k8c1-izgara-dogru-{s}.png"))
+        pg.tap("[data-test=devam]"); pg.wait_for_selector("[data-test=oyun-izgara]")
+        izgara_dokun(pg, 1); pg.wait_for_selector("[data-test=devam]", timeout=4000)
+        check(pg.locator("[data-test=izgara-bulunan]").count() == 2, "iki dokunuşla (ilk ve son harf) kelime bulunur")
+        pg.tap("[data-test=devam]"); pg.wait_for_selector("[data-test=oyun-izgara]")
+        a, b = izgara_yer(pg, 2)
+        izgara_hucre(pg, *a).tap(); pg.wait_for_timeout(40)
+        ss_ = int(z.get_attribute("data-sayfa-sutun")); yanlis_t = a[1] + 1 if (a[1] + 1) % ss_ and a[1] + 1 < int(z.get_attribute("data-boy")) else a[1] - 1
+        izgara_hucre(pg, a[0], yanlis_t).tap(); pg.wait_for_timeout(60)
+        check(pg.locator("[data-test=izgara-hucre].yanlis").count() >= 1 and pg.locator("[data-test=devam]").count() == 0, "kelime olmayan seçim yanlış yanar, cevap gitmez")
+        # 13) K-8c1 kelime avı (yaz gövdesi): önce ızgara, hepsi bulununca yazma alanı
+        ac(pg, 17, "[data-test=oyun-izgara]")
+        check(pg.get_attribute("[data-test=oyun-izgara]", "data-kip") == "av" and pg.locator("[data-test=izgara-aranan]").count() == 6, "kelime avı notu yaz adımında ızgarayı açar (6 kelime)")
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k8c1-av-baslangic-{s}.png"))
+        tek = [i for i in range(6) if izgara_ayni_sayfa(pg, i)]
+        check(len(tek) >= 1, f"kelime avında tek sayfada duran kelime var ({len(tek)})")
+        n0 = pg.locator("[data-test=izgara-bulunan]").count(); izgara_surukle(pg, tek[0])
+        check(pg.locator("[data-test=izgara-bulunan]").count() == n0 + 1, "parmağı sürükleyerek kelime bulunur")
+        for i in range(6):
+            if i != tek[0]: izgara_dokun(pg, i)
+        check(pg.locator("[data-test=izgara-bulunan]").count() == 6 and pg.locator("[data-test=oyun-kutlama]").count() == 0, "kelime avında altı kelime bulundu")
+        if OUT: pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(OUT, f"k8c1-av-bitti-{s}.png"))
+        pg.tap("[data-test=izgara-yaz]"); pg.wait_for_timeout(200)
+        check(pg.locator("[data-test=oyun-izgara]").count() == 0 and pg.locator("textarea").count() >= 1, "kelime avından sonra yazma alanı açılır")
+        # 14) K-8c1 zar sonu kutlama anı
+        ac(pg, 11, "[data-test=oyun-zar]")
+        tur = 0
+        while pg.locator("[data-test=devam]").count() == 0 and tur < 8:
+            pg.wait_for_selector("[data-test=oyun-zar-dugme], [data-test=devam]", timeout=6000)
+            if pg.locator("[data-test=devam]").count(): break
+            pg.tap("[data-test=oyun-zar-dugme]"); pg.wait_for_selector("[data-test=oyun-gorev]", timeout=3000)
+            sol = ["Um acht Uhr.", "In der Goethestraße.", "Mit dem Bus.", "Drei Euro.", "Am Montag."]
+            sag = ["Wann beginnt der Kurs?", "Wo wohnst du?", "Wie fährst du zur Arbeit?", "Was kostet das Ticket?", "Wann hast du frei?"]
+            pg.locator("[data-test=oyun-secenekler] [data-secenek]", has_text=sag[sol.index(pg.inner_text("[data-test=oyun-gorev]"))]).first.tap()
+            tur += 1
+            pg.wait_for_selector("[data-test=oyun-zar-dugme], [data-test=devam]", timeout=8000)
+        k = pg.locator("[data-test=oyun-kutlama]")
+        check(k.count() == 1 and pg.locator("[data-test=oyun-kutla-skor]").count() == 1 and pg.locator("[data-test=oyun-kutlama] svg").count() >= 1, "zar sonunda kutlama anı (skor ve Brezi'nin tepkisi)")
         if sema == "light":
             pg.clock.install(); ac(pg, 10, "[data-test=oyun-quiz]")
             pg.clock.run_for(21000); pg.wait_for_selector("[data-test=devam]", timeout=4000)

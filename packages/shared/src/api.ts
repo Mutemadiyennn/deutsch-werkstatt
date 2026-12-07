@@ -87,7 +87,20 @@ export const AiTasks = {
       /** D-061: öğrencinin hitabı; ad asla gönderilmez (istemci adı "[Name]" ile değiştirir) */
       address_de: z.enum(["Herr", "Frau"]).optional()
     }),
-    output: z.object({ reply_de: z.string().min(1).max(400), end: z.boolean() }),
+    output: z.object({
+      reply_de: z.string().min(1).max(400),
+      end: z.boolean(),
+      /**
+       * K-6b3 düzeltme üslubu (yalnız ekleme; eski sunucu göndermez → düzeltme yok): öğrencinin SON sözü için en çok bir not.
+       * dogal: anlaşılır ama hatalı → `de` doğal hâli · anlasilmadi: `de` ve `ikinci_de` iki olası anlam · turkce: `de` Almancası.
+       * Emin değilse null. Rol bozulmaz: not `reply_de`de değil, balonun altında görünür.
+       */
+      duzeltme: z.object({
+        tur: z.enum(["dogal", "anlasilmadi", "turkce"]),
+        de: z.string().min(1).max(300),
+        ikinci_de: z.string().min(1).max(300).optional()
+      }).nullable().optional()
+    }),
     tier: "default" as const // kalite gerekir (DECISIONS D-RP1); 12 sn kuralı istemcide yumuşak uyarıdır, çağrı kesilmez
   },
   /**
@@ -189,6 +202,41 @@ export interface AiRunResponse<T extends AiTaskName = AiTaskName> { task: T; out
 /** K-6a: sağlayıcı payı bu oranı geçince partner görevleri hazır diyaloğa düşer (kural 8) */
 export const PARTNER_GOREVLERI: readonly AiTaskName[] = ["roleplay_turn", "gunsonu_konus"];
 export const YEDEK_ESIGI = 0.8;
+
+/* ---------- K-25a canlı sesli konuşma (POST /v1/ai/canli, POST /v1/ai/canli/bitti) ---------- */
+/** İstemcinin yolladığı tek şey rol kartıdır; yönergeyi sunucu kurar ve kısa ömürlü anahtara kilitler. Öğrencinin adı gitmez (D-061). */
+export const CANLI_KART_SINIRI = 1500;
+export const CanliRolKarti = z.object({
+  /** durum (Türkçe, yalnız modelin bilgisi için) */
+  durum_tr: z.string().min(1).max(500),
+  /** karşıdakinin rolü (Almanca) */
+  rol_de: z.string().min(1).max(400),
+  /** öğrencinin rolü (Türkçe) */
+  ogrenci_rol_tr: z.string().max(200).optional(),
+  duzey: z.enum(["A1", "A2", "B1"]).default("A2"),
+  hedef_kaliplar: z.array(z.string().min(1).max(120)).max(6).default([]),
+  acilis_de: z.string().min(1).max(200),
+  /** karakter kimliği (`ch:<ad>`): ses seçimi için */
+  kim: z.string().max(40).optional(),
+  hitap_de: z.enum(["Herr", "Frau"]).optional()
+}).refine((k) => JSON.stringify(k).length <= CANLI_KART_SINIRI, { message: "kart çok uzun" });
+export type CanliRolKarti = z.input<typeof CanliRolKarti>;
+export const CanliIstek = z.object({ kart: CanliRolKarti });
+export const CanliBittiIstek = z.object({ sure_sn: z.number().int().min(0).max(900) });
+/** Bir canlı konuşma en çok 8 dakika (YZ §4.1); istemci kendisi bitirir */
+export const CANLI_SINIR_SN = 480;
+/** Bağlantıdan sonra ilk ses bu sürede gelmezse yazılı partnere düşülür (YZ §5) */
+export const CANLI_ILK_SES_MS = 8000;
+export interface CanliPay { gun: string; oturum: number; dakika: number; sinir_dk: number; kalan_dk: number }
+export interface CanliAnahtar {
+  anahtar: string; model: string; ws: string;
+  /** istemcinin ilk iletisi (`setup`); sunucu aynı ayarı anahtara kilitler */
+  setup: Record<string, unknown>;
+  /** açılış cümlesini söyleten ilk metin (`realtimeInput.text`) */
+  acilis: string;
+  bitis: string; sinir_sn: number; pay: CanliPay;
+}
+export type CanliYanit = CanliAnahtar | { yedek: true; neden: "pay_doldu"; pay: CanliPay };
 
 export interface PhotoResult { id: number; src: string; w: number; h: number; alt: string; credit: string; url: string }
 export interface UsageResponse { day: string; ai: { used: number; limit: number } }

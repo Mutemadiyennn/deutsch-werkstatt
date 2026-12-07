@@ -18,7 +18,8 @@ import { surumOku, type SurumBilgi } from "../services/surum.ts";
 
 const ACTS = Activity.options.filter((a) => a !== "assess" && a !== "other");
 
-export function ProfileView() {
+/** `yalin` (kitap yolu, K-14c): Ayarlar ekranında olanlar (odak, seans planı, alan önceliği, hız, tema) burada yok; geri Ayarlar'a */
+export function ProfileView({ yalin = false }: { yalin?: boolean } = {}) {
   const [persist, setPersist] = useState<PersistState | undefined>();
   useEffect(() => { void persistState().then(setPersist).catch(() => {}); }, []);
   const [surum, setSurum] = useState<SurumBilgi>({ surum: null, damga: __BUILD__ });
@@ -92,9 +93,9 @@ export function ProfileView() {
 
   return (
     <div class="stack">
-      <TopBar title="Profil ve ayarlar" back="#/ben" />
+      <TopBar title={yalin ? "Hesap ve diğer ayarlar" : "Profil ve ayarlar"} back={yalin ? "#/ben/ayarlar" : "#/ben"} />
 
-      <section class="card">
+      {!yalin && <section class="card">
         <h2>Odak ve Pomodoro</h2>
         <label class="lbl" for="goal">Günlük odak hedefi</label>
         <select id="goal" class="input" value={profile.focus.dailyGoalMin} onChange={(e) => save((p) => { p.focus.dailyGoalMin = num(e); })} data-test="goal">
@@ -116,9 +117,9 @@ export function ProfileView() {
         ))}
         <label class="lbl" for="wk">Haftalık hedef</label>
         <select id="wk" class="input" value={profile.focus.weekly.days} onChange={(e) => save((p) => { p.focus.weekly.days = num(e); p.focus.weekly.minPerDay = p.focus.dailyGoalMin; })}>{[3, 4, 5, 6, 7].map((d) => <option value={d}>Haftada {d} gün × {profile.focus.dailyGoalMin} dk</option>)}</select>
-      </section>
+      </section>}
 
-      <section class="card">
+      {!yalin && <section class="card">
         <h2>Alan önceliği</h2>
         <ol class="list" style={{ paddingLeft: 0 }}>
           {profile.domains.priority.map((d, i) => {
@@ -132,13 +133,13 @@ export function ProfileView() {
             );
           })}
         </ol>
-      </section>
+      </section>}
 
       <section class="card">
         <h2>Dinleme ve hedefler</h2>
-        <label class="lbl">Dinlemeye başlangıç hızı</label>
-        <div class="seg" role="group">{(["slow", "normal"] as const).map((s) => <button aria-pressed={profile.listening.startSpeed === s} onClick={() => save((p) => { p.listening.startSpeed = s; })}>{s === "slow" ? "Yavaş" : "Normal"}</button>)}</div>
-        <p class="tiny muted" data-test="hiz-aciklama">{profile.listening.startSpeed === "slow" ? "Her cümle ilk kez yavaş çalınır, tekrarında normal hızda. \"Yavaş\" düğmesi her zaman yavaş çalar." : "Cümleler normal hızda çalınır; \"Yavaş\" düğmesiyle yavaşlatabilirsin."}</p>
+        {!yalin && <><label class="lbl">Dinlemeye başlangıç hızı</label>
+        <div class="seg" role="group">{(["slow", "normal"] as const).map((s) => <button aria-pressed={profile.listening.startSpeed === s} onClick={() => save((p) => { p.listening.startSpeed = s; })}>{s === "slow" ? "Yavaş" : "Normal"}</button>)}</div></>}
+        {!yalin && <p class="tiny muted" data-test="hiz-aciklama">{profile.listening.startSpeed === "slow" ? "Her cümle ilk kez yavaş çalınır, tekrarında normal hızda. \"Yavaş\" düğmesi her zaman yavaş çalar." : "Cümleler normal hızda çalınır; \"Yavaş\" düğmesiyle yavaşlatabilirsin."}</p>}
         <label class="row" style={{ marginTop: 12 }}><input type="checkbox" checked={profile.goals.examB1.enabled} onChange={(e) => save((p) => { p.goals.examB1.enabled = (e.target as HTMLInputElement).checked; })} /><span>B1 sınavına hazırlık (isteğe bağlı)</span></label>
         {profile.goals.examB1.enabled && <input class="input" type="date" aria-label="Sınav tarihi" value={profile.goals.examB1.date || ""} onChange={(e) => save((p) => { p.goals.examB1.date = (e.target as HTMLInputElement).value || undefined; })} />}
         <p class="small" style={{ marginTop: 12 }}><a href="#/assess">Yeniden ölç (aylık ölçüm)</a></p>
@@ -146,8 +147,8 @@ export function ProfileView() {
 
       <section class="card">
         <h2>Görünüm</h2>
-        <label class="lbl">Tema</label>
-        <div class="seg" role="group">{([["auto", "Otomatik"], ["light", "Açık"], ["dark", "Koyu"]] as const).map(([k, l]) => <button aria-pressed={profile.ui.theme === k} onClick={() => save((p) => { p.ui.theme = k; })}>{l}</button>)}</div>
+        {!yalin && <><label class="lbl">Tema</label>
+        <div class="seg" role="group">{([["auto", "Otomatik"], ["light", "Açık"], ["dark", "Koyu"]] as const).map(([k, l]) => <button aria-pressed={profile.ui.theme === k} onClick={() => save((p) => { p.ui.theme = k; })}>{l}</button>)}</div></>}
         <label class="lbl" for="ts">Yazı boyutu</label>
         <select id="ts" class="input" value={profile.ui.textScale} onChange={(e) => save((p) => { p.ui.textScale = num(e); })}>{[[0.9, "Küçük"], [1, "Normal"], [1.15, "Büyük"], [1.3, "Çok büyük"]].map(([v, l]) => <option value={v}>{l}</option>)}</select>
         <label class="row" style={{ marginTop: 12 }}><input type="checkbox" checked={profile.ui.sfx} onChange={(e) => save((p) => { p.ui.sfx = (e.target as HTMLInputElement).checked; })} /><span>Efekt sesleri (doğru/yanlış tonu, kutlama, mola zili)</span></label>
@@ -192,6 +193,7 @@ export function ProfileView() {
 
       <section class="card">
         <a class="btn sm" href="#/ses" data-test="ses-deneme-ac" style={{ marginBottom: 12 }}>Ses ve mikrofon denemesi</a>
+        <a class="btn sm" href="#/canli-deneme" data-test="canli-deneme-ac" style={{ marginBottom: 12 }}>Canlı konuşma denemesi</a>
         <p class="small muted">Giriş yapılan hesap: {user?.email || "Google hesabı"}</p>
         {/* Hesap kimliği (UID): sunucu izin listesine (ALLOWED_UIDS) proje sahibi ekler; ekran görüntüsü testlerinde maskelenir */}
         {user && <div class="row" style={{ flexWrap: "nowrap", marginBottom: 8 }}>
