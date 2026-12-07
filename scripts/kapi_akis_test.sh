@@ -3,6 +3,9 @@
 # WebKit gerekmez: tarayıcı denetimi sahte bir playwright modülüyle geçer (yalnız bu sınamada; kapi.sh'te atlama yolu yoktur).
 #   bash scripts/kapi_akis_test.sh   (0 = geçti; ağ gerekmez, ~1 dk)
 set -uo pipefail
+# Bu sınama çoğu kez kapi.sh'in İÇİNDEN koşar; dış koşunun iç değişkenleri sahte depodaki koşuya sızmamalı. KAPI_KOPYA ve KAPI_KOK_YOL
+# sızarsa iç kapi.sh sahte depoyu bırakıp gerçek depoya döner ve aynı adımı yeniden başlatır (7 Aralık: iç içe üç koşu, denetim kırmızı).
+unset KAPI_KOPYA KAPI_KOK_YOL KAPI_SERIT KAPI_PARALEL KAPI_SURELER KAPI_GECMIS KAPI_BIRIM_TEK KAPI_AG_AYRI KAPI_DIS_AG AGAC ADIMLAR CIHAZ CIHAZ_DIR
 d=$(cd "$(dirname "$0")" && pwd); h=0
 T=$(mktemp -d "${TMPDIR:-/tmp}/kapi-akis-XXXXXX"); trap "[ \"\${TUT:-}\" ] || rm -rf \"\$T\"" EXIT
 ok() { echo "✓ $1"; }

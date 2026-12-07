@@ -26,6 +26,11 @@ ICERIK = "main button, main a.btn, main input, main textarea, main select"
 def kesisme(pg, ad):
     k = pg.evaluate(KES, SABIT)
     check(not k, f"{ad}: bildirim başlık/ilerleme/eylem çubuğu/sekme çubuğuyla kesişmiyor ({k})")
+    # sayfanın alt boşluğu balon kadar büyür (app.tsx, --bildirim-h; çizimden sonraki etkide yazılır). Boşluk yazılmadan kaydırılırsa
+    # "sayfa sonu" eski boyda kalır, son düğmeler balonun altında görünür (yük altında Köy'de bir kez düştü). Önce boşluğu bekle;
+    # 2 sn içinde yazılmazsa aşağıdaki denetim gerçek kusuru yakalar.
+    try: pg.wait_for_function("() => getComputedStyle(document.documentElement).getPropertyValue('--bildirim-h').trim() !== ''", timeout=2000, polling=50)
+    except Exception: pass
     y = pg.evaluate("() => { const y = scrollY; scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); return y; }"); pg.wait_for_timeout(100)
     k = pg.evaluate(KES, ICERIK)
     check(not k, f"{ad}: sayfa sonunda hiçbir düğme/giriş bildirimin altında kalmıyor ({k})")

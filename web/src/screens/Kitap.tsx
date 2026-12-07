@@ -22,6 +22,7 @@ import {
 } from "../core/kitapOyna.ts";
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
 import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
+import { dersBittiPaket, dersHatasi, svAdi } from "../services/tekrar.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
 import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
 import { AdimKabugu, SonucPaneli, type BirDahaHal } from "../ui/kitap/AdimKabugu.tsx";
@@ -246,6 +247,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
           onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = geri; }); }}
           onBitir={async (uc) => {
             const k = { ...konum, uc }; await konumYaz(anahtar, k);
+            if (gs) void dersBittiPaket(gs, paket.unite, dizi.map((x) => adimlar[x.adim]?.id ?? ""), uc ?? []).catch(() => { /* tekrar kaydı yazılamadı: ders yine biter */ });
             const bitti = gs ? uniteYuzde(paket, await kitapIlerleme(gs, paket.unite)) === 100 : false;
             katmandanCik(() => {
               cikiyor.current = !bitti;
@@ -263,6 +265,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
         onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
         onBitir={async (uc) => {
           const k = { ...konum, uc }; await konumYaz(anahtar, k);
+          if (gs) void dersBittiPaket(gs, paket.unite, dizi.map((x) => adimlar[x.adim]?.id ?? ""), uc ?? []).catch(() => { /* tekrar kaydı yazılamadı: ders yine biter */ });
           const hepsi: Record<string, Konum | undefined> = {};
           for (const x of paket.bolumler) hepsi[x.harf] = x.harf === b.harf ? k : await konumOku(konumAnahtari(seviye, paket.unite, x.harf));
           const bitti = uniteBitti(paket, hepsi);
@@ -284,6 +287,9 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const devam = (h: Hukum) => {
     setEk(null); setSorAcik(false); sonCevap.current = undefined;
     const k = ilerle(konum, dizi, adimlar, h); setKonum(k); setHukum(null); void konumYaz(anahtar, k);
+    // K-6c2: dersteki yanlış kapalı madde Hatalarım kuyruğuna (yalnız gerçek ünite; doğrusu olan madde)
+    const sv = gs ? svAdi(gs) : null;
+    if (sv && h.dogru === false && h.dogrusu) void dersHatasi({ id: `${sv}:u${String(paket.unite).padStart(2, "0")}:${adim.id}#${e.oge}`, adim: adim.id, cevap: h.dogrusu, ...(h.cumle ? { cumle: h.cumle } : {}) }).catch(() => { /* yok */ });
     // biten adım ünite ilerlemesine (uniteYuzde, gunYuzde, kaldigiAdim bundan dolar); sahte ünitede kayıt yok
     const bitis = adimBitisi(k, dizi, adimlar, konum.ekran);
     if (bitis && gs) { const { id, ...s } = bitis; void kitapAdimKaydet(gs, paket.unite, id, s).catch(() => { /* depolama yoksa yalnız bu oturum */ }); }
@@ -335,7 +341,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const bulmaca = ek ? null : oyunBulmaca(adim), hafiza = ek ? null : oyunHafiza(adim), quiz = !ek && oyunQuiz(adim), zarOyun = !ek && oyunZar(adim);
   // quizde süre biterse doğrusu puansız gösterilir: ceza yok, üst üste sayacı bozulmaz
   const onSure = () => { if (!hukum) setHukum({ ...degerlendir(adim, e.oge, dogruCevap(adim, e.oge)), dogru: null }); };
-  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} />
+  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} onSor={sorGoster ? () => setSorAcik(true) : undefined} />
     : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
     : g.tur === "bosluk" ? <BoslukGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} basamak={ekBasamak} />
     : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} />

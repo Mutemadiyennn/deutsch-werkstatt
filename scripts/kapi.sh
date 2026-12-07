@@ -272,8 +272,10 @@ else
   [ "$k" -eq "$N_CHECK" ] || { N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("check adım sayısı|0|DÜŞTÜ|$k / $N_CHECK koştu"); UCUZ_KIRMIZI="check adım sayısı"; }
   if [ -x scripts/kapi_sinif_test.sh ]; then
     # kapı betiklerinin kendi sınamaları (sınıflandırıcı; K-21: duman seçimi, şerit bölme, erken durma akışı)
-    KS="bash scripts/kapi_sinif_test.sh"
-    for t in kapi_adimlar_test.sh kapi_akis_test.sh; do [ -f "scripts/$t" ] && KS="$KS && bash scripts/$t"; done
+    # iç değişkenler (kendi kopyası, dönülecek klasör) sınamalara geçmez; her sınama süre sınırlıdır (takılan sınama koşuyu saatlerce tutmasın)
+    KT="env -u KAPI_KOPYA -u KAPI_KOK_YOL timeout 900 bash"
+    KS="$KT scripts/kapi_sinif_test.sh"
+    for t in kapi_adimlar_test.sh kapi_akis_test.sh; do [ -f "scripts/$t" ] && KS="$KS && $KT scripts/$t"; done
     if [ -n "$UCUZ_KIRMIZI" ]; then atla "Kapı betikleri sınaması" "ucuz adım kırmızı ($UCUZ_KIRMIZI): koşu durdu"
     else kos "Kapı betikleri sınaması" "$KS"; [ "$SON_SONUC" = "DÜŞTÜ" ] && UCUZ_KIRMIZI="Kapı betikleri sınaması"; fi
   fi

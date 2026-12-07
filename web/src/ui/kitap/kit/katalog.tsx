@@ -10,6 +10,7 @@ import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
 import { OgretmeneSor } from "./OgretmeneSor.tsx";
+import { DuzeltmeSatiri, PartnerBekleme } from "./partner.tsx";
 import type { SorSonuc } from "../yz.ts";
 import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
@@ -63,6 +64,15 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-sayi" ad="Sayı kutuları" genis><div class="kit-katalog-uc"><SayiKutusu deger="%92" etiket="ilk denemede" renk="wiese" /><SayiKutusu deger={38} etiket="yeni kelime" renk="himmel" /><SayiKutusu deger="14 dk" etiket="konuştun" renk="kehribar" /></div></Ornek>
     </Bolum>
     <Bolum id="kit-sahne" baslik="Hedef kiti: yüz, balon, ses, sahne, sonuç, mikrofon">
+      <Ornek id="kit-partner-duzeltme" ad="Partner düzeltmesi (K-6b3): daha doğal, anlaşılmadı (iki seçenek), Türkçe yazdı" genis><div class="kit-katalog-sutun">
+        <DuzeltmeSatiri d={{ tur: "dogal", de: "Ich hätte gern ein Glas Wasser." }} dinle={bos} />
+        <DuzeltmeSatiri d={{ tur: "anlasilmadi", de: "Ich möchte zahlen.", ikinci_de: "Ich möchte bestellen." }} dinle={bos} onSec={bos} />
+        <DuzeltmeSatiri d={{ tur: "turkce", de: "Ich habe Kopfschmerzen." }} dinle={bos} />
+      </div></Ornek>
+      <Ornek id="kit-partner-bekleme" ad="Partner beklemesi (K-6b3): 12 sn, hata" genis><div class="kit-katalog-sutun">
+        <PartnerBekleme hal="uzun" onBekle={bos} onTekrar={bos} onYapayZekasiz={bos} />
+        <PartnerBekleme hal="zaman" onTekrar={bos} onYapayZekasiz={bos} />
+      </div></Ornek>
       <Ornek id="kit-yuz" ad="Yüzler: karakter, nötr renkli, öğrenci, 124 px" genis><div class="kit-katalog-sira"><Yuz kim="ch:huber" /><Yuz rol="karsi" ad="Garson" /><Yuz rol="partner" /><Yuz rol="ogrenci" /><Yuz rol="karsi" boy={124} ad="Sekreter" /></div></Ornek>
       <Ornek id="kit-balon" ad="Sohbet balonları: karşı, öğrenci (boşluklu), sıradaki" genis><div class="kit-katalog-sutun">
         <Balon de="Guten Tag! Was möchten Sie?" ad="Garson" />
