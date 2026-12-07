@@ -295,6 +295,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_bitisik.py --out /tmp/shots/kitap-bitisik --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: \"Ders:\" kartı sayfa sayfa (örnek ve kural sayfası, vurgular), açık + koyu"
         run: cd tests/e2e && python v2_kitap_ders.py --out /tmp/shots/kitap-ders --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi (K-41a): dil dengesi (A2 Almanca önde, A1 ders 1–4 iki dil, uyarlanmış adım Türkçe, kalıp çipi beş görüş, Hep Türkçe ayarı, uzun kart, Ben satırı), 375×667; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_yonerge_dili.py --out /tmp/shots/kitap-yonerge-dili --browser "${E2E_BROWSER:-webkit}"
       - name: Görsel regresyon (açık + koyu)
         run: cd tests/e2e && python visual.py --out /tmp/visual --baseline "visual-baseline/${{ matrix.device }}"
       - uses: actions/upload-artifact@v4
