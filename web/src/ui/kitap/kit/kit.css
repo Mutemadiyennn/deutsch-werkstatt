@@ -600,7 +600,11 @@ p.kit-hazir-yanlis { margin: 0; font: 800 16px/1.35 var(--font-body); color: var
 /* ortada boş bant kalmasın: sahne bandı boş yeri doldurur (en az ekranın dörtte biri, en çok %40'ı) */
 .kt-govde-sahne:has(> .kit-partner-sahne) > .kit-partner-sahne { flex: 1 0 auto; max-height: 40dvh; }
 /* rapor evresinde kırpım yer kaplamaz (sohbetteki gibi); rapor kartları kaydırmadan başlar */
-.kt:has(.kit-partner-rapor-bas) :is(.kt-sahne, .kt-yonerge-de, .kt-uyarlama) { display: none; }
+.kt:has(.kit-partner-rapor-bas) .kt-sahne, .kt:has(.kit-partner-rapor-bas) .kt-yonerge-de, .kt:has(.kit-partner-rapor-bas) .kt-uyarlama { display: none; }
 .kit-partner-rapor-bas h3 { margin: 0; }
 .kit-partner-eniyi > :not(.kit-konfeti) { z-index: 1; }
 .kit-partner-eniyi .kit-partner-etiket { color: var(--ink); }
+.kit-partner-eniyi > .kit-konfeti { z-index: 0; }
+.kit-partner-eniyi > :not(.kit-konfeti) { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .kit-partner-puan { display: none; } }
+.kit-partner-eniyi > .kit-konfeti { left: 55%; }
