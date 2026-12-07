@@ -7,6 +7,12 @@
  */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
+import { BulmacaOyun } from "../ui/kitap/oyun/BulmacaOyun.tsx";
+import { oyunBulmaca, oyunHafiza, oyunQuiz, oyunZar } from "../ui/kitap/oyun/sec.ts";
+import { HafizaOyun } from "../ui/kitap/oyun/HafizaOyun.tsx";
+import { QuizOyun } from "../ui/kitap/oyun/QuizOyun.tsx";
+import { ZarOyun } from "../ui/kitap/oyun/ZarOyun.tsx";
+import { bulmacaCevabi, kelimeAnlami, quizCarpan } from "../core/kitapOyun.ts";
 import "../ui/tasarim/index.ts";
 import { useApp } from "../state.ts";
 import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
@@ -274,9 +280,17 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   };
   const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
   const g = adim.govde;
+  // K-8b: oyun seçimi kancası; oyun ekranı gövdenin verisini kuramıyorsa adım K-8a görünümüyle çizilir
+  const bulmaca = oyunBulmaca(adim), hafiza = oyunHafiza(adim), quiz = oyunQuiz(adim), zarOyun = oyunZar(adim);
+  // quizde süre biterse doğrusu puansız gösterilir: ceza yok, üst üste sayacı bozulmaz
+  const onSure = () => { if (!hukum) setHukum({ ...degerlendir(adim, e.oge, dogruCevap(adim, e.oge)), dogru: null }); };
   const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} />
+    : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
     : g.tur === "bosluk" ? <BoslukGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} basamak={basamak} />
+    : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} />
     : g.tur === "sec" ? <SecGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
+    : g.tur === "esle" && zarOyun ? <ZarOyun key={adim.id} {...ortak} g={g} />
+    : g.tur === "esle" && hafiza ? <HafizaOyun key={adim.id} {...ortak} g={g} acik={hafiza.acik} />
     : g.tur === "esle" ? <EsleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "sirala" ? <SiralaGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
@@ -293,7 +307,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
       serit={kareAdimlari.length > 1 && hikayeKaresiNo(adim.id) !== null ? <FotoSerit simdi={adim.id} kareler={kareAdimlari.map((a) => ({ id: a.id, no: hikayeKaresiNo(a.id)!, kutu: a.kutu!, src: kareSrc[a.id] ?? null }))} /> : undefined} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
-      alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 : 0} ustUste={ustUste} onDevam={() => devam(hukum)}
+      alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 * (quiz ? quizCarpan(ustUste - 1) : 1) : 0} ustUste={ustUste} onDevam={() => devam(hukum)}
         onNeden={() => nedenSor(api, hukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
         sesli={hukum.cumle ? () => void speak(hukum.cumle!, "de") : undefined} /> : undefined}>
       {E2E && <span hidden data-test="e2e-cevap" data-basamak={basamak} data-cevap={JSON.stringify(dogruCevap(adim, e.oge))} />}

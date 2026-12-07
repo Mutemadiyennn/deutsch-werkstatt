@@ -9,3 +9,4 @@ export { Kagit, MetinParcasi, MetinSimdi, KagitNotu, KuralKarti, KuralOrnegi, Ku
 export { SohbetKutusu, SohbetSatiri, SiraBalonu, ListeKutusu, ListeMaddesi, MaddeCercevesi, Tablo, TabloSatiri, TabloHucre, TabloCercevesi } from "./baglam.tsx";
 export { AdimMenusu, type HataKaydet } from "./HataBildir.tsx";
 export { TaniMikrofonu, MIK_IZIN_ANAHTAR } from "./TaniMikrofonu.tsx";
+export { OyunSeridi, SureHalkasi } from "./oyun.tsx";
