@@ -14,6 +14,11 @@ const CIZIM: Record<string, JSX.Element> = {
   buero: <><rect x="160" y="18" width="200" height="70" rx="10" opacity=".85" style="fill:var(--card)"/><path d="M180 62l30-22 26 16 30-28 32 20 34-10" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6" style="stroke:var(--ton)"/> <rect x="150" y="104" width="240" height="12" rx="4" opacity=".55" style="fill:var(--ton)"/><rect x="230" y="74" width="70" height="30" rx="4" style="fill:var(--ton)"/><circle cx="340" cy="94" r="10" stroke-width="4" style="fill:var(--card);stroke:var(--ton)"/></>,
   kafe: <><circle cx="300" cy="44" r="26" opacity=".85" style="fill:var(--card)"/><path d="M300 30v14l9 6" stroke-width="4" stroke-linecap="round" fill="none" style="stroke:var(--ton)"/> <rect x="160" y="104" width="220" height="12" rx="4" opacity=".55" style="fill:var(--ton)"/><path d="M210 80h36v12a12 12 0 0 1-12 12h-12a12 12 0 0 1-12-12z" stroke-width="4" style="fill:var(--card);stroke:var(--ton)"/><path d="M220 64c-4 6 4 8 0 14M234 64c-4 6 4 8 0 14" stroke-width="3" fill="none" opacity=".6" style="stroke:var(--ton)"/></>,
 };
+/** K-6b2: mekânın çizimi tek başına (partner sahne bandı); `--ton` ve `--card` belirteçleriyle boyanır */
+export function MekanCizimi({ mekan, sinif }: { mekan?: string; sinif?: string }) {
+  // bant yükseldikçe çizim yakın plan olur ve tabana oturur (tezgâh görünür kalır)
+  return <svg class={sinif} viewBox="0 0 398 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">{mekan && mekan in CIZIM ? CIZIM[mekan] : null}</svg>;
+}
 export const MEKANLAR = { praxis: "Muayenehane", baeckerei: "Fırın", haus: "Ev", buero: "İş yeri", kafe: "Kafe" } as const;
 export type Mekan = keyof typeof MEKANLAR;
 

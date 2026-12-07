@@ -14,16 +14,18 @@ import { AnaEylem, IkincilDugme } from "./parcalar.tsx";
 export const MIK_IZIN_ANAHTAR = "dw2-mic-explained";
 const izinAciklandi = () => { try { return !!localStorage.getItem(MIK_IZIN_ANAHTAR); } catch { return true; } };
 
-export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar }: {
+export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar, onHal }: {
   onText: (t: string) => void;
   /** izin reddedildi: çağıran yedek yolu gösterir ("Sesli söyledim", yazarak) */ onIzinYok?: () => void;
   sure?: number; /** halkanın altındaki yazılar (ekranın görevine göre) */ yazilar?: Partial<Record<MikHal, string>>;
+  /** K-6b2: halkanın hâli değişince (ekran kayıtta dalga gösterir) */ onHal?: (h: MikHal | "acikla") => void;
 }) {
   const [hal, setHal] = useState<MikHal | "acikla">("hazir");
   const [ara, setAra] = useState("");
   const [hata, setHata0] = useState<string | null>(null);
   const [acik, setAcik] = useState(false);
   const setHata = (h: string | null) => { setHata0(h); setAcik(false); };
+  useEffect(() => { onHal?.(hal); }, [hal]);
   const d = useRef<Dinleme | null>(null);
   const bagli = useRef(true);
   useEffect(() => {

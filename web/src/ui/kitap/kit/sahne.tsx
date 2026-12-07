@@ -15,6 +15,8 @@ import "./kit.css";
 /* ---------- Yüz: bilinen karakterin çizimi; bilinmeyende role göre renkli nötr yüz (gri kişi simgesi yok) ---------- */
 export type Rol = "karsi" | "ogrenci" | "partner" | "anlatici";
 export function Yuz({ kim, rol = "karsi", boy = 44, ad, konusuyor = false }: { kim?: string | null; rol?: Rol; boy?: 44 | 124 | number; ad?: string; konusuyor?: boolean }) {
+  // K-6b2: rol için karakter yoksa partner Brezi'dir (yüz halkasının içinde, gri kişi simgesi yok)
+  if (kim === "brezi") return <span class={`kit-yuz ${rol} kit-partner-brezi`} style={{ "--yuz": `${boy}px` }} data-yuz="brezi"><Brezi poz={konusuyor ? "isaretEden" : "bekleyen"} boy={Math.round(boy * 0.92)} etiket={ad ?? "Brezi"} /></span>;
   if (karakterBul(kim)) return <span class={`kit-yuz ${rol}`} style={{ "--yuz": `${boy}px` }}><KarakterYuzu kim={kim} boy={boy} ad={ad} hal={konusuyor ? "konusuyor" : "normal"} /></span>;
   return (
     <span class={`kit-yuz ${rol}`} style={{ "--yuz": `${boy}px` }} role="img" aria-label={ad ?? (rol === "ogrenci" ? "Sen" : "Konuşan")} data-yuz="notr-renkli">
