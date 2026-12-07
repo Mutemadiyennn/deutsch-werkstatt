@@ -69,10 +69,14 @@ const YAZ_SORU_ADIMI: Adim = { id: "ek-01-K-02", kaynak: "ek", evre: "uret", kul
 /** "Ders: …" kartı (K-13 Ek md. 5, hedef 16): sahte ders, beş sayfa (örnek, kural + biçimler, Türkçeyle farkı, sık hata, ne zaman) */
 const DERS_ADIMI: Adim = { id: "ek-01-K-03", kaynak: "ek", evre: "kesfet", kulvar: "dil", sure_sn: 60, yonerge_tr: "[biçim: kart] Ders: du mu, Sie mi?",
   govde: { tur: "bilgi", metin_tr: "„Wie heißt du?“ – „Wie heißen Sie?“ Ne fark ediyorsun?\nKural: yakınına „du“, tanımadığın yetişkine „Sie“ dersin; „Sie“ ile fiilin sonu „-en“ olur.\nBiçimler: „du kommst · Sie kommen · du wohnst · Sie wohnen“\nTürkçedeki „sen“ ve „siz“ gibi; ama Almancada „Sie“ büyük harfle yazılır.\nSık hata: „Wie heißt Sie?“ demek; „Sie“ ile fiil hep „-en“ alır.\nNe zaman: doktorda, resmî dairede, işte „Sie“; arkadaşa ve çocuğa „du“." } };
-function DersOrnek({ sayfa = 0 }: { sayfa?: number }) {
+function DersOrnek({ sayfa = 0, sor = false }: { sayfa?: number; /** K-6b3: "Öğretmene sor" düğmesiyle */ sor?: boolean }) {
   const [bitti, setBitti] = useState(false);
+  const [soruldu, setSoruldu] = useState(false);
   const g = DERS_ADIMI.govde as Extract<Adim["govde"], { tur: "bilgi" }>;
-  return bitti ? <p class="kt-not" data-test="ders-bitti">Ders bitti.</p> : <DersGovde {...ortak(DERS_ADIMI)} g={g} baslangic={sayfa} onCevap={() => setBitti(true)} />;
+  if (bitti) return <p class="kt-not" data-test="ders-bitti">Ders bitti.</p>;
+  if (!sor) return <DersGovde {...ortak(DERS_ADIMI)} g={g} baslangic={sayfa} onCevap={() => setBitti(true)} />;
+  return <div data-test="ders-sor-ornek" data-soruldu={soruldu ? "1" : "0"} style={{ display: "contents" }}>
+    <DersGovde {...ortak(DERS_ADIMI)} g={g} baslangic={sayfa} onCevap={() => setBitti(true)} onSor={() => setSoruldu(true)} /></div>;
 }
 /** katalogda gönderince adım kilitlenir (oynatıcıdaki gibi): e2e baştan sona yürür */
 function YazSoruOrnek({ baslangic }: { baslangic?: { soru?: number; cevaplar?: string[]; metin?: string; ornekAcik?: boolean } }) {
@@ -109,6 +113,7 @@ function KitapParcalari({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) {
       {TUR_AD.map(([t, ad]) => <Ornek key={t} id={`kitap-govde-${t}`} ad={ad} genis><div class="kt-govde kt-katalog"><Govde a={adimBul(t)} /></div></Ornek>)}
       <Ornek id="kitap-ders-ornek" ad="Ders kartı: örnek sayfası" genis><div class="kt-govde kt-katalog"><DersOrnek /></div></Ornek>
       <Ornek id="kitap-ders-kural" ad="Ders kartı: kural ve biçimler" genis><div class="kt-govde kt-katalog"><DersOrnek sayfa={1} /></div></Ornek>
+      <Ornek id="kitap-ders-sor" ad="Ders kartı: Öğretmene sor (K-6b3)" genis><div class="kt-govde kt-katalog"><DersOrnek sayfa={2} sor /></div></Ornek>
       <Ornek id="kitap-ders-hata" ad="Ders kartı: sık hata" genis><div class="kt-govde kt-katalog"><DersOrnek sayfa={3} /></div></Ornek>
       <Ornek id="kitap-yaz-soru-ilk" ad="Yaz: soru soru (ilk soru)" genis><div class="kt-govde kt-katalog"><YazSoruOrnek /></div></Ornek>
       <Ornek id="kitap-yaz-soru-orta" ad="Yaz: soru soru (ikinci soru, kalıp kullanıldı, örnek açık)" genis><div class="kt-govde kt-katalog">

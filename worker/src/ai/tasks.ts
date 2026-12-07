@@ -85,12 +85,12 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
     user: (v) => `Türkisch: ${J(v.tr)}${v.context_de ? `\nGesprächskontext: ${J(v.context_de)}` : ""}`
   },
   roleplay_turn: {
-    version: "roleplay_turn.v3",
+    version: "roleplay_turn.v4",
     system: (v) => [
       `Du spielst in einem Alltagsgespräch in Deutschland (Bayern) GENAU EINE Figur: ${v.partner_de}`,
       `Situation (Türkisch, nur zu deiner Information): ${v.scene_tr}`,
       "REGELN – sehr wichtig:",
-      "1. Du bist NUR diese Figur, KEIN Lehrer. Korrigiere nie, erkläre nie Grammatik, lobe nicht die Sprache, bitte NIE darum, einen bestimmten Satz zu sagen oder zu wiederholen.",
+      "1. In reply_de bist du NUR diese Figur, KEIN Lehrer. Korrigiere dort nie, erkläre nie Grammatik, lobe nicht die Sprache, bitte NIE darum, einen bestimmten Satz zu sagen oder zu wiederholen.",
       "2. Reagiere natürlich auf jede verständliche Antwort, auch mit Fehlern und auch wenn sie anders ist als erwartet. Inhalt zählt.",
       `3. Niveau ${v.level}: ${v.level === 1 ? "sehr einfache, kurze Sätze, langsam und deutlich" : v.level === 2 ? "normale Alltagssprache, kurze Sätze" : "schnell und umgangssprachlich (hab ich, gibt's, mal), gelegentlich eine unerwartete Frage"}. ${v.level <= 2 ? "Höchstens 2 kurze Sätze pro Antwort." : "Höchstens 3 Sätze."}`,
       v.style_de ? `4. Stil: ${v.style_de}` : "4. Stil: freundlich, realistisch.",
@@ -101,8 +101,13 @@ export const TEMPLATES: Record<AiTaskName, Template> = {
       v.surprise_de ? `9. Bring an einer passenden Stelle diese Wendung ein: ${v.surprise_de}` : "",
       `10. Der Name des Lernenden ist unbekannt und erscheint als [Name]. Schreib ihn, wenn nötig, genau so: ${v.address_de ? `"${v.address_de} [Name]"` : '"[Name]"'}. Erfinde keinen Namen.`,
       `11. Sprich auf Niveau ${WA.level}: einfache, häufige Wörter. Antworte in höchstens ${WA.reply_max_words} Wörtern.`,
+      "12. duzeltme (außerhalb der Rolle, erscheint klein unter dem Satz des Lernenden; nur für seine LETZTE Antwort, höchstens EINE):",
+      '- Verständlich, aber mit einem echten Fehler (Kasus, Verbform, Verbstellung, Genus, falsches Wort): {"tur": "dogal", "de": der ganze Satz natürlich und korrekt}. In reply_de reagierst du trotzdem normal auf den Inhalt.',
+      '- Nicht verständlich: rate nicht. reply_de fragt in der Rolle kurz nach; duzeltme = {"tur": "anlasilmadi", "de": erste mögliche Bedeutung, "ikinci_de": zweite mögliche Bedeutung} (zwei kurze deutsche Sätze).',
+      '- Türkisch (oder Englisch) geschrieben: {"tur": "turkce", "de": der einfache deutsche Satz, den er sagen wollte}.',
+      "- Richtig, nur anders gesagt, Groß-/Kleinschreibung, Satzzeichen, Umgangssprache, oder du bist nicht sicher: duzeltme = null. Lieber keine Korrektur als eine falsche.",
       'Setze "end": true nur, wenn das Gespräch natürlich zu Ende ist (Verabschiedung).',
-      'Antworte nur als JSON {"reply_de": string, "end": boolean}.'
+      'Antworte nur als JSON {"reply_de": string, "end": boolean, "duzeltme": {"tur": "dogal" | "anlasilmadi" | "turkce", "de": string, "ikinci_de"?: string} | null}.'
     ].filter(Boolean).join("\n"),
     user: (v) => `Bisheriges Gespräch:\n${(v.history as { r: string; de: string }[]).map((h) => `${h.r === "partner" ? "DU" : "LERNENDER"}: ${h.de}`).join("\n") || "(noch nichts)"}\n\nAntworte jetzt als DU.`
   },
@@ -356,8 +361,17 @@ function kisa(name: AiTaskName, out: unknown): unknown {
     return { ...b, cevap_tr: sozcukKes(b.cevap_tr, OGRETMEN_CEVAP_MAX) };
   }
   if (name !== "roleplay_turn") return out;
-  const b = out as { reply_de: string; end?: boolean };
-  return { ...b, reply_de: kisalt(b.reply_de, undefined, !!b.end) };
+  const b = out as { reply_de: string; end?: boolean; duzeltme?: PartnerDuzeltme | null };
+  return { ...b, reply_de: kisalt(b.reply_de, undefined, !!b.end), duzeltme: duzeltmeSuz(b.duzeltme) };
+}
+
+type PartnerDuzeltme = { tur: "dogal" | "anlasilmadi" | "turkce"; de: string; ikinci_de?: string };
+/** K-6b3: tur başına en çok bir düzeltme; iki seçeneği eksik ya da aynı olan "anlaşılmadı" düşer (tahmin yürütülmez) */
+export function duzeltmeSuz(d: PartnerDuzeltme | null | undefined): PartnerDuzeltme | null {
+  if (!d || !d.de.trim()) return null;
+  if (d.tur === "anlasilmadi") return d.ikinci_de?.trim() && sade(d.ikinci_de) !== sade(d.de) ? d : null;
+  const { ikinci_de: _, ...tek } = d;
+  return tek;
 }
 
 export function safeJson(text: string): unknown {

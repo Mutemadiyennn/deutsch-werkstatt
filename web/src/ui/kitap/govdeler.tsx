@@ -13,7 +13,6 @@ import {
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
-import { MicButton } from "../kit.tsx";
 import { AltCekmece, IpucuKarti, Simge } from "../tasarim/index.ts";
 import { haptic } from "../../services/haptics.ts";
 import { speak, sttAvailable } from "../../services/speech.ts";
@@ -31,9 +30,12 @@ import { OncekiYaziKarti } from "./kit/kagit.tsx";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
 import { cumleler } from "../../core/okuma.ts";
-import { HazirNot, PayHalka } from "./kit/PayHalka.tsx";
+import { HazirNot } from "./kit/PayHalka.tsx";
+import { DuzeltmeSatiri, KalipOdulu, KayitDalgasi, PartnerBekleme, PartnerRaporu, PartnerSahnesi, enIyiCumle, partnerKimlik, yeniKaliplar, type BeklemeHal } from "./kit/partner.tsx";
+import { IkincilDugme } from "./kit/parcalar.tsx";
+import { SOFT_WAIT_MS } from "../../services/ai.ts";
 import { hazirKonusmaMi, kalanYuzde } from "../../services/yzPay.ts";
-import { cevrimici, hazirEslesir, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
+import { cevrimici, hazirEslesir, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerDuzeltme, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
 
 type G<T extends Govde["tur"]> = Extract<Govde, { tur: T }>;
 type Ortak = { oge: number; tohum: string; kilit: boolean; hukum: Hukum | null; onCevap: (c: Cevap) => void;
@@ -122,7 +124,8 @@ function DersSatiri({ metin }: { metin: string }) {
  * "Ders: …" kartı (K-13 Ek md. 5, hedef 16): açıklama sayfa sayfa, her sayfa bir fikir. Üstte sayfa çizgileri; örnek sayfasında kitabın
  * cümleleri büyük ve dinlenir; kural sayfası altın çerçeveli, biçimler dokunulur ve dinlenir karolar; altta "Sırada: …" ve tek ana eylem.
  */
-export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"bilgi">; /** katalog ve tabaka */ baslangic?: number }) {
+export function DersGovde({ g, kilit, onCevap, baslangic = 0, onSor }: Ortak & { g: G<"bilgi">; /** katalog ve tabaka */ baslangic?: number;
+  /** K-6b3 md. 3: "Ders:" kartında "Öğretmene sor" (ikincil; ana eylem tek kalır) */ onSor?: () => void }) {
   const sayfalar = useMemo(() => dersSayfalari(g.metin_tr ?? ""), [g]);
   // hedef 16 vurguları: dersin bütün biçimlerinden fiil ekleri ve zamirler (örnekte ek ve zamir, karoda ek)
   const vurgu = useMemo(() => { const b = sayfalar.flatMap((x) => x.bicimler); return { ek: fiilEkleri(b), zamir: dersZamirleri(b), zamirEk: zamirEkleri(b) }; }, [sayfalar]);
@@ -151,13 +154,18 @@ export function DersGovde({ g, kilit, onCevap, baslangic = 0 }: Ortak & { g: G<"
       </div></div>
     </Sahne>
     {!kilit && <Alt>
-      {sonraki && <p class="kt-ders-sirada" data-test="ders-sirada">Sırada: {sonraki.baslik}</p>}
+      {!onSor && sonraki && <p class="kt-ders-sirada" data-test="ders-sirada">Sırada: {sonraki.baslik}</p>}
+      {onSor && <div class="kt-satir">
+        {sonraki ? <p class="kt-ders-sirada grow" data-test="ders-sirada">Sırada: {sonraki.baslik}</p> : <span class="grow" />}
+        <IkincilDugme kucuk metin="Öğretmene sor" simge="soru" test="ogretmene-sor" onClick={onSor} />
+      </div>}
       <AnaDugme hazir test={son ? "kontrol" : "ders-devam"} metin={son ? "Anladım" : "Devam"} onClick={() => { if (son) onCevap({ tur: "bilgi" }); else { setI(i + 1); haptic("selection"); } }} />
     </Alt>}
   </>;
 }
 
-export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null }) {
+export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null;
+  /** K-6b3: ders kartında "Öğretmene sor" */ onSor?: () => void }) {
   const al = alintilar(g.metin_tr);
   const girdi = useContext(GirdiDurum);
   const [ozetAcik, setOzetAcik] = useState(false);
@@ -180,7 +188,7 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null }: Ortak & 
       {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
     </>;
   }
-  if (ders !== null && dersSayfalari(g.metin_tr ?? "").length > 0) return <DersGovde g={g} kilit={kilit} onCevap={onCevap} oge={0} tohum="" hukum={null} />;
+  if (ders !== null && dersSayfalari(g.metin_tr ?? "").length > 0) return <DersGovde g={g} kilit={kilit} onCevap={onCevap} oge={0} tohum="" hukum={null} onSor={onSor} />;
   if (gorunum === "kart" || gorunum === "metin") return <>
     <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} />}</Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
@@ -546,7 +554,7 @@ export function KonusGovde({ g, kilit, onCevap, adimYonerge = "", baslangic }: O
 /* 11. partner: görev kartı (büyük sahne) → sohbet (küçük sahne bandı, balonlar; son söz büyük) → rapor */
 export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak & { g: G<"partner">; api: Api; kisi: Kisi;
   /** katalog ve tabaka: hazır evre ve geçmiş */ baslangic?: { evre?: "kart" | "sohbet" | "rapor"; gecmis?: Satir[]; bekliyor?: boolean; rapor?: PartnerRapor | null; cevrimdisi?: boolean;
-    hazir?: boolean; gecilen?: string[]; yanlis?: string | null; pay?: number | null } }) {
+    hazir?: boolean; gecilen?: string[]; yanlis?: string | null; pay?: number | null; bekleme?: BeklemeHal | null; duzeltme?: PartnerDuzeltme | null } }) {
   const [evre, setEvre] = useState<"kart" | "sohbet" | "rapor">(baslangic?.evre ?? "kart");
   const [gecmis, setGecmis] = useState<Satir[]>(baslangic?.gecmis ?? [{ r: "partner", de: g.acilis_de }]);
   const [bekliyor, setBekliyor] = useState(baslangic?.bekliyor ?? false);
@@ -562,24 +570,57 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
   const kullanilan = kullanilanKaliplar(g.hedef_kalip_de, gecmis.filter((s) => s.r === "learner").map((s) => s.de));
   const hazirSira = kullanilan.find((k) => !k.kullandi && !gecilen.includes(k.kalip))?.kalip ?? null;
   const mekan = mekanBul(g.durum_tr, g.rol_partner_tr);
+  // K-6b2: rolden yüz ve kısa ad (uzun rol yönergesi ad olarak görünmez; yönerge ekranda bir kez)
+  const kisiP = useMemo(() => partnerKimlik(g.rol_partner_tr), [g.rol_partner_tr]);
+  const [mikHal, setMikHal] = useState<string>("hazir");
+  const ogrenciSoz = gecmis.filter((s) => s.r === "learner").map((s) => s.de);
+  const yeniler = yeniKaliplar(g.hedef_kalip_de, ogrenciSoz, kullanilanKaliplar);
   const hazirSoyle = (de: string) => {
     if (!hazirSira) return;
     if (hazirEslesir(hazirSira, de)) { setYanlis(null); setGecmis([...gecmis, { r: "learner", de: de.trim() }]); haptic("success"); return; }
     // tanıma öğrenciyi cezalandırmaz: ne duyulduğu yazılır, bir daha dene ya da sıradakine geç
     setYanlis(de.trim()); haptic("selection");
   };
+  // K-6b3: 12 sn kuralı ve hata yolları. İstek kesilmez; "Tekrar dene" yeni istek açar, eski istek geç gelirse yok sayılır (istek no).
+  const [bekleme, setBekleme] = useState<BeklemeHal | null>(baslangic?.bekleme ?? null);
+  const [secim, setSecim] = useState(false);
+  // öğrencinin sözüne düzeltme notu (öğrenci sözünün sırasıyla; tur başına en çok bir)
+  const [duzeltmeler, setDuzeltmeler] = useState<Record<number, PartnerDuzeltme>>(() => {
+    const n = (baslangic?.gecmis ?? []).filter((s) => s.r === "learner").length - 1;
+    return baslangic?.duzeltme && n >= 0 ? { [n]: baslangic.duzeltme } : {};
+  });
+  const istekNo = useRef(0);
+  const bagli = useRef(true);
+  useEffect(() => {
+    bagli.current = true;
+    // ağ geri gelince sohbet yapay zekâyla sürer (yerel prova kalıcı değil)
+    const geldi = () => setCevrimdisi(false);
+    window.addEventListener("online", geldi);
+    return () => { bagli.current = false; istekNo.current++; window.removeEventListener("online", geldi); };
+  }, []);
+  const iste = async (yeni: readonly Satir[]) => {
+    const no = ++istekNo.current;
+    setBekliyor(true); setBekleme(null);
+    const sure = setTimeout(() => { if (bagli.current && istekNo.current === no) setBekleme((b) => b ?? "uzun"); }, SOFT_WAIT_MS);
+    const y = await partnerYanit(api, g, yeni, kisi);
+    clearTimeout(sure);
+    if (!bagli.current || istekNo.current !== no) return;
+    setBekliyor(false); setBekleme(null);
+    if (y.durum === "cevrimdisi") { setCevrimdisi(true); return; }
+    if (y.durum === "hazir") { setHazir(true); return; }
+    if (y.durum === "hata") { setBekleme(y.neden); haptic("selection"); return; }
+    const oi = yeni.filter((s) => s.r === "learner").length - 1;
+    if (y.duzeltme) setDuzeltmeler((d) => ({ ...d, [oi]: y.duzeltme! }));
+    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de");
+  };
+  const yapayZekasiz = () => { istekNo.current++; setBekliyor(false); setBekleme(null); setSecim(true); setHazir(true); haptic("selection"); };
   const soyle = async (de: string) => {
     if (!de.trim() || bekliyor) return;
     if (hazir) { hazirSoyle(de); return; }
     const yeni: Satir[] = [...gecmis, { r: "learner", de: de.trim() }];
     setGecmis(yeni); haptic("selection");
     if (cevrimdisi) return;
-    setBekliyor(true);
-    const y = await partnerYanit(api, g, yeni, kisi);
-    setBekliyor(false);
-    if (y.durum === "cevrimdisi") { setCevrimdisi(true); return; }
-    if (y.durum === "hazir") { setHazir(true); return; }
-    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de");
+    await iste(yeni);
   };
   const bitir = async () => { setEvre("rapor"); setRapor(await partnerRaporu(api, g, gecmis, kisi, hazir)); };
   // yeni söz gelince sohbetin sonu görünür kalır
@@ -587,10 +628,10 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
   useEffect(() => { const gv = sohbetRef.current?.closest(".kt-govde"); if (gv) gv.scrollTop = gv.scrollHeight; }, [gecmis.length, bekliyor, cevrimdisi]);
   if (evre === "kart") return <>
     <Sahne test="gorev-karti">
-      <KonusanSeridi yatay boy={96} mekan={mekan} ad={g.rol_partner_tr} />
+      <KonusanSeridi yatay boy={96} kim={kisiP.kim} mekan={mekan} ad={kisiP.ad} />
       <div class="kt-kart">
         <p>{g.durum_tr}</p>
-        <p><b>Sen:</b> {g.rol_ogrenci_tr} <b>Karşındaki:</b> {g.rol_partner_tr}</p>
+        <p><b>Sen:</b> {g.rol_ogrenci_tr}</p>
         <p class="kt-not">Bu kalıpları kullan:</p>
         <ul class="kt-hedefler" lang="de" data-test="hedefler">{g.hedef_kalip_de.map((k) => <li key={k} class="kt-de orta">{k}</li>)}</ul>
       </div>
@@ -599,35 +640,51 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
     </Sahne>
     <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de"); }} metin="Başla" />
   </>;
-  if (evre === "rapor" || kilit) return <>
+  if (evre === "rapor" || kilit) {
+    const kullanilmayan = (rapor?.kaliplar ?? kullanilan).find((k) => !k.kullandi)?.kalip;
+    const iyi = rapor?.guclu?.[0] ?? (kullanilan.some((k) => k.kullandi) ? `${kullanilan.filter((k) => k.kullandi).length} hedef kalıbı yerinde kullandın.` : "Konuşmayı sonuna kadar sürdürdün.");
+    return <>
     <Sahne test="partner-rapor" kendi>
-      <KonusanSeridi kucuk mekan={mekan} ad={g.rol_partner_tr} />
-      <div class="kt-kart">
+      <div class="kt-kart kit-partner-rapor-bas">
         <h3>Konuşma raporu</h3>
         {!rapor ? <p class="kt-not kt-bekle" data-test="rapor-bekliyor"><span class="ds-donen" aria-hidden="true" />Rapor hazırlanıyor…</p> : <>
           <div class="kt-kaliplar" lang="de">{rapor.kaliplar.map((k) => <span key={k.kalip} class={`kt-kalip${k.kullandi ? " kullandi" : ""}`}>{k.kullandi && <Simge ad="tik" boy={16} />}{k.kalip}</span>)}</div>
           {rapor.ozet && <p>{rapor.ozet}</p>}
-          {rapor.duzeltmeler.map((d) => <div key={d.said} class="kt-duzeltme" data-test="duzeltme"><p lang="de" class="kt-de orta">{d.better}</p><p class="kt-not">{d.why_tr}</p></div>)}
           {rapor.cevrimdisi && <p class="kt-not" data-test="rapor-yerel">Düzeltmeler çevrimiçi olunca gelir.</p>}
         </>}
       </div>
+      {rapor && <PartnerRaporu enIyi={enIyiCumle(ogrenciSoz, ogrenciSoz.map((x) => kullanilanKaliplar(g.hedef_kalip_de, [x]).filter((k) => k.kullandi).length))} iyi={iyi} duzeltmeler={rapor.duzeltmeler} yerel={rapor.cevrimdisi}
+        dene={kullanilmayan ? { de: kullanilmayan, tr: "Bu kalıbı bir dahaki konuşmada kullan." } : { tr: "Bir dahaki sefere cevaplarına bir soru ekle: konuşma uzar." }} />}
     </Sahne>
-    {rapor && !kilit && <Kontrol hazir onClick={() => onCevap({ tur: "partner", ogrenciTur })} metin="Devam" />}
+    {rapor && !kilit && <Kontrol hazir onClick={() => { haptic("success"); onCevap({ tur: "partner", ogrenciTur }); }} metin="Devam" />}
   </>;
+  }
   const son = gecmis.slice(-3);
   const sonPartner = son.map((x) => x.r).lastIndexOf("partner");
   const bitti = hazir && !hazirSira;
+  // öğrencinin balonları: her söz için o sözle ilk kez kullanılan kalıp sayısı (tik); en son söz yeni kalıp getirdiyse puan uçar
+  const ogrenciSira = (i: number) => gecmis.slice(0, gecmis.length - son.length + i + 1).filter((x) => x.r === "learner").length - 1;
   return <>
     <Sahne test="partner-sohbet-alani" kendi>
-      {hazir && !cevrimdisi && <HazirNot />}
-      {pay !== null && !cevrimdisi ? <div class="kit-pay-ust"><KonusanSeridi kucuk mekan={mekan} ad={g.rol_partner_tr} konusuyor={bekliyor} /><PayHalka yuzde={pay} /></div>
-        : <KonusanSeridi kucuk mekan={mekan} ad={g.rol_partner_tr} konusuyor={bekliyor} />}
-      <div class="kt-kaliplar" lang="de" data-test="hedef-kaliplar">{kullanilan.map((k) => <span key={k.kalip} class={`kt-kalip${k.kullandi ? " kullandi" : ""}`}>{k.kullandi && <Simge ad="tik" boy={16} />}{k.kalip}</span>)}</div>
-      <div class="kt-sohbet" data-test="partner-sohbet" aria-live="polite" ref={sohbetRef}>
-        {son.map((s, i) => <div key={`${gecmis.length}-${i}`} class={i === sonPartner ? "kt-son" : undefined}>
-          <Balon test="balon" kimin={s.r === "learner" ? "ogrenci" : "karsi"} kucuk={i !== sonPartner} hal={i === sonPartner ? "aktif" : "normal"} rol="partner"
-            ad={s.r === "partner" ? g.rol_partner_tr : undefined} de={s.de} /></div>)}
-        {bekliyor && <Balon test="balon" hal="yaziliyor" rol="partner" ad={g.rol_partner_tr} />}
+      {hazir && !cevrimdisi && <HazirNot secim={secim} />}
+      <PartnerSahnesi kim={kisiP.kim} ad={kisiP.ad} mekan={mekan} tur={ogrenciTur} pay={cevrimdisi ? null : pay} konusuyor={bekliyor} />
+      <div class="kt-kaliplar kit-partner-kaliplar" lang="de" data-test="hedef-kaliplar">{kullanilan.map((k) => <span key={k.kalip} class={`kt-kalip${k.kullandi ? " kullandi" : ""}${k.kalip === hazirSira ? " sirada" : ""}`}>{k.kullandi && <Simge ad="tik" boy={16} />}{k.kalip}</span>)}</div>
+      <div class="kt-sohbet kit-partner-sohbet" data-test="partner-sohbet" aria-live="polite" ref={sohbetRef}>
+        {son.map((s, i) => {
+          const ben = s.r === "learner";
+          const oi = ben ? ogrenciSira(i) : -1;
+          const yeni = ben ? (yeniler[oi]?.length ?? 0) : 0;
+          // karşı taraf turda tek şey sorar: önceki sorusu ekranda durmaz (yalnız son söz ve öğrencinin son cevabı görünür)
+          const eskiSoru = !ben && i !== sonPartner;
+          return <div key={`${gecmis.length}-${i}`} class={i === sonPartner ? "kt-son" : eskiSoru ? "kit-partner-gecmis" : undefined} aria-hidden={eskiSoru || undefined}>
+            <Balon test="balon" kimin={ben ? "ogrenci" : "karsi"} kucuk={i !== sonPartner} hal={i === sonPartner ? "aktif" : yeni > 0 ? "dogru" : "normal"} rol="partner"
+              kim={ben ? undefined : kisiP.kim} ad={ben ? undefined : kisiP.ad} de={s.de}
+              ek={ben ? <KalipOdulu yeni={yeni} uc={oi === ogrenciSoz.length - 1} /> : undefined} />
+            {/* K-6b3: düzeltme yalnız öğrencinin son sözünün altında, tek satır (rol bozulmaz) */}
+            {ben && oi === ogrenciSoz.length - 1 && duzeltmeler[oi] && <DuzeltmeSatiri d={duzeltmeler[oi]!} dinle={(x) => void speak(x, "de")}
+              onSec={hazir || bekliyor ? undefined : (x) => void soyle(x)} />}</div>;
+        })}
+        {bekliyor && <Balon test="balon" hal="yaziliyor" rol="partner" kim={kisiP.kim} ad={kisiP.ad} />}
       </div>
       {cevrimdisi && <IpucuKarti simge="wifiyok"><>Şu kalıpla bir cümle kur: <span lang="de">{yerelKalip(g, ogrenciTur)}</span></></IpucuKarti>}
       {hazir && !cevrimdisi && (hazirSira
@@ -639,13 +696,28 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
         : <div class="kit-hazir-kalip dogru" data-test="hazir-bitti"><p class="kit-hazir-etiket">Bütün kalıpları kullandın. Şimdi raporuna bak.</p></div>)}
     </Sahne>
     {bitti ? <Kontrol hazir onClick={() => void bitir()} metin="Raporu gör" /> : <Alt>
-      {yazarak ? <KitapGirdi submit="Gönder" placeholder="Cevabını yaz" onSubmit={(s) => void soyle(s)} disabled={bekliyor} />
-        : <MicButton wide label="Sesli söyle" disabled={bekliyor} onText={(t) => void soyle(t)} />}
-      <div class="kt-satir">
-        <button type="button" class="kt-ikincil grow" data-test="yazarak" onClick={() => setYazarak(!yazarak)}>{yazarak ? "Sesli söyle" : "Yazarak cevapla"}</button>
-        {hazir && yanlis !== null && hazirSira && <button type="button" class="kt-ikincil" data-test="hazir-gec" onClick={() => { setGecilen([...gecilen, hazirSira]); setYanlis(null); }}>Sıradakine geç</button>}
-        {!hazir && partnerBitebilir(g, ogrenciTur) && <button type="button" class="kt-ikincil" data-test="partner-bitir" onClick={() => void bitir()}>Bitir</button>}
-      </div>
+      {(() => {
+        // K-6b3: 12 sn ya da hata: karar alanı mikrofonun yerinde (ana eylem bölgesi; sohbetin altında kırpılmaz)
+        if (bekleme && !hazir) return <PartnerBekleme hal={bekleme} onBekle={() => setBekleme(null)} onTekrar={() => void iste(gecmis)} onYapayZekasiz={yapayZekasiz} />;
+        const gec = hazir && yanlis !== null && hazirSira ? <button type="button" class={yazarak ? "kt-ikincil" : "kit-partner-yan"} data-test="hazir-gec" onClick={() => { setGecilen([...gecilen, hazirSira]); setYanlis(null); }}>{!yazarak && <Simge ad="ileri" boy={22} />}Sıradakine geç</button> : null;
+        const bit = !hazir && partnerBitebilir(g, ogrenciTur) ? <button type="button" class={yazarak ? "kt-ikincil" : "kit-partner-yan"} data-test="partner-bitir" onClick={() => void bitir()}>{!yazarak && <Simge ad="bitir" boy={22} />}Bitir</button> : null;
+        if (yazarak) return <>
+          <KitapGirdi submit="Gönder" placeholder="Cevabını yaz" onSubmit={(s) => void soyle(s)} disabled={bekliyor} />
+          <div class="kt-satir">
+            <button type="button" class="kt-ikincil grow" data-test="yazarak" onClick={() => setYazarak(false)}>Sesli söyle</button>
+            {gec}{bit}
+          </div>
+        </>;
+        // hedef: mikrofon ana eylem (108 px; kısa ekranda 80), yanında "Yazarak" ve "Bitir"; kayıtta yanlar dalgaya döner
+        const dinliyor = mikHal === "dinliyor";
+        return <div class={`kit-partner-mik${bekliyor ? " bekle" : ""}`} data-test="partner-mik" data-durum={mikHal} aria-disabled={bekliyor || undefined}>
+          <div class="kit-partner-kenar">{dinliyor ? <KayitDalgasi tohum={g.acilis_de} />
+            : <button type="button" class="kit-partner-yan" data-test="yazarak" onClick={() => setYazarak(true)}><Simge ad="klavye" boy={22} />Yazarak</button>}</div>
+          <TaniMikrofonu onText={(t) => void soyle(t)} onIzinYok={() => setYazarak(true)} onHal={setMikHal}
+            yazilar={{ hazir: bekliyor ? `${kisiP.ad} cevap veriyor…` : "Dokun ve cevap ver", dinliyor: "Dinliyorum… bitince dokun" }} />
+          <div class="kit-partner-kenar">{dinliyor ? <KayitDalgasi tohum={g.rol_ogrenci_tr} /> : gec ?? bit ?? <button type="button" class="kit-partner-yan" data-test="partner-tekrar-dinle" onClick={() => { const d = [...gecmis].reverse().find((x) => x.r === "partner")?.de; if (d) void speak(d, "de"); }}><Simge ad="hoparlor" boy={22} />Tekrar dinle</button>}</div>
+        </div>;
+      })()}
     </Alt>}
   </>;
 }
