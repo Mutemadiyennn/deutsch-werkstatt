@@ -27,6 +27,7 @@ import { cihazSesleri, onSesler, sesYolu, sttYolu, taniOku } from "../services/s
 import { almancaMi, KALITE_TR } from "../core/sesSec.ts";
 import { adayListesi } from "../services/provaAday.ts";
 import type { Aday } from "../core/prova.ts";
+import { SesimBolumu } from "../ui/kitap/prova/Sesim.tsx";
 
 const NOKTA_TR = ["anlıyorum", "söyleyebiliyorum", "kendiliğimden kullanıyorum"] as const;
 
@@ -105,6 +106,8 @@ export function BenEkrani() {
       {rafYok && <a class="ben-raf" href="#/ben/ayarlar/raf" data-test="raf-bagla">Fotoğraf rafı bağlı değil. Bağla</a>}
       {/* K-5 md. 7: ilerleme yedeği (kitap yolu bayrağıyla) */}
       {kitapYoluAcik() && <IlerlemeYedegi />}
+      {/* K-19b: konuşma sayıları ve ses günlüğü (kitap yolu bayrağıyla) */}
+      {kitapYoluAcik() && <SesimBolumu />}
       <div class="ben-satirlar">
         <a class="ben-satir" href="#/harita" data-test="kelime-haritam">
           <span class="ben-ic" style={{ background: "var(--m-bahce)" }} aria-hidden="true"><Icon name="harita" size={22} /></span>
