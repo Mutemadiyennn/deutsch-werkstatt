@@ -15,7 +15,8 @@ import {
 import { norm } from "../../core/grading.ts";
 import { AltCekmece, IpucuKarti, Simge } from "../tasarim/index.ts";
 import { haptic } from "../../services/haptics.ts";
-import { speak, sttAvailable } from "../../services/speech.ts";
+import { cihazSesleri, speak, sttAvailable } from "../../services/speech.ts";
+import { partnerAtamasi } from "../../services/ayarlar.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
@@ -611,7 +612,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
     if (y.durum === "hata") { setBekleme(y.neden); haptic("selection"); return; }
     const oi = yeni.filter((s) => s.r === "learner").length - 1;
     if (y.duzeltme) setDuzeltmeler((d) => ({ ...d, [oi]: y.duzeltme! }));
-    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de");
+    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de", "normal", false, partnerAtamasi(cihazSesleri()));
   };
   const yapayZekasiz = () => { istekNo.current++; setBekliyor(false); setBekleme(null); setSecim(true); setHazir(true); haptic("selection"); };
   const soyle = async (de: string) => {
@@ -638,7 +639,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
       {cevrimdisi ? <IpucuKarti simge="wifiyok">İnternet yok: karşı taraf yalnız açılışı söyler, sen kalıpları sırayla kullanırsın. Rapor yerel olur.</IpucuKarti>
         : hazir && <HazirNot />}
     </Sahne>
-    <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de"); }} metin="Başla" />
+    <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de", "normal", false, partnerAtamasi(cihazSesleri())); }} metin="Başla" />
   </>;
   if (evre === "rapor" || kilit) {
     const kullanilmayan = (rapor?.kaliplar ?? kullanilan).find((k) => !k.kullandi)?.kalip;

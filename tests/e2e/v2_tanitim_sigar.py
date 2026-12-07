@@ -48,10 +48,24 @@ def ac(pg, base, lid):
     pg.wait_for_selector("[data-test=garden-intro], [data-test=garden-done], [data-test=garden-empty], [data-test=hizli-oneri]", timeout=15000)
     if not pg.locator("[data-test=garden-intro]").count():
         raise AssertionError(f"{lid}: tanıtım yerine başka ekran ({pg.inner_text('main')[:120]!r})")
-    # görsel çizilip kart oturana kadar (düzen kararı dahil)
-    pg.wait_for_function("""() => { const k = document.querySelector('[data-test=garden-intro] section.card'); if (!k) return false;
-      const f = k.querySelector('[data-test=foto] img'); return !!(f && f.complete); }""", timeout=8000)
-    pg.wait_for_timeout(300); pg.evaluate("window.scrollTo(0, 0)")
+    # görsel çizilip kart OTURANA kadar (düzen kararı dahil). Sabit bekleme yok: kart düzen kararını birkaç karede verir ve karar
+    # sonradan sıfırlanıp yeniden verilebilir (kök öğenin stili değişince); kare düzene geçerken görsel yeniden çizilir. Yük altında
+    # 300 ms bu ara hâllere denk geliyordu (taşan kart ya da 0 boylu görsel; denetimde iki kez). Oturdu sayılır: görsel çizili ve boyu
+    # var, kart tam düzende taşmıyor (taşıyorsa kare kararı bekleniyordur) ve ölçüm art arda 20 karede aynı.
+    try:
+        pg.wait_for_function("""(pay) => { const k = document.querySelector('[data-test=garden-intro] section.card'); if (!k) return false;
+          const f = k.querySelector('[data-test=foto] img'); if (!(f && f.complete && f.naturalWidth > 0)) { window.__oturN = 0; return false; }
+          const fb = Math.round(f.getBoundingClientRect().height); if (!fb) { window.__oturN = 0; return false; }
+          const d = [...document.querySelectorAll('[data-test=garden-intro] .actionbar button')].map((b) => b.getBoundingClientRect()).filter((r) => r.height > 0);
+          if (!d.length) { window.__oturN = 0; return false; }
+          const alt = Math.round(k.getBoundingClientRect().bottom + scrollY), ust = Math.round(Math.min(...d.map((r) => r.top)));
+          if (k.dataset.duzen === 'tam' && alt + pay > ust) { window.__oturN = 0; return false; }
+          const o = [alt, ust, k.dataset.duzen, fb].join('|');
+          if (window.__otur !== o) { window.__otur = o; window.__oturN = 0; return false; }
+          return ++window.__oturN >= 20; }""", arg=PAY, timeout=8000)
+    except Exception:
+        pass  # oturmadıysa ölçüm aşağıda gerçek durumu yazar (taşan ya da görselsiz kart testi düşürür)
+    pg.evaluate("window.scrollTo(0, 0)")
 
 
 def olc(pg):

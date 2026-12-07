@@ -1,12 +1,12 @@
 /**
  * K-23: önceki yazı üstte (Y-kuralları y4). Üç yazma adımlı sahte ünite: ilk adımda öğrenci kısa metin yazar; ikincisi "Metnini
  * düzelt" (alan öğrencinin metniyle dolu açılır); üçüncüsü soru soru yazma, metni üstte okunur. Cümleler bu proje için yazıldı,
- * hiçbir kitaptan alınmadı. Adres: `#/kitap/ornek/5/A`.
+ * hiçbir kitaptan alınmadı. Adres: `#/kitap/ornek/6/A`.
  */
 import type { Paket } from "../../core/kitapTur.ts";
 
 export const ORNEK_YAZI: Paket = {
-  surum: 1, seviye: "A2", unite: 5, baslik_de: "Mein Wochenende", hedefler_tr: ["Bugün hafta sonunu anlatmayı ve metnimizi düzeltmeyi öğreneceğiz."],
+  surum: 1, seviye: "A2", unite: 6, baslik_de: "Mein Wochenende", hedefler_tr: ["Bugün hafta sonunu anlatmayı ve metnimizi düzeltmeyi öğreneceğiz."],
   gunler: [{ gun: 1, rol: "A", adimlar: ["ek-05-A-1", "ek-05-A-2", "ek-05-A-3"] }],
   bolumler: [{
     harf: "A", baslik_de: "Mein Wochenende", kb_sayfa: [], ub_sayfa: [],

@@ -20,6 +20,7 @@ import { KitapHalkasi } from "../ui/kitap/sonlar.tsx";
 import { kapakKirp, kitapYuzdesi, yuzdeEki } from "../core/kitapYol.ts";
 import { hedefCumlesi } from "../core/kitapYonerge.ts";
 import { indirmeDinle, indirmeDurumlari, indirmeHali, kitapDizini, uniteDosyaDurumu, uniteIlerlemesi, uniteYuzdeleri, uniteyiIndir, type DizinSonuc, type IndirmeHali } from "../services/kitapYol.ts";
+import { isinmaDurumu } from "../services/tekrar.ts";
 import { anaEylem, bitenGunSesleri, bugunUnitesi, haftaSeridi, gunSatirlari, uzunGunMu, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
 import { kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
 import { gunKonumAnahtari } from "../core/kitapOyna.ts";
@@ -359,6 +360,17 @@ async function dersBul(dz: DizinSonuc, seviye: KitapSeviye, yuzdeler: Map<string
   const il = paket ? await uniteIlerlemesi(seviye, satir.unite) : null;
   return { satir, paket, il, yuzde: paket && il ? uniteYuzde(paket, il) : yuzdeler.get(uniteAnahtari(seviye, satir.unite)) ?? 0 };
 }
+/** K-6c2: dersin üstünde ısınma durağı ("Isınma: 12 soru"; atlanınca "bekleyen 18", ceza yok; bitince sessiz tik) */
+function IsinmaDuragi() {
+  const [d, setD] = useState<{ sayi: number; bekleyen: number; bitti: boolean } | null>(null);
+  useEffect(() => { let canli = true; void isinmaDurumu().then((x) => { if (canli) setD(x); }, () => { /* tekrar kaydı yok: durak görünmez */ }); return () => { canli = false; }; }, []);
+  if (!d || (!d.sayi && !d.bitti)) return null;
+  return <a class="kb-tekrar" href="#/isinma" data-test="isinma-duragi" data-sayi={d.sayi}>
+    <Simge ad={d.bitti ? "tik" : "filiz"} boy={22} />
+    <span><b>{d.bitti ? "Isınma bitti" : `Isınma: ${d.sayi} soru`}</b><span>{d.bitti ? "Yarın yeni sorular gelecek." : d.bekleyen > d.sayi ? `Bekleyen ${d.bekleyen}; önce bunlarla ısın.` : "Dersten önce beş dakika hatırla."}</span></span>
+    <Simge ad="ileri" boy={20} /></a>;
+}
+
 export function KitapBugun() {
   const [v, setV] = useState<{ dz: DizinSonuc; ana: BugunDers | null; ikinci: BugunDers | null } | null>(null);
   const [gunSeri, setGunSeri] = useState(0);
@@ -382,7 +394,7 @@ export function KitapBugun() {
       </header>
       {!v ? <section class="kb-kart iskelet" data-test="bugun-yukleniyor" aria-busy="true"><span class="skeleton ky-isk-satir" /><span class="skeleton ky-isk-baslik" /><span class="skeleton ky-isk-satir" /></section>
         : !v.dz.raf && !v.dz.dizin ? <section class="kb-bos" data-test="bugun-raf-yok"><BosDurumKarti baslik="Kitap rafı bağlı değil" aciklama="Dersler gizli raftan gelir. Rafı bir kez bağla, sonra burada bugünün dersi görünür." brezi={kutlamaAcik()}><a class="btn primary" href="#/ben/ayarlar/raf">Rafı bağla</a></BosDurumKarti></section>
-        : v.ana ? <BugunKarti d={v.ana} ana />
+        : v.ana ? <><IsinmaDuragi /><BugunKarti d={v.ana} ana /></>
         : <section class="kb-bos" data-test="bugun-bos"><BosDurumKarti baslik={v.dz.dizin ? "Hazır ders kalmadı" : "Ders listesi gelmedi"} aciklama={v.dz.dizin ? "Hazır olan bütün A1 derslerini bitirdin. Yenisi hazırlanınca burada görünür." : "İnternete bağlanınca bugünün dersi burada görünür."} brezi={kutlamaAcik()} /></section>}
       {v?.ikinci && <BugunKarti d={v.ikinci} ana={false} />}
       {xp && <HaftaSeridi xp={xp} />}

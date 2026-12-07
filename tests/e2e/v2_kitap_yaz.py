@@ -7,7 +7,7 @@ K-13 Ek md. 1 (hedef 17): soru soru yazma. Tasarım kataloğunun kitap bölümü
   4. cevap gönderilince ikinci soru gelir, önceki cevap soluk balonda, alan boşalır; son soruda düğme "Gönder",
   5. son cevapla adım kilitlenir: "Senin metnin" üç cevabı satır satır taşır, çevrimdışı notu var,
   6. ana eylem ve soru balonu 375×667, 393×852, 430×932'de görünür; açık ve koyu temada konsol hatası 0; görüntüler `--out` klasörüne.
-K-23 (Y-kuralları y4, önceki yazı üstte): oynatıcıda sahte ünite 5 (`#/kitap/ornek/5/A`; üç yazma adımı, ikisi `yaz.onceki` ile ilkine dayanır):
+K-23 (Y-kuralları y4, önceki yazı üstte): oynatıcıda sahte ünite 6 (`#/kitap/ornek/6/A`; üç yazma adımı, ikisi `yaz.onceki` ile ilkine dayanır):
   7. öğrenci yazdıysa: düzeltme adımında kart "Senin metnin" ve öğrencinin metni, alan o metinle dolu; soru soru adımında kart yine
      öğrencinin metni, alan boş, soru şeridi yerinde,
   8. öğrenci yazmadıysa (ikinci ekrandan başlanır, kayıt yok; kayıt alınamayan cihaz): kart o adımın modeli, "Örnek" etiketli; alan boş,
@@ -117,7 +117,7 @@ with sync_playwright() as p:
         b, ctx = launch(p, color_scheme=sema, viewport={"width": 430, "height": 932})
         pg = new_page(ctx); login_onboard(pg, PORT)
         pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
-        pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/5/A"); pg.wait_for_selector("[data-test=yaz-alan]")
+        pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/6/A"); pg.wait_for_selector("[data-test=yaz-alan]")
         check(pg.locator("[data-test=onceki-yazi]").count() == 0, f"{ad}: alanı olmayan ilk yazma adımında kart yok (bugünkü düzen)")
         pg.fill("[data-test=yaz-alan]", KENDI); pg.tap(".kt-govde [data-test=kontrol]")
         pg.wait_for_selector("[data-test=devam]"); pg.tap("[data-test=devam]")
@@ -142,7 +142,7 @@ with sync_playwright() as p:
         pg = new_page(ctx); login_onboard(pg, PORT)
         pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         pg.evaluate("() => sessionStorage.setItem('e2e-kitap-ekran', '1')")
-        pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/5/A")
+        pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/6/A")
         pg.wait_for_selector("[data-test=onceki-yazi]")
         pg.wait_for_timeout(400)
         o, m = kart(pg)
