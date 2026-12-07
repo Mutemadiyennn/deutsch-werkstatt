@@ -1,0 +1,128 @@
+/* K-19b "Rol al" provası (hedef 18). Yalnız yerleşim; renkler belirteçlerle (açık ve koyu tema kitten gelir). Önek: pv- */
+.pv { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s3, 12px);
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px calc(env(safe-area-inset-bottom, 0px) + 20px); background: var(--papier); color: var(--ink); font-family: var(--font-body); }
+.pv-bekle { background: var(--papier); }
+.pv-ust { display: flex; align-items: center; gap: 12px; }
+.pv-rauten { flex: 1; display: flex; justify-content: center; align-items: center; gap: 14px; }
+.pv-rauten i { width: 18px; height: 18px; border-radius: 4px; transform: rotate(45deg); background: var(--soft); transition: background .25s, box-shadow .25s; }
+.pv-rauten i.dolu { background: var(--altin); }
+.pv-rauten i.simdi { background: var(--himmel); box-shadow: 0 0 0 5px color-mix(in srgb, var(--himmel) 25%, transparent); }
+.pv-tur-cip { padding: 0 12px; height: 36px; border-radius: var(--r-tam); background: var(--card); color: var(--muted); font-weight: 900; font-size: 14px; display: flex; align-items: center; white-space: nowrap; }
+
+.pv-sahne { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 24px; background: var(--ok-soft); }
+.pv-sahne-yuzler { display: flex; }
+.pv-sahne-yuzler > :last-child { margin-left: -12px; border-radius: var(--r-tam); box-shadow: 0 0 0 3px var(--ok-soft); }
+.pv-sahne-yazi { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pv-sahne-yazi b { font-size: 17px; font-weight: 900; color: var(--ok-ink); }
+.pv-sahne-yazi span { font-size: 13px; font-weight: 800; color: var(--ok-ink); opacity: .8; }
+.pv-dinle { width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: var(--r-tam); background: var(--himmel); color: var(--kit-beyaz); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 var(--himmel-ink); }
+.pv-yonerge { margin: 0; font-size: 17px; font-weight: 800; color: var(--muted); }
+
+.pv-govde { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.pv-konusma { display: flex; flex-direction: column; gap: 12px; }
+.pv-balon-sar.kucuk { opacity: .7; }
+.pv-balon-sar.siradaki { opacity: .45; }
+.pv-ben { display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; }
+.pv-ben-balon { max-width: 86%; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 22px 22px 6px 22px; background: var(--himmel-2);
+  border: 2px solid var(--himmel); box-shadow: 0 0 0 5px color-mix(in srgb, var(--himmel) 14%, transparent); transition: border-color .2s, background .2s; }
+.pv-ben.tanindi .pv-ben-balon { border-color: var(--ok); background: var(--ok-soft); }
+.pv-ben.tutmadi .pv-ben-balon { border-color: var(--kehribar); }
+.pv-de { margin: 0; font-family: var(--font-display); font-size: 26px; line-height: 34px; font-weight: 900; overflow-wrap: anywhere; }
+.pv-cizgi { display: inline-block; height: 8px; border-radius: 4px; background: var(--himmel); opacity: .45; margin: 0 3px; vertical-align: 2px; }
+.pv-ipucu { display: block; margin: 0; line-height: 20px; font-size: 15px; font-weight: 800; color: var(--himmel-ink); }
+.pv-ipucu-buyuk { margin: 0; font-size: 22px; line-height: 29px; font-weight: 900; color: var(--ink); }
+.pv-parca { margin: 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+.pv-bos { flex: 1; }
+.pv-durum { margin: 0; font-size: 19px; line-height: 26px; font-weight: 800; }
+.pv-dinle-govde { justify-content: flex-start; gap: 24px; }
+
+.pv-sayac { align-self: center; margin: 0; padding: 0 12px; height: 36px; border-radius: var(--r-tam); background: var(--kehribar-soft); color: var(--kehribar-ink); font-weight: 900; font-size: 14px; display: flex; align-items: center; white-space: nowrap; }
+.pv-sayac.buyuk { height: 44px; font-size: 17px; padding: 0 18px; }
+.pv-alt { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
+.pv-mik-sira { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.pv-mik { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.pv-yan { width: 76px; height: 64px; flex-shrink: 0; border: 0; border-radius: 20px; background: var(--card); color: var(--muted); font: 900 13px var(--font-body);
+  box-shadow: 0 4px 0 var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.pv-yan[aria-pressed="true"] { background: var(--himmel-2); color: var(--himmel-ink); }
+.pv-yan.bos { visibility: hidden; }
+.pv-tik { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ok); animation: pv-tik .35s ease-out; }
+.pv-tik span { display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 18px; color: var(--kehribar-yazi); }
+@keyframes pv-tik { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.pv-tutmadi { margin: 0; font-size: 15px; font-weight: 800; color: var(--kehribar-ink); text-align: center; }
+.pv-kendin { display: flex; flex-direction: column; gap: 8px; align-items: stretch; text-align: center; }
+.pv-kendin p { margin: 0; font-size: 15px; font-weight: 800; }
+.pv-duyulan { color: var(--muted); font-style: italic; }
+.pv-kendin-dugmeler { display: flex; flex-direction: column; gap: 8px; }
+
+.pv-tur-sonu { align-items: center; justify-content: center; text-align: center; gap: 16px; }
+.pv-tur-sonu .pv-alt { width: 100%; }
+.pv-tur-baslik { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 900; }
+
+.pv-kart-ekran { justify-content: space-between; }
+.pv-kart { margin-top: 15vh; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 20px; border-radius: 28px; background: var(--card); border: 1px solid var(--line); text-align: center; }
+.pv-kart-ust { margin: 0; font-weight: 900; font-size: 14px; color: var(--kehribar-ink); background: var(--kehribar-soft); padding: 6px 12px; border-radius: var(--r-tam); }
+.pv-yuzler { display: flex; gap: 8px; }
+.pv-kart-durum { margin: 0; font-size: 20px; line-height: 27px; font-weight: 900; }
+.pv-kart-not { margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .pv-tik { animation: none; } .pv-rauten i { transition: none; } }
+
+/* ünite sonu sahnesi (hedef 19): görev Türkçe, Almanca metin yok; kahraman kayıt halkası; "Duyduklarım" */
+.pv-sh-gorev { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.pv-sh-ust.pv-sh-simdi { display: flex; align-items: center; gap: 10px; font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.pv-sh-simdi .kit-raute { background: var(--himmel); }
+.pv-sh-ust { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.pv-sh-baslik { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 34px; font-weight: 900; }
+.pv-sh-maddeler { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.pv-sh-maddeler li { padding: 6px 12px; border-radius: var(--r-tam); background: var(--himmel-2); color: var(--himmel-ink); font-weight: 800; font-size: 15px; }
+.pv-katman { position: fixed; inset: 0; z-index: 70; overflow: hidden auto; min-height: 0; }
+.pv-sh-govde { align-items: stretch; justify-content: space-around; gap: 14px; }
+.pv-sh-govde .pv-mik { flex: none; }
+.pv-sh-halka { align-self: center; position: relative; width: 168px; height: 168px; flex: none; }
+.pv-sh-halka svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.pv-sh-iz { fill: none; stroke: var(--soft); stroke-width: 10; }
+.pv-sh-dolu { fill: none; stroke: var(--himmel); stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray .25s linear; }
+.pv-sh-halka:not(.kayitta) .pv-sh-dolu { opacity: 0; }
+.pv-sh-halka.kayitta .pv-sh-dolu { stroke: var(--bad, #E5484D); }
+.pv-sh-sure { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pv-sh-sure b { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.pv-sh-sure span { font-size: 14px; font-weight: 800; color: var(--muted); }
+.pv-sh-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--bad, #E5484D); }
+.pv-sh-duyduk { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.pv-sh-duyduk ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.pv-sh-duyduk li { min-height: 44px; min-width: 96px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 14px; border: 2px dashed var(--line); }
+.pv-sh-duyduk li.tamam { border: 2px solid var(--ok); background: var(--ok-soft); color: var(--ok-ink); animation: pv-tik .35s ease-out; }
+.pv-sh-duyduk li.tamam span { font-family: var(--font-display); font-size: 19px; font-weight: 900; }
+.pv-sh-bos { flex: 1; }
+.pv-sh-alt { flex-direction: row; }
+.pv-sh-alt > * { flex: 1; }
+
+/* sonuç ve Sesim (hedef 20) */
+.pv-ss-bas { display: flex; align-items: center; gap: 14px; }
+.pv-ss-baslik { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; line-height: 26px; font-weight: 900; }
+.pv-ss-yildiz { display: flex; align-items: center; gap: 12px; padding-left: 4px; }
+.pv-ss-yildiz span { font-size: 14px; font-weight: 900; color: var(--kehribar-ink); }
+.pv-ss-yildiz .kit-raute { width: 18px; height: 18px; }
+.pv-ss-yildiz .kit-raute.bos { background: var(--soft); }
+.pv-ss-sesin, .pv-ss-ornek { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); }
+.pv-ss-kayit { min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--soft); color: var(--ink); font: 800 15px var(--font-body); text-align: left; }
+.pv-ss-kayit.caliyor { background: var(--himmel-2); color: var(--himmel-ink); }
+.pv-ss-kayit-ad { flex-shrink: 0; }
+.pv-ss-dalga { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 3px; overflow: hidden; }
+.pv-ss-dalga i { flex: 1; max-width: 5px; border-radius: 3px; background: currentColor; opacity: .5; }
+.pv-ss-kayit b { font-variant-numeric: tabular-nums; }
+.pv-ss-cumle { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink); text-align: left; }
+.pv-ss-cumle span { font-family: var(--font-display); font-size: 22px; line-height: 28px; font-weight: 900; overflow-wrap: anywhere; }
+.pv-ss-sayilar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pv-ss-not { margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); }
+
+/* Ben'de "Sesim" */
+.pv-sm { display: flex; flex-direction: column; gap: 10px; }
+.pv-sm-satir { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.pv-sm-ic { background: var(--himmel); color: var(--kit-beyaz); }
+.pv-sm-ic-bolum { display: flex; flex-direction: column; gap: 12px; }
+.pv-sm-sayilar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pv-sm-sayilar p { margin: 0; padding: 10px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 800; color: var(--muted); display: flex; flex-direction: column; }
+.pv-sm-sayilar b { font-size: 18px; color: var(--ink); }
+.pv-sm-hedef { display: flex; flex-direction: column; gap: 6px; }
+.pv-sm-baslik { margin: 0; font-size: 15px; font-weight: 900; }
+@media (prefers-reduced-motion: reduce) { .pv-sh-duyduk li.tamam { animation: none; } }
