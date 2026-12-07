@@ -139,3 +139,39 @@ export function PartnerRaporu({ enIyi, iyi, duzeltmeler, dene, yerel, children }
       {dene.de && <AlmancaMetin metin={dene.de} baglam="liste" />}<p class="kit-partner-tr">{dene.tr}</p></section>
   </div>;
 }
+
+/* ---------- K-6b3: düzeltme üslubu ve sağlamlık ---------- */
+export type DuzeltmeNotu = { tur: "dogal" | "anlasilmadi" | "turkce"; de: string; ikinci_de?: string };
+/** Balonun altında tek satır: partner rolünü bozmaz, öğretir. "anlaşılmadı"da iki seçenek: dokununca o cümle öğrencinin sözü olur. */
+export function DuzeltmeSatiri({ d, dinle, onSec }: { d: DuzeltmeNotu; dinle: (de: string) => void; onSec?: (de: string) => void }) {
+  if (d.tur === "anlasilmadi" && d.ikinci_de) return <div class="kit-partner-duzeltme" data-test="partner-duzeltme" data-tur={d.tur} role="status">
+    <p class="kit-partner-duzeltme-etiket">Bunu mu demek istedin?</p>
+    <div class="kit-partner-duzeltme-secenek">{[d.de, d.ikinci_de].map((x) =>
+      <button type="button" key={x} lang="de" data-test="duzeltme-secenek" disabled={!onSec} onClick={() => onSec?.(x)}>{x}</button>)}</div>
+  </div>;
+  // tek satır: etiket ve Almanca aynı akışta, dinle düğmesi sağda
+  return <div class="kit-partner-duzeltme kit-partner-duzeltme-tek" data-test="partner-duzeltme" data-tur={d.tur} role="status">
+    <p class="kit-partner-duzeltme-satir"><span class="kit-partner-duzeltme-etiket">{d.tur === "turkce" ? "Almancası şöyle, şimdi sen söyle:" : "Şöyle dersen daha doğal:"}</span>{" "}
+      <span lang="de" class="kit-partner-duzeltme-de" data-test="duzeltme-de">{d.de}</span></p>
+    <button type="button" class="kit-partner-duzeltme-dinle" data-test="duzeltme-dinle" aria-label="Doğru hâlini dinle" onClick={() => dinle(d.de)}><Simge ad="hoparlor" boy={20} /></button>
+  </div>;
+}
+
+export type BeklemeHal = "uzun" | "zaman" | "bozuk" | "sunucu";
+const BEKLEME_METNI: Record<BeklemeHal, string> = {
+  uzun: "Biraz uzun sürüyor.",
+  zaman: "Cevap zamanında gelmedi.",
+  bozuk: "Gelen cevap okunamadı.",
+  sunucu: "Şu an bağlantıda bir sorun var."
+};
+/** 12 sn kuralı (D-RP1) ve hata yolları: istek kesilmez; öğrenci bekler, yeniden dener ya da yapay zekâsız (hazır konuşmayla) sürdürür */
+export function PartnerBekleme({ hal, onBekle, onTekrar, onYapayZekasiz }: { hal: BeklemeHal; onBekle?: () => void; onTekrar: () => void; onYapayZekasiz: () => void }) {
+  return <div class="kit-partner-bekleme" aria-live="polite" data-test={hal === "uzun" ? "partner-uzun" : "partner-hata"} data-hal={hal} role="status">
+    <p class="kit-partner-bekleme-yazi">{BEKLEME_METNI[hal]}</p>
+    <div class="kit-partner-bekleme-dugmeler">
+      {hal === "uzun" && onBekle && <button type="button" class="kit kit-ikincil kucuk" data-test="partner-bekle" onClick={onBekle}><span>Bekle</span></button>}
+      <button type="button" class="kit kit-ikincil kucuk" data-test="partner-tekrar" onClick={onTekrar}><Simge ad="yenile" boy={16} /><span>Tekrar dene</span></button>
+      <button type="button" class="kit kit-ikincil kucuk" data-test="partner-yzsiz" onClick={onYapayZekasiz}><span>Yapay zekâsız devam</span></button>
+    </div>
+  </div>;
+}

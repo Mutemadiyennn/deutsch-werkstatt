@@ -15,6 +15,8 @@ export function PayHalka({ yuzde, boy = 30 }: { yuzde: number; boy?: number }) {
 }
 /** Hazır konuşmanın ekranın üstündeki tek satırı */
 export const HAZIR_NOT = "Bugünkü pay doldu; hazır konuşmayla devam ediyoruz.";
-export function HazirNot() {
-  return <p class="kit-pay-not" data-test="hazir-not" role="status">{HAZIR_NOT}</p>;
+/** K-6b3: öğrenci yavaş ya da hatalı yanıtta "Yapay zekâsız devam"ı seçti (pay dolmadı) */
+export const SECIM_NOT = "Yapay zekâsız devam ediyoruz; kalıpları sırayla söyle.";
+export function HazirNot({ secim = false }: { secim?: boolean } = {}) {
+  return <p class="kit-pay-not" data-test="hazir-not" data-neden={secim ? "secim" : "pay"} role="status">{secim ? SECIM_NOT : HAZIR_NOT}</p>;
 }
