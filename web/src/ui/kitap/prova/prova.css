@@ -64,6 +64,10 @@
 .pv-yuzler { display: flex; gap: 8px; }
 .pv-kart-durum { margin: 0; font-size: 20px; line-height: 27px; font-weight: 900; }
 .pv-kart-not { margin: 0; font-size: 15px; font-weight: 700; color: var(--muted); }
+/* K-19c: ünite sonu kartı boşluğu doldurur (ortada 120 px'i aşan boş bant yok): kart büyür, karakter büyük */
+.pv-kart.pv-kart-sahne { flex: 1; margin: 8px 0 16px; justify-content: space-evenly; gap: 12px; }
+.pv-kart-sahne .pv-kart-durum { font-size: 22px; line-height: 29px; }
+.pv-kart-sahne .pv-kart-not { font-size: 16px; line-height: 23px; }
 @media (prefers-reduced-motion: reduce) { .pv-tik { animation: none; } .pv-rauten i { transition: none; } }
 
 /* ünite sonu sahnesi (hedef 19): görev Türkçe, Almanca metin yok; kahraman kayıt halkası; "Duyduklarım" */
