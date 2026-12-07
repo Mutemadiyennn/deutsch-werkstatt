@@ -10,6 +10,7 @@ import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
 import { OgretmeneSor } from "./OgretmeneSor.tsx";
+import { Anahtar, AyarGrubu, AyarSatiri, Bolumlu, PayCubugu } from "./ayar.tsx";
 import type { SorSonuc } from "../yz.ts";
 import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
@@ -148,6 +149,19 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         yardim={<IkincilDugme metin="Öğretmene sor" simge="soru" onClick={bos} />} /></Ornek>
       {SOR_ORNEKLERI.map(([id, ad, b, cevrimici]) => <Ornek key={id} id={id} ad={ad} genis>
         <OgretmeneSor yerinde sor={() => new Promise(() => {})} onKapat={bos} dinle={bos} baslangic={b} cevrimici={cevrimici} /></Ornek>)}
+    </Bolum>
+    <Bolum id="kit-ayar" baslik="Ayarlar parçaları (K-14c)">
+      <Ornek id="kit-ayar-grup" ad="Öbek: bölümlü seçim, anahtar, değerli satır, pay çubuğu" genis><AyarGrubu baslik="Çalışma">
+        <AyarSatiri ad="Günlük hedef" ust={<Bolumlu etiket="Günlük hedef" secenekler={[{ deger: 30, ad: "30" }, { deger: 60, ad: "60" }, { deger: 90, ad: "90" }, { deger: 120, ad: "120" }]} secili={60} genis onSec={bos} />} />
+        <AyarSatiri ad="Hatırlatma" alt="Her gün 19:00" sag={<Anahtar acik etiket="Hatırlatma açık" onDegis={bos} />} />
+        <AyarSatiri ad="Partnerin sesi" deger="Kadın sesi" onClick={bos} />
+        <AyarSatiri ad="Bugünkü yapay zekâ payı" deger="%62 kaldı" ust={<PayCubugu yuzde={62} etiket="Payın yüzde 62'si duruyor" />} />
+      </AyarGrubu></Ornek>
+      <Ornek id="kit-ayar-uyari" ad="Satır: uyarı tonu, kapalı anahtar, az kalan pay" genis><AyarGrubu baslik="Görünüm ve veri">
+        <AyarSatiri ad="İlerleme yedeği" alt="Son yedek 8 gün önce" altTon="uyari" />
+        <AyarSatiri ad="Hatırlatma" alt="Kapalı" sag={<Anahtar acik={false} etiket="Hatırlatma kapalı" onDegis={bos} />} />
+        <AyarSatiri ad="Bugünkü yapay zekâ payı" deger="%12 kaldı" ust={<PayCubugu yuzde={12} az etiket="Payın yüzde 12'si duruyor" />} />
+      </AyarGrubu></Ornek>
     </Bolum>
   </>;
 }

@@ -54,6 +54,7 @@ import { hakkimdaYukle } from "./services/hakkimda.ts";
 import { serbestKonusAcik } from "./services/konusma.ts";
 import { Garden } from "./screens/Garden.tsx";
 import { ProfileView } from "./screens/Profile.tsx";
+import { AyarlarEkrani } from "./screens/Ayarlar.tsx";
 import { hatirlatmaKur, hatirlatmaVar } from "./services/hatirlatma.ts";
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) || "";
@@ -294,7 +295,8 @@ export function App() {
     case "benKurs": screen = <KursumEkrani />; break;
     // PM-135 ek 14: serbest konuşma bayrağıyla birlikte açılır (inceleme #286 P1-7)
     case "benHakkimda": screen = serbestKonusAcik() ? <HakkimdaEkrani /> : <BenEkrani />; break;
-    case "profile": screen = <ProfileView />; break;
+    // K-14c: kitap yolunda hedef 14 Ayarlar; raf ve "diğer" eski ekranın yalın hâli; bayrak kapalıyken eski ekran aynen
+    case "profile": screen = !kitapYoluAcik() ? <ProfileView /> : route.bolum ? <ProfileView yalin /> : <AyarlarEkrani />; break;
     case "assess": screen = <AssessRun />; break;
     case "assessResult": screen = <AssessResult id={route.id} />; break;
     case "call": screen = <Call id={route.id} />; break;

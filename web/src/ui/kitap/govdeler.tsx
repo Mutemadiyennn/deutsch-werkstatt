@@ -16,7 +16,8 @@ import { norm } from "../../core/grading.ts";
 import { MicButton } from "../kit.tsx";
 import { AltCekmece, IpucuKarti, Simge } from "../tasarim/index.ts";
 import { haptic } from "../../services/haptics.ts";
-import { speak, sttAvailable } from "../../services/speech.ts";
+import { cihazSesleri, speak, sttAvailable } from "../../services/speech.ts";
+import { partnerAtamasi } from "../../services/ayarlar.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
@@ -562,7 +563,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
     setBekliyor(false);
     if (y.durum === "cevrimdisi") { setCevrimdisi(true); return; }
     if (y.durum === "hazir") { setHazir(true); return; }
-    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de");
+    setGecmis([...yeni, { r: "partner", de: y.reply_de }]); void speak(y.reply_de, "de", "normal", false, partnerAtamasi(cihazSesleri()));
   };
   const bitir = async () => { setEvre("rapor"); setRapor(await partnerRaporu(api, g, gecmis, kisi, hazir)); };
   // yeni söz gelince sohbetin sonu görünür kalır
@@ -580,7 +581,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
       {cevrimdisi ? <IpucuKarti simge="wifiyok">İnternet yok: karşı taraf yalnız açılışı söyler, sen kalıpları sırayla kullanırsın. Rapor yerel olur.</IpucuKarti>
         : hazir && <HazirNot />}
     </Sahne>
-    <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de"); }} metin="Başla" />
+    <Kontrol hazir onClick={() => { setEvre("sohbet"); if (!cevrimdisi) void speak(g.acilis_de, "de", "normal", false, partnerAtamasi(cihazSesleri())); }} metin="Başla" />
   </>;
   if (evre === "rapor" || kilit) return <>
     <Sahne test="partner-rapor" kendi>
