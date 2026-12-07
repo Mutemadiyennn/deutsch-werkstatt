@@ -13,6 +13,7 @@ import { speak } from "../../../services/speech.ts";
 import { hareketAzalt } from "../../../services/efekt.ts";
 import { Brezi } from "../../tasarim/index.ts";
 import { AnaEylem, Secenek, Secenekler } from "../kit/parcalar.tsx";
+import { OyunKutlama } from "../kit/oyun.tsx";
 import { Alt, Sahne } from "../govdeler.tsx";
 
 type G = Extract<Govde, { tur: "esle" }>;
@@ -88,8 +89,10 @@ export function ZarOyun({ g, tohum, kilit, hukum, onCevap }: { g: G; tohum: stri
             <span class="kit-oyun-zar" aria-label={`${zar} attın`} data-test="oyun-zar-sayi">{zar}</span>
             <p class="kt-de kit-oyun-gorev" lang="de" data-test="oyun-gorev">{gv && g.sol[gv.sol]}</p>
           </> : evre === "bitti" || kilit ? <>
-            <p class="kt-de kit-oyun-gorev" data-test="oyun-bitti">{puan.sen > puan.brezi ? "Kazandın!" : puan.sen === puan.brezi ? "Berabere!" : "Brezi kazandı."}</p>
-            <p class="kit-oyun-sayac">{puan.sen} – {puan.brezi}</p>
+            {/* K-8c1: zar sonu kutlama anı; Brezi sonuca tepki verir (kazandıysan sevinir, kaybettiysen bir dahaki tura çağırır) */}
+            <OyunKutlama baslik={puan.sen > puan.brezi ? "Kazandın!" : puan.sen === puan.brezi ? "Berabere!" : "Brezi kazandı."} skor={`${puan.sen} – ${puan.brezi}`} sevindi={puan.sen >= puan.brezi}>
+              <Brezi poz={breziPoz} boy={112} />
+            </OyunKutlama>
           </> : <>
             <button type="button" class={`kit-oyun-zar${evre === "donuyor" ? " donuyor" : ""}`} data-test="oyun-zar-at" aria-label="Zar at" onClick={zarAt}>{zar ?? "?"}</button>
             <p class="kit-oyun-sayac">{kalan.length} görev kaldı</p>
