@@ -17,7 +17,7 @@ export type Route =
   | { name: "scenario"; id: string }
   | { name: "section"; id: string; section: string }
   | { name: "ben" }
-  | { name: "profile"; bolum?: "raf" }
+  | { name: "profile"; bolum?: "raf" | "diger" }
   | { name: "benDuzen" }
   | { name: "benHakkimda" }
   | { name: "benKurs" }
@@ -56,7 +56,7 @@ export function parseHash(h: string): Route {
     // Hedef 3 sekmeleri (PM-084 md. 3): Bugün · Yol · Köy · Ben. Eski adresler (learn, progress, profile) yeni yerlerini açar;
     // adres çubuğunu `yeniAdres` düzeltir.
     case "koy": return mekanMi(p[1]) ? { name: "mekan", id: p[1] } : { name: "koy" };
-    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : p[1] === "kurs" ? { name: "benKurs" } : { name: "ben" };
+    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : p[2] === "diger" ? { name: "profile", bolum: "diger" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : p[1] === "kurs" ? { name: "benKurs" } : { name: "ben" };
     case "learn": return p[1] ? { name: "domain", id: p[1] } : { name: "koy" };
     case "scenario": return p[2] ? { name: "section", id: p[1]!, section: p[2] } : { name: "scenario", id: p[1] || "" };
     case "progress": return { name: "ben" };
@@ -95,9 +95,12 @@ export function parseHash(h: string): Route {
 /** Eski sekme adresleri yeni yerlerine yönlenir (PM-084 md. 3.2); yönlenecek bir şey yoksa null. Kayıtlı bağlantı ve
  *  geri düğmesi kırılmaz: ekran aynı kalır, yalnız adres yenisiyle değişir. */
 const ESKI_ADRES = new Map([["learn", "#/koy"], ["progress", "#/ben"], ["profile", "#/ben/ayarlar"]]);
-export function yeniAdres(h: string): string | null {
+/** `kitapYolu` (K-14c): kitap yolunda `#/ben/ayarlar` hedef 14 Ayarlar'dır; eski "Profil ve ayarlar" adresi (`#/profile`) eski
+ *  ekranın yalın hâline ("Hesap ve diğer ayarlar": raf, hesap, sürüm) iner, kayıtlı bağlantı aradığını orada bulur. */
+export function yeniAdres(h: string, kitapYolu = false): string | null {
   const p = h.replace(/^#\/?/, "").split("/");
-  return p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  const y = p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  return kitapYolu && p[0] === "profile" && y ? "#/ben/ayarlar/diger" : y;
 }
 export const go = (path: string) => { location.hash = "#/" + path.replace(/^#?\/?/, ""); };
 
