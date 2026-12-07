@@ -5,6 +5,9 @@ K-6c2 Kelime Bahçesi ve günlük ısınma uçtan uca (sahte raf, sahte tekrar d
   - Hatalarım: yalnız hatalarla tur; tekrar dosyası yok: ısınma hata ve üç cümleyle; çevrimdışı (raf kapalı) aynı
   - Bugün: dersin üstünde ısınma durağı ("Isınma: N soru"), bitince "Isınma bitti"
   - yedek ve geri yükleme birim testinde (`services/tekrar.test.ts`)
+  - K-6c3 ünite sonu karışık tekrar: gün sonu puanı ilk karede gerçek değer ("0 puan" yok); ünite bitince kutlamadan önce
+    önceki üniteden karışık sorular (kitabın biçiminden altı tür), sonuç kutlamanın üçüncü sayısı; atlayınca kutlama eskisi gibi;
+    ilk ünitede ekran yok
   - konsol hatası 0; --tabaka DIR: Bahçe, dört görev türü, sonuç, gün sonu, açık ve koyu, 430×932
   python3 tests/e2e/v2_isinma.py [--tabaka docs/v2/qa/kitap/tabaka] [--browser webkit] [--device "iPhone 15"]
 """
@@ -156,11 +159,89 @@ def akis(p, tema="light"):
     check(not konsol, f"konsol hatası 0 ({konsol[:3]})")
     b.close()
 
+# ── K-6c3: ünite sonu karışık tekrar (A2 ünite 2'nin sonunda ünite 1'den maddeler; sahte paketin adımları) ─────────────
+DOSYA2 = {"surum": 1, "seviye": "A2", "unite": 2, "kelimeler": [], "kalip": [], "karisik": [
+    {"adim": "kb-01-A-1b", "no": "1", "tur": "sec", "unite": 1}, {"adim": "kb-01-A-2", "no": None, "tur": "bosluk", "unite": 1},
+    {"adim": "kb-01-A-3", "no": None, "tur": "esle", "unite": 1}, {"adim": "ub-01-1.1", "no": None, "tur": "sirala", "unite": 1},
+    {"adim": "kb-01-B-1", "no": None, "tur": "metinde_isaretle", "unite": 1}, {"adim": "ek-01-B-01", "no": None, "tur": "dikte", "unite": 1}]}
+
+class KRaf(TRaf):
+    def __init__(self):
+        super().__init__()
+        for u in self.dz["uniteler"]:
+            if u["seviye"] == "A2" and u["unite"] == 2: u["tekrar"] = True; u["tekrar_ozet"] = {"kelime": 0, "kalip": 0}
+    def __call__(self, route):
+        yol = route.request.url[len(RAF) + 1:].split("?")[0]
+        if yol == "kitap/tekrar/a2-u02.json" and not self.kapali:
+            self.istek.append(yol)
+            return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/json"}, body=json.dumps(DOSYA2, ensure_ascii=False))
+        return super().__call__(route)
+
+OGE = {"bosluk": "ogeler", "sec": "ogeler", "dikte": "cumleler", "tekrarla": "satirlar"}
+def unite_sonuna(pg, unite):
+    """ünitenin bütün adımları bitmiş, son günü bitmiş: gün sonu açılır; 'Bitir' ünite sonuna götürür"""
+    pk = _g["PAKETLER"][f"a2/u{unite:02d}/paket.json"]
+    ids = {a["id"]: a for b in pk["bolumler"] for a in b["adimlar"]}
+    pg.evaluate(META_YAZ, [f"kitap:A2:u{unite:02d}", {"surum": 1, "adimlar": {i: {"tamam": True, "deneme": 1, "sure_sn": 30, "ilk": 1, "son": 1} for i in ids}}])
+    gun = max(g["gun"] for g in pk["gunler"]); adim = next(g for g in pk["gunler"] if g["gun"] == gun)["adimlar"]
+    ekran = sum(len(ids[x]["govde"][OGE[ids[x]["govde"]["tur"]]]) if ids[x]["govde"]["tur"] in OGE else 1 for x in adim)
+    pg.evaluate(META_YAZ, [f"kitap-oyna:A2:u{unite:02d}:gun{gun}", {"surum": 1, "ekran": ekran, "sonuc": {}, "puan": 40, "basamak": 1, "cumleler": [], "bitti": True}])
+    # açık kutlama katmanı ilk adres değişimini "geri" sayıp yola döner: önce yola, sonra güne, yeniden yükleyerek
+    pg.goto(BASE + "#/yol"); pg.wait_for_timeout(300)
+    pg.goto(BASE + f"#/kitap/A2/{unite}/gun/{gun}"); pg.reload(); pg.wait_for_selector("[data-test=bolum-ozet-kok]", timeout=20000)
+
+def karisik_akis(p, tema="light"):
+    raf = KRaf()
+    b, ctx, pg, konsol = baglam(p, raf, tema=tema)
+    ctx.add_init_script("try { sessionStorage.setItem('e2e-karisik', '1'); } catch (e) {}")
+    login_onboard(pg, PORT)
+    check(raf_bagla(pg, BASE, RAF) == "bagli", "karışık: sahte raf bağlandı")
+    unite_sonuna(pg, 2)
+    ilk = pg.inner_text("[data-test=puan]").strip()
+    check(ilk == "40", f"gün sonu: puan ilk karede gerçek değer, '0 puan' yok ({ilk!r})")
+    pg.click("[data-test=bolum-bitir]")
+    pg.wait_for_selector("[data-test=karisik-karti], [data-test=unite-sonu]", timeout=20000)
+    kart = pg.locator("[data-test=karisik-karti]").count() == 1
+    n = int(pg.get_attribute("[data-test=karisik-karti]", "data-sayi") or 0) if kart else 0
+    check(kart and n == 6 and "Eski konulardan 6 soru" in pg.inner_text("[data-test=karisik-karti]"), f"ünite sonu: kutlamadan önce karışık tekrar kartı ({n} soru)")
+    goruntu(pg, f"karisik-kart-{tema}")
+    pg.click("[data-test=karisik-basla]"); pg.wait_for_selector("[data-test=isinma-soru][data-kaynak=karisik]", timeout=10000)
+    turler, dogru = [], 0
+    for i in range(12):
+        if pg.locator("[data-test=unite-sonu]").count(): break
+        pg.wait_for_selector("[data-test=isinma-soru][data-kaynak=karisik]", timeout=8000)
+        if i == 0: goruntu(pg, f"karisik-soru-{tema}")
+        turler.append(cevap_ver(pg, yanlis=(i == 1)))
+        dogru += pg.get_attribute("[data-test=geri-bildirim]", "data-tur") == "dogru"
+        pg.click("[data-test=devam]")
+        # son sorudan sonra kayıt yazılır, sonra kutlama (önce kayıt, sonra ekran): eski soru o arada ekranda kalabilir
+        pg.wait_for_selector("[data-test=unite-sonu]" if i + 1 >= n else "[data-test=isinma-soru]", timeout=8000)
+    check(len(turler) == 6 and len(set(turler)) >= 3, f"karışık tekrar: altı soru, ısınma oynatıcısıyla ({turler})")
+    pg.wait_for_selector("[data-test=unite-karisik]", timeout=8000)
+    ks = pg.inner_text("[data-test=unite-karisik]")
+    check(f"{dogru}/6" in ks and "eski konulardan" in ks, f"kutlamanın üçüncü sayısı: {ks!r} (doğru {dogru})")
+    goruntu(pg, f"karisik-kutlama-{tema}")
+    kayit = pg.evaluate(META_OKU, "tekrar:karisik:a2:u02")
+    # atlama: kayıt silinip ünite sonu yeniden açılınca kart gelir; "Şimdi atla" → kutlama eskisi gibi (üçüncü sayı "cümle kurdun")
+    pg.evaluate(META_YAZ, ["tekrar:karisik:a2:u02", None])
+    unite_sonuna(pg, 2); pg.click("[data-test=bolum-bitir]"); pg.wait_for_selector("[data-test=karisik-karti]", timeout=20000)
+    pg.click("[data-test=karisik-atla]"); pg.wait_for_selector("[data-test=unite-sonu]", timeout=8000)
+    check(pg.locator("[data-test=unite-karisik]").count() == 0 and "cümle kurdun" in pg.inner_text("[data-test=unite-sayilar]")
+          and (pg.evaluate(META_OKU, "tekrar:karisik:a2:u02") or {}).get("atlandi") is True and kayit and kayit.get("toplam") == 6,
+          "atlama: kutlama eskisi gibi, kayıt 'atlandı'; önceki sonuç kaydı 6 soruluk")
+    # ilk ünite: ekran yok
+    unite_sonuna(pg, 1); pg.click("[data-test=bolum-bitir]"); pg.wait_for_selector("[data-test=karisik-karti], [data-test=unite-sonu]", timeout=20000)
+    check(pg.locator("[data-test=karisik-karti]").count() == 0, "ilk ünitede karışık tekrar ekranı yok")
+    check(not konsol, f"karışık: konsol hatası 0 ({konsol[:3]})")
+    b.close()
+
 def main():
     serve(PORT)
     with sync_playwright() as p:
         akis(p, "light")
         if TABAKA: akis(p, "dark")
+        karisik_akis(p, "light")
+        if TABAKA: karisik_akis(p, "dark")
 
 main()
 finish()

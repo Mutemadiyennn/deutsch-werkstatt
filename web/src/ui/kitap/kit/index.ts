@@ -12,3 +12,4 @@ export { PayHalka, HazirNot, HAZIR_NOT } from "./PayHalka.tsx";
 export { OgretmeneSor, sorHali, UZUN_SURUYOR_MS, type SorHal } from "./OgretmeneSor.tsx";
 export { TaniMikrofonu, MIK_IZIN_ANAHTAR } from "./TaniMikrofonu.tsx";
 export { OyunSeridi, SureHalkasi } from "./oyun.tsx";
+export { TekrarSayilari, TekrarSayi, TekrarMerdiven, type TekrarRenk } from "./tekrar.tsx";
