@@ -2,7 +2,8 @@
  * K-19b ses günlüğü (özgüven): ünite sonu kayıtları yalnız cihazda, ayrı bir IndexedDB veritabanında (`dw-sesim`) durur; ilerleme
  * yedeğine girmez (yedek ana veritabanını okur), "kayıtlarımı indir" ayrıdır. Hedef başına ilk ve son kayıt korunur; toplam 150 MB'ı
  * aşınca en eski ara kayıtlar silinir, ara kayıt silmek yetmezse yeni kayıt atlanır (prova sürer). Budama kararı `core/rolProva.ts`.
- * Depolama yoksa (gizli pencere, izin) her çağrı sessizce boş döner: ekran kayıtsız da çalışır.
+ * Depolama yoksa (gizli pencere, izin) her çağrı sessizce boş döner: ekran kayıtsız da çalışır. Ses veritabanında Blob değil
+ * ArrayBuffer olarak durur: WebKit'in geçici (özel) oturumları IndexedDB'ye Blob yazamaz, ArrayBuffer her yerde yazılır.
  */
 import { sesBudama, SES_SINIR, type SesKaydiOzet } from "../../../core/rolProva.ts";
 
@@ -39,9 +40,15 @@ function istek<T>(f: (s: IDBObjectStore) => IDBRequest<T>, kip: IDBTransactionMo
   }));
 }
 
+type Saklanan = Omit<SesKaydi, "blob"> & { veri: ArrayBuffer };
+const blobOku = (b: Blob): Promise<ArrayBuffer> =>
+  typeof b.arrayBuffer === "function" ? b.arrayBuffer() : new Promise((ok, red) => { const r = new FileReader(); r.onload = () => ok(r.result as ArrayBuffer); r.onerror = () => red(r.error); r.readAsArrayBuffer(b); });
 /** Bütün kayıtlar (eskiden yeniye). Depolama yoksa boş. */
 export async function sesKayitlari(): Promise<SesKaydi[]> {
-  try { return ((await istek((s) => s.getAll())) as SesKaydi[]).sort((a, b) => a.at - b.at); } catch { return []; }
+  try {
+    const l = (await istek((s) => s.getAll())) as Saklanan[];
+    return l.map(({ veri, ...k }) => ({ ...k, blob: new Blob([veri], { type: k.tip }) })).sort((a, b) => a.at - b.at);
+  } catch { return []; }
 }
 /** Bir hedefin ilk ve son kaydı ("ilk gün" ve "bugün"); tek kayıt varsa ikisi aynıdır */
 export async function hedefKayitlari(hedef: string): Promise<{ ilk: SesKaydi | null; son: SesKaydi | null }> {
@@ -58,8 +65,10 @@ export async function sesKaydet(k: SesKaydi, sinir = SES_SINIR): Promise<"kayded
     const var_ = await sesKayitlari();
     const { sil, sigmaz } = sesBudama(var_.map(({ id, hedef, at, boyut }) => ({ id, hedef, at, boyut })), { id: k.id, hedef: k.hedef, at: k.at, boyut: k.boyut }, sinir);
     if (sigmaz) return "sigmadi";
+    const { blob, ...ust } = k;
+    const kayit: Saklanan = { ...ust, veri: await blobOku(blob) };
     for (const id of sil) await istek((s) => s.delete(id), "readwrite");
-    await istek((s) => s.put(k), "readwrite");
+    await istek((s) => s.put(kayit), "readwrite");
     return "kaydedildi";
   } catch (e) {
     // depolama doldu (QuotaExceededError): kayıt atlanır, prova sürer
