@@ -68,7 +68,7 @@ export function karisikSorusu(k: TKarisik, a: Adim | undefined): KarisikSoru | n
   switch (g.tur) {
     case "bosluk": {
       // uzun cevap (dört kelime ve üstü) metin olmadan tahmin edilemez; dönüştürme ("… →") ayrık
-      const o = oge(g.ogeler, k.no, (x) => x.kabul.length > 0 && baglamli(x.once, x.sonra) && ((x.kabul[0]!.match(/\S+/g)?.length ?? 0) <= 3 || /→/.test(x.once ?? "")));
+      const o = oge(g.ogeler, k.no, (x) => x.kabul.length > 0 && baglamli(x.once, x.sonra) && ((x.kabul[0]!.match(/\S+/g)?.length ?? 0) <= 3 || /\u2192/.test(x.once ?? "")));
       if (!o) return null;
       return { madde: k, unite: k.unite, yonerge: "Boşluğa gelen kelimeyi yaz.", soru: { gorev: "bosluk_yaz", id, once: imsiz(konusanAyir(o.once).metin), sonra: o.sonra ?? "", cevap: o.kabul[0]!, tr: "", cumle: null } };
     }
