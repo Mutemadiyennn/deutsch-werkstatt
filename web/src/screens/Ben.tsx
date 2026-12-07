@@ -21,7 +21,7 @@ import { Icon } from "../ui/icons.tsx";
 import { usePlan } from "./Yol.tsx";
 import { useKursAyar } from "../services/kurs.ts";
 import { gunlerMetni, seciliUnite, uniteAdi } from "../core/kurs.ts";
-import { kabukBilgisi, kabukSatiri } from "../services/kabuk.ts";
+import { eskiKabukNotu, kabukBilgisi, kabukSatiri, YENI_KABUKTA } from "../services/kabuk.ts";
 import { cihazSesleri, onSesler, sesYolu, sttYolu, taniOku } from "../services/speech.ts";
 import { almancaMi, KALITE_TR } from "../core/sesSec.ts";
 import { adayListesi } from "../services/provaAday.ts";
@@ -39,6 +39,8 @@ export function BenEkrani() {
   const kursUnite = kursAyar && index ? seciliUnite(kursAyar, index.kurs) : null;
   const [v, setV] = useState<BenVeri | null>(null);
   const [rafYok, setRafYok] = useState(false);
+  // e2e: yayımlanmış yeni kabuğun yetenekleri sayfadan verilebilir (yayında hep YENI_KABUKTA)
+  const [kabukEski] = useState(() => eskiKabukNotu(undefined, (import.meta.env.MODE === "e2e" && (globalThis as any).__dwYeniKabukta) || YENI_KABUKTA));
   useEffect(() => { void rafOku().then((r) => setRafYok(!r)).catch(() => setRafYok(false)); }, []);
   // şu anki gün: planın sıradaki günü; hepsi bittiyse son gün
   const gun = plan?.simdi?.day ?? (plan?.gunler.length ? plan.gunler[plan.gunler.length - 1]!.day : 1);
@@ -100,6 +102,8 @@ export function BenEkrani() {
       {/* PM-099: raf bağlı değilse tek satır (bağlıysa hiçbir şey); fotoğraflar açık lisanslı yedekle sürer. Satır doğrudan
           Ayarlar'daki Medya rafı kartına iner (#208 PM finali takip d) */}
       {rafYok && <a class="ben-raf" href="#/ben/ayarlar/raf" data-test="raf-bagla">Fotoğraf rafı bağlı değil. Bağla</a>}
+      {/* K-16 A: web yeni bir kabuk yeteneği istiyor ve telefondaki kabukta yoksa tek satır (yeni kabuk yayımlanmadıysa hiç görünmez) */}
+      {kabukEski && <p class="ben-kabuk" data-test="kabuk-eski">{kabukEski}</p>}
       {/* K-5 md. 7: ilerleme yedeği (kitap yolu bayrağıyla) */}
       {kitapYoluAcik() && <IlerlemeYedegi />}
       <div class="ben-satirlar">

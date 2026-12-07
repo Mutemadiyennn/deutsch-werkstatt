@@ -61,7 +61,7 @@ export function BolumSonu({ baslik, ust = "Bölüm bitti", o, test, cumleler, se
   const tepki = bolumTepkisi(o.oran, test ? test.gecti : o.gecti);
   const kok = useKatman<HTMLDivElement>(!yerinde, onKapat);
   const hareket = !yerinde && kutlamaAcik() && !hareketAzalt();
-  useEffect(() => { if (yerinde) return; if (tepki === "hepsi") { efekt("kutlama"); haptic("success"); } else haptic("selection"); }, []);
+  useEffect(() => { if (yerinde) return; if (tepki === "hepsi") { efekt("kutlama"); haptic("kutlama"); } else haptic("centik"); }, []);
   return (
     <div class={`ds kk-bolum${yerinde ? " yerinde" : ""}`} data-test="bolum-ozet-kok" data-tepki={tepki} role="dialog" aria-modal={yerinde ? undefined : "true"}
       aria-label={`${baslik}: ${ust}`} tabIndex={-1} ref={kok}>
@@ -142,9 +142,9 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
   useEffect(() => {
     if (yerinde) return;
     if (kaldi) { haptic("selection"); return; }
-    if (!hareket) { efekt("kutlama"); haptic("success"); return; }
+    if (!hareket) { efekt("kutlama"); haptic("kutlama"); return; }
     const t1 = setTimeout(() => setEvre("salla"), 250);
-    const t2 = setTimeout(() => { setEvre("acik"); efekt("kutlama"); haptic("success"); }, 900);
+    const t2 = setTimeout(() => { setEvre("acik"); efekt("kutlama"); haptic("kutlama"); }, 900);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   const acik = evre === "acik" && !kaldi;
