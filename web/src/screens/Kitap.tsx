@@ -339,7 +339,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const bulmaca = ek ? null : oyunBulmaca(adim), hafiza = ek ? null : oyunHafiza(adim), quiz = !ek && oyunQuiz(adim), zarOyun = !ek && oyunZar(adim);
   // quizde süre biterse doğrusu puansız gösterilir: ceza yok, üst üste sayacı bozulmaz
   const onSure = () => { if (!hukum) setHukum({ ...degerlendir(adim, e.oge, dogruCevap(adim, e.oge)), dogru: null }); };
-  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} />
+  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} onSor={sorGoster ? () => setSorAcik(true) : undefined} />
     : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
     : g.tur === "bosluk" ? <BoslukGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} basamak={ekBasamak} />
     : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} />
