@@ -125,7 +125,8 @@ export async function dersBittiPaket(seviye: string, unite: number, adimIdleri: 
   const dosya = await tekrarDosyasiVarsa(sv, unite);
   if (!dosya) return 0;
   const ids = new Set(adimIdleri);
-  const kel = dosya.kelimeler.filter((k) => ids.has(k.ilk.adim)).map((k) => k.id);
+  // rafta `ilk`i olmayan kart var (çok anlamlı işlev sözcükleri, her ünitede): eskiden burada TypeError, hiçbir kelime merdivene girmiyordu
+  const kel = dosya.kelimeler.filter((k) => !!k.ilk && ids.has(k.ilk.adim)).map((k) => k.id);
   const kal = dosya.kalip.map((p, i) => (ids.has(p.adim) ? i : -1)).filter((i) => i >= 0);
   if (kel.length || kal.length) await dersBitti(sv, unite, kel, kal, simdi);
   return kel.length + kal.length;

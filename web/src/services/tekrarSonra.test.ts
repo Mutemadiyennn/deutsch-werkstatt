@@ -9,7 +9,7 @@ import { DwDB, setMeta, useDb } from "../data/db.ts";
 import { rafTemizle, rafYaz } from "./raf.ts";
 import { dizinBellekSil } from "./kitapYol.ts";
 import { ilerlemeAnahtari } from "./kitap.ts";
-import { bitenUniteler, isinmaSorulari, tekrarSonraYolu } from "./tekrar.ts";
+import { bitenUniteler, dersBittiPaket, isinmaSorulari, merdivenOku, tekrarSonraYolu } from "./tekrar.ts";
 import { MERDIVEN_ANAHTAR, merdiveneEkle, type IsinmaMaddesi, type TekrarDosya, type TKelime } from "../core/merdiven.ts";
 
 const ANAHTAR = "sahte-anahtar-0123456789abcdef-0123456789";
@@ -130,5 +130,13 @@ describe("K-6c6: sonraki ünitelerin cümleleri ısınmada", () => {
       expect(dort.soru.secenekler[dort.soru.dogru]).toBe("Zug");
       expect(dort.soru.secenekler).toHaveLength(4);
     }
+  });
+
+  it("rafta `ilk`i olmayan kart ders bitişini bozmaz: kitapta geçen kart merdivene girer", async () => {
+    const ilksiz = { ...KEL({ id: "kel-01-09", de: "sein", tr: "olmak" }), ilk: undefined } as unknown as TKelime;
+    const d = { ...DOSYA(KEL()), kelimeler: [ilksiz, KEL()] };
+    sunucuKur({ json: new Map<string, unknown>([[KITAP_DIZIN_YOLU, DIZIN], ["kitap/tekrar/a1-u01.json", d]]), cagri: [] });
+    expect(await dersBittiPaket("A1", 1, ["kb-01-A-1"], [])).toBe(1);
+    expect(Object.keys(await merdivenOku())).toEqual(["a1:u01:kel-01-01"]);
   });
 });
