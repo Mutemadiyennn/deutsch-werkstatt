@@ -8,7 +8,8 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
 import { BulmacaOyun } from "../ui/kitap/oyun/BulmacaOyun.tsx";
-import { oyunBulmaca, oyunHafiza, oyunQuiz, oyunZar } from "../ui/kitap/oyun/sec.ts";
+import { oyunBulmaca, oyunHafiza, oyunIzgara, oyunQuiz, oyunZar } from "../ui/kitap/oyun/sec.ts";
+import { IzgaraOyun, KelimeAviYaz } from "../ui/kitap/oyun/IzgaraOyun.tsx";
 import { HafizaOyun } from "../ui/kitap/oyun/HafizaOyun.tsx";
 import { QuizOyun } from "../ui/kitap/oyun/QuizOyun.tsx";
 import { ZarOyun } from "../ui/kitap/oyun/ZarOyun.tsx";
@@ -281,13 +282,17 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
   const g = adim.govde;
   // K-8b: oyun seçimi kancası; oyun ekranı gövdenin verisini kuramıyorsa adım K-8a görünümüyle çizilir
-  const bulmaca = oyunBulmaca(adim), hafiza = oyunHafiza(adim), quiz = oyunQuiz(adim), zarOyun = oyunZar(adim);
+  const bulmaca = oyunBulmaca(adim), hafiza = oyunHafiza(adim), quiz = oyunQuiz(adim), zarOyun = oyunZar(adim), izgara = oyunIzgara(adim);
+  const izgaraAnlam = izgara ? izgara.yazim.map((y) => kelimeAnlami(paket.kelimeler, y)) : [];
+  // K-8c1: quiz sonunda "Yeniden oyna": adımın ilk sorusuna dönülür (ilk denemenin puanı korunur)
+  const quizYeniden = () => { const i = dizi.findIndex((x) => x.adim === e.adim); if (i >= 0) { setHukum(null); setKonum({ ...konum, ekran: i }); } };
   // quizde süre biterse doğrusu puansız gösterilir: ceza yok, üst üste sayacı bozulmaz
   const onSure = () => { if (!hukum) setHukum({ ...degerlendir(adim, e.oge, dogruCevap(adim, e.oge)), dogru: null }); };
   const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} />
+    : g.tur === "bosluk" && izgara ? <IzgaraOyun key={adim.id} {...ortak} kip="bosluk" g={g} kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} />
     : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
     : g.tur === "bosluk" ? <BoslukGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} basamak={basamak} />
-    : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} />
+    : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} onYeniden={quizYeniden} />
     : g.tur === "sec" ? <SecGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "esle" && zarOyun ? <ZarOyun key={adim.id} {...ortak} g={g} />
     : g.tur === "esle" && hafiza ? <HafizaOyun key={adim.id} {...ortak} g={g} acik={hafiza.acik} />
@@ -296,6 +301,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "dikte" ? <DikteGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "tekrarla" ? <TekrarlaGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
+    : g.tur === "yaz" && izgara ? <KelimeAviYaz key={adim.id} av={(bitti) => <IzgaraOyun kip="av" kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} tohum={tohum} onBitti={bitti} />}
+      yaz={() => <YazGovde {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} />} />
     : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} />
     : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} />
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;

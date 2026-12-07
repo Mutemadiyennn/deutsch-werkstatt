@@ -7,7 +7,7 @@ import type { Paket } from "../../core/kitapTur.ts";
 import { rafDosya } from "../../services/raf.ts";
 import { ORNEK_UNITE } from "./ornekUnite.ts";
 import { ORNEK_KILIK_A1, ORNEK_KILIK_A2 } from "./ornekKilik.ts";
-import { ORNEK_OYUN } from "./oyun/ornekOyun.ts";
+import { ORNEK_OYUN, ORNEK_OYUN_A1 } from "./oyun/ornekOyun.ts";
 
 export const ORNEK = "ornek";
 export type Yukleme = { durum: "hazir"; paket: Paket; ornek: boolean } | { durum: "yok"; ileti: string };
@@ -15,7 +15,7 @@ export type Yukleme = { durum: "hazir"; paket: Paket; ornek: boolean } | { durum
 /** Sahte ünite (seviye `ornek`); başka seviye bu kapıdan gelmez */
 export async function paketYukle(seviye: string, unite: number): Promise<Yukleme> {
   // K-8a: 2 ve 3 kitap kılığının sahte üniteleri (A1 ve A2 teması); K-8b: 4 oyunların; öbürü K-4'ün sahte ünitesi
-  if (seviye === ORNEK) return { durum: "hazir", paket: unite === 2 ? ORNEK_KILIK_A1 : unite === 3 ? ORNEK_KILIK_A2 : unite === 4 ? ORNEK_OYUN : ORNEK_UNITE, ornek: true };
+  if (seviye === ORNEK) return { durum: "hazir", paket: unite === 2 ? ORNEK_KILIK_A1 : unite === 3 ? ORNEK_KILIK_A2 : unite === 4 ? ORNEK_OYUN : unite === 5 ? ORNEK_OYUN_A1 : ORNEK_UNITE, ornek: true };
   return { durum: "yok", ileti: "Bu ünite bu kapıdan açılmaz." };
 }
 /** Raftaki dosyanın yerel adresi; sahte ünitede hiçbir zaman (null → çağıran yedeği gösterir) */
