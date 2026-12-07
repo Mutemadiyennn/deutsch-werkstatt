@@ -12,7 +12,7 @@ import os, json
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 from common import serve, new_page, login_onboard, arg, check, finish, default_ai
-from v2_kitap_ortak import yoksun_ekle
+from v2_kitap_ortak import gez, yoksun_ekle
 
 PORT = int(os.environ.get("PORT", "4264"))
 OUT = arg("--out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "v2", "qa", "kitap", "tabaka"))
@@ -31,7 +31,7 @@ def ai(task, v):
 def git(pg, unite, ekran, ek=None):
     pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
     if ek: pg.evaluate("(k) => sessionStorage.setItem(k, '1')", ek)
-    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/B")
+    gez(pg, f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/B")
     pg.wait_for_selector("[data-test=kitap-adim], [data-test=kitap-yukleniyor], [data-test=kitap-hata]")
     pg.wait_for_timeout(200)
 
@@ -170,12 +170,12 @@ def birlestir2(ad, sutunlar, satirlar, yol, kirp=None):
 
 def gun_ac(pg, unite, ekran):
     pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
-    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/gun/1")
+    gez(pg, f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/gun/1")
     pg.wait_for_selector("[data-test=kitap-adim]"); pg.wait_for_timeout(250)
 
 def bolum_ac(pg, unite, bolum, ekran):
     pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
-    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/{bolum}")
+    gez(pg, f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/{bolum}")
     pg.wait_for_selector("[data-test=kitap-adim]"); pg.wait_for_timeout(250)
 
 OLCUM2 = {}; CUBUK_OLC = {}
