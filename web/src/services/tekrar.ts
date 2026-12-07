@@ -16,6 +16,14 @@ import {
 const DOSYA_SEMA = z.custom<TekrarDosya>((v) => tekrarDosyaMi(v));
 export const tekrarYolu = (sv: Sv, unite: number) => `kitap/tekrar/${sv}-u${String(unite).padStart(2, "0")}.json`;
 export const tekrarDosyasi = (sv: Sv, unite: number) => rafJson(tekrarYolu(sv, unite), DOSYA_SEMA);
+/** Dosyayı yalnız dizin "var" diyorsa ister (olmayan dosyaya istek ve konsolda 404 yok); dizin yoksa (çevrimdışı ilk açılış) önbellek denenir */
+export async function tekrarDosyasiVarsa(sv: Sv, unite: number): Promise<TekrarDosya | null> {
+  const { kitapDizini } = await import("./kitapYol.ts");
+  const dz = await kitapDizini().catch(() => null);
+  const u = dz?.dizin?.uniteler.find((x) => x.seviye === sv.toUpperCase() && x.unite === unite);
+  if (!u?.tekrar) return null;
+  return tekrarDosyasi(sv, unite).catch(() => null);
+}
 
 export async function merdivenOku(): Promise<Merdiven> { const v = await getMeta<unknown>(MERDIVEN_ANAHTAR); return merdivenMi(v) ? v : {}; }
 export async function hatalarOku(): Promise<Hatalarim> { const v = await getMeta<unknown>(HATALARIM_ANAHTAR); return hatalarimMi(v) ? v : {}; }
@@ -87,7 +95,7 @@ export async function dersBittiPaket(seviye: string, unite: number, adimIdleri: 
   await ucCumleYaz(uc, simdi).catch(() => { /* depolama yok */ });
   const sv = svAdi(seviye);
   if (!sv) return 0;
-  const dosya = await tekrarDosyasi(sv, unite).catch(() => null);
+  const dosya = await tekrarDosyasiVarsa(sv, unite);
   if (!dosya) return 0;
   const ids = new Set(adimIdleri);
   const kel = dosya.kelimeler.filter((k) => ids.has(k.ilk.adim)).map((k) => k.id);
@@ -114,7 +122,7 @@ export async function isinmaSorulari(maddeler: readonly IsinmaMaddesi[], rng: ()
   const dosyalar = new Map<string, TekrarDosya | null>();
   const dosya = async (sv: Sv, u: number) => {
     const a = `${sv}:${u}`;
-    if (!dosyalar.has(a)) dosyalar.set(a, await tekrarDosyasi(sv, u).catch(() => null));
+    if (!dosyalar.has(a)) dosyalar.set(a, await tekrarDosyasiVarsa(sv, u));
     return dosyalar.get(a) ?? null;
   };
   const biten = new Set<number>();
@@ -158,7 +166,7 @@ export async function bugunGelenler(simdi = new Date(), en = 6): Promise<{ id: s
   for (const k of vadeli) {
     if (out.length >= en) break;
     const c = idCoz(k.id); if (!c) continue;
-    const d = await tekrarDosyasi(c.sv, c.unite).catch(() => null); if (!d) continue;
+    const d = await tekrarDosyasiVarsa(c.sv, c.unite); if (!d) continue;
     if (k.tur === "kalip") { const p = d.kalip[Number(c.yerel.replace(/^kalip:/, ""))]; if (p) out.push({ id: k.id, de: p.de, tr: p.tr, basamak: k.basamak }); continue; }
     const w = d.kelimeler.find((x) => x.id === c.yerel);
     if (w) out.push({ id: k.id, de: w.de, tr: w.tr, ...(w.artikel ? { artikel: w.artikel } : {}), basamak: k.basamak });

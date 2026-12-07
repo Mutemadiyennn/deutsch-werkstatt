@@ -47,7 +47,10 @@ UC = {"gun": "2026-01-01", "cumleler": [{"de": "Ich trinke gern Tee."}]}
 
 class TRaf(Raf):
     def __init__(self, dosya=True):
-        super().__init__(); self.dosya = dosya
+        dz = _g["dizin"]()
+        for u in dz["uniteler"]:
+            if u["seviye"] == "A2" and u["unite"] == 1: u["tekrar"] = True; u["tekrar_ozet"] = {"kelime": 2, "kalip": 1}
+        super().__init__(dz); self.dosya = dosya
     def __call__(self, route):
         yol = route.request.url[len(RAF) + 1:].split("?")[0]
         if yol == "kitap/tekrar/a2-u01.json" and not self.kapali:
