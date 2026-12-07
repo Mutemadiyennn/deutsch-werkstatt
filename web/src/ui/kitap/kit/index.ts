@@ -8,4 +8,5 @@ export type { Rol, BalonHal, SonucTur, MikHal } from "./sahne.tsx";
 export { Kagit, MetinParcasi, MetinSimdi, KagitNotu, KuralKarti, KuralOrnegi, KuralMaddeleri, type ParcaDurum } from "./kagit.tsx";
 export { SohbetKutusu, SohbetSatiri, SiraBalonu, ListeKutusu, ListeMaddesi, MaddeCercevesi, Tablo, TabloSatiri, TabloHucre, TabloCercevesi } from "./baglam.tsx";
 export { AdimMenusu, type HataKaydet } from "./HataBildir.tsx";
+export { OgretmeneSor, sorHali, UZUN_SURUYOR_MS, type SorHal } from "./OgretmeneSor.tsx";
 export { TaniMikrofonu, MIK_IZIN_ANAHTAR } from "./TaniMikrofonu.tsx";

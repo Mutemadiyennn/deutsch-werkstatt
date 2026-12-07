@@ -118,12 +118,13 @@ export function KonusanSeridi({ kim, ad, yer, mekan, rol = "partner", kucuk = fa
 
 /* ---------- Sonuç çekmecesi (HEDEF kural 4) ---------- */
 export type SonucTur = "dogru" | "yanlis" | "bilgi";
-export function SonucCekmecesi({ tur, baslik, alt, puan, seri, dogrusu, onNeden, onDevam, devamMetin, children, brezi = true, testler = {}, kutuEk }: {
+export function SonucCekmecesi({ tur, baslik, alt, puan, seri, dogrusu, onNeden, onDevam, devamMetin, children, brezi = true, testler = {}, kutuEk, yardim }: {
   tur: SonucTur; baslik: string; alt?: string | null; puan?: number; seri?: number;
   /** yanlışta doğru cevap (Almanca) */
   dogrusu?: string | null; onNeden?: () => void; onDevam: () => void; devamMetin?: string; children?: ComponentChildren; brezi?: boolean;
   /** ekranın ölçü kancaları (kitap oynatıcısı eski adlarını korur) */ testler?: { puan?: string; seri?: string };
   /** puan ve seri kutularının yanında kare ek düğme (ör. tamamlanan cümleyi dinle); ana eylemin yeri değişmez */ kutuEk?: ComponentChildren;
+  /** K-6b: ikincil yardım düğmeleri ("Öğretmene sor", "Bir tane daha"); hep ana eylemin hemen üstünde, aynı yerde */ yardim?: ComponentChildren;
 }) {
   return (
     <section class={`kit kit-cekmece ${tur}`} data-test="geri-bildirim" data-tur={tur} role="status" aria-live="polite">
@@ -140,6 +141,7 @@ export function SonucCekmecesi({ tur, baslik, alt, puan, seri, dogrusu, onNeden,
         {seri !== undefined && seri > 0 && <span class="kit-cekmece-kutu kehribar" data-test={testler.seri ?? "ust-uste"}><Simge ad="alev" boy={16} />{seri} üst üste</span>}
         {kutuEk}
       </div>}
+      {yardim && <div class="kit-cekmece-yardim" data-test="yardim">{yardim}</div>}
       <div class="kit-cekmece-eylem">
         {onNeden && <button type="button" class="kit-ikincil" data-test="neden" onClick={onNeden}><Simge ad="soru" boy={18} /><span>Neden?</span></button>}
         <AnaEylem metin={devamMetin ?? (tur === "yanlis" ? "Anladım" : "Devam")} tur={tur === "bilgi" ? "eylem" : tur} onClick={onDevam} test="devam" />

@@ -9,6 +9,8 @@ import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, Son
 import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
+import { OgretmeneSor } from "./OgretmeneSor.tsx";
+import type { SorSonuc } from "../yz.ts";
 import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
@@ -139,5 +141,25 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <KuralMaddeleri maddeler={["Olumsuz isimde kein kullanırız.", "Dişil ve çoğul isimde keine olur."]} />
       </KuralKarti></Ornek>
     </Bolum>
+    <Bolum id="kit-sor" baslik="Öğretmene sor ve Bir tane daha (K-6b)">
+      <Ornek id="kit-sonuc-yardim" ad="Sonuç: doğru, iki yardım düğmesi" genis><SonucCekmecesi tur="dogru" baslik="Tam isabet!" puan={10} onDevam={bos}
+        yardim={<><IkincilDugme metin="Öğretmene sor" simge="soru" onClick={bos} /><IkincilDugme metin="Bir tane daha" simge="yenile" onClick={bos} /></>} /></Ornek>
+      <Ornek id="kit-sonuc-yardim-yanlis" ad="Sonuç: yanlış, Öğretmene sor" genis><SonucCekmecesi tur="yanlis" baslik="Bu sefer olmadı." dogrusu="möchte" onDevam={bos} onNeden={bos}
+        yardim={<IkincilDugme metin="Öğretmene sor" simge="soru" onClick={bos} />} /></Ornek>
+      {SOR_ORNEKLERI.map(([id, ad, b, cevrimici]) => <Ornek key={id} id={id} ad={ad} genis>
+        <OgretmeneSor yerinde sor={() => new Promise(() => {})} onKapat={bos} dinle={bos} baslangic={b} cevrimici={cevrimici} /></Ornek>)}
+    </Bolum>
   </>;
 }
+
+const SOR_CEVAP = { durum: "tamam" as const, paragraflar: ["Burada kibar bir istek var; bu yüzden möchte kullanılır.", "Türkçedeki \"isterim\" gibi düşün, ama daha kibar."], ornek_de: "Ich möchte einen Tee, bitte.", ornek_tr: "Bir çay istiyorum, lütfen." };
+/** Tabaka: çekmecenin yedi durumu (boş, yazıyor, bekliyor, 12 sn, cevap, hata, çevrimdışı) */
+export const SOR_ORNEKLERI: readonly [string, string, { soru?: string; sonuc?: SorSonuc | "bekliyor" | "uzun" } | undefined, boolean][] = [
+  ["kit-sor-bos", "Öğretmene sor: boş", undefined, true],
+  ["kit-sor-yaziyor", "Öğretmene sor: yazıyor", { soru: "Neden burada möchte var, will değil?" }, true],
+  ["kit-sor-bekliyor", "Öğretmene sor: bekliyor", { soru: "Neden bu cevap?", sonuc: "bekliyor" }, true],
+  ["kit-sor-uzun", "Öğretmene sor: 12 sn (Bekle, Tekrar dene, Vazgeç)", { soru: "Neden bu cevap?", sonuc: "uzun" }, true],
+  ["kit-sor-cevap", "Öğretmene sor: cevap", { soru: "Neden bu cevap?", sonuc: SOR_CEVAP }, true],
+  ["kit-sor-hata", "Öğretmene sor: hata", { soru: "Neden bu cevap?", sonuc: { durum: "hata", ileti: "Cevap şu an gelmedi." } }, true],
+  ["kit-sor-cevrimdisi", "Öğretmene sor: çevrimdışı", undefined, false],
+];
