@@ -10,6 +10,7 @@ import type { Api } from "../../services/api.ts";
 import { ogrenciMetniGizle } from "../../core/gizlilik.ts";
 import { eksikZorunlu } from "../../core/medya.ts";
 import { kullanilanKaliplar } from "../../core/kitapOyna.ts";
+import { hazirKonusmaMi } from "../../services/yzPay.ts";
 import { cevapParagraflari, gorevTanimsizMi, type EkMadde } from "../../core/kitapYardim.ts";
 
 export const cevrimici = (): boolean => !(typeof navigator !== "undefined" && (navigator as { onLine?: boolean }).onLine === false);
@@ -63,20 +64,26 @@ export function partnerGirdisi(g: PartnerG, gecmis: readonly Satir[], kisi: Kisi
     ...(kisi.address ? { address_de: kisi.address } : {})
   };
 }
-export type PartnerYanit = { durum: "tamam"; reply_de: string; end: boolean } | { durum: "cevrimdisi" };
+export type PartnerYanit = { durum: "tamam"; reply_de: string; end: boolean } | { durum: "cevrimdisi" } | { durum: "hazir" };
 export async function partnerYanit(api: Api, g: PartnerG, gecmis: readonly Satir[], kisi: Kisi = {}): Promise<PartnerYanit> {
   if (!cevrimici()) return { durum: "cevrimdisi" };
+  // K-6b md. 3: pay doldu (sunucu `yedek` dedi ya da kalan %20'nin altında): sağlayıcıya istek gitmez
+  if (hazirKonusmaMi()) return { durum: "hazir" };
   try {
     const o = await ai(api, "roleplay_turn", partnerGirdisi(g, gecmis, kisi));
     return { durum: "tamam", reply_de: o.reply_de, end: o.end };
-  } catch { return { durum: "cevrimdisi" }; }
+  } catch (e) { return (e as { yedek?: boolean }).yedek ? { durum: "hazir" } : { durum: "cevrimdisi" }; }
 }
+/** Hazır konuşma: öğrencinin sözü o turun hedef kalıbını taşıyor mu (yerel normalleştirme; yer tutucu "…" serbest) */
+export const hazirEslesir = (kalip: string, soz: string): boolean => kullanilanKaliplar([kalip], [soz])[0]!.kullandi;
+/** Hazır konuşma: öğrencinin sırası (hedef kalıp listesi sırayla); liste bitince null */
+export const hazirKalip = (g: PartnerG, dogruTur: number): string | null => g.hedef_kalip_de[dogruTur] ?? null;
 export type PartnerRapor = { kaliplar: { kalip: string; kullandi: boolean }[]; guclu: string[]; duzeltmeler: { said: string; better: string; why_tr: string }[]; ozet: string; cevrimdisi: boolean };
-export async function partnerRaporu(api: Api, g: PartnerG, gecmis: readonly Satir[], kisi: Kisi = {}): Promise<PartnerRapor> {
+export async function partnerRaporu(api: Api, g: PartnerG, gecmis: readonly Satir[], kisi: Kisi = {}, hazir = false): Promise<PartnerRapor> {
   const ogrenci = gecmis.filter((s) => s.r === "learner").map((s) => s.de);
   const kaliplar = kullanilanKaliplar(g.hedef_kalip_de, ogrenci);
   const yerel: PartnerRapor = { kaliplar, guclu: [], duzeltmeler: [], ozet: `Hedef kalıplardan ${kaliplar.filter((k) => k.kullandi).length} tanesini kullandın.`, cevrimdisi: true };
-  if (!cevrimici() || !ogrenci.length) return yerel;
+  if (!cevrimici() || !ogrenci.length || hazir || hazirKonusmaMi()) return yerel;
   try {
     const koru = [...g.hedef_kalip_de, ...gecmis.filter((s) => s.r === "partner").map((s) => s.de)];
     const o = await ai(api, "feedback_tr", {

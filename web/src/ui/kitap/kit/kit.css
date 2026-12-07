@@ -462,3 +462,19 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-sor-eylem > .kit-ikincil { flex: none; min-height: 60px; border-radius: 20px; }
 .kit-sor-eylem > .kit-ana { flex: 1 1 auto; }
 @media (prefers-reduced-motion: reduce) { .kit-sor-noktalar i, .kit-sor-aciklama, .kit-sor-ornek { animation: none; } }
+
+/* K-6b md. 3: yapay zekâ payı halkası ve hazır konuşma */
+.kit-pay { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 44px; color: var(--muted); }
+.kit-pay svg { display: block; }
+.kit-pay-iz { fill: none; stroke: var(--line); stroke-width: 4; }
+.kit-pay-dolu { fill: none; stroke: var(--wiese); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray .4s ease; }
+.kit-pay.az .kit-pay-dolu { stroke: var(--kehribar); }
+.kit-pay b { font: 800 14px/1 var(--font-display); }
+p.kit-pay-not { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--kehribar-soft); color: var(--kehribar-ink); font: 800 15px/1.35 var(--font-body); }
+.kit-pay-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kit-pay-ust > :first-child { flex: 1 1 auto; min-width: 0; }
+.kit-hazir-kalip { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--card); border: 2px solid var(--himmel); }
+.kit-hazir-kalip.dogru { border-color: var(--wiese); animation: kit-yuksel .22s ease-out both; }
+p.kit-hazir-etiket { margin: 0; font: 800 15px/1.3 var(--font-body); color: var(--muted); }
+p.kit-hazir-yanlis { margin: 0; font: 800 16px/1.35 var(--font-body); color: var(--kehribar-ink); }
+@media (prefers-reduced-motion: reduce) { .kit-pay-dolu, .kit-hazir-kalip.dogru { transition: none; animation: none; } }

@@ -76,7 +76,7 @@ export async function ai<T extends AiTaskName>(api: Api, task: T, vars: AiInput<
     // sunucu "sağlayıcı yok" dedi (ör. açılışta çevrimdışıydı, yoklama yapılamadı): oturum boyunca yapay zekâsız (inceleme #123 P2-1)
     if (e instanceof ApiError && e.code === "not_configured") { providerOff = true; emit(); throw e; }
     // kullanıcı kotası ve kimlik hataları devre kesiciyi tetiklemez (kalıcı durumlar)
-    if (!(e instanceof ApiError) || !["quota_user", "unauthenticated", "forbidden"].includes(e.code)) {
+    if (!(e instanceof ApiError) || (!["quota_user", "unauthenticated", "forbidden"].includes(e.code) && !(e as { yedek?: boolean }).yedek)) {
       fails++;
       if (fails >= BREAK_AFTER) { openUntil = Date.now() + OPEN_MS; fails = 0; emit(); }
     }
