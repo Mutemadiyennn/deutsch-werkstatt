@@ -72,7 +72,7 @@ export function OgretmeneSor({ sor, onKapat, dinle, cevrimici = true, baslangic,
           </div>
           <label class="kit-sor-alan">
             <span class="sr-only">Sorun</span>
-            <textarea class="kit-sor-metin" data-test="sor-metin" rows={2} maxLength={SORU_EN_COK} value={soru} placeholder="Sorunu yaz…"
+            <textarea class="kit-sor-metin" data-test="sor-metin" aria-label="Sorunu yaz" rows={2} maxLength={SORU_EN_COK} value={soru} placeholder="Sorunu yaz…"
               onInput={(e) => setSoru(e.currentTarget.value.slice(0, SORU_EN_COK))} />
             <span class={`kit-sor-sayac${soru.length >= SORU_EN_COK ? " dolu" : ""}`} data-test="sor-sayac" aria-live="polite">{soru.length}/{SORU_EN_COK}</span>
           </label>
