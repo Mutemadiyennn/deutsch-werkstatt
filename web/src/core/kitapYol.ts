@@ -187,8 +187,8 @@ export function kapakKirp(kutu: readonly [number, number, number, number], kutuE
 
 /* ---------- İlerleme yedeği (md. 7) ---------- */
 /** Yedeğe giren `meta` anahtarları: kitap ilerlemesi ve kaldığı yer, var olan ilerleme (gün, ders, akış, puan). Kişisel bilgi,
- *  raf ayarı (parola), raf dosyaları ve önbellek girmez. */
-export const YEDEK_ONEKLER = ["kitap:A1:", "kitap:A2:", "kitap-oyna:", "m1:", "ders:", "akis:", "xp", "gunsonu:"] as const;
+ *  raf ayarı (parola), raf dosyaları ve önbellek girmez. K-13 md. 5: öğrencinin "bu adımda hata var" kayıtları (`kitap-hata:`) da girer. */
+export const YEDEK_ONEKLER = ["kitap:A1:", "kitap:A2:", "kitap-oyna:", "kitap-hata:", "m1:", "ders:", "akis:", "xp", "gunsonu:"] as const;
 const YASAK = /^(raf|kitap:dizin|kitap:yedek|hakkimda|lastError|errors)/;
 export const yedekAnahtariMi = (k: string) => !YASAK.test(k) && YEDEK_ONEKLER.some((o) => k === o || k.startsWith(o));
 export const YEDEK_TUR = "dw-ilerleme";
