@@ -11,4 +11,5 @@ export { AdimMenusu, type HataKaydet } from "./HataBildir.tsx";
 export { PayHalka, HazirNot, HAZIR_NOT } from "./PayHalka.tsx";
 export { OgretmeneSor, sorHali, UZUN_SURUYOR_MS, type SorHal } from "./OgretmeneSor.tsx";
 export { TaniMikrofonu, MIK_IZIN_ANAHTAR } from "./TaniMikrofonu.tsx";
+export { AyarBasligi, AyarGrubu, AyarSatiri, Bolumlu, Anahtar, PayCubugu, type AltTon } from "./ayar.tsx";
 export { OyunSeridi, SureHalkasi } from "./oyun.tsx";
