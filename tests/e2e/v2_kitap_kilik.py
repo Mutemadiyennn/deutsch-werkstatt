@@ -12,6 +12,7 @@ import os, json
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
 from common import serve, new_page, login_onboard, arg, check, finish, default_ai
+from v2_kitap_ortak import gez, yoksun_ekle
 
 PORT = int(os.environ.get("PORT", "4264"))
 OUT = arg("--out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "v2", "qa", "kitap", "tabaka"))
@@ -30,7 +31,7 @@ def ai(task, v):
 def git(pg, unite, ekran, ek=None):
     pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
     if ek: pg.evaluate("(k) => sessionStorage.setItem(k, '1')", ek)
-    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/B")
+    gez(pg, f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/B")
     pg.wait_for_selector("[data-test=kitap-adim], [data-test=kitap-yukleniyor], [data-test=kitap-hata]")
     pg.wait_for_timeout(200)
 
@@ -113,6 +114,7 @@ with sync_playwright() as p:
         for sema in ("light", "dark"):
             sat = f"{tema}-{'acik' if sema == 'light' else 'koyu'}"; satirlar.append(sat)
             ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema, reduced_motion="reduce", locale="tr-TR", service_workers="block")
+            yoksun_ekle(ctx)
             ctx.add_init_script(GUVENLI)
             pg = new_page(ctx, ai); login_onboard(pg, PORT)
             pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
@@ -168,12 +170,12 @@ def birlestir2(ad, sutunlar, satirlar, yol, kirp=None):
 
 def gun_ac(pg, unite, ekran):
     pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
-    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/gun/1")
+    gez(pg, f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/gun/1")
     pg.wait_for_selector("[data-test=kitap-adim]"); pg.wait_for_timeout(250)
 
 def bolum_ac(pg, unite, bolum, ekran):
     pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
-    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/{bolum}")
+    gez(pg, f"http://127.0.0.1:{PORT}/#/kitap/ornek/{unite}/{bolum}")
     pg.wait_for_selector("[data-test=kitap-adim]"); pg.wait_for_timeout(250)
 
 OLCUM2 = {}; CUBUK_OLC = {}
@@ -184,6 +186,7 @@ with sync_playwright() as p:
             sat = f"{tema}-{'acik' if sema == 'light' else 'koyu'}"
             # çubuk hareketi görünsün: hareketi azalt kapalı
             ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema, locale="tr-TR", service_workers="block")
+            yoksun_ekle(ctx)
             ctx.add_init_script(GUVENLI); ctx.add_init_script(SES_SAHTE)
             pg = new_page(ctx, ai); login_onboard(pg, PORT)
             pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
