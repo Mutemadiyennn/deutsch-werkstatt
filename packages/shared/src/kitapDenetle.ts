@@ -132,6 +132,14 @@ export function paketDenetle(ham: unknown, s: KitapDenetleSecenek = {}): KitapBu
     kelimeId.add(k.id);
     for (const id of k.gecis) if (!sayac.has(id)) bul(1, `kelime ${k.id} pakette olmayan adımı gösteriyor`, id);
   }
+  // K-23: `yaz.onceki` paketteki daha önceki bir `yaz` adımını gösterir (öğrencinin o adımda yazdığı metin üstte durur)
+  adimlar.forEach((a, i) => {
+    if (a.govde.tur !== "yaz" || a.govde.onceki === undefined) return;
+    const j = adimlar.findIndex((x) => x.id === (a.govde as { onceki?: string }).onceki);
+    if (j < 0) bul(1, `önceki yazı pakette olmayan adımı gösteriyor: ${a.govde.onceki}`, a.id);
+    else if (j >= i) bul(1, `önceki yazı bu adımdan önce gelmiyor: ${a.govde.onceki}`, a.id);
+    else if (adimlar[j]!.govde.tur !== "yaz") bul(1, `önceki yazı bir yazma adımı değil: ${a.govde.onceki}`, a.id);
+  });
 
   // 2. kapsama
   if (s.beklenen) {
