@@ -7,25 +7,41 @@
  */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
+import { BulmacaOyun } from "../ui/kitap/oyun/BulmacaOyun.tsx";
+import { oyunBulmaca, oyunHafiza, oyunIzgara, oyunQuiz, oyunZar } from "../ui/kitap/oyun/sec.ts";
+import { IzgaraOyun, KelimeAviYaz } from "../ui/kitap/oyun/IzgaraOyun.tsx";
+import { HafizaOyun } from "../ui/kitap/oyun/HafizaOyun.tsx";
+import { QuizOyun } from "../ui/kitap/oyun/QuizOyun.tsx";
+import { ZarOyun } from "../ui/kitap/oyun/ZarOyun.tsx";
+import { bulmacaCevabi, kelimeAnlami, quizCarpan } from "../core/kitapOyun.ts";
 import "../ui/tasarim/index.ts";
 import { useApp } from "../state.ts";
 import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
 import {
   ACIK_TURLER, adimBitisi, degerlendir, dogruCevap, ekranlar, etkinBasamak, gunKonumAnahtari, ilerle, konumAnahtari, konumUyar, ozet, sonrakiBolum,
-  testPuani, uniteBitti, yeniKonum, type Basamak, type Cevap, type Hukum, type Konum
+  testPuani, uniteBitti, yeniKonum, type Basamak, type Cevap, type Hukum, type Konum,
+  duzeltmeAdimi, oncekiYazi, yaziAnahtari, type OncekiYazi
 } from "../core/kitapOyna.ts";
+import { paketAdimlari } from "@dw/shared";
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
 import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
+import { dersBittiPaket, dersHatasi, svAdi } from "../services/tekrar.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
 import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
-import { AdimKabugu, SonucPaneli } from "../ui/kitap/AdimKabugu.tsx";
+import { AdimKabugu, SonucPaneli, type BirDahaHal } from "../ui/kitap/AdimKabugu.tsx";
+import { dersBasligi } from "../core/dersKarti.ts";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
 import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
 import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
 import { BolumSonu, UniteSonu, type UniteSonuVeri } from "../ui/kitap/sonlar.tsx";
-import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
+import { ProvaKapisi } from "../ui/kitap/prova/ProvaKapisi.tsx";
+import { UniteSahnesiKapisi } from "../ui/kitap/prova/UniteSahnesi.tsx";
+import { KarisikKapisi } from "../ui/kitap/tekrar/Karisik.tsx";
+import { konumOku, konumYaz, sonucBildir, yaziKaydet, yaziOku } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
-import { nedenSor, type Kisi } from "../ui/kitap/yz.ts";
+import { birTaneDaha, cevrimici, gorevAcik, nedenSor, ogretmeneSor, yardimDegisti, type Kisi } from "../ui/kitap/yz.ts";
+import { birDahaGirdisi, birDahaUygun, EK_SINIR, ekAdim, soruGirdisi } from "../core/kitapYardim.ts";
+import { OgretmeneSor } from "../ui/kitap/kit/OgretmeneSor.tsx";
 import { speak } from "../services/speech.ts";
 import { BosDurumKarti, Brezi, Simge } from "../ui/tasarim/index.ts";
 import { kutlamaAcik } from "../services/efekt.ts";
@@ -40,6 +56,12 @@ import { seri as gunSerisi } from "../core/gun.ts";
 const E2E = import.meta.env.MODE === "e2e";
 const GERI = "#/yol";
 const e2eBayrak = (k: string): string | null => { try { return sessionStorage.getItem(k); } catch { return null; } };
+/** K-6b: öğrencinin cevabı düz metin ("Öğretmene sor"un bağlamı; yalnız kapalı türlerde) */
+function cevapMetni(a: Adim, oge: number, c: Cevap): string | undefined {
+  if (c.tur === "bosluk" || c.tur === "dikte") return c.metin;
+  if (c.tur === "sec" && a.govde.tur === "sec") return c.secilen.map((i) => (a.govde as Extract<Adim["govde"], { tur: "sec" }>).ogeler[oge]?.secenekler[i]).filter(Boolean).join(", ");
+  return undefined;
+}
 
 /** Ünite hazırlanırken: kabuğun iskeleti (X, Raute yerleri, kırpım ve gövde iskeleti) + bekleyen Brezi; ekran boş kalmaz */
 export function KitapYukleniyor({ metin = "Ünite hazırlanıyor…" }: { metin?: string }) {
@@ -128,6 +150,14 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const gs = ornek ? null : gercekSeviye(seviye);
   const [konum, setKonum] = useState<Konum | null>(null);
   const [hukum, setHukum] = useState<Hukum | null>(null);
+  /* K-6b: "Öğretmene sor" çekmecesi, "Bir tane daha" ek maddesi (ilerlemeye yazılmaz), öğrencinin son cevabı (soruya bağlam) */
+  const [sorAcik, setSorAcik] = useState(false);
+  const [ek, setEk] = useState<{ adim: Adim; sira: number; asil: Hukum; hukum: Hukum | null } | null>(null);
+  const [ekSay, setEkSay] = useState<Record<string, number>>({});
+  const [birDahaHal, setBirDahaHal] = useState<Record<string, BirDahaHal>>({});
+  const sonCevap = useRef<string | undefined>(undefined);
+  const [, yardimYenile] = useState(0);
+  useEffect(() => yardimDegisti(() => yardimYenile((n) => n + 1)), []);
   const [ustUste, setUstUste] = useState(0);
   const [unite, setUnite] = useState(false);
   const [uniteninPuani, setUniteninPuani] = useState(0);
@@ -196,6 +226,21 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
       .then(([kirpim, ses, video, altyazi]) => { if (canli) setSrc({ kirpim, ses, video, altyazi, hazir: true }); });
     return () => { canli = false; };
   }, [adim?.id]);
+  /* K-23: `yaz.onceki` adımında öğrencinin o adımda yazdığı metin (yoksa modeli) yazma alanının üstünde; önce kayıt biter, sonra okunur */
+  const tumAdimlar = useMemo(() => paketAdimlari(paket), [paket]);
+  const yaziSoz = useRef<Promise<void>>(Promise.resolve());
+  const [onceki, setOnceki] = useState<{ id: string; v: OncekiYazi | null } | null>(null);
+  useEffect(() => {
+    const g = adim?.govde;
+    if (!adim || g?.tur !== "yaz" || !g.onceki) { setOnceki(null); return; }
+    let canli = true;
+    const oncekiId = g.onceki;
+    // okuma gelene kadar model kart durur (boş bant yok); kayıt gelince öğrencinin metniyle yer değiştirir
+    setOnceki({ id: adim.id, v: oncekiYazi(g, tumAdimlar, null) });
+    void yaziSoz.current.then(() => yaziOku(yaziAnahtari(seviye, paket.unite, oncekiId)))
+      .then((m) => { if (canli) setOnceki({ id: adim.id, v: oncekiYazi(g, tumAdimlar, m) }); });
+    return () => { canli = false; };
+  }, [adim?.id]);
 
   if (!konum) return <KitapYukleniyor metin="Kaldığın yer açılıyor…" />;
 
@@ -203,10 +248,10 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (unite) {
       const tb = paket.bolumler.find((x) => x.harf === "TEST" && x.test);
       const { sonraki, ...veri } = uniteVeri;
-      return <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} {...veri} birimAdi={paket.seviye === "A1" ? "Ders" : "Ünite"}
+      return <UniteSahnesiKapisi seviye={seviye} unite={paket.unite} ornek={ornek}><KarisikKapisi seviye={gs ?? ""} unite={paket.unite}>{(karisik) => <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} {...veri} {...(karisik ? { karisik } : {})} birimAdi={paket.seviye === "A1" ? "Ders" : "Ünite"}
         anaMetin={sonraki !== undefined ? "Sıradaki ünite" : "Yola dön"}
         onGec={() => katmandanCik(() => { if (sonraki !== undefined) location.hash = `#/kitap/${encodeURIComponent(seviye)}/${sonraki}`; else go("yol"); })}
-        {...(tb ? { testBaslik: tb.baslik_de, onTest: () => katmandanCik(() => { location.hash = `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/TEST`; }) } : {})} />;
+        {...(tb ? { testBaslik: tb.baslik_de, onTest: () => katmandanCik(() => { location.hash = `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/TEST`; }) } : {})} />}</KarisikKapisi></UniteSahnesiKapisi>;
     }
     const tk = testKapsami(paket, adimlar);
     const test = tk ? testPuani(tk, konum.sonuc) : null;
@@ -215,12 +260,13 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (kapsam.tur === "gun") {
       const gunler = [...paket.gunler].map((g) => g.gun).sort((a, b) => a - b);
       const sonrakiGun = yolda ? null : gunler.find((g) => g > kapsam.gun) ?? null;
-      return <div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
+      return <ProvaKapisi seviye={seviye} unite={paket.unite} gun={kapsam.gun} ornek={ornek} bilgi={{ ...(profile.displayName ? { ad: profile.displayName } : {}) }}><div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
         <BolumSonu baslik={paket.baslik_de} ust={`${kapsam.baslik} bitti`} seri={seri} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
           not={yedekNotu ? <p class="kt-yedek-not" data-test="yedek-hatirlatma">Son yedeğin bir haftadan eski. <a href="#/ben">Ben'de ilerlemeni dışa aktar.</a></p> : undefined}
           onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = geri; }); }}
           onBitir={async (uc) => {
             const k = { ...konum, uc }; await konumYaz(anahtar, k);
+            if (gs) void dersBittiPaket(gs, paket.unite, dizi.map((x) => adimlar[x.adim]?.id ?? ""), uc ?? []).catch(() => { /* tekrar kaydı yazılamadı: ders yine biter */ });
             const bitti = gs ? uniteYuzde(paket, await kitapIlerleme(gs, paket.unite)) === 100 : false;
             katmandanCik(() => {
               cikiyor.current = !bitti;
@@ -229,7 +275,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
               else location.hash = sonrakiGun !== null ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/gun/${sonrakiGun}` : geri;
             });
           }} />
-      </div>;
+      </div></ProvaKapisi>;
     }
     const b = kapsam.b;
     const sonraki = sonrakiBolum(paket, b.harf);
@@ -238,6 +284,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
         onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
         onBitir={async (uc) => {
           const k = { ...konum, uc }; await konumYaz(anahtar, k);
+          if (gs) void dersBittiPaket(gs, paket.unite, dizi.map((x) => adimlar[x.adim]?.id ?? ""), uc ?? []).catch(() => { /* tekrar kaydı yazılamadı: ders yine biter */ });
           const hepsi: Record<string, Konum | undefined> = {};
           for (const x of paket.bolumler) hepsi[x.harf] = x.harf === b.harf ? k : await konumOku(konumAnahtari(seviye, paket.unite, x.harf));
           const bitti = uniteBitti(paket, hepsi);
@@ -257,13 +304,19 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const tohum = `${adim.id}`;
   const basamak = tur === "bosluk" ? etkinBasamak(konum.basamak, adim.govde as Extract<Adim["govde"], { tur: "bosluk" }>, e.oge, `${tohum}:${e.oge}`) : konum.basamak;
   const devam = (h: Hukum) => {
+    setEk(null); setSorAcik(false); sonCevap.current = undefined;
     const k = ilerle(konum, dizi, adimlar, h); setKonum(k); setHukum(null); void konumYaz(anahtar, k);
+    // K-6c2: dersteki yanlış kapalı madde Hatalarım kuyruğuna (yalnız gerçek ünite; doğrusu olan madde)
+    const sv = gs ? svAdi(gs) : null;
+    if (sv && h.dogru === false && h.dogrusu) void dersHatasi({ id: `${sv}:u${String(paket.unite).padStart(2, "0")}:${adim.id}#${e.oge}`, adim: adim.id, cevap: h.dogrusu, ...(h.cumle ? { cumle: h.cumle } : {}) }).catch(() => { /* yok */ });
     // biten adım ünite ilerlemesine (uniteYuzde, gunYuzde, kaldigiAdim bundan dolar); sahte ünitede kayıt yok
     const bitis = adimBitisi(k, dizi, adimlar, konum.ekran);
     if (bitis && gs) { const { id, ...s } = bitis; void kitapAdimKaydet(gs, paket.unite, id, s).catch(() => { /* depolama yoksa yalnız bu oturum */ }); }
   };
   const onCevap = (c: Cevap) => {
     if (hukum) return;
+    sonCevap.current = cevapMetni(adim, e.oge, c);
+    if (c.tur === "yaz") { const m = c.metin; yaziSoz.current = yaziSoz.current.then(() => yaziKaydet(yaziAnahtari(seviye, paket.unite, adim.id), m)); }
     const h = degerlendir(adim, e.oge, c);
     setUstUste(sonucBildir(h));
     if (ACIK_TURLER.includes(tur) && tur !== "yaz") { devam(h); return; }
@@ -271,32 +324,86 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (h.dogru === true && h.cumle && !adim.medya?.ses) void speak(h.cumle, "de");
     setHukum(h);
   };
-  const ortak = { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
-  const g = adim.govde;
-  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} />
-    : g.tur === "bosluk" ? <BoslukGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} basamak={basamak} />
-    : g.tur === "sec" ? <SecGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
+  // K-6b "Bir tane daha": ek madde aynı gövdeyle (tek madde), puan verir, konuma ve ünite ilerlemesine yazılmaz
+  const ekCevap = (c: Cevap) => {
+    if (!ek || ek.hukum) return;
+    sonCevap.current = cevapMetni(ek.adim, 0, c);
+    const h = degerlendir(ek.adim, 0, c);
+    setUstUste(sonucBildir(h));
+    if (h.dogru === true && h.cumle) void speak(h.cumle, "de");
+    setEk({ ...ek, hukum: h });
+  };
+  const sayilan = ekSay[adim.id] ?? 0;
+  const birDahaIste = async (asil: Hukum) => {
+    // ikinci ve üçüncü ek madde bir öncekinden türer: girdi değişir (aynı girdi önbellekten aynı maddeyi verirdi)
+    const girdi = birDahaGirdisi(ek ? ek.adim : adim, ek ? 0 : e.oge, paket.kelimeler);
+    if (!girdi) return;
+    setBirDahaHal((x) => ({ ...x, [adim.id]: "bekliyor" }));
+    const r = await birTaneDaha(api, girdi);
+    if (r.durum === "tamam") {
+      const sira = sayilan + 1;
+      setEkSay((x) => ({ ...x, [adim.id]: sira }));
+      setBirDahaHal((x) => ({ ...x, [adim.id]: sira >= EK_SINIR ? "bitti" : "hazir" }));
+      setEk({ adim: ekAdim(adim, r.madde, sira), sira, asil, hukum: null });
+    } else setBirDahaHal((x) => ({ ...x, [adim.id]: r.durum === "yok" ? "bitti" : "hazir" }));
+  };
+  const etkinHukum = ek ? ek.hukum : hukum;
+  const birDahaGoster = birDahaUygun(adim.govde) && cevrimici() && gorevAcik("bir_tane_daha") && (sayilan < EK_SINIR || birDahaHal[adim.id] === "bitti")
+    && !!api.configured && etkinHukum?.dogru === true;
+  const sorGoster = gorevAcik("ogretmene_sor") && !!api.configured;
+  const ortak = ek
+    ? { oge: 0, tohum: `${tohum}#ek${ek.sira}`, kilit: !!ek.hukum, hukum: ek.hukum, onCevap: ekCevap, gorunum: null }
+    : { oge: e.oge, tohum, kilit: !!hukum, hukum, onCevap, gorunum: gorunumler[e.adim] ?? null };
+  const g = ek ? ek.adim.govde : adim.govde;
+  const ekBasamak = ek && g.tur === "bosluk" ? etkinBasamak(konum.basamak, g, 0, `${tohum}#ek${ek.sira}:0`) : basamak;
+  // K-8b: oyun seçimi kancası; oyun ekranı gövdenin verisini kuramıyorsa adım K-8a görünümüyle çizilir.
+  // "Bir tane daha" ek maddesi (K-6b) oyun tahtasıyla değil olağan gövdeyle çizilir.
+  const bulmaca = ek ? null : oyunBulmaca(adim), hafiza = ek ? null : oyunHafiza(adim), quiz = !ek && oyunQuiz(adim), zarOyun = !ek && oyunZar(adim), izgara = ek ? null : oyunIzgara(adim);
+  const izgaraAnlam = izgara ? izgara.yazim.map((y) => kelimeAnlami(paket.kelimeler, y)) : [];
+  // K-8c1: quiz sonunda "Yeniden oyna": adımın ilk sorusuna dönülür (ilk denemenin puanı korunur)
+  const quizYeniden = () => { const i = dizi.findIndex((x) => x.adim === e.adim); if (i >= 0) { setHukum(null); setKonum({ ...konum, ekran: i }); } };
+  // quizde süre biterse doğrusu puansız gösterilir: ceza yok, üst üste sayacı bozulmaz
+  const onSure = () => { if (!hukum) setHukum({ ...degerlendir(adim, e.oge, dogruCevap(adim, e.oge)), dogru: null }); };
+  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} onSor={sorGoster ? () => setSorAcik(true) : undefined} />
+    : g.tur === "bosluk" && izgara ? <IzgaraOyun key={adim.id} {...ortak} kip="bosluk" g={g} kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} />
+    : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
+    : g.tur === "bosluk" ? <BoslukGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} basamak={ekBasamak} />
+    : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} onYeniden={quizYeniden} />
+    : g.tur === "sec" ? <SecGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} />
+    : g.tur === "esle" && zarOyun ? <ZarOyun key={adim.id} {...ortak} g={g} />
+    : g.tur === "esle" && hafiza ? <HafizaOyun key={adim.id} {...ortak} g={g} acik={hafiza.acik} />
     : g.tur === "esle" ? <EsleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "sirala" ? <SiralaGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "dikte" ? <DikteGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "tekrarla" ? <TekrarlaGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
-    : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} />
+    : g.tur === "yaz" && izgara ? <KelimeAviYaz key={adim.id} av={(bitti) => <IzgaraOyun kip="av" kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} tohum={tohum} onBitti={bitti} />}
+      yaz={() => <YazGovde {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} onceki={onceki?.id === adim.id ? onceki.v : null} duzeltme={duzeltmeAdimi(adim.yonerge_tr)} />} />
+    : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} onceki={onceki?.id === adim.id ? onceki.v : null} duzeltme={duzeltmeAdimi(adim.yonerge_tr)} />
     : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} />
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
   // K-8a düzeltme md. 1: kendi düzeni olmayan gövdenin sahnesi kitabın biçimiyle çerçevelenir
   const cerceveli = <CerceveGorunum.Provider value={ortak.gorunum}>{govde}</CerceveGorunum.Provider>;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
-  return (
-    <AdimKabugu key={`${adim.id}#${e.oge}`} adim={adim} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} centikler={centikler} seri={ustUste}
+  const gosterilen = ek ? ek.adim : adim;
+  const ekOge = ek ? 0 : e.oge;
+  const sorAc = sorGoster ? () => setSorAcik(true) : undefined;
+  const panelHukum = ek ? ek.hukum : hukum;
+  const panelDevam = ek ? () => devam(ek.asil) : hukum ? () => devam(hukum) : () => {};
+  return (<>
+    <AdimKabugu key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} adim={gosterilen} ek={!!ek} onSor={sorAc} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} centikler={centikler} seri={ustUste}
       serit={kareAdimlari.length > 1 && hikayeKaresiNo(adim.id) !== null ? <FotoSerit simdi={adim.id} kareler={kareAdimlari.map((a) => ({ id: a.id, no: hikayeKaresiNo(a.id)!, kutu: a.kutu!, src: kareSrc[a.id] ?? null }))} /> : undefined} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
-      alt={hukum ? <SonucPaneli h={hukum} puan={hukum.dogru ? 10 : 0} ustUste={ustUste} onDevam={() => devam(hukum)}
-        onNeden={() => nedenSor(api, hukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
-        sesli={hukum.cumle ? () => void speak(hukum.cumle!, "de") : undefined} /> : undefined}>
-      {E2E && <span hidden data-test="e2e-cevap" data-basamak={basamak} data-cevap={JSON.stringify(dogruCevap(adim, e.oge))} />}
+      alt={panelHukum ? <SonucPaneli key={ek ? `ek${ek.sira}` : "asil"} h={panelHukum} puan={panelHukum.dogru ? 10 * (quiz ? quizCarpan(ustUste - 1) : 1) : 0} ustUste={ustUste} onDevam={panelDevam}
+        onNeden={() => nedenSor(api, panelHukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
+        sesli={panelHukum.cumle ? () => void speak(panelHukum.cumle!, "de") : undefined}
+        onSor={sorAc}
+        birDaha={birDahaGoster ? { hal: birDahaHal[adim.id] ?? "hazir", onIste: () => void birDahaIste(ek ? ek.asil : panelHukum) } : undefined} /> : undefined}>
+      {E2E && <span hidden data-test="e2e-cevap" data-basamak={ekBasamak} data-cevap={JSON.stringify(dogruCevap(gosterilen, ekOge))} />}
       {cerceveli}
     </AdimKabugu>
-  );
+    {sorAcik && sorGoster && <OgretmeneSor key={`${gosterilen.id}#${ekOge}`} cevrimici={cevrimici()} onKapat={() => setSorAcik(false)} dinle={(de) => void speak(de, "de")}
+      sor={(soru) => ogretmeneSor(api, soruGirdisi(gosterilen, ekOge, soru, panelHukum?.dogrusu ?? "", panelHukum ? sonCevap.current : undefined))} />}
+  </>);
 }

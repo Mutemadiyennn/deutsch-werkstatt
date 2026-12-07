@@ -34,6 +34,9 @@ export function TestSonucu({ t }: { t: TestPuani }) {
   );
 }
 
+/** Bölüm ve gün sonunda ilk karede yazılan puan (sayaç 0'dan başlamaz; K-6c3 Ek 6) */
+export const gunSonuPuani = (o: Pick<Ozet, "puan">) => Math.max(0, Math.round(o.puan));
+
 /** K-12 md. 2: Brezi'nin bölüm ve gün sonundaki tepkisi */
 export type BolumTepki = "hepsi" | "karisik" | "zor";
 export function bolumTepkisi(oran: number, gecti?: boolean): BolumTepki {
@@ -57,17 +60,21 @@ export function BolumSonu({ baslik, ust = "Bölüm bitti", o, test, cumleler, se
 }) {
   const [uc, setUc] = useState<string[]>(ilk.length ? ilk : cumleler.slice(0, 3));
   const yuzde = Math.round(o.oran * 100);
-  const puan = useSayac(o.puan);
+  // K-6c3 (Ek 6): puan ilk karede gerçek değeriyle yazılır. Sayaç 0'dan saydığında ekran açıldığı an (yürüyüşte okunan, kutlama
+  // sesi ve konfetiyle ana iş parçacığı meşgulken uzayan ilk kareler) "0 puan" yazıyordu; hareket uçan "+N"dadır.
+  const puan = gunSonuPuani(o);
   const tepki = bolumTepkisi(o.oran, test ? test.gecti : o.gecti);
   const kok = useKatman<HTMLDivElement>(!yerinde, onKapat);
   const hareket = !yerinde && kutlamaAcik() && !hareketAzalt();
   useEffect(() => { if (yerinde) return; if (tepki === "hepsi") { efekt("kutlama"); haptic("success"); } else haptic("selection"); }, []);
+  // uzun ekranda (iPhone 16 Pro Max, 956 px) sahne büyür; Brezi aynı kalırsa üstünde ve altında 120 px'i aşan boş bant kalıyordu
+  const uzunEkran = typeof window !== "undefined" && window.innerHeight >= 940;
   return (
     <div class={`ds kk-bolum${yerinde ? " yerinde" : ""}`} data-test="bolum-ozet-kok" data-tepki={tepki} role="dialog" aria-modal={yerinde ? undefined : "true"}
       aria-label={`${baslik}: ${ust}`} tabIndex={-1} ref={kok}>
       {onKapat && <button type="button" class="ds-ikon-dugme kk-kapat" aria-label="Kapat" data-test="bolum-kapat" onClick={onKapat}><Simge ad="kapat" boy={22} /></button>}
       <div class={`kk-bolum-sahne ${tepki}`}>
-        {kutlamaAcik() && <div class="kk-brezi" data-test="brezi" data-poz={TEPKI_POZ[tepki]}><Brezi poz={TEPKI_POZ[tepki]} boy={cumleler.length > 3 ? 176 : cumleler.length ? 220 : 272} /></div>}
+        {kutlamaAcik() && <div class="kk-brezi" data-test="brezi" data-poz={TEPKI_POZ[tepki]}><Brezi poz={TEPKI_POZ[tepki]} boy={cumleler.length > 3 ? 176 : cumleler.length ? 220 : uzunEkran ? 304 : 272} /></div>}
         {o.puan > 0 && hareket && <span class="kk-ucan" aria-hidden="true">+{o.puan}</span>}
         {seri >= 2 && <span class="kk-seri" data-test="seri-rozet"><Simge ad="alev" boy={18} />{seri} gün üst üste</span>}
       </div>
@@ -122,6 +129,7 @@ export interface UniteSonuVeri {
   /** ünite numarası ("Ünite 3") */ unite?: number;
   /** ilk denemede doğru %, kelime, kurulan cümle, hedefler, test */ ozet?: UniteSonuOzeti;
   /** kitabın yüzde kaçı bitti */ kitapYuzde?: number;
+  /** K-6c3: ünite sonu karışık tekrarın sonucu; varsa üçüncü sayı "eski konulardan 10/12" olur */ karisik?: { dogru: number; toplam: number };
 }
 /**
  * K-12 md. 1: ünite sonu tam ekran kutlama. Üst yarı: büyük Brezi ve açılan sandık (600–900 ms), puan sayar, konfeti, başarı
@@ -129,7 +137,7 @@ export interface UniteSonuVeri {
  * eylem (sıradaki ünite), ikincil eylem (hatalarımı temizle). Test eşiğinin altında: Brezi cesaret verir, sandık kapalı kalır,
  * ana eylem testi yeniden açar. `yerinde`: katalog ve tabaka (hareketsiz, son kare).
  */
-export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAdi = "Ünite", ozet, kitapYuzde, anaMetin = "Sıradaki ünite", onIkincil, ikincilMetin = "Hatalarımı temizle",
+export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAdi = "Ünite", ozet, kitapYuzde, karisik, anaMetin = "Sıradaki ünite", onIkincil, ikincilMetin = "Hatalarımı temizle",
   testBaslik, onTest }: {
   baslik: string; puan: number; onGec: () => void; yerinde?: boolean; anaMetin?: string; /** A1 "Ders", A2 "Ünite" */ birimAdi?: string;
   onIkincil?: () => void; ikincilMetin?: string;
@@ -172,7 +180,9 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
       {ozet && <div class="kk-kutular" data-test="unite-sayilar">
         <div class="yesil"><b>%{ozet.ilkDogru}</b><span>ilk denemede</span></div>
         <div class="mavi"><b>{ozet.kelime}</b><span>yeni kelime</span></div>
-        <div class="mor"><b>{ozet.cumle}</b><span>cümle kurdun</span></div>
+        {karisik
+          ? <div class="mor" data-test="unite-karisik" data-dogru={karisik.dogru} data-toplam={karisik.toplam}><b>{karisik.dogru}/{karisik.toplam}</b><span>eski konulardan</span></div>
+          : <div class="mor"><b>{ozet.cumle}</b><span>cümle kurdun</span></div>}
       </div>}
       {(kitapYuzde !== undefined || hedef) && <section class="kk-kitap" data-test="unite-hedefler" aria-label={kaldi ? "Testi geçince tamam" : "Artık yapabiliyorsun"}>
         {kitapYuzde !== undefined && <KitapHalkasi yuzde={kitapYuzde} boy={64} etiket="" />}

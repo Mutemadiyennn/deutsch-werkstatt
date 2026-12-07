@@ -2,6 +2,7 @@
  * Kitap paketi sözleşmesi (sürüm 1). K-3 bu dosyayı `packages/shared/src/kitap.ts` olarak AYNEN ekler; K-4 dosya yoksa
  * aynı baytlarla ekler (iki dalda aynı içerik çakışmaz). Değişiklik yalnız PM'den gelir. Tarif: PAKET-BICIMI.md.
  * 6 Aralık: adımda isteğe bağlı `gorunum` ve `oyun` (K-8a açık depoya aynı baytlarla taşır; eski paketler geçerli).
+ * 7 Aralık: `yaz` gövdesinde isteğe bağlı `onceki` (K-23): öğrencinin yazdığı önceki adımın kimliği; metni yazma alanının üstünde durur.
  */
 import { z } from "zod";
 
@@ -13,14 +14,14 @@ export const Evre = z.enum(["isinma", "giris", "girdi", "kesfet", "otomatik", "a
 export const Medya = z.object({ ses: z.string().optional(), video: z.string().optional(), altyazi: z.string().optional(), dokum_de: z.string().optional() }).strict();
 export const Govde = z.discriminatedUnion("tur", [
   z.object({ tur: z.literal("bilgi"), metin_tr: z.string().optional() }).strict(),
-  z.object({ tur: z.literal("bosluk"), ogeler: z.array(z.object({ no: z.string(), once: z.string().optional(), sonra: z.string().optional(), kabul: z.array(z.string().min(1)).min(1) }).strict()).min(1), havuz: z.array(z.string()).optional() }).strict(),
+  z.object({ tur: z.literal("bosluk"), ogeler: z.array(z.object({ no: z.string(), once: z.string().optional(), sonra: z.string().optional(), kabul: z.array(z.string().min(1)).min(1), bitisik: z.enum(["once", "sonra", "iki"]).optional() }).strict()).min(1), havuz: z.array(z.string()).optional() }).strict(),
   z.object({ tur: z.literal("sec"), ogeler: z.array(z.object({ no: z.string(), soru_de: z.string().optional(), secenekler: z.array(z.string()).min(2), dogru: z.array(z.number().int().min(0)).min(1) }).strict()).min(1) }).strict(),
   z.object({ tur: z.literal("esle"), sol: z.array(z.string()).min(2), sag: z.array(z.string()).min(2), ciftler: z.array(z.tuple([z.number().int(), z.number().int()])).min(1) }).strict(),
   z.object({ tur: z.literal("sirala"), parcalar: z.array(z.string()).min(2), dogru: z.array(z.number().int()).min(2) }).strict(),
   z.object({ tur: z.literal("metinde_isaretle"), metin_de: z.string().min(1), hedefler: z.array(z.string().min(1)).min(1) }).strict(),
   z.object({ tur: z.literal("dikte"), cumleler: z.array(z.string().min(1)).min(1) }).strict(),
   z.object({ tur: z.literal("tekrarla"), satirlar: z.array(z.string().min(1)).min(1) }).strict(),
-  z.object({ tur: z.literal("yaz"), model_de: z.string().min(1), zorunlu: z.array(z.string()).optional(), kalip_de: z.array(z.string()).optional() }).strict(),
+  z.object({ tur: z.literal("yaz"), model_de: z.string().min(1), zorunlu: z.array(z.string()).optional(), kalip_de: z.array(z.string()).optional(), sorular_de: z.array(z.string().min(1)).optional(), onceki: z.string().regex(ADIM_ID).optional() }).strict(),
   z.object({ tur: z.literal("konus"), model_de: z.string().optional(), sorular_de: z.array(z.string()).optional() }).strict(),
   z.object({ tur: z.literal("partner"), durum_tr: z.string().min(1), rol_ogrenci_tr: z.string().min(1), rol_partner_tr: z.string().min(1), acilis_de: z.string().min(1), hedef_kalip_de: z.array(z.string()).min(1), en_az_tur: z.number().int().min(2) }).strict()
 ]);

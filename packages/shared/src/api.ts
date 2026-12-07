@@ -87,7 +87,20 @@ export const AiTasks = {
       /** D-061: öğrencinin hitabı; ad asla gönderilmez (istemci adı "[Name]" ile değiştirir) */
       address_de: z.enum(["Herr", "Frau"]).optional()
     }),
-    output: z.object({ reply_de: z.string().min(1).max(400), end: z.boolean() }),
+    output: z.object({
+      reply_de: z.string().min(1).max(400),
+      end: z.boolean(),
+      /**
+       * K-6b3 düzeltme üslubu (yalnız ekleme; eski sunucu göndermez → düzeltme yok): öğrencinin SON sözü için en çok bir not.
+       * dogal: anlaşılır ama hatalı → `de` doğal hâli · anlasilmadi: `de` ve `ikinci_de` iki olası anlam · turkce: `de` Almancası.
+       * Emin değilse null. Rol bozulmaz: not `reply_de`de değil, balonun altında görünür.
+       */
+      duzeltme: z.object({
+        tur: z.enum(["dogal", "anlasilmadi", "turkce"]),
+        de: z.string().min(1).max(300),
+        ikinci_de: z.string().min(1).max(300).optional()
+      }).nullable().optional()
+    }),
     tier: "default" as const // kalite gerekir (DECISIONS D-RP1); 12 sn kuralı istemcide yumuşak uyarıdır, çağrı kesilmez
   },
   /**

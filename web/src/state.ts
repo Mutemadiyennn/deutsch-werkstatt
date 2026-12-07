@@ -17,7 +17,7 @@ export type Route =
   | { name: "scenario"; id: string }
   | { name: "section"; id: string; section: string }
   | { name: "ben" }
-  | { name: "profile"; bolum?: "raf" }
+  | { name: "profile"; bolum?: "raf" | "diger" }
   | { name: "benDuzen" }
   | { name: "benHakkimda" }
   | { name: "benKurs" }
@@ -26,6 +26,8 @@ export type Route =
   | { name: "onboarding" }
   | { name: "call"; id: string }
   | { name: "garden"; day?: number }
+  /** K-6c2: Kelime Bahçesi ve günlük ısınma */
+  | { name: "isinma" }
   | { name: "yol" }
   | { name: "m1day"; day: number }
   | { name: "rehber"; day: number }
@@ -55,7 +57,7 @@ export function parseHash(h: string): Route {
     // Hedef 3 sekmeleri (PM-084 md. 3): Bugün · Yol · Köy · Ben. Eski adresler (learn, progress, profile) yeni yerlerini açar;
     // adres çubuğunu `yeniAdres` düzeltir.
     case "koy": return mekanMi(p[1]) ? { name: "mekan", id: p[1] } : { name: "koy" };
-    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : p[1] === "kurs" ? { name: "benKurs" } : { name: "ben" };
+    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : p[2] === "diger" ? { name: "profile", bolum: "diger" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : p[1] === "kurs" ? { name: "benKurs" } : { name: "ben" };
     case "learn": return p[1] ? { name: "domain", id: p[1] } : { name: "koy" };
     case "scenario": return p[2] ? { name: "section", id: p[1]!, section: p[2] } : { name: "scenario", id: p[1] || "" };
     case "progress": return { name: "ben" };
@@ -64,6 +66,7 @@ export function parseHash(h: string): Route {
     case "onboarding": return { name: "onboarding" };
     case "call": return { name: "call", id: p[1] || "" };
     case "garden": return p[1] && Number(p[1]) ? { name: "garden", day: Number(p[1]) } : { name: "garden" };
+    case "isinma": return { name: "isinma" };
     case "yol": return { name: "yol" };
     case "ders": return { name: "ders", id: p[1] || "" };
     case "prova": return { name: "prova", day: Number(p[1]) || 1 };
@@ -94,9 +97,12 @@ export function parseHash(h: string): Route {
 /** Eski sekme adresleri yeni yerlerine yönlenir (PM-084 md. 3.2); yönlenecek bir şey yoksa null. Kayıtlı bağlantı ve
  *  geri düğmesi kırılmaz: ekran aynı kalır, yalnız adres yenisiyle değişir. */
 const ESKI_ADRES = new Map([["learn", "#/koy"], ["progress", "#/ben"], ["profile", "#/ben/ayarlar"]]);
-export function yeniAdres(h: string): string | null {
+/** `kitapYolu` (K-14c): kitap yolunda `#/ben/ayarlar` hedef 14 Ayarlar'dır; eski "Profil ve ayarlar" adresi (`#/profile`) eski
+ *  ekranın yalın hâline ("Hesap ve diğer ayarlar": raf, hesap, sürüm) iner, kayıtlı bağlantı aradığını orada bulur. */
+export function yeniAdres(h: string, kitapYolu = false): string | null {
   const p = h.replace(/^#\/?/, "").split("/");
-  return p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  const y = p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  return kitapYolu && p[0] === "profile" && y ? "#/ben/ayarlar/diger" : y;
 }
 export const go = (path: string) => { location.hash = "#/" + path.replace(/^#?\/?/, ""); };
 
@@ -111,7 +117,7 @@ export function sekme(r: Route["name"]): string {
 }
 /** Tam ekran akışlar (sekme çubuğu yok, tek çıkış X / geri; PM-133 md. 4) ve aileleri: aynı ailenin adresleri tek akıştır
  *  (sınav günü → bölüm, tespit → rapor → tekrar, hafta testi → sonuç); gelen arama rol oyunuyla aynı akış */
-const TAM_TEK = new Set<string>(["onboarding", "assess", "section", "garden", "m1medya", "akis", "ders", "prova", "okuma", "sinav"]);
+const TAM_TEK = new Set<string>(["onboarding", "assess", "section", "garden", "isinma", "m1medya", "akis", "ders", "prova", "okuma", "sinav"]);
 export function aile(r: string): string | null {
   if (r.startsWith("seviye")) return "seviye";
   if (r.startsWith("hafta")) return "hafta";
@@ -123,7 +129,7 @@ export const tamEkran = (r: string) => aile(r) !== null;
 export const KOKLER = new Set<string>(["today", "yol", "koy", "ben"]);
 
 /** Öğrenme ekranları: odak süresi yalnızca bunlarda sayılır (v1: menü ekranları sayılmaz) */
-export const LEARNING_ROUTES = new Set<Route["name"]>(["assess", "section", "garden", "m1medya", "ders", "prova", "okuma", "akis", "hafta", "haftaTekrar", "sinav", "seviye", "seviyeTekrar"]);
+export const LEARNING_ROUTES = new Set<Route["name"]>(["assess", "section", "garden", "isinma", "m1medya", "ders", "prova", "okuma", "akis", "hafta", "haftaTekrar", "sinav", "seviye", "seviyeTekrar"]);
 LEARNING_ROUTES.add("kitap");
 
 export interface AppCtx {

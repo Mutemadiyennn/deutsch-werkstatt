@@ -1,0 +1,74 @@
+# K-21: tam koşunun adım süreleri (sn, üç cihaz ortalaması; 6 Ara 15:19 yeşil denetim koşusu). Yalnız şerit bölmede tahmin içindir;
+# kapi.sh varsa son koşunun ozet.json süresini öne alır. Listede olmayan adım 60 sn sayılır. Biçim: <ci-v2.yml adım adı>\t<sn>
+Çekirdek akış (giriş, kurulum, tespit, Bugün, odak, İlerlemem, Profil)	32
+Oynatıcı (aşama 1–6, dinleme, klavye, uzun basma, dayanıklılık, taşma, %130)	208
+Yapay zekâ hata durumları (PM-087 A.4)	347
+DN-2 gezgin (her ekranda her düğme)	607
+Yerleşim bekçisi (PM-079 md. 4): B1–B8, gezginin ekranları, 844 ve 932 yükseklik; kip dosyada (rapor → kırmızı)	55
+Tasarım kataloğu (A0, PM-198): parçaların bütün durumları, açık + koyu, bekçi + 44 pt + boş düğme	31
+DN-2 yükleme sınırı (ilk açılış, sekme geçişi, takılan içerik)	68
+DN-2 uçak modu günü (çevrimdışı)	47
+Kelime Bahçesi (PM-049, #58 A3): tur, üretim yolu, duyduğum kelime	51
+Medya bölüm oynatıcısı (#58 A4): 5 dk video 3 bölüm, a–g, dikte merdiveni, anons	61
+Veri güvenliği ve hata sınırı (#58 A12)	8
+Temel ders oynatıcısı (#58 A5, Seans 2): R0 dersi baştan sona	89
+Ders ve Bahçe döngüsüzlüğü (B5, PM 7030294523): bugün Bahçede görülen kelime derste yeniden tanıtılmaz, en çok bir kez cümle içinde sorulur	87
+Öğrenci devam betiği (PM 7030294523 4b): 3. günün 4. adımına tohumla, kaydedilen durumdan aynı yerden aç	11
+Ders yolu (#58 A5b): 1. gün Bugün'den baştan sona (Bahçe → temel ders → video + sesler), XP ve seri	198
+Yol haritası ve durum çubuğu (#58 B11a, PM-065): düğümler, BAŞLA, kilitli, gün bandı ve Rehber, seri/XP/dakika, kontrast	19
+Sekme çerçevesi (PM-084 md. 3, Hedef 3): Bugün · Yol · Köy · Ben, etkin durum, eski adresler yönlenir, tam ekran akışlarda sekme yok	30
+Köy (PM-084 md. 4, Hedef 3): dükkân ızgarası, kilitli dükkânlar, gerçek sayılar, Telefonun kartı, eski Öğren girişleri ≤ 2 dokunuş	95
+Köy listeleri haftaya göre katlanır (PM-122 md. 2.1): Radyo/Sinema 2. hafta açık, İlk Hafta tek satır, dokununca açılır; açık + koyu	24
+Ben (PM-084 md. 5, Hedef 3): Ne kazandım, kanıttan noktalar, bu hafta, çalışma düzenim, ayarlar	48
+Günlük hatırlatma (PM-121 md. 3.3): kabukta 7 günlük pencere, v1 kimlikleri silinir, Çalışma düzenim'den kapat/saat	40
+Seçilmiş açık fotoğraf (#58 B12 3. parça): kartta atıfla, kayıt yoksa alan yok	71
+Ses ve mikrofon (#58 B15 1. adım, PM-064): karaktere göre ses, Yavaş yalnızca hız, mikrofon yolu ve Türkçe hata türleri	112
+Ses ve dokunma (T-0, PM-153 md. 1): sahne başında sabit ses eşlemesi, Sen karşıdakinden farklı ses, konuşan adı, çift dokunma yakınlaşması kapalı	34
+Günlük görevler, sandık, seri dondurma, geçen haftaki sen (#58 B11b, PM-065 5–7)	30
+Yerleşim kuralları Y1–Y6 (TASARIM TS-4.7): Bugün, Görevler, Odak; iki tema	10
+Yeni Bugün + Pomodoro (#58 A6): halka, seans x/4, Devam et süreyi başlatır, mola zili/titreşimi, kilitte doğru süre	14
+Konuşma provası (#58 A7): hazırlık kilidi, dallanan diyalog, tanınmayan cevap, Türkçe geri bildirim	39
+Prova döngüsü (D-1 P1-1): telafi cümlesi (Wie bitte?) beyanla seçilmez; 2. tanınmayan cevapta 'Doğrusuyla geç'	16
+Okuma ve yazma (#58 A8): metin + kelime kartı, sorular, zorunlu kelime ve kalıp kontrolü, örnek, kontrol listesi	14
+Kalıp kartı (#58 B2): kural, örnekler, slot doldurma, dönüşümler, sık hata; Sözlük'ten bağlantı	32
+Bahçe değişen cümle (PM-062, #58 B13): Başka cümle 3 dokunuşta 3 cümle, <150 ms, uçak modunda; ipucu sayılmaz	40
+Üst çubuk başlığı tek satır; medya ve senaryoda tek doğru birincil eylem (PM-074 G2, md. 2–3)	44
+En uzun tanıtım kartı düğmelere değmeden sığar; en çok 3 eşdizim (PM 7024150313)	144
+Hızlı şerit (#58 B16, PM-066): Biliyorum sına beni, öneri, tespit A2 varsayılan, tanıma sorusu görmeden tur	96
+Şölen 1 (#58 B10): cevap anı, ilerleme çubuğu, XP ve seri, tur sonu kutlaması, efekt sesi ayarı, hareket azaltma	69
+Gün sonu özeti ve yerel kullanım ölçümü (#58 B3): bırakma noktası, biten adım, kendi cümlen, yeni kelimeler; ağa gitmez	53
+Kapalı medya rafı (#58 B12, D-112): Profil'de adres ve anahtar, Rafı sına (bağlandı / anahtar yanlış / ulaşılamıyor), yedeğe girmez	20
+Sözlük arama (#58 B1): DE↔TR, çekimli biçim, kart, Duyduğum kelime olarak Bahçe'ye	8
+Dinleme başlangıç hızı (#58 B7): Yavaş seçiliyse ilk çalma yavaş, tekrar normal; Profil'de Normal etkili	8
+Halka adım türleri (AKIS AK-10 3. adım): resimden seç, eşleştir; açık + koyu, 932/844, ağ kesik	34
+Akış (AKIS AK-10 4a): #/akis/2 ilk halka baştan sona, yeniden açınca aynı adım, yanlış kart bir kez daha	42
+Pilot 1. gün (bayrak #193): #/akis/1 baştan sona, her kalıp çerçevesine örnek, gün sonu ve Bugün'e dönüş	178
+Pilot 1. gün: mikrofon varken akışta büyük mikrofon ve 'Yazarak cevapla' (bayrak #193 md. 3)	28
+Akış bayrağı 'hepsi' (PM-090 md. 3): 1. gün bitince 2. günün BAŞLA'sı akışa gider; [1] ve [] ile eski düzen	8
+Akışın tekrar adımı (D-1 P0-1): vadesi gelen kart gerçek soru, kanıt öğrencinin cevabından; iskelet kart kanıt yazmaz	20
+Durak bölme göçü (PM-192): bölünmemiş eski kayıtla açılış kaldığı maddenin parçasından sürer; puan bir kez, sonuçlar aynen	21
+İki parçalı fiil boşluğu (PM-148 [ANA-T] md. 1, DENETİM-A1 P1-1): iki boşluk, iki parça sırayla; eski plan da doğru	16
+Akış sürekliliği (PM-148 [ANA-T] md. 2; DENETİM-1 P1-4/5/7/13): BAŞLA akıştaki yerde, düğüm ✓, günün çubuğu, eski derse gidilmez	34
+Dil noktası durağı (PM-092 md. 1, #231): paketteki bütün dil noktaları telefonda sığar, tablo bölünmez, sesli örnekler, tek 'Anladım'; 320/%150 ve 393/%130 dönüşle, ilk karede taşma yok	454
+Çok haftalı Yol (PR B-3): 2. hafta açık, 1. hafta tek satır, yalnız haftanın gün dosyaları, gün kilidi, hafta sonu testi; açık + koyu	82
+Bu haftayı biliyorum (#345; inceleme #355 takip): kısa yol Yol'da, sınavla geçilen günler, tik değil ayrı işaret	44
+Sınav günü (PM-110): 55. gün dinleme + okuma, 56. gün yazma + konuşma, öz-puan, geçme kuralı, yeniden çözme; açık + koyu	48
+Seviye tespiti (PM-115 PR 2b): giriş, madde + Bilmiyorum, bölüm arası, sürdür, rapor, üç karar yolu, gün kilidi; açık + koyu	184
+Seviye tespiti, gerçek havuz (PM-147 md. 2): A yolu (hepsi doğru → A2'ye hazırsın → 57. gün); B/C fikstür sayılarına bağlı	65
+8. gün fikstürü (#231 P1-3): gr: dersli gün baştan sona, dil noktası durağı, ders:<id> yazımı	151
+Serbest konuşma (PM-148 [ANA-V] md. 1): bayrak kapalı ve açık, gün sonunun ilk adımı, ipucu yok, sesli/yazılı sayım, mikrofonsuz; açık + koyu	84
+Yapbozda profil boşken yuva (O-1b md. 2, D-1 P1-3): taş yok, sabit '…'; bayrak açık o an sor + Kaydet/geç; açık + koyu	39
+Görsel regresyon (açık + koyu)	24
+# K-21 md. 6 ile sıraya girenler: 6 Ara Chromium süresi × 1,3 (WebKit ölçülünce ozet.json bunun yerine geçer)
+Mikrofon canlı yazı (PM-209 Kod-2): tanınan sözcükler anında, kapatınca 600 ms daha dinler, 'Sil, baştan söyle'; satır içi ve geniş mikrofon	8
+Mikrofon uyarısı (PM-185 eki 5): 'Ses gelmedi' yazı kutusunu ve 'Kontrol et'i örtmez, dinlerken başka yere dokunmak sessiz iptal, klavye açıkken görünür	44
+Gün sonu sesli konuşma (Kod-3): 6 cevap, en çok 1 düzeltme, rapor, istek ≤ 9, 12 sn kuralı, sağlayıcı kapalıyken gün biter	29
+Gölge adımı geri bildirimi alt çubuğun altında kalmaz (inceleme #333 P1-4); açık + koyu	32
+Bildirimler (PM-186 K2): bilgi yalnız sekme sayfalarında, işlem sonucu yüzmez, hiçbir başlık/düğme/girişle kesişmez	25
+Kaldığı yerden devam (PM-185 md. 5): okuma soru düzeyinde, prova bölüm düzeyinde aynı yerden açılır	10
+Geri gezinme grafiği (P0-5): her alt ekrandan en çok 3 basışta sekme kökü, yol üstünde döngü yok	213
+Gün sonu düğümü (PM-191 md. 1): kapanmış günün 'Gün sonu' ucu Yol'da ve Bugün'de dokunulur ve tiklidir	4
+Kapalı uçlu görev (PM-185 P0-6): yanlış sıra 'denetleyemedi'ye düşmez, itiraz düğmesi yok	20
+Kurs kipi (K-02): Kursum, ünite seçimi, gün kilidi, Bugün ve Yol'da kurs hattı; açık + koyu, 390 ve 430	35
+İç ekranlarda yazı ölçeği (PM-209 Kod-2): sekiz iç ekranda yalnız beş basamak, yönerge ≥ 17 px, taşma yok	70
+Yürüyüş düzeltmeleri 1 (PM-199): sekme çubuğu içeriği örtmez, tam cümle bandı, tire yok, mikrofon yazı kutusunun yanında	304

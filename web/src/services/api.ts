@@ -3,11 +3,17 @@
  * Sunucu adresi derleme ayarıdır (VITE_API_BASE). Tanımlı değilse yapay zekâ özellikleri "sunucu bağlı değil" der
  * ve uygulama yapay zekâsız akışla devam eder.
  */
+import { payBildir, yedekBildir } from "./yzPay.ts";
 import { ApiError as ApiErrorSchema, ERROR_TR, type AiInput, type AiOutput, type AiTaskName, type ErrorCode, type HealthResponse, type PhotoResult, type UsageResponse } from "@dw/shared";
 import type { CanliPay, CanliRolKarti, CanliYanit } from "@dw/shared";
 
 export class ApiError extends Error {
   constructor(public code: ErrorCode, public message_tr: string, public retryable: boolean) { super(code); }
+}
+/** K-6b: sunucu partner görevini çağırmadı (`yedek: true`); istemci hazır konuşmaya geçer. Devre kesiciyi tetiklemez. */
+export class YedekHatasi extends ApiError {
+  readonly yedek = true;
+  constructor() { super("quota_upstream", "Bugünkü pay doldu; hazır konuşmayla devam ediyoruz.", false); }
 }
 const err = (code: ErrorCode) => new ApiError(code, ERROR_TR[code].message_tr, ERROR_TR[code].retryable);
 
@@ -57,8 +63,13 @@ export function createApi(d: ApiDeps) {
     canli: (kart: CanliRolKarti) => call<CanliYanit>("/v1/ai/canli", { method: "POST", body: JSON.stringify({ kart }), timeoutMs: 10_000 }),
     canliBitti: (sure_sn: number) => call<{ pay: CanliPay }>("/v1/ai/canli/bitti", { method: "POST", body: JSON.stringify({ sure_sn }), timeoutMs: 8000 }),
     photos: async (q: string) => (await call<{ photos: PhotoResult[] }>(`/v1/photos?q=${encodeURIComponent(q)}&n=6`, { timeoutMs: 9000 })).photos,
-    ai: async <T extends AiTaskName>(task: T, vars: AiInput<T>, timeoutMs = 15_000) =>
-      (await call<{ output: AiOutput<T> }>("/v1/ai/run", { method: "POST", body: JSON.stringify({ task, vars }), timeoutMs })).output
+    ai: async <T extends AiTaskName>(task: T, vars: AiInput<T>, timeoutMs = 15_000) => {
+      const r = await call<{ output: AiOutput<T>; pay?: unknown; yedek?: boolean }>("/v1/ai/run", { method: "POST", body: JSON.stringify({ task, vars }), timeoutMs });
+      // K-6b md. 3: kalan pay her yanıtla güncellenir; partner görevi hazır diyaloğa düştüyse (yedek) çıktı yoktur
+      payBildir(r.pay);
+      if (r.yedek === true) { yedekBildir((r.pay as { gun?: string } | undefined)?.gun); throw new YedekHatasi(); }
+      return r.output;
+    }
   };
 }
 export type Api = ReturnType<typeof createApi>;

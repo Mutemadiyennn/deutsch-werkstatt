@@ -69,7 +69,7 @@ export function adimMetinleri(a: Adim): string[] {
     case "metinde_isaretle": ekle(g.metin_de, ...g.hedefler); break;
     case "dikte": ekle(...g.cumleler); break;
     case "tekrarla": ekle(...g.satirlar); break;
-    case "yaz": ekle(g.model_de, ...(g.zorunlu ?? []), ...(g.kalip_de ?? [])); break;
+    case "yaz": ekle(g.model_de, ...(g.zorunlu ?? []), ...(g.kalip_de ?? []), ...(g.sorular_de ?? [])); break;
     case "konus": ekle(g.model_de, ...(g.sorular_de ?? [])); break;
     case "partner": ekle(g.acilis_de, ...g.hedef_kalip_de); break;
     case "bilgi": break;
@@ -132,6 +132,14 @@ export function paketDenetle(ham: unknown, s: KitapDenetleSecenek = {}): KitapBu
     kelimeId.add(k.id);
     for (const id of k.gecis) if (!sayac.has(id)) bul(1, `kelime ${k.id} pakette olmayan adımı gösteriyor`, id);
   }
+  // K-23: `yaz.onceki` paketteki daha önceki bir `yaz` adımını gösterir (öğrencinin o adımda yazdığı metin üstte durur)
+  adimlar.forEach((a, i) => {
+    if (a.govde.tur !== "yaz" || a.govde.onceki === undefined) return;
+    const j = adimlar.findIndex((x) => x.id === (a.govde as { onceki?: string }).onceki);
+    if (j < 0) bul(1, `önceki yazı pakette olmayan adımı gösteriyor: ${a.govde.onceki}`, a.id);
+    else if (j >= i) bul(1, `önceki yazı bu adımdan önce gelmiyor: ${a.govde.onceki}`, a.id);
+    else if (adimlar[j]!.govde.tur !== "yaz") bul(1, `önceki yazı bir yazma adımı değil: ${a.govde.onceki}`, a.id);
+  });
 
   // 2. kapsama
   if (s.beklenen) {

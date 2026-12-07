@@ -86,7 +86,8 @@ export function OkumaEkrani({ day }: { day: number }) {
   const etiket: Record<Asama["a"], string> = { metin: o.tur === "yazma" ? "Mesajı oku" : "Oku", soru: "Sorular", yaz: "Yaz", ornek: "Örnek cevap", kontrol: "Kontrol listesi", bitti: "Bitti" };
   const git = (x: Asama) => { stopSpeaking(); setAs(x); window.scrollTo(0, 0); };
   const sorulardanSonra = () => (yazmaVar ? git({ a: "yaz" }) : bitir());
-  const bitir = () => { git({ a: "bitti" }); void setMeta(okumaAnahtari(day), { bitti: new Date().toISOString() }).then(() => adimXpVer(`okuma:${day}`)); };
+  // konum burada hemen silinir: ekran bir kare içinde kapanırsa (Bugün'e dönüş) bekleyen etki hiç koşmaz ve eski konum kalırdı
+  const bitir = () => { git({ a: "bitti" }); void delMeta(okumaKonumAnahtari(day)); void setMeta(okumaAnahtari(day), { bitti: new Date().toISOString() }).then(() => adimXpVer(`okuma:${day}`)); };
 
   return (
     <div class="stack" data-test="okuma" data-asama={as.a}>

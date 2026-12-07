@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Paket } from "./kitapTur.ts";
 import {
-  ACIK_TURLER, TURLER, boslukHavuzu, boslukSecenekleri, degerlendir, destekGuncelle, diyalogMu, dogruCevap, ekranlar, etkinBasamak, ilerle, ilkHarf,
-  kullanilanKaliplar, konumGecerli, konumUyar, ozet, partnerBitebilir, sayfaEtiketi, sonrakiBolum, ucSec, uniteBitti, yeniKonum, type Basamak, type Cevap, type Konum
+  ACIK_TURLER, TURLER, boslukCumlesi, boslukHavuzu, boslukSecenekleri, degerlendir, destekGuncelle, diyalogMu, dogruCevap, ekranlar, etkinBasamak, ilerle, ilkHarf,
+  kullanilanKaliplar, konumGecerli, secimSirasi, konumUyar, ozet, partnerBitebilir, sayfaEtiketi, sonrakiBolum, ucSec, uniteBitti, yeniKonum, type Basamak, type Cevap, type Konum
 } from "./kitapOyna.ts";
 import { ORNEK_UNITE } from "../ui/kitap/ornekUnite.ts";
 
@@ -156,5 +156,61 @@ describe("yardımcılar", () => {
     const p = adim("kb-01-A-7").govde as Extract<ReturnType<typeof adim>["govde"], { tur: "partner" }>;
     expect(partnerBitebilir(p, 2)).toBe(false); expect(partnerBitebilir(p, 3)).toBe(true);
     expect(kullanilanKaliplar(p.hedef_kalip_de, ["Ich hätte gern einen Tee.", "Zahlen, bitte!"]).map((x) => x.kullandi)).toEqual([true, false, true]);
+  });
+});
+
+describe("bitişik yazım (K-13 Ek 8)", () => {
+  it("alan yoksa bugünkü çıktı aynen: araya boşluk, noktalama yapışır", () => {
+    expect(boslukCumlesi({ once: "Woher", sonra: "du?" }, "kommst")).toBe("Woher kommst du?");
+    expect(boslukCumlesi({ once: "Ich komme aus", sonra: "." }, "Izmir")).toBe("Ich komme aus Izmir.");
+    expect(boslukCumlesi({}, "ja")).toBe("ja");
+  });
+  it("once: cevap öncekinin son sözcüğüne yapışır", () => {
+    expect(boslukCumlesi({ once: "Woher du komm", sonra: "?", bitisik: "once" }, "st")).toBe("Woher du kommst?");
+    expect(boslukCumlesi({ once: "du komm ", sonra: "aus Polen", bitisik: "once" }, "st")).toBe("du kommst aus Polen");
+  });
+  it("sonra: cevap sonrakinin ilk sözcüğüne yapışır", () => {
+    expect(boslukCumlesi({ once: "Wir gehen", sonra: "kaufen.", bitisik: "sonra" }, "ein")).toBe("Wir gehen einkaufen.");
+    expect(boslukCumlesi({ once: "Ich bin", sonra: " lich.", bitisik: "sonra" }, "glück")).toBe("Ich bin glücklich.");
+  });
+  it("iki: iki yana da yapışır", () => {
+    expect(boslukCumlesi({ once: "das Nachbar", sonra: "haus", bitisik: "iki" }, "schafts")).toBe("das Nachbarschaftshaus");
+  });
+  it("değerlendirme cümlesi alanı uygular", () => {
+    const a = { id: "x", baslik_tr: "", yonerge_tr: "", govde: { tur: "bosluk", ogeler: [{ no: "1", once: "Woher du komm", sonra: "?", kabul: ["st"], bitisik: "once" }] } } as unknown as Parameters<typeof degerlendir>[0];
+    const h = degerlendir(a, 0, { tur: "bosluk", metin: "st" });
+    expect(h.dogru).toBe(true);
+    expect(h.cumle).toBe("Woher du kommst?");
+  });
+});
+
+describe("seçim şıklarının sırası (K-13: iki şıklı soru da karışır)", () => {
+  it("aynı tohum aynı sıra: öğrenci ekrana dönünce şıklar yer değiştirmez", () => {
+    for (const t of ["u1:a:0", "u1:b:3", "x"]) expect(secimSirasi(["im Kino", "im Park"], t)).toEqual(secimSirasi(["im Kino", "im Park"], t));
+  });
+  it("iki şıklı soruda doğru (ilk yazılan) şık tohumların %40–60'ında ilk sırada; ikisi de görünür", () => {
+    let ilk = 0;
+    for (let i = 0; i < 400; i++) {
+      const s = secimSirasi(["Ich heiße Ana.", "Ich bin Ana."], `kb-01-A-${i}:0`);
+      expect([...s].sort()).toEqual([0, 1]);
+      if (s[0] === 0) ilk++;
+    }
+    expect(ilk / 400).toBeGreaterThanOrEqual(0.4);
+    expect(ilk / 400).toBeLessThanOrEqual(0.6);
+  });
+  it("aynı adımın ardışık sorularında hep aynı konum çıkmaz", () => {
+    const konum = [0, 1, 2, 3, 4, 5].map((o) => secimSirasi(["a", "b"], `adim-7:${o}`)[0]);
+    expect(new Set(konum).size).toBe(2);
+  });
+  it("richtig/falsch ve ja/nein kitaptaki olağan sırada durur (paket hangi sırayla yazarsa yazsın)", () => {
+    expect(secimSirasi(["falsch", "richtig"], "t")).toEqual([1, 0]);
+    expect(secimSirasi(["richtig", "falsch"], "t")).toEqual([0, 1]);
+    expect(secimSirasi(["Nein", "Ja"], "t")).toEqual([1, 0]);
+    expect(secimSirasi(["ja", "nein"], "t")).toEqual([0, 1]);
+  });
+  it("üç ve üstü şık karışır, tek şık yerinde kalır", () => {
+    const s = secimSirasi(["a", "b", "c", "d"], "t:1");
+    expect([...s].sort()).toEqual([0, 1, 2, 3]);
+    expect(secimSirasi(["a"], "t")).toEqual([0]);
   });
 });

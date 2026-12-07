@@ -60,8 +60,16 @@ export type Hukum = {
 };
 
 const bosluklu = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").trim();
-/** Boşluğun cümlesi: önce + cevap + sonra */
-export const boslukCumlesi = (o: { once?: string; sonra?: string }, cevap: string) => bosluklu(`${o.once ?? ""} ${cevap} ${o.sonra ?? ""}`);
+/** Bitişik yazım (K-13 Ek 8): boşluk kelimenin parçasıysa cevap `once`'nin son sözcüğüne, `sonra`'nın ilk sözcüğüne ya da ikisine yapışır */
+export type Bitisik = "once" | "sonra" | "iki";
+export const solaYapisir = (b?: Bitisik) => b === "once" || b === "iki";
+export const sagaYapisir = (b?: Bitisik) => b === "sonra" || b === "iki";
+/** Boşluğun cümlesi: önce + cevap + sonra (alan yoksa araya boşluk; `bitisik` varsa o yanda boşluksuz) */
+export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Bitisik }, cevap: string) => {
+  const sol = solaYapisir(o.bitisik), sag = sagaYapisir(o.bitisik);
+  const once = sol ? (o.once ?? "").replace(/\s+$/, "") : o.once ?? "", sonra = sag ? (o.sonra ?? "").replace(/^\s+/, "") : o.sonra ?? "";
+  return bosluklu(`${once}${sol ? "" : " "}${cevap.trim()}${sag ? "" : " "}${sonra}`);
+};
 /** Diyalog satırı mı: "Ad: …" ile başlayan öğeler sohbet balonu olarak açılır */
 export const KONUSAN = /^([\p{Lu}][\p{L}.]*(?: [\p{Lu}][\p{L}.]*)?):\s*/u;
 export function diyalogMu(g: Extract<Govde, { tur: "bosluk" }>): boolean { return g.ogeler.length > 1 && g.ogeler.every((o) => KONUSAN.test(o.once ?? "")); }
@@ -91,7 +99,7 @@ export function degerlendir(a: Adim, oge: number, c: Cevap): Hukum {
     case "bosluk": {
       const o = g.ogeler[oge]!; const metin = (c as { metin: string }).metin;
       const r = kabulEder(o.kabul, metin);
-      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
+      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra, bitisik: o.bitisik }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
     }
     case "sec": {
       const o = g.ogeler[oge]!; const s = (c as { secilen: number[] }).secilen;
@@ -190,6 +198,15 @@ export function karistir<T>(x: readonly T[], tohum: string): T[] {
   const o = [...x];
   for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [o[i], o[j]] = [o[j]!, o[i]!]; }
   return o;
+}
+/** Seçim şıklarının ekran sırası (K-13): iki şıklı soru da tohumlu karışır (paket doğruyu çoğu kez ilk sıraya yazar);
+ *  yalnız richtig/falsch ve ja/nein çiftleri kitaptaki olağan sırada durur (richtig, ja önce): sıra cevabı ele vermez */
+const SABIT_SIK: Record<string, number> = { richtig: 0, ja: 0, falsch: 1, nein: 1 };
+export function secimSirasi(secenekler: readonly string[], tohum: string): number[] {
+  const n = secenekler.map((_, i) => i);
+  const sabit = secenekler.map((s) => SABIT_SIK[s.trim().toLowerCase()]);
+  if (sabit.every((x) => x !== undefined)) return n.sort((a, b) => sabit[a]! - sabit[b]! || a - b);
+  return secenekler.length > 1 ? karistir(n, tohum) : n;
 }
 /** Şık basamağı: doğru biçim + havuzdan ya da öteki öğelerin cevaplarından en çok iki çeldirici; çeldirici yoksa null */
 export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string): string[] | null {
@@ -393,3 +410,25 @@ export const dokumAcilabilir = (a: Pick<Adim, "govde" | "medya">, cevaplandi: bo
   !!a.medya?.dokum_de && (!(["bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte"] as const).some((t) => t === a.govde.tur) || cevaplandi);
 /** Uzun oturum: 10'dan çok adımda Raute dizisi yerine ince çubuk ve "n / N" (12 Raute 430 px satıra sığmıyordu) */
 export const UZUN_OTURUM = 10;
+
+/* ---------- K-23: önceki yazı üstte (Y-kuralları y4) ---------- */
+/** Öğrencinin bir `yaz` adımında gönderdiği metnin kaydı: adım başına ayrı anahtar (bölüm ve gün konumundan bağımsız) */
+export const yaziAnahtari = (seviye: string, unite: number, adimId: string) => `kitap-yazi:${seviye}:u${String(unite).padStart(2, "0")}:${adimId}`;
+/** Yazma alanının üstünde duran kart: öğrencinin kendi metni ya da (yazmamışsa) o adımın model metni ("Örnek") */
+export type OncekiYazi = { adimId: string; metin: string; ornek: boolean };
+/**
+ * `yaz.onceki` varsa kartın metni: kayıtlı (boş olmayan) öğrenci metni, yoksa gösterilen adımın `model_de`'si.
+ * Alan yoksa, gösterilen adım pakette yoksa ya da `yaz` değilse null (bugünkü düzen).
+ */
+export function oncekiYazi(g: Extract<Govde, { tur: "yaz" }>, adimlar: readonly Pick<Adim, "id" | "govde">[], kayitli: string | null | undefined): OncekiYazi | null {
+  if (!g.onceki) return null;
+  const a = adimlar.find((x) => x.id === g.onceki);
+  if (!a || a.govde.tur !== "yaz") return null;
+  const k = typeof kayitli === "string" ? kayitli.trim() : "";
+  return k ? { adimId: a.id, metin: k, ornek: false } : { adimId: a.id, metin: a.govde.model_de, ornek: true };
+}
+/** Düzeltme isteyen yönerge ("Metnini düzelt", "yeniden yaz", "gözden geçir"): yazma alanı öğrencinin önceki metniyle dolu açılır */
+export const DUZELTME_YONERGE = /düzelt|yeniden yaz|baştan yaz|gözden geçir|iyileştir|geliştir/i;
+export const duzeltmeAdimi = (yonergeTr: string) => DUZELTME_YONERGE.test(yonergeTr);
+/** Yazma alanının ilk değeri: düzeltme adımında öğrencinin kendi önceki metni (model metin alana konmaz; o kartta okunur) */
+export const yaziBaslangic = (o: OncekiYazi | null, duzeltme: boolean): string => (o && duzeltme && !o.ornek ? o.metin : "");

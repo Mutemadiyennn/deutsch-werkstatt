@@ -55,6 +55,7 @@ import { hakkimdaYukle } from "./services/hakkimda.ts";
 import { serbestKonusAcik } from "./services/konusma.ts";
 import { Garden } from "./screens/Garden.tsx";
 import { ProfileView } from "./screens/Profile.tsx";
+import { AyarlarEkrani } from "./screens/Ayarlar.tsx";
 import { hatirlatmaKur, hatirlatmaVar } from "./services/hatirlatma.ts";
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) || "";
@@ -128,6 +129,13 @@ function KitapYolRota({ ekran }: { ekran: "yol" | "bugun" }) {
   const m = useModul(kitapYolYukle);
   return m === "hata" ? yuklenemedi : m ? (ekran === "yol" ? <m.KitapHaritasi /> : <m.KitapBugun />) : <Loading />;
 }
+/** K-6c2 Kelime Bahçesi ve günlük ısınma ayrı parçada */
+type IsinmaModul = typeof import("./ui/kitap/tekrar/Isinma.tsx");
+let isinmaModul: Promise<IsinmaModul> | null = null;
+function IsinmaRota() {
+  const m = useModul(() => (isinmaModul ??= within(import("./ui/kitap/tekrar/Isinma.tsx")).catch((e) => { isinmaModul = null; throw e; })));
+  return m === "hata" ? yuklenemedi : m ? <m.Isinma /> : <Loading />;
+}
 /** K-5 ünite ekranı `#/kitap/<seviye>/<unite>` */
 function UniteRota({ seviye, unite }: { seviye: string; unite: number }) {
   const m = useModul(kitapYolYukle);
@@ -179,7 +187,8 @@ export function App() {
   useEffect(() => {
     // ekran değişince "üst üste" sayacı sıfırlanır (inceleme #87 P2)
     // eski sekme adresi (#/learn, #/progress, #/profile) yenisiyle değişir; geçmişe ikinci kayıt düşmez (PM-084 md. 3.2)
-    const duzelt = () => { const y = yeniAdres(location.hash); if (y) history.replaceState(history.state, "", y); };
+    // kitap yolunda #/profile → #/ben/ayarlar/diger (raf ve hesap orada; K-14c)
+    const duzelt = () => { const y = yeniAdres(location.hash, kitapYoluAcik()); if (y) history.replaceState(history.state, "", y); };
     // gezinme kuralı (PM-133): giriş noktası her adres değişiminde, ekran çizilmeden önce kaydedilir
     const on = (e: HashChangeEvent) => { duzelt(); gezinmeGecis(new URL(e.oldURL).hash, location.hash); ustUsteSifirla(); setRoute(parseHash(location.hash)); };
     duzelt();
@@ -295,11 +304,13 @@ export function App() {
     case "benKurs": screen = <KursumEkrani />; break;
     // PM-135 ek 14: serbest konuşma bayrağıyla birlikte açılır (inceleme #286 P1-7)
     case "benHakkimda": screen = serbestKonusAcik() ? <HakkimdaEkrani /> : <BenEkrani />; break;
-    case "profile": screen = <ProfileView />; break;
+    // K-14c: kitap yolunda hedef 14 Ayarlar; raf ve "diğer" eski ekranın yalın hâli; bayrak kapalıyken eski ekran aynen
+    case "profile": screen = !kitapYoluAcik() ? <ProfileView /> : route.bolum ? <ProfileView yalin /> : <AyarlarEkrani />; break;
     case "assess": screen = <AssessRun />; break;
     case "assessResult": screen = <AssessResult id={route.id} />; break;
     case "call": screen = <Call id={route.id} />; break;
     case "garden": screen = route.day ? <GunKapisi key={location.hash} day={route.day}><Garden key={route.day} day={route.day} /></GunKapisi> : <Garden key={0} day={route.day} />; break;
+    case "isinma": screen = <IsinmaRota key={location.hash} />; break;
     case "yol": screen = kitapYoluAcik() ? <KitapYolRota ekran="yol" /> : <YolEkrani />; break;
     case "ders": screen = <DersEkrani key={route.id} id={route.id} />; break;
     case "prova": screen = <GunKapisi key={location.hash} day={route.day}><ProvaEkrani key={route.day} day={route.day} /></GunKapisi>; break;

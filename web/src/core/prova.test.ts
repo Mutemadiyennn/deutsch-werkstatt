@@ -1,4 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+
+// K-13 Ek md. 6: iki çekirdekli makinede yük altında 5 sn sınırı yalancı kırmızı verir; test mantığı değişmez
+vi.setConfig({ testTimeout: 30_000 });
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Gun } from "@dw/shared";
