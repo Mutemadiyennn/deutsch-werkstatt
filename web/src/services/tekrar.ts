@@ -9,7 +9,7 @@ import { rafJson } from "./raf.ts";
 import { ucAdayMi } from "../core/kitapYonerge.ts";
 import {
   GECMIS_ANAHTAR, HATALARIM_ANAHTAR, MERDIVEN_ANAHTAR, gecmisYaz, kalipSorusu, kelimeSorusu, turKaristir, bekleyenSayisi, type Soru, hataCevap, hataEkle, hatalarimMi, isinmaKur, merdivenCevap, merdivenId,
-  merdivenMi, merdiveneEkle, olcu, tekrarDosyaMi, type Gecmis, type Gorev, type Hatalarim, type IsinmaMaddesi, type Merdiven, type Sv,
+  merdivenMi, merdiveneEkle, olcu, tekrarDosyaMi, tekrarSonraMi, sonraBirlestir, sonrakiBitenVar, bitenAnahtar, type TekrarSonraDosya, type Gecmis, type Gorev, type Hatalarim, type IsinmaMaddesi, type Merdiven, type Sv,
   type TekrarDosya,
 } from "../core/merdiven.ts";
 
@@ -23,6 +23,33 @@ export async function tekrarDosyasiVarsa(sv: Sv, unite: number): Promise<TekrarD
   const u = dz?.dizin?.uniteler.find((x) => x.seviye === sv.toUpperCase() && x.unite === unite);
   if (!u?.tekrar) return null;
   return tekrarDosyasi(sv, unite).catch(() => null);
+}
+
+/** K-6c6: kartların sonraki ünitelerdeki cümleleri ayrı dosyada (telefondaki eski sürüm tekrar dosyasındaki yeni alanı reddetmesin) */
+const SONRA_SEMA = z.custom<TekrarSonraDosya>((v) => tekrarSonraMi(v));
+export const tekrarSonraYolu = (sv: Sv, unite: number) => `kitap/tekrar-sonra/${sv}-u${String(unite).padStart(2, "0")}.json`;
+/** Sonraki-cümle dosyası; yoksa (404, raf yok, bozuk) sessizce null */
+export const tekrarSonraDosyasi = (sv: Sv, unite: number) => rafJson(tekrarSonraYolu(sv, unite), SONRA_SEMA).catch(() => null);
+
+/**
+ * Öğrencinin bitirdiği üniteler (seviye + numara: `bitenAnahtar`): dizindeki adım sayısının hepsi ilerlemede tamam (Yol'daki
+ * yüzde 100). Dizin yoksa boş küme: sonraki ünitelerin cümleleri açılmaz.
+ */
+export async function bitenUniteler(): Promise<Set<string>> {
+  const { kitapDizini, uniteYuzdeleri } = await import("./kitapYol.ts");
+  const { uniteAnahtari } = await import("../core/kitapYol.ts");
+  const dz = (await kitapDizini().catch(() => null))?.dizin ?? null;
+  const y = await uniteYuzdeleri(dz).catch(() => new Map<string, number>());
+  const out = new Set<string>();
+  for (const u of dz?.uniteler ?? []) if ((y.get(uniteAnahtari(u.seviye, u.unite)) ?? 0) >= 100) out.add(bitenAnahtar(u.seviye, u.unite));
+  return out;
+}
+
+/** Tekrar dosyası + (sonraki bitmiş ünite varsa) sonraki-cümle dosyası, aynı kimlikli kartlara eklenmiş */
+export async function tekrarDosyasiSonrali(sv: Sv, unite: number, biten: ReadonlySet<string>): Promise<TekrarDosya | null> {
+  const d = await tekrarDosyasiVarsa(sv, unite);
+  if (!d || !sonrakiBitenVar(sv, unite, biten)) return d;
+  return sonraBirlestir(d, await tekrarSonraDosyasi(sv, unite));
 }
 
 export async function merdivenOku(): Promise<Merdiven> { const v = await getMeta<unknown>(MERDIVEN_ANAHTAR); return merdivenMi(v) ? v : {}; }
@@ -119,14 +146,14 @@ export interface IsinmaSoru { madde: IsinmaMaddesi; soru: Soru; anlam?: string }
 export async function isinmaSorulari(maddeler: readonly IsinmaMaddesi[], rng: () => number = Math.random): Promise<IsinmaSoru[]> {
   const hatalar = await hatalarOku();
   const m = await merdivenOku();
+  // biten üniteler seviye + numarayla (K-6c6): sonraki ünitenin cümlesi ve boşluğu yalnız o ünite bitince
+  const biten = maddeler.some((x) => x.kaynak === "merdiven") ? await bitenUniteler().catch(() => new Set<string>()) : new Set<string>();
   const dosyalar = new Map<string, TekrarDosya | null>();
   const dosya = async (sv: Sv, u: number) => {
     const a = `${sv}:${u}`;
-    if (!dosyalar.has(a)) dosyalar.set(a, await tekrarDosyasiVarsa(sv, u));
+    if (!dosyalar.has(a)) dosyalar.set(a, await tekrarDosyasiSonrali(sv, u, biten));
     return dosyalar.get(a) ?? null;
   };
-  const biten = new Set<number>();
-  for (const k of Object.values(m)) { const c = idCoz(k.id); if (c && k.basamak >= 3) biten.add(c.unite); }
   const cikti: IsinmaSoru[] = [];
   for (const x of maddeler) {
     if (x.kaynak === "uc") {

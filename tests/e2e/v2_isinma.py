@@ -8,6 +8,7 @@ K-6c2 Kelime Bahçesi ve günlük ısınma uçtan uca (sahte raf, sahte tekrar d
   - K-6c3 ünite sonu karışık tekrar: gün sonu puanı ilk karede gerçek değer ("0 puan" yok); ünite bitince kutlamadan önce
     önceki üniteden karışık sorular (kitabın biçiminden altı tür), sonuç kutlamanın üçüncü sayısı; atlayınca kutlama eskisi gibi;
     ilk ünitede ekran yok
+  - K-6c6: bitmiş ünitenin cümlesi (rafta `kitap/tekrar-sonra/`) 4. basamakta görünür
   - konsol hatası 0; --tabaka DIR: Bahçe, dört görev türü, sonuç, gün sonu, açık ve koyu, 430×932
   python3 tests/e2e/v2_isinma.py [--tabaka docs/v2/qa/kitap/tabaka] [--browser webkit] [--device "iPhone 15"]
 """
@@ -236,6 +237,36 @@ def karisik_akis(p, tema="light"):
     check(not konsol, f"karışık: konsol hatası 0 ({konsol[:3]})")
     b.close()
 
+# ── K-6c6: sonraki ünitelerin cümleleri (rafta ayrı dosya `kitap/tekrar-sonra/`; sahte cümle bu depo için yazıldı) ─────────
+SONRA = {"surum": 1, "seviye": "A2", "unite": 1, "sonraki": ["a2-u02"], "kelimeler": [{"id": "kel-01-02", "de": "Tasche",
+    "sonra": [{"adim": "kb-02-A-1", "de": "Meine Tasche liegt im Auto.", "tr": "Çantam arabada duruyor.", "unite": 2}],
+    "bosluk": [{"i": 0, "once": "Meine", "cevap": "Tasche", "sonra": "liegt im Auto.", "celdirici": ["Tisch", "Tasse", "Tante"], "tr": "Çantam arabada duruyor."}]}]}
+
+class SRaf(TRaf):
+    def __call__(self, route):
+        yol = route.request.url[len(RAF) + 1:].split("?")[0]
+        if yol == "kitap/tekrar-sonra/a2-u01.json" and not self.kapali:
+            self.istek.append(yol)
+            return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/json"}, body=json.dumps(SONRA, ensure_ascii=False))
+        return super().__call__(route)
+
+def sonra_akis(p):
+    """ünite 2 bitmiş öğrencide 'Tasche' kartı 4. basamakta ünite 2'nin cümlesiyle sorulur (seçme)"""
+    raf = SRaf()
+    b, ctx, pg, konsol = baglam(p, raf)
+    login_onboard(pg, PORT)
+    check(raf_bagla(pg, BASE, RAF) == "bagli", "sonraki cümle: sahte raf bağlandı")
+    m = {k: v for k, v in merdiven().items() if k == "a2:u01:kel-01-02"}; m["a2:u01:kel-01-02"]["basamak"] = 4
+    pg.evaluate(META_YAZ, ["tekrar:merdiven", m]); pg.evaluate(META_YAZ, ["tekrar:hatalar", None]); pg.evaluate(META_YAZ, ["tekrar:uc", None]); pg.evaluate(META_YAZ, ["tekrar:isinma-gun", None])
+    pk = _g["PAKETLER"]["a2/u02/paket.json"]
+    pg.evaluate(META_YAZ, ["kitap:A2:u02", {"surum": 1, "adimlar": {a["id"]: {"tamam": True, "deneme": 1, "sure_sn": 30, "ilk": 1, "son": 1} for bl in pk["bolumler"] for a in bl["adimlar"]}}])
+    bahce(pg); pg.click("[data-test=isinma-basla]"); pg.wait_for_selector("[data-test=isinma-soru]", timeout=10000)
+    g = pg.get_attribute("[data-test=isinma-soru]", "data-gorev"); metin = pg.inner_text("[data-test=isinma-soru]")
+    check(g == "baska_sec" and "liegt im Auto" in metin and "kitap/tekrar-sonra/a2-u01.json" in raf.istek,
+          f"bitmiş ünitenin cümlesi 4. basamakta görünür ({g}, {metin[:60]!r})")
+    check(not konsol, f"sonraki cümle: konsol hatası 0 ({konsol[:3]})")
+    b.close()
+
 def main():
     serve(PORT)
     with sync_playwright() as p:
@@ -243,6 +274,7 @@ def main():
         if TABAKA: akis(p, "dark")
         karisik_akis(p, "light")
         if TABAKA: karisik_akis(p, "dark")
+        sonra_akis(p)
 
 main()
 finish()
