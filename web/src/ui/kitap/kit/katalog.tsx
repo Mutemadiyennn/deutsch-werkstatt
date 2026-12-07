@@ -65,7 +65,7 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
     </Bolum>
     <Bolum id="kit-sahne" baslik="Hedef kiti: yüz, balon, ses, sahne, sonuç, mikrofon">
       <Ornek id="kit-partner-duzeltme" ad="Partner düzeltmesi (K-6b3): daha doğal, anlaşılmadı (iki seçenek), Türkçe yazdı" genis><div class="kit-katalog-sutun">
-        <DuzeltmeSatiri d={{ tur: "dogal", de: "Ich hätte gern einen Kaffee." }} dinle={bos} />
+        <DuzeltmeSatiri d={{ tur: "dogal", de: "Ich hätte gern ein Glas Wasser." }} dinle={bos} />
         <DuzeltmeSatiri d={{ tur: "anlasilmadi", de: "Ich möchte zahlen.", ikinci_de: "Ich möchte bestellen." }} dinle={bos} onSec={bos} />
         <DuzeltmeSatiri d={{ tur: "turkce", de: "Ich habe Kopfschmerzen." }} dinle={bos} />
       </div></Ornek>

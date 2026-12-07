@@ -102,7 +102,7 @@ function KitapParcalari({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) {
       {TUR_AD.map(([t, ad]) => <Ornek key={t} id={`kitap-govde-${t}`} ad={ad} genis><div class="kt-govde kt-katalog"><Govde a={adimBul(t)} /></div></Ornek>)}
       <Ornek id="kitap-ders-ornek" ad="Ders kartı: örnek sayfası" genis><div class="kt-govde kt-katalog"><DersOrnek /></div></Ornek>
       <Ornek id="kitap-ders-kural" ad="Ders kartı: kural ve biçimler" genis><div class="kt-govde kt-katalog"><DersOrnek sayfa={1} /></div></Ornek>
-      <Ornek id="kitap-ders-sor" ad="Ders kartı: Öğretmene sor (K-6b3)" genis><div class="kt-govde kt-katalog"><DersOrnek sor /></div></Ornek>
+      <Ornek id="kitap-ders-sor" ad="Ders kartı: Öğretmene sor (K-6b3)" genis><div class="kt-govde kt-katalog"><DersOrnek sayfa={2} sor /></div></Ornek>
       <Ornek id="kitap-ders-hata" ad="Ders kartı: sık hata" genis><div class="kt-govde kt-katalog"><DersOrnek sayfa={3} /></div></Ornek>
       <Ornek id="kitap-yaz-soru-ilk" ad="Yaz: soru soru (ilk soru)" genis><div class="kt-govde kt-katalog"><YazSoruOrnek /></div></Ornek>
       <Ornek id="kitap-yaz-soru-orta" ad="Yaz: soru soru (ikinci soru, kalıp kullanıldı, örnek açık)" genis><div class="kt-govde kt-katalog">
