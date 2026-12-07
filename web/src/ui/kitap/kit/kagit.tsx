@@ -5,7 +5,10 @@
  * Stil yalnız `kit.css`'te, yalnız belirteçlerle.
  */
 import type { ComponentChildren } from "preact";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Brezi } from "../../tasarim/brezi.tsx";
+import { Simge } from "../../tasarim/simge.tsx";
+import { AlmancaMetin } from "./AlmancaMetin.tsx";
 import "./kit.css";
 
 /** Kâğıt kap: okuma metninin zemini. `akis` içeriği alt alta dizer (bilgi metni); `kanca` eski seçiciler ve testler için */
@@ -48,4 +51,42 @@ export function KuralOrnegi({ children, dinle }: { children: ComponentChildren; 
 /** Kural kartının Türkçe maddeleri (her madde bir fikir) */
 export function KuralMaddeleri({ maddeler }: { maddeler: readonly string[] }) {
   return maddeler.length ? <ul class="kit-kural-maddeler">{maddeler.map((m) => <li key={m}>{m}</li>)}</ul> : null;
+}
+
+/**
+ * K-23 (Y-kuralları y4): öğrencinin önceki adımda yazdığı metin yazma alanının üstünde okunur kart olarak durur. Kendi metniyse
+ * yeşil çizgi ve tik ("Senin metnin"); yazmamışsa o adımın modeli soluk çizgiyle "Örnek". Metin yazma alanından küçük (19 px'ten
+ * başlar); ekran yüksekliğine göre en çok üç, iki ya da bir satır görünür; sığmayan metin soluklaşarak biter ve dokununca açılır.
+ */
+export function OncekiYaziKarti({ metin, ornek, onDinle }: { metin: string; ornek: boolean; onDinle?: () => void }) {
+  const govde = useRef<HTMLDivElement>(null);
+  const [tasar, setTasar] = useState(false);
+  const [acik, setAcik] = useState(false);
+  useLayoutEffect(() => {
+    const el = govde.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const olc = () => setTasar(el.scrollHeight > el.clientHeight + 1);
+    olc();
+    const ro = new ResizeObserver(olc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [metin, acik]);
+  return <OncekiYaziGorunum metin={metin} ornek={ornek} onDinle={onDinle} tasar={tasar} acik={acik} onAc={() => setAcik(!acik)} govdeRef={govde} />;
+}
+/** Kartın çizimi (durumsuz; birim testleri bunu çağırır): `tasar` sığmayan metin, `acik` tamamı açık */
+export function OncekiYaziGorunum({ metin, ornek, onDinle, tasar = false, acik = false, onAc, govdeRef }: { metin: string; ornek: boolean; onDinle?: () => void;
+  tasar?: boolean; acik?: boolean; onAc?: () => void; govdeRef?: { current: HTMLDivElement | null } }) {
+  const ac = (tasar || acik) && onAc ? onAc : undefined;
+  return <div class={`kit kit-kagit kit-onceki${ornek ? " ornek" : ""}${acik ? " acik" : ""}`} data-test="onceki-yazi" data-ornek={ornek ? "1" : "0"}>
+    <div class="kit-onceki-bas">
+      {!ornek && <span class="kit-onceki-tik" aria-hidden="true"><Simge ad="tik" boy={14} /></span>}
+      <p class="kit-onceki-etiket">{ornek ? "Örnek" : "Senin metnin"}</p>
+      {onDinle && <button type="button" class="kit-onceki-dinle" data-test="onceki-dinle" aria-label={ornek ? "Örneği dinle" : "Metnini dinle"} onClick={onDinle}><Simge ad="hoparlor" boy={20} /></button>}
+    </div>
+    <div ref={govdeRef} class="kit-onceki-metin" data-tasar={tasar && !acik ? "1" : undefined} data-test="onceki-metin"
+      {...(ac ? { role: "button", tabIndex: 0, "aria-expanded": acik, "aria-label": acik ? "Metni daralt" : "Metnin tamamını gör", onClick: ac,
+        onKeyDown: (e: KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ac(); } } } : {})}>
+      <AlmancaMetin metin={metin} baglam="not" sinif="kit-onceki-de" />
+    </div>
+  </div>;
 }

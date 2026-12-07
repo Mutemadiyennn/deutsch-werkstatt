@@ -18,8 +18,10 @@ import { useApp } from "../state.ts";
 import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
 import {
   ACIK_TURLER, adimBitisi, degerlendir, dogruCevap, ekranlar, etkinBasamak, gunKonumAnahtari, ilerle, konumAnahtari, konumUyar, ozet, sonrakiBolum,
-  testPuani, uniteBitti, yeniKonum, type Basamak, type Cevap, type Hukum, type Konum
+  testPuani, uniteBitti, yeniKonum, type Basamak, type Cevap, type Hukum, type Konum,
+  duzeltmeAdimi, oncekiYazi, yaziAnahtari, type OncekiYazi
 } from "../core/kitapOyna.ts";
+import { paketAdimlari } from "@dw/shared";
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
 import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
@@ -30,7 +32,7 @@ import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGov
 import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
 import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
 import { BolumSonu, UniteSonu, type UniteSonuVeri } from "../ui/kitap/sonlar.tsx";
-import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
+import { konumOku, konumYaz, sonucBildir, yaziKaydet, yaziOku } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
 import { birTaneDaha, cevrimici, gorevAcik, nedenSor, ogretmeneSor, yardimDegisti, type Kisi } from "../ui/kitap/yz.ts";
 import { birDahaGirdisi, birDahaUygun, EK_SINIR, ekAdim, soruGirdisi } from "../core/kitapYardim.ts";
@@ -219,6 +221,21 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
       .then(([kirpim, ses, video, altyazi]) => { if (canli) setSrc({ kirpim, ses, video, altyazi, hazir: true }); });
     return () => { canli = false; };
   }, [adim?.id]);
+  /* K-23: `yaz.onceki` adımında öğrencinin o adımda yazdığı metin (yoksa modeli) yazma alanının üstünde; önce kayıt biter, sonra okunur */
+  const tumAdimlar = useMemo(() => paketAdimlari(paket), [paket]);
+  const yaziSoz = useRef<Promise<void>>(Promise.resolve());
+  const [onceki, setOnceki] = useState<{ id: string; v: OncekiYazi | null } | null>(null);
+  useEffect(() => {
+    const g = adim?.govde;
+    if (!adim || g?.tur !== "yaz" || !g.onceki) { setOnceki(null); return; }
+    let canli = true;
+    const oncekiId = g.onceki;
+    // okuma gelene kadar model kart durur (boş bant yok); kayıt gelince öğrencinin metniyle yer değiştirir
+    setOnceki({ id: adim.id, v: oncekiYazi(g, tumAdimlar, null) });
+    void yaziSoz.current.then(() => yaziOku(yaziAnahtari(seviye, paket.unite, oncekiId)))
+      .then((m) => { if (canli) setOnceki({ id: adim.id, v: oncekiYazi(g, tumAdimlar, m) }); });
+    return () => { canli = false; };
+  }, [adim?.id]);
 
   if (!konum) return <KitapYukleniyor metin="Kaldığın yer açılıyor…" />;
 
@@ -289,6 +306,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const onCevap = (c: Cevap) => {
     if (hukum) return;
     sonCevap.current = cevapMetni(adim, e.oge, c);
+    if (c.tur === "yaz") { const m = c.metin; yaziSoz.current = yaziSoz.current.then(() => yaziKaydet(yaziAnahtari(seviye, paket.unite, adim.id), m)); }
     const h = degerlendir(adim, e.oge, c);
     setUstUste(sonucBildir(h));
     if (ACIK_TURLER.includes(tur) && tur !== "yaz") { devam(h); return; }
@@ -345,7 +363,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "dikte" ? <DikteGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "tekrarla" ? <TekrarlaGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
-    : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} />
+    : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi}
+      onceki={onceki?.id === adim.id ? onceki.v : null} duzeltme={duzeltmeAdimi(adim.yonerge_tr)} />
     : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} />
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
   // K-8a düzeltme md. 1: kendi düzeni olmayan gövdenin sahnesi kitabın biçimiyle çerçevelenir

@@ -5,7 +5,7 @@ export { UstSira, SeriRozeti, Yonerge, AnaEylem, IkincilDugme, Cip, Karo, Yuva, 
 export type { UstSiraP, EylemTur, CipTur, KaroDurum, YuvaDurum, IsaretDurum, SecenekDurum, Veri, SayiRenk } from "./parcalar.tsx";
 export { Yuz, Balon, KonusanSeridi, SesKahramani, SahneSeridi, SonucCekmecesi, Mikrofon, Konfeti, dalga } from "./sahne.tsx";
 export type { Rol, BalonHal, SonucTur, MikHal } from "./sahne.tsx";
-export { Kagit, MetinParcasi, MetinSimdi, KagitNotu, KuralKarti, KuralOrnegi, KuralMaddeleri, type ParcaDurum } from "./kagit.tsx";
+export { Kagit, MetinParcasi, MetinSimdi, KagitNotu, KuralKarti, KuralOrnegi, KuralMaddeleri, OncekiYaziKarti, OncekiYaziGorunum, type ParcaDurum } from "./kagit.tsx";
 export { SohbetKutusu, SohbetSatiri, SiraBalonu, ListeKutusu, ListeMaddesi, MaddeCercevesi, Tablo, TabloSatiri, TabloHucre, TabloCercevesi } from "./baglam.tsx";
 export { AdimMenusu, type HataKaydet } from "./HataBildir.tsx";
 export { PayHalka, HazirNot, HAZIR_NOT } from "./PayHalka.tsx";

@@ -8,7 +8,7 @@ import { AlmancaMetin, AyniBoy } from "./AlmancaMetin.tsx";
 import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
-import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
+import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi, OncekiYaziKarti } from "./kagit.tsx";
 import { OgretmeneSor } from "./OgretmeneSor.tsx";
 import type { SorSonuc } from "../yz.ts";
 import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
@@ -140,6 +140,8 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <KuralOrnegi><AlmancaMetin metin="Ich habe keine Schwester." baglam="balon" /></KuralOrnegi></AyniBoy>
         <KuralMaddeleri maddeler={["Olumsuz isimde kein kullanırız.", "Dişil ve çoğul isimde keine olur."]} />
       </KuralKarti></Ornek>
+      <Ornek id="kit-onceki-kendi" ad="Önceki yazı: öğrencinin metni (tikli)" genis><OncekiYaziKarti metin="Am Samstag war ich im Park. Am Sonntag habe ich gekocht." ornek={false} onDinle={() => {}} /></Ornek>
+      <Ornek id="kit-onceki-ornek" ad="Önceki yazı: yazmamış, model (Örnek)" genis><OncekiYaziKarti metin="Am Samstag war ich im Park. Am Sonntag habe ich meine Schwester besucht. Wir haben zusammen Kuchen gegessen." ornek onDinle={() => {}} /></Ornek>
     </Bolum>
     <Bolum id="kit-sor" baslik="Öğretmene sor ve Bir tane daha (K-6b)">
       <Ornek id="kit-sonuc-yardim" ad="Sonuç: doğru, iki yardım düğmesi" genis><SonucCekmecesi tur="dogru" baslik="Tam isabet!" puan={10} onDevam={bos}

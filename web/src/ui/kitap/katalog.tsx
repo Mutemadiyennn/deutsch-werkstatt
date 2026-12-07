@@ -8,13 +8,14 @@ import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import "./kitap.css";
 import type { Adim } from "../../core/kitapTur.ts";
-import type { Basamak, Cevap, Hukum } from "../../core/kitapOyna.ts";
+import { duzeltmeAdimi, oncekiYazi, type Basamak, type Cevap, type Hukum } from "../../core/kitapOyna.ts";
 import type { Api } from "../../services/api.ts";
 import { Kirpim } from "./Kirpim.tsx";
 import { MedyaCubugu, SonucPaneli } from "./AdimKabugu.tsx";
 import { AnaDugme, BilgiGovde, DersGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde, KitapGirdi } from "./govdeler.tsx";
 import { BolumSonu, UniteSonu } from "./sonlar.tsx";
 import { ORNEK_UNITE } from "./ornekUnite.ts";
+import { ORNEK_YAZI } from "./ornekYazi.ts";
 import { KitKatalogu } from "./kit/katalog.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
@@ -79,6 +80,16 @@ function YazSoruOrnek({ baslangic }: { baslangic?: { soru?: number; cevaplar?: s
   const g = YAZ_SORU_ADIMI.govde as Extract<Adim["govde"], { tur: "yaz" }>;
   return <YazGovde {...ortak(YAZ_SORU_ADIMI)} kilit={kilit} onCevap={() => setKilit(true)} g={g} adimYonerge={yonergeMetni(YAZ_SORU_ADIMI)} api={API_YOK} kisi={{}} baslangic={baslangic} />;
 }
+/** K-23 (Y-kuralları y4): düzeltme adımı; önceki yazı üstte (öğrencinin metni ya da modeli "Örnek") */
+const YAZ_ONCEKI_ADIMI = ORNEK_YAZI.bolumler[0]!.adimlar[1]!;
+const ONCEKI_KENDI = "Am Samstag ich war im Park mit meine Freundin. Am Sonntag habe ich gekocht Suppe.";
+function YazOncekiOrnek({ ornek }: { ornek: boolean }) {
+  const [kilit, setKilit] = useState(false);
+  const g = YAZ_ONCEKI_ADIMI.govde as Extract<Adim["govde"], { tur: "yaz" }>;
+  const onceki = oncekiYazi(g, ORNEK_YAZI.bolumler[0]!.adimlar, ornek ? null : ONCEKI_KENDI);
+  return <YazGovde {...ortak(YAZ_ONCEKI_ADIMI)} kilit={kilit} onCevap={() => setKilit(true)} g={g} adimYonerge={yonergeMetni(YAZ_ONCEKI_ADIMI)} api={API_YOK} kisi={{}}
+    onceki={onceki} duzeltme={duzeltmeAdimi(YAZ_ONCEKI_ADIMI.yonerge_tr)} />;
+}
 function KitapParcalari({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) {
   return <>
     <KitKatalogu Ornek={Ornek} Bolum={Bolum} />
@@ -102,6 +113,8 @@ function KitapParcalari({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) {
       <Ornek id="kitap-yaz-soru-ilk" ad="Yaz: soru soru (ilk soru)" genis><div class="kt-govde kt-katalog"><YazSoruOrnek /></div></Ornek>
       <Ornek id="kitap-yaz-soru-orta" ad="Yaz: soru soru (ikinci soru, kalıp kullanıldı, örnek açık)" genis><div class="kt-govde kt-katalog">
         <YazSoruOrnek baslangic={{ soru: 1, cevaplar: ["Ja, ich habe zwei Kinder."], metin: "Mein Lieblingswort ist ", ornekAcik: true }} /></div></Ornek>
+      <Ornek id="kitap-yaz-onceki-kendi" ad="Yaz: önceki yazı üstte (kendi metni, düzeltme: alan dolu)" genis><div class="kt-govde kt-katalog"><YazOncekiOrnek ornek={false} /></div></Ornek>
+      <Ornek id="kitap-yaz-onceki-ornek" ad="Yaz: önceki yazı üstte (yazmamış: Örnek)" genis><div class="kt-govde kt-katalog"><YazOncekiOrnek ornek /></div></Ornek>
       {BASAMAK_AD.map(([b, ad]) => <Ornek key={b} id={`kitap-basamak-${b}`} ad={`Boşluk desteği: ${ad}`} genis><div class="kt-govde kt-katalog"><Govde a={BASAMAK_ADIMI} basamak={b} oge={b} /></div></Ornek>)}
     </Bolum>
     <Bolum id="kitap-son" baslik="Kitap dersi: bölüm ve ünite sonu">
