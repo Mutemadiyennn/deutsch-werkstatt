@@ -19,7 +19,10 @@ export const DizinUnite = z.object({
   dosya: z.number().int().min(0).optional(), mb: z.number().min(0).optional(),
   ozet: z.object({ bolum: z.number().int().min(0), kelime: z.number().int().min(0), hedef: z.number().int().min(0) }).strict().optional(),
   /** K-12: ünitenin kitaptaki açılış görseli (rafta sayfa görüntüsü + kırpım kutusu [x, y, en, boy], sayfanın oranı) */
-  kapak: z.object({ yol: z.string().min(1), kutu: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.number().min(0).max(1), z.number().min(0).max(1)]) }).strict().optional()
+  kapak: z.object({ yol: z.string().min(1), kutu: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1), z.number().min(0).max(1), z.number().min(0).max(1)]) }).strict().optional(),
+  /** K-6c2: rafta tekrar dosyası (`kitap/tekrar/<sv>-uNN.json`) var; istemci dosyayı yalnız o zaman ister (olmayan dosyaya istek yok) */
+  tekrar: z.boolean().optional(),
+  tekrar_ozet: z.object({ kelime: z.number().int().min(0), kalip: z.number().int().min(0) }).strict().optional()
 }).strict();
 export const KitapDizin = z.object({ surum: z.literal(1), uniteler: z.array(DizinUnite) }).strict();
 export type DizinGun = z.infer<typeof DizinGun>;
