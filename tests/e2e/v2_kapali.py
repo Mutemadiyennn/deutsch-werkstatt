@@ -5,6 +5,7 @@ PM-185 P0-6 / inceleme #334 P1-5: kapalı uçlu görev gerçek kullanımda — y
   B) Senaryo oynatıcısı: sıraya koy YAZMA kipinde (Yaz / söyle) ve taşlarla, boşluk doldurmada yanlış → yanlış, itiraz düğmesi yok.
   python3 tests/e2e/v2_kapali.py [--browser webkit] [--device "iPhone 15"] [--shots DIR]
 """
+import re
 from playwright.sync_api import sync_playwright
 from common import serve, launch, new_page, login_onboard, check, finish, shot, arg, content_file
 from v2_ders import step, state, wait_change
@@ -80,8 +81,10 @@ def main():
             pg.wait_for_selector("[data-test=answer], [data-chip]")
             hedef = (d.get("accepted") or [d["de"]])[0]
             if d["k"] == "order" and "order-yaz" not in gorulen:
-                check(pg.locator(".seg button", has_text="Yaz / söyle").count() == 1, f"sıraya koy maddesinde yazma kipi var ({hedef})")
-                pg.locator(".seg button", has_text="Yaz / söyle").click(); pg.wait_for_selector("[data-test=answer]")
+                # düğmenin adı konuşma tanımaya bağlı: tanıma varsa "Yaz / söyle", yoksa (WebKit, yoksunluk kipi) "Yaz" (Player.tsx; K-21 düzeltme)
+                yaz = pg.locator(".seg button", has_text=re.compile(r"^\s*Yaz( / söyle)?\s*$"))
+                check(yaz.count() == 1, f"sıraya koy maddesinde yazma kipi var ({hedef}; '{yaz.first.inner_text() if yaz.count() else '-'}')")
+                yaz.click(); pg.wait_for_selector("[data-test=answer]")
                 pg.fill("[data-test=answer]", " ".join(ters(hedef))); pg.click("[data-test=submit]"); pg.wait_for_selector("[data-test=verdict]")
                 kapali_kontrol(pg, f"senaryo sıraya koy, yazma kipi ({hedef})")
                 check(pg.locator("[data-test=verdict] .fb.bad").count() == 1, "senaryo sıraya koy yazma kipi: yanlış bandı")

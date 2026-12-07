@@ -15,6 +15,7 @@ _g = {"__file__": _yol, "__name__": "k4_tabaka"}
 sys.argv_k12 = list(sys.argv)
 exec(compile(open(_yol, encoding="utf-8").read().split("\nAILELER = [")[0], _yol, "exec"), _g)
 serve, new_page, login_onboard, check, finish, arg = (_g[k] for k in ("serve", "new_page", "login_onboard", "check", "finish", "arg"))
+from common import BROWSER, DEVICE
 oyna, ai, GUVENLI, TANIMA_YOK, MIK_YOK, W, H = (_g[k] for k in ("oyna", "ai", "GUVENLI", "TANIMA_YOK", "MIK_YOK", "W", "H"))
 PORT = int(os.environ.get("PORT", "4264")); _g["PORT"] = PORT
 OUT = arg("--out", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "v2", "qa", "kitap", "tabaka"))
@@ -126,13 +127,26 @@ AILELER = [a for a in AILE if not SECIM or a in SECIM.split(",")]
 with sync_playwright() as p:
     serve(PORT)
     os.makedirs(OUT, exist_ok=True)
-    tarayici = p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
+    # K-21 düzeltme 3: denetim `--browser webkit` ve E2E_DEVICE verir; bu test eskiden hep Chromium açıyordu (kutlama ekranları
+    # iPhone motorunda sınanmıyordu). Cihaz verilirse onun ölçüsü ve kullanıcı aracısı; verilmezse eskisi gibi 430×932.
+    if BROWSER == "chromium": tarayici = p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
+    else: tarayici = getattr(p, BROWSER).launch()
+    CIHAZ_AYAR = {}
+    if DEVICE:
+        CIHAZ_AYAR = {k: v for k, v in p.devices[DEVICE].items() if k in ("user_agent", "is_mobile")}
+        # ölçü çerçevesi cihazın ekranıdır (uygulama iPhone kabuğunda tam ekran açılır); Safari ölçüsü (`viewport`) araç çubuklarını
+        # düşer ve hedefin oranlarını (HEDEF md. 6: sahne + sandık üst yarıda) kabukta olmayan bir yüksekliğe göre ölçerdi
+        # (Python'daki cihaz tanımında ekran ölçüsü yok; denetimin üç cihazı burada, başka cihazda Safari ölçüsü)
+        _ekran = {"iPhone 15": (393, 852), "iPhone 15 Pro Max": (430, 932), "iPhone 16 Pro Max": (440, 956)}
+        W, H = _ekran.get(DEVICE) or (p.devices[DEVICE]["viewport"]["width"], p.devices[DEVICE]["viewport"]["height"]); _g["W"], _g["H"] = W, H
+    print(f"  tarayıcı: {BROWSER}{' · ' + DEVICE if DEVICE else ''} · {W}×{H}")
     for aile in AILELER:
       for adim in AILE[aile]:
         for tema, sema in (("acik", "light"), ("koyu", "dark")):
-            ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema,
+            ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme=sema, **CIHAZ_AYAR,
                                        reduced_motion="no-preference" if HAREKET else "reduce", locale="tr-TR", service_workers="block")
-            ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK); ctx.add_init_script(MIK_YOK); ctx.grant_permissions(["microphone"]); yoksun_ekle(ctx)
+            ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK); ctx.add_init_script(MIK_YOK); yoksun_ekle(ctx)
+            if BROWSER == "chromium": ctx.grant_permissions(["microphone"])  # WebKit bu izni tanımaz; mikrofon zaten MIK_YOK ile reddedilir
             pg = new_page(ctx, ai); konsol = []
             # Chromium, sayfaya henüz dokunulmadan gelen titreşimi engeller ve bunu konsola hata diye yazar. Bu test ekranı adresle doğrudan
             # (dokunuşsuz) açtığı için kutlamanın titreşimi bazen dokunuştan önce gelir; öğrenci bu ekrana hep dokunarak varır ve iPhone'da
