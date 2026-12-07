@@ -26,7 +26,7 @@ ICERIK = "main button, main a.btn, main input, main textarea, main select"
 def kesisme(pg, ad):
     k = pg.evaluate(KES, SABIT)
     check(not k, f"{ad}: bildirim başlık/ilerleme/eylem çubuğu/sekme çubuğuyla kesişmiyor ({k})")
-    y = pg.evaluate("() => { const y = scrollY; scrollTo(0, document.documentElement.scrollHeight); return y; }"); pg.wait_for_timeout(100)
+    y = pg.evaluate("() => { const y = scrollY; scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); return y; }"); pg.wait_for_timeout(100)
     k = pg.evaluate(KES, ICERIK)
     check(not k, f"{ad}: sayfa sonunda hiçbir düğme/giriş bildirimin altında kalmıyor ({k})")
     pg.evaluate("(y) => scrollTo(0, y)", y)
