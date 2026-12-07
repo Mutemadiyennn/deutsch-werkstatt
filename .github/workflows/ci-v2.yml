@@ -240,6 +240,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_hata.py
       - name: "Kitap dersi: tekrarla adımının tanımalı mikrofonu (izin açıklaması, dinliyor, izin reddi, ses gelmedi), üç boy, açık + koyu"
         run: cd tests/e2e && python v2_kitap_mik.py --out /tmp/shots/kitap-mik --browser "${E2E_BROWSER:-webkit}"
+      - name: "Rol al provası: gün sonu kartı, beş tur, tanındı / tutmadı / izin yok, kaldığı yerden sürme"
+        run: cd tests/e2e && python v2_kitap_prova.py --out /tmp/shots/kitap-prova --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: ses hiç çalınamazsa (cihaz sesi yok ya da hata verir) Türkçe özet açılabilir, açık + koyu"
         run: cd tests/e2e && python v2_kitap_seshata.py --out /tmp/shots/kitap-seshata --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: sohbet, liste ve tablo kapları kitte; ders kartında ek ve zamir vurgusu (hedef 16), üç genişlik, açık + koyu"

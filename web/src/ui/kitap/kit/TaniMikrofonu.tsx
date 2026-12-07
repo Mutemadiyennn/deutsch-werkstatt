@@ -14,8 +14,9 @@ import { AnaEylem, IkincilDugme } from "./parcalar.tsx";
 export const MIK_IZIN_ANAHTAR = "dw2-mic-explained";
 const izinAciklandi = () => { try { return !!localStorage.getItem(MIK_IZIN_ANAHTAR); } catch { return true; } };
 
-export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar }: {
+export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar, onSure }: {
   onText: (t: string) => void;
+  /** K-19b konuşma sayacı: konuşmanın algılandığı ilk andan sonuca kadar geçen süre (ms; tahmin değil, ölçüm) */ onSure?: (ms: number) => void;
   /** izin reddedildi: çağıran yedek yolu gösterir ("Sesli söyledim", yazarak) */ onIzinYok?: () => void;
   sure?: number; /** halkanın altındaki yazılar (ekranın görevine göre) */ yazilar?: Partial<Record<MikHal, string>>;
 }) {
@@ -41,13 +42,15 @@ export function TaniMikrofonu({ onText, onIzinYok, sure = 12000, yazilar }: {
     if (!izinAciklandi()) { setHal("acikla"); return; }
     setHata(null); setAra(""); stopSpeaking();
     let h: Dinleme;
-    try { h = listenOnce("de-DE", sure, { onAra: (t) => { if (bagli.current) setAra(t); } }); }
+    let ilkSes = 0;
+    try { h = listenOnce("de-DE", sure, { onAra: (t) => { if (t && !ilkSes) ilkSes = Date.now(); if (bagli.current) setAra(t); } }); }
     catch (e) { hataVer(e); return; }
     d.current = h; setHal("dinliyor"); haptic("selection");
     try {
       const sonuc = await h.result;
       if (!bagli.current) return;
       d.current = null; setHal("hazir"); setAra("");
+      if (sonuc[0] && ilkSes) onSure?.(Date.now() - ilkSes);
       if (sonuc[0]) onText(sonuc[0]); else setHata(STT_HATA_TR.sessiz);
     } catch (e) { if (!bagli.current) return; d.current = null; hataVer(e); }
   };

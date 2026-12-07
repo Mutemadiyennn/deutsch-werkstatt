@@ -24,6 +24,7 @@ import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGov
 import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
 import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
 import { BolumSonu, UniteSonu, type UniteSonuVeri } from "../ui/kitap/sonlar.tsx";
+import { ProvaKapisi } from "../ui/kitap/prova/ProvaKapisi.tsx";
 import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
 import { nedenSor, type Kisi } from "../ui/kitap/yz.ts";
@@ -216,7 +217,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (kapsam.tur === "gun") {
       const gunler = [...paket.gunler].map((g) => g.gun).sort((a, b) => a - b);
       const sonrakiGun = yolda ? null : gunler.find((g) => g > kapsam.gun) ?? null;
-      return <div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
+      return <ProvaKapisi seviye={seviye} unite={paket.unite} gun={kapsam.gun} ornek={ornek} bilgi={{ ...(profile.displayName ? { ad: profile.displayName } : {}) }}><div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
         <BolumSonu baslik={paket.baslik_de} ust={`${kapsam.baslik} bitti`} seri={seri} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
           not={yedekNotu ? <p class="kt-yedek-not" data-test="yedek-hatirlatma">Son yedeğin bir haftadan eski. <a href="#/ben">Ben'de ilerlemeni dışa aktar.</a></p> : undefined}
           onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = geri; }); }}
@@ -230,7 +231,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
               else location.hash = sonrakiGun !== null ? `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/gun/${sonrakiGun}` : geri;
             });
           }} />
-      </div>;
+      </div></ProvaKapisi>;
     }
     const b = kapsam.b;
     const sonraki = sonrakiBolum(paket, b.harf);
