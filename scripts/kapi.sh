@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kapi.sh — Actions'sız sınama kapısı (PM 7046691693 "Actionssız düzen", kesin hâli PM 7047288255; PM-079 md. 4–5).
+# kapi.sh — Actions'sız sınama kapısı (PM 7046691693 "Actionssız düzen", kesin hâli PM 7047288255; PM-079 md. 4–5; K-21 süre ve erken durma).
 #
 # Ne yapar: ci-v2.yml'in koştuğunu AYNI SIRAYLA koşar (adımlar ci-v2.yml'den okunur; scripts/kapi_adimlar.py):
 #   npm ci → tip → birim → içerik kapısı → (raf testleri, anahtar taraması) → derleme + e2e derlemesi + paket raporu (D-130)
@@ -8,19 +8,33 @@
 #   docs    (yalnız docs/, kökteki *.md, PR şablonu, ajan tanımları) → tip + içerik kapısı
 #   icerik  (yalnız content/, content/tools HARİÇ)       → içerik kapısı + dikiş denetçisi + hafta kapısı + içerik testleri + tek cihaz duman (iPhone 15, v2_core)
 #   kod     (web/, worker/, packages/, tests/, scripts/, .github/, content/tools/ ya da başka her şey) → tam
+# Erken durma (K-21), yalnız "kod" sınıfında:
+#   1. Ucuz adımlar (check işi: tip, birim, içerik, derleme ve kabuk listesi) önce. Biri kırmızıysa koşu orada durur, cihaz adımı başlamaz.
+#      Birim testleri kırmızıysa düşen her dosya tek başına bir kez yeniden koşar: hepsi tek başına yeşilse adım geçer ama özet
+#      "⚠ yük altı süre aşımı: <dosya>" der (düzeltme işi açılmalı); biri yine kırmızıysa koşu durur.
+#   2. Duman turu: üç cihazda yalnız çekirdek akış, yükleme sınırı, uçak modu günü, veri güvenliği + farkta değişen e2e dosyalarının
+#      adımları + kitap yolları değiştiyse kitap adımları (`kapi_adimlar.py --duman`). Kırmızıysa tam koşu BAŞLAMAZ; sonuç "KIRMIZI (duman)".
+#      Dumanda geçen adım tam koşuda yeniden koşmaz (aynı commit, aynı cihaz); satırı özette "duman turunda geçti" notuyla durur.
+#   3. Tam koşu: her cihazın kalan adımları şeritlere bölünür (KAPI_SERIT; varsayılan makineye göre 1–3: iş başına 1 çekirdek, 1,5 GB). Her şerit kendi ağ ad
+#      alanında ve kendi geçici klasöründe koşar. Çekirdek ya da bellek yetmezse şerit 1'de kalır, nedeni özette yazar.
+#   Paralelde düşen adım tek başına bir kez yeniden koşar (sallantı kuralı); üç koşuda iki kez sallanan adım özette "kök neden işi" der.
 # Kural: kabul koşusunu işi yazan değil KAPI oturumu koşar (temiz worktree; PR'a "[KAPI] <commit> — YEŞİL/KIRMIZI";
 #   CLAUDE.md "WebKit kabul ölçütüdür"). Motorlar aynı betiği yerelde öz-denetim için koşabilir; WebKit yoksa sonuç ENGEL olur.
 # Chromium'a düşülmez: WebKit açılamıyorsa sonuç "ENGEL"dir, "geçti" değildir.
 #
 # Kullanım:
-#   scripts/kapi.sh [--ref <dal|commit>] [--taban origin/main] [--sinif docs|icerik|kod] [--cihaz "iPhone 15"]... [--out <klasör>]
+#   scripts/kapi.sh [--ref <dal|commit>] [--taban origin/main] [--sinif docs|icerik|kod] [--cihaz "iPhone 15"]... [--out <klasör>] [--duman-yok]
 #     --ref    verilirse o commit için /tmp altında AYRI, temiz bir çalışma ağacı açılır (önerilen; bitince kaldırılır)
 #              verilmezse içinde bulunulan ağaç kullanılır; ağaç kirliyse (izlenen dosyada değişiklik) betik durur
 #     --taban  değişen dosyalar bu tabana göre bulunur (varsayılan origin/main)
 #     --sinif  süzgeci elle zorlar (yalnız daha GENİŞ sınıf seçilebilir: docs < icerik < kod)
 #     --cihaz  cihaz listesini daraltır; üç cihazın biri eksikse özet "KISMİ" der ve "bitti" sayılmaz
+#     --duman-yok  duman turunu atlar (yalnız elle; tam koşu bütün adımları koşar)
+#   Ortam: KAPI_PARALEL (aynı anda cihaz, 1–3) · KAPI_SERIT (cihaz başına şerit, 1–3) · KAPI_SURELER (şerit bölmede süre tablosu:
+#     önceki ozet.json; yoksa scripts/kapi_sureler.tsv) · KAPI_GECMIS (sallantı geçmişi dosyası) · KAPI_BIRIM_TEK (birim dosyasını
+#     tek başına koşan komut; varsayılan "npx vitest run")
 # Çıktı: <out>/ozet.md (PR'a / [KAPI] yorumuna yapıştırılacak kısa tablo), <out>/ozet.json, <out>/gunluk/NN-*.log
-# Çıkış kodu: 0 = hepsi geçti · 1 = en az bir adım düştü · 3 = düşen yok ama ENGEL/KISMİ var · 2 = kullanım hatası
+# Çıkış kodu: 0 = hepsi geçti · 1 = en az bir adım düştü (duman dahil) · 3 = düşen yok ama ENGEL/KISMİ var · 2 = kullanım hatası
 #
 # Gizlilik: günlükler /tmp'de kalır; ozet.md'ye yalnız adım adı, süre, sonuç ve düşen testlerin adları girer.
 # Betik hiçbir iş akışını tetiklemez, hiçbir yere itmez, hiçbir yere yayın yapmaz.
@@ -29,12 +43,14 @@ set -uo pipefail
 if [ -z "${KAPI_KOPYA:-}" ]; then
   _k=$(mktemp -d /tmp/kapi-betik-XXXXXX); _d=$(cd "$(dirname "$0")" && pwd)
   cp "$_d/kapi.sh" "$_d/kapi_adimlar.py" "$_d/kapi_sinif.sh" "$_k/" || exit 2
+  [ -f "$_d/kapi_sureler.tsv" ] && cp "$_d/kapi_sureler.tsv" "$_k/"
   KAPI_KOPYA="$_k" KAPI_KOK_YOL="$PWD" exec bash "$_k/kapi.sh" "$@"
 fi
 cd "${KAPI_KOK_YOL:-.}" || exit 2
 
-# ---- iç kip: tek cihazın WebKit adımları (paralel koşuda her cihaz kendi ağ ad alanında; bkz. "cihaz_baslat") ----
-# Ortam: AGAC, ADIMLAR, CIHAZ, CIHAZ_DIR. Çıktı: $CIHAZ_DIR/sonuc.tsv (\x1f ayrılmış: ad, süre, sonuç, not, komut-b64, günlük), $CIHAZ_DIR/gunluk/*.log
+# ---- iç kip: bir cihazın bir şeridindeki WebKit adımları (paralel koşuda her şerit kendi ağ ad alanında; bkz. "is_baslat") ----
+# Ortam: AGAC, ADIMLAR (satırlar: webkit \t ad \t komut-b64 \t sıra), CIHAZ, CIHAZ_DIR.
+# Çıktı: $CIHAZ_DIR/sonuc.tsv (\x1f ayrılmış: ad, süre, sonuç, not, komut-b64, günlük, sıra), $CIHAZ_DIR/gunluk/*.log
 if [ "${1:-}" = "--_cihaz" ]; then
   set -uo pipefail
   [ -n "${CIHAZ_DIR:-}" ] && [ -n "${AGAC:-}" ] && [ -n "${ADIMLAR:-}" ] && [ -n "${CIHAZ:-}" ] || { echo "--_cihaz yalnız kapi.sh içinden çağrılır" >&2; rm -rf "${KAPI_KOPYA:-/nonexistent}"; exit 2; }
@@ -57,17 +73,16 @@ except Exception as e:
     import sys; print("uyarı: ad alanında varsayılan yol eklenemedi, tarayıcı çevrimdışı görebilir:", e, file=sys.stderr)
 PY
   fi
-  mkdir -p "$CIHAZ_DIR/tmp" "$CIHAZ_DIR/gunluk"; : > "$CIHAZ_DIR/sonuc.tsv"
-  i=0
-  while IFS=$'\t' read -r is ad b64; do
+  mkdir -p "$CIHAZ_DIR/tmp/shots" "$CIHAZ_DIR/tmp/visual" "$CIHAZ_DIR/gunluk"; : > "$CIHAZ_DIR/sonuc.tsv"
+  while IFS=$'\t' read -r is ad b64 sira; do
     [ "$is" = webkit ] || continue
-    i=$((i+1)); komut=$(printf %s "$b64" | base64 -d)
+    komut=$(printf %s "$b64" | base64 -d)
     komut=${komut//'${{ matrix.device }}'/$CIHAZ}
-    komut=${komut//\/tmp\//$CIHAZ_DIR\/tmp\/}   # cihaza özel geçici klasör (/tmp/shots, /tmp/visual, /tmp/ogrenci-durum.json)
-    log="$CIHAZ_DIR/gunluk/$(printf %02d $i)-$(echo "$ad" | tr -cs 'A-Za-z0-9' '-' | cut -c1-50).log"
+    komut=${komut//\/tmp\//$CIHAZ_DIR\/tmp\/}   # şeride özel geçici klasör (/tmp/shots, /tmp/visual, /tmp/ogrenci-durum.json)
+    log="$CIHAZ_DIR/gunluk/$(printf %02d "$sira")-$(echo "$ad" | tr -cs 'A-Za-z0-9' '-' | cut -c1-50).log"
     # dış ağ isteyen adım (KAPI_DIS_AG; ör. CI'da gerçek Releases fotoğrafı) ağ ad alanında koşamaz: ertelenir, üst süreç ad alanı dışında koşar
     if [ "${KAPI_AG_AYRI:-0}" = 1 ] && printf %s "$komut" | grep -qE "${KAPI_DIS_AG:-v2_foto\.py}"; then
-      printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "$ad" 0 "ERTELE" "" "$(printf %s "$komut" | base64 -w0)" "$log" >> "$CIHAZ_DIR/sonuc.tsv"; continue
+      printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "$ad" 0 "ERTELE" "" "$(printf %s "$komut" | base64 -w0)" "$log" "$sira" >> "$CIHAZ_DIR/sonuc.tsv"; continue
     fi
     bas=$(date +%s)
     if ( cd "$AGAC" && export E2E_BROWSER=webkit E2E_DEVICE="$CIHAZ" && bash --noprofile --norc -eo pipefail -c "$komut" ) </dev/null >"$log" 2>&1; then sonuc="geçti"; not=""
@@ -76,13 +91,13 @@ PY
       [ -z "$not" ] && not=$(tail -n 2 "$log" | sed -E 's/\x1b\[[0-9;]*m//g' | cut -c1-140 | paste -sd ';' -)
     fi
     # alan ayırıcı \x1f (boş "not" alanı sekmede olduğu gibi yutulmasın)
-    printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "$ad" "$(( $(date +%s) - bas ))" "$sonuc" "$not" "$(printf %s "$komut" | base64 -w0)" "$log" >> "$CIHAZ_DIR/sonuc.tsv"
+    printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "$ad" "$(( $(date +%s) - bas ))" "$sonuc" "$not" "$(printf %s "$komut" | base64 -w0)" "$log" "$sira" >> "$CIHAZ_DIR/sonuc.tsv"
   done < "$ADIMLAR"
   exit 0
 fi
 trap 'rm -rf "$KAPI_KOPYA"' EXIT
 
-TABAN="origin/main"; REF=""; SINIF_ZORLA=""; OUT=""; CIHAZLAR=()
+TABAN="origin/main"; REF=""; SINIF_ZORLA=""; OUT=""; CIHAZLAR=(); DUMAN=1
 deger() { [ -n "${2:-}" ] && [ "${2#--}" = "$2" ] || { echo "$1 bir değer ister" >&2; exit 2; }; }
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -94,6 +109,7 @@ while [ $# -gt 0 ]; do
     --sinif) SINIF_ZORLA="$2"; shift 2;;
     --cihaz) CIHAZLAR+=("$2"); shift 2;;
     --out) OUT="$2"; shift 2;;
+    --duman-yok) DUMAN=0; shift;;
     -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$KAPI_KOPYA/kapi.sh"; exit 0;;
     *) echo "bilinmeyen seçenek: $1" >&2; exit 2;;
   esac
@@ -128,6 +144,7 @@ export CI=true   # Actions'taki gibi: CI'ya özgü iddialar (ör. v2_foto gerçe
 ADIMLAR="$OUT/gunluk/adimlar.tsv"
 ADIM_HATA=""
 python3 "$BETIK_DIZIN/kapi_adimlar.py" "$AGAC/.github/workflows/ci-v2.yml" >"$ADIMLAR" 2>"$OUT/gunluk/adimlar.err" || ADIM_HATA=$(tail -n 1 "$OUT/gunluk/adimlar.err")
+mapfile -t SIRA_DISI < <(grep '^UYARI: ' "$OUT/gunluk/adimlar.err" | sed 's/^UYARI: //')
 N_CHECK=$(awk -F'\t' '$1=="check"' "$ADIMLAR" | wc -l); N_WEBKIT=$(awk -F'\t' '$1=="webkit"' "$ADIMLAR" | wc -l)
 mapfile -t TUM_CIHAZLAR < <(awk -F'\t' '$1=="cihaz"{print $2}' "$ADIMLAR")
 [ -z "$ADIM_HATA" ] && { [ "$N_CHECK" -eq 0 ] || [ "$N_WEBKIT" -eq 0 ] || [ ${#TUM_CIHAZLAR[@]} -eq 0 ]; } && ADIM_HATA="adım listesi boş (check $N_CHECK, webkit $N_WEBKIT, cihaz ${#TUM_CIHAZLAR[@]})"
@@ -156,8 +173,9 @@ fi
 [ "$SINIF" = icerik ] && CIHAZLAR=("iPhone 15")
 
 # ---- adım koşucusu ----
-N=0; DUSEN=0; ENGEL=0; SALLANTI=(); DUZEN=""
+N=0; DUSEN=0; ENGEL=0; SALLANTI=(); DUZEN=""; UYARI=(); KOK_NEDEN=(); DUMAN_KIRMIZI=0; DUMAN_OZET=""; SERIT_OZET=""
 SATIRLAR=()      # "ad|süre|sonuç|not"
+SON_LOG=""; SON_SONUC=""
 kos() {          # kos <ad> <komut> [cihaz]
   local ad="$1" komut="$2" cihaz="${3:-}" log bas sure sonuc not="" m
   N=$((N+1)); log="$OUT/gunluk/$(printf %02d $N)-$(echo "$ad${cihaz:+-$cihaz}" | tr -cs 'A-Za-z0-9' '-' | cut -c1-60).log"
@@ -180,9 +198,33 @@ kos() {          # kos <ad> <komut> [cihaz]
   sure=$(( $(date +%s) - bas ))
   printf '  %s (%ss)\n' "$sonuc" "$sure"
   SATIRLAR+=("$ad${cihaz:+ · $cihaz}|$sure|$sonuc|${not//|/\/}")
+  SON_LOG="$log"; SON_SONUC="$sonuc"
 }
 engel() { N=$((N+1)); ENGEL=$((ENGEL+1)); SATIRLAR+=("$1|0|ENGEL|$2"); printf '▶ %s\n  ENGEL: %s\n' "$1" "$2"; }
 atla()  { SATIRLAR+=("$1|0|atlandı|$2"); }
+
+# Birim testleri kırmızıysa (K-21 md. 2): düşen her test dosyası tek başına bir kez. Hepsi geçerse adım geçer, özet uyarır.
+# Dönüş 0 = tek başına yeşil (son satır güncellendi), 1 = gerçek kırmızı.
+birim_tek_basina() {
+  local log="$1" f dosyalar=() kalan=() son b2 a d r n tek="${KAPI_BIRIM_TEK:-npx vitest run}"
+  mapfile -t dosyalar < <(sed -E 's/\x1b\[[0-9;]*m//g' "$log" | grep -oE '^ *FAIL +(\|[^|]+\| +)?[^ ]+\.(test|spec)\.[cm]?[jt]sx?' | sed -E 's/^ *FAIL +(\|[^|]+\| +)?//' | awk '!g[$0]++')
+  [ ${#dosyalar[@]} -gt 0 ] || return 1
+  b2=$(date +%s)
+  for f in "${dosyalar[@]}"; do
+    printf '  ↻ birim, tek başına: %s\n' "$f"
+    ( cd "$AGAC" && bash --noprofile --norc -eo pipefail -c "$tek '$f'" ) </dev/null >>"$log.tek" 2>&1 || kalan+=("$f")
+  done
+  son=${SATIRLAR[-1]}; IFS='|' read -r a d r n <<< "$son"
+  d=$((d + $(date +%s) - b2))
+  if [ ${#kalan[@]} -eq 0 ]; then
+    DUSEN=$((DUSEN-1))
+    SATIRLAR[-1]="$a|$d|geçti|⚠ yük altı süre aşımı: ${dosyalar[*]} (tek başına geçti; düzeltme işi açılmalı)"
+    UYARI+=("⚠ yük altı süre aşımı: ${dosyalar[*]} (birim testi tek başına geçti, tam koşuda düştü; düzeltme işi açılmalı)")
+    return 0
+  fi
+  SATIRLAR[-1]="$a|$d|DÜŞTÜ|tek başına da düştü: ${kalan[*]} · $n"
+  return 1
+}
 
 webkit_hazir() {
   python3 - <<'PY' >/dev/null 2>&1
@@ -194,7 +236,8 @@ PY
 
 # ---- koşu ----
 kos "npm ci" "npm ci --no-audit --no-fund"
-if [ -n "$ADIM_HATA" ]; then N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("ci-v2.yml adımları okunamadı|0|DÜŞTÜ|${ADIM_HATA//|/\/}"); printf '▶ ci-v2.yml adımları\n  DÜŞTÜ: %s\n' "$ADIM_HATA"; fi
+[ "$SON_SONUC" = "DÜŞTÜ" ] && UCUZ_KIRMIZI="npm ci" || UCUZ_KIRMIZI=""
+if [ -n "$ADIM_HATA" ]; then N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("ci-v2.yml adımları okunamadı|0|DÜŞTÜ|${ADIM_HATA//|/\/}"); printf '▶ ci-v2.yml adımları\n  DÜŞTÜ: %s\n' "$ADIM_HATA"; UCUZ_KIRMIZI="ci-v2.yml adımları"; fi
 
 if [ "$SINIF" = docs ]; then
   kos "Tip denetimi" "npm run typecheck"
@@ -213,16 +256,104 @@ elif [ "$SINIF" = icerik ]; then
   kos "İçerik testleri" "npx vitest run content/"
   kos "e2e derlemesi" "DW_E2E_FIXTURES=1 npm run content:build && (cd web && npx vite build --mode e2e --outDir dist-e2e)"
 else
+  # K-21 md. 2: ucuz adım önce, kırmızıda dur (kalan ucuz adımlar ve bütün cihaz adımları atlanır)
   k=0
   while IFS=$'\t' read -r is ad b64; do
     [ "$is" = check ] || continue
-    k=$((k+1)); kos "$ad" "$(printf %s "$b64" | base64 -d)"
+    k=$((k+1))
+    if [ -n "$UCUZ_KIRMIZI" ]; then atla "$ad" "ucuz adım kırmızı ($UCUZ_KIRMIZI): koşu durdu"; continue; fi
+    komut=$(printf %s "$b64" | base64 -d)
+    kos "$ad" "$komut"
+    if [ "$SON_SONUC" = "DÜŞTÜ" ]; then
+      if { [[ "$ad" == Birim* ]] || [ "$(printf %s "$komut" | tr -d '[:space:]')" = "npmtest" ]; } && birim_tek_basina "$SON_LOG"; then :
+      else UCUZ_KIRMIZI="$ad"; fi
+    fi
   done < "$ADIMLAR"
-  [ "$k" -eq "$N_CHECK" ] || { N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("check adım sayısı|0|DÜŞTÜ|$k / $N_CHECK koştu"); }
-  [ -x scripts/kapi_sinif_test.sh ] && kos "Kapı sınıflandırıcı sınaması" "bash scripts/kapi_sinif_test.sh"
+  [ "$k" -eq "$N_CHECK" ] || { N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("check adım sayısı|0|DÜŞTÜ|$k / $N_CHECK koştu"); UCUZ_KIRMIZI="check adım sayısı"; }
+  if [ -x scripts/kapi_sinif_test.sh ]; then
+    # kapı betiklerinin kendi sınamaları (sınıflandırıcı; K-21: duman seçimi, şerit bölme, erken durma akışı)
+    KS="bash scripts/kapi_sinif_test.sh"
+    for t in kapi_adimlar_test.sh kapi_akis_test.sh; do [ -f "scripts/$t" ] && KS="$KS && bash scripts/$t"; done
+    if [ -n "$UCUZ_KIRMIZI" ]; then atla "Kapı betikleri sınaması" "ucuz adım kırmızı ($UCUZ_KIRMIZI): koşu durdu"
+    else kos "Kapı betikleri sınaması" "$KS"; [ "$SON_SONUC" = "DÜŞTÜ" ] && UCUZ_KIRMIZI="Kapı betikleri sınaması"; fi
+  fi
 fi
 
-if [ "$SINIF" != docs ]; then
+# ---- WebKit cihaz adımları: duman turu + şeritli tam koşu (yalnız "kod") ----
+cihaz_dir() { echo "$OUT/cihaz/$(echo "$1" | tr ' ' '-')"; }
+# is_baslat <cihaz> <iş klasörü> <adım dosyası>: bir şerit, kendi ağ ad alanında (PARALEL_IS > 1) ya da sırayla
+is_baslat() {
+  local c="$1" d="$2" a="$3"; mkdir -p "$d"
+  if [ "$PARALEL_IS" -gt 1 ]; then
+    AGAC="$AGAC" ADIMLAR="$a" CIHAZ="$c" CIHAZ_DIR="$d" KAPI_AG_AYRI=1 CI=true unshare -rn bash "$KAPI_KOPYA/kapi.sh" --_cihaz
+  else
+    AGAC="$AGAC" ADIMLAR="$a" CIHAZ="$c" CIHAZ_DIR="$d" KAPI_AG_AYRI=0 CI=true bash "$KAPI_KOPYA/kapi.sh" --_cihaz
+  fi
+}
+# faz_kos <faz> <şerit sayısı> <adım dosyası (webkit \t ad \t b64 \t sıra)> [<şerit atama dosyası (sıra \t şerit)>]
+# Bütün cihazların bütün şeritlerini en çok PARALEL_IS iş aynı anda koşar; sonra her cihaz için satırlar işlenir:
+# ertelenen dış ağ adımı ad alanı dışında, paralelde düşen adım tek başına bir kez (sallantı kuralı).
+# Çıktı: $(cihaz_dir c)/<faz>.tsv (\x1f: ad, süre, sonuç, not, sıra), sıraya göre.
+faz_kos() {
+  local faz="$1" serit="$2" adim="$3" atama="${4:-}" c s d calisan=0 sd
+  for c in "${CIHAZLAR[@]}"; do
+    d=$(cihaz_dir "$c"); rm -rf "$d/$faz" "$d/$faz.tsv"; mkdir -p "$d/$faz"
+    for s in $(seq 1 "$serit"); do
+      sd="$d/$faz/serit-$s"; mkdir -p "$sd"
+      if [ -n "$atama" ]; then awk -F'\t' -v s="$s" 'FILENAME==ARGV[1]{a[$1]=$2; next} ($4 in a) && a[$4]==s' "$atama" "$adim" > "$sd/adimlar.tsv"
+      else cp "$adim" "$sd/adimlar.tsv"; fi
+      printf '  ▷ %s · %s%s başladı (%s adım)\n' "$faz" "$c" "$([ "$serit" -gt 1 ] && echo " · şerit $s")" "$(wc -l < "$sd/adimlar.tsv")"
+      is_baslat "$c" "$sd" "$sd/adimlar.tsv" > "$sd.out" 2>&1 &
+      calisan=$((calisan+1))
+      if [ "$calisan" -ge "$PARALEL_IS" ]; then wait -n; calisan=$((calisan-1)); fi
+    done
+  done
+  wait
+  local ad sure sonuc not kb64 log sira agli b2
+  for c in "${CIHAZLAR[@]}"; do
+    d=$(cihaz_dir "$c")
+    cat "$d/$faz"/serit-*/sonuc.tsv 2>/dev/null | sort -t $'\x1f' -k7,7n | while IFS=$'\x1f' read -r ad sure sonuc not kb64 log sira; do
+      if [ "$sonuc" = "ERTELE" ]; then
+        printf '  ↻ %s [%s]: dış ağ adımı, ad alanı dışında\n' "$ad" "$c" >&2
+        b2=$(date +%s)
+        if ( cd "$AGAC" && export E2E_BROWSER=webkit E2E_DEVICE="$c" && bash --noprofile --norc -eo pipefail -c "$(printf %s "$kb64" | base64 -d)" ) </dev/null >"$log" 2>&1; then sonuc="geçti"; not="dış ağ adımı: ad alanı dışında koştu"
+        else sonuc="DÜŞTÜ"; not="dış ağ adımı (ad alanı dışında) · $(grep -E '✗|Error:|AssertionError' "$log" | head -3 | cut -c1-140 | paste -sd ';' -)"; fi
+        sure=$(( $(date +%s) - b2 ))
+      elif [ "$sonuc" = "DÜŞTÜ" ] && [ "$PARALEL_IS" -gt 1 ]; then
+        # ad alanında dış ağ yok: ağ hatasıyla düşen adım (ör. CI'da gerçek Releases fotoğrafı) ad alanı dışında koşar, sallantı sayılmaz
+        agli=0; grep -qiE 'Network is unreachable|Name or service not known|Temporary failure in name resolution|getaddrinfo|ENETUNREACH|EAI_AGAIN' "$log" && agli=1
+        printf '  ↻ %s [%s]: paralelde düştü, tek başına yeniden%s\n' "$ad" "$c" "$([ $agli = 1 ] && echo ' (dış ağ)')" >&2
+        b2=$(date +%s)
+        if ( cd "$AGAC" && export E2E_BROWSER=webkit E2E_DEVICE="$c" && bash --noprofile --norc -eo pipefail -c "$(printf %s "$kb64" | base64 -d)" ) </dev/null >"$log.yeniden" 2>&1; then
+          sonuc="geçti"
+          if [ $agli = 1 ]; then not="dış ağ gerektiriyor: ad alanı dışında tek başına koştu"
+          else not="paralelde sallantılı (tek başına geçti)"; fi
+        else
+          not="tek başına da düştü · $not"
+        fi
+        sure=$((sure + $(date +%s) - b2))
+      fi
+      printf '%s\x1f%s\x1f%s\x1f%s\x1f%s\n' "$ad" "$sure" "$sonuc" "${not//|/\/}" "$sira"
+    done > "$d/$faz.tsv"
+    # kanıt: şeritlerin geçici klasörleri cihaz başına birleşir
+    mkdir -p "$OUT/kanit/$(echo "$c" | tr ' ' '-')"
+    for sd in "$d/$faz"/serit-*; do [ -d "$sd/tmp" ] && cp -r "$sd/tmp/." "$OUT/kanit/$(echo "$c" | tr ' ' '-')/" 2>/dev/null || true; done
+  done
+}
+# satir_ekle <cihaz> <dosya…>: işlenmiş satırları (\x1f: ad, süre, sonuç, not, sıra) sıraya göre özete ekler
+satir_ekle() {
+  local c="$1"; shift
+  local ad sure sonuc not sira
+  while IFS=$'\x1f' read -r ad sure sonuc not sira; do
+    N=$((N+1)); [ "$sonuc" = "DÜŞTÜ" ] && DUSEN=$((DUSEN+1))
+    [[ "$not" == "paralelde sallantılı"* ]] && SALLANTI+=("$ad · $c")
+    SATIRLAR+=("$ad · $c|$sure|$sonuc|$not")
+  done < <(cat "$@" 2>/dev/null | sort -t $'\x1f' -k5,5n)
+}
+
+if [ "$SINIF" = kod ] && [ -n "$UCUZ_KIRMIZI" ]; then
+  atla "WebKit uçtan uca" "ucuz adım kırmızı ($UCUZ_KIRMIZI): cihaz adımları başlamadı"
+elif [ "$SINIF" != docs ]; then
   if ! webkit_hazir; then
     printf '▶ WebKit kurulu değil; tek kurulum denemesi\n'
     timeout 600 python3 -m playwright install webkit >"$OUT/gunluk/webkit-kurulum.log" 2>&1 || true
@@ -237,67 +368,93 @@ if [ "$SINIF" != docs ]; then
       printf 'webkit\t%s\t%s\n' "Yerleşim bekçisi (PM-079 md. 4)" "$(printf %s 'cd tests/e2e && python yerlesim_bekcisi.py --out /tmp/shots/yerlesim.json' | base64 -w0)" >> "$ADIMLAR"
       N_WEBKIT=$((N_WEBKIT+1))
     fi
+    TUM_W="$OUT/gunluk/webkit-adimlar.tsv"
+    awk -F'\t' -v OFS='\t' '$1=="webkit"{n++; print $1, $2, $3, n}' "$ADIMLAR" > "$TUM_W"
+    # ---- makine: ağ ad alanı, çekirdek, bellek → aynı anda kaç cihaz, cihaz başına kaç şerit ----
     # PM 7048319359 A: cihazlar aynı anda (her biri kendi ağ ad alanında: aynı port çakışmaz; kendi geçici klasöründe).
-    # Ad alanı açılamazsa ya da çekirdek azsa sırayla. KAPI_PARALEL ile elle (1–3). Dış ağ adımları (KAPI_DIS_AG, varsayılan v2_foto.py) ad alanı dışında.
+    # K-21 md. 3: her cihaz şeritlere bölünür (en az iki hedeflenir); her iş (cihaz × şerit) ≥ 1 çekirdek ve ≥ 1,5 GB boş bellek ister.
     AYRI=0; unshare -rn true 2>/dev/null && AYRI=1
     CEKIRDEK=$(nproc 2>/dev/null || echo 1)
+    BELLEK_MB=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
     PARALEL=${KAPI_PARALEL:-$([ "$CEKIRDEK" -ge 6 ] && echo 3 || { [ "$CEKIRDEK" -ge 4 ] && echo 2 || echo 1; })}
     [ "$AYRI" = 1 ] || PARALEL=1
     [ "$PARALEL" -gt ${#CIHAZLAR[@]} ] && PARALEL=${#CIHAZLAR[@]}
-    DUZEN="$([ "$PARALEL" -gt 1 ] && echo "paralel $PARALEL (ağ ad alanı)" || echo "sıralı")"
-    printf '▶ WebKit uçtan uca: %s cihaz, %s\n' "${#CIHAZLAR[@]}" "$DUZEN"
-    cihaz_dir() { echo "$OUT/cihaz/$(echo "$1" | tr ' ' '-')"; }
-    cihaz_baslat() {
-      local c="$1" d; d=$(cihaz_dir "$c"); mkdir -p "$d"
-      if [ "$PARALEL" -gt 1 ]; then
-        AGAC="$AGAC" ADIMLAR="$ADIMLAR" CIHAZ="$c" CIHAZ_DIR="$d" KAPI_AG_AYRI=1 CI=true unshare -rn bash "$KAPI_KOPYA/kapi.sh" --_cihaz
+    if [ -n "${KAPI_SERIT:-}" ]; then SERIT=$KAPI_SERIT; SERIT_NEDEN="elle (KAPI_SERIT=$KAPI_SERIT)"
+    else
+      # her iş (cihaz × şerit) ≥ 1 çekirdek ve ≥ 1,5 GB boş bellek; en çok 3 şerit (3 şeritte tam koşu ≈ 30 dk, 2'de ≈ 45 dk)
+      NC=${#CIHAZLAR[@]}; S_C=$(( CEKIRDEK / NC )); S_B=$(( BELLEK_MB / (1536 * NC) ))
+      SERIT=$S_C; [ "$S_B" -lt "$SERIT" ] && SERIT=$S_B; [ "$SERIT" -gt 3 ] && SERIT=3; [ "$SERIT" -lt 1 ] && SERIT=1
+      if [ "$AYRI" != 1 ]; then SERIT=1; SERIT_NEDEN="ağ ad alanı açılamıyor (şeritler aynı kapıyı paylaşırdı)"
+      elif [ "$SERIT" -lt 2 ] && [ "$S_C" -lt 2 ]; then SERIT_NEDEN="çekirdek yetmiyor (2 şerit için $((2*NC)) gerek, $CEKIRDEK var)"
+      elif [ "$SERIT" -lt 2 ]; then SERIT_NEDEN="boş bellek yetmiyor (2 şerit için $((3*NC)) GB gerek, $((BELLEK_MB/1024)) GB var)"
+      else SERIT_NEDEN="makine yetiyor ($((SERIT*NC)) iş)"; fi
+    fi
+    [ "$SERIT" -ge 1 ] 2>/dev/null || SERIT=1; [ "$SERIT" -gt 3 ] && SERIT=3
+    [ "$AYRI" = 1 ] || SERIT=1
+    PARALEL_IS=$(( PARALEL * SERIT ))
+    DUZEN="$([ "$PARALEL_IS" -gt 1 ] && echo "paralel $PARALEL cihaz × $SERIT şerit (ağ ad alanı)" || echo "sıralı")"
+    SERIT_OZET="cihaz başına $SERIT şerit: $SERIT_NEDEN · $CEKIRDEK çekirdek, $((BELLEK_MB/1024)) GB boş bellek"
+    mkdir -p "$OUT/cihaz"
+    for c in "${CIHAZLAR[@]}"; do rm -rf "$(cihaz_dir "$c")" "$(cihaz_dir "$c").out"; mkdir -p "$(cihaz_dir "$c")"; done   # bayat sonuç okunmasın
+    # ---- 1. duman turu (K-21 md. 1) ----
+    DUMAN_W="$OUT/gunluk/duman-adimlar.tsv"; : > "$DUMAN_W"
+    if [ "$DUMAN" = 1 ]; then
+      printf '%s\n' "$DEGISEN" | grep -v '^__taban_yok__$' > "$OUT/gunluk/fark.txt"
+      if python3 "$BETIK_DIZIN/kapi_adimlar.py" "$AGAC/.github/workflows/ci-v2.yml" --duman "$OUT/gunluk/fark.txt" 2>/dev/null > "$OUT/gunluk/duman.tsv"; then
+        # duman satırlarına tam listedeki sıra numarası (ad + komut eşleşmesi)
+        awk -F'\t' -v OFS='\t' 'FILENAME==ARGV[1]{if($1=="webkit") d[$2 FS $3]=1; next} ($2 FS $3) in d' "$OUT/gunluk/duman.tsv" "$TUM_W" > "$DUMAN_W"
       else
-        AGAC="$AGAC" ADIMLAR="$ADIMLAR" CIHAZ="$c" CIHAZ_DIR="$d" KAPI_AG_AYRI=0 CI=true bash "$KAPI_KOPYA/kapi.sh" --_cihaz
+        N=$((N+1)); DUSEN=$((DUSEN+1)); DUMAN_KIRMIZI=1; SATIRLAR+=("Duman listesi okunamadı|0|DÜŞTÜ|kapi_adimlar.py --duman")
       fi
-    }
-    mkdir -p "$OUT/cihaz"; calisan=0
-    for c in "${CIHAZLAR[@]}"; do
-      printf '  ▷ %s başladı\n' "$c"
-      rm -rf "$(cihaz_dir "$c")" "$(cihaz_dir "$c").out"   # bayat sonuç ve kanıt okunmasın (aynı --out yeniden kullanılırsa)
-      cihaz_baslat "$c" > "$(cihaz_dir "$c").out" 2>&1 &
-      calisan=$((calisan+1))
-      if [ "$calisan" -ge "$PARALEL" ]; then wait -n; calisan=$((calisan-1)); fi
-    done
-    wait
-    # sonuçlar + sallantı kuralı (PM 7048319359 A2): paralelde düşen adım tek başına bir kez yeniden koşar
-    SALLANTI=()
-    for c in "${CIHAZLAR[@]}"; do
-      d=$(cihaz_dir "$c"); k=0
-      while IFS=$'\x1f' read -r ad sure sonuc not kb64 log; do
-        k=$((k+1))
-        if [ "$sonuc" = "ERTELE" ]; then
-          printf '  ↻ %s [%s]: dış ağ adımı, ad alanı dışında\n' "$ad" "$c"
-          b2=$(date +%s)
-          if ( cd "$AGAC" && export E2E_BROWSER=webkit E2E_DEVICE="$c" && bash --noprofile --norc -eo pipefail -c "$(printf %s "$kb64" | base64 -d)" ) </dev/null >"$log" 2>&1; then sonuc="geçti"; not="dış ağ adımı: ad alanı dışında koştu"
-          else sonuc="DÜŞTÜ"; not="dış ağ adımı (ad alanı dışında) · $(grep -E '✗|Error:|AssertionError' "$log" | head -3 | cut -c1-140 | paste -sd ';' -)"; fi
-          sure=$(( $(date +%s) - b2 ))
-        elif [ "$sonuc" = "DÜŞTÜ" ] && [ "$PARALEL" -gt 1 ]; then
-          # ad alanında dış ağ yok: ağ hatasıyla düşen adım (ör. CI'da gerçek Releases fotoğrafı) ad alanı dışında koşar, sallantı sayılmaz
-          agli=0; grep -qiE 'Network is unreachable|Name or service not known|Temporary failure in name resolution|getaddrinfo|ENETUNREACH|EAI_AGAIN' "$log" && agli=1
-          printf '  ↻ %s [%s]: paralelde düştü, tek başına yeniden%s\n' "$ad" "$c" "$([ $agli = 1 ] && echo ' (dış ağ)')"
-          b2=$(date +%s)
-          if ( cd "$AGAC" && export E2E_BROWSER=webkit E2E_DEVICE="$c" && bash --noprofile --norc -eo pipefail -c "$(printf %s "$kb64" | base64 -d)" ) </dev/null >"$log.yeniden" 2>&1; then
-            sonuc="geçti"
-            if [ $agli = 1 ]; then not="dış ağ gerektiriyor: ad alanı dışında tek başına koştu"
-            else not="paralelde sallantılı (tek başına geçti)"; SALLANTI+=("$ad · $c"); fi
-          else
-            not="tek başına da düştü · $not"
-          fi
-          sure=$((sure + $(date +%s) - b2))
+    fi
+    PARALEL_IS_TAM=$PARALEL_IS
+    if [ -s "$DUMAN_W" ]; then
+      PARALEL_IS=$PARALEL   # dumanda cihaz başına tek şerit (4–8 kısa adım)
+      DB=$(date +%s)
+      printf '▶ Duman turu: %s adım × %s cihaz, %s\n' "$(wc -l < "$DUMAN_W")" "${#CIHAZLAR[@]}" "$([ "$PARALEL" -gt 1 ] && echo "paralel $PARALEL" || echo sıralı)"
+      faz_kos duman 1 "$DUMAN_W"
+      DS=$(( $(date +%s) - DB ))
+      dk=0; for c in "${CIHAZLAR[@]}"; do dk=$((dk + $(awk -F'\x1f' '$3=="DÜŞTÜ"' "$(cihaz_dir "$c")/duman.tsv" | wc -l))); done
+      DUMAN_OZET="duman turu $(wc -l < "$DUMAN_W") adım × ${#CIHAZLAR[@]} cihaz, $((DS/60)) dk $((DS%60)) sn, $([ $dk -eq 0 ] && echo yeşil || echo "KIRMIZI ($dk satır)")"
+      [ $dk -gt 0 ] && DUMAN_KIRMIZI=1
+    fi
+    PARALEL_IS=$PARALEL_IS_TAM
+    if [ "$DUMAN_KIRMIZI" = 1 ]; then
+      for c in "${CIHAZLAR[@]}"; do satir_ekle "$c" "$(cihaz_dir "$c")/duman.tsv"; done
+      atla "WebKit tam koşu" "duman turu kırmızı: tam koşu başlamadı"
+    else
+      # ---- 2. tam koşu: dumanda geçen adımlar hariç, şeritlere bölünmüş ----
+      KALAN_W="$OUT/gunluk/tam-adimlar.tsv"
+      awk -F'\t' 'FILENAME==ARGV[1]{d[$4]=1; next} !($4 in d)' "$DUMAN_W" "$TUM_W" > "$KALAN_W"
+      ATAMA="$OUT/gunluk/serit-atama.tsv"
+      SUR="${KAPI_SURELER:-}"
+      if [ "$SERIT" -gt 1 ]; then
+        cut -f4,2,3 "$KALAN_W" | awk -F'\t' -v OFS='\t' '{print $3, $1, $2}' | python3 "$BETIK_DIZIN/kapi_adimlar.py" --bol "$SERIT" ${SUR:+--sureler "$SUR"} > "$ATAMA" 2>"$OUT/gunluk/serit-yuk.txt"
+      else awk -F'\t' -v OFS='\t' '{print $4, 1}' "$KALAN_W" > "$ATAMA"; fi
+      TB=$(date +%s)
+      printf '▶ WebKit tam koşu: %s adım × %s cihaz, %s\n' "$(wc -l < "$KALAN_W")" "${#CIHAZLAR[@]}" "$DUZEN"
+      faz_kos tam "$SERIT" "$KALAN_W" "$ATAMA"
+      TS=$(( $(date +%s) - TB ))
+      SERIT_OZET="$SERIT_OZET · tam koşu $((TS/60)) dk $((TS%60)) sn$([ -s "$OUT/gunluk/serit-yuk.txt" ] && echo " · $(cat "$OUT/gunluk/serit-yuk.txt")")"
+      for c in "${CIHAZLAR[@]}"; do
+        d=$(cihaz_dir "$c")
+        # dumanda geçen satırlar notla birlikte tam listeye döner (adım düşmez, yeniden koşmaz)
+        if [ -f "$d/duman.tsv" ]; then
+          awk -F'\x1f' -v OFS='\x1f' '{ $4 = ($4 == "" ? "duman turunda geçti" : "duman turunda geçti · " $4); print }' "$d/duman.tsv" > "$d/duman-notlu.tsv"
         fi
-        N=$((N+1)); [ "$sonuc" = "DÜŞTÜ" ] && DUSEN=$((DUSEN+1))
-        SATIRLAR+=("$ad · $c|$sure|$sonuc|${not//|/\/}")
-      done < "$d/sonuc.tsv" 2>/dev/null
-      [ "$k" -eq "$N_WEBKIT" ] || { N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("webkit adım sayısı · $c|0|DÜŞTÜ|$k / $N_WEBKIT koştu ($(tail -n 1 "$d.out" 2>/dev/null | cut -c1-80))"); }
-      mkdir -p "$OUT/kanit"; rm -rf "$OUT/kanit/$(echo "$c" | tr ' ' '-')"
-      [ -d "$d/tmp" ] && cp -r "$d/tmp" "$OUT/kanit/$(echo "$c" | tr ' ' '-')" 2>/dev/null || true
-    done
+        once=$N
+        satir_ekle "$c" "$d/tam.tsv" "$d/duman-notlu.tsv"
+        k=$((N - once))
+        [ "$k" -eq "$N_WEBKIT" ] || { N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("webkit adım sayısı · $c|0|DÜŞTÜ|$k / $N_WEBKIT koştu ($(cat "$d"/tam/serit-*.out 2>/dev/null | tail -n 1 | cut -c1-80))"); }
+      done
+    fi
     [ -f tests/e2e/yerlesim_bekcisi.py ] || atla "Yerleşim bekçisi (PM-079 md. 4)" "depoda henüz yok"
+    # ---- sallantı geçmişi (K-21 md. 3): son üç koşudan ikisinde sallanan adım → kök neden işi ----
+    GECMIS=${KAPI_GECMIS:-${XDG_CACHE_HOME:-$HOME/.cache}/dw-kapi/sallanti.tsv}
+    if mkdir -p "$(dirname "$GECMIS")" 2>/dev/null; then
+      printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "${SHA:0:12}" "$(printf '%s\n' "${SALLANTI[@]}" | sed -E 's/ · [^·]+$//' | awk 'NF && !g[$0]++' | paste -sd $'\x1e' -)" >> "$GECMIS"
+      mapfile -t KOK_NEDEN < <(tail -n 3 "$GECMIS" | cut -f3 | tr $'\x1e' '\n' | awk 'NF{n[$0]++} END{for(a in n) if(n[a]>=2) print a}' | sort)
+    fi
   fi
 fi
 
@@ -305,7 +462,8 @@ fi
 SURE=$(( $(date -u +%s) - BASLA ))
 EKSIK=""
 if [ "$SINIF" = kod ] && [ "$(printf '%s\n' "${CIHAZLAR[@]}" | sort)" != "$(printf '%s\n' "${TUM_CIHAZLAR[@]}" | sort -u)" ]; then EKSIK="KISMİ (cihaz listesi matristen dar)"; fi
-if [ $DUSEN -gt 0 ]; then SONUC="DÜŞTÜ ($DUSEN adım)"; KOD=1
+if [ "$DUMAN_KIRMIZI" = 1 ]; then SONUC="KIRMIZI (duman): $DUSEN adım"; KOD=1
+elif [ $DUSEN -gt 0 ]; then SONUC="DÜŞTÜ ($DUSEN adım)"; KOD=1
 elif [ $ENGEL -gt 0 ]; then SONUC="ENGEL${EKSIK:+ / $EKSIK}"; KOD=3
 elif [ -n "$EKSIK" ]; then SONUC="$EKSIK"; KOD=3
 else SONUC="GEÇTİ"; KOD=0; fi
@@ -314,7 +472,13 @@ SURUM="node $(node -v 2>/dev/null | tr -d v) · python $(python3 -c 'import plat
   echo "**Kapı (\`scripts/kapi.sh\`)** · commit \`${SHA:0:12}\` · taban \`$TABAN\` · süzgeç: **$SINIF** · cihaz: $([ "$SINIF" = docs ] && echo "—" || echo "${CIHAZLAR[*]}") · süre $((SURE/60)) dk $((SURE%60)) sn · sonuç: **$SONUC**"
   echo
   echo "<sub>$YER · WebKit ${DUZEN:-—} · $SURUM · CI'dan fark: Actions PR'da birleştirme commit'ini, kapı baş commit'i sınar</sub>"
+  [ -n "$DUMAN_OZET" ] && { echo; echo "**Duman:** $DUMAN_OZET"; }
+  [ "$DUMAN" = 0 ] && [ "$SINIF" = kod ] && { echo; echo "**Duman:** atlandı (--duman-yok, elle)"; }
+  [ -n "$SERIT_OZET" ] && { echo; echo "**Şerit:** $SERIT_OZET"; }
+  [ ${#UYARI[@]} -gt 0 ] && { echo; printf -- '- %s\n' "${UYARI[@]}"; }
   [ ${#SALLANTI[@]} -gt 0 ] && { echo; echo "**Paralelde sallantılı** (tek başına geçti): $(IFS=,; echo "${SALLANTI[*]}" | sed "s/,/, /g")"; }
+  [ ${#KOK_NEDEN[@]} -gt 0 ] && { echo; echo "**Kök neden işi açılmalı** (son üç koşunun ikisinde sallandı): $(IFS=,; echo "${KOK_NEDEN[*]}" | sed "s/,/, /g")"; }
+  [ ${#SIRA_DISI[@]} -gt 0 ] && { echo; echo "**Sıra dışı test uyarısı** (\`tests/e2e/SIRA_DISI.txt\`): ${#SIRA_DISI[@]}"; printf -- '- %s\n' "${SIRA_DISI[@]}"; }
   echo
   echo "| # | adım | süre | sonuç | not |"
   echo "|---|---|---|---|---|"
