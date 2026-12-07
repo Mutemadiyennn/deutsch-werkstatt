@@ -190,6 +190,41 @@ export interface AiRunResponse<T extends AiTaskName = AiTaskName> { task: T; out
 export const PARTNER_GOREVLERI: readonly AiTaskName[] = ["roleplay_turn", "gunsonu_konus"];
 export const YEDEK_ESIGI = 0.8;
 
+/* ---------- K-25a canlı sesli konuşma (POST /v1/ai/canli, POST /v1/ai/canli/bitti) ---------- */
+/** İstemcinin yolladığı tek şey rol kartıdır; yönergeyi sunucu kurar ve kısa ömürlü anahtara kilitler. Öğrencinin adı gitmez (D-061). */
+export const CANLI_KART_SINIRI = 1500;
+export const CanliRolKarti = z.object({
+  /** durum (Türkçe, yalnız modelin bilgisi için) */
+  durum_tr: z.string().min(1).max(500),
+  /** karşıdakinin rolü (Almanca) */
+  rol_de: z.string().min(1).max(400),
+  /** öğrencinin rolü (Türkçe) */
+  ogrenci_rol_tr: z.string().max(200).optional(),
+  duzey: z.enum(["A1", "A2", "B1"]).default("A2"),
+  hedef_kaliplar: z.array(z.string().min(1).max(120)).max(6).default([]),
+  acilis_de: z.string().min(1).max(200),
+  /** karakter kimliği (`ch:<ad>`): ses seçimi için */
+  kim: z.string().max(40).optional(),
+  hitap_de: z.enum(["Herr", "Frau"]).optional()
+}).refine((k) => JSON.stringify(k).length <= CANLI_KART_SINIRI, { message: "kart çok uzun" });
+export type CanliRolKarti = z.input<typeof CanliRolKarti>;
+export const CanliIstek = z.object({ kart: CanliRolKarti });
+export const CanliBittiIstek = z.object({ sure_sn: z.number().int().min(0).max(900) });
+/** Bir canlı konuşma en çok 8 dakika (YZ §4.1); istemci kendisi bitirir */
+export const CANLI_SINIR_SN = 480;
+/** Bağlantıdan sonra ilk ses bu sürede gelmezse yazılı partnere düşülür (YZ §5) */
+export const CANLI_ILK_SES_MS = 8000;
+export interface CanliPay { gun: string; oturum: number; dakika: number; sinir_dk: number; kalan_dk: number }
+export interface CanliAnahtar {
+  anahtar: string; model: string; ws: string;
+  /** istemcinin ilk iletisi (`setup`); sunucu aynı ayarı anahtara kilitler */
+  setup: Record<string, unknown>;
+  /** açılış cümlesini söyleten ilk metin (`realtimeInput.text`) */
+  acilis: string;
+  bitis: string; sinir_sn: number; pay: CanliPay;
+}
+export type CanliYanit = CanliAnahtar | { yedek: true; neden: "pay_doldu"; pay: CanliPay };
+
 export interface PhotoResult { id: number; src: string; w: number; h: number; alt: string; credit: string; url: string }
 export interface UsageResponse { day: string; ai: { used: number; limit: number } }
 export interface HealthResponse { ok: true; version: string; time: string; provider?: string; configured: { gemini: boolean; workers_ai?: boolean; pexels?: boolean; pixabay?: boolean; allowlist: boolean } }
