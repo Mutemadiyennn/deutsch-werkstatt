@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bulmacaIpucu, kelimeAnlami, bulmacaKur, bulmacaKurulur, eslenemeyen, hecele, izgaraSecim, izgaraUret, karoDogru, notEsle, oyunSec } from "./kitapOyun.ts";
+import { bulmacaIpucu, hafizaTurlari, kelimeAnlami, bulmacaKur, bulmacaKurulur, eslenemeyen, hecele, izgaraSecim, izgaraUret, karoDogru, notEsle, oyunSec } from "./kitapOyun.ts";
 
 describe("K-8b md. 1: oyunSec", () => {
   it("alan varsa alan (nottan önce)", () => {
@@ -113,5 +113,23 @@ describe("K-8b: ipucu kartının Türkçesi", () => {
     expect(kelimeAnlami(k, "der Apfel")).toBe("elma");
     expect(kelimeAnlami(k, "sport machen")).toBe("spor yapmak");
     expect(kelimeAnlami(k, "Birne")).toBeNull();
+  });
+});
+
+describe("K-8b md. 3: hafıza turları", () => {
+  const g = (n: number) => ({ sol: Array.from({ length: n }, (_, i) => `de${i}`), sag: Array.from({ length: n }, (_, i) => `tr${i}`), ciftler: Array.from({ length: n }, (_, i) => [i, i] as [number, number]) });
+  it("altı çifte kadar tek tur; aynı tohum aynı sıra", () => {
+    const t = hafizaTurlari(g(4), "x")!;
+    expect(t).toHaveLength(1); expect(t[0]).toHaveLength(8);
+    expect(hafizaTurlari(g(4), "x")).toEqual(t);
+  });
+  it("altı çiftten çoksa turlara bölünür (9 → 5 + 4 değil, eşit: 5 ve 4)", () => {
+    const t = hafizaTurlari(g(9), "x")!;
+    expect(t).toHaveLength(2); expect(t.map((x) => x.length / 2)).toEqual([5, 4]);
+    expect(t.flat().filter((k) => k.taraf === "sol").map((k) => k.cift).sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+  it("aynı yazılı iki yüz ya da çiftsiz gövde kurulamaz", () => {
+    expect(hafizaTurlari({ sol: ["a", "b"], sag: ["a", "c"], ciftler: [[0, 0]] }, "x")).toBeNull();
+    expect(hafizaTurlari({ sol: ["a", "b"], sag: ["c", "d"], ciftler: [] }, "x")).toBeNull();
   });
 });

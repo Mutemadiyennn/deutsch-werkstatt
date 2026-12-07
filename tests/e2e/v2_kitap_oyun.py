@@ -14,10 +14,10 @@ TARAYICI = arg("--browser", "chromium")
 CIHAZ = os.environ.get("E2E_DEVICE")
 HATA = []
 
-def ac(pg, ekran):
+def ac(pg, ekran, sec="[data-test=oyun-bulmaca]"):
     pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
     pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/4/A")
-    pg.wait_for_selector("[data-test=oyun-bulmaca]"); pg.wait_for_timeout(200)
+    pg.wait_for_selector(sec); pg.wait_for_timeout(200)
 
 def hedef(pg):
     return json.loads(pg.locator("[data-test=e2e-cevap]").get_attribute("data-cevap"))["metin"]
@@ -113,6 +113,35 @@ with sync_playwright() as p:
         coz(pg); pg.wait_for_selector("[data-test=devam]", timeout=4000)
         check(pg.locator("[data-test=oyun-yuva].dogru").count() == 7, "cümle tahtada yeşil (7 kelime)")
         check(pg.locator("[data-test=oyun-ipucu]").count() == 1, "harf yılanı tahtada görünür")
+        # 6) hafıza: kapalı kartlar, yanlış çift 0,8 sn sonra kapanır, doğru çift açık kalır, bitince doğru çekmecesi
+        ac(pg, 6, "[data-test=oyun-hafiza]")
+        k = pg.locator("[data-test=oyun-kart]")
+        check(k.count() == 8, f"hafızada 8 kart ({k.count()})")
+        kb = pg.evaluate("() => Math.min(...[...document.querySelectorAll('[data-test=oyun-kart]')].map((e) => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)))")
+        check(kb >= 44, f"kart dokunma hedefi ≥ 44 px ({kb:.0f})")
+        check(pg.locator("[data-test=oyun-rakip] svg").count() >= 1, "Brezi karşı oyuncu olarak ekranda")
+        check(pg.locator("[data-test=oyun-kart].acik").count() == 0, "hafızada kartlar kapalı başlar")
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-hafiza-baslangic-{s}.png"))
+        cift = pg.evaluate("() => [...document.querySelectorAll('[data-test=oyun-kart]')].map((e) => [e.dataset.cift, e.dataset.taraf])")
+        a = next(i for i, c in enumerate(cift) if c[1] == "sol"); b = next(i for i, c in enumerate(cift) if c[1] == "sag" and c[0] != cift[a][0])
+        k.nth(a).tap(); k.nth(b).tap(); pg.wait_for_timeout(100)
+        check(pg.locator("[data-test=oyun-kart].yanlis").count() == 2, "tutmayan çift yanlış görünür")
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-hafiza-yanlis-{s}.png"))
+        pg.wait_for_timeout(900)
+        check(pg.locator("[data-test=oyun-kart].acik").count() == 0, "tutmayan çift 0,8 sn sonra kapanır")
+        for c in sorted(set(x[0] for x in cift)):
+            for i, x in enumerate(cift):
+                if x[0] == c: k.nth(i).tap()
+            pg.wait_for_timeout(120)
+            if c == "1" and OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-hafiza-orta-{s}.png"))
+        pg.wait_for_selector("[data-test=devam]", timeout=4000)
+        check(pg.locator("[data-test=oyun-kart].bulundu").count() == 8, "bütün çiftler bulundu, doğru çekmecesi")
+        if OUT: pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(OUT, f"k8b-hafiza-dogru-{s}.png"))
+        # 7) kart oyunu: 8 çift iki tura bölünür, kartlar açık başlar
+        ac(pg, 7, "[data-test=oyun-hafiza]")
+        check(pg.locator("[data-test=oyun-kart]").count() == 8 and pg.locator("[data-test=oyun-kart].acik").count() == 8, "kart oyunu: 4 çiftlik tur, kartlar açık")
+        check(not pg.evaluate(OLC.replace("[data-test=oyun-tahta]", "[data-test=oyun-tahta]"))["tasma"], "kart oyununda taşma yok")
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-kart-baslangic-{s}.png"))
         ctx.close()
     check(not HATA, f"konsol hatası 0 ({HATA[:3]})")
     tar.close()

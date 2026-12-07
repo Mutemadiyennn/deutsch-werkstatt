@@ -231,3 +231,27 @@ export function izgaraSecim(iz: Izgara, a: [number, number], b: [number, number]
   }
   return null;
 }
+
+/* ---------- Hafıza ve kart eşleştirme ---------- */
+export type HafizaKart = { id: string; cift: number; yuz: string; taraf: "sol" | "sag" };
+/** Tur başına en çok bu kadar çift (fazlası turlara bölünür) */
+export const HAFIZA_TUR_CIFT = 6;
+/**
+ * `esle` gövdesinden hafıza turları: her tur en çok 6 çift, kartlar tohumlu karışık (aynı adım her açılışta aynı). Çift yoksa
+ * ya da bir çiftin iki yüzü aynı yazıysa (kartlar ayırt edilemez) null.
+ */
+export function hafizaTurlari(g: { sol: readonly string[]; sag: readonly string[]; ciftler: readonly (readonly [number, number])[] }, tohum: string): HafizaKart[][] | null {
+  const c = g.ciftler.filter(([l, r]) => g.sol[l] !== undefined && g.sag[r] !== undefined);
+  if (!c.length || c.some(([l, r]) => g.sol[l]!.trim() === g.sag[r]!.trim())) return null;
+  const turSay = Math.ceil(c.length / HAFIZA_TUR_CIFT);
+  const boy = Math.ceil(c.length / turSay);
+  const turlar: HafizaKart[][] = [];
+  for (let t = 0; t < turSay; t++) {
+    const kartlar = c.slice(t * boy, (t + 1) * boy).flatMap(([l, r], k) => {
+      const i = t * boy + k;
+      return [{ id: `${i}s`, cift: i, yuz: g.sol[l]!, taraf: "sol" as const }, { id: `${i}g`, cift: i, yuz: g.sag[r]!, taraf: "sag" as const }];
+    });
+    turlar.push(karistir(kartlar, `${tohum}:hafiza:${t}`));
+  }
+  return turlar;
+}
