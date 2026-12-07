@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bulmacaIpucu, hafizaTurlari, kelimeAnlami, bulmacaKur, bulmacaKurulur, eslenemeyen, hecele, izgaraSecim, izgaraUret, karoDogru, notEsle, oyunSec } from "./kitapOyun.ts";
+import { bulmacaIpucu, hafizaTurlari, kelimeAnlami, bulmacaKur, bulmacaKurulur, eslenemeyen, hecele, izgaraSecim, izgaraUret, karoDogru, notEsle, oyunSec, quizCarpan, QUIZ_SURE_SN, zarAtis, zarGorevSec, zarHavuzu, ZAR_EN_COK } from "./kitapOyun.ts";
 
 describe("K-8b md. 1: oyunSec", () => {
   it("alan varsa alan (nottan önce)", () => {
@@ -131,5 +131,41 @@ describe("K-8b md. 3: hafıza turları", () => {
   it("aynı yazılı iki yüz ya da çiftsiz gövde kurulamaz", () => {
     expect(hafizaTurlari({ sol: ["a", "b"], sag: ["a", "c"], ciftler: [[0, 0]] }, "x")).toBeNull();
     expect(hafizaTurlari({ sol: ["a", "b"], sag: ["c", "d"], ciftler: [] }, "x")).toBeNull();
+  });
+});
+
+describe("K-8b md. 5: quiz", () => {
+  it("çarpan üst üste doğruyla büyür, 3'te durur", () => {
+    expect([0, 1, 2, 3, 4, 9].map(quizCarpan)).toEqual([1, 1, 2, 2, 3, 3]);
+    expect(QUIZ_SURE_SN).toBe(20);
+  });
+  it("quiz notu şemadaki ada eşlenir; çark zarın kardeşidir", () => {
+    expect(oyunSec({ yonerge_tr: "[oyun: quiz] Seç." })).toEqual({ oyun: "quiz" });
+    expect(oyunSec({ yonerge_tr: "[oyun: çark] Çevir." })).toEqual({ oyun: "zar" });
+    expect(oyunSec({ yonerge_tr: "[oyun: zar oyunu] At." })).toEqual({ oyun: "zar" });
+  });
+});
+
+describe("K-8b md. 4: zar", () => {
+  const g = { sol: ["a1", "a2", "a3", "a4", "a5"], sag: ["b1", "b2", "b3", "b4", "b5"], ciftler: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]] as [number, number][] };
+  it("havuz: görev başına doğru + en çok üç çeldirici, aynı tohum aynı havuz", () => {
+    const h = zarHavuzu(g, "t")!;
+    expect(h).toHaveLength(5);
+    for (const x of h) { expect(x.secenek).toContain(x.dogru); expect(x.secenek).toHaveLength(4); expect(new Set(x.secenek).size).toBe(4); }
+    expect(zarHavuzu(g, "t")).toEqual(h);
+  });
+  it("en çok 8 görev; iki çiftten az ya da ayırt edilemeyen sağ öğeler kurulamaz", () => {
+    const n = 12, b = { sol: Array.from({ length: n }, (_, i) => `s${i}`), sag: Array.from({ length: n }, (_, i) => `r${i}`), ciftler: Array.from({ length: n }, (_, i) => [i, i] as [number, number]) };
+    expect(zarHavuzu(b, "t")).toHaveLength(ZAR_EN_COK);
+    expect(zarHavuzu({ sol: ["a"], sag: ["b"], ciftler: [[0, 0]] }, "t")).toBeNull();
+    expect(zarHavuzu({ sol: ["a", "b"], sag: ["x", "x"], ciftler: [[0, 0], [1, 1]] }, "t")).toBeNull();
+  });
+  it("zar sayısı kalan görevlerden birini seçer; atış 1–6 ve tohumlu", () => {
+    expect(zarGorevSec([4, 7, 9], 1)).toBe(4);
+    expect(zarGorevSec([4, 7, 9], 5)).toBe(7);
+    const a = Array.from({ length: 30 }, (_, i) => zarAtis("t", i));
+    expect(a.every((x) => x >= 1 && x <= 6)).toBe(true);
+    expect(new Set(a).size).toBeGreaterThan(3);
+    expect(zarAtis("t", 3)).toBe(a[3]);
   });
 });

@@ -8,7 +8,7 @@ export const ORNEK_OYUN: Paket = {
   surum: 1, seviye: "A2", unite: 4,
   baslik_de: "Spiel und Spaß",
   hedefler_tr: ["Kelimeleri oyunla pekiştirmek"],
-  gunler: [{ gun: 1, rol: "A", adimlar: ["ek-04-A-01", "ek-04-A-02", "ek-04-A-03", "ek-04-A-04", "ek-04-A-05"] }],
+  gunler: [{ gun: 1, rol: "A", adimlar: ["ek-04-A-01", "ek-04-A-02", "ek-04-A-03", "ek-04-A-04", "ek-04-A-05", "ek-04-A-06", "ek-04-A-07"] }],
   bolumler: [
     {
       harf: "A", baslik_de: "Wörter-Rätsel", kb_sayfa: [40], ub_sayfa: [],
@@ -37,7 +37,19 @@ export const ORNEK_OYUN: Paket = {
         { id: "ek-04-A-05", kaynak: "ek", evre: "alistir", kulvar: "dil", sure_sn: 90,
           yonerge_tr: "[oyun: kart] Ülkeyi diliyle eşleştir.",
           govde: { tur: "esle", sol: ["Frankreich", "Polen", "Schweden", "Portugal", "Japan", "Ungarn", "Kroatien", "Norwegen"], sag: ["Französisch", "Polnisch", "Schwedisch", "Portugiesisch", "Japanisch", "Ungarisch", "Kroatisch", "Norwegisch"],
-            ciftler: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7]] } }
+            ciftler: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7]] } },
+        { id: "ek-04-A-06", kaynak: "ek", evre: "alistir", kulvar: "dil", sure_sn: 90,
+          yonerge_tr: "[oyun: quiz] Hızlı tur: doğru biçimi seç.",
+          govde: { tur: "sec", ogeler: [
+            { no: "1", soru_de: "Ich weiß nicht, ___ der Zug kommt.", secenekler: ["wann", "wer", "was"], dogru: [0] },
+            { no: "2", soru_de: "Kannst du mir sagen, ___ du morgen Zeit hast?", secenekler: ["dass", "ob", "wenn"], dogru: [1] },
+            { no: "3", soru_de: "Weißt du, wo ___?", secenekler: ["ist die Post", "die Post ist", "die Post sein"], dogru: [1] }
+          ] } },
+        { id: "ek-04-A-07", kaynak: "ek", evre: "alistir", kulvar: "dil", sure_sn: 120,
+          yonerge_tr: "[oyun: zar] Zar at; gelen cevaba uyan soruyu bul.",
+          govde: { tur: "esle", sol: ["Um acht Uhr.", "In der Goethestraße.", "Mit dem Bus.", "Drei Euro.", "Am Montag."],
+            sag: ["Wann beginnt der Kurs?", "Wo wohnst du?", "Wie fährst du zur Arbeit?", "Was kostet das Ticket?", "Wann hast du frei?"],
+            ciftler: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4]] } }
       ]
     }
   ],

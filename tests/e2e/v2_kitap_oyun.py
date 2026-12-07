@@ -1,4 +1,4 @@
-"""K-8b: bulmaca ailesi (harf ve hece karoları) uçtan uca. Sahte oyun ünitesi `#/kitap/ornek/4/A`, e2e derlemesi, sahte sunucu.
+"""K-8b: bulmaca ailesi (harf ve hece karoları), hafıza, quiz ve zar uçtan uca. Sahte oyun ünitesi `#/kitap/ornek/4/A`, e2e derlemesi, sahte sunucu.
 Ölçer: tahta görünür, karo ≥ 44 px, Almanca en büyük yazı, yanlış karo sallanır ve dizilmez, ipucu sıradaki birimi koyar,
 geri al son birimi döndürür, dizi tamamlanınca doğru çekmecesi, uzun cümle kelime karosuyla, taşma yok, konsol hatası 0.
   python3 tests/e2e/v2_kitap_oyun.py [--out DIZIN] [--browser webkit]   (E2E_DEVICE="iPhone 15" ile cihaz ölçüsü)
@@ -25,7 +25,7 @@ def hedef(pg):
 OLC = """() => {
   const r = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect());
   const karo = r('[data-test=oyun-karolar] .kit-karo:not(.soluk)');
-  const tahta = document.querySelector('[data-test=oyun-tahta]').getBoundingClientRect();
+  const t0 = document.querySelector('[data-test=oyun-tahta]'); const tahta = t0 ? t0.getBoundingClientRect() : { height: innerHeight };
   const yaz = [...document.querySelectorAll('.kt *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
     .map((e) => ({ de: e.closest('[lang=de]') !== null, px: parseFloat(getComputedStyle(e).fontSize) }));
   const enDe = Math.max(0, ...yaz.filter((y) => y.de).map((y) => y.px)), enTr = Math.max(0, ...yaz.filter((y) => !y.de).map((y) => y.px));
@@ -60,6 +60,8 @@ with sync_playwright() as p:
         ctx = tar.new_context(**opts, color_scheme=sema, locale="tr-TR", service_workers="block")
         yoksun_ekle(ctx)
         pg = new_page(ctx); login_onboard(pg, PORT)
+        # kurulumun kaydı yerel depoya yazılırken sayfa yeniden açılmasın (yoksa kurulum yeniden gelir)
+        pg.wait_for_function("() => location.hash === '#/today' || location.hash === ''"); pg.wait_for_timeout(800)
         pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
         pg.on("pageerror", lambda e: HATA.append(str(e)))
         s = "acik" if sema == "light" else "koyu"
@@ -142,6 +144,54 @@ with sync_playwright() as p:
         check(pg.locator("[data-test=oyun-kart]").count() == 8 and pg.locator("[data-test=oyun-kart].acik").count() == 8, "kart oyunu: 4 çiftlik tur, kartlar açık")
         check(not pg.evaluate(OLC.replace("[data-test=oyun-tahta]", "[data-test=oyun-tahta]"))["tasma"], "kart oyununda taşma yok")
         if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-kart-baslangic-{s}.png"))
+        # 8) quiz: süre halkası, çarpan; doğru cevapta çarpan büyür; süre bitince doğrusu puansız
+        ac(pg, 8, "[data-test=oyun-quiz]")
+        check(pg.locator("[data-test=oyun-sure]").count() == 1 and int(pg.get_attribute("[data-test=oyun-sure]", "data-kalan")) >= 19, "quizde 20 sn süre halkası")
+        check(pg.inner_text("[data-test=oyun-carpan]") == "×1", "çarpan ×1 başlar")
+        o = pg.evaluate(OLC); check(not o["tasma"] and o["enDe"] >= o["enTr"], "quizde taşma yok, Almanca en büyük")
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-quiz-baslangic-{s}.png"))
+        for _ in range(2):
+            d = json.loads(pg.locator("[data-test=e2e-cevap]").get_attribute("data-cevap"))["secilen"][0]
+            pg.locator(f"[data-secenek='{d}']").first.tap(); pg.wait_for_selector("[data-test=devam]", timeout=4000)
+            if OUT and _ == 0: pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(OUT, f"k8b-quiz-dogru-{s}.png"))
+            pg.tap("[data-test=devam]"); pg.wait_for_selector("[data-test=oyun-quiz]")
+        check(pg.inner_text("[data-test=oyun-carpan]") == "×2", f"iki doğrudan sonra çarpan ×2 ({pg.inner_text('[data-test=oyun-carpan]')})")
+        # 9) zar: zar at → görev → seçim → Brezi'nin sırası → ... → bitti
+        ac(pg, 11, "[data-test=oyun-zar]")
+        check(pg.locator("[data-test=oyun-rakip] svg").count() >= 1, "zarda Brezi karşı oyuncu olarak ekranda")
+        o = pg.evaluate(OLC); check(not o["tasma"], "zarda taşma yok")
+        zb = pg.evaluate("() => { const b = document.querySelector('[data-test=oyun-zar-at]').getBoundingClientRect(); return Math.min(b.width, b.height); }")
+        check(zb >= 44, f"zar dokunma hedefi ≥ 44 px ({zb:.0f})")
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-zar-baslangic-{s}.png"))
+        tur = 0
+        while pg.locator("[data-test=devam]").count() == 0 and tur < 8:
+            pg.wait_for_selector("[data-test=oyun-zar-dugme], [data-test=devam]", timeout=6000)
+            if pg.locator("[data-test=devam]").count(): break
+            pg.tap("[data-test=oyun-zar-dugme]"); pg.wait_for_selector("[data-test=oyun-gorev]", timeout=3000)
+            if OUT and tur == 0: pg.screenshot(path=os.path.join(OUT, f"k8b-zar-gorev-{s}.png"))
+            gorev = pg.inner_text("[data-test=oyun-gorev]")
+            sol = ["Um acht Uhr.", "In der Goethestraße.", "Mit dem Bus.", "Drei Euro.", "Am Montag."]
+            sag = ["Wann beginnt der Kurs?", "Wo wohnst du?", "Wie fährst du zur Arbeit?", "Was kostet das Ticket?", "Wann hast du frei?"]
+            dogru = sag[sol.index(gorev)]
+            pg.locator("[data-test=oyun-secenekler] [data-secenek]", has_text=dogru).first.tap(); pg.wait_for_timeout(150)
+            if OUT and tur == 0: pg.screenshot(path=os.path.join(OUT, f"k8b-zar-dogru-{s}.png"))
+            if tur == 0:
+                pg.wait_for_selector("[data-test=oyun-rakip-cevap]", timeout=4000)
+                if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-zar-rakip-{s}.png"))
+            tur += 1
+            pg.wait_for_selector("[data-test=oyun-zar-dugme], [data-test=devam]", timeout=8000)
+        check(pg.locator("[data-test=devam]").count() == 1, f"zar oyunu biter, doğru çekmecesi ({tur} tur)")
+        check(pg.locator("[data-test=oyun-bitti]").count() == 1, "puan tablosu ve sonuç")
+        if OUT: pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(OUT, f"k8b-zar-bitti-{s}.png"))
+        if sema == "light":
+            pg.clock.install(); ac(pg, 10, "[data-test=oyun-quiz]")
+            pg.clock.run_for(21000); pg.wait_for_selector("[data-test=devam]", timeout=4000)
+            check(pg.locator(".kit-secenek.dogru").count() >= 1, "süre bitince doğrusu gösterilir")
+            check(pg.locator(".kit-secenek.yanlis").count() == 0, "süre biter, ceza yok (yanlış işareti yok)")
+            if OUT: pg.screenshot(path=os.path.join(OUT, f"k8b-quiz-sure-{s}.png"))
+            pg.evaluate("sessionStorage.setItem('e2e-kitap-ekran', '8')"); pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/4/A/2")
+            pg.wait_for_selector("[data-test=oyun-quiz]")
+            check(pg.get_attribute("[data-test=oyun-quiz]", "data-sureli") == "0", "destek 2'de süre kapalı")
         ctx.close()
     check(not HATA, f"konsol hatası 0 ({HATA[:3]})")
     tar.close()

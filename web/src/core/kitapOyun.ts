@@ -23,6 +23,8 @@ const NOT_ESLE: readonly [RegExp, OyunSecim][] = [
   [/^resimde bul$/, { oyun: "resimde_bul" }],
   [/^hafiza( oyunu)?$/, { oyun: "hafiza" }],
   [/^sarki$/, { oyun: "sarki" }],
+  // çark zarın kardeşidir (gelen dilim sıradaki görevi seçer)
+  [/^(cark|zar)( oyunu)?$/, { oyun: "zar" }],
 ];
 export function notEsle(not: string): OyunSecim | null {
   const s = sade(not);
@@ -254,4 +256,37 @@ export function hafizaTurlari(g: { sol: readonly string[]; sag: readonly string[
     turlar.push(karistir(kartlar, `${tohum}:hafiza:${t}`));
   }
   return turlar;
+}
+
+/* ---------- Quiz ---------- */
+/** Quizde soru başına süre (sn) */
+export const QUIZ_SURE_SN = 20;
+/** Üst üste doğru çarpanı: 0–1 doğru ×1, 2–3 ×2, 4 ve üstü ×3 */
+export const quizCarpan = (ustUste: number): 1 | 2 | 3 => (ustUste >= 4 ? 3 : ustUste >= 2 ? 2 : 1);
+
+/* ---------- Zar ---------- */
+export type ZarGorev = { cift: number; sol: number; dogru: number; secenek: number[] };
+/** Zar oyununda en çok bu kadar görev (tur sayısı = görev sayısı) */
+export const ZAR_EN_COK = 8;
+/**
+ * `esle` gövdesinden zar görev havuzu: her görev bir çift (sol öğe soru, sağdaki doğru karşılık ve en çok üç çeldirici),
+ * en çok 8 görev, tohumlu (aynı adım her açılışta aynı). İki çiftten azsa ya da sağ öğeler ayırt edilemiyorsa null.
+ */
+export function zarHavuzu(g: { sol: readonly string[]; sag: readonly string[]; ciftler: readonly (readonly [number, number])[] }, tohum: string): ZarGorev[] | null {
+  const c = g.ciftler.filter(([l, r]) => g.sol[l] !== undefined && g.sag[r] !== undefined);
+  if (c.length < 2 || new Set(g.sag.map((s) => s.trim())).size < 2) return null;
+  const secilen = karistir(c.map((_, i) => i), `${tohum}:zar`).slice(0, ZAR_EN_COK);
+  return secilen.map((i) => {
+    const [l, r] = c[i]!;
+    const yanlis = karistir(g.sag.map((_, j) => j).filter((j) => j !== r && g.sag[j]!.trim() !== g.sag[r]!.trim()), `${tohum}:zar:${i}`).slice(0, 3);
+    return { cift: i, sol: l, dogru: r, secenek: karistir([r, ...yanlis], `${tohum}:zar:s:${i}`) };
+  });
+}
+/** Zar sayısı (1–6) kalan görevlerden hangisini seçer: kalanların (n−1) mod uzunluk sıradaki */
+export const zarGorevSec = (kalan: readonly number[], zar: number): number => kalan[(zar - 1) % kalan.length]!;
+/** Tohumlu zar dizisi (tur başına bir atış; aynı adım her açılışta aynı) */
+export function zarAtis(tohum: string, tur: number): number {
+  let h = 2166136261;
+  for (const ch of `${tohum}#${tur}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 6) + 1;
 }
