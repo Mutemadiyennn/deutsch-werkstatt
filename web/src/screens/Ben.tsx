@@ -15,6 +15,7 @@ import { db } from "../data/db.ts";
 import { loadM1Gun } from "../services/content.ts";
 import { ilerlemeOku } from "../services/ilerleme.ts";
 import { rafOku } from "../services/raf.ts";
+import { kalanYuzde, payDegisti } from "../services/yzPay.ts";
 import { haftaCumlesi, haftaGunleri, haftaNo, haftaSatiri, haftaSayilari, noktalar, taninanKelime } from "../core/ben.ts";
 import { ErrorPanel, Loading } from "../ui/components.tsx";
 import { Icon } from "../ui/icons.tsx";
@@ -97,6 +98,8 @@ export function BenEkrani() {
         <b>Bu hafta</b>
         <p>{haftaCumlesi(sayi, hafta)}</p>
       </section>
+      {/* K-6b md. 3: sunucunun son bildirdiği bugünkü pay (bilgi yoksa ya da dünküyse satır yok) */}
+      <PaySatiri />
       {/* PM-099: raf bağlı değilse tek satır (bağlıysa hiçbir şey); fotoğraflar açık lisanslı yedekle sürer. Satır doğrudan
           Ayarlar'daki Medya rafı kartına iner (#208 PM finali takip d) */}
       {rafYok && <a class="ben-raf" href="#/ben/ayarlar/raf" data-test="raf-bagla">Fotoğraf rafı bağlı değil. Bağla</a>}
@@ -167,4 +170,11 @@ function Tanilama() {
       {adaylar.length > 0 && <button class="btn sm" data-test="aday-indir" onClick={adayIndir}>Bu listeyi indir</button>}
     </details>
   );
+}
+
+/** K-6b md. 3: "Bugünkü yapay zekâ payı: %NN kaldı" (tek satır) */
+function PaySatiri() {
+  const [yuzde, setYuzde] = useState(() => kalanYuzde());
+  useEffect(() => payDegisti(() => setYuzde(kalanYuzde())), []);
+  return yuzde === null ? null : <p class="ben-atif" data-test="ben-pay">Bugünkü yapay zekâ payı: %{yuzde} kaldı.</p>;
 }
