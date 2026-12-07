@@ -57,6 +57,18 @@ KAYDIR = """(d) => { let e = document.elementFromPoint(innerWidth / 2, innerHeig
   while (e && e !== document.body) { const s = getComputedStyle(e); if (/(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight) break; e = e.parentElement; }
   (e && e !== document.body ? e : (document.scrollingElement || document.documentElement)).scrollBy(0, d); }"""
 
+def gez(pg, adres):
+    """about:blank üstünden temiz gezinme. İki çekirdekli denetim ortamında WebKit, önceki sayfanın yarıda kesilen istekleri sahte sunucuda
+    kapanırken (günlükte BrokenPipe) yeni gezinmeyi ara sıra "WebKit encountered an internal error" ile düşürüyor: sunucuyla tarayıcı
+    arasındaki taşıma kusuru, uygulama değil (6 Aralık: kitap kılığı testinde beş koşunun ikisi). Yalnız bu hata için bir kez yeniden
+    denenir ve satır günlüğe yazılır; başka her hata ve ikinci düşüş yukarı çıkar."""
+    pg.goto("about:blank")
+    try: pg.goto(adres)
+    except Exception as e:
+        if "internal error" not in str(e): raise
+        print("    yeniden gezinme (taşıma kusuru): " + str(e).split("\n")[0][:90])
+        pg.wait_for_timeout(300); pg.goto("about:blank"); pg.goto(adres)
+
 def bekle_kosul(pg, js, arg=None, sure=5000):
     """Sabit bekleme yerine koşul beklenir; süre dolarsa sessiz geçer (ardından gelen denetim satırı kırmızıyı yazar)"""
     try: pg.wait_for_function(js, arg=arg, timeout=sure); return True
