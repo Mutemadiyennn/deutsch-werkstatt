@@ -49,10 +49,10 @@ export function ProvaKapisi({ seviye, unite, gun, ornek, bilgi, children }: {
   if (d.tur === "bekle") return <div class="ds pv pv-bekle" data-test="prova-bekle" aria-busy="true" />;
   if (d.tur === "yok") return <>{children}</>;
   if (d.tur === "kart") return <ProvaKarti gs={d.gs} onBasla={() => setD({ ...d, tur: "prova" })}
-    onAtla={() => { void provaYaz(anahtar, { tur: 1, sira: 0, satir: 0, metinsiz: 0, ...(d.konum ?? {}), atlandi: true }); setD({ tur: "yok" }); }} />;
+    onAtla={() => { void provaYaz(anahtar, { tur: 1, sira: 0, satir: 0, metinsiz: 0, ...(d.konum ?? {}), atlandi: true }).then(() => setD({ tur: "yok" })); }} />;
   return <RolProva gs={d.gs} bilgi={bilgi} sesSrc={d.ses} baslangic={d.konum} bugunSatir={bugunSatir}
     onKonum={(k) => { void provaYaz(anahtar, k); satirYaz(k); }}
     onSure={(ms) => void konusmaKaydet({ ms })}
-    onBitti={(k) => { void provaYaz(anahtar, k); satirYaz(k); void konusmaKaydet({ metinsiz: k.metinsiz }); setD({ tur: "yok" }); }}
+    onBitti={(k) => { satirYaz(k); void konusmaKaydet({ metinsiz: k.metinsiz }); void provaYaz(anahtar, k).then(() => setD({ tur: "yok" })); }}
     onKapat={() => setD({ tur: "yok" })} />;
 }
