@@ -64,15 +64,42 @@ export function partnerGirdisi(g: PartnerG, gecmis: readonly Satir[], kisi: Kisi
     ...(kisi.address ? { address_de: kisi.address } : {})
   };
 }
-export type PartnerYanit = { durum: "tamam"; reply_de: string; end: boolean } | { durum: "cevrimdisi" } | { durum: "hazir" };
+/** K-6b3 düzeltme üslubu: öğrencinin son sözüne en çok bir not (dogal · anlasilmadi iki seçenek · turkce); emin değilse yok */
+export type PartnerDuzeltme = { tur: "dogal" | "anlasilmadi" | "turkce"; de: string; ikinci_de?: string };
+/**
+ * Partner yanıtının dört sonucu (K-6b3, yedi yol): tamam · hazır (pay doldu: `yedek`, 429/kota, yapay zekâ kapalı ya da devre
+ * kesici açık → hazır konuşma) · çevrimdışı (cihazın ağı yok) · hata (zaman aşımı, bozuk çıktı, sunucu hatası →
+ * ekranda "Tekrar dene" ve "Yapay zekâsız devam"; öğrenci dönen çarkla kalmaz).
+ */
+export type PartnerYanit = { durum: "tamam"; reply_de: string; end: boolean; duzeltme: PartnerDuzeltme | null } | { durum: "cevrimdisi" } | { durum: "hazir" }
+  | { durum: "hata"; neden: "zaman" | "bozuk" | "sunucu" };
+const sadeMetin = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** Sunucunun notunu süzer: söylenenle aynı "doğal hâl" (yalnız büyük harf ya da noktalama) düzeltme değildir; tek seçenekli ya da iki
+ *  seçeneği aynı "anlaşılmadı" tahmin sayılır ve düşer. Eski sunucu alanı göndermez → null. */
+export function partnerDuzeltme(d: PartnerDuzeltme | null | undefined, soz: string): PartnerDuzeltme | null {
+  if (!d || !d.de?.trim()) return null;
+  if (d.tur === "anlasilmadi") return d.ikinci_de?.trim() && sadeMetin(d.ikinci_de) !== sadeMetin(d.de) ? { tur: d.tur, de: d.de.trim(), ikinci_de: d.ikinci_de.trim() } : null;
+  if (d.tur === "dogal" && sadeMetin(d.de) === sadeMetin(soz)) return null;
+  return { tur: d.tur, de: d.de.trim() };
+}
 export async function partnerYanit(api: Api, g: PartnerG, gecmis: readonly Satir[], kisi: Kisi = {}): Promise<PartnerYanit> {
   if (!cevrimici()) return { durum: "cevrimdisi" };
   // K-6b md. 3: pay doldu (sunucu `yedek` dedi ya da kalan %20'nin altında): sağlayıcıya istek gitmez
   if (hazirKonusmaMi()) return { durum: "hazir" };
   try {
     const o = await ai(api, "roleplay_turn", partnerGirdisi(g, gecmis, kisi));
-    return { durum: "tamam", reply_de: o.reply_de, end: o.end };
-  } catch (e) { return (e as { yedek?: boolean }).yedek ? { durum: "hazir" } : { durum: "cevrimdisi" }; }
+    const soz = [...gecmis].reverse().find((s) => s.r === "learner")?.de ?? "";
+    return { durum: "tamam", reply_de: o.reply_de, end: o.end, duzeltme: partnerDuzeltme(o.duzeltme, soz) };
+  } catch (e) { return partnerHatasi(e); }
+}
+/** Hatanın partner ekranındaki karşılığı (birim testli; yedi yolun dördü buradan geçer) */
+export function partnerHatasi(e: unknown): PartnerYanit {
+  if ((e as { yedek?: boolean }).yedek) return { durum: "hazir" };
+  const kod = (e as { code?: string }).code;
+  if (kod === "quota_user" || kod === "quota_upstream" || kod === "not_configured") return { durum: "hazir" };
+  // ağ gerçekten yoksa yerel prova; ağ var ama bağlantı kurulamadı ya da sunucu yoğunsa öğrenci seçer (yeniden dene / yapay zekâsız)
+  if (!cevrimici()) return { durum: "cevrimdisi" };
+  return { durum: "hata", neden: kod === "timeout" ? "zaman" : kod === "bad_output" ? "bozuk" : "sunucu" };
 }
 /** Hazır konuşma: öğrencinin sözü o turun hedef kalıbını taşıyor mu (yerel normalleştirme; yer tutucu "…" serbest) */
 export const hazirEslesir = (kalip: string, soz: string): boolean => kullanilanKaliplar([kalip], [soz])[0]!.kullandi;

@@ -79,6 +79,10 @@ export function ucAdayMi(c: string): boolean {
   const t = c.trim();
   if (!t || /[→_]/u.test(t)) return false;
   if (etiketSatiriMi(t)) return false;
+  // K-6c2 Ek 1: yalnız tam cümle — büyük harfle (ya da tırnak/rakamla) başlar, cümle sonu işaretiyle biter; koşan metnin satır parçası
+  // aday olmaz. İki kelimelik selamlama ve hitap ("Guten Morgen", "Frau Weber") işaretsiz de aday kalır (K-12 md. 2).
+  if (!/^[„"»(]?[\p{Lu}\d]/u.test(t)) return false;
+  if (!/[.!?…][“"«)]?$/u.test(t) && t.split(/\s+/u).length > 2) return false;
   const parca = t.split(/[\s,;/·\-–]+/u).filter(Boolean);
   const tek = parca.filter((p) => /^\p{L}\.?$/u.test(p)).length;
   return !(tek >= 3 && tek * 2 >= parca.length);

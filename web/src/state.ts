@@ -26,6 +26,8 @@ export type Route =
   | { name: "onboarding" }
   | { name: "call"; id: string }
   | { name: "garden"; day?: number }
+  /** K-6c2: Kelime Bahçesi ve günlük ısınma */
+  | { name: "isinma" }
   | { name: "yol" }
   | { name: "m1day"; day: number }
   | { name: "rehber"; day: number }
@@ -63,6 +65,7 @@ export function parseHash(h: string): Route {
     case "onboarding": return { name: "onboarding" };
     case "call": return { name: "call", id: p[1] || "" };
     case "garden": return p[1] && Number(p[1]) ? { name: "garden", day: Number(p[1]) } : { name: "garden" };
+    case "isinma": return { name: "isinma" };
     case "yol": return { name: "yol" };
     case "ders": return { name: "ders", id: p[1] || "" };
     case "prova": return { name: "prova", day: Number(p[1]) || 1 };
@@ -112,7 +115,7 @@ export function sekme(r: Route["name"]): string {
 }
 /** Tam ekran akışlar (sekme çubuğu yok, tek çıkış X / geri; PM-133 md. 4) ve aileleri: aynı ailenin adresleri tek akıştır
  *  (sınav günü → bölüm, tespit → rapor → tekrar, hafta testi → sonuç); gelen arama rol oyunuyla aynı akış */
-const TAM_TEK = new Set<string>(["onboarding", "assess", "section", "garden", "m1medya", "akis", "ders", "prova", "okuma", "sinav"]);
+const TAM_TEK = new Set<string>(["onboarding", "assess", "section", "garden", "isinma", "m1medya", "akis", "ders", "prova", "okuma", "sinav"]);
 export function aile(r: string): string | null {
   if (r.startsWith("seviye")) return "seviye";
   if (r.startsWith("hafta")) return "hafta";
@@ -124,7 +127,7 @@ export const tamEkran = (r: string) => aile(r) !== null;
 export const KOKLER = new Set<string>(["today", "yol", "koy", "ben"]);
 
 /** Öğrenme ekranları: odak süresi yalnızca bunlarda sayılır (v1: menü ekranları sayılmaz) */
-export const LEARNING_ROUTES = new Set<Route["name"]>(["assess", "section", "garden", "m1medya", "ders", "prova", "okuma", "akis", "hafta", "haftaTekrar", "sinav", "seviye", "seviyeTekrar"]);
+export const LEARNING_ROUTES = new Set<Route["name"]>(["assess", "section", "garden", "isinma", "m1medya", "ders", "prova", "okuma", "akis", "hafta", "haftaTekrar", "sinav", "seviye", "seviyeTekrar"]);
 LEARNING_ROUTES.add("kitap");
 
 export interface AppCtx {

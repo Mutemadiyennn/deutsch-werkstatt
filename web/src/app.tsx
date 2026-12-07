@@ -128,6 +128,13 @@ function KitapYolRota({ ekran }: { ekran: "yol" | "bugun" }) {
   const m = useModul(kitapYolYukle);
   return m === "hata" ? yuklenemedi : m ? (ekran === "yol" ? <m.KitapHaritasi /> : <m.KitapBugun />) : <Loading />;
 }
+/** K-6c2 Kelime Bahçesi ve günlük ısınma ayrı parçada */
+type IsinmaModul = typeof import("./ui/kitap/tekrar/Isinma.tsx");
+let isinmaModul: Promise<IsinmaModul> | null = null;
+function IsinmaRota() {
+  const m = useModul(() => (isinmaModul ??= within(import("./ui/kitap/tekrar/Isinma.tsx")).catch((e) => { isinmaModul = null; throw e; })));
+  return m === "hata" ? yuklenemedi : m ? <m.Isinma /> : <Loading />;
+}
 /** K-5 ünite ekranı `#/kitap/<seviye>/<unite>` */
 function UniteRota({ seviye, unite }: { seviye: string; unite: number }) {
   const m = useModul(kitapYolYukle);
@@ -302,6 +309,7 @@ export function App() {
     case "assessResult": screen = <AssessResult id={route.id} />; break;
     case "call": screen = <Call id={route.id} />; break;
     case "garden": screen = route.day ? <GunKapisi key={location.hash} day={route.day}><Garden key={route.day} day={route.day} /></GunKapisi> : <Garden key={0} day={route.day} />; break;
+    case "isinma": screen = <IsinmaRota key={location.hash} />; break;
     case "yol": screen = kitapYoluAcik() ? <KitapYolRota ekran="yol" /> : <YolEkrani />; break;
     case "ders": screen = <DersEkrani key={route.id} id={route.id} />; break;
     case "prova": screen = <GunKapisi key={location.hash} day={route.day}><ProvaEkrani key={route.day} day={route.day} /></GunKapisi>; break;
