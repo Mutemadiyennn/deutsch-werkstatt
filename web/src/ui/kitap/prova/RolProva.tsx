@@ -170,7 +170,7 @@ export function RolProva({ gs, bilgi, sesSrc, baslangic, onKonum, onSure, onBitt
       </header>
       <section class="pv-sahne" data-test="prova-sahne">
         <div class="pv-sahne-yuzler" aria-hidden="true"><Yuz kim={s.roller[0]} rol={ogrRol === s.roller[0] ? "ogrenci" : "karsi"} boy={44} /><Yuz kim={s.roller[1]} rol={ogrRol === s.roller[1] ? "ogrenci" : "partner"} boy={44} /></div>
-        <div class="pv-sahne-yazi"><b>{bilgiTur.ad}</b><span>{ogrRol ? `Sen ${ogrRol} rolündesin.` : s.durum_tr}</span></div>
+        <div class="pv-sahne-yazi"><b>{bilgiTur.ad}</b><span>{ogrRol ? `Sen ${ogrRol} rolündesin.` : tur === 1 ? `${s.roller[0]} ile ${s.roller[1]}` : s.durum_tr}</span></div>
         <button type="button" class="pv-dinle" aria-label={oynuyor ? "Durdur" : "Bütün konuşmayı dinle"} data-test="prova-dinle-hepsi" onClick={dinleHepsi}><Simge ad={oynuyor ? "dur" : "hoparlor"} boy={22} /></button>
       </section>
       <p class="pv-yonerge" data-test="prova-yonerge">{bilgiTur.yonerge}</p>
