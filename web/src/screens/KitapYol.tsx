@@ -316,7 +316,7 @@ export function UniteEkrani({ seviye, unite }: { seviye: string; unite: number }
             </li>))}
         </ol>
       </section>
-      <a class="kit kit-ikincil" href={`#/kitap/${p.seviye}/${p.unite}/sinif`} data-test="unite-sinif"><Simge ad="kitap" boy={20} /><span>Sınıfta: numarayla aç</span></a>
+      <a class="kit kit-ikincil" style={{ textDecoration: "none" }} href={`#/kitap/${p.seviye}/${p.unite}/sinif`} data-test="unite-sinif"><Simge ad="kitap" boy={20} /><span>Sınıfta: numarayla aç</span></a>
       <IndirmeKutusu seviye={p.seviye} unite={p.unite} dosya={dosya} hal={hal} satir={satir} />
       <div class="ku-alt">
         <a class="btn primary ku-birincil" href={`#/kitap/${p.seviye}/${p.unite}/gun/${eylem.gun}`} data-test="unite-eylem" data-gun={eylem.gun}>
