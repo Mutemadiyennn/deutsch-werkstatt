@@ -14,7 +14,7 @@ import { ORNEK_UNITE } from "./ornekUnite.ts";
 
 const adimlar = paketAdimlari(ORNEK_YAZI);
 const yaz = (id: string) => { const g = adimlar.find((a) => a.id === id)!.govde; if (g.tur !== "yaz") throw new Error(id); return g; };
-const MODEL = yaz("ek-05-A-1").model_de;
+const MODEL = yaz("ek-06-A-1").model_de;
 type V = VNode<Record<string, unknown>>;
 const metinler = (v: unknown): string[] => {
   if (typeof v === "string") return [v];
@@ -29,21 +29,21 @@ beforeEach(async () => { await db.meta.clear(); });
 
 describe("K-23: kartın metni", () => {
   it("alan yoksa kart yok (bugünkü düzen)", () => {
-    const g = yaz("ek-05-A-1");
+    const g = yaz("ek-06-A-1");
     expect(g.onceki).toBeUndefined();
     expect(oncekiYazi(g, adimlar, "Ich war im Kino.")).toBeNull();
     const eski = paketAdimlari(ORNEK_UNITE).find((a) => a.govde.tur === "yaz")!.govde as Extract<kitap.Govde, { tur: "yaz" }>;
     expect(oncekiYazi(eski, paketAdimlari(ORNEK_UNITE), null)).toBeNull();
   });
   it("alan var, öğrencinin metni var: kendi metni (Örnek değil)", () => {
-    expect(oncekiYazi(yaz("ek-05-A-2"), adimlar, "  Am Samstag ich war im Kino.  ")).toEqual({ adimId: "ek-05-A-1", metin: "Am Samstag ich war im Kino.", ornek: false });
+    expect(oncekiYazi(yaz("ek-06-A-2"), adimlar, "  Am Samstag ich war im Kino.  ")).toEqual({ adimId: "ek-06-A-1", metin: "Am Samstag ich war im Kino.", ornek: false });
   });
   it("alan var, öğrenci yazmamış (kayıt yok ya da boş): o adımın modeli, Örnek", () => {
-    for (const k of [null, undefined, "", "   "]) expect(oncekiYazi(yaz("ek-05-A-3"), adimlar, k)).toEqual({ adimId: "ek-05-A-1", metin: MODEL, ornek: true });
+    for (const k of [null, undefined, "", "   "]) expect(oncekiYazi(yaz("ek-06-A-3"), adimlar, k)).toEqual({ adimId: "ek-06-A-1", metin: MODEL, ornek: true });
   });
   it("gösterilen adım pakette yoksa ya da yazma değilse kart yok", () => {
-    expect(oncekiYazi({ ...yaz("ek-05-A-2"), onceki: "ek-05-A-9" }, adimlar, "x")).toBeNull();
-    expect(oncekiYazi({ ...yaz("ek-05-A-2"), onceki: "kb-01-A-1a" }, paketAdimlari(ORNEK_UNITE), "x")).toBeNull();
+    expect(oncekiYazi({ ...yaz("ek-06-A-2"), onceki: "ek-06-A-9" }, adimlar, "x")).toBeNull();
+    expect(oncekiYazi({ ...yaz("ek-06-A-2"), onceki: "kb-01-A-1a" }, paketAdimlari(ORNEK_UNITE), "x")).toBeNull();
   });
   it("sahte ünite şemadan ve önceki yazı kuralından geçer", () => {
     expect(kitap.Paket.safeParse(ORNEK_YAZI).success).toBe(true);
@@ -57,8 +57,8 @@ describe("K-23: düzeltme adımı ve alanın ilk değeri", () => {
     for (const y of ["Hafta sonunu üç cümleyle anlat.", "Metnine bak ve arkadaşının sorularına cevap ver.", "Dinle ve yaz."]) expect(duzeltmeAdimi(y)).toBe(false);
   });
   it("düzeltmede alan öğrencinin metniyle dolu; model alana konmaz; düzeltme değilse boş", () => {
-    const kendi = oncekiYazi(yaz("ek-05-A-2"), adimlar, "Ich war im Kino.");
-    const ornek = oncekiYazi(yaz("ek-05-A-2"), adimlar, null);
+    const kendi = oncekiYazi(yaz("ek-06-A-2"), adimlar, "Ich war im Kino.");
+    const ornek = oncekiYazi(yaz("ek-06-A-2"), adimlar, null);
     expect(yaziBaslangic(kendi, true)).toBe("Ich war im Kino.");
     expect(yaziBaslangic(ornek, true)).toBe("");
     expect(yaziBaslangic(kendi, false)).toBe("");
@@ -68,11 +68,11 @@ describe("K-23: düzeltme adımı ve alanın ilk değeri", () => {
 
 describe("K-23: kayıt", () => {
   it("anahtar seviye, ünite ve adım başına; bölüm konumundan ayrı", () => {
-    expect(yaziAnahtari("A2", 5, "ek-05-A-1")).toBe("kitap-yazi:A2:u05:ek-05-A-1");
+    expect(yaziAnahtari("A2", 6, "ek-06-A-1")).toBe("kitap-yazi:A2:u06:ek-06-A-1");
     expect(yaziAnahtari("ornek", 12, "kb-12-B-3")).toBe("kitap-yazi:ornek:u12:kb-12-B-3");
   });
   it("yazılan metin okunur; boş metin yazılmaz (önceki kayıt silinmez); kayıt yoksa boş döner", async () => {
-    const a = yaziAnahtari("ornek", 5, "ek-05-A-1");
+    const a = yaziAnahtari("ornek", 6, "ek-06-A-1");
     expect(await yaziOku(a)).toBeUndefined();
     await yaziKaydet(a, "Am Samstag war ich im Kino.");
     expect(await yaziOku(a)).toBe("Am Samstag war ich im Kino.");
