@@ -73,6 +73,9 @@ def main():
                 if gen == 430: pg.evaluate("window.scrollTo(0, document.body.scrollHeight)"); pg.wait_for_timeout(150); shot(pg, f"hatirlatma-{sema}", full=False)
                 if sema == "light" and gen == 430:
                     # 2. kapat → yalnız sil
+                    # Çalışma düzenim'e giderken sayfa yeniden yüklenir; uygulama açılıştan 2,5 sn sonra pencereyi kendisi kurar. Bu kurulum
+                    # kapatma dokunuşunun hemen ardına düşerse ikinci bir "sil" sayılıyordu (WebKit 26.6'da beş koşunun ikisi): önce o beklenir.
+                    bekle_kur(pg, 2); pg.wait_for_timeout(200)
                     n = len(kayit(pg)); kart.locator("[data-test=hatirlatma-acik]").click(); bekle_kur(pg, n + 1); pg.wait_for_timeout(300)
                     yeni = kayit(pg)[n:]
                     check([x[0] for x in yeni] == ["sil"] and kart.locator("[data-test=hatirlatma-saat]").count() == 0, f"kapatınca yalnız silinir, saat seçimi gizlenir ({yeni})")
