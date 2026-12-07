@@ -279,6 +279,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_k6b2_partner.py --out /tmp/shots/kitap-k6b2 --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi (K-6b3): partner sağlamlığı (yedi yol, 12 sn kuralı), dört düzeltme durumu, ders kartında Öğretmene sor; açık + koyu"
         run: cd tests/e2e && python v2_kitap_k6b3_saglamlik.py --out /tmp/shots/kitap-k6b3 --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi (K-25b): partnerde canlı konuşma (sahte taşıyıcı): bas-konuş turu, tik, tek rapor çağrısı; izin yok, bağlantı yok, pay doldu → yazılı partner; geçişte balonlar kalır; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_k25b_canli.py --out /tmp/shots/kitap-k25b --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: tekrarla adımının tanımalı mikrofonu (izin açıklaması, dinliyor, izin reddi, ses gelmedi), üç boy, açık + koyu"
         run: cd tests/e2e && python v2_kitap_mik.py --out /tmp/shots/kitap-mik --browser "${E2E_BROWSER:-webkit}"
       - name: "Rol al provası: gün sonu kartı, beş tur, tanındı / tutmadı / izin yok, kaldığı yerden sürme"
