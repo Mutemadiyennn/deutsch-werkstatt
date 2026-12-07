@@ -418,6 +418,67 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
   .kit-mik.isliyor, .kit-mik.izinYok { box-shadow: 0 4px 0 var(--line); }
 }
 
+/* K-6b: sonuç çekmecesinde iki yardım düğmesi (ikincil, ana eylemin üstünde, her gövdede aynı yerde) */
+.kit-cekmece-yardim { display: flex; gap: 10px; }
+.kit-cekmece-yardim > .kit-ikincil { flex: 1 1 0; min-width: 0; min-height: 48px; justify-content: center; }
+.kit-cekmece-yardim > .kit-ikincil span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kit-cekmece-yardim-not { margin: 0; font: 700 var(--y-kucuk)/1.35 var(--font-body); color: var(--muted); }
+.kit-ek-rozet { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: var(--r-tam); background: var(--himmel-2); color: var(--himmel-ink);
+  font: 900 13px/1 var(--font-display); letter-spacing: .4px; text-transform: uppercase; }
+
+/* K-6b "Öğretmene sor" çekmecesi: Brezi başta, Almanca örnek kahraman (30 px basamağı), Türkçe iki kısa paragraf (17 px) */
+.kit-sor { display: flex; flex-direction: column; gap: 14px; padding: 0 0 calc(var(--safe-bottom, 0px) + 8px); }
+.kit-sor-ogretmen { display: flex; align-items: flex-end; gap: 10px; }
+.kit-sor-brezi { flex: none; width: 56px; height: 56px; display: inline-flex; }
+.kit-sor-balon { flex: 1 1 auto; min-width: 0; padding: 12px 16px; border-radius: 20px 20px 20px 6px; background: var(--card); border: 2px solid var(--line); }
+.kit .kit-sor-giris { margin: 0; font: 700 17px/1.4 var(--font-body); color: var(--ink); }
+.kit .kit-sor-soru { margin: 0 0 0 auto; padding: 10px 14px; border-radius: 18px 18px 6px 18px; max-width: 80%; background: var(--himmel-2); color: var(--himmel-ink);
+  font: 800 17px/1.35 var(--font-body); border: 2px solid var(--himmel); }
+.kit-sor-cipler { display: flex; flex-wrap: wrap; gap: 8px; }
+.kit-sor-alan { position: relative; display: block; }
+.kit-sor-metin { width: 100%; box-sizing: border-box; min-height: 88px; padding: 12px 14px 28px; border-radius: 16px; border: 2px solid var(--line); background: var(--papier); color: var(--ink);
+  font: 700 17px/1.4 var(--font-body); resize: none; }
+.kit-sor-metin:focus { outline: none; border-color: var(--himmel); }
+.kit-sor-sayac { position: absolute; right: 12px; bottom: 8px; font: 800 13px/1 var(--font-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.kit-sor-sayac.dolu { color: var(--kehribar-ink); }
+.kit-sor-bekle { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+.kit .kit-sor-durum { margin: 0; font: 800 17px/1.3 var(--font-display); color: var(--muted); }
+.kit-sor-noktalar { display: inline-flex; gap: 8px; }
+.kit-sor-noktalar i { width: 10px; height: 10px; border-radius: 50%; background: var(--himmel); animation: kit-sor-nokta 1.1s ease-in-out infinite; }
+.kit-sor-noktalar i:nth-child(2) { animation-delay: .18s; } .kit-sor-noktalar i:nth-child(3) { animation-delay: .36s; }
+@keyframes kit-sor-nokta { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-5px); } }
+.kit-sor-uc { display: flex; gap: 8px; width: 100%; }
+.kit-sor-uc > .kit-ikincil { flex: 1 1 0; min-width: 0; justify-content: center; }
+.kit-sor-aciklama { animation: kit-yuksel .22s ease-out both; }
+.kit .kit-sor-aciklama p { margin: 0 0 8px; font: 700 17px/1.45 var(--font-body); color: var(--ink); }
+.kit .kit-sor-aciklama p:last-child { margin-bottom: 0; }
+.kit-sor-ornek { animation: kit-yuksel .22s ease-out .08s both; position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 20px; background: var(--card); border: 2px solid var(--altin); }
+.kit-sor-ornek > .kit-de-kap { flex: 1 1 auto; }
+.kit-sor-dinle { flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; background: var(--dugme); color: var(--kit-beyaz); box-shadow: 0 4px 0 var(--himmel-alt); }
+.kit-sor-dinle:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--himmel-alt); }
+.kit .kit-sor-hata { margin: 0; color: var(--kehribar-ink); font: 800 17px/1.35 var(--font-body); }
+.kit-sor.hata .kit-sor-balon { background: var(--kehribar-soft); border-color: var(--kehribar); }
+.kit-sor-eylem { display: flex; gap: 10px; }
+.kit-sor-eylem > .kit-ikincil { flex: none; min-height: 60px; border-radius: 20px; }
+.kit-sor-eylem > .kit-ana { flex: 1 1 auto; }
+@media (prefers-reduced-motion: reduce) { .kit-sor-noktalar i, .kit-sor-aciklama, .kit-sor-ornek { animation: none; } }
+
+/* K-6b md. 3: yapay zekâ payı halkası ve hazır konuşma */
+.kit-pay { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 44px; color: var(--muted); }
+.kit-pay svg { display: block; }
+.kit-pay-iz { fill: none; stroke: var(--line); stroke-width: 4; }
+.kit-pay-dolu { fill: none; stroke: var(--wiese); stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray .4s ease; }
+.kit-pay.az .kit-pay-dolu { stroke: var(--kehribar); }
+.kit-pay b { font: 800 14px/1 var(--font-display); }
+p.kit-pay-not { margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--kehribar-soft); color: var(--kehribar-ink); font: 800 15px/1.35 var(--font-body); }
+.kit-pay-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kit-pay-ust > :first-child { flex: 1 1 auto; min-width: 0; }
+.kit-hazir-kalip { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--card); border: 2px solid var(--himmel); }
+.kit-hazir-kalip.dogru { border-color: var(--wiese); animation: kit-yuksel .22s ease-out both; }
+p.kit-hazir-etiket { margin: 0; font: 800 15px/1.3 var(--font-body); color: var(--muted); }
+p.kit-hazir-yanlis { margin: 0; font: 800 16px/1.35 var(--font-body); color: var(--kehribar-ink); }
+@media (prefers-reduced-motion: reduce) { .kit-pay-dolu, .kit-hazir-kalip.dogru { transition: none; animation: none; } }
+
 /* ---------- K-8b: oyun tahtası (bulmaca, hafıza, zar, quiz) ---------- */
 .kt-govde-sahne:has(> .kit-oyun) { flex: 1 1 auto; min-height: 0; }
 .kit-oyun { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; flex: 1 1 auto; }

@@ -6,11 +6,12 @@ import { useEffect, useState } from "preact/hooks";
 import { AltCekmece } from "../../tasarim/parcalar.tsx";
 import { Simge } from "../../tasarim/simge.tsx";
 import { NOT_EN_COK } from "../../../core/kitapHata.ts";
-import { AnaEylem } from "./parcalar.tsx";
+import { AnaEylem, IkincilDugme } from "./parcalar.tsx";
 
 export type HataKaydet = (not: string) => Promise<unknown>;
-export function AdimMenusu({ kaydet, isaretli = false, sorgula }: { kaydet: HataKaydet; isaretli?: boolean;
-  /** daha önce işaretlendi mi (cihazdaki kayıt); düğme işaretli görünür */ sorgula?: () => Promise<boolean> }) {
+export function AdimMenusu({ kaydet, isaretli = false, sorgula, onSor }: { kaydet: HataKaydet; isaretli?: boolean;
+  /** daha önce işaretlendi mi (cihazdaki kayıt); düğme işaretli görünür */ sorgula?: () => Promise<boolean>;
+  /** K-6b: menünün başında ikincil "Öğretmene sor" (sunucu görevi tanımıyorsa verilmez) */ onSor?: () => void }) {
   const [acik, setAcik] = useState(false);
   const [hal, setHal] = useState<"bos" | "kaydediliyor" | "tamam" | "hata">(isaretli ? "tamam" : "bos");
   const [not, setNot] = useState("");
@@ -22,8 +23,12 @@ export function AdimMenusu({ kaydet, isaretli = false, sorgula }: { kaydet: Hata
   return <>
     <button type="button" class={`kit kit-menu${hal === "tamam" ? " isaretli" : ""}`} aria-label={hal === "tamam" ? "Adım menüsü: hata işaretlendi" : "Adım menüsü"} data-test="adim-menu"
       onClick={() => setAcik(true)}><Simge ad="bayrak" boy={20} /></button>
-    {acik && <AltCekmece baslik="Bu adımda hata var" onKapat={() => setAcik(false)}>
+    {acik && <AltCekmece baslik={onSor ? "Bu adım" : "Bu adımda hata var"} onKapat={() => setAcik(false)}>
       <div class="kit kit-hata" data-test="hata-bildir">
+        {onSor && <>
+          <IkincilDugme metin="Öğretmene sor" simge="soru" test="menu-sor" onClick={() => { setAcik(false); onSor(); }} />
+          <p class="kit-hata-etiket">Bu adımda hata var mı?</p>
+        </>}
         {hal === "tamam"
           ? <p class="kit-hata-ileti" role="status" data-test="hata-tamam">Kaydedildi. Bu adımı düzeltilecekler listesine aldık.</p>
           : <>

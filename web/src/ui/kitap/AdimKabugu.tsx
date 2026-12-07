@@ -18,6 +18,7 @@ import { AdimMenusu } from "./kit/HataBildir.tsx";
 import { UstSira, Yonerge } from "./kit/parcalar.tsx";
 import { SesKahramani, SonucCekmecesi, type SonucTur } from "./kit/sahne.tsx";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
+import { IkincilDugme } from "./kit/parcalar.tsx";
 import { hataBildir, hataIsaretliMi } from "../../services/kitapYol.ts";
 
 /**
@@ -102,7 +103,7 @@ export function Dokum({ metin, acik: ilk = false }: { metin: string; acik?: bool
   </>;
 }
 
-export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri = 0, serit, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt }: {
+export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri = 0, serit, adimSira, adimToplam, geri, kirpimSrc, kirpimYukleniyor = false, medyaSrc, tts, children, alt, onSor, ek = false }: {
   adim: Adim; adimSira: number; adimToplam: number; geri: string;
   /** paketin seviyesi: A1'de sayfa numarası gösterilmez (PDF sırası); kitap teması da buradan (K-8a) */ seviye?: string;
   /** K-8a: adımın bölüm harfi (rozet) */ bolum?: string;
@@ -117,6 +118,8 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
   /** kayıt yoksa cihaz sesiyle okunacak Almanca metin */
   tts?: string;
   children: ComponentChildren; alt?: ComponentChildren;
+  /** K-6b: adım menüsünde "Öğretmene sor" */ onSor?: () => void;
+  /** K-6b: "Bir tane daha" ile gelen ek madde (rozetli; ilerlemeye yazılmaz) */ ek?: boolean;
 }) {
   const etiket = sayfaEtiketi(adim, seviye);
   const gorunum = gorunumSec(adim);
@@ -141,15 +144,16 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
     ? <Kirpim src={kirpimSrc} kutu={adim.kutu} sayfa={adim.sayfa} etiket={etiket ?? undefined} yukleniyor={kirpimYukleniyor} />
     : video ? medya : null;
   return (
-    <div class="ds kt" ref={kok} data-test="kitap-adim" data-tur={adim.govde.tur} data-adim={adim.id} data-sahne={sahne ? "1" : "0"} data-sonuc={alt ? "1" : "0"}
+    <div class="ds kt" ref={kok} data-test="kitap-adim" data-tur={adim.govde.tur} data-adim={adim.id} data-sahne={sahne ? "1" : "0"} data-sonuc={alt ? "1" : "0"} data-ek={ek ? "1" : undefined}
       data-kitap={kitapTemasi(seviye)} data-gorunum={gorunum ?? "yok"}>
       <header class="kt-bas">
         <UstBolum toplam={adimToplam} sira={adimSira} centikler={centikler} seri={seri} geri={geri} sonuclu={!!alt}
-          ek={<AdimMenusu key={adim.id} kaydet={(n) => hataBildir(adim.id, n)} sorgula={() => hataIsaretliMi(adim.id)} />} />
+          ek={<AdimMenusu key={adim.id} kaydet={(n) => hataBildir(adim.id, n)} sorgula={() => hataIsaretliMi(adim.id)} onSor={onSor} />} />
       </header>
       <section class="kt-ust">
         {nefes && <p class="kt-nefes" data-test="nefes" role="status"><Simge ad="yildiz" boy={20} />{rozet ? `${rozet} bölümü: ` : ""}{adimSira} adım geride kaldı. Yeni sayfaya geçiyoruz.</p>}
         {/* K-13 md. 4: tek yönerge (tek satır Türkçe); kitabın Almanca yönergesi başlığa dokununca, uyarlama notu bilgi simgesinin arkasında */}
+        {ek && <span class="kit-ek-rozet" data-test="ek-rozet"><Simge ad="yildiz" boy={14} />Ek madde</span>}
         <Yonerge key={adim.id} harf={rozet} baslik={yb.baslik} devam={yb.devam} de={adim.yonerge_de} uyarlama={adim.uyarlama?.not_tr} />
       </section>
       {serit}
@@ -236,13 +240,17 @@ export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
     : h.dogru === false ? { tur: "yanlis", baslik: "Bu sefer olmadı." }
     : { tur: "bilgi", baslik: h.oran === undefined ? "Şimdi örneğe bak." : "Şimdi denetleyemedim." };
 
-export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer }: {
+/** K-6b "Bir tane daha" düğmesinin hâli: hazır (görünür) · bekliyor · bitti ("Bugünlük bu kadar"; düğme yok) */
+export type BirDahaHal = "hazir" | "bekliyor" | "bitti";
+export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer, onSor, birDaha }: {
   h: Hukum; puan: number; ustUste: number; onDevam: () => void;
   /** "Neden?" (yalnız yanlışta) */ onNeden?: () => Promise<Neden>;
   devamMetni?: string;
   /** doğruda tamamlanan cümleyi tekrar dinletir */ sesli?: () => void;
   /** katalog: "Neden?" sonucu hazır */ nedenBaslangic?: Neden | null;
   /** başlığın yerine */ baslik?: string;
+  /** K-6b: "Öğretmene sor" (doğru ve yanlışta; çevrimdışıyken de görünür, çekmece tek satırla söyler) */ onSor?: () => void;
+  /** K-6b: "Bir tane daha" (yalnız doğruda; çağıran uygunluğu, sınırı ve çevrimiçi olmayı denetler) */ birDaha?: { hal: BirDahaHal; onIste: () => void };
 }) {
   const [neden, setNeden] = useState<Neden | "bekliyor" | null>(nedenBaslangic);
   const { tur, baslik } = sonucBasligi(h);
@@ -256,6 +264,11 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
       dogrusu={h.dogru !== true && h.dogrusu ? h.dogrusu : undefined}
       puan={h.dogru === true ? puan : undefined} seri={h.dogru === true && ustUste >= 3 ? ustUste : undefined}
       testler={{ puan: "puan-ucus", seri: "ustuste" }} onNeden={nedenSor}
+      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") ? <>
+        {onSor && h.dogru !== null && <IkincilDugme metin="Öğretmene sor" simge="soru" test="ogretmene-sor" onClick={onSor} />}
+        {birDaha && h.dogru === true && birDaha.hal !== "bitti" && <IkincilDugme metin={birDaha.hal === "bekliyor" ? "Hazırlanıyor…" : "Bir tane daha"} simge="yenile" test="bir-tane-daha"
+          onClick={() => { if (birDaha.hal === "hazir") birDaha.onIste(); }} />}
+      </> : undefined}
       // tamamlanan cümle çoğu gövdede zaten yazılı (aynı şey ekranda bir kez); çekmece onu yeniden dinletir
       kutuEk={h.dogru === true && h.cumle && sesli
         ? <button type="button" class="kit-cekmece-dinle" aria-label="Cümleyi dinle" data-test="cumle-dinle" onClick={sesli}><Simge ad="hoparlor" boy={22} /></button> : undefined}>
@@ -265,6 +278,7 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
       {neden === "bekliyor" && <p class="kit-cekmece-not soluk" aria-busy="true">Açıklama hazırlanıyor…</p>}
       {neden && neden !== "bekliyor" && neden.durum === "tamam" && <p class="kit-cekmece-not" data-test="neden-metin">{neden.note_tr}</p>}
       {nedenYok && <p class="kit-cekmece-not soluk" data-test="neden-cevrimdisi">{nedenYok}</p>}
+      {birDaha && h.dogru === true && birDaha.hal === "bitti" && <p class="kit-cekmece-yardim-not" data-test="bir-daha-bitti">Bugünlük bu kadar; bu adımda ek madde kalmadı.</p>}
     </SonucCekmecesi>
   );
 }
