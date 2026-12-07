@@ -234,6 +234,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_k12.py --out /tmp/shots/k12 --rastgele 60 --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap yolu (K-12): kapak ve yer tutucu, ünite ekranı, Bugün, Ben'in üstü, hareketi azalt; 60 sn rastgele dokunma"
         run: cd tests/e2e && python v2_kitap_k12_yol.py --sure 60 --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kelime Bahçesi ve günlük ısınma (K-6c2): Bahçe, dört görev türü, yanlışta doğrusu, Hatalarım, çevrimdışı, Bugün durağı; açık + koyu"
+        run: cd tests/e2e && python v2_isinma.py --tabaka /tmp/shots/isinma --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: soru soru yazma (soru şeridi, örnek cevap, kalıp, kilit), üç boy, açık + koyu"
         run: cd tests/e2e && python v2_kitap_yaz.py --out /tmp/shots/kitap-yaz --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: 'Bu adımda hata var' bildirimi (kayıt, yedek, Ben sayacı)"
