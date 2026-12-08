@@ -25,6 +25,7 @@ import { gezinmeGecis } from "./services/gezinme.ts";
 import { auth, type AuthUser } from "./services/auth.ts";
 import { createApi } from "./services/api.ts";
 import { SesDeneme } from "./screens/SesDeneme.tsx";
+import { CanliDeneme } from "./ui/canli/CanliDeneme.tsx";
 import { loadIndex, within, loadWorld } from "./services/content.ts";
 import { getProfile, latestPlacement, saveProfile } from "./data/db.ts";
 import { setLearning, startFocus, updateFocusConfig } from "./services/focusRuntime.ts";
@@ -316,6 +317,7 @@ export function App() {
     case "okuma": screen = <GunKapisi key={location.hash} day={route.day}><OkumaEkrani key={route.day} day={route.day} /></GunKapisi>; break;
     case "sozluk": screen = <SozlukEkrani q={route.q} id={route.id} harita={route.harita} />; break;
     case "ses": screen = <SesDeneme />; break;
+    case "canliDeneme": screen = <CanliDeneme />; break;
     case "kalip": screen = <KalipEkrani key={route.id ?? "-"} id={route.id} />; break;
     case "m1day": screen = <GunKapisi key={location.hash} day={route.day}><M1Gun day={route.day} /></GunKapisi>; break;
     case "rehber": screen = <RehberEkrani day={route.day} />; break;
