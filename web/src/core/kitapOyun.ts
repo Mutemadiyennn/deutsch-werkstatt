@@ -189,7 +189,7 @@ function rastgele(tohum: string) {
  * Tohumlu sabit kelime ızgarası: aynı kelimeler ve aynı tohum her açılışta aynı ızgara. Kelimeler büyük harfle, yatay ya da
  * dikey; ortak harfte kesişebilir. Boyut en uzun kelime (en az 6, en çok 12). Sığmayan kelime varsa null.
  */
-export function izgaraUret(kelimeler: readonly string[], tohum: string): Izgara | null {
+export function izgaraUret(kelimeler: readonly string[], tohum: string, sayfa?: number): Izgara | null {
   const ks = kelimeler.map((k) => k.toLocaleUpperCase("de").replace(/ß/g, "ß").replace(/[^\p{L}]/gu, "")).filter((k) => k.length >= 2);
   if (!ks.length) return null;
   const boy = Math.min(12, Math.max(6, ...ks.map((k) => k.length)));
@@ -201,9 +201,16 @@ export function izgaraUret(kelimeler: readonly string[], tohum: string): Izgara 
   for (const k of sirali) {
     let konuldu = false;
     for (let d = 0; d < 400 && !konuldu; d++) {
-      const yon: Yerlesim["yon"] = r() < 0.5 ? "yatay" : "dikey";
+      let yon: Yerlesim["yon"] = r() < 0.5 ? "yatay" : "dikey";
+      // K-8c1: sayfalı ızgarada yatay kelime tek sayfanın sütunlarında kalır (sayfadan taşan kelime dikey yazılır)
+      if (sayfa && yon === "yatay" && k.length > sayfa) yon = "dikey";
       const satir = Math.floor(r() * (yon === "dikey" ? boy - k.length + 1 : boy));
-      const sutun = Math.floor(r() * (yon === "yatay" ? boy - k.length + 1 : boy));
+      let sutun: number;
+      if (sayfa && yon === "yatay") {
+        const b = Math.floor(r() * Math.ceil(boy / sayfa)), en = Math.min(sayfa, boy - b * sayfa);
+        if (k.length > en) continue;
+        sutun = b * sayfa + Math.floor(r() * (en - k.length + 1));
+      } else sutun = Math.floor(r() * (yon === "yatay" ? boy - k.length + 1 : boy));
       let olur = true;
       for (let i = 0; i < k.length && olur; i++) {
         const [s, t] = yon === "yatay" ? [satir, sutun + i] : [satir + i, sutun];
@@ -219,6 +226,53 @@ export function izgaraUret(kelimeler: readonly string[], tohum: string): Izgara 
   }
   for (const s of h) for (let t = 0; t < boy; t++) if (!s[t]) s[t] = ABC[Math.floor(r() * ABC.length)]!;
   return { boy, hucre: h, kelimeler: kelimeler.map((k) => yer.find((y) => y.kelime === k.toLocaleUpperCase("de").replace(/[^\p{L}]/gu, ""))!).filter(Boolean) };
+}
+
+/**
+ * K-8c1: ızgara sayfası. Bir sayfada en çok 7 sütun (375 px genişlikte hücre ≥ 44 px); daha geniş ızgara iki sayfaya bölünür
+ * (12 sütun → 6 + 6). Yatay kelime iki sayfaya yayılmaz (`izgaraUret(…, sayfa)`); sayfalar arası kaydırma yok.
+ */
+export const IZGARA_SAYFA_SUTUN = 7;
+export const izgaraSayfa = (boy: number): number => (boy <= IZGARA_SAYFA_SUTUN ? boy : Math.ceil(boy / 2));
+/** Sayfalı ızgara: sütun sayısı sayfa eşiğini aşarsa yatay kelimeler sayfa içinde kalır */
+export function izgaraKur(kelimeler: readonly string[], tohum: string): (Izgara & { sayfa: number }) | null {
+  const enUzun = Math.max(0, ...kelimeler.map((k) => k.length));
+  const boy = Math.min(12, Math.max(6, enUzun));
+  const sayfa = izgaraSayfa(boy);
+  const iz = izgaraUret(kelimeler, tohum, sayfa < boy ? sayfa : undefined);
+  return iz && iz.kelimeler.length === kelimeler.length ? { ...iz, sayfa } : null;
+}
+
+/**
+ * Izgaraya giden biçim: artikel atılır, büyük harf, yalnız harf (kısa çizgi düşer: "U-Bahn" → UBAHN). Tek sözcük değilse,
+ * 3 harften kısa ya da 12 harften uzunsa null (o adım karolarla oynanır).
+ */
+export function izgaraKelimesi(cevap: string): string | null {
+  const t = cevap.trim().replace(/[.!?]$/u, "").replace(/^(der|die|das|den|dem|ein|eine)\s+/iu, "").trim();
+  if (!t || /\s/u.test(t) || /[^\p{L}-]/u.test(t)) return null;
+  const k = t.replace(/-/g, "").toLocaleUpperCase("de");
+  return k.length >= 3 && k.length <= 12 ? k : null;
+}
+
+/** Bosluk adımının ızgara kelimeleri (öğe sırasıyla): hepsi ızgaraya uygun ve tekil değilse null */
+export function izgaraBosluk(ogeler: readonly { kabul: readonly string[] }[]): string[] | null {
+  const ks = ogeler.map((o) => izgaraKelimesi(bulmacaCevabi(o.kabul)));
+  if (ks.length < 2 || ks.some((k) => k === null) || new Set(ks).size !== ks.length) return null;
+  return ks as string[];
+}
+
+/** Kelime avı ön ısınması (yaz gövdesi): örnek metindeki tek sözcüklü kelimeler, en çok 8, yazılış sırasıyla, tekil */
+export const KELIME_AVI_EN_COK = 8;
+export function izgaraModel(model_de: string | undefined): { kelime: string; yazim: string }[] | null {
+  if (!model_de) return null;
+  const out: { kelime: string; yazim: string }[] = [];
+  for (const p of model_de.split(/[,;:\n]+/u)) {
+    const yazim = p.trim().replace(/[.!?]$/u, "");
+    const k = izgaraKelimesi(yazim);
+    if (k && !out.some((x) => x.kelime === k)) out.push({ kelime: k, yazim });
+    if (out.length >= KELIME_AVI_EN_COK) break;
+  }
+  return out.length >= 3 ? out : null;
 }
 
 /** İki hücre arasındaki düz seçim (yatay ya da dikey; ters yön de olur) ızgarada hangi kelimeyi verir (yoksa null) */
