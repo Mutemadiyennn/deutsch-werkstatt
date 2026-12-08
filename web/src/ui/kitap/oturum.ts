@@ -24,3 +24,11 @@ export async function konumOku(anahtar: string): Promise<Konum | undefined> {
 export async function konumYaz(anahtar: string, k: Konum): Promise<void> {
   try { await setMeta(anahtar, structuredClone(k)); } catch { /* depolama yoksa ilerleme yalnız bu oturumda */ }
 }
+/** K-23: öğrencinin `yaz` adımında gönderdiği metin (sonraki adım üstte gösterir); depolama yoksa okuma boş döner, ekran modele düşer */
+export async function yaziOku(anahtar: string): Promise<string | undefined> {
+  try { const v = await getMeta<unknown>(anahtar); return typeof v === "string" && v.trim() ? v : undefined; } catch { return undefined; }
+}
+export async function yaziKaydet(anahtar: string, metin: string): Promise<void> {
+  if (!metin.trim()) return;
+  try { await setMeta(anahtar, metin); } catch { /* depolama yoksa önceki yazı kartı modele düşer */ }
+}

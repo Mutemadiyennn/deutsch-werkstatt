@@ -410,3 +410,25 @@ export const dokumAcilabilir = (a: Pick<Adim, "govde" | "medya">, cevaplandi: bo
   !!a.medya?.dokum_de && (!(["bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte"] as const).some((t) => t === a.govde.tur) || cevaplandi);
 /** Uzun oturum: 10'dan çok adımda Raute dizisi yerine ince çubuk ve "n / N" (12 Raute 430 px satıra sığmıyordu) */
 export const UZUN_OTURUM = 10;
+
+/* ---------- K-23: önceki yazı üstte (Y-kuralları y4) ---------- */
+/** Öğrencinin bir `yaz` adımında gönderdiği metnin kaydı: adım başına ayrı anahtar (bölüm ve gün konumundan bağımsız) */
+export const yaziAnahtari = (seviye: string, unite: number, adimId: string) => `kitap-yazi:${seviye}:u${String(unite).padStart(2, "0")}:${adimId}`;
+/** Yazma alanının üstünde duran kart: öğrencinin kendi metni ya da (yazmamışsa) o adımın model metni ("Örnek") */
+export type OncekiYazi = { adimId: string; metin: string; ornek: boolean };
+/**
+ * `yaz.onceki` varsa kartın metni: kayıtlı (boş olmayan) öğrenci metni, yoksa gösterilen adımın `model_de`'si.
+ * Alan yoksa, gösterilen adım pakette yoksa ya da `yaz` değilse null (bugünkü düzen).
+ */
+export function oncekiYazi(g: Extract<Govde, { tur: "yaz" }>, adimlar: readonly Pick<Adim, "id" | "govde">[], kayitli: string | null | undefined): OncekiYazi | null {
+  if (!g.onceki) return null;
+  const a = adimlar.find((x) => x.id === g.onceki);
+  if (!a || a.govde.tur !== "yaz") return null;
+  const k = typeof kayitli === "string" ? kayitli.trim() : "";
+  return k ? { adimId: a.id, metin: k, ornek: false } : { adimId: a.id, metin: a.govde.model_de, ornek: true };
+}
+/** Düzeltme isteyen yönerge ("Metnini düzelt", "yeniden yaz", "gözden geçir"): yazma alanı öğrencinin önceki metniyle dolu açılır */
+export const DUZELTME_YONERGE = /düzelt|yeniden yaz|baştan yaz|gözden geçir|iyileştir|geliştir/i;
+export const duzeltmeAdimi = (yonergeTr: string) => DUZELTME_YONERGE.test(yonergeTr);
+/** Yazma alanının ilk değeri: düzeltme adımında öğrencinin kendi önceki metni (model metin alana konmaz; o kartta okunur) */
+export const yaziBaslangic = (o: OncekiYazi | null, duzeltme: boolean): string => (o && duzeltme && !o.ornek ? o.metin : "");
