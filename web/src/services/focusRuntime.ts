@@ -98,7 +98,8 @@ async function molaBildirimi(endsAt: number | null) {
     if (endsAt === null || endsAt <= Date.now()) return;
     const izin = await L.checkPermissions?.();
     if (izin?.display !== "granted" && (await L.requestPermissions?.())?.display !== "granted") return;
-    await L.schedule({ notifications: [{ id: MOLA_BILDIRIM_ID, title: "Mola bitti", body: "Sıradaki seansa hazırsan uygulamayı aç.", schedule: { at: new Date(endsAt), allowWhileIdle: true } }] });
+    // K-16 A: bildirimde "Devam et" ve "5 dk daha" düğmeleri (services/kabukKopru.ts)
+    await L.schedule({ notifications: [{ id: MOLA_BILDIRIM_ID, title: "Mola bitti", body: "Sıradaki seansa hazırsan uygulamayı aç.", schedule: { at: new Date(endsAt), allowWhileIdle: true }, actionTypeId: "dw-mola" }] });
   } catch { /* bildirim yoksa sessizce geç */ }
 }
 

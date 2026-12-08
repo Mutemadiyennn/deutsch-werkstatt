@@ -148,6 +148,8 @@ jobs:
         run: cd tests/e2e && python v2_ben.py --shots /tmp/shots
       - name: "Günlük hatırlatma (PM-121 md. 3.3): kabukta 7 günlük pencere, v1 kimlikleri silinir, Çalışma düzenim'den kapat/saat"
         run: cd tests/e2e && python v2_hatirlatma.py --shots /tmp/shots
+      - name: "iPhone kabuğu köprüsü (K-16 A): bildirim düğmeleri, rozet, durum çubuğu, titreşim desenleri, eski kabuk satırı"
+        run: cd tests/e2e && python v2_kabuk.py --shots /tmp/shots
       - name: "Ayarlar (K-14c, hedef 14): üç öbek, her ayar kalıcı ve etkili, yalın hesap ekranı, bayrak kapalıyken eski ekran"
         run: cd tests/e2e && python v2_ayarlar.py --shots /tmp/shots
       - name: "Seçilmiş açık fotoğraf (#58 B12 3. parça): kartta atıfla, kayıt yoksa alan yok"

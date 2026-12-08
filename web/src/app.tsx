@@ -57,6 +57,7 @@ import { Garden } from "./screens/Garden.tsx";
 import { ProfileView } from "./screens/Profile.tsx";
 import { AyarlarEkrani } from "./screens/Ayarlar.tsx";
 import { hatirlatmaKur, hatirlatmaVar } from "./services/hatirlatma.ts";
+import { kabukKopruKur } from "./services/kabukKopru.ts";
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) || "";
 
@@ -172,6 +173,8 @@ export function App() {
     document.addEventListener("visibilitychange", yenile);
     return () => document.removeEventListener("visibilitychange", yenile);
   }, []);
+  // K-16 A: kabuk köprüsü (bildirim düğmeleri, klavye, durum çubuğu, rozet); kabuk yoksa web yedekleri
+  useEffect(() => { kabukKopruKur(); }, []);
   // günlük hatırlatma (PM-121 md. 3.3): açılıştan kısa süre sonra ve uygulama arka plana geçerken 7 günlük pencere yeniden kurulur
   const hedefDk = profile?.focus.dailyGoalMin;
   useEffect(() => {
