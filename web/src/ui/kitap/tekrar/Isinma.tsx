@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { AlmancaMetin, AnaEylem, BoslukYeri, IkincilDugme, Secenek, Secenekler, SonucCekmecesi, UstSira } from "../kit/index.ts";
 import { BoslukCumle } from "../kit/parcalar.tsx";
+import { TekrarMerdiven, TekrarSayi, TekrarSayilari } from "../kit/tekrar.tsx";
 import { Simge } from "../../tasarim/simge.tsx";
 import { Brezi } from "../../tasarim/brezi.tsx";
 import { speak } from "../../../services/speech.ts";
@@ -17,6 +18,7 @@ import { getMeta, setMeta } from "../../../data/db.ts";
 import { dikteKarar } from "../../../core/answer.ts";
 import { bekleyenSayisi, isinmaSuresi, olcu, type Olcu, type Soru } from "../../../core/merdiven.ts";
 import { ISINMA_GUN, bugunAdi, bugunGelenler, hatalarOku, isinmaCevap, isinmaHazirla, isinmaSorulari, merdivenOku, ucCumleOku, type IsinmaSoru } from "../../../services/tekrar.ts";
+import { zayifOnekleri } from "./karisik.ts";
 import "../kit/kit.css";
 import "./isinma.css";
 
@@ -68,6 +70,12 @@ function hataBoslugu(s: Extract<Soru, { gorev: "hata" }>): { once: string; sonra
   return i < 0 || s.cumle === s.cevap ? null : { once: s.cumle.slice(0, i).trim(), sonra: s.cumle.slice(i + s.cevap.length).trim() };
 }
 
+/** K-6c3: ünite sonu karışık tekrarda zayıf çıkan ünitelerin merdiven maddeleri ısınmada öne alınır */
+async function oncelikliMaddeler(): Promise<Set<string>> {
+  const [onek, m] = await Promise.all([zayifOnekleri(), merdivenOku()]);
+  return onek.length ? new Set(Object.keys(m).filter((id) => onek.some((o) => id.startsWith(o)))) : new Set();
+}
+
 export function Isinma() {
   const [oz, setOz] = useState<Ozet | null>(null);
   const [hata, setHata] = useState(false);
@@ -84,7 +92,7 @@ export function Isinma() {
       const simdi = new Date();
       const maddeler = kip === "hata"
         ? Object.values(await hatalarOku()).sort((a, b) => a.vade.localeCompare(b.vade)).slice(0, 20).map((x) => ({ kaynak: "hata" as const, id: x.id, gorev: "hata" as const }))
-        : await isinmaHazirla(await ucCumleOku(simdi), { kisa: kip === "kisa" }, simdi);
+        : await isinmaHazirla(await ucCumleOku(simdi), { kisa: kip === "kisa", oncelikli: await oncelikliMaddeler() }, simdi);
       const sorular = await isinmaSorulari(maddeler);
       if (sorular.length) { setSon(null); setTur({ sorular, i: 0, dogru: 0, basamak: 0, temiz: 0, puan: 0, seri: 0 }); }
       else yenile();
@@ -118,11 +126,11 @@ export function Isinma() {
       <div class="isn-son-brezi"><Brezi poz="sevinen" boy={132} /></div>
       <h1 class="isn-son-baslik">Isınma bitti</h1>
       <p class="isn-son-alt">{son.dogru === son.toplam ? "Hepsini hatırladın." : `${son.toplam} sorudan ${son.dogru} tanesini hatırladın.`} Yanlış olanlar yarın yeniden gelir.</p>
-      <div class="isn-sayilar">
-        <div class="isn-sayi mavi" data-test="son-dogru"><b>{son.dogru}/{son.toplam}</b><span>hatırladın</span></div>
-        <div class="isn-sayi mor" data-test="son-basamak"><b>{son.basamak}</b><span>basamak çıktı</span></div>
-        <div class="isn-sayi altin" data-test="son-puan"><b>{son.puan}</b><span>puan</span></div>
-      </div>
+      <TekrarSayilari>
+        <TekrarSayi renk="mavi" test="son-dogru" deger={`${son.dogru}/${son.toplam}`} ad="hatırladın" />
+        <TekrarSayi renk="mor" test="son-basamak" deger={son.basamak} ad="basamak çıktı" />
+        <TekrarSayi renk="altin" test="son-puan" deger={son.puan} ad="puan" />
+      </TekrarSayilari>
       {son.temiz > 0 && <p class="isn-son-temiz" data-test="son-temiz"><Simge ad="yildiz" boy={20} />{son.temiz} hatayı temizledin.</p>}
       <div class="isn-son-eylem"><AnaEylem metin="Derse geç" onClick={() => { location.hash = "#/"; }} test="derse-gec" /></div>
       <a class="isn-son-bahce" href="#/isinma" data-test="bahceye-don" onClick={(e) => { e.preventDefault(); setSon(null); }}>Bahçeye dön</a>
@@ -150,19 +158,18 @@ export function Isinma() {
         : <section class="isn-kart bos" data-test="isinma-bos"><div class="isn-kart-ust"><span class="isn-kart-simge" aria-hidden="true"><Simge ad="tik" boy={30} /></span>
             <div><p class="isn-kart-baslik">{oz.bitti ? "Bugünün ısınması bitti" : "Bugün tekrar yok"}</p><p class="isn-kart-alt">Ders bitirdikçe kelimeler buraya gelir.</p></div></div></section>}
       {oz && <>
-        <div class="isn-sayilar" data-test="bahce-olcu">
-          <div class="isn-sayi mavi" data-test="olcu-kalici"><b>{oz.olcu.kalici}</b><span>kalıcı</span></div>
-          <div class="isn-sayi mor" data-test="olcu-pekisiyor"><b>{oz.olcu.pekisiyor}</b><span>pekişiyor</span></div>
-          <div class="isn-sayi turuncu" data-test="olcu-unutulmak"><b>{oz.olcu.unutulmak}</b><span>unutuluyor</span></div>
-        </div>
+        <TekrarSayilari test="bahce-olcu">
+          <TekrarSayi renk="mavi" test="olcu-kalici" deger={oz.olcu.kalici} ad="kalıcı" />
+          <TekrarSayi renk="mor" test="olcu-pekisiyor" deger={oz.olcu.pekisiyor} ad="pekişiyor" />
+          <TekrarSayi renk="turuncu" test="olcu-unutulmak" deger={oz.olcu.unutulmak} ad="unutuluyor" />
+        </TekrarSayilari>
         {oz.gelen.length > 0 && <>
           <h2 class="isn-alt-baslik">Bugün geri gelenler</h2>
           <ul class="isn-liste" data-test="geri-gelenler">
             {oz.gelen.map((w) => <li key={w.id} class="isn-satir">
               <i class={`isn-art ${w.artikel ?? "yok"}`} aria-hidden="true" />
               <div class="isn-satir-yazi"><p lang="de">{w.artikel ? `${w.artikel} ${w.de}` : w.de}</p><p>{w.tr}</p></div>
-              <span class="isn-merdiven" role="img" aria-label={`Altı basamağın ${w.basamak}. basamağında`} data-basamak={w.basamak}>
-                {[1, 2, 3, 4, 5, 6].map((n) => <i key={n} class={n <= w.basamak ? "dolu" : ""} />)}</span>
+              <TekrarMerdiven basamak={w.basamak} sinif="isn-merdiven" />
             </li>)}
           </ul>
         </>}
@@ -177,10 +184,11 @@ export function Isinma() {
   );
 }
 
-type SonucBilgi = { dogru: boolean; yukseldi: boolean; temiz: boolean; ek: number };
+export type SonucBilgi = { dogru: boolean; yukseldi: boolean; temiz: boolean; ek: number };
 
-function IsinmaSorusu({ s, ilerleme, sira, seri, onKapat, onSonuc, onDevam }: {
-  s: IsinmaSoru; ilerleme: number; sira: string; seri: number; onKapat: () => void;
+export function IsinmaSorusu({ s, ilerleme, sira, seri, onKapat, onSonuc, onDevam, yonerge, kaynak }: {
+  s: Pick<IsinmaSoru, "soru" | "anlam">; ilerleme: number; sira: string; seri: number; onKapat: () => void;
+  /** K-6c3: kitabın yönergesi (karışık tekrar); yoksa görev türünün yönergesi */ yonerge?: string; /** e2e ve kayıt için soru kaynağı */ kaynak?: string;
   onSonuc: (dogru: boolean) => Promise<{ yukseldi: boolean; temiz: boolean; ek: number }>; onDevam: (x: SonucBilgi) => void;
 }) {
   const q = s.soru;
@@ -193,7 +201,9 @@ function IsinmaSorusu({ s, ilerleme, sira, seri, onKapat, onSonuc, onDevam }: {
   useEffect(() => { if (ses) void speak(ses, "de").catch(() => { /* ses yok: düğmeyle yeniden */ }); }, []);
   // klavye kapanınca ve sonuç çekmecesi açılınca sayfa kaymış kalmasın: üst sıra ve yönerge görünür (öz eleştiri 1. tur)
   useEffect(() => { if (sonuc) { (document.activeElement as HTMLElement | null)?.blur?.(); } }, [sonuc]);
-  const bosluk = q.gorev === "bosluk_yaz" || q.gorev === "baska_sec" ? { once: q.once, sonra: q.sonra } : q.gorev === "hata" ? hataBoslugu(q) : null;
+  // K-6c3: boşluğu olmayan kitap sorusu (soru cümlesi + seçenekler) düz cümle olarak durur
+  const duzSoru = q.gorev === "baska_sec" && !q.sonra && /[.?!:]$/.test(q.once.trim()) ? q.once : null;
+  const bosluk = duzSoru ? null : q.gorev === "bosluk_yaz" || q.gorev === "baska_sec" ? { once: q.once, sonra: q.sonra } : q.gorev === "hata" ? hataBoslugu(q) : null;
   const secmeli = q.gorev === "duy_tani" || q.gorev === "baska_sec";
   const hazir = secmeli ? secili !== null : yazi.trim().length > 0;
   const bitir = async (dogru: boolean) => {
@@ -212,12 +222,13 @@ function IsinmaSorusu({ s, ilerleme, sira, seri, onKapat, onSonuc, onDevam }: {
   const durum = (i: number) => (!sonuc ? (secili === i ? "secili" : "normal") : i === (q as { dogru: number }).dogru ? "dogru" : secili === i ? "yanlis" : "normal") as "normal" | "secili" | "dogru" | "yanlis";
   const kitap = kitapCumlesi(q);
   return (
-    <div class="ds isn isn-oyna" data-test="isinma-soru" data-gorev={q.gorev} data-kaynak={s.madde.kaynak}>
+    <div class="ds isn isn-oyna" data-test="isinma-soru" data-gorev={q.gorev} data-kaynak={kaynak ?? (s as IsinmaSoru).madde?.kaynak}>
       <UstSira ilerleme={ilerleme} seri={seri} onKapat={onKapat} etiket={sira} />
-      <p class="isn-yonerge" data-test="yonerge">{q.gorev === "kendi_cumle" ? q.yonerge_tr : YONERGE[q.gorev]}</p>
+      <p class="isn-yonerge" data-test="yonerge">{yonerge ?? (q.gorev === "kendi_cumle" ? q.yonerge_tr : YONERGE[q.gorev])}</p>
       <section class="isn-govde">
         {ses && <button type="button" class="isn-ses" data-test="dinle" aria-label="Yeniden dinle" onClick={() => void speak(ses, "de").catch(() => { /* yok */ })}>
           <Simge ad="hoparlor" boy={40} /><span>Dinle</span></button>}
+        {duzSoru && <div class="isn-cumle" data-test="cumle"><AlmancaMetin metin={duzSoru} baglam="kahraman" /></div>}
         {bosluk && <p class="isn-cumle" lang="de" data-test="cumle">
           <BoslukCumle once={bosluk.once} sonra={bosluk.sonra}><BoslukYeri metin={secmeli && secili !== null ? secenekler[secili] : sonuc ? dogruCevap(q) : yazi || null}
             durum={sonuc ? (sonuc.dogru ? "dogru" : "yanlis") : secili !== null || yazi ? "secili" : "bos"} /></BoslukCumle></p>}

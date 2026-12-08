@@ -34,6 +34,7 @@ import { FotoSerit, hikayeKaresiNo } from "../ui/kitap/FotoSerit.tsx";
 import { BolumSonu, UniteSonu, type UniteSonuVeri } from "../ui/kitap/sonlar.tsx";
 import { ProvaKapisi } from "../ui/kitap/prova/ProvaKapisi.tsx";
 import { UniteSahnesiKapisi } from "../ui/kitap/prova/UniteSahnesi.tsx";
+import { KarisikKapisi } from "../ui/kitap/tekrar/Karisik.tsx";
 import { konumOku, konumYaz, sonucBildir } from "../ui/kitap/oturum.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
 import { birTaneDaha, cevrimici, gorevAcik, nedenSor, ogretmeneSor, yardimDegisti, type Kisi } from "../ui/kitap/yz.ts";
@@ -230,10 +231,10 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (unite) {
       const tb = paket.bolumler.find((x) => x.harf === "TEST" && x.test);
       const { sonraki, ...veri } = uniteVeri;
-      return <UniteSahnesiKapisi seviye={seviye} unite={paket.unite} ornek={ornek}><UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} {...veri} birimAdi={paket.seviye === "A1" ? "Ders" : "Ünite"}
+      return <UniteSahnesiKapisi seviye={seviye} unite={paket.unite} ornek={ornek}><KarisikKapisi seviye={gs ?? ""} unite={paket.unite}>{(karisik) => <UniteSonu baslik={paket.baslik_de} puan={uniteninPuani} {...veri} {...(karisik ? { karisik } : {})} birimAdi={paket.seviye === "A1" ? "Ders" : "Ünite"}
         anaMetin={sonraki !== undefined ? "Sıradaki ünite" : "Yola dön"}
         onGec={() => katmandanCik(() => { if (sonraki !== undefined) location.hash = `#/kitap/${encodeURIComponent(seviye)}/${sonraki}`; else go("yol"); })}
-        {...(tb ? { testBaslik: tb.baslik_de, onTest: () => katmandanCik(() => { location.hash = `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/TEST`; }) } : {})} /></UniteSahnesiKapisi>;
+        {...(tb ? { testBaslik: tb.baslik_de, onTest: () => katmandanCik(() => { location.hash = `#/kitap/${encodeURIComponent(seviye)}/${paket.unite}/TEST`; }) } : {})} />}</KarisikKapisi></UniteSahnesiKapisi>;
     }
     const tk = testKapsami(paket, adimlar);
     const test = tk ? testPuani(tk, konum.sonuc) : null;
