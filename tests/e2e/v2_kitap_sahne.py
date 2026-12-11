@@ -164,4 +164,98 @@ with sync_playwright() as p:
 
     check(not hatalar, f"konsol hatası yok ({hatalar[:3]})")
     ctx.close(); tarayici.close()
+# ---------- K-19c: "Sesli sınav" (sahte taşıyıcı, `e2e-canli`); dört denetim ----------
+TABAKA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "v2", "qa", "kitap", "tabaka")
+RAPOR = {"n": 0}
+def ai_k19c(task, v):
+    if task == "feedback_tr":
+        RAPOR["n"] += 1
+        # üçüncü düzeltme öğrencinin söylemediği bir cümleyi düzeltiyor: emin değil, ekrana çıkmaz
+        return 200, {"goals": [], "strengths_tr": ["Kendini açık tanıttın."], "english_fallbacks": 0, "gaps_de": [], "summary_tr": "İyi gitti.",
+                     "fixes": [{"said": "seit zwei Jahre", "better": "seit zwei Jahren", "why_tr": "'seit' sonrasında çoğul -n alır."},
+                               {"said": "Ich habe einen Katze", "better": "Ich habe eine Katze.", "why_tr": "'Katze' dişil: eine Katze."},
+                               {"said": "Ich komme von Wien", "better": "Ich komme aus Wien.", "why_tr": "Şehirden gelince 'aus' denir."}]}
+    return ai(task, v)
+
+def bosluk(pg, kok):
+    """ekrandaki en büyük dikey boş bant (görünen yazı, yüz ve düğmeler arasında)"""
+    return pg.evaluate("""(kok) => { const k = document.querySelector(kok);
+      const r = [...k.querySelectorAll('p, button, .kit-yuz, .brezi, svg')].filter((e) => !e.closest('button') || e.tagName === 'BUTTON')
+        .map((e) => e.getBoundingClientRect()).filter((x) => x.width > 0 && x.height > 0).sort((a, b) => a.top - b.top);
+      let alt = r.length ? r[0].bottom : 0, enCok = 0;
+      for (const x of r.slice(1)) { enCok = Math.max(enCok, x.top - alt); alt = Math.max(alt, x.bottom); }
+      return Math.round(enCok); }""", kok)
+
+def tabaka(pg, ad):
+    os.makedirs(TABAKA, exist_ok=True)
+    for tema in ("light", "dark"):
+        pg.emulate_media(color_scheme=tema); pg.wait_for_timeout(150)
+        pg.screenshot(path=os.path.join(TABAKA, f"k19c-{ad}-{tema}.png"))
+    pg.emulate_media(color_scheme="light")
+
+with sync_playwright() as p:
+    tarayici = getattr(p, TARAYICI).launch()
+    ctx = tarayici.new_context(viewport={"width": W, "height": H}, device_scale_factor=1, has_touch=True, color_scheme="light", reduced_motion="reduce", locale="tr-TR", service_workers="block")
+    ctx.add_init_script(GUVENLI); yoksun_ekle(ctx); ctx.add_init_script(SAHTE)
+    hatalar = []
+    pg = new_page(ctx, ai_k19c)
+    pg.on("console", lambda m: hatalar.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+    pg.on("pageerror", lambda e: hatalar.append(str(e)))
+    login_onboard(pg, PORT)
+    pg.evaluate("() => sessionStorage.setItem('e2e-sr', '0')")
+    oyna(pg, "A", dogru=True); pg.tap("[data-test=bolum-bitir]"); pg.wait_for_function("() => location.hash.includes('/TEST')")
+    pg.evaluate("() => sessionStorage.setItem('e2e-sr', '1')")
+    oyna(pg, "TEST", dogru=True)
+    # sahte taşıyıcı yalnız ünite sonu için (bölümlerdeki partner adımı bugünkü yazılı ekranla geçer)
+    pg.evaluate("""() => { sessionStorage.setItem('e2e-canli', 'tur'); sessionStorage.setItem('e2e-canli-gecikme', '120');
+      sessionStorage.setItem('e2e-canli-ogrenci', JSON.stringify(['Ich heiße Jonas. Ich komme aus Graz.', 'Ich wohne in Linz seit zwei Jahre. Ich habe einen Katze.'])); }""")
+    pg.tap("[data-test=bolum-bitir]")
+    pg.wait_for_selector("[data-test=sahne-karti][data-canli='1']", timeout=20000)
+
+    # 1) giriş kartı: iki kip, ortada 120 px'i aşan boş bant yok
+    b = bosluk(pg, "[data-test=sahne-karti]")
+    check(pg.locator("[data-test=sahne-kendi]").count() == 1 and pg.locator("[data-test=sahne-atla]").count() == 1 and b <= 120,
+          f"K-19c giriş kartı: 'Sesli sınava başla' ve 'Kendi başına konuş'; en büyük boş bant {b} ≤ 120 px")
+    olc(pg, "[data-test=sahne-karti]", "K-19c kart"); tabaka(pg, "kart")
+
+    # 2) canlı kip: görevli sorar, bas-konuş, kalıplar yerelde sayılır; tur içinde rapor çağrısı 0
+    RAPOR["n"] = 0  # bölümlerdeki partner adımının raporu sayılmaz
+    pg.tap("[data-test=sahne-basla]"); pg.wait_for_selector("[data-test=sahne][data-kip=canli]")
+    kare(pg, "k19c-canli-bas")
+    pg.wait_for_selector("[data-test=sahne-soru]", timeout=8000)
+    pg.wait_for_selector("[data-test=canli-mik][data-durum=hazir]", timeout=8000)
+    for hedef_tani in ("2", "3"):
+        pg.locator("[data-test=canli-mik]").dispatch_event("pointerdown")
+        pg.wait_for_selector("[data-test=canli-mik][data-durum=dinliyor]", timeout=4000)
+        pg.wait_for_timeout(300)
+        pg.locator("[data-test=canli-mik]").dispatch_event("pointerup")
+        pg.wait_for_selector(f"[data-test=sahne][data-tani='{hedef_tani}']", timeout=5000)
+        # görevli yanıtlar, sonra sıra yine öğrencide (koşulu bekle; sabit süre yok)
+        pg.wait_for_selector("[data-test=canli-mik][data-durum=karsi_konusuyor]", timeout=8000)
+        pg.wait_for_selector("[data-test=canli-mik][data-durum=hazir]", timeout=8000)
+    soru = pg.inner_text("[data-test=sahne-soru]")
+    check(RAPOR["n"] == 0 and pg.locator("[data-test=sahne-kalip][data-tanindi='1']").count() == 3 and pg.locator("[data-test=sahne-gorevli] .kit-yuz").count() == 1,
+          f"K-19c canlı kip: görevli soruyor ({soru!r}), bas-konuşla 3/3 kalıp yerelde, tur içinde rapor çağrısı {RAPOR['n']}")
+    olc(pg, "[data-test=sahne]", "K-19c canlı görev"); kare(pg, "k19c-canli")
+
+    # 3) Bitir: tek rapor çağrısı; en çok üç "şöyle de denir", emin olunmayan düşer
+    pg.tap("[data-test=sahne-bitir]"); pg.wait_for_selector("[data-test=sahne-sonuc][data-kip=canli]")
+    pg.wait_for_selector("[data-test=sahne-duzeltme]", timeout=8000)
+    n_duz = pg.locator("[data-test=sahne-duzeltme]").count()
+    check(RAPOR["n"] == 1 and n_duz == 2 and pg.locator("[data-test=sahne-ornek-cumle]").count() == 3,
+          f"K-19c sonuç: tek rapor çağrısı ({RAPOR['n']}), {n_duz} düzeltme (üçüncüsü söylenmemiş cümleye: düştü), 'Şöyle denebilir' yerinde")
+    olc(pg, "[data-test=sahne-sonuc]", "K-19c sonuç"); tabaka(pg, "sonuc")
+
+    # 4) düşüş: canlı ses kurulamazsa bugünkü kayıt kipi aynen (durum yazısı tek satır, rapor çağrısı yok)
+    pg.evaluate("() => sessionStorage.setItem('e2e-canli', 'baglanti-yok')")
+    pg.tap("[data-test=sahne-sonraki]"); pg.wait_for_selector("[data-test=sahne][data-hedef='1'][data-kip=kayit][data-dusus=baglanti_yok]", timeout=5000)
+    kip_yazi = pg.inner_text("[data-test=sahne-kip]")
+    soyle(pg, "hepsi"); pg.tap("[data-test=mikrofon] button")
+    pg.wait_for_selector("[data-test=sahne][data-dinliyor='0']", timeout=5000)
+    pg.tap("[data-test=sahne-bitir]"); pg.wait_for_selector("[data-test=sahne-sonuc][data-kip=kayit]")
+    check("kendi başına" in kip_yazi and pg.locator("[data-test=canli-mik]").count() == 0 and RAPOR["n"] == 1 and pg.locator("[data-test=sahne-denir]").count() == 0,
+          f"K-19c düşüş: kayıt kipine döndü ({kip_yazi!r}), rapor çağrısı yine {RAPOR['n']}, düzeltme kartı yok")
+    pg.tap("[data-test=sahne-sonraki]"); pg.wait_for_selector("[data-test=unite-sonu]", timeout=8000)
+    check(not hatalar, f"K-19c konsol hatası yok ({hatalar[:3]})")
+    ctx.close(); tarayici.close()
 finish()
