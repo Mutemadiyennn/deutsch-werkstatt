@@ -14,8 +14,17 @@ kok.replaceChildren();
 // 10 sn: takılan bir parça perdeyi sonsuza dek tutmasın (giriş 8 sn'de gelmezse uygulama zaten hata panelini çizer ve kapı açılır).
 const perde = document.getElementById("perde");
 if (perde) {
+  // 8 sn uyarısı: betik inmezse index.html'deki hâli (role=alert, CSS 8 sn'de gösterir) geçerli. Betik indiyse uyarı ancak gerçekten
+  // göründüğü an uyarı olur (CSS gecikmesi bitince `animationstart`); perde altında ekran çizilirken ya da perde solarken
+  // görünmeyen bir "alert" DOM'da durmaz (K-58: uçak modunda ilk ekranlar hata paneli sayılıyordu).
+  const uyari = perde.querySelector("[data-kabuk-uyari]");
+  if (uyari) {
+    uyari.removeAttribute("role");
+    uyari.addEventListener("animationstart", () => { if (!acilis.acik()) uyari.setAttribute("role", "alert"); }, { once: true });
+  }
   acilis.acilinca(() => {
-    perde.classList.add("kalkiyor"); perde.removeAttribute("aria-busy");
+    perde.classList.add("kalkiyor"); perde.removeAttribute("aria-busy"); perde.setAttribute("aria-hidden", "true");
+    uyari?.removeAttribute("role");
     const kaldir = () => perde.remove();
     perde.addEventListener("transitionend", kaldir, { once: true }); setTimeout(kaldir, 400);
   });
