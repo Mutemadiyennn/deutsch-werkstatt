@@ -19,7 +19,7 @@ import { useApp } from "../state.ts";
 import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
 import {
   ACIK_TURLER, adimBitisi, degerlendir, dogruCevap, ekranlar, etkinBasamak, gunKonumAnahtari, ilerle, konumAnahtari, konumUyar, ozet, sonrakiBolum,
-  testPuani, uniteBitti, yeniKonum, type Basamak, type Cevap, type Hukum, type Konum,
+  testPuani, uniteBitti, yeniKonum, hukumPuani, kumeKullanilan, type Basamak, type Cevap, type Hukum, type Konum,
   duzeltmeAdimi, oncekiYazi, yaziAnahtari, type OncekiYazi
 } from "../core/kitapOyna.ts";
 import { paketAdimlari } from "@dw/shared";
@@ -154,6 +154,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const [sorAcik, setSorAcik] = useState(false);
   const [ek, setEk] = useState<{ adim: Adim; sira: number; asil: Hukum; hukum: Hukum | null } | null>(null);
   const [ekSay, setEkSay] = useState<Record<string, number>>({});
+  /* K-46a md. 3: sıra bağımsız kümede doğru verilen cevaplar (adım → öğe → biçim); aynı cevap ikinci öğede geçmez */
+  const [kumeCevap, setKumeCevap] = useState<Record<string, Record<number, string>>>({});
   const [birDahaHal, setBirDahaHal] = useState<Record<string, BirDahaHal>>({});
   const sonCevap = useRef<string | undefined>(undefined);
   const [, yardimYenile] = useState(0);
@@ -302,13 +304,17 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
 
   const tur = adim.govde.tur;
   const tohum = `${adim.id}`;
-  const basamak = tur === "bosluk" ? etkinBasamak(konum.basamak, adim.govde as Extract<Adim["govde"], { tur: "bosluk" }>, e.oge, `${tohum}:${e.oge}`) : konum.basamak;
+  const kullanilan = tur === "bosluk" ? kumeKullanilan(adim.govde as Extract<Adim["govde"], { tur: "bosluk" }>, e.oge, kumeCevap[adim.id] ?? {}) : [];
+  const basamak = tur === "bosluk" ? etkinBasamak(konum.basamak, adim.govde as Extract<Adim["govde"], { tur: "bosluk" }>, e.oge, `${tohum}:${e.oge}`, kullanilan) : konum.basamak;
   const devam = (h: Hukum) => {
     setEk(null); setSorAcik(false); sonCevap.current = undefined;
     const k = ilerle(konum, dizi, adimlar, h); setKonum(k); setHukum(null); void konumYaz(anahtar, k);
     // K-6c2: dersteki yanlış kapalı madde Hatalarım kuyruğuna (yalnız gerçek ünite; doğrusu olan madde)
     const sv = gs ? svAdi(gs) : null;
-    if (sv && h.dogru === false && h.dogrusu) void dersHatasi({ id: `${sv}:u${String(paket.unite).padStart(2, "0")}:${adim.id}#${e.oge}`, adim: adim.id, cevap: h.dogrusu, ...(h.cumle ? { cumle: h.cumle } : {}) }).catch(() => { /* yok */ });
+    // K-46a md. 6: maddeli adımda (eşleştirme) yalnız ilk denemede yanlış yapılan çiftler, her biri ayrı madde
+    const hataId = `${sv}:u${String(paket.unite).padStart(2, "0")}:${adim.id}#${e.oge}`;
+    if (sv && h.tekrar?.length) for (const t of h.tekrar) void dersHatasi({ id: `${hataId}:${t.ek}`, adim: adim.id, cevap: t.cevap }).catch(() => { /* yok */ });
+    else if (sv && h.dogru === false && h.dogrusu) void dersHatasi({ id: hataId, adim: adim.id, cevap: h.dogrusu, ...(h.cumle ? { cumle: h.cumle } : {}) }).catch(() => { /* yok */ });
     // biten adım ünite ilerlemesine (uniteYuzde, gunYuzde, kaldigiAdim bundan dolar); sahte ünitede kayıt yok
     const bitis = adimBitisi(k, dizi, adimlar, konum.ekran);
     if (bitis && gs) { const { id, ...s } = bitis; void kitapAdimKaydet(gs, paket.unite, id, s).catch(() => { /* depolama yoksa yalnız bu oturum */ }); }
@@ -317,7 +323,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (hukum) return;
     sonCevap.current = cevapMetni(adim, e.oge, c);
     if (c.tur === "yaz") { const m = c.metin; yaziSoz.current = yaziSoz.current.then(() => yaziKaydet(yaziAnahtari(seviye, paket.unite, adim.id), m)); }
-    const h = degerlendir(adim, e.oge, c);
+    const h = degerlendir(adim, e.oge, c, kullanilan);
+    if (c.tur === "bosluk" && h.dogru === true && h.dogrusu) setKumeCevap((x) => ({ ...x, [adim.id]: { ...x[adim.id], [e.oge]: h.dogrusu! } }));
     setUstUste(sonucBildir(h));
     if (ACIK_TURLER.includes(tur) && tur !== "yaz") { devam(h); return; }
     // tamamlanan cümle seslenir: adımın kaydı varsa öğrenci onu medya çubuğundan dinler, yoksa cihaz sesi okur
@@ -367,7 +374,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} onSor={sorGoster ? () => setSorAcik(true) : undefined} />
     : g.tur === "bosluk" && izgara ? <IzgaraOyun key={adim.id} {...ortak} kip="bosluk" g={g} kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} />
     : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
-    : g.tur === "bosluk" ? <BoslukGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} basamak={ekBasamak} />
+    : g.tur === "bosluk" ? <BoslukGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} basamak={ekBasamak} kumeCevap={ek ? {} : kumeCevap[adim.id] ?? {}} />
     : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} onYeniden={quizYeniden} />
     : g.tur === "sec" ? <SecGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "esle" && zarOyun ? <ZarOyun key={adim.id} {...ortak} g={g} />
@@ -395,12 +402,12 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
       serit={kareAdimlari.length > 1 && hikayeKaresiNo(adim.id) !== null ? <FotoSerit simdi={adim.id} kareler={kareAdimlari.map((a) => ({ id: a.id, no: hikayeKaresiNo(a.id)!, kutu: a.kutu!, src: kareSrc[a.id] ?? null }))} /> : undefined} adimSira={e.adim} adimToplam={adimlar.length} geri={geri} kirpimSrc={src.kirpim}
       kirpimYukleniyor={(!ornek && !!adim.kutu && !src.hazir) || (E2E && e2eBayrak("e2e-kitap-kirpim-bekle") === "1")}
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
-      alt={panelHukum ? <SonucPaneli key={ek ? `ek${ek.sira}` : "asil"} h={panelHukum} puan={panelHukum.dogru ? 10 * (quiz ? quizCarpan(ustUste - 1) : 1) : 0} ustUste={ustUste} onDevam={panelDevam}
+      alt={panelHukum ? <SonucPaneli key={ek ? `ek${ek.sira}` : "asil"} h={panelHukum} puan={panelHukum.dogru ? hukumPuani(panelHukum) * (quiz ? quizCarpan(ustUste - 1) : 1) : 0} ustUste={ustUste} onDevam={panelDevam}
         onNeden={() => nedenSor(api, panelHukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
         sesli={panelHukum.cumle ? () => void speak(panelHukum.cumle!, "de") : undefined}
         onSor={sorAc}
         birDaha={birDahaGoster ? { hal: birDahaHal[adim.id] ?? "hazir", onIste: () => void birDahaIste(ek ? ek.asil : panelHukum) } : undefined} /> : undefined}>
-      {E2E && <span hidden data-test="e2e-cevap" data-basamak={ekBasamak} data-cevap={JSON.stringify(dogruCevap(gosterilen, ekOge))} />}
+      {E2E && <span hidden data-test="e2e-cevap" data-basamak={ekBasamak} data-cevap={JSON.stringify(dogruCevap(gosterilen, ekOge, ek ? [] : kullanilan))} />}
       {cerceveli}
     </AdimKabugu>
     {sorAcik && sorGoster && <OgretmeneSor key={`${gosterilen.id}#${ekOge}`} cevrimici={cevrimici()} onKapat={() => setSorAcik(false)} dinle={(de) => void speak(de, "de")}
