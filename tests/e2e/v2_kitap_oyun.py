@@ -176,7 +176,9 @@ def k46a(tar):
         ctx.close()
     # 8) kitin kataloğunda çoklu seçim ayrıntısı: "İşaretledin ama yanlış" ve "Kaçırdın" ayrı satır
     ctx = tar.new_context(viewport={"width": 430, "height": 932}, device_scale_factor=1, color_scheme="dark", locale="tr-TR", service_workers="block")
-    pg = new_page(ctx); login_onboard(pg, PORT); pg.goto(f"http://127.0.0.1:{PORT}/?kitap#/tasarim"); pg.wait_for_selector("[data-ornek=kit-cekmece-ayrinti-sec]")
+    pg = new_page(ctx); login_onboard(pg, PORT)
+    pg.wait_for_function("() => location.hash === '#/today' || location.hash === ''"); pg.wait_for_timeout(800)
+    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/?kitap#/tasarim"); pg.wait_for_selector("[data-ornek=kit-cekmece-ayrinti-sec]")
     s2 = pg.evaluate("() => { const k = document.querySelector('[data-ornek=kit-cekmece-ayrinti-sec]'); return { y: k.querySelectorAll('[data-test=ayrinti-yanlis]').length, k: k.querySelectorAll('[data-test=ayrinti-kacan]').length, de: k.querySelectorAll('[data-test=ayrinti-kacan] [lang=de]').length }; }")
     if OUT: pg.locator("[data-ornek=kit-cekmece-ayrinti-sec]").screenshot(path=os.path.join(OUT, "k46a-katalog-sec-koyu.png"))
     check(s2 == {"y": 1, "k": 1, "de": 1}, f"K-46a çoklu seçim: yanlış işaretlenen ve kaçırılan ayrı satır, Almanca lang=de ({s2})")
