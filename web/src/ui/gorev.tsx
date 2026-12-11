@@ -12,7 +12,7 @@ import { yerelGun } from "../core/gun.ts";
 import { GOREV_HAVUZU, gunGorevleri, haftaAraliklari, ilerleme, xpRekor, type Gorev, type GunSayac, type HaftaOzet, type Odul, type Olcu } from "../core/gorev.ts";
 import { dondurmaHakki, gorevOku, gorevSandigiAc, gorevTemizle } from "../services/gorev.ts";
 import { useXp } from "./durum.tsx";
-import { TopBar, useFocusTick } from "./components.tsx";
+import { TopBar, useAcilisBekle, useFocusTick } from "./components.tsx";
 import { efekt, hareketAzalt, kutlamaAcik } from "../services/efekt.ts";
 import type { LearnerItem } from "@dw/shared";
 import type { Plan } from "../screens/Yol.tsx";
@@ -93,6 +93,7 @@ export function GorevSeridi({ plan }: { plan?: Plan | null }) {
 /** A1 (G5-1): gün kartındaki tek satır "Bugünkü görevler: a/b" (hedef simgesi); sandık bekliyorsa satır onu söyler. Dokununca Görevler. */
 export function GorevSatiri({ plan }: { plan?: Plan | null }) {
   const { hazir, satirlar } = useGorevler(plan);
+  useAcilisBekle(!hazir, "gorev");   // K-48: açılışta şerit sonradan belirip kartı büyütmesin
   if (!hazir) return null;
   const biten = satirlar.filter((x) => x.tamam).length;
   const hazirSandik = satirlar.some((x) => x.sandik === "hazir");

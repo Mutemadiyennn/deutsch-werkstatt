@@ -6,15 +6,26 @@
     <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1B1A18" media="(prefers-color-scheme: dark)" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https:; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'" />
-    <title>Deutsch Werkstatt</title>
-    <!-- D-130 + inceleme #348 P2-1: JS hiç inemezse iskelet sonsuza dek kalmasın (DN-2 §4: gösterge ≤ 10 sn). Betiksiz: uyarı 8 sn
-         görünmez kalır (visibility: ekran okuyucu da okumaz), sonra belirir; boş href sayfayı JS olmadan yeniden yükler. main.tsx ilk
-         çizimde iskeletle birlikte kaldırır. Satır içi stil: CSP style-src 'unsafe-inline'; ana CSS inmese de çalışır. -->
-    <style>.kabuk-uyari{visibility:hidden;animation:kabuk-uyari 0s 8s forwards;margin:16px 0 0;text-align:center}@keyframes kabuk-uyari{to{visibility:visible}}.kabuk-uyari a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 10px;font-weight:600;color:inherit;text-decoration:underline}</style>
+    <title>Alps Deutsch</title>
+    <!-- K-48 açılış perdesi: bütün ekran kabuğun açılış rengi (#F1F6FB; kabuktan devir görünmez), ortada söz markası. Uygulama altında
+         çizilir; perde ilk ekran bitmiş çizilene dek kalkmaz (core/acilis.ts), tek 180 ms solmayla kalkar. Yazı değişmez, kart ve
+         parıltı yok; 700 ms'den uzun sürerse markanın altında ince çizgi belirir. JS hiç inmezse 8 sn sonra "Tekrar dene" (betiksiz;
+         boş href sayfayı JS olmadan yeniden yükler; D-130, inceleme #348 P2-1). Satır içi stil (CSP style-src 'unsafe-inline'):
+         ana CSS inmese de çizilir. Perde her temada aynı renk (kabuk görseli değiştirilemiyor). -->
+    <style>#perde{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F1F6FB;color:#14233B;transition:opacity .18s ease-out;-webkit-user-select:none;user-select:none}
+#perde.kalkiyor{opacity:0;pointer-events:none}
+.perde-marka{margin:0;font:800 34px/1.1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;letter-spacing:-.01em}
+.perde-cizgi{position:relative;width:88px;height:3px;margin-top:18px;border-radius:2px;background:rgba(20,35,59,.10);overflow:hidden;visibility:hidden;animation:perde-gor 0s .7s forwards}
+.perde-cizgi i{position:absolute;inset:0 auto 0 0;width:36%;border-radius:2px;background:rgba(20,35,59,.38);animation:perde-kay 1.4s ease-in-out .7s infinite}
+@keyframes perde-gor{to{visibility:visible}}@keyframes perde-kay{0%{transform:translateX(-100%)}100%{transform:translateX(280%)}}
+.kabuk-uyari{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);margin:0;padding:0 24px;font:15px/1.4 -apple-system,system-ui,sans-serif;text-align:center;visibility:hidden;animation:perde-gor 0s 8s forwards}
+.kabuk-uyari a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 10px;font-weight:600;color:inherit;text-decoration:underline}
+.perde-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){#perde{transition:none}.perde-cizgi i{animation:none;width:100%;opacity:.5}}</style>
   </head>
   <body>
-    <!-- D-130: kabuk iskeleti. JS inip çizene kadar ekran boş kalmaz; main.tsx ilk çizimde yerine uygulamayı koyar (KabukYukleniyor ile aynı; .kabuk giriş animasyonu almaz, devirde titremez) -->
-    <div id="app"><main class="app notabs" data-kabuk-iskelet><div class="stack kabuk" role="status" aria-live="polite"><div class="card stack" aria-busy="true"><div class="skeleton" aria-hidden="true" style="width:90%"></div><div class="skeleton" aria-hidden="true" style="width:75%"></div><div class="skeleton" aria-hidden="true" style="width:60%"></div></div><p class="muted" data-loading>Yükleniyor…</p></div><p class="kabuk-uyari" role="alert" data-kabuk-uyari>Bağlantı yavaş ya da kesik. <a href="">Tekrar dene</a></p></main></div>
+    <div id="app"></div>
+    <div id="perde" role="status" aria-live="polite" aria-busy="true" data-perde><p class="perde-marka" lang="de">Alps Deutsch</p><div class="perde-cizgi" aria-hidden="true"><i></i></div><span class="perde-sr" data-loading>Yükleniyor…</span><p class="kabuk-uyari" role="alert" data-kabuk-uyari>Bağlantı yavaş ya da kesik. <a href="">Tekrar dene</a></p></div>
     <noscript>Bu uygulama JavaScript gerektirir.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -120,6 +120,8 @@ jobs:
         run: cd tests/e2e && python v2_tasarim.py --out /tmp/shots/tasarim
       - name: DN-2 yükleme sınırı (ilk açılış, sekme geçişi, takılan içerik)
         run: cd tests/e2e && python yukleme.py
+      - name: "K-48 açılış filmi: tek perde → bitmiş ilk ekran (en çok 2 durum), perdeden sonra kıpırtı 0, koyu temada açık ekran 0"
+        run: cd tests/e2e && python acilis_film.py
       - name: DN-2 uçak modu günü (çevrimdışı)
         run: cd tests/e2e && python ucak.py
       - name: "Kelime Bahçesi (PM-049, #58 A3): tur, üretim yolu, duyduğum kelime"

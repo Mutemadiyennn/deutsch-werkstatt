@@ -5,6 +5,7 @@
  * başlıklar ve paketler gizli raftan gelir.
  */
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useAcilisBekle } from "../ui/components.tsx";
 import "../ui/kitap/kitap.css";
 import "../ui/kitap/yol.css";
 import type { DizinUnite, KitapSeviye } from "@dw/shared";
@@ -363,7 +364,9 @@ async function dersBul(dz: DizinSonuc, seviye: KitapSeviye, yuzdeler: Map<string
 /** K-6c2: dersin üstünde ısınma durağı ("Isınma: 12 soru"; atlanınca "bekleyen 18", ceza yok; bitince sessiz tik) */
 function IsinmaDuragi() {
   const [d, setD] = useState<{ sayi: number; bekleyen: number; bitti: boolean } | null>(null);
-  useEffect(() => { let canli = true; void isinmaDurumu().then((x) => { if (canli) setD(x); }, () => { /* tekrar kaydı yok: durak görünmez */ }); return () => { canli = false; }; }, []);
+  const [okundu, setOkundu] = useState(false);
+  useAcilisBekle(!okundu, "isinma");   // K-48: açılışta durak sonradan belirip kartı kaydırmasın
+  useEffect(() => { let canli = true; void isinmaDurumu().then((x) => { if (canli) setD(x); }, () => { /* tekrar kaydı yok: durak görünmez */ }).finally(() => { if (canli) setOkundu(true); }); return () => { canli = false; }; }, []);
   if (!d || (!d.sayi && !d.bitti)) return null;
   return <a class="kb-tekrar" href="#/isinma" data-test="isinma-duragi" data-sayi={d.sayi}>
     <Simge ad={d.bitti ? "tik" : "filiz"} boy={22} />
@@ -375,6 +378,8 @@ export function KitapBugun() {
   const [v, setV] = useState<{ dz: DizinSonuc; ana: BugunDers | null; ikinci: BugunDers | null } | null>(null);
   const [gunSeri, setGunSeri] = useState(0);
   const [xp, setXp] = useState<XpKayit | null>(null);
+  const [xpOkundu, setXpOkundu] = useState(false);
+  useAcilisBekle(!v || !xpOkundu, "kitap-bugun");   // K-48: perde günün dersi ve seri gelince kalkar
   useEffect(() => {
     let canli = true;
     void (async () => {
@@ -383,7 +388,7 @@ export function KitapBugun() {
       const [ana, ikinci] = await Promise.all([dersBul(dz, "A1", y), dersBul(dz, "A2", y)]);
       if (canli) setV({ dz, ana, ikinci });
     })().catch(() => { if (canli) setV({ dz: { dizin: null, kaynak: "yok", raf: false }, ana: null, ikinci: null }); });
-    void xpOku().then((x) => { if (canli) { setGunSeri(seri(x)); setXp(x); } }).catch(() => { /* yok */ });
+    void xpOku().then((x) => { if (canli) { setGunSeri(seri(x)); setXp(x); } }).catch(() => { /* yok */ }).finally(() => { if (canli) setXpOkundu(true); });
     return () => { canli = false; };
   }, []);
   return (

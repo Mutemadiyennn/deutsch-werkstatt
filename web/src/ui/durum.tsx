@@ -7,7 +7,7 @@ import { useEffect, useState } from "preact/hooks";
 import { useApp } from "../state.ts";
 import { xpOku } from "../services/ilerleme.ts";
 import { seri, type XpKayit } from "../core/gun.ts";
-import { useFocusTick } from "./components.tsx";
+import { useAcilisBekle, useFocusTick } from "./components.tsx";
 import { Simge } from "./tasarim/index.ts";
 import "./harita.css";
 
@@ -57,6 +57,7 @@ export function useXp(): XpKayit | null {
 export function DurumCubugu() {
   const { profile } = useApp();
   const xp = useXp();
+  useAcilisBekle(xp === null, "xp");   // K-48: açılışta sayılar 0'dan sonra değişmesin
   const e = useFocusTick();
   const s = xp ? seri(xp) : 0;
   const dk = Math.floor((e?.day.focusSec ?? 0) / 60);
