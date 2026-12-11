@@ -24,5 +24,13 @@
     "gunluk_istek": 250,
     "yazma_tavani": 300,
     "seyrek_her": 25
+  },
+  "canli": {
+    "_not": "K-25a (YZ §3–4): canlı sesli konuşma. Günlük sayaç hesap geneli tek KV kaydı s:canli:<gün> (oturum, saniye); gunluk_dakika ya da gunluk_oturum dolunca anahtar verilmez, istemci yazılı partnere düşer (CANLI_GUNLUK_DAKIKA ile değişir). sesler: karakter kimliğinden sabit seçilen hazır ses adları.",
+    "gunluk_dakika": 60,
+    "gunluk_oturum": 30,
+    "zaman_asimi_ms": 8000,
+    "sikistirma_tetik": 25000,
+    "sesler": ["Kore", "Puck", "Aoede", "Charon", "Leda", "Orus"]
   }
 }
