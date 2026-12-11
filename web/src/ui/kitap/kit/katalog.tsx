@@ -14,6 +14,7 @@ import { Anahtar, AyarGrubu, AyarSatiri, Bolumlu, PayCubugu } from "./ayar.tsx";
 import { DuzeltmeSatiri, PartnerBekleme } from "./partner.tsx";
 import type { SorSonuc } from "../yz.ts";
 import { DersCipi, TekrarBolumu, TekrarCizgi, TekrarSayi, TekrarSayilari } from "./tekrar.tsx";
+import { kalipBul } from "../../../core/yonergeSozluk.ts";
 import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
@@ -35,6 +36,9 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-ustsira-dogru" ad="Üst sıra: doğru anı, seri arttı" genis><UstSira ilerleme={0.4} centikler={[0.3, 0.64]} seri={4} seriArtti dogru onKapat={bos} /></Ornek>
       <Ornek id="kit-yonerge" ad="Yönerge: tek satır (Almancası dokununca)" genis><Yonerge harf="C" baslik="Dinle ve yaz" de="Hören Sie und schreiben Sie." uyarlama="Kitapta eşinle; burada tek başına." /></Ornek>
       <Ornek id="kit-yonerge-uzun" ad="Yönerge: uzun paragraf (ilk cümle başlık, gerisi düz yazı)" genis><Yonerge harf="A" baslik="Ünite yönlendirmesi." devam="Bu ünitenin sonunda kendini tanıtabilecek, du ya da Sie demeyi konuşabilecek ve ilk gününü anlatabileceksin." /></Ornek>
+      {/* K-41a: dil dengesi (Almanca önde; A1 ilk dört derste iki dil) */}
+      <Ornek id="kit-yonerge-almanca" ad="Yönerge: Almanca önde (dokununca Türkçesi; ilk beş görüşte kalıp çipi)" genis><Yonerge harf="B" baslik="Dinle ve doğru olanı seç." de="Hören Sie und kreuzen Sie an." kip="almanca_once" kaliplar={kalipBul("Hören Sie und kreuzen Sie an.")} cip={kalipBul("Hören Sie und kreuzen Sie an.").map((k) => k.kalip)} /></Ornek>
+      <Ornek id="kit-yonerge-iki-dil" ad="Yönerge: iki dil (A1 ders 1–4; Türkçesi altında soluk tek satır)" genis><Yonerge harf="A" baslik="Dinle ve boşlukları doldur." de="Hören Sie und ergänzen Sie." kip="iki_dil" /></Ornek>
       <Ornek id="kit-ana-bos" ad="Ana eylem: boş" genis><AnaEylem hazir={false} onClick={bos} /></Ornek>
       <Ornek id="kit-ana-hazir" ad="Ana eylem: hazır" genis><AnaEylem onClick={bos} /></Ornek>
       <Ornek id="kit-ana-dogru" ad="Ana eylem: doğru" genis><AnaEylem metin="Devam" tur="dogru" onClick={bos} /></Ornek>

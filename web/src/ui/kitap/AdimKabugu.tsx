@@ -15,7 +15,8 @@ import { haptic } from "../../services/haptics.ts";
 import { Kirpim } from "./Kirpim.tsx";
 import { CEVRIMDISI_NOT, cevrimici, type Neden } from "./yz.ts";
 import { AdimMenusu } from "./kit/HataBildir.tsx";
-import { UstSira, Yonerge } from "./kit/parcalar.tsx";
+import { UstSira } from "./kit/parcalar.tsx";
+import { AdimYonergesi } from "./AdimYonergesi.tsx";
 import { SesKahramani, SonucCekmecesi, type SonucTur } from "./kit/sahne.tsx";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { IkincilDugme } from "./kit/parcalar.tsx";
@@ -154,7 +155,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
         {nefes && <p class="kt-nefes" data-test="nefes" role="status"><Simge ad="yildiz" boy={20} />{rozet ? `${rozet} bölümü: ` : ""}{adimSira} adım geride kaldı. Yeni sayfaya geçiyoruz.</p>}
         {/* K-13 md. 4: tek yönerge (tek satır Türkçe); kitabın Almanca yönergesi başlığa dokununca, uyarlama notu bilgi simgesinin arkasında */}
         {ek && <span class="kit-ek-rozet" data-test="ek-rozet"><Simge ad="yildiz" boy={14} />Ek madde</span>}
-        <Yonerge key={adim.id} harf={rozet} baslik={yb.baslik} devam={yb.devam} de={adim.yonerge_de} uyarlama={adim.uyarlama?.not_tr} />
+        <AdimYonergesi key={adim.id} adim={adim} seviye={seviye} harf={rozet} baslik={yb.baslik} devam={yb.devam} />
       </section>
       {serit}
       {sahne && <section class="kt-sahne" data-test="sahne-alani">{sahne}</section>}
