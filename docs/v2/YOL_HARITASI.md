@@ -23,7 +23,7 @@ Proje sahibi uygulamayı açınca Almanca öğrenir. Günde 100 dakika (4 × 25 
 |---|---|---|---|
 | **M1** | **İlk Hafta** (iş emri: #58) | A1'in 7 günü. Altı deneyimin hepsi gerçek içerikle ve yeni tasarımla. Ayrıca kelime tekrarı, Pomodoro, çevrimdışı çalışma ve veri güvenliği. | Hızlandırılmış öğrenci sıfırdan 7 günü bitirir, öğretilmeden istenen öğe 0 olur, hafta sonu testini geçer. Proje sahibine bir günlük ekran kaydı gösterilir. Bağımsız arayüz uzmanı "v1'den güçlü" der. |
 | **M2** | **A1 tamamı** | Aynı kalıpla 2.–8. haftalar. Seviye kontrolü, ara verince hatırlatma, hasta modu, araba ve spor modu. | Öğrenci A1'i bitirir. Her hafta sonu testi geçilir. |
-| **M3** | **A2 tamamı** (proje sahibinin seviyesi) | Telefon, doktor, Amt, iş, ev, alışveriş senaryoları. Metin merdiveni, gelen arama, posta kutusu, mola sohbeti, Deutsch im Blick A2. | Öğrenci A2'yi bitirir. Gerçek hayat görevleri prova edilir. |
+| **M3** | **A2 tamamı** (proje sahibinin seviyesi) | Telefon, doktor, Amt, iş, ev, alışveriş senaryoları. Metin merdiveni, gelen arama, posta kutusu, mola sohbeti, A2 düzeyinde çevrimiçi video dersleri. | Öğrenci A2'yi bitirir. Gerçek hayat görevleri prova edilir. |
 | **M4** | **B1 tamamı** | B1 içeriği ve sınav provası. | Öğrenci B1'i bitirir. |
 | **M5** | **FINAL 1.0** | Köyün bütün kolları, canlı akış, "Bütün kütüphaneyi indir" tek tuşu, iOS kabuğu final, #54'ün tamamı. | #54'teki her satır İMZALI. 3 uzmandan "final" hükmü. Proje sahibi kabuğu bir kez kurar ve tek tuşa basar. |
 | **M6** | **B2–C2** | Şema bugünden A1–C2'yi destekler. İçerik üretimi B1 bitince başlar; FINAL 1.0'dan sonra kütüphaneye fark paketleriyle eklenir. | Her seviyede aynı bitti ölçütü (hızlandırılmış öğrenci). |
@@ -75,34 +75,34 @@ Bir taş bitmeden sonrakine geçilmez. İçerik Motoru, bir sonraki taşın içe
 
 | # | Konuşmak için gereken | En iyi yapan (örnek alınan güç) | Uygulamadaki karşılığı | Taş |
 |---|---|---|---|---|
-| 1 | Her gün bol, seviyeye uygun, anlaşılır dinleme | Lingopie, Easy German, DW | Video ve ses oynatıcısı (bölümler, cümleye dokun, yavaşlat), 5 dinleme kademesi, radyo | M1 → büyür |
-| 2 | Gerçek insanların gerçek hızda konuşması; yutulan sesler; Bavyera ağzı | Easy German, Seedlang | Gerçek insan klipleri, hızlı gündelik kademe, yutulan ses alıştırması, kaynaklı Bairisch | M1, M2, M3 |
-| 3 | İhtiyaca ve sıklığa göre kelime, tek tek değil ifade olarak | Vocabuo, Busuu | Derin kartlar: artikel, biçimler, eşdizim, örnek, sık hata | M1 → büyür |
-| 4 | Unutmadan önce hatırlatma; cevabı öğrencinin üretmesi | Anki | Kelime Bahçesi: aralıklı tekrar, 8 soru türü, yanlışta başka cümle ve fotoğraf | M1 |
-| 5 | Anlamı çeviriye yaslanmadan, resim ve sesle kurma | Rosetta Stone | Görselle anlam soruları, fotoğraflı kart | M1 |
-| 6 | Cümleyi kendi kendine **kurabilme**: bilinen parçalardan yenisini türetme, ezbersiz | Language Transfer | Kalıp merdiveni ve "cümle kur"; **sesli kurma dersi** (aşağıda, yeni) | M1, M2 |
-| 7 | Biçimlerin otomatikleşmesi: ein/eine/einen, fiilin yeri, hâller | Duolingo, Seedlang | Bahçe boşluk ve sıra soruları; der/die/das, çoğul ve hâl antrenörleri; hız turu | M1, M2 |
-| 8 | Kelime türetme: ön ekler, birleşik kelimeler (bir kökten on kelime) | Language Transfer | **Kelime ailesi dersleri** (aşağıda, yeni) | M2 |
-| 9 | Telaffuz ve vurgu; kendi sesini anadili konuşanla karşılaştırma | Seedlang, Rosetta Stone | Gölge konuşma, telaffuz atölyesi; **kaydet ve yan yana dinle** (aşağıda, yeni) | M1, M2 |
-| 10 | Gerçek zaman baskısı altında çok konuşma | Pingo AI | Konuşma provası (çevrimdışı), yapay zekâ partneri, gelen arama, kafe, mola sohbeti | M1, M2, M3 |
-| 11 | Videodaki kişiye sesli cevap verme | Seedlang | Oynatıcıda "Sen ne cevap verirdin?" | M1 |
-| 12 | Anında, nazik ve az sayıda düzeltme; hataların izlenmesi | Busuu, Pingo AI | Geri bildirim (1 iyi şey, en fazla 3 düzeltme), kişisel hata bankası, koç | M1, M2 |
-| 13 | Gerçek durum provası: önce hazırlık, sonra yardımlı, sonra bağımsız | Busuu, DW Nicos Weg | Altı aşamalı senaryolar (telefon, doktor, Amt, iş, ev, alışveriş…) | M3 |
+| 1 | Her gün bol, seviyeye uygun, anlaşılır dinleme | altyazılı dizi uygulamaları, sokak röportajlı video kanalları, çevrimiçi video dersleri | Video ve ses oynatıcısı (bölümler, cümleye dokun, yavaşlat), 5 dinleme kademesi, radyo | M1 → büyür |
+| 2 | Gerçek insanların gerçek hızda konuşması; yutulan sesler; Bavyera ağzı | sokak röportajlı video kanalları, videolu konuşma uygulamaları | Gerçek insan klipleri, hızlı gündelik kademe, yutulan ses alıştırması, kaynaklı Bairisch | M1, M2, M3 |
+| 3 | İhtiyaca ve sıklığa göre kelime, tek tek değil ifade olarak | sıklık listeli kelime uygulamaları, kurs uygulamaları | Derin kartlar: artikel, biçimler, eşdizim, örnek, sık hata | M1 → büyür |
+| 4 | Unutmadan önce hatırlatma; cevabı öğrencinin üretmesi | aralıklı tekrar kart programları | Kelime Bahçesi: aralıklı tekrar, 8 soru türü, yanlışta başka cümle ve fotoğraf | M1 |
+| 5 | Anlamı çeviriye yaslanmadan, resim ve sesle kurma | resimle öğreten dil kursları | Görselle anlam soruları, fotoğraflı kart | M1 |
+| 6 | Cümleyi kendi kendine **kurabilme**: bilinen parçalardan yenisini türetme, ezbersiz | yalnız sesle kurduran dersler | Kalıp merdiveni ve "cümle kur"; **sesli kurma dersi** (aşağıda, yeni) | M1, M2 |
+| 7 | Biçimlerin otomatikleşmesi: ein/eine/einen, fiilin yeri, hâller | oyunlaştırılmış dil uygulamaları, videolu konuşma uygulamaları | Bahçe boşluk ve sıra soruları; der/die/das, çoğul ve hâl antrenörleri; hız turu | M1, M2 |
+| 8 | Kelime türetme: ön ekler, birleşik kelimeler (bir kökten on kelime) | yalnız sesle kurduran dersler | **Kelime ailesi dersleri** (aşağıda, yeni) | M2 |
+| 9 | Telaffuz ve vurgu; kendi sesini anadili konuşanla karşılaştırma | videolu konuşma uygulamaları, resimle öğreten dil kursları | Gölge konuşma, telaffuz atölyesi; **kaydet ve yan yana dinle** (aşağıda, yeni) | M1, M2 |
+| 10 | Gerçek zaman baskısı altında çok konuşma | konuşma pratiği uygulamaları | Konuşma provası (çevrimdışı), yapay zekâ partneri, gelen arama, kafe, mola sohbeti | M1, M2, M3 |
+| 11 | Videodaki kişiye sesli cevap verme | videolu konuşma uygulamaları | Oynatıcıda "Sen ne cevap verirdin?" | M1 |
+| 12 | Anında, nazik ve az sayıda düzeltme; hataların izlenmesi | kurs uygulamaları, konuşma pratiği uygulamaları | Geri bildirim (1 iyi şey, en fazla 3 düzeltme), kişisel hata bankası, koç | M1, M2 |
+| 13 | Gerçek durum provası: önce hazırlık, sonra yardımlı, sonra bağımsız | kurs uygulamaları, çevrimiçi video dersleri | Altı aşamalı senaryolar (telefon, doktor, Amt, iş, ev, alışveriş…) | M3 |
 | 14 | Dışarıda gerçekten yapmak ve sonra üzerinden geçmek | (hiçbiri iyi yapmıyor) | Gerçek görevler, "yarın randevum var", gerçek konuşmadan sonra düzeltme | M3 |
 | 15 | İletişim stratejileri: anlamadım, tekrar, başka sözle anlatma, zaman kazanma | (hiçbiri) | Strateji alanı; her provada 5 kaçış cümlesi | M1 → M3 |
 | 16 | Akıcılık: aynı şeyi giderek kısa sürede anlatma; **dinlediğini kendi sözleriyle anlatma** | (dil öğretimi araştırması) | 4/3/2 monoloğu, sesli günlük; **yeniden anlatma görevi** (aşağıda, yeni) | M2 |
-| 17 | Okuma: seviyeli metin, dokununca anlam | DW, Lingopie | Okuma, metin merdiveni, kütüphane, haber | M1 → M3 |
-| 18 | Yazma: kısa, işe yarar metinler ve düzeltme | Busuu | Yazma görevleri, mesaj, form, "benzerini sen yaz" | M1 → M3 |
-| 19 | Açık bir yol, doğru yerden başlama, seviye kontrolü | Busuu, Duolingo, DW | Ders yolu, seviye tespiti, ünite atlama sınavı, seviye kontrolü | M1, M2 |
-| 20 | Alışkanlık ve istek: kısa kazanımlar, çeşitlilik, hikâye | Duolingo, Nicos Weg | XP, seri, Pomodoro, köy ve karakterler, dedektif dizisi, mevsim dersleri | M1 → M5 |
-| 21 | Kültür ve nezaket: du/Sie, küçük sohbet, iş yeri | Nicos Weg | Kültür kartları, mola sohbeti, Alltag işaretleri | M2, M3 |
+| 17 | Okuma: seviyeli metin, dokununca anlam | çevrimiçi video dersleri, altyazılı dizi uygulamaları | Okuma, metin merdiveni, kütüphane, haber | M1 → M3 |
+| 18 | Yazma: kısa, işe yarar metinler ve düzeltme | kurs uygulamaları | Yazma görevleri, mesaj, form, "benzerini sen yaz" | M1 → M3 |
+| 19 | Açık bir yol, doğru yerden başlama, seviye kontrolü | kurs uygulamaları, oyunlaştırılmış dil uygulamaları, çevrimiçi video dersleri | Ders yolu, seviye tespiti, ünite atlama sınavı, seviye kontrolü | M1, M2 |
+| 20 | Alışkanlık ve istek: kısa kazanımlar, çeşitlilik, hikâye | oyunlaştırılmış dil uygulamaları, çevrimiçi video dersleri | XP, seri, Pomodoro, köy ve karakterler, dedektif dizisi, mevsim dersleri | M1 → M5 |
+| 21 | Kültür ve nezaket: du/Sie, küçük sohbet, iş yeri | çevrimiçi video dersleri | Kültür kartları, mola sohbeti, Alltag işaretleri | M2, M3 |
 | 22 | Kişiye özel: kendi durumların, kendi cümlelerin, kendi hataların | (hiçbiri) | Kişisel banka, benim cümlelerim, ilgi alanları, Türkçe konuşana özgü hata bankası | M1 → M3 |
-| 23 | Her yerde çalışabilme | Language Transfer (yalnızca ses) | Araba, spor ve uyku öncesi modları; çevrimdışı | M1, M2 |
-| 24 | İlerlemeyi görmek: ne yapabiliyorum, bir ay önceki sesim | Busuu | Yapabiliyorum listesi, sesli günlük, haftalık "bu hafta neyi söyleyebilir oldun" | M1 → M2 |
+| 23 | Her yerde çalışabilme | yalnız sesle kurduran dersler (yalnızca ses) | Araba, spor ve uyku öncesi modları; çevrimdışı | M1, M2 |
+| 24 | İlerlemeyi görmek: ne yapabiliyorum, bir ay önceki sesim | kurs uygulamaları | Yapabiliyorum listesi, sesli günlük, haftalık "bu hafta neyi söyleyebilir oldun" | M1 → M2 |
 | 25 | Gerçek insanlarla konuşmak | (hiçbir uygulama yerine geçemez) | Uygulama hazırlar, dışarı görevlendirir ve sonrasında düzeltir (14). Yerine geçtiğini iddia etmez. | — |
 
 ### Bu testle bulunan dört eksik (taşlarına eklendi)
-1. **Sesli kurma dersi (M2; araba modunun ana içeriği).** Language Transfer usulü: öğretmen sesi Türkçe sorar ("Şunu nasıl dersin?"), bekler, öğrenci yüksek sesle kurar, doğrusu söylenir ve neden öyle olduğu tek cümleyle açıklanır. Her ders bilinen parçalardan yeni cümle türetir; ezber istemez. Ekran gerektirmez. İçerik: her kalıp için 8–12 dakikalık ders.
+1. **Sesli kurma dersi (M2; araba modunun ana içeriği).** Yalnız sesle kurduran derslerin usulü: öğretmen sesi Türkçe sorar ("Şunu nasıl dersin?"), bekler, öğrenci yüksek sesle kurar, doğrusu söylenir ve neden öyle olduğu tek cümleyle açıklanır. Her ders bilinen parçalardan yeni cümle türetir; ezber istemez. Ekran gerektirmez. İçerik: her kalıp için 8–12 dakikalık ders.
 2. **Kelime ailesi dersleri (M2).** Ön ekler (ab-, an-, auf-, aus-, ein-, mit-, ver-, zu-), birleşik kelimeler ve türetme (-ung, -heit, -lich, -bar): bir kökten kelime ailesi. Bilinmeyen kelimeyi parçalarından tahmin etme alıştırması.
 3. **Kaydet ve yan yana dinle (M2; telaffuz atölyesi).** Öğrencinin kaydı ve anadili konuşanın sesi art arda çalınır; vurgu yeri görsel olarak işaretlenir. Kayıt cihazdan çıkmaz.
 4. **Yeniden anlatma görevi (M2).** Dinlenen ya da okunan kısa parçayı kendi sözleriyle 3–5 cümleyle anlatma; değerlendirme zorunlu içerik noktalarıyla.
