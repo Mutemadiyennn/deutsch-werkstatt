@@ -262,6 +262,12 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-ayrinti-veya { font: 700 var(--y-kucuk)/1 var(--font-body); color: var(--muted); }
 .kit-ayrinti-satir { margin: 0; font: 800 17px/1.35 var(--font-display); color: var(--ink); }
 .kit-ayrinti-satir > span { font: 700 var(--y-kucuk)/1.3 var(--font-body); color: var(--muted); }
+/* kısa ekranda (375×667) ayrıntılı çekmece de kaydırmasız: aralıklar ve baş satırı sıkılaşır, ana eylem görünür kalır */
+@media (max-height: 700px) {
+  .kit-cekmece { gap: 10px; padding-top: 16px; }
+  .kit-cekmece-bas { min-height: 52px; }
+  .kit-cekmece-dogrusu.kit-ayrinti { padding: 10px 12px; }
+}
 
 /* Mikrofon (108 px, halkalı) */
 .kit-mik-alan { display: flex; flex-direction: column; align-items: center; gap: 12px; }
