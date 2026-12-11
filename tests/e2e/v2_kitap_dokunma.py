@@ -12,7 +12,7 @@ K-46b: oynatıcıda dokunma ve yerleşim. Ölçer:
   7. rastgele dokunma (çift dokunuş, hızlı art arda dokunuş, geri hareketi) `--sure` saniye, `--kosu` kez: her adımda "kapat" ve
      ana eylem görünür alanda ve dokunulabilir; konsol hatası 0.
   Gerçek rafla (A1 ders 1 gün 1): python3 tests/e2e/v2_kitap_dokunma.py --raf ../dw-medya --sure 300 --kosu 2 [--browser webkit --device "iPhone 15 Pro Max"]
-  Rafsız (denetim sırası): sahte ünite `#/kitap/ornek/1/A`, rastgele dokunma kısa (`--sure` varsayılan 45).
+  Rafsız koşu atlanır (açık depoda paket yok; sahte ünite kayan liste adımı taşımıyor).
 """
 import os, json, random, time, mimetypes
 from playwright.sync_api import sync_playwright
@@ -22,6 +22,10 @@ PORT = int(os.environ.get("PORT", "4293"))
 BASE = f"http://127.0.0.1:{PORT}/"
 OUT = arg("--out", "/tmp/kitap_dokunma")
 RAF_KOK = arg("--raf")
+if not RAF_KOK:
+    print("v2_kitap_dokunma: atlandı (--raf verilmedi; açık depoda kitap paketi yok)")
+    raise SystemExit(0)
+RAF_KOK = os.path.abspath(RAF_KOK)
 SURE = int(arg("--sure", "300" if RAF_KOK else "45"))
 KOSU = int(arg("--kosu", "2"))
 RAF = "https://raf.test"

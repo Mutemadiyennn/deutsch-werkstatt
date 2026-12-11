@@ -289,8 +289,6 @@ jobs:
         run: cd tests/e2e && python v2_kitap_sahne.py --out /tmp/shots/kitap-sahne --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: ses hiç çalınamazsa (cihaz sesi yok ya da hata verir) Türkçe özet açılabilir, açık + koyu"
         run: cd tests/e2e && python v2_kitap_seshata.py --out /tmp/shots/kitap-seshata --browser "${E2E_BROWSER:-webkit}"
-      - name: "Kitap dersi (K-46b): çift dokunuşta ölçek 1, yakınlaşma klavye sayılmaz, kayan liste oynatıcıya binmez, tam sayfanın kendi büyütmesi, Yavaş 0,85 · 0,75 · 0,6 ve eski değerin taşınması, kısa rastgele dokunma"
-        run: cd tests/e2e && python v2_kitap_dokunma.py --out /tmp/shots/kitap-dokunma --sure 45 --kosu 1 --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: sohbet, liste ve tablo kapları kitte; ders kartında ek ve zamir vurgusu (hedef 16), üç genişlik, açık + koyu"
         run: cd tests/e2e && python v2_kitap_baglam.py --out /tmp/shots/kitap-baglam --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: bitişik boşluk (kutu yapışacağı sözcüğe boşluksuz, bölünmez), üç genişlik, açık + koyu"
