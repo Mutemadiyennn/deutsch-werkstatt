@@ -40,7 +40,8 @@ class KoyRaf(Raf):
         super().__init__(); self.koy = koy
     def __call__(self, route):
         yol = route.request.url[len(RAF) + 1:].split("?")[0]
-        if yol == "kitap/koy.json" and self.koy is not None and not self.kapali:
+        if yol == "kitap/koy.json" and not self.kapali:
+            if self.koy is None: return route.fulfill(status=404, headers={**CORS, "X-Raf": "1"}, body="")   # 5. akış: rafta Köy dosyası yok
             return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/json"}, body=json.dumps(self.koy))
         return super().__call__(route)
 

@@ -34,7 +34,8 @@ export function KoyMekanKarti({ id, ad, alt, hal, renk, href, onKilitli }: { id:
 
 /** Geniş satır (Bahçe kısayolu, Marktplatz): simge dairesi, başlık, alt satır, sağda rozet ya da ok */
 export function KoySatir({ simge, baslik, alt, href, rozet, tur = "notr", test }: { simge: SimgeAd; baslik: ComponentChildren; alt: string; href: string; rozet?: number; tur?: "notr" | "bahce" | "pazar"; test?: string }) {
-  return <a class={`kit kit-koy-satir ${tur}`} href={href} data-test={test}>
+  // Bahçe kısayolu eski Köy'deki dükkânla aynı kancayı taşır (`data-mekan="bahce"`): ısınma testi ve bağlantılar ikisinde de aynı yerden bulur
+  return <a class={`kit kit-koy-satir ${tur}`} href={href} data-test={test} data-mekan={tur === "bahce" ? "bahce" : undefined}>
     <span class="kit-koy-satir-simge" aria-hidden="true"><Simge ad={simge} boy={22} /></span>
     <span class="kit-koy-satir-yazi"><b>{baslik}</b><span>{alt}</span></span>
     {rozet ? <span class="kit-koy-rozet" data-test="koy-rozet">{rozet}</span> : <Simge ad="ileri" boy={18} class="kit-koy-ok" />}
