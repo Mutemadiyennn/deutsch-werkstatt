@@ -12,6 +12,13 @@ Kullanım:
   kapi_adimlar.py --bol <N> [--sureler <ozet.json>]  stdin'deki "<sıra>\\t<ad>\\t<komut-b64>" satırlarını N şeride böler (K-21 md. 3);
                                                    çıktı "<sıra>\\t<şerit>" (şerit 1..N). Süre tablosu yoksa kapi_sureler.tsv, o da
                                                    yoksa her adım 60 sn sayılır. En uzun adım önce en boş şeride; şerit içinde sıra korunur.
+  kapi_adimlar.py [ci-v2.yml] --dilim <i>/<N>      (K-45a) denetimin i. dilimi, N = 2–6: biçim varsayılan listeyle aynı; webkit adımları N
+                                                   dilime paylaştırılır, check satırları (ucuz adımlar) yalnız 1. dilimde, cihaz satırları hepsinde.
+                                                   Paylaştırma belirleyicidir: süre tablosu KAPI_SURELER (ozet.json ya da tsv), yoksa
+                                                   kapi_sureler.tsv; süresi bilinmeyen adım tablodaki ortanca süreyle sayılır; en uzun adım
+                                                   önce en boş dilime (eşitlikte ci sırası, eşit yükte küçük dilim). Tablodaki check süreleri
+                                                   1. dilimin başlangıç yüküdür. stderr: dilim yükleri ve paylaştırma imzası (bütün dilimlerin
+                                                   ataması; aynı ağaç + aynı tablo → aynı imza). Geçersiz <i>/<N>: çıkış 2.
 
 Çıktı (stdout, her satır sekmeyle ayrılmış):  <iş>\\t<ad>\\t<komut>
   iş: "check"  — check işinin `run:` adımları (npm ci hariç; kapi.sh onu kendisi koşar)
@@ -23,7 +30,9 @@ Sıra dışı uyarısı (tests/e2e altında ci-v2.yml'de koşmayan ve tests/e2e/
 çıkış kodunu değiştirmez.
 """
 import base64
+import hashlib
 import json
+import os
 import pathlib
 import re
 import sys
@@ -163,8 +172,45 @@ def bol(n, satirlar, sureler):
     return atama, yuk
 
 
+def dilim_coz(deger):
+    """ "i/N" → (i, N); geçersizse None. N 2–6, 1 ≤ i ≤ N."""
+    m = re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)", deger or "")
+    if not m:
+        return None
+    i, n = int(m.group(1)), int(m.group(2))
+    return (i, n) if 2 <= n <= 6 and 1 <= i <= n else None
+
+
+def dilimle(webkit, check, n, sureler):
+    """Webkit adımlarını n dilime böler (K-45a). Dönüş: (dilim no listesi [1..n], adım başına; dilim yükleri sn).
+    Bilinmeyen adım = tablodaki ortanca (tablo boşsa VARSAYILAN_SURE). 1. dilim, tablodaki check sürelerini önceden taşır."""
+    bilinen = sorted(sureler.values())
+    if bilinen:
+        orta = len(bilinen) // 2
+        ortanca = bilinen[orta] if len(bilinen) % 2 else (bilinen[orta - 1] + bilinen[orta]) / 2
+    else:
+        ortanca = VARSAYILAN_SURE
+    sure = [sureler.get(ad, ortanca) for ad, _ in webkit]
+    yuk = [0.0] * n
+    yuk[0] = sum(sureler.get(ad, 0.0) for ad, _ in check)
+    atama = [0] * len(webkit)
+    for k in sorted(range(len(webkit)), key=lambda k: (-sure[k], k)):
+        d = min(range(n), key=lambda i: (yuk[i], i))
+        yuk[d] += sure[k]
+        atama[k] = d + 1
+    return atama, yuk
+
+
 def main():
     argv = sys.argv[1:]
+    dilim = None
+    if "--dilim" in argv:
+        i = argv.index("--dilim")
+        dilim = dilim_coz(argv[i + 1] if i + 1 < len(argv) else "")
+        if dilim is None or "--duman" in argv or "--bol" in argv or "--sira-disi" in argv:
+            print("--dilim <i>/<N> ister (N 2–6, 1 ≤ i ≤ N); --duman, --bol ve --sira-disi ile birlikte kullanılmaz", file=sys.stderr)
+            sys.exit(2)
+        del argv[i:i + 2]
     if "--bol" in argv:
         i = argv.index("--bol")
         n = max(1, int(argv[i + 1]))
@@ -195,7 +241,22 @@ def main():
         sys.exit(1 if uyari else 0)
     for u in uyari:
         print(u, file=sys.stderr)
-    if duman is not None:
+    if dilim is not None:
+        i, n = dilim
+        sureler = sureler_oku(pathlib.Path(__file__).with_name("kapi_sureler.tsv"))
+        ozel = os.environ.get("KAPI_SURELER")
+        if ozel and pathlib.Path(ozel).exists():
+            sureler = sureler_oku(ozel)
+        atama, yuk = dilimle(webkit, check, n, sureler)
+        imza = hashlib.sha256("\n".join(f"{d}\t{ad}" for d, (ad, _) in zip(atama, webkit)).encode()).hexdigest()[:12]
+        print("dilim yükü (tahmini sn): " + ", ".join(str(round(y)) for y in yuk) + f" · paylaştırma imzası {imza}", file=sys.stderr)
+        if i == 1:
+            for ad, komut in check:
+                print(satir("check", ad, komut))
+        for d, (ad, komut) in zip(atama, webkit):
+            if d == i:
+                print(satir("webkit", ad, komut))
+    elif duman is not None:
         for ad, komut in duman_sec(webkit, duman):
             print(satir("webkit", ad, komut))
     else:
