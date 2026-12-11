@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { Adim } from "./kitapTur.ts";
-import { boslukHavuzu, dikteIpucu, etkinBasamak, konusanAyir } from "./kitapOyna.ts";
+import { boslukHavuzu, degerlendir, dikteIpucu, etkinBasamak, konusanAyir, tahminAdimi, TAHMIN_NOT } from "./kitapOyna.ts";
 import { tabloHucre, tabloSatirlari } from "./kitapGorunum.ts";
 import { enYakinHedef, HEDEF_SECENEK } from "../services/ayarlar.ts";
 
@@ -68,5 +68,25 @@ describe("K-74 md. 8: günlük hedef taşıma", () => {
     expect(HEDEF_SECENEK.map((x) => enYakinHedef(x))).toEqual([...HEDEF_SECENEK]);
     expect(enYakinHedef(45)).toBe(60);
     expect(enYakinHedef(Number.NaN)).toBe(60);
+  });
+});
+
+describe("K-74 md. 10: kitabın tahmin adımı puanlanmaz", () => {
+  const sec = (yonerge_tr: string, yonerge_de?: string) => ({ id: "t", kaynak: "ub", evre: "giris", kulvar: "girdi", sure_sn: 45, yonerge_tr,
+    ...(yonerge_de ? { yonerge_de } : {}),
+    govde: { tur: "sec", ogeler: [{ no: "1", soru_de: "B (der Chefarzt)", secenekler: ["du", "Sie"], dogru: [1] }] } }) as unknown as Adim;
+  it("\"Was meinen Sie?\" + \"Tahmin et\": yanlış tahmin \"olmadı\" sayılmaz, doğrusu şimdi söylenmez", () => {
+    const a = sec("[biçim: resimli] İş: ilk gün. Tahmin et: dört resimde du mu, Sie mi?", "Du oder Sie? Was meinen Sie?");
+    for (const secilen of [[0], [1]]) {
+      const h = degerlendir(a, 0, { tur: "sec", secilen });
+      expect(h).toEqual({ dogru: null, tahmin: true, not: TAHMIN_NOT });
+    }
+    expect(tahminAdimi(sec("Dinlemeden tahmin et: her soruda bir cevap seç."))).toBe(true);
+  });
+  it("bilmece (\"Raten Sie\") ve tahmin demeyen adım puanlanmaya devam eder", () => {
+    const bilmece = sec("[oyun: tahmin] Bilmece: metni oku. Burası neresi? Tahmin et.", "Welcher Ort ist das? Lesen Sie. Raten Sie.");
+    expect(tahminAdimi(bilmece)).toBe(false);
+    expect(degerlendir(bilmece, 0, { tur: "sec", secilen: [0] }).dogru).toBe(false);
+    expect(tahminAdimi(sec("Doğru olanı seç.", "Was meinen Sie?"))).toBe(false);
   });
 });

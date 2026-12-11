@@ -7,7 +7,7 @@ import type { Adim, Govde, KitapBolumT, Paket } from "./kitapTur.ts";
 import { esEsit, umlautEksik, yazimNotu } from "./esdeger.ts";
 import { norm, scoreHeard } from "./grading.ts";
 import { eksikZorunlu } from "./medya.ts";
-import { ucAdayMi } from "./kitapYonerge.ts";
+import { ucAdayMi, yonergeMetni } from "./kitapYonerge.ts";
 
 export type Tur = Govde["tur"];
 export const TURLER: readonly Tur[] = ["bilgi", "bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte", "tekrarla", "yaz", "konus", "partner"];
@@ -65,6 +65,8 @@ export type Hukum = {
   ilkOran?: number;
   /** tekrar kuyruğuna (Hatalarım) girecek maddeler: yalnız ilk denemede yanlış yapılanlar (`ek` ekran anahtarına eklenir) */
   tekrar?: { ek: string; cevap: string }[];
+  /** K-74 md. 10: kitabın "Was meinen Sie?" tahmin adımı: puansız, doğrusu sonraki (dinleme/okuma) adımında */
+  tahmin?: true;
 };
 
 /** K-46a: sonuç çekmecesinin "neyin yanlış olduğu" bilgisi (öğrencinin cevabı üstü çizili, yanında doğrusu) */
@@ -192,8 +194,27 @@ export function esleHukmu(g: Extract<Govde, { tur: "esle" }>, s: readonly (reado
   };
 }
 
+/**
+ * K-74 md. 10: kitabın tahmin adımı ("Was meinen Sie? / Was denken Sie?" ya da "dinlemeden") paketi değiştirmeden tanınır:
+ * kapalı türde (seç, sırala, eşle, metinde işaretle) görünen yönerge "tahmin et" der ve Almanca yönerge kitabın tahmin
+ * sorusunu taşır ya da Türkçe yönerge "dinlemeden" der. Bilmece ("Raten Sie") tahmin değildir: doğru cevabı vardır, puanlanır.
+ */
+const TAHMIN_TUR: ReadonlySet<string> = new Set(["sec", "sirala", "esle", "metinde_isaretle"]);
+export function tahminAdimi(a: Pick<Adim, "yonerge_tr" | "govde"> & { yonerge_de?: string; gorunum?: string; oyun?: string }): boolean {
+  if (!TAHMIN_TUR.has(a.govde.tur)) return false;
+  const tr = yonergeMetni(a).toLocaleLowerCase("tr");
+  if (!/tahmin et\b/u.test(tr)) return false;
+  return /\bwas (meinen|denken) sie\b/iu.test(a.yonerge_de ?? "") || /dinlemeden/u.test(tr);
+}
+export const TAHMIN_NOT = "Doğrusunu sonraki adımda birlikte bulacağız.";
+
 /** `kullanilan` (yalnız boşluk kümesi): kümenin öteki öğelerinde doğru verilmiş cevaplar */
 export function degerlendir(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = []): Hukum {
+  // tahmin puanlanmaz ve doğrusu şimdi söylenmez (sonraki adım karşılaştırır)
+  if (tahminAdimi(a)) { hukmEt(a, oge, c, kullanilan); return { dogru: null, tahmin: true, not: TAHMIN_NOT }; }
+  return hukmEt(a, oge, c, kullanilan);
+}
+function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = []): Hukum {
   const g = a.govde;
   if (g.tur !== c.tur) throw new Error(`tür uyuşmuyor: ${g.tur} ≠ ${c.tur}`);
   switch (g.tur) {

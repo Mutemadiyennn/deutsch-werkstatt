@@ -46,3 +46,9 @@ describe("K-74 md. 5: soru başlığı seçeneklerin üstünde", () => {
     expect(soruYeri(false, false)).toBeNull();
   });
 });
+
+describe("K-74 md. 10: tahmin sonucu", () => {
+  it("tahmin çekmecesi bilgi tonunda, \"olmadı\" demez", () => {
+    expect(sonucBasligi({ dogru: null, tahmin: true })).toEqual({ tur: "bilgi", baslik: "Tahminini yaptın." });
+  });
+});
