@@ -132,7 +132,8 @@ export function Yonerge({ harf, baslik: baslik0, de, uyarlama, devam: devam0 = n
         <div class="kit-baslik">{yazi}</div>
         {uyarlama && <button type="button" class="kit-bilgi" aria-label="Kitaptan farkı" aria-expanded={acik === "not"} data-test="uyarlama-ac" onClick={() => degis("not")}><Simge ad="soru" boy={20} /></button>}
       </div>
-      {almanca && kip === "iki_dil" && <button type="button" class="yd-tr" aria-expanded={acik === "de"} data-test="yonerge-tr-satir" onClick={turkceAc}>{trTam}</button>}
+      {/* iki dil: Türkçe satır yalnız metindir (44 pt altı dokunma hedefi olmasın); başlığa dokununca ikisi de tam açılır */}
+      {almanca && kip === "iki_dil" && <p class="yd-tr" data-acik={acik === "de" ? "1" : undefined} data-test="yonerge-tr-satir">{trTam}</p>}
       {!almanca && devam && <p class="kit-yonerge-devam" data-test="yonerge-devam">{devam}</p>}
       {!almanca && acik === "de" && de && <p class="kit-yonerge-ek" lang="de" data-test="yonerge-de">{de}</p>}
       {almanca && kip === "almanca_once" && acik === "de" && <p class="kit-yonerge-ek" data-test="yonerge-tr">{trTam}</p>}
