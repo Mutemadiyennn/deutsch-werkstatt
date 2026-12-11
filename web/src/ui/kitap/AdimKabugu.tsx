@@ -17,7 +17,7 @@ import { CEVRIMDISI_NOT, cevrimici, type Neden } from "./yz.ts";
 import { AdimMenusu } from "./kit/HataBildir.tsx";
 import { UstSira } from "./kit/parcalar.tsx";
 import { AdimYonergesi } from "./AdimYonergesi.tsx";
-import { SesKahramani, SonucCekmecesi, type SonucTur } from "./kit/sahne.tsx";
+import { SesKahramani, SonucAyrinti, SonucCekmecesi, type SonucTur } from "./kit/sahne.tsx";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { IkincilDugme } from "./kit/parcalar.tsx";
 import { hataBildir, hataIsaretliMi } from "../../services/kitapYol.ts";
@@ -237,7 +237,8 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
  * Ölçü kancaları korunur: `geri-bildirim`, `puan-ucus`, `ustuste`, `cumle-dinle`, `not`, `neden`, `neden-metin`, `neden-cevrimdisi`, `devam`.
  */
 export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
-  h.dogru === true ? { tur: "dogru", baslik: "Tam isabet!" }
+  h.dogru === true && h.duzeltildi ? { tur: "dogru", baslik: "İkinci denemede tamamladın." }
+    : h.dogru === true ? { tur: "dogru", baslik: "Tam isabet!" }
     : h.dogru === false ? { tur: "yanlis", baslik: "Bu sefer olmadı." }
     : { tur: "bilgi", baslik: h.oran === undefined ? "Şimdi örneğe bak." : "Şimdi denetleyemedim." };
 
@@ -262,7 +263,7 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
     : h.dogru === false && onNeden && neden === null && !cevrimici() ? CEVRIMDISI_NOT : null;
   return (
     <SonucCekmecesi tur={tur} baslik={baslikVer ?? baslik} onDevam={onDevam} devamMetin={devamMetni}
-      dogrusu={h.dogru !== true && h.dogrusu ? h.dogrusu : undefined}
+      dogrusu={h.dogru !== true && h.dogrusu && !h.ayrinti ? h.dogrusu : undefined}
       puan={h.dogru === true ? puan : undefined} seri={h.dogru === true && ustUste >= 3 ? ustUste : undefined}
       testler={{ puan: "puan-ucus", seri: "ustuste" }} onNeden={nedenSor}
       yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") ? <>
@@ -274,6 +275,8 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
       kutuEk={h.dogru === true && h.cumle && sesli
         ? <button type="button" class="kit-cekmece-dinle" aria-label="Cümleyi dinle" data-test="cumle-dinle" onClick={sesli}><Simge ad="hoparlor" boy={22} /></button> : undefined}>
       {/* tamamlanan cümle: gövdesi cevabı gösteren adımda kabuk bunu gizler (kitap.css), dikte gibi girdisi kapanan adımda doğru anının kartıdır */}
+      {/* K-46a: yanlışta yalnız yanlış olan (bütün anahtar değil) */}
+      {h.ayrinti && (h.dogru === false || h.duzeltildi) && <SonucAyrinti a={h.ayrinti} duzeltildi={!!h.duzeltildi} />}
       {h.dogru === true && h.cumle && <div class="kit-cekmece-cumle" data-test="sonuc-cumle"><AlmancaMetin metin={h.cumle} baglam="liste" /></div>}
       {h.not && <p class="kit-cekmece-not" data-test="not">{h.not}</p>}
       {neden === "bekliyor" && <p class="kit-cekmece-not soluk" aria-busy="true">Açıklama hazırlanıyor…</p>}

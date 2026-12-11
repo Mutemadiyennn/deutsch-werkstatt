@@ -340,4 +340,6 @@ textarea.kt-girdi.cok { min-height: 132px; }
   [data-test=gorev-karti] .kt-kart { gap: 2px; }
   [data-test=gorev-karti] .kt-kart p { line-height: 1.35; }
   .kt-sohbet .kt-son .ds-balon { padding: 8px 12px; }
+  /* K-46a: sonuç çekmecesi açıkken kırpım ve sahne alt sınırsız küçülür; "Anladım" ekrandan düşmez (375×667, resimli adım) */
+  .kt[data-sonuc="1"] .kt-sahne, .kt[data-gorunum="resimli"][data-sonuc="1"] .kt-sahne { min-height: 0; }
 }
