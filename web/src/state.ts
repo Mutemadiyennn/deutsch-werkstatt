@@ -17,7 +17,7 @@ export type Route =
   | { name: "scenario"; id: string }
   | { name: "section"; id: string; section: string }
   | { name: "ben" }
-  | { name: "profile"; bolum?: "raf" }
+  | { name: "profile"; bolum?: "raf" | "diger" }
   | { name: "benDuzen" }
   | { name: "benHakkimda" }
   | { name: "benKurs" }
@@ -48,6 +48,7 @@ export type Route =
   | { name: "okuma"; day: number }
   | { name: "sozluk"; q?: string; id?: string; /** Ben → "Kelime haritam" girişi: geri tek basışla Köy (PM, #339) */ harita?: boolean }
   | { name: "ses" }
+  | { name: "canliDeneme" }
   | { name: "kalip"; id?: string };
 
 export function parseHash(h: string): Route {
@@ -56,7 +57,7 @@ export function parseHash(h: string): Route {
     // Hedef 3 sekmeleri (PM-084 md. 3): Bugün · Yol · Köy · Ben. Eski adresler (learn, progress, profile) yeni yerlerini açar;
     // adres çubuğunu `yeniAdres` düzeltir.
     case "koy": return mekanMi(p[1]) ? { name: "mekan", id: p[1] } : { name: "koy" };
-    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : p[1] === "kurs" ? { name: "benKurs" } : { name: "ben" };
+    case "ben": return p[1] === "ayarlar" ? (p[2] === "raf" ? { name: "profile", bolum: "raf" } : p[2] === "diger" ? { name: "profile", bolum: "diger" } : { name: "profile" }) : p[1] === "duzen" ? { name: "benDuzen" } : p[1] === "hakkimda" ? { name: "benHakkimda" } : p[1] === "kurs" ? { name: "benKurs" } : { name: "ben" };
     case "learn": return p[1] ? { name: "domain", id: p[1] } : { name: "koy" };
     case "scenario": return p[2] ? { name: "section", id: p[1]!, section: p[2] } : { name: "scenario", id: p[1] || "" };
     case "progress": return { name: "ben" };
@@ -71,6 +72,7 @@ export function parseHash(h: string): Route {
     case "prova": return { name: "prova", day: Number(p[1]) || 1 };
     case "okuma": return { name: "okuma", day: Number(p[1]) || 1 };
     case "ses": return { name: "ses" };
+    case "canli-deneme": return { name: "canliDeneme" };
     case "sozluk": return { name: "sozluk", q: p[1] || undefined, id: p[2] || undefined };
     case "harita": return { name: "sozluk", harita: true };
     case "rehber": return { name: "rehber", day: Number(p[1]) || 1 };
@@ -95,9 +97,12 @@ export function parseHash(h: string): Route {
 /** Eski sekme adresleri yeni yerlerine yönlenir (PM-084 md. 3.2); yönlenecek bir şey yoksa null. Kayıtlı bağlantı ve
  *  geri düğmesi kırılmaz: ekran aynı kalır, yalnız adres yenisiyle değişir. */
 const ESKI_ADRES = new Map([["learn", "#/koy"], ["progress", "#/ben"], ["profile", "#/ben/ayarlar"]]);
-export function yeniAdres(h: string): string | null {
+/** `kitapYolu` (K-14c): kitap yolunda `#/ben/ayarlar` hedef 14 Ayarlar'dır; eski "Profil ve ayarlar" adresi (`#/profile`) eski
+ *  ekranın yalın hâline ("Hesap ve diğer ayarlar": raf, hesap, sürüm) iner, kayıtlı bağlantı aradığını orada bulur. */
+export function yeniAdres(h: string, kitapYolu = false): string | null {
   const p = h.replace(/^#\/?/, "").split("/");
-  return p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  const y = p.length === 1 || (p.length === 2 && p[1] === "") ? ESKI_ADRES.get(p[0]!) ?? null : null;
+  return kitapYolu && p[0] === "profile" && y ? "#/ben/ayarlar/diger" : y;
 }
 export const go = (path: string) => { location.hash = "#/" + path.replace(/^#?\/?/, ""); };
 
@@ -106,7 +111,7 @@ export function sekme(r: Route["name"]): string {
   switch (r) {
     case "yol": case "rehber": return "yol";
     case "koy": case "mekan": case "domain": case "scenario": case "sozluk": case "kalip": case "m1day": return "koy";
-    case "ben": case "benDuzen": case "benKurs": case "benHakkimda": case "profile": case "ses": return "ben";
+    case "ben": case "benDuzen": case "benKurs": case "benHakkimda": case "profile": case "ses": case "canliDeneme": return "ben";
     default: return "today";
   }
 }

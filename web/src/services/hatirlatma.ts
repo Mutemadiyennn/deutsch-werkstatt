@@ -25,7 +25,8 @@ export const HATIRLATMA_METIN: readonly (readonly [string, string])[] = [
   ["Yarın kolaylaşsın", "Bugün kısa bir tekrar, yarın daha az unutmak demek."],
 ];
 
-export type Bildirim = { id: number; title: string; body: string; schedule: { at: Date; allowWhileIdle: boolean } };
+/** actionTypeId: bildirimdeki düğmeler (K-16 A; `services/kabukKopru.ts` kaydeder: "Devam et", "1 saat sonra") */
+export type Bildirim = { id: number; title: string; body: string; schedule: { at: Date; allowWhileIdle: boolean }; actionTypeId?: string };
 
 /** saf: kurulacak bildirimler. Kapalıysa boş; bugünkü saat geçtiyse ya da bugün yeterince çalıştıysan bugünkü yok; 7 günlük pencere. */
 export function hatirlatmaPlani(simdi: Date, ayar: HatirlatmaAyar, bugunYeter: boolean): Bildirim[] {
@@ -37,7 +38,7 @@ export function hatirlatmaPlani(simdi: Date, ayar: HatirlatmaAyar, bugunYeter: b
     const at = new Date(simdi); at.setDate(simdi.getDate() + d); at.setHours(hh, mm, 0, 0);
     if (at <= simdi || (d === 0 && bugunYeter)) continue;
     const [title, body] = HATIRLATMA_METIN[(at.getDate() + d) % HATIRLATMA_METIN.length]!;
-    out.push({ id: GUN_ID + d, title, body, schedule: { at, allowWhileIdle: true } });
+    out.push({ id: GUN_ID + d, title, body, schedule: { at, allowWhileIdle: true }, actionTypeId: "dw-gun" });
   }
   return out;
 }
