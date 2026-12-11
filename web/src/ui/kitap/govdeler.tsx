@@ -306,6 +306,8 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
 }
 
 /* 4. esle: kitabın sol sütunu sırayla; o anki Almanca kelime büyük, karşılıkları altta (dokun-seç) */
+/** K-74 md. 6: sol taraf uzun metin mi (cümle, konuşma satırı): o zaman tam genişlik liste */
+export const esleUzunMu = (sol: readonly string[]) => sol.some((s) => s.length > 24);
 export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }) {
   // K-46a md. 4: "a)", "1." gibi etiketli karşılıklar kitaptaki sırada kalır
   const sag = useMemo(() => (etiketliMi(g.sag) ? g.sag.map((_, i) => i) : karistir(g.sag.map((_, i) => i), `${tohum}:sag`)), [g, tohum]);
@@ -330,12 +332,14 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
     } else { haptic("error"); setHata([...hata, [simdiki, r]]); setSalla(r); }
   };
   const cift = (l: number) => bitti.find(([a]) => a === l)?.[1];
+  // K-74 md. 6: uzun metinli sol taraf tam genişlik listedir; o anki madde listede işaretli (büyük kopyası yinelenmez)
+  const uzun = esleUzunMu(g.sol);
   return <>
     <Sahne test="esle">
-      {simdiki !== null
+      {uzun ? null : simdiki !== null
         ? <div class="kt-satir kt-esle-simdiki"><div class="grow" aria-live="polite"><AlmancaMetin metin={g.sol[simdiki]!} test="esle-simdiki" /></div><Dinle de={g.sol[simdiki]!} /></div>
         : <AlmancaMetin metin={g.sol[g.ciftler[g.ciftler.length - 1]![0]]!} test="esle-simdiki" />}
-      <div class="kt-esle-liste" role="group" aria-label="Kitaptaki sıra">
+      <div class={`kt-esle-liste${uzun ? " uzun" : ""}`} role="group" aria-label="Kitaptaki sıra" data-test="esle-liste">
         {g.sol.map((s, l) => {
           const c = cift(l);
           return <Cip key={l} metin={s} de kanca="kt-cift" tur={solBitti(l) ? "dogru" : simdiki === l ? "secili" : "notr"} ek={c !== undefined ? g.sag[c] : null}
