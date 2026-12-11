@@ -244,7 +244,8 @@ export function degerlendir(a: Adim, oge: number, c: Cevap, kullanilan: readonly
     }
     case "tekrarla": {
       const k = g.satirlar[oge]!; const d = (c as { duyulan: string }).duyulan.trim();
-      if (!d) return { dogru: null, dogrusu: k, cumle: k };
+      // K-74 md. 7: tanımasız "Söyledim": satır ekranda zaten yazılı; sonuçta "Örnek cevap" diye yinelenmez (aynı şey ekranda bir kez)
+      if (!d) return { dogru: null, cumle: k };
       const oran = scoreHeard(k, d).score;
       return { dogru: oran >= TEKRAR_ESIK, dogrusu: k, cumle: k, oran };
     }

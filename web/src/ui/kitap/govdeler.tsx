@@ -269,6 +269,8 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
 }
 
 /* 3. sec */
+/** K-74 md. 5: seçimde sorunun yeri: bağlamda (tablo, sohbet) satırın içinde; değilse seçeneklerle aynı blokta, hep üstlerinde */
+export const soruYeri = (baglam: boolean, soru: boolean): "baglam" | "secenek-ustu" | null => (baglam ? "baglam" : soru ? "secenek-ustu" : null);
 export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Ortak & { g: G<"sec"> }) {
   const o = g.ogeler[oge]!;
   const coklu = o.dogru.length > 1;
@@ -287,8 +289,10 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
   }) : [];
   return <>
     {baglam ? <Sahne kendi><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{ortakSutun ? <p class="kt-de" lang="de" data-test="cumle">{o.soru_de}</p> : soruP ?? <p class="kt-de orta" data-test="madde-sec">{o.no}</p>}</OgeBaglami></Sahne>
-      : soru ? <Sahne>{soruP}</Sahne> : gorunum && gorunum !== "resimli" && <Sahne><p class="kt-de orta" data-test="madde-sec">{o.no}</p></Sahne>}
+      : soruYeri(!!baglam, !!soru) === "secenek-ustu" ? null : gorunum && gorunum !== "resimli" && <Sahne><p class="kt-de orta" data-test="madde-sec">{o.no}</p></Sahne>}
     <Alt>
+      {/* K-74 md. 5: soru seçeneklerle tek blokta (yapışkan seçenek bloğu uzun listede soruyu örtüyordu); başlık hep seçeneklerin üstünde */}
+      {soruYeri(!!baglam, !!soru) === "secenek-ustu" && <div class="kt-soru-bas" data-test="soru-basligi">{soruP}</div>}
       <Secenekler izgara={kisaMi(o.secenekler)} buyuk={!soru}>
         {sira.map((i) => {
           const durum: SecenekDurum = kilit ? (o.dogru.includes(i) ? "dogru" : sec.includes(i) ? "yanlis" : "normal") : sec.includes(i) ? "secili" : "normal";
