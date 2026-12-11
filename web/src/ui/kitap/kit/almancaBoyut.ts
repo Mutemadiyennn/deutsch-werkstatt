@@ -9,7 +9,7 @@
  *  - yetim satır olmasın: dengeli kırılımda tek başına kalan kısa kelime ("am", "du", "ja") ya da tek kelimelik son satır.
  * Hiçbir basamak tutmazsa en küçük basamak döner ve `uyari` kusuru söyler (çağıran kabı genişletir ya da kaydırır).
  */
-export type AlmancaBaglam = "kahraman" | "balon" | "liste" | "okuma";
+export type AlmancaBaglam = "kahraman" | "balon" | "liste" | "okuma" | "not";
 export const BASAMAKLAR = [30, 26, 22, 19] as const;
 export type Basamak = (typeof BASAMAKLAR)[number];
 
@@ -19,6 +19,8 @@ export const BAGLAM: Record<AlmancaBaglam, { ilk: Basamak; enCokSatir: number; s
   balon: { ilk: 26, enCokSatir: 3, satirYuk: 1.25 },
   liste: { ilk: 22, enCokSatir: 2, satirYuk: 1.25 },
   okuma: { ilk: 22, enCokSatir: Infinity, satirYuk: 1.45 },
+  /** K-23: başvuru metni (önceki yazı kartı): yazma alanının Almancasından küçük kalır; satır sınırını kart çizer */
+  not: { ilk: 19, enCokSatir: Infinity, satirYuk: 1.4 },
 };
 
 export type BoyutSonuc = {

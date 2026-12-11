@@ -22,6 +22,10 @@ export interface Env {
   AI_DAILY_LIMIT?: string;
   /** K-6a: sağlayıcının hesap geneli günlük istek sınırı (boşsa policy.json `sayac.gunluk_istek`); %80'inde partner hazır diyaloğa düşer */
   AI_GUNLUK_ISTEK?: string;
+  /** K-25a: canlı sesin günlük dakika sınırı (boşsa policy.json `canli.gunluk_dakika`) */
+  CANLI_GUNLUK_DAKIKA?: string;
+  /** K-25a: isteğe bağlı canlı ses modeli tercihi (virgülle; ilk ad kullanılır); boşsa listeden en yeni live */
+  GEMINI_LIVE_MODELS?: string;
   /** İsteğe bağlı sabit model tercihi (virgülle, öncelik sırası); boşsa listeden en yeni flash seçilir */
   GEMINI_MODELS?: string;
   /**

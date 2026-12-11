@@ -5,6 +5,7 @@
  *   POST /v1/ai/run   — { task, vars } → { task, output, model, ms, pay } (partner görevinde pay %80'i aştıysa ya da 429: output null, yedek: true)
  *   GET  /v1/ai/selftest — kimliksiz canlı öz-sınama (PM-087 A); yalnız geçti/kaldı + ms + model (ai/selftest.ts)
  *   POST /v1/ai/olcum — izinli hesap: equiv_check doğruluk ölçümü, parça başına ≤10 madde (ai/olcum.ts)
+ *   POST /v1/ai/canli — K-25a: rol kartı → kısa ömürlü canlı ses anahtarı (ai/canli.ts); /v1/ai/canli/bitti süre bildirimi
  *   GET  /v1/pixabay  — MEDYA aracı: yalnız RAF_ARAC_JETONU ile (pixabay.ts)
  */
 import { AiRunRequest, type HealthResponse } from "@dw/shared";
@@ -15,6 +16,7 @@ import { runTask } from "./ai/tasks.ts";
 import { partnerMi, payDurumu, yedekGerekir } from "./ai/sayac.ts";
 import { ozSinamaUc, OzSinamaDO } from "./ai/selftest.ts";
 import { olcumUc } from "./ai/olcum.ts";
+import { canliBittiUc, canliUc } from "./ai/canli.ts";
 import { searchPhotos } from "./photos.ts";
 import { aracJetonu, pixabayAra } from "./pixabay.ts";
 import { VERSION, type Env } from "./env.ts";
@@ -33,6 +35,8 @@ export async function handle(req: Request, env: Env): Promise<Response> {
       return await ozSinamaUc(req, env, cors);
     }
     if (url.pathname === "/v1/ai/olcum" && req.method === "POST") return await olcumUc(req, env, cors); // PM-208 Kod-1 doğruluk ölçümü (ai/olcum.ts)
+    if (url.pathname === "/v1/ai/canli" && req.method === "POST") return await canliUc(req, env, cors); // K-25a kısa ömürlü canlı ses anahtarı
+    if (url.pathname === "/v1/ai/canli/bitti" && req.method === "POST") return await canliBittiUc(req, env, cors); // K-25a dakika sayacı
     if (url.pathname === "/v1/usage" && req.method === "GET") {
       const u = await authenticate(req, env);
       const a = await aiUsage(env, u.uid);
