@@ -93,6 +93,103 @@ def izgara_surukle(pg, i):
     pg.mouse.move(ba["x"] + ba["width"] / 2, ba["y"] + ba["height"] / 2); pg.mouse.down()
     pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2, steps=8); pg.mouse.up(); pg.wait_for_timeout(80)
 
+
+# K-46a: geri bildirim neyin yanlış olduğunu söyler (8 denetim). Zar oyununda bilerek bir yanlış (yalnız yanlış çift listelenir),
+# sahte ünite 1'de eşleştirmede düzeltilen yanlış, boşlukta yanlış taş, seçimde yanlış; 375×667'de "Anladım" kaydırmasız.
+def k46a_ac(pg, url, ekran, sec):
+    pg.evaluate("(x) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-ekran', String(x)); }", ekran)
+    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/{url}")
+    pg.wait_for_selector(sec); pg.wait_for_timeout(200)
+CEKMECE = """() => { const c = document.querySelector('[data-test=geri-bildirim]'); const d = document.querySelector('[data-test=devam]');
+  const r = d ? d.getBoundingClientRect() : null;
+  return { tur: c && c.dataset.tur, metin: c ? c.innerText : '', dogrusuKutu: document.querySelectorAll('[data-test=geri-bildirim] .kit-cekmece-dogrusu').length,
+    satir: [...document.querySelectorAll('[data-test=ayrinti-satir]')].map((e) => e.innerText), senin: [...document.querySelectorAll('[data-test=ayrinti-senin]')].map((e) => e.innerText),
+    dogrusu: [...document.querySelectorAll('[data-test=ayrinti-dogrusu]')].map((e) => e.innerText), sayi: (document.querySelector('[data-test=ayrinti-dogru-sayi]') || {}).innerText || '',
+    ayrinti: (document.querySelector('[data-test=ayrinti]') || { dataset: {} }).dataset.tur || null, neden: document.querySelectorAll('[data-test=neden-metin]').length,
+    devamMetin: d ? d.innerText.trim() : '', devamAlt: r ? r.bottom : 1e9, pencere: innerHeight, sayfa: document.documentElement.scrollHeight, baslik: (document.querySelector('.kit-cekmece-baslik') || {}).innerText || '',
+    puan: (document.querySelector('[data-test=puan-ucus]') || {}).innerText || '' }; }"""
+ZAR_SOL = ["Um acht Uhr.", "In der Goethestraße.", "Mit dem Bus.", "Drei Euro.", "Am Montag."]
+ZAR_SAG = ["Wann beginnt der Kurs?", "Wo wohnst du?", "Wie fährst du zur Arbeit?", "Was kostet das Ticket?", "Wann hast du frei?"]
+def k46a_zar(pg):
+    """zarda ilk görev bilerek yanlış; dönen: (yanlış görevin metni, verilen yanlış cevap, doğrusu)"""
+    k46a_ac(pg, "4/A", 11, "[data-test=oyun-zar]")
+    yanlis = None; tur = 0
+    while pg.locator("[data-test=devam]").count() == 0 and tur < 8:
+        pg.wait_for_selector("[data-test=oyun-zar-dugme], [data-test=devam]", timeout=6000)
+        if pg.locator("[data-test=devam]").count(): break
+        pg.tap("[data-test=oyun-zar-dugme]"); pg.wait_for_selector("[data-test=oyun-gorev]", timeout=3000)
+        gorev = pg.inner_text("[data-test=oyun-gorev]"); dogru = ZAR_SAG[ZAR_SOL.index(gorev)]
+        if yanlis is None:
+            secenek = [t.strip() for t in pg.locator("[data-test=oyun-secenekler] [data-secenek]").all_inner_texts()]
+            baska = next(x for x in secenek if x != dogru)
+            pg.locator("[data-test=oyun-secenekler] [data-secenek]", has_text=baska).first.tap(); yanlis = (gorev, baska, dogru)
+        else: pg.locator("[data-test=oyun-secenekler] [data-secenek]", has_text=dogru).first.tap()
+        pg.wait_for_timeout(150); tur += 1
+        pg.wait_for_selector("[data-test=oyun-zar-dugme], [data-test=devam]", timeout=8000)
+    pg.wait_for_selector("[data-test=devam]", timeout=6000); pg.wait_for_timeout(300)
+    return yanlis
+
+def k46a(tar):
+    for boy in ((430, 932), (375, 667)):
+        ctx = tar.new_context(viewport={"width": boy[0], "height": boy[1]}, device_scale_factor=1, has_touch=True, color_scheme="light", locale="tr-TR", service_workers="block")
+        yoksun_ekle(ctx); pg = new_page(ctx); login_onboard(pg, PORT)
+        pg.wait_for_function("() => location.hash === '#/today' || location.hash === ''"); pg.wait_for_timeout(800)
+        pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        pg.on("pageerror", lambda e: HATA.append(str(e)))
+        ad = f"{boy[0]}x{boy[1]}"
+        yanlis = k46a_zar(pg); o = pg.evaluate(CEKMECE)
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k46a-zar-yanlis-{ad}.png"))
+        if boy[0] == 430:
+            # 1-2) yalnız yanlış çift: öğrencinin eşlemesi üstü çizili → doğrusu; doğru çiftler sayıyla, bütün anahtar dökülmez
+            check(o["tur"] == "yanlis" and o["ayrinti"] == "esle" and len(o["satir"]) == 1 and o["senin"] == [yanlis[1]] and o["dogrusu"] == [yanlis[2]],
+                  f"K-46a zar: yalnız yanlış eşlenen çift listelenir, cevabın ve doğrusu ({o['satir']}, {o['senin']} → {o['dogrusu']})")
+            digerleri = [x for x in ZAR_SAG if x != yanlis[2] and x != yanlis[1]]
+            check(o["dogrusuKutu"] == 1 and "4 çift doğru" in o["sayi"] and not any(x in o["metin"] for x in digerleri),
+                  f"K-46a zar: tek kutu, '4 çift doğru', doğru çiftler çekmecede yinelenmez ({o['dogrusuKutu']}, {o['sayi']!r})")
+            # 5) genel açıklama kendiliğinden yok (yalnız "Neden?" dokunuşunda)
+            check(o["neden"] == 0, f"K-46a: yanlışta açıklama kendiliğinden açılmaz ({o['neden']})")
+            # 3) eşleştirmede düzeltilen yanlış doğru sayılır
+            k46a_ac(pg, "1/A", 6, "[data-test=esle]")
+            ilk = True
+            while pg.locator("[data-test=devam]").count() == 0:
+                c = json.loads(pg.locator("[data-test=e2e-cevap]").get_attribute("data-cevap"))["ciftler"]
+                simdi = pg.evaluate("() => document.querySelector('[data-test=esle-simdiki]').innerText.trim()")
+                sol = ["der Tee", "die Rechnung", "der Kuchen", "das Wasser"]; li = sol.index(simdi); r = dict((a, b) for a, b in c)[li]
+                if ilk: pg.locator(f"[data-sag='{(r + 1) % 4}']").first.tap(); pg.wait_for_timeout(120); ilk = False
+                pg.locator(f"[data-sag='{r}']").first.tap(); pg.wait_for_timeout(150)
+            o = pg.evaluate(CEKMECE)
+            if OUT: pg.screenshot(path=os.path.join(OUT, f"k46a-esle-duzeltildi-{ad}.png"))
+            check(o["tur"] == "dogru" and o["baslik"].strip() == "İkinci denemede tamamladın." and o["puan"].strip().startswith("8") and len(o["satir"]) == 1 and "3 çift ilk denemede doğru" in o["sayi"],
+                  f"K-46a: eşleştirmede düzeltilen yanlış doğru sayılır, puan ilk deneme oranıyla, yalnız karıştırılan çift listelenir ({o['tur']}, {o['baslik']!r}, {o['puan']!r}, {o['satir']}, {o['sayi']!r})")
+        # 4) boşlukta yanlış taş: öğrencinin cevabı üstü çizili, yanında doğrusu (havuz basamağı)
+        k46a_ac(pg, "1/A", 1, "[data-test=basamak-yerlestir]")
+        dogru = json.loads(pg.locator("[data-test=e2e-cevap]").get_attribute("data-cevap"))["metin"]
+        taslar = pg.locator("[data-test=basamak-yerlestir] [data-tas]").evaluate_all("(xs) => xs.map((x) => x.dataset.tas)")
+        baska = next(x for x in taslar if x.lower() != dogru.lower())
+        pg.locator(f"[data-tas='{baska}']").first.tap(); pg.tap("[data-test=kontrol]"); pg.wait_for_selector("[data-test=devam]"); pg.wait_for_timeout(250)
+        b = pg.evaluate(CEKMECE)
+        if OUT: pg.screenshot(path=os.path.join(OUT, f"k46a-bosluk-yanlis-{ad}.png"))
+        if boy[0] == 430:
+            check(b["ayrinti"] == "bosluk" and b["senin"] == [baska] and b["dogrusu"] == [dogru] and "Sie trinken?" in b["metin"] and b["dogrusuKutu"] == 1,
+                  f"K-46a boşluk: cevabın üstü çizili, yanında doğrusu, cümlenin devamıyla ({b['senin']} → {b['dogrusu']})")
+            # 7) "Anladım" yanlış çekmeceyi kapatır, sıradaki öğe açılır
+            pg.tap("[data-test=devam]"); pg.wait_for_selector("[data-test=basamak-yerlestir], [data-test=answer], [data-test=basamak-sec]")
+            check(pg.locator("[data-test=geri-bildirim]").count() == 0 and b["devamMetin"] == "Anladım", f"K-46a: 'Anladım' çekmeceyi kapatır, sıradaki öğe açılır ({b['devamMetin']!r})")
+        else:
+            # 6) 375×667: zar ve boşluk yanlış çekmecesinde "Anladım" kaydırmasız görünür
+            check(o["devamAlt"] <= o["pencere"] and o["sayfa"] <= o["pencere"] and b["devamAlt"] <= b["pencere"] and b["sayfa"] <= b["pencere"],
+                  f"K-46a 375×667: 'Anladım' kaydırmasız (zar {o['devamAlt']:.0f}/{o['pencere']}, sayfa {o['sayfa']}; boşluk {b['devamAlt']:.0f}/{b['pencere']}, sayfa {b['sayfa']})")
+        ctx.close()
+    # 8) kitin kataloğunda çoklu seçim ayrıntısı: "İşaretledin ama yanlış" ve "Kaçırdın" ayrı satır
+    ctx = tar.new_context(viewport={"width": 430, "height": 932}, device_scale_factor=1, color_scheme="dark", locale="tr-TR", service_workers="block")
+    pg = new_page(ctx); login_onboard(pg, PORT)
+    pg.wait_for_function("() => location.hash === '#/today' || location.hash === ''"); pg.wait_for_timeout(800)
+    pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/?kitap#/tasarim"); pg.wait_for_selector("[data-ornek=kit-cekmece-ayrinti-sec]")
+    s2 = pg.evaluate("() => { const k = document.querySelector('[data-ornek=kit-cekmece-ayrinti-sec]'); return { y: k.querySelectorAll('[data-test=ayrinti-yanlis]').length, k: k.querySelectorAll('[data-test=ayrinti-kacan]').length, de: k.querySelectorAll('[data-test=ayrinti-kacan] [lang=de]').length }; }")
+    if OUT: pg.locator("[data-ornek=kit-cekmece-ayrinti-sec]").screenshot(path=os.path.join(OUT, "k46a-katalog-sec-koyu.png"))
+    check(s2 == {"y": 1, "k": 1, "de": 1}, f"K-46a çoklu seçim: yanlış işaretlenen ve kaçırılan ayrı satır, Almanca lang=de ({s2})")
+    ctx.close()
+
 with sync_playwright() as p:
     tar = getattr(p, TARAYICI).launch()
     srv = serve(PORT)
@@ -305,6 +402,7 @@ with sync_playwright() as p:
             pg.wait_for_selector("[data-test=oyun-quiz]")
             check(pg.get_attribute("[data-test=oyun-quiz]", "data-sureli") == "0", "destek 2'de süre kapalı")
         ctx.close()
+    k46a(tar)
     check(not HATA, f"konsol hatası 0 ({HATA[:3]})")
     tar.close()
 finish()

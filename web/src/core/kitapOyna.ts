@@ -57,7 +57,25 @@ export type Hukum = {
   not?: string;
   /** tekrarla: tanıma puanı 0..1 */
   oran?: number;
+  /** K-46a: neyin yanlış olduğu (sonuç çekmecesi bütün anahtarı dökmez, yalnız bunu gösterir) */
+  ayrinti?: Ayrinti;
+  /** K-46a md. 6: yanlış aynı adımda düzeltildi, hepsi doğru bitti (doğru sayılır; puan ilk deneme oranıyla) */
+  duzeltildi?: boolean;
+  /** düzeltilen adımda ilk denemede doğru olanların oranı (0..1) */
+  ilkOran?: number;
+  /** tekrar kuyruğuna (Hatalarım) girecek maddeler: yalnız ilk denemede yanlış yapılanlar (`ek` ekran anahtarına eklenir) */
+  tekrar?: { ek: string; cevap: string }[];
 };
+
+/** K-46a: sonuç çekmecesinin "neyin yanlış olduğu" bilgisi (öğrencinin cevabı üstü çizili, yanında doğrusu) */
+export type Ayrinti =
+  | { tur: "esle"; yanlis: { sol: string; senin: string; dogru: string }[]; dogruSayi: number; toplam: number }
+  | { tur: "bosluk"; once: string; senin: string; dogrular: string[]; fazla: boolean; sonra: string }
+  | { tur: "sec"; yanlis: string[]; kacan: string[] };
+/** Sonuç çekmecesinde en çok kaç yanlış çift satırı (fazlası "ve N çift daha") */
+export const AYRINTI_SATIR = 4;
+/** Birden çok kabulde gösterilen en çok biçim (fazlası "…") */
+export const KABUL_GOSTER = 3;
 
 const bosluklu = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").trim();
 /** Bitişik yazım (K-13 Ek 8): boşluk kelimenin parçasıysa cevap `once`'nin son sözcüğüne, `sonra`'nın ilk sözcüğüne ya da ikisine yapışır */
@@ -85,32 +103,131 @@ export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolea
   for (const k of kabul) if (esEsit(k, c) && !umlautEksik(k, c)) return { ok: true, best: k };
   return { ok: false, best: kabul[0]! };
 }
+/** Kabul biçimlerinden gösterilecekler: yazımca aynı olanlar (büyük/küçük harf, noktalama) bir kez */
+export function kabulBicimleri(kabul: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const k of kabul) if (!out.some((x) => norm(x) === norm(k))) out.push(k);
+  return out;
+}
+/**
+ * K-46a md. 3, sıra bağımsız küme: aynı adımda kabul listesi aynı kümeyi taşıyan (en az iki) boşluk öğesi bir havuzdur; kümenin
+ * her cevabı bir kez geçerlidir, sıra önemsizdir. Küme en az öğe sayısı kadar farklı cevap taşımalı (yoksa aynı cevap her öğede
+ * gerekir ve bu küme değildir). Öğe kümede değilse null; kümedeyse üyelerin sıraları.
+ */
+export function boslukKumesi(g: Extract<Govde, { tur: "bosluk" }>, oge: number): number[] | null {
+  const anahtar = (k: readonly string[]) => [...new Set(k.map(norm))].sort().join("\u0001");
+  const a = anahtar(g.ogeler[oge]?.kabul ?? []);
+  const uye = g.ogeler.map((o, i) => (anahtar(o.kabul) === a ? i : -1)).filter((i) => i >= 0);
+  return uye.length >= 2 && a.split("\u0001").length >= uye.length ? uye : null;
+}
+/** Kümenin öteki öğelerinde doğru verilmiş cevaplar (`cevaplar`: öğe sırası → doğru sayılan biçim) */
+export function kumeKullanilan(g: Extract<Govde, { tur: "bosluk" }>, oge: number, cevaplar: Readonly<Record<number, string>>): string[] {
+  const k = boslukKumesi(g, oge);
+  return k ? k.filter((i) => i !== oge && cevaplar[i] !== undefined).map((i) => cevaplar[i]!) : [];
+}
+/** Kümede bu cevap başka bir öğede zaten verildi mi ("Bunu yazdın; bir başkası.": yanlış sayılmaz, öğe açık kalır) */
+export function kumeTekrar(g: Extract<Govde, { tur: "bosluk" }>, oge: number, metin: string, kullanilan: readonly string[]): boolean {
+  if (!kullanilan.length || !boslukKumesi(g, oge)) return false;
+  return kabulEder(kullanilan, metin).ok;
+}
+export const KUME_TEKRAR_NOT = "Bunu yazdın; bir başkası.";
+/** Bağlam satırında (tablo, sohbet) öğenin gösterilen cevabı: kümede öğrencinin verdiği biçim, verilmediyse kümede kimsenin kullanmadığı ilk biçim */
+export function ogeCevabi(g: Extract<Govde, { tur: "bosluk" }>, oge: number, cevaplar: Readonly<Record<number, string>>): string {
+  const o = g.ogeler[oge]!;
+  if (!boslukKumesi(g, oge)) return o.kabul[0]!;
+  if (cevaplar[oge] !== undefined) return cevaplar[oge]!;
+  const kume = boslukKumesi(g, oge)!;
+  // henüz cevaplanmamış üyeler sırayla kalan biçimleri alır (aynı biçim iki satırda görünmez)
+  const kalan = kalanKabul(o.kabul, kume.filter((i) => cevaplar[i] !== undefined).map((i) => cevaplar[i]!));
+  const sira = kume.filter((i) => cevaplar[i] === undefined).indexOf(oge);
+  return kalan[Math.min(Math.max(0, sira), kalan.length - 1)]!;
+}
+/** Kümede henüz kullanılmamış kabul biçimleri (hepsi kullanıldıysa bütün liste) */
+function kalanKabul(kabul: readonly string[], kullanilan: readonly string[]): string[] {
+  const k = kabul.filter((x) => !kullanilan.some((u) => esEsit(u, x)));
+  return k.length ? k : [...kabul];
+}
+/** Uzun bağlam satırı sonuç çekmecesinde kırpılır: cümlenin boşluğa yakın kısmı kalır */
+const kirpSol = (s: string, n = 44) => (s.length > n ? `…${s.slice(s.length - n).replace(/^\S*\s/, " ").trimStart()}` : s);
+const kirpSag = (s: string, n = 36) => (s.length > n ? `${s.slice(0, n).replace(/\s\S*$/, "")} …` : s);
 const ayniKume = (a: readonly (string | number)[], b: readonly (string | number)[]) => { const x = new Set(a.map(String)), y = new Set(b.map(String)); return x.size === y.size && [...x].every((v) => y.has(v)); };
 /** metinde_isaretle: metnin kelimeleri (noktalamasız) */
 export const kelimeler = (metin: string): string[] => metin.split(/\s+/).map((w) => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).filter(Boolean);
 const hedefKelimeleri = (h: readonly string[]) => [...new Set(h.flatMap((x) => kelimeler(x).map(norm)))];
 export const TEKRAR_ESIK = 0.8;
 
-export function degerlendir(a: Adim, oge: number, c: Cevap): Hukum {
+/** Etiketli seçenek ("A:", "B)", "1.", "a –"): kitap seçenekleri harf ya da numarayla sıralamış; sıra karışmaz (md. 4) */
+export const ETIKET = /^\s*(?:[A-Za-z]|\d{1,2})\s*[:.)–-]\s/u;
+export const etiketliMi = (xs: readonly string[]) => xs.length > 1 && xs.every((x) => ETIKET.test(x));
+
+/**
+ * Eşleştirme hükmü (md. 1, 6). `s` öğrencinin bütün dokunuşlarıdır: oynatıcıda yanlış dokunuş da listeye girer, öğrenci doğrusunu
+ * bulunca sıradakine geçer. Bütün doğru çiftler varsa doğrudur; yanında yanlış dokunuş da varsa "düzeltildi" (puan ilk deneme
+ * oranıyla; tekrar kuyruğuna yalnız ilk denemede yanlış eşlenen çiftler). Yanlışta çekmece yalnız yanlış eşlenen çiftleri gösterir.
+ */
+export function esleHukmu(g: Extract<Govde, { tur: "esle" }>, s: readonly (readonly [number, number])[]): Hukum {
+  const k = (p: readonly [number, number]) => `${p[0]}-${p[1]}`;
+  const dogruK = new Set(g.ciftler.map(k));
+  const sk = new Set(s.map(k));
+  const tamam = g.ciftler.every((p) => sk.has(k(p)));
+  const solDogru = (l: number) => g.ciftler.find(([a]) => a === l)?.[1];
+  // ilk denemede yanlış eşlenen sol öğeler (ilk yanlış dokunuşuyla; kitap sırasıyla)
+  const ilkYanlis = new Map<number, number>();
+  for (const [l, r] of s) if (!dogruK.has(k([l, r])) && !ilkYanlis.has(l) && solDogru(l) !== undefined) ilkYanlis.set(l, r);
+  const sollar = [...new Set(g.ciftler.map(([l]) => l))];
+  const yanlisSol = sollar.filter((l) => ilkYanlis.has(l)).sort((a, b) => a - b);
+  const satir = (l: number) => ({ sol: g.sol[l]!, senin: g.sag[ilkYanlis.get(l)!]!, dogru: g.sag[solDogru(l)!]! });
+  const tekrar = yanlisSol.map((l) => ({ ek: `s${l}`, cevap: `${g.sol[l]} – ${g.sag[solDogru(l)!]}` }));
+  const dogrusu = (yanlisSol.length ? yanlisSol : sollar).map((l) => `${g.sol[l]} – ${g.sag[solDogru(l)!]}`).join(" · ");
+  if (tamam && !yanlisSol.length) return { dogru: true, dogrusu };
+  const ilkOran = sollar.length ? (sollar.length - yanlisSol.length) / sollar.length : 0;
+  // düzeltildi: doğru sayılır; çekmece ilk denemede karıştırılan çiftleri gösterir (neyin yanlış olduğu okunur)
+  if (tamam) return { dogru: true, dogrusu, duzeltildi: true, ilkOran, tekrar, ayrinti: { tur: "esle", yanlis: yanlisSol.map(satir), dogruSayi: sollar.length - yanlisSol.length, toplam: sollar.length } };
+  // eksik bırakılan (hiç eşlenmemiş) çift de yanlıştır: öğrencinin eşlemesi "—"
+  const eksik = sollar.filter((l) => !ilkYanlis.has(l) && !sk.has(k([l, solDogru(l)!])));
+  const yanlis = [...yanlisSol.map(satir), ...eksik.map((l) => ({ sol: g.sol[l]!, senin: "—", dogru: g.sag[solDogru(l)!]! }))];
+  return {
+    dogru: false, dogrusu: yanlis.map((x) => `${x.sol} – ${x.dogru}`).join(" · "), tekrar: [...tekrar, ...eksik.map((l) => ({ ek: `s${l}`, cevap: `${g.sol[l]} – ${g.sag[solDogru(l)!]}` }))],
+    ayrinti: { tur: "esle", yanlis, dogruSayi: sollar.length - yanlis.length, toplam: sollar.length }
+  };
+}
+
+/** `kullanilan` (yalnız boşluk kümesi): kümenin öteki öğelerinde doğru verilmiş cevaplar */
+export function degerlendir(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = []): Hukum {
   const g = a.govde;
   if (g.tur !== c.tur) throw new Error(`tür uyuşmuyor: ${g.tur} ≠ ${c.tur}`);
   switch (g.tur) {
     case "bilgi": return { dogru: null };
     case "bosluk": {
       const o = g.ogeler[oge]!; const metin = (c as { metin: string }).metin;
-      const r = kabulEder(o.kabul, metin);
-      return { dogru: r.ok, dogrusu: r.best, cumle: boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra, bitisik: o.bitisik }, r.best), not: r.ok ? yazimNotu(r.best, metin.trim()) : undefined };
+      // küme öğesinde kümenin bütün cevapları geçerlidir; gösterilen doğrusu henüz kullanılmamış olanlardır (md. 2, 3)
+      const kume = boslukKumesi(g, oge);
+      const kabul = kume ? kabulBicimleri(kume.flatMap((i) => g.ogeler[i]!.kabul)) : o.kabul;
+      const r = kabulEder(kabul, metin);
+      const once = konusanAyir(o.once).metin;
+      if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik }, r.best), not: yazimNotu(r.best, metin.trim()) };
+      const goster = kabulBicimleri(kalanKabul(kabul, kullanilan));
+      // ümlautu unutulmuş biçim doğru sayılmaz; notu tam bu yanlışı söyler (genel açıklama değil)
+      const umlaut = goster.map((k) => umlautEksik(k, metin.trim())).find(Boolean);
+      return {
+        dogru: false, dogrusu: goster[0]!, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik }, goster[0]!), ...(umlaut ? { not: umlaut } : {}),
+        ayrinti: { tur: "bosluk", once: kirpSol(once.trim()), senin: metin.trim(), dogrular: goster.slice(0, KABUL_GOSTER), fazla: goster.length > KABUL_GOSTER, sonra: kirpSag((o.sonra ?? "").trim()) }
+      };
     }
     case "sec": {
       const o = g.ogeler[oge]!; const s = (c as { secilen: number[] }).secilen;
       const d = o.dogru.map((i) => o.secenekler[i]!).join(", ");
       const cumle = o.soru_de && /_{2,}/.test(o.soru_de) && o.dogru.length === 1 ? bosluklu(o.soru_de.replace(/_{2,}/, o.secenekler[o.dogru[0]!]!)) : undefined;
-      return { dogru: ayniKume(s, o.dogru), dogrusu: d, cumle };
+      const dogru = ayniKume(s, o.dogru);
+      // çoklu seçimde yanlış: "işaretledin ama yanlış" ve "kaçırdın" ayrı (md. 1); doğrusu yalnız kaçırılanlar
+      if (!dogru && (o.dogru.length > 1 || s.length > 1)) {
+        const yanlis = [...new Set(s)].filter((i) => !o.dogru.includes(i)).map((i) => o.secenekler[i]!), kacan = o.dogru.filter((i) => !s.includes(i)).map((i) => o.secenekler[i]!);
+        return { dogru, dogrusu: (kacan.length ? kacan : o.dogru.map((i) => o.secenekler[i]!)).join(", "), cumle, ayrinti: { tur: "sec", yanlis, kacan } };
+      }
+      return { dogru, dogrusu: d, cumle };
     }
     case "esle": {
-      const s = (c as { ciftler: [number, number][] }).ciftler;
-      const k = (p: readonly [number, number]) => `${p[0]}-${p[1]}`;
-      return { dogru: ayniKume(s.map(k), g.ciftler.map(k)), dogrusu: g.ciftler.map(([l, r]) => `${g.sol[l]} – ${g.sag[r]}`).join(" · ") };
+      return esleHukmu(g, (c as { ciftler: [number, number][] }).ciftler);
     }
     case "sirala": {
       const s = (c as { sira: number[] }).sira; const d = g.dogru.map((i) => g.parcalar[i]!).join(" ");
@@ -141,11 +258,11 @@ export function degerlendir(a: Adim, oge: number, c: Cevap): Hukum {
 }
 
 /** Testlerin ve e2e'nin doğru cevabı: ekranın kendisi bunu bilmez, yalnız `data-cevap` (e2e derlemesi) taşır */
-export function dogruCevap(a: Adim, oge: number): Cevap {
+export function dogruCevap(a: Adim, oge: number, kullanilan: readonly string[] = []): Cevap {
   const g = a.govde;
   switch (g.tur) {
     case "bilgi": return { tur: "bilgi" };
-    case "bosluk": return { tur: "bosluk", metin: g.ogeler[oge]!.kabul[0]! };
+    case "bosluk": return { tur: "bosluk", metin: kalanKabul(g.ogeler[oge]!.kabul, kullanilan)[0]! };
     case "sec": return { tur: "sec", secilen: [...g.ogeler[oge]!.dogru] };
     case "esle": return { tur: "esle", ciftler: g.ciftler.map(([l, r]) => [l, r] as [number, number]) };
     case "sirala": return { tur: "sirala", sira: [...g.dogru] };
@@ -206,20 +323,23 @@ export function secimSirasi(secenekler: readonly string[], tohum: string): numbe
   const n = secenekler.map((_, i) => i);
   const sabit = secenekler.map((s) => SABIT_SIK[s.trim().toLowerCase()]);
   if (sabit.every((x) => x !== undefined)) return n.sort((a, b) => sabit[a]! - sabit[b]! || a - b);
+  if (etiketliMi(secenekler)) return n;
   return secenekler.length > 1 ? karistir(n, tohum) : n;
 }
 /** Şık basamağı: doğru biçim + havuzdan ya da öteki öğelerin cevaplarından en çok iki çeldirici; çeldirici yoksa null */
-export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string): string[] | null {
-  const dogru = g.ogeler[oge]!.kabul[0]!;
+export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string, kullanilan: readonly string[] = []): string[] | null {
+  // kümede doğru şık henüz kullanılmamış cevaptır; kümenin öteki cevapları da doğru sayılacağından çeldirici olmaz
+  const dogru = kalanKabul(g.ogeler[oge]!.kabul, kullanilan)[0]!;
   const aday = [...(g.havuz ?? []), ...g.ogeler.map((o) => o.kabul[0]!)];
-  const gorulen = new Set([norm(dogru)]);
+  const gorulen = new Set([norm(dogru), ...(boslukKumesi(g, oge) ? g.ogeler[oge]!.kabul.map(norm) : [])]);
   const celdirici: string[] = [];
   for (const a of karistir(aday, `${tohum}:c`)) { const n = norm(a); if (!n || gorulen.has(n)) continue; gorulen.add(n); celdirici.push(a); if (celdirici.length === 2) break; }
   return celdirici.length ? karistir([dogru, ...celdirici], `${tohum}:s`) : null;
 }
 /** Yerleştirme havuzu: paketin havuzu ya da bütün öğelerin cevapları (en az iki farklı taş yoksa null) */
 export function boslukHavuzu(g: Extract<Govde, { tur: "bosluk" }>, tohum: string): string[] | null {
-  const h = g.havuz?.length ? g.havuz : g.ogeler.map((o) => o.kabul[0]!);
+  // küme öğeleri aynı kabulü taşır: havuzda kümenin bütün cevapları yer alır (yoksa ikinci öğenin cevabı havuzda olmazdı)
+  const h = g.havuz?.length ? g.havuz : g.ogeler.flatMap((o, i) => (boslukKumesi(g, i) ? kabulBicimleri(o.kabul) : [o.kabul[0]!]));
   // büyük/küçük harf farkı ayrı taş: cümle başındaki "Möchten" ile ortadaki "möchten" ikisi de yerleştirilebilsin
   const tekil = [...new Set(h)];
   return tekil.length >= 2 ? karistir(tekil, `${tohum}:h`) : null;
@@ -227,8 +347,8 @@ export function boslukHavuzu(g: Extract<Govde, { tur: "bosluk" }>, tohum: string
 /** İlk harf ipucu: "m _ _ _ _" (kelime aralarındaki boşluk korunur) */
 export const ilkHarf = (k: string) => k.split(" ").map((w, i) => (i === 0 ? w[0] + " _".repeat(Math.max(0, w.length - 1)) : "_ ".repeat(w.length).trim())).join("   ");
 /** Öğenin gerçekten kullanılabilecek basamağı: şık ya da havuz kurulamıyorsa ipucuna iner */
-export function etkinBasamak(b: Basamak, g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string): Basamak {
-  if (b === 0 && !boslukSecenekleri(g, oge, tohum)) return 2;
+export function etkinBasamak(b: Basamak, g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string, kullanilan: readonly string[] = []): Basamak {
+  if (b === 0 && !boslukSecenekleri(g, oge, tohum, kullanilan)) return 2;
   if (b === 1 && !boslukHavuzu(g, tohum)) return 2;
   return b;
 }
@@ -263,7 +383,8 @@ export function konumUyar(k: Konum | undefined, toplam: number): Konum | undefin
 }
 export const DOGRU_PUAN = 10;
 export const ACIK_PUAN = 5;
-export const hukumPuani = (h: Hukum) => (h.dogru === true ? DOGRU_PUAN : h.dogru === null ? ACIK_PUAN : 0);
+/** Düzeltilen adım doğru sayılır, puanı ilk deneme oranıyla azalır (en az 1) */
+export const hukumPuani = (h: Hukum) => (h.dogru === true ? (h.duzeltildi ? Math.max(1, Math.round(DOGRU_PUAN * (h.ilkOran ?? 0))) : DOGRU_PUAN) : h.dogru === null ? ACIK_PUAN : 0);
 
 /**
  * Ekranın sonucu yazılır ve sıradaki ekrana geçilir. Aynı ekrana ikinci kez sonuç yazılmaz (ilk deneme sayılır).

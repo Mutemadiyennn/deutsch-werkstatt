@@ -116,6 +116,7 @@ type KitapModul = typeof import("./screens/Kitap.tsx");
 let kitapModul: Promise<KitapModul> | null = null;
 function KitapRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
   if (r.bolum === "") return <UniteRota seviye={r.seviye} unite={r.unite} />;
+  if (r.bolum === "sinif") return <SinifRota seviye={r.seviye} unite={r.unite} />;
   return <KitapDersRota r={r} />;
 }
 function KitapDersRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
@@ -148,6 +149,11 @@ let koyKitapModul: Promise<KoyKitapModul> | null = null;
 function KoyKitapRota({ ekran, id = "", serbest }: { ekran: "koy" | "mekan" | "konusma"; id?: string; serbest?: boolean }) {
   const m = useModul(() => (koyKitapModul ??= within(import("./ui/koy/KoyKitap.tsx")).catch((e) => { koyKitapModul = null; throw e; })));
   return m === "hata" ? yuklenemedi : !m ? <Loading /> : ekran === "koy" ? <m.KoyKitapEkrani /> : ekran === "mekan" ? <m.KoyMekanEkrani id={id} /> : <m.KoyKonusmaEkrani id={id} serbest={serbest} />;
+}
+/** K-26 sınıf kipi `#/kitap/<seviye>/<unite>/sinif`: numarayla alıştırma kartı (yalnız okur) */
+function SinifRota({ seviye, unite }: { seviye: string; unite: number }) {
+  const m = useModul(() => within(import("./ui/kitap/sinif/Sinif.tsx")));
+  return m === "hata" ? yuklenemedi : m ? <m.SinifEkrani seviye={seviye} unite={unite} /> : <Loading />;
 }
 function HalkaTurRota() {
   const m = useModul(() => within(import("./screens/HalkaTurDeneme.tsx")));
