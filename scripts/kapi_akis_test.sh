@@ -201,5 +201,16 @@ KAPI_SERIT=1 kos siradisi
 iddia "sıra dışı: özette uyarı, koşu yine geçer" 'grep -q "sıra dışı test dosyası: v2_yeni.py" $T/siradisi/ozet.md && [ "$(cat $T/siradisi.kod)" = 0 ]'
 iddia "sıra dışı: değişen e2e dosyası sırada değilse dumana adım eklemez" 'grep -q "duman turu 5 adım" $T/siradisi/ozet.md'
 
+# 9) K-45a: --dilim i/3 tek cihazda; üç dilim birlikte her adımı bir kez koşar, ucuz adımlar yalnız 1. dilimde, duman yok
+for i in 1 2 3; do KAPI_SERIT=1 KAPI_E2E_DERLEME="bash sahte/adim.sh e2e" kos "dilim$i" --cihaz "iPhone 15" --dilim "$i/3"; done
+iddia "dilim: üç dilim çıkış 0, tek cihaz KISMİ değil, sonuç DİLİM" 'for i in 1 2 3; do [ "$(cat $T/dilim$i.kod)" = 0 ] && grep -q "sonuç: \*\*GEÇTİ · DİLİM $i/3" $T/dilim$i/ozet.md && ! grep -q KISMİ $T/dilim$i/ozet.md || exit 1; done'
+iddia "dilim: özetin ilk satırı DİLİM i/3, koşulan / toplam adım, ağaç kimliği" 'for i in 1 2 3; do head -n1 $T/dilim$i/ozet.md | grep -qE "^\*\*DİLİM $i/3\*\* · koşulan adım [0-9]+ / toplam 14 .* birleşik ağaç \`[0-9a-f]{12}\`" || exit 1; done'
+iddia "dilim: birleşim tam liste, kesişim boş (10 adımın her biri tek dilimde, bir kez)" '[ "$(cat $T/dilim1.kayit $T/dilim2.kayit $T/dilim3.kayit | cut -f1 | sort | uniq -c | awk "\$1!=1" | wc -l)" = 0 ] && [ "$(cat $T/dilim1.kayit $T/dilim2.kayit $T/dilim3.kayit | wc -l)" = 10 ]'
+iddia "dilim: koşulan adımların toplamı = toplam adım (14)" '[ "$(for i in 1 2 3; do python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"kosulan_adim\"])" $T/dilim$i/ozet.json; done | awk "{t+=\$1} END{print t}")" = 14 ]'
+iddia "dilim: ucuz adımlar ve kapı sınamaları yalnız 1. dilimde" 'grep -q "| Tip denetimi |" $T/dilim1/ozet.md && grep -q "| Kapı betikleri sınaması |" $T/dilim1/ozet.md && for i in 2 3; do ! grep -qE "\| (Tip denetimi|Birim testleri|Derleme|Worker|Kapı betikleri)" $T/dilim$i/ozet.md && grep -q "| e2e derlemesi (dilim $i/3) | .* | geçti |" $T/dilim$i/ozet.md || exit 1; done'
+iddia "dilim: duman turu yok, özette nedeni yazıyor" 'for i in 1 2 3; do ! grep -q "duman turu" $T/dilim$i/ozet.md && grep -q "Duman:\*\* dilimli koşuda yok" $T/dilim$i/ozet.md || exit 1; done'
+iddia "dilim: ozet.json başında dilim, aynı ağaç ve aynı paylaştırma imzası" '[ "$(for i in 1 2 3; do python3 -c "import json,sys; b=json.load(open(sys.argv[1])); assert list(b)[0]==\"dilim\"; print(b[\"agac\"], b[\"paylastirma_imzasi\"])" $T/dilim$i/ozet.json || echo x$i; done | sort -u | wc -l)" = 1 ]'
+for v in 4/3 1/1 0/2 1/7 x; do kos "dilimhata" --dilim "$v"; iddia "dilim: geçersiz --dilim $v → kullanım hatası (2), hiçbir adım koşmadı" '[ "$(cat $T/dilimhata.kod)" = 2 ] && [ ! -s $T/dilimhata.kayit ]'; done
+
 [ $h -eq 0 ] || { echo "--- son özet ---"; for f in "$T"/*.cikti; do echo "== $f"; tail -n 25 "$f"; done; }
 exit $h
