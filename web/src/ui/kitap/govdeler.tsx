@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, boslukCumlesi, dikteIpucu, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -19,7 +19,7 @@ import { cihazSesleri, speak, sttAvailable } from "../../services/speech.ts";
 import { partnerAtamasi } from "../../services/ayarlar.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
-import { girdiBaglami, tabloHucre } from "../../core/kitapGorunum.ts";
+import { girdiBaglami, tabloHucre, tabloSatirlari } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
 import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, konusanRolu, type BaglamSatir } from "./gorunumler.tsx";
 import { Balon, KonusanSeridi, Mikrofon } from "./kit/sahne.tsx";
@@ -228,12 +228,18 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   // K-8a: kitap biçimi bağlam ister (sohbet her zaman; liste, tablo, metin birden çok maddede)
   const baglam = baglamli(gorunum) && (gorunum === "sohbet" || g.ogeler.length > 1) ? gorunum : null;
   const diyalog = !baglam && diyalogMu(g);
-  const ayir = (x: { once?: string }) => { const k = konusanAyir(x.once); const t = baglam === "tablo" ? tabloHucre(k.metin) : { bas: "", hucre: k.metin }; return { kim: k.kim, bas: t.bas, metin: t.hucre }; };
+  // K-74 md. 1: tablo satırları birlikte ayrışır (kitabın "A:" / "B:" sütun başlığı korunur, başlıksız satır sütununu sürdürür)
+  const tablo = useMemo(() => (baglam === "tablo" ? tabloSatirlari(g.ogeler.map((x) => x.once), (t) => tabloHucre(konusanAyir(t).metin)) : null), [g, baglam]);
+  const ayir = (x: { once?: string }) => {
+    const t = tablo?.[g.ogeler.indexOf(x as G<"bosluk">["ogeler"][number])];
+    if (t) return { kim: null, bas: t.bas, metin: t.hucre };
+    const k = konusanAyir(x.once); return { kim: k.kim, bas: "", metin: k.metin };
+  };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
   const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: x.bitisik ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
-  const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum) : null), [g, basamak, tohum]);
+  const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
   const dolu = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
   const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={o.bitisik} />;
   const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={o.bitisik}>{bosluk}</BoslukCumle></p>;
@@ -391,11 +397,12 @@ export function IsaretleGovde({ g, kilit, onCevap }: Ortak & { g: G<"metinde_isa
 }
 
 /* 7. dikte (dikte merdiveninin "duyduğun cümleyi yaz" basamağı; dinleme medya çubuğunda) */
-export function DikteGovde({ g, kilit, onCevap }: Ortak & { g: G<"dikte"> }) {
+export function DikteGovde({ g, oge, kilit, onCevap }: Ortak & { g: G<"dikte"> }) {
   // yönerge başlıkta (tek yerde; K-8a inceleme md. 7); burada yalnız başlıkta olmayan bilgi: kaç kelime duyulacak (HEDEF ekran 1)
-  const n = kelimeler(g.cumleler[0] ?? "").length;
+  // K-74 md. 3: sayı o anki cümleden; birden çok cümlede hangi cümlenin istendiği
+  const { kelime: n, sira } = dikteIpucu(g, oge);
   return <>
-    {n > 0 && <Sahne><p class="kt-dikte-ipucu" data-test="dikte-ipucu">{n} kelime duyacaksın</p></Sahne>}
+    {(n > 0 || sira) && <Sahne><p class="kt-dikte-ipucu" data-test="dikte-ipucu">{sira && <span class="kt-dikte-sira" data-test="dikte-sira">{sira}</span>}{sira && n > 0 && " · "}{n > 0 && `${n} kelime duyacaksın`}</p></Sahne>}
     {!kilit && <Alt><KitapGirdi placeholder="Duyduğun cümle" onSubmit={(s) => onCevap({ tur: "dikte", metin: s })} /></Alt>}
   </>;
 }

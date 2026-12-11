@@ -78,7 +78,9 @@ export function baslikSigdir(baslik: string, devam: string | null, genislik: num
   for (const { i, n } of sinirlar) {
     const bas0 = baslik.slice(0, i);
     if (bas0.length < 8 || bas0.trim().split(/\s+/u).length < 2) continue;
-    const bas = `${bas0}.`;
+    // K-74 md. 4: sayı listesi ("1., 3. ve 4. konuşmanın", "fotoğraf 3, 4, 7 ve 8") madde imi ya da cümle sonu değildir: "…yaz: 1.." diye bölünmez
+    if (/\d\.$/u.test(bas0) || /^\d/u.test(baslik.slice(i + n))) continue;
+    const bas = /[.!?]$/u.test(bas0) ? bas0 : `${bas0}.`;
     if (!yonergeBoyut(bas, genislik, olcer).tekSatir) continue;
     let kalan = baslik.slice(i + n);
     if (!/[.!?]$/u.test(kalan)) kalan += son;

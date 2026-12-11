@@ -337,19 +337,28 @@ export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: num
   return celdirici.length ? karistir([dogru, ...celdirici], `${tohum}:s`) : null;
 }
 /** Yerleştirme havuzu: paketin havuzu ya da bütün öğelerin cevapları (en az iki farklı taş yoksa null) */
-export function boslukHavuzu(g: Extract<Govde, { tur: "bosluk" }>, tohum: string): string[] | null {
+export function boslukHavuzu(g: Extract<Govde, { tur: "bosluk" }>, tohum: string, kullanilan: readonly string[] = []): string[] | null {
   // küme öğeleri aynı kabulü taşır: havuzda kümenin bütün cevapları yer alır (yoksa ikinci öğenin cevabı havuzda olmazdı)
   const h = g.havuz?.length ? g.havuz : g.ogeler.flatMap((o, i) => (boslukKumesi(g, i) ? kabulBicimleri(o.kabul) : [o.kabul[0]!]));
   // büyük/küçük harf farkı ayrı taş: cümle başındaki "Möchten" ile ortadaki "möchten" ikisi de yerleştirilebilsin
-  const tekil = [...new Set(h)];
+  // K-74 md. 2: kümede her kart bir kez: kümenin öteki öğelerinde yerleştirilmiş kart havuzdan kalkar
+  const tekil = [...new Set(h)].filter((x) => !kullanilan.some((u) => esEsit(u, x)));
   return tekil.length >= 2 ? karistir(tekil, `${tohum}:h`) : null;
+}
+/**
+ * K-74 md. 3: dikte ipucu o anki cümleden hesaplanır (önceden her öğede ilk cümlenin sayısı kalıyordu); birden çok cümlede
+ * hangi cümlenin istendiği "2 / 3. cümle" diye söylenir.
+ */
+export function dikteIpucu(g: Extract<Govde, { tur: "dikte" }>, oge: number): { kelime: number; sira: string | null } {
+  const i = Math.min(Math.max(0, oge), Math.max(0, g.cumleler.length - 1));
+  return { kelime: kelimeler(g.cumleler[i] ?? "").length, sira: g.cumleler.length > 1 ? `${i + 1} / ${g.cumleler.length}. cümle` : null };
 }
 /** İlk harf ipucu: "m _ _ _ _" (kelime aralarındaki boşluk korunur) */
 export const ilkHarf = (k: string) => k.split(" ").map((w, i) => (i === 0 ? w[0] + " _".repeat(Math.max(0, w.length - 1)) : "_ ".repeat(w.length).trim())).join("   ");
 /** Öğenin gerçekten kullanılabilecek basamağı: şık ya da havuz kurulamıyorsa ipucuna iner */
 export function etkinBasamak(b: Basamak, g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string, kullanilan: readonly string[] = []): Basamak {
   if (b === 0 && !boslukSecenekleri(g, oge, tohum, kullanilan)) return 2;
-  if (b === 1 && !boslukHavuzu(g, tohum)) return 2;
+  if (b === 1 && !boslukHavuzu(g, tohum, kullanilan)) return 2;
   return b;
 }
 
