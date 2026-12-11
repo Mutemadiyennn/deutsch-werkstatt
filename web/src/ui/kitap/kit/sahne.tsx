@@ -166,7 +166,7 @@ export function SonucAyrinti({ a, satir = 4, duzeltildi = false }: { a: Ayrinti;
     return <div class="kit-cekmece-dogrusu kit-ayrinti" data-test="ayrinti" data-tur="esle" data-duzeltildi={duzeltildi ? "1" : undefined}>
       <span>{duzeltildi ? "İlk denemede karıştırdıkların" : "Yanlış eşlediklerin"}</span>
       <ul class="kit-ayrinti-liste">{a.yanlis.slice(0, satir).map((x) => <li key={x.sol} data-test="ayrinti-satir">
-        <b lang="de">{x.sol}</b><span class="kit-ayrinti-cift"><s data-test="ayrinti-senin">{x.senin}</s><i aria-hidden="true">→</i><em data-test="ayrinti-dogrusu">{x.dogru}</em></span></li>)}</ul>
+        <b lang="de">{x.sol}</b><span class="kit-ayrinti-cift"><s data-test="ayrinti-senin">{x.senin}</s><i lang="tr">doğrusu</i><em data-test="ayrinti-dogrusu">{x.dogru}</em></span></li>)}</ul>
       {(fazla > 0 || a.dogruSayi > 0) && <p class="kit-ayrinti-alt">
         {fazla > 0 && <span data-test="ayrinti-fazla">ve {fazla} çift daha</span>}
         {a.dogruSayi > 0 && <span class="kit-ayrinti-iyi" data-test="ayrinti-dogru-sayi">{a.dogruSayi} çift {duzeltildi ? "ilk denemede " : ""}doğru</span>}</p>}
