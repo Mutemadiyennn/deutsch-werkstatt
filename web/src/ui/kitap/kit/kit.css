@@ -759,3 +759,13 @@ a.kit-ayar-deger, .kit-ayar-deger a { color: var(--himmel-ink); text-decoration:
 .kit-partner-bekleme { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 12px; border-radius: var(--radius); background: var(--kehribar-soft); color: var(--kehribar-ink); }
 .kit-partner-bekleme-yazi { margin: 0; text-align: center; font: 800 17px/1.35 var(--font-body); }
 .kit-partner-bekleme-dugmeler { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* K-25b canlı konuşma: kipin durum yazısı (sahne bandının sol üstü, tek yer) ve bas-konuş halkası */
+.kit-partner-kip { position: absolute; top: 12px; left: 12px; max-width: calc(100% - 150px); margin: 0; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent);
+  display: inline-flex; align-items: center; gap: 6px; font: 800 13px/1.25 var(--font-body); color: var(--ink); }
+.kit-partner-kip.yazili { border-radius: var(--r-kucuk, 12px); color: var(--muted); }
+.kit-partner-kip-nokta { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--rot); animation: kit-partner-kip-nabiz 1.2s ease-in-out infinite alternate; }
+@keyframes kit-partner-kip-nabiz { from { opacity: .35; } to { opacity: 1; } }
+.kit-partner-canli-mik { min-width: 0; -webkit-touch-callout: none; }
+.kit-partner-canli-mik .kit-mik-yazi { max-width: 170px; margin-inline: auto; text-align: center; }
+.kit-partner-yan:disabled { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .kit-partner-kip-nokta { animation: none; } }
