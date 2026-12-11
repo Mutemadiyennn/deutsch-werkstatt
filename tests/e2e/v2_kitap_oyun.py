@@ -63,6 +63,12 @@ def izgara_hucre(pg, s_, t_):
         pg.tap("[data-test=izgara-sonraki]" if simdi < hedef_sayfa else "[data-test=izgara-onceki]"); pg.wait_for_timeout(60)
     return pg.locator(f"[data-test=izgara-hucre][data-s='{s_}'][data-t='{t_}']")
 
+def izgara_yapi(pg):
+    """tahtanın sayfa yapısı: (sayfadaki satır, sayfa sayısı). Oyun boyunca aynı kalmalı: bulunan kelimeler listesi uzayınca tahta küçülüp
+    yeniden sayfalanıyordu (8 Aralık denetimi: kelime başka sayfaya düşüyor, dokunuş boşa gidiyordu)."""
+    z = pg.locator("[data-test=oyun-izgara]")
+    return (z.get_attribute("data-sayfa-satir"), z.get_attribute("data-sayfa").split("/")[1])
+
 def izgara_ayni_sayfa(pg, i):
     z = pg.locator("[data-test=oyun-izgara]")
     ss, sr = int(z.get_attribute("data-sayfa-sutun")), int(z.get_attribute("data-sayfa-satir"))
@@ -241,6 +247,7 @@ with sync_playwright() as p:
         o = pg.evaluate(OLC); check(not o["tasma"], "ızgarada yatay taşma yok")
         if OUT: pg.screenshot(path=os.path.join(OUT, f"k8c1-izgara-baslangic-{s}.png"))
         sy0 = pg.evaluate("() => scrollY")
+        yapi_b = izgara_yapi(pg)
         izgara_dokun(pg, 2)  # başka kelime (sıradaki değil): cevap gitmez
         check(pg.locator("[data-test=devam]").count() == 0 and pg.locator("[data-test=izgara-hucre].baska").count() >= 2, "ızgarada başka kelime kehribar yanar, cevap gitmez")
         check(abs(pg.evaluate("() => scrollY") - sy0) < 1, "sürükleme sırasında sayfa kaymaz")
@@ -251,6 +258,7 @@ with sync_playwright() as p:
         pg.tap("[data-test=devam]"); pg.wait_for_selector("[data-test=oyun-izgara]")
         izgara_dokun(pg, 1); pg.wait_for_selector("[data-test=devam]", timeout=4000)
         check(pg.locator("[data-test=izgara-bulunan]").count() == 2, "iki dokunuşla (ilk ve son harf) kelime bulunur")
+        check(izgara_yapi(pg) == yapi_b, f"ızgaranın sayfa yapısı kelime bulununca değişmez ({yapi_b})")
         pg.tap("[data-test=devam]"); pg.wait_for_selector("[data-test=oyun-izgara]")
         a, b = izgara_yer(pg, 2)
         izgara_hucre(pg, *a).tap(); pg.wait_for_timeout(40)
@@ -261,6 +269,7 @@ with sync_playwright() as p:
         ac(pg, 17, "[data-test=oyun-izgara]")
         check(pg.get_attribute("[data-test=oyun-izgara]", "data-kip") == "av" and pg.locator("[data-test=izgara-aranan]").count() == 6, "kelime avı notu yaz adımında ızgarayı açar (6 kelime)")
         if OUT: pg.screenshot(path=os.path.join(OUT, f"k8c1-av-baslangic-{s}.png"))
+        yapi_av = izgara_yapi(pg)
         tek = [i for i in range(6) if izgara_ayni_sayfa(pg, i)]
         check(len(tek) >= 1, f"kelime avında tek sayfada duran kelime var ({len(tek)})")
         n0 = pg.locator("[data-test=izgara-bulunan]").count(); izgara_surukle(pg, tek[0])
@@ -268,6 +277,7 @@ with sync_playwright() as p:
         for i in range(6):
             if i != tek[0]: izgara_dokun(pg, i)
         check(pg.locator("[data-test=izgara-bulunan]").count() == 6 and pg.locator("[data-test=oyun-kutlama]").count() == 0, "kelime avında altı kelime bulundu")
+        check(izgara_yapi(pg) == yapi_av, f"kelime avında tahtanın sayfa yapısı oyun boyunca değişmez ({yapi_av})")
         if OUT: pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(OUT, f"k8c1-av-bitti-{s}.png"))
         pg.tap("[data-test=izgara-yaz]"); pg.wait_for_timeout(200)
         check(pg.locator("[data-test=oyun-izgara]").count() == 0 and pg.locator("textarea").count() >= 1, "kelime avından sonra yazma alanı açılır")
