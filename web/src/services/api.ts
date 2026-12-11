@@ -5,6 +5,7 @@
  */
 import { payBildir, yedekBildir } from "./yzPay.ts";
 import { ApiError as ApiErrorSchema, ERROR_TR, type AiInput, type AiOutput, type AiTaskName, type ErrorCode, type HealthResponse, type PhotoResult, type UsageResponse } from "@dw/shared";
+import type { CanliPay, CanliRolKarti, CanliYanit } from "@dw/shared";
 
 export class ApiError extends Error {
   constructor(public code: ErrorCode, public message_tr: string, public retryable: boolean) { super(code); }
@@ -58,6 +59,9 @@ export function createApi(d: ApiDeps) {
     configured: !!d.base,
     health: () => call<HealthResponse>("/v1/health", { auth: false, timeoutMs: 8000 }),
     usage: () => call<UsageResponse>("/v1/usage"),
+    /** K-25a: rol kartı → kısa ömürlü canlı ses anahtarı (ya da pay doldu); süre bildirimi konuşma bitince */
+    canli: (kart: CanliRolKarti) => call<CanliYanit>("/v1/ai/canli", { method: "POST", body: JSON.stringify({ kart }), timeoutMs: 10_000 }),
+    canliBitti: (sure_sn: number) => call<{ pay: CanliPay }>("/v1/ai/canli/bitti", { method: "POST", body: JSON.stringify({ sure_sn }), timeoutMs: 8000 }),
     photos: async (q: string) => (await call<{ photos: PhotoResult[] }>(`/v1/photos?q=${encodeURIComponent(q)}&n=6`, { timeoutMs: 9000 })).photos,
     ai: async <T extends AiTaskName>(task: T, vars: AiInput<T>, timeoutMs = 15_000) => {
       const r = await call<{ output: AiOutput<T>; pay?: unknown; yedek?: boolean }>("/v1/ai/run", { method: "POST", body: JSON.stringify({ task, vars }), timeoutMs });

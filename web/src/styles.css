@@ -244,6 +244,8 @@ html { scroll-padding-top: calc(var(--safe-top) + 96px); }
 .ben-noktalar i { width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--muted); }
 .ben-noktalar i.d { background: var(--wiese); border-color: var(--wiese); }
 .ben-raf { display: flex; align-items: center; min-height: 44px; margin-top: 12px; padding: 0 4px; color: var(--himmel-ink); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+/* K-16 A: "kabuk eski" satırı: bilgi, bağlantı değil */
+.ben-kabuk { margin: 12px 0 0; padding: 0 4px; color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
 .ben-atif { margin: 8px 6px 0; font-size: 0.8rem; color: var(--muted); }
 .ben-hafta { margin-top: 14px; border-radius: 22px; padding: 16px; background: var(--brezel-soft); }
 .ben-hafta b { display: block; font-size: 1.06rem; }

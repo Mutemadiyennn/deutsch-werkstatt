@@ -8,6 +8,7 @@ import "./yol.css";
 import { yedekOku, type Yedek } from "../../core/kitapYol.ts";
 import { hataSayisiOku, sonYedek, yedekDisaAktar, yedekGeriYukle } from "../../services/kitapYol.ts";
 import { DurumSatiri } from "../tasarim/index.ts";
+import { dosyaPaylas } from "../../services/kabukKopru.ts";
 
 const tarihTr = (iso: string) => { try { return new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }); } catch { return iso.slice(0, 10); } };
 
@@ -21,6 +22,12 @@ export function IlerlemeYedegi() {
   const disa = async () => {
     try {
       const { metin, dosyaAdi, yedek } = await yedekDisaAktar();
+      // K-16 A: iPhone kabuğunda paylaşım sayfası ("Dosyalar'a kaydet"); kabuk yoksa ya da paylaşım yoksa indirme
+      if ((globalThis as any).Capacitor?.isNativePlatform?.()) {
+        const p = await dosyaPaylas(metin, dosyaAdi);
+        if (p === "vazgecti") return;
+        if (p) { setSon(yedek.tarih); setIleti({ tur: "ok", metin: `Yedek hazır: ${Object.keys(yedek.anahtarlar).length} kayıt. Dosyalar'a kaydettiysen telefon değişse de ilerlemen gelir.` }); return; }
+      }
       const url = URL.createObjectURL(new Blob([metin], { type: "application/json" }));
       const a = document.createElement("a"); a.href = url; a.download = dosyaAdi; a.dataset.test = "yedek-baglanti"; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);

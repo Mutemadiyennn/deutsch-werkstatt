@@ -7,6 +7,9 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Simge, type SimgeAd } from "../../tasarim/simge.tsx";
 import { dugmeBoyut, metinGenisligi, tuvalOlcer, type Olcer } from "./almancaBoyut.ts";
 import "./kit.css";
+import "./yonergeDili.css";
+import { kalipParcala, type KalipYeri, type YonergeKalibi } from "../../../core/yonergeSozluk.ts";
+import type { YonergeKip } from "../../../core/yonergeDili.ts";
 
 /* ---------- Üst sıra: kapat · çentikli ilerleme · seri rozeti ---------- */
 export type UstSiraP = {
@@ -84,8 +87,12 @@ export function baslikSigdir(baslik: string, devam: string | null, genislik: num
   }
   return { baslik, devam };
 }
-export function Yonerge({ harf, baslik: baslik0, de, uyarlama, devam: devam0 = null }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null;
-  /** uzun yönergenin başlıktan sonraki kısmı: düz yazı, başlığın altında (K-13 Ek md. 4d) */ devam?: string | null }) {
+export function Yonerge({ harf, baslik: baslik0, de, uyarlama, devam: devam0 = null, kip = "turkce", kaliplar = [], cip = [], onTurkce }: { harf?: string | null; baslik: string; de?: string | null; uyarlama?: string | null;
+  /** uzun yönergenin başlıktan sonraki kısmı: düz yazı, başlığın altında (K-13 Ek md. 4d) */ devam?: string | null;
+  /** K-41a: `turkce` bugünkü hâl · `iki_dil` Almanca üstte, Türkçesi altında soluk tek satır · `almanca_once` yalnız Almanca, dokununca Türkçesi */ kip?: YonergeKip;
+  /** K-41a: Almanca yönergede geçen sözlük kalıpları (noktalı altçizgi; yalnız `almanca_once`) */ kaliplar?: readonly KalipYeri[];
+  /** K-41a: Türkçesi çipte duran kalıplar (ilk beş görüş) */ cip?: readonly YonergeKalibi[];
+  /** K-41a: öğrenci Türkçesini açtı (ölçü kaydı) */ onTurkce?: () => void }) {
   const [acik, setAcik] = useState<null | "de" | "not">(null);
   const degis = (k: "de" | "not") => setAcik((a) => (a === k ? null : k));
   const ref = useRef<HTMLDivElement>(null);
@@ -101,20 +108,37 @@ export function Yonerge({ harf, baslik: baslik0, de, uyarlama, devam: devam0 = n
     const ro = new ResizeObserver(al); ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const sig = baslikSigdir(baslik0, devam0, olcu.w, olcu.o);
+  const almanca = kip !== "turkce" && !!de?.trim();
+  const sig = almanca ? { baslik: baslik0, devam: devam0 } : baslikSigdir(baslik0, devam0, olcu.w, olcu.o);
   const baslik = sig.baslik, devam = sig.devam;
-  const b = yonergeBoyut(baslik, olcu.w, olcu.o);
-  const yazi = <h1 class="kit-baslik-yazi" data-test="yonerge" data-px={b.px} style={{ fontSize: `${b.px}px` }}>
-    {de ? <button type="button" class="kit-baslik-dugme" aria-expanded={acik === "de"} data-test="yonerge-baslik" onClick={() => degis("de")}>{baslik}</button> : baslik}</h1>;
+  // K-41a: Almanca yönerge aynı yerde ve aynı boy kuralıyla; 17 px'te de sığmıyorsa iki satır ve üç nokta, dokununca tamamı
+  const b = yonergeBoyut(almanca ? de! : baslik, olcu.w, olcu.o);
+  const trTam = [baslik0, devam0].filter(Boolean).join(" ");
+  const turkceAc = () => { if (acik !== "de") onTurkce?.(); degis("de"); };
+  const yazi = almanca
+    ? <h1 class="kit-baslik-yazi" lang="de" data-test="yonerge" data-kip={kip} data-px={b.px} style={{ fontSize: `${b.px}px` }}>
+      <button type="button" class="kit-baslik-dugme yd-de" aria-expanded={acik === "de"} aria-label={acik === "de" ? undefined : `${de} (Türkçesi için dokun)`}
+        data-test="yonerge-baslik" data-kisa={acik !== "de" && !b.tekSatir ? "1" : undefined} onClick={turkceAc}>
+        <span class="yd-de-metin">{kalipParcala(de!, kip === "almanca_once" ? kaliplar : []).map((p, i) => (p.kalip ? <span key={i} class="yd-kalip" data-test="yonerge-kalip">{p.metin}</span> : p.metin))}</span>
+      </button></h1>
+    : <h1 class="kit-baslik-yazi" data-test="yonerge" data-kip="turkce" data-px={b.px} style={{ fontSize: `${b.px}px` }}>
+      {de ? <button type="button" class="kit-baslik-dugme" aria-expanded={acik === "de"} data-test="yonerge-baslik" onClick={() => degis("de")}>{baslik}</button> : baslik}</h1>;
+  // çip: ilk beş görüşte; Türkçesi açıkken bütün kalıplar (kalıba dokununca yine görünür)
+  const cipler = kip === "almanca_once" ? (acik === "de" ? kaliplar.map((k) => k.kalip) : cip) : [];
   return (
-    <div class="kit kit-yonerge" data-test="kit-yonerge" ref={ref}>
+    <div class="kit kit-yonerge" data-test="kit-yonerge" data-kip={almanca ? kip : "turkce"} ref={ref}>
       <div class="kit-yonerge-sira">
         {harf && <span class="kit-bolum" data-test="bolum-rozeti" data-uzun={harf.length > 1 ? "1" : undefined} aria-label={`Bölüm ${harf}`}>{harf}</span>}
         <div class="kit-baslik">{yazi}</div>
         {uyarlama && <button type="button" class="kit-bilgi" aria-label="Kitaptan farkı" aria-expanded={acik === "not"} data-test="uyarlama-ac" onClick={() => degis("not")}><Simge ad="soru" boy={20} /></button>}
       </div>
-      {devam && <p class="kit-yonerge-devam" data-test="yonerge-devam">{devam}</p>}
-      {acik === "de" && de && <p class="kit-yonerge-ek" lang="de" data-test="yonerge-de">{de}</p>}
+      {almanca && kip === "iki_dil" && <button type="button" class="yd-tr" aria-expanded={acik === "de"} data-test="yonerge-tr-satir" onClick={turkceAc}>{trTam}</button>}
+      {!almanca && devam && <p class="kit-yonerge-devam" data-test="yonerge-devam">{devam}</p>}
+      {!almanca && acik === "de" && de && <p class="kit-yonerge-ek" lang="de" data-test="yonerge-de">{de}</p>}
+      {almanca && kip === "almanca_once" && acik === "de" && <p class="kit-yonerge-ek" data-test="yonerge-tr">{trTam}</p>}
+      {/* tek küçük çip, kalıpların Türkçesi yönergedeki sırayla (Almancası başlıkta altı çizili; çipte yinelenmez) */}
+      {cipler.length > 0 && <div class="yd-cipler"><span class="yd-cip" data-test="yonerge-cip" aria-label={cipler.map((k) => `${k.de}: ${k.tr}`).join(", ")}>
+        {cipler.map((k, i) => <span key={k.id} data-kalip={k.id}>{i ? " · " : ""}{k.tr}</span>)}</span></div>}
       {acik === "not" && uyarlama && <p class="kit-yonerge-ek" data-test="uyarlama">{uyarlama}</p>}
     </div>
   );
