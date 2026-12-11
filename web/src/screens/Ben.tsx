@@ -209,7 +209,7 @@ function KelimeOlcusu() {
         <TekrarSayi renk="mor" test="ben-olcu-pekisiyor" deger={o.olcu.pekisiyor} ad="pekişiyor" />
         <TekrarSayi renk="turuncu" test="ben-olcu-unutulmak" deger={u} ad="unutuluyor" />
       </TekrarSayilari>
-      <TekrarCizgi test="ben-olcu-cizgi" gunler={o.cizgi} baslik="Son yedi günde kalıcı" {...(o.artis ? { artis: `Bu hafta +${o.artis}` } : {})} />
+      <TekrarCizgi test="ben-olcu-cizgi" gunler={o.cizgi} baslik="Son yedi günde kalıcı" {...(o.artis ? { artis: `Bu hafta ${o.artis} yeni` } : {})} />
     </TekrarBolumu>
   );
 }

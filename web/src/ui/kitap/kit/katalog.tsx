@@ -71,7 +71,7 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-tekrar-olcu" ad="K-6c4: kelime ölçüsü (üç sayı ve yedi günlük çizgi)" genis><div class="kit-katalog-kap" style={{ width: "394px" }}>
         <TekrarBolumu baslik="Kelimelerin" bag={{ href: "#/tasarim", metin: "14 kelimeyi tazele" }}>
           <TekrarSayilari><TekrarSayi renk="mavi" deger={86} ad="kalıcı" /><TekrarSayi renk="mor" deger={41} ad="pekişiyor" /><TekrarSayi renk="turuncu" deger={14} ad="unutuluyor" /></TekrarSayilari>
-          <TekrarCizgi baslik="Son yedi günde kalıcı" artis="Bu hafta +12" gunler={[74, 76, 76, 79, 81, 84, 86].map((k, n) => ({ harf: ["Pe", "Cu", "Ct", "Pz", "Pt", "Sa", "Ça"][n]!, kalici: k, bugun: n === 6 }))} />
+          <TekrarCizgi baslik="Son yedi günde kalıcı" artis="Bu hafta 12 yeni" gunler={[74, 76, 76, 79, 81, 84, 86].map((k, n) => ({ harf: ["Pe", "Cu", "Ct", "Pz", "Pt", "Sa", "Ça"][n]!, kalici: k, bugun: n === 6 }))} />
         </TekrarBolumu></div></Ornek>
       <Ornek id="kit-ders-cip" ad="K-6c4: dersin içerik çipleri (Bugün kartı)" genis><div class="kit-katalog-sira">
         <DersCipi tur="oyun" metin="Harf oyunu" /><DersCipi tur="dinleme" metin="3 dinleme" /><DersCipi tur="konusma" metin="Konuşma" /><DersCipi tur="yazma" metin="Yazma" /><DersCipi tur="okuma" metin="Okuma" /><DersCipi tur="alistirma" metin="2 alıştırma" />
