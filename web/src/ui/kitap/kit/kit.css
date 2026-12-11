@@ -266,7 +266,11 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 @media (max-height: 700px) {
   .kit-cekmece { gap: 10px; padding-top: 16px; }
   .kit-cekmece-bas { min-height: 52px; }
-  .kit-cekmece-dogrusu.kit-ayrinti { padding: 10px 12px; }
+  .kit-cekmece-dogrusu.kit-ayrinti { padding: 10px 12px; gap: 2px; }
+  .kit-ayrinti-liste { gap: 2px; }
+  .kit-ayrinti-liste li { font-size: 16px; line-height: 1.25; }
+  .kit-ayrinti-cift { font-size: 15px; line-height: 1.25; }
+  .kit-ayrinti-alt { margin-top: 2px; }
 }
 
 /* Mikrofon (108 px, halkalı) */
