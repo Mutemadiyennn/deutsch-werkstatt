@@ -748,6 +748,15 @@ a.kit-ayar-deger, .kit-ayar-deger a { color: var(--himmel-ink); text-decoration:
 .kit-izg-ok:disabled { opacity: .35; }
 .kit-izg-ara { font: 800 20px/1.3 var(--font-display); color: var(--muted); }
 .kit-izg-yeni { animation: kit-izg-cik 360ms ease-out; }
+/* bulunan kelimeler tek satırlık, yana kayan şeritte: liste uzadıkça tahta küçülmez, sayfa yapısı oyun boyunca aynı kalır */
+.kit-izg-liste { position: relative; flex: 0 0 44px; width: 100%; flex-wrap: nowrap; justify-content: flex-start; align-items: center; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+/* sonuç çekmecesi açılınca tahta yeniden sayfalanmaz; sığmayan alt satırlar kartın içinde kesilir (kartın dışına taşmaz) */
+.kit-izg-tahta { overflow: hidden; }
+.kit-izg-alan { justify-content: flex-start; }
+.kit-izg-liste::-webkit-scrollbar { display: none; }
+.kit-izg-liste > .kit-cip { flex: 0 0 auto; white-space: nowrap; }
+.kit-izg-liste > :first-child { margin-left: auto; }
+.kit-izg-liste > :last-child { margin-right: auto; }
 @keyframes kit-izg-cik { 0% { transform: scale(.7); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
 .kit-quiz-blok { width: 100%; display: flex; flex-direction: column; gap: 28px; margin: auto 0; }
 .kit-quiz-blok > .kt-de { margin: 0; text-align: center; text-wrap: balance; }

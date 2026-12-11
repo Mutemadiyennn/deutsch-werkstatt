@@ -7,7 +7,7 @@
  * 7 sütundan geniş ızgara iki sayfadır (hücre ≥ 44 px); sayfalar arası kaydırma yok, alt şeritte "1/2". Izgaranın üstünde
  * sayfa kaymaz (`touch-action: none`). Yapay zekâ çağrısı yok; çevrimdışı tam çalışır.
  */
-import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../../core/kitapTur.ts";
 import type { Cevap, Hukum } from "../../../core/kitapOyna.ts";
 import { bulmacaCevabi, bulmacaIpucu, izgaraKur, izgaraSecim, type Yerlesim } from "../../../core/kitapOyun.ts";
@@ -54,12 +54,16 @@ export function IzgaraOyun({ kip, kelimeler, yazim, anlamlar, tohum, kilit = fal
   const kutu = useRef<HTMLDivElement>(null);
   const surukledi = useRef(false);
   const alan = useRef<HTMLDivElement>(null);
+  const liste = useRef<HTMLDivElement>(null);
+  const kapaliRef = useRef(false), olculdu = useRef(false);
   /** ekrana sığan satır sayısı (hücre ≥ 44 px); sığmayan ızgara satır sayfalarına da bölünür. Ölçüm yoksa bütün satırlar. */
   const [satirSigar, setSatirSigar] = useState(99);
   useLayoutEffect(() => {
     const el = alan.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const olc = () => { const h = el.clientHeight; if (h > 0) setSatirSigar(Math.max(4, Math.floor(h / HUCRE_EN_AZ))); };
+    // Tahta kilitliyken (sonuç çekmecesi açık ya da av bitti) yeniden ölçülmez: çekmece alanı daraltınca tahta yeniden
+    // sayfalanıp bulunan kelime başka sayfaya düşüyordu. Kilitliyken sayfa aynı kalır; tahtanın altı çekmecenin arkasında kalır.
+    const olc = () => { if (kapaliRef.current && olculdu.current) return; const h = el.clientHeight; if (h > 0) { olculdu.current = true; setSatirSigar(Math.max(4, Math.floor(h / HUCRE_EN_AZ))); } };
     olc();
     // ölçüm bir sonraki karede yazılır (gözlemcinin içinde düzen değişmez: "ResizeObserver loop" uyarısı olmaz)
     let kare = 0;
@@ -67,6 +71,12 @@ export function IzgaraOyun({ kip, kelimeler, yazim, anlamlar, tohum, kilit = fal
     ro.observe(el);
     return () => { ro.disconnect(); cancelAnimationFrame(kare); };
   }, []);
+  // Bulunan kelimeler tek satırlık şeritte durur (yüksekliği sabit): liste uzadıkça tahta küçülmez, sayfa yapısı oyunun ortasında
+  // değişmez. Yeni bulunan kelime şeritte görünür yere kayar (yalnız şerit kayar, sayfa kaymaz).
+  useEffect(() => {
+    const l = liste.current, y = l?.querySelector<HTMLElement>(".kit-izg-yeni");
+    if (l && y) l.scrollLeft = Math.max(0, y.offsetLeft - (l.clientWidth - y.offsetWidth) / 2);
+  }, [son]);
   if (!iz) return null;
 
   const bosluk = kip === "bosluk";
@@ -103,6 +113,7 @@ export function IzgaraOyun({ kip, kelimeler, yazim, anlamlar, tohum, kilit = fal
     return h && kutu.current?.contains(h) ? [Number(h.dataset.s), Number(h.dataset.t)] : null;
   };
   const kapali = kilit || hepsi;
+  kapaliRef.current = kapali;
   const bas = (e: PointerEvent) => {
     if (kapali) return;
     const h = hucreAl(e.target as Element);
@@ -177,7 +188,7 @@ export function IzgaraOyun({ kip, kelimeler, yazim, anlamlar, tohum, kilit = fal
             <button type="button" class="kit kit-izg-ok" aria-label="Sonraki sayfa" disabled={sayfa >= sayfaSay - 1} onClick={() => { haptic("selection"); setSayfa(Math.min(sayfa, sayfaSay - 1) + 1); }} data-test="izgara-sonraki">›</button>
           </div>}
         </div>
-        <div class="kit-oyun-cozulen" data-test="izgara-liste" aria-live="polite">
+        <div ref={liste} class="kit-oyun-cozulen kit-izg-liste" data-test="izgara-liste" aria-live="polite">
           {/* bosluk kipinde yalnız bulunanlar (sıradaki kelimenin yeri cümledeki boşluk); av kipinde arananlar harf sayısıyla */}
           {kelimeler.map((_, i) => bulunan.includes(i)
             ? <Cip key={i} metin={yazim[i]!} tur="dogru" de ek={anlamlar[i]} test="izgara-bulunan" kanca={son === i ? "kit-izg-yeni" : ""} />
