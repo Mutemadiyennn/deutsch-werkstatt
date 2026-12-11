@@ -8,10 +8,12 @@ import { AlmancaMetin, AyniBoy } from "./AlmancaMetin.tsx";
 import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
-import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi } from "./kagit.tsx";
+import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi, OncekiYaziKarti } from "./kagit.tsx";
 import { OgretmeneSor } from "./OgretmeneSor.tsx";
+import { Anahtar, AyarGrubu, AyarSatiri, Bolumlu, PayCubugu } from "./ayar.tsx";
 import { DuzeltmeSatiri, PartnerBekleme } from "./partner.tsx";
 import type { SorSonuc } from "../yz.ts";
+import { DersCipi, TekrarBolumu, TekrarCizgi, TekrarSayi, TekrarSayilari } from "./tekrar.tsx";
 import { AnaEylem, BoslukCumle, BoslukYeri, Cip, IkincilDugme, Karo, PuanHapi, SayiKutusu, Secenek, Secenekler, UstSira, Yonerge, Yuva } from "./parcalar.tsx";
 
 type OrnekT = (p: { id: string; ad: string; children: ComponentChildren; genis?: boolean }) => preact.JSX.Element;
@@ -62,6 +64,14 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       </div></Ornek>
       <Ornek id="kit-puan" ad="Puan hapı: küçük, büyük" genis><div class="kit-katalog-sira"><PuanHapi puan={15} /><PuanHapi puan={250} buyuk /></div></Ornek>
       <Ornek id="kit-sayi" ad="Sayı kutuları" genis><div class="kit-katalog-uc"><SayiKutusu deger="%92" etiket="ilk denemede" renk="wiese" /><SayiKutusu deger={38} etiket="yeni kelime" renk="himmel" /><SayiKutusu deger="14 dk" etiket="konuştun" renk="kehribar" /></div></Ornek>
+      <Ornek id="kit-tekrar-olcu" ad="K-6c4: kelime ölçüsü (üç sayı ve yedi günlük çizgi)" genis><div class="kit-katalog-kap" style={{ width: "394px" }}>
+        <TekrarBolumu baslik="Kelimelerin" bag={{ href: "#/tasarim", metin: "14 kelimeyi tazele" }}>
+          <TekrarSayilari><TekrarSayi renk="mavi" deger={86} ad="kalıcı" /><TekrarSayi renk="mor" deger={41} ad="pekişiyor" /><TekrarSayi renk="turuncu" deger={14} ad="unutuluyor" /></TekrarSayilari>
+          <TekrarCizgi baslik="Son yedi günde kalıcı" artis="Bu hafta +12" gunler={[74, 76, 76, 79, 81, 84, 86].map((k, n) => ({ harf: ["Pe", "Cu", "Ct", "Pz", "Pt", "Sa", "Ça"][n]!, kalici: k, bugun: n === 6 }))} />
+        </TekrarBolumu></div></Ornek>
+      <Ornek id="kit-ders-cip" ad="K-6c4: dersin içerik çipleri (Bugün kartı)" genis><div class="kit-katalog-sira">
+        <DersCipi tur="oyun" metin="Harf oyunu" /><DersCipi tur="dinleme" metin="3 dinleme" /><DersCipi tur="konusma" metin="Konuşma" /><DersCipi tur="yazma" metin="Yazma" /><DersCipi tur="okuma" metin="Okuma" /><DersCipi tur="alistirma" metin="2 alıştırma" />
+      </div></Ornek>
     </Bolum>
     <Bolum id="kit-sahne" baslik="Hedef kiti: yüz, balon, ses, sahne, sonuç, mikrofon">
       <Ornek id="kit-partner-duzeltme" ad="Partner düzeltmesi (K-6b3): daha doğal, anlaşılmadı (iki seçenek), Türkçe yazdı" genis><div class="kit-katalog-sutun">
@@ -150,6 +160,8 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <KuralOrnegi><AlmancaMetin metin="Ich habe keine Schwester." baglam="balon" /></KuralOrnegi></AyniBoy>
         <KuralMaddeleri maddeler={["Olumsuz isimde kein kullanırız.", "Dişil ve çoğul isimde keine olur."]} />
       </KuralKarti></Ornek>
+      <Ornek id="kit-onceki-kendi" ad="Önceki yazı: öğrencinin metni (tikli)" genis><OncekiYaziKarti metin="Am Samstag war ich im Park. Am Sonntag habe ich gekocht." ornek={false} onDinle={() => {}} /></Ornek>
+      <Ornek id="kit-onceki-ornek" ad="Önceki yazı: yazmamış, model (Örnek)" genis><OncekiYaziKarti metin="Am Samstag war ich im Park. Am Sonntag habe ich meine Schwester besucht. Wir haben zusammen Kuchen gegessen." ornek onDinle={() => {}} /></Ornek>
     </Bolum>
     <Bolum id="kit-sor" baslik="Öğretmene sor ve Bir tane daha (K-6b)">
       <Ornek id="kit-sonuc-yardim" ad="Sonuç: doğru, iki yardım düğmesi" genis><SonucCekmecesi tur="dogru" baslik="Tam isabet!" puan={10} onDevam={bos}
@@ -158,6 +170,19 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         yardim={<IkincilDugme metin="Öğretmene sor" simge="soru" onClick={bos} />} /></Ornek>
       {SOR_ORNEKLERI.map(([id, ad, b, cevrimici]) => <Ornek key={id} id={id} ad={ad} genis>
         <OgretmeneSor yerinde sor={() => new Promise(() => {})} onKapat={bos} dinle={bos} baslangic={b} cevrimici={cevrimici} /></Ornek>)}
+    </Bolum>
+    <Bolum id="kit-ayar" baslik="Ayarlar parçaları (K-14c)">
+      <Ornek id="kit-ayar-grup" ad="Öbek: bölümlü seçim, anahtar, değerli satır, pay çubuğu" genis><AyarGrubu baslik="Çalışma">
+        <AyarSatiri ad="Günlük hedef" ust={<Bolumlu etiket="Günlük hedef" secenekler={[{ deger: 30, ad: "30" }, { deger: 60, ad: "60" }, { deger: 90, ad: "90" }, { deger: 120, ad: "120" }]} secili={60} genis onSec={bos} />} />
+        <AyarSatiri ad="Hatırlatma" alt="Her gün 19:00" sag={<Anahtar acik etiket="Hatırlatma açık" onDegis={bos} />} />
+        <AyarSatiri ad="Partnerin sesi" deger="Kadın sesi" onClick={bos} />
+        <AyarSatiri ad="Bugünkü yapay zekâ payı" deger="%62 kaldı" ust={<PayCubugu yuzde={62} etiket="Payın yüzde 62'si duruyor" />} />
+      </AyarGrubu></Ornek>
+      <Ornek id="kit-ayar-uyari" ad="Satır: uyarı tonu, kapalı anahtar, az kalan pay" genis><AyarGrubu baslik="Görünüm ve veri">
+        <AyarSatiri ad="İlerleme yedeği" alt="Son yedek 8 gün önce" altTon="uyari" />
+        <AyarSatiri ad="Hatırlatma" alt="Kapalı" sag={<Anahtar acik={false} etiket="Hatırlatma kapalı" onDegis={bos} />} />
+        <AyarSatiri ad="Bugünkü yapay zekâ payı" deger="%12 kaldı" ust={<PayCubugu yuzde={12} az etiket="Payın yüzde 12'si duruyor" />} />
+      </AyarGrubu></Ornek>
     </Bolum>
   </>;
 }

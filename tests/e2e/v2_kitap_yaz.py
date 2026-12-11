@@ -7,11 +7,16 @@ K-13 Ek md. 1 (hedef 17): soru soru yazma. Tasarım kataloğunun kitap bölümü
   4. cevap gönderilince ikinci soru gelir, önceki cevap soluk balonda, alan boşalır; son soruda düğme "Gönder",
   5. son cevapla adım kilitlenir: "Senin metnin" üç cevabı satır satır taşır, çevrimdışı notu var,
   6. ana eylem ve soru balonu 375×667, 393×852, 430×932'de görünür; açık ve koyu temada konsol hatası 0; görüntüler `--out` klasörüne.
+K-23 (Y-kuralları y4, önceki yazı üstte): oynatıcıda sahte ünite 6 (`#/kitap/ornek/6/A`; üç yazma adımı, ikisi `yaz.onceki` ile ilkine dayanır):
+  7. öğrenci yazdıysa: düzeltme adımında kart "Senin metnin" ve öğrencinin metni, alan o metinle dolu; soru soru adımında kart yine
+     öğrencinin metni, alan boş, soru şeridi yerinde,
+  8. öğrenci yazmadıysa (ikinci ekrandan başlanır, kayıt yok; kayıt alınamayan cihaz): kart o adımın modeli, "Örnek" etiketli; alan boş,
+  9. iki durumda 375×667 ve 393×852'de sayfa ve gövde kaymaz, yatay taşma yok, ana eylem ve kart görünür; konsol hatası 0.
   python3 tests/e2e/v2_kitap_yaz.py [--out /tmp/kitap_yaz] [--browser webkit]
 """
 import os
 from playwright.sync_api import sync_playwright
-from common import serve, arg, check, finish
+from common import serve, arg, check, finish, launch, new_page, login_onboard
 
 PORT = int(os.environ.get("PORT", "4267"))
 OUT = arg("--out", "/tmp/kitap_yaz")
@@ -84,6 +89,74 @@ with sync_playwright() as p:
             check(gorunur_mu(pg, f"{ikinci} [data-test=soru] .kit-balon"), f"{ad} {w}×{h}: soru balonu görünür")
         ctx.close()
     tarayici.close()
+
+    # ---- K-23: önceki yazı üstte (oynatıcı, sahte ünite 5) ----
+    KENDI = "Am Samstag ich war im Park mit meine Freundin. Am Sonntag habe ich gekocht Suppe."
+    MODEL = "Am Samstag war ich im Park."
+    KAYITSIZ = "try { delete window.MediaRecorder; } catch (e) {}"
+    OLC = """() => { const d = document.documentElement, g = document.querySelector('.kt-govde');
+      const gor = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 0.5; };
+      return { sayfa: d.scrollHeight - innerHeight, yatay: d.scrollWidth - innerWidth, govde: g ? g.scrollHeight - g.clientHeight : 0,
+        kart: gor('[data-test=onceki-yazi]'), ana: gor('.kt-govde [data-test=kontrol], .kt-govde [data-test=submit]') }; }"""
+    def kaymaz(pg, ad):
+        for w, h in [(375, 667), (393, 852)]:
+            pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(250)
+            o = pg.evaluate(OLC)
+            check(o["sayfa"] <= 1 and o["govde"] <= 1 and o["yatay"] <= 1, f"{ad} {w}×{h}: sayfa ve gövde kaymaz ({o['sayfa']}, {o['govde']}, yatay {o['yatay']})")
+            check(o["kart"] and o["ana"], f"{ad} {w}×{h}: önceki yazı kartı ve ana eylem görünür")
+            pg.screenshot(path=os.path.join(OUT, f"onceki-{ad}-{w}.png"))
+        pg.set_viewport_size({"width": 430, "height": 932}); pg.wait_for_timeout(150)
+    def etiket(pg):
+        return (pg.locator("[data-test=onceki-yazi] .kit-onceki-etiket").text_content() or "").strip()
+    def kart(pg):
+        k = pg.locator("[data-test=onceki-yazi]")
+        return k.get_attribute("data-ornek"), k.inner_text()
+    for sema in ("light", "dark"):
+        ad = "acik" if sema == "light" else "koyu"
+        # 7. öğrenci yazdı
+        b, ctx = launch(p, color_scheme=sema, viewport={"width": 430, "height": 932})
+        pg = new_page(ctx); login_onboard(pg, PORT)
+        pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/6/A"); pg.wait_for_selector("[data-test=yaz-alan]")
+        check(pg.locator("[data-test=onceki-yazi]").count() == 0, f"{ad}: alanı olmayan ilk yazma adımında kart yok (bugünkü düzen)")
+        pg.fill("[data-test=yaz-alan]", KENDI); pg.tap(".kt-govde [data-test=kontrol]")
+        pg.wait_for_selector("[data-test=devam]"); pg.tap("[data-test=devam]")
+        pg.wait_for_selector("[data-test=onceki-yazi][data-ornek='0']", timeout=10000)
+        o, m = kart(pg)
+        check(o == "0" and etiket(pg) == "Senin metnin", f"{ad}: düzeltme adımında kart 'Senin metnin'")
+        check(KENDI.split(".")[0] in m.replace("\u00a0", " ") and MODEL not in m, f"{ad}: kart öğrencinin metnini taşır (model değil)")
+        check(pg.locator("[data-test=yaz-alan]").input_value() == KENDI, f"{ad}: düzeltme adımında alan öğrencinin metniyle dolu açılır")
+        pg.screenshot(path=os.path.join(OUT, f"onceki-kendi-{ad}.png"))
+        kaymaz(pg, f"kendi-{ad}")
+        pg.tap(".kt-govde [data-test=kontrol]"); pg.wait_for_selector("[data-test=devam]"); pg.tap("[data-test=devam]")
+        pg.wait_for_selector("[data-test=soru-serit]"); pg.wait_for_selector("[data-test=onceki-yazi][data-ornek='0']", timeout=10000)
+        o, m = kart(pg)
+        check(o == "0" and KENDI.split(".")[0] in m.replace("\u00a0", " "), f"{ad}: soru soru adımında kart yine öğrencinin metni")
+        check(pg.locator("[data-test=yaz-alan]").input_value() == "", f"{ad}: düzeltme olmayan adımda alan boş")
+        pg.screenshot(path=os.path.join(OUT, f"onceki-soru-{ad}.png"))
+        kaymaz(pg, f"soru-{ad}")
+        ctx.close(); b.close()
+        # 8. öğrenci yazmadı (kayıt yok; kayıt alınamayan cihaz)
+        b, ctx = launch(p, color_scheme=sema, viewport={"width": 430, "height": 932})
+        ctx.add_init_script(KAYITSIZ)
+        pg = new_page(ctx); login_onboard(pg, PORT)
+        pg.on("console", lambda m: HATA.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        pg.evaluate("() => sessionStorage.setItem('e2e-kitap-ekran', '1')")
+        pg.goto("about:blank"); pg.goto(f"http://127.0.0.1:{PORT}/#/kitap/ornek/6/A")
+        pg.wait_for_selector("[data-test=onceki-yazi]")
+        pg.wait_for_timeout(400)
+        o, m = kart(pg)
+        check(o == "1" and etiket(pg) == "Örnek" and MODEL in m.replace("\u00a0", " "), f"{ad}: yazmamışsa kart modeli 'Örnek' etiketiyle taşır")
+        check(pg.locator("[data-test=yaz-alan]").input_value() == "", f"{ad}: model alana konmaz (alan boş)")
+        pg.screenshot(path=os.path.join(OUT, f"onceki-ornek-{ad}.png"))
+        kaymaz(pg, f"ornek-{ad}")
+        pg.set_viewport_size({"width": 375, "height": 667}); pg.wait_for_timeout(250)
+        mt = pg.locator("[data-test=onceki-metin]")
+        check(mt.get_attribute("data-tasar") == "1" and mt.get_attribute("role") == "button", f"{ad} 375×667: sığmayan metin soluklaşır ve dokunulabilir")
+        mt.tap(); pg.wait_for_timeout(150)
+        check("acik" in (pg.locator("[data-test=onceki-yazi]").get_attribute("class") or "") and mt.get_attribute("aria-expanded") == "true", f"{ad} 375×667: dokununca metnin tamamı açılır")
+        pg.screenshot(path=os.path.join(OUT, f"onceki-ornek-{ad}-375-acik.png"))
+        ctx.close(); b.close()
 print(f"konsol hatası: {len(HATA)}", HATA[:3])
 check(not HATA, "konsol hatası yok")
 finish()

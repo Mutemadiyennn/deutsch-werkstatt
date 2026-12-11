@@ -66,7 +66,7 @@ export function BolumSonu({ baslik, ust = "Bölüm bitti", o, test, cumleler, se
   const tepki = bolumTepkisi(o.oran, test ? test.gecti : o.gecti);
   const kok = useKatman<HTMLDivElement>(!yerinde, onKapat);
   const hareket = !yerinde && kutlamaAcik() && !hareketAzalt();
-  useEffect(() => { if (yerinde) return; if (tepki === "hepsi") { efekt("kutlama"); haptic("success"); } else haptic("selection"); }, []);
+  useEffect(() => { if (yerinde) return; if (tepki === "hepsi") { efekt("kutlama"); haptic("kutlama"); } else haptic("centik"); }, []);
   // uzun ekranda (iPhone 16 Pro Max, 956 px) sahne büyür; Brezi aynı kalırsa üstünde ve altında 120 px'i aşan boş bant kalıyordu
   const uzunEkran = typeof window !== "undefined" && window.innerHeight >= 940;
   return (
@@ -150,9 +150,9 @@ export function UniteSonu({ baslik, puan, onGec, yerinde = false, unite, birimAd
   useEffect(() => {
     if (yerinde) return;
     if (kaldi) { haptic("selection"); return; }
-    if (!hareket) { efekt("kutlama"); haptic("success"); return; }
+    if (!hareket) { efekt("kutlama"); haptic("kutlama"); return; }
     const t1 = setTimeout(() => setEvre("salla"), 250);
-    const t2 = setTimeout(() => { setEvre("acik"); efekt("kutlama"); haptic("success"); }, 900);
+    const t2 = setTimeout(() => { setEvre("acik"); efekt("kutlama"); haptic("kutlama"); }, 900);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   const acik = evre === "acik" && !kaldi;

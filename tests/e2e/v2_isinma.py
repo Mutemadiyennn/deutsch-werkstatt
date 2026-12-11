@@ -8,12 +8,15 @@ K-6c2 Kelime Bahçesi ve günlük ısınma uçtan uca (sahte raf, sahte tekrar d
   - K-6c3 ünite sonu karışık tekrar: gün sonu puanı ilk karede gerçek değer ("0 puan" yok); ünite bitince kutlamadan önce
     önceki üniteden karışık sorular (kitabın biçiminden altı tür), sonuç kutlamanın üçüncü sayısı; atlayınca kutlama eskisi gibi;
     ilk ünitede ekran yok
+  - K-6c4: Ben'de kelime ölçüsü (kalıcı, pekişiyor, unutuluyor ve yedi günlük çizgi), kayıt yokken bölüm yok, "tazele"
+    bağlantısı Bahçe'yi açar; Köy'deki Bahçe dükkânı `#/isinma`'ya açılır; tabakada Ben ve Bugün (`k6c4-*`)
   - K-6c6: bitmiş ünitenin cümlesi (rafta `kitap/tekrar-sonra/`) 4. basamakta görünür
   - konsol hatası 0; --tabaka DIR: Bahçe, dört görev türü, sonuç, gün sonu, açık ve koyu, 430×932
   python3 tests/e2e/v2_isinma.py [--tabaka docs/v2/qa/kitap/tabaka] [--browser webkit] [--device "iPhone 15"]
 """
 import json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
+from v2_kitap_ortak import hep
 
 _yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2_kitap_yol.py")
 _g = {"__file__": _yol, "__name__": "k5_yol"}
@@ -54,6 +57,7 @@ class TRaf(Raf):
         dz = _g["dizin"]()
         for u in dz["uniteler"]:
             if u["seviye"] == "A2" and u["unite"] == 1: u["tekrar"] = True; u["tekrar_ozet"] = {"kelime": 2, "kalip": 1}
+            if u["seviye"] == "A1" and u["unite"] == 1: u["kapak"] = {"yol": "a1/cilt1b/sayfa/p010.webp", "kutu": [0.05, 0.1, 0.9, 0.3]}  # K-6c4: Bugün kartının kapağı
         super().__init__(dz); self.dosya = dosya
     def __call__(self, route):
         yol = route.request.url[len(RAF) + 1:].split("?")[0]
@@ -89,6 +93,10 @@ def goruntu(pg, ad):
     if TABAKA:
         os.makedirs(TABAKA, exist_ok=True); pg.wait_for_timeout(400); pg.screenshot(path=os.path.join(TABAKA, f"k6c2-{ad}.png"))
 
+def goruntu6c4(pg, ad):
+    if TABAKA:
+        os.makedirs(TABAKA, exist_ok=True); pg.wait_for_timeout(400); pg.screenshot(path=os.path.join(TABAKA, f"k6c4-{ad}.png"))
+
 def akis(p, tema="light"):
     raf = TRaf()
     b, ctx, pg, konsol = baglam(p, raf, tema=tema)
@@ -104,11 +112,24 @@ def akis(p, tema="light"):
     check(pg.locator("[data-test=geri-gelenler] .isn-art.der").count() == 2, "Bahçe: artikel renk çizgisi (der 2)")
     check(pg.inner_text("[data-test=hatalarim] .isn-hata-sayi") == "1", "Bahçe: Hatalarım sayısı 1")
     goruntu(pg, f"bahce-{tema}")
+    # K-6c4 md. 1: Ben'de kelime ölçüsü: üç sayı (7 maddenin 1'i 5. basamakta) ve yedi günlük çizgi, bugünün sütunu canlı sayı
+    pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben-olcu]", timeout=20000)
+    sayi = [int(pg.inner_text(f"[data-test=ben-olcu-{k}] b")) for k in ("kalici", "pekisiyor", "unutulmak")]
+    cizgi = pg.eval_on_selector_all("[data-test=ben-olcu-cizgi] .kit-tekrar-cizgi-gun", "l => l.map((e) => [e.dataset.kalici, e.classList.contains('bugun')])")
+    check(sum(sayi) == 7 and sayi[0] == 1 and len(cizgi) == 7 and cizgi[-1] == ["1", True] and sum(1 for _, b in cizgi if b) == 1,
+          f"Ben: kelime ölçüsü (kalıcı, pekişiyor, unutuluyor {sayi}) ve yedi günlük çizgi, son sütun bugün ({cizgi})")
+    goruntu6c4(pg, f"ben-{tema}")
+    pg.click("[data-test=ben-olcu-bahce]"); pg.wait_for_selector("[data-test=isinma-karti]", timeout=20000)
+    check(pg.url.endswith("#/isinma"), "Ben: ölçünün bağlantısı Kelime Bahçesi'ni açar")
+    # K-6c4 md. 3: Köy'deki Bahçe dükkânı ısınmaya (Kelime Bahçesi) açılır
+    pg.goto(BASE + "#/koy"); pg.wait_for_selector("[data-mekan=bahce]", timeout=20000)
+    check(pg.get_attribute("[data-mekan=bahce]", "href") == "#/isinma", "Köy: Bahçe kısayolu #/isinma'ya açılır")
     # Bugün durağı
     pg.goto(BASE + "#/today"); pg.wait_for_selector("[data-test=kitap-bugun]", timeout=20000)
     try: pg.wait_for_selector("[data-test=isinma-duragi]", timeout=8000); durak = pg.inner_text("[data-test=isinma-duragi]")
     except Exception: durak = ""
     check("Isınma:" in durak and "soru" in durak, f"Bugün: dersin üstünde ısınma durağı ({durak[:40]!r})")
+    if TABAKA: pg.wait_for_selector("[data-test=bugun-kapak][data-dolu='1']", timeout=15000); goruntu6c4(pg, f"bugun-{tema}")
     # tam tur: ilk soruda yanlış, sonra karışık
     bahce(pg); pg.click("[data-test=isinma-basla]"); pg.wait_for_selector("[data-test=isinma-soru]", timeout=10000)
     turler, gorunen, yanlis_dogrusu = [], 0, 0
@@ -156,7 +177,11 @@ def akis(p, tema="light"):
     pg.fill("[data-test=girdi]", "wohne"); pg.click("[data-test=kontrol]"); pg.wait_for_selector("[data-test=geri-bildirim][data-tur=dogru]", timeout=8000)
     pg.click("[data-test=devam]"); pg.wait_for_selector("[data-test=isinma-son]", timeout=8000)
     check(True, f"çevrimdışı ısınma soru sayısı {sayi}")
-    ctx.set_offline(False); raf.kapali = False
+    ctx.set_offline(False); raf.kapali = False; raf.dosya = True  # testin kendi koyduğu "dosya yok" durumu kapanır (404 konsola düşmesin)
+    # K-6c4 md. 1: merdiven kaydı yokken Ben'de ölçü bölümü hiç yok (sıfırlarla dolu kutu yok)
+    pg.evaluate(META_YAZ, ["tekrar:merdiven", None])
+    pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben]", timeout=20000); pg.wait_for_selector("[data-test=ben-kitap]", timeout=20000)
+    check(hep(pg, "() => !document.querySelector('[data-test=ben-olcu]')", 800), "Ben: kayıt yokken kelime ölçüsü bölümü yok")
     check(not konsol, f"konsol hatası 0 ({konsol[:3]})")
     b.close()
 
