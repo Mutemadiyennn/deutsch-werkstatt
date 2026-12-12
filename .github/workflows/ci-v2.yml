@@ -53,6 +53,8 @@ jobs:
           # (index.html'in bağladığı giriş parçası + modulepreload) gzip -9 ile ölçülür, yayındaki v2'yle farkı yazılır; KAPI satırı ozet'e alır.
           bash scripts/paket-olc_test.sh   # sahte gh-pages ile: "önceki" ölçülemezse düşmez, derleme çıktısı eksikse düşer (#348 P1-1)
           bash scripts/paket-olc.sh web/dist
+      - name: "Kapı betikleri sınaması: suçlu bulucu (K-86; sahte depo, ağsız, 8 durum)"
+        run: bash scripts/suclu_bul_test.sh
       - name: Worker paketlenebilir mi
         run: (cd worker && npx wrangler deploy --dry-run --outdir /tmp/wb)
       - uses: actions/upload-artifact@v4

@@ -41,8 +41,9 @@ import yaml
 
 ATLA_CHECK = {"npm ci"}
 KURULUM_ADI = "Playwright + WebKit"
-# Duman turunun sabit çekirdeği (K-21 md. 1): çekirdek akış, yükleme sınırı, uçak modu günü, veri güvenliği
-DUMAN_TABAN = ("v2_core.py", "yukleme.py", "ucak.py", "v2_veri.py")
+# Duman turunun sabit çekirdeği (K-21 md. 1): çekirdek akış, yükleme sınırı, uçak modu günü, veri güvenliği;
+# K-86: + gezgin (her ekranda her düğme; en geniş birleşim adımı, birleşik ağaçtaki gerilemeyi duman turunda yakalar)
+DUMAN_TABAN = ("v2_core.py", "yukleme.py", "ucak.py", "v2_veri.py", "gezgin.py")
 # Bu yollar değişince kitap adımları da dumana girer
 KITAP_YOL = re.compile(r"^(web/src/ui/kitap/|web/src/screens/Kitap|web/src/services/kitap)")
 VARSAYILAN_SURE = 60
