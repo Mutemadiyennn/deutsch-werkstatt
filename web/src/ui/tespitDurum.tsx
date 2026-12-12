@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "preact/hooks";
 import { useApp } from "../state.ts";
+import { useAcilisBekle } from "./components.tsx";
 import { a2Var, etkinBaslangic, SEVIYE } from "../core/seviye.ts";
 import { haftaOf } from "../core/gun.ts";
 import { baslangicOku } from "../services/seviye.ts";
@@ -48,10 +49,12 @@ export function ElleBaslangic() {
 export function useTespitDurumu(): { durum: "yok" | "baslamadi" | "yarida" | "bitti"; kayit: TespitKayit } | null {
   const { index } = useApp();
   const [d, setD] = useState<ReturnType<typeof useTespitDurumu>>(null);
+  const [okundu, setOkundu] = useState(false);
+  useAcilisBekle(!okundu, "tespit");   // K-48: açılışta davet kartı sonradan belirip yolu kaydırmasın
   useEffect(() => {
     if (!index) return;
-    if (!index.files.tespit) { setD(null); return; }
-    void tespitOku().then((k) => setD({ durum: k.rapor ? "bitti" : Object.keys(k.cevaplar).length ? "yarida" : "baslamadi", kayit: k })).catch(() => setD(null));
+    if (!index.files.tespit) { setD(null); setOkundu(true); return; }
+    void tespitOku().then((k) => setD({ durum: k.rapor ? "bitti" : Object.keys(k.cevaplar).length ? "yarida" : "baslamadi", kayit: k })).catch(() => setD(null)).finally(() => setOkundu(true));
   }, [index?.version]);
   return d;
 }

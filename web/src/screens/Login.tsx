@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { UYGULAMA_ADI } from "../core/acilis.ts";
 import { auth, authErrorTr, isNative } from "../services/auth.ts";
 
 /** Giriş. Web: Google. iPhone uygulaması: e-posta + uygulama şifresi (v1'de belirlenen şifre). */
@@ -13,7 +14,7 @@ export function Login() {
     <main class="app notabs">
       <div class="stack" style={{ marginTop: "8vh" }}>
         <div>
-          <div class="kicker">Deutsch Werkstatt</div>
+          <div class="kicker">{UYGULAMA_ADI}</div>
           <h1>Almancayı gerçek hayat için öğren</h1>
           <p class="muted">Devam etmek için hesabınla giriş yap. İlerlemen bu cihazda saklanır; sunucuya yalnızca senin hesabın erişebilir.</p>
         </div>

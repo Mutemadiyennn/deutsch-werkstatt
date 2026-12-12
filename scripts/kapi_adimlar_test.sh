@@ -80,6 +80,47 @@ if python3 "$d/kapi_adimlar.py" "$Y" >/dev/null 2>"$T/err" && grep -q "v2_yeni.p
 echo "v2_core.py artık listede" >> "$T/tests/e2e/SIRA_DISI.txt"
 u=$(python3 "$d/kapi_adimlar.py" "$Y" --sira-disi); echo "$u" | grep -q "v2_core.py hem sırada hem SIRA_DISI" && echo "✓ sıra dışı: hem sırada hem listede olan yakalanır" || { echo "✗ çift kayıt yakalanmadı"; h=1; }
 
+# ---- K-45a: --dilim i/N ----
+# seçeneksiz çıktı aynı bayt: sahte ci-v2.yml'de K-45a'dan önceki betiğin çıktısının özeti (değişirse bilerek güncellenir)
+o=$(python3 "$d/kapi_adimlar.py" "$Y" 2>/dev/null | sha256sum | cut -c1-64)
+[ "$o" = 6e5cef7674be182092a6a585054babe95eabacbf9c6c6f3c90e5f88e0987f7cb ] && echo "✓ dilim: seçeneksiz çıktı K-45a öncesiyle aynı bayt" || { echo "✗ dilim: seçeneksiz çıktı değişti ($o)"; h=1; }
+# birleşim tam liste, kesişim boş (sahte ve gerçek ci-v2.yml; N = 3 ve 5); her dilimde sıra korunur, cihaz satırları hepsinde
+dilim_bak() { # dilim_bak <yml> <N> → hata yoksa 0
+  local y="$1" n="$2" i tam bir
+  tam=$(python3 "$d/kapi_adimlar.py" "$y" 2>/dev/null | awk -F'\t' '$1=="webkit"')
+  bir=$(for i in $(seq 1 "$n"); do python3 "$d/kapi_adimlar.py" "$y" --dilim "$i/$n" 2>/dev/null | awk -F'\t' '$1=="webkit"'; done)
+  [ "$(sort <<< "$bir")" = "$(sort <<< "$tam")" ] && [ -z "$(sort <<< "$bir" | uniq -d)" ] || return 1
+  for i in $(seq 1 "$n"); do   # dilimin satırları tam listede aynı sırayla
+    [ "$(python3 "$d/kapi_adimlar.py" "$y" --dilim "$i/$n" 2>/dev/null | awk -F'\t' '$1=="webkit"')" = "$(grep -xF -f <(python3 "$d/kapi_adimlar.py" "$y" --dilim "$i/$n" 2>/dev/null | awk -F'\t' '$1=="webkit"') <<< "$tam")" ] || return 1
+    [ "$(python3 "$d/kapi_adimlar.py" "$y" --dilim "$i/$n" 2>/dev/null | grep -c '^cihaz')" = "$(python3 "$d/kapi_adimlar.py" "$y" 2>/dev/null | grep -c '^cihaz')" ] || return 1
+  done
+}
+K=$(cd "$d/.." && pwd); GY="$K/.github/workflows/ci-v2.yml"
+for n in 3 5; do
+  dilim_bak "$Y" "$n" && echo "✓ dilim N=$n (sahte): birleşim tam liste, kesişim boş, sıra korunur" || { echo "✗ dilim N=$n (sahte): birleşim/kesişim"; h=1; }
+  if [ -f "$GY" ]; then dilim_bak "$GY" "$n" && echo "✓ dilim N=$n (gerçek ci-v2.yml, $(python3 "$d/kapi_adimlar.py" "$GY" 2>/dev/null | grep -c '^webkit') adım): birleşim tam liste, kesişim boş" || { echo "✗ dilim N=$n (gerçek): birleşim/kesişim"; h=1; }; fi
+done
+# denge: gerçek ci-v2.yml ve kapi_sureler.tsv ile tahmini en uzun dilim / en kısa dilim ≤ 1,3 (N = 3 ve 5); belirleyici (iki çağrı aynı imza)
+if [ -f "$GY" ]; then
+  for n in 3 5; do
+    y1=$(env -u KAPI_SURELER python3 "$d/kapi_adimlar.py" "$GY" --dilim "1/$n" 2>&1 >/dev/null | grep '^dilim yükü'); y2=$(env -u KAPI_SURELER python3 "$d/kapi_adimlar.py" "$GY" --dilim "$n/$n" 2>&1 >/dev/null | grep '^dilim yükü')
+    o=$(sed -E 's/^[^:]*: //; s/ ·.*//' <<< "$y1" | tr -d ' ' | tr ',' '\n' | sort -n | awk 'NR==1{a=$1} {b=$1} END{if (a>0 && b/a<=1.3) printf "%.3f", b/a; else print "x"}')
+    if [ "$o" != x ] && [ -n "$y1" ] && [ "$y1" = "$y2" ]; then echo "✓ dilim N=$n: en uzun / en kısa = $o ≤ 1,3, aynı imza ($y1)"; else echo "✗ dilim N=$n dengesiz ya da belirsiz ($y1 | $y2)"; h=1; fi
+  done
+fi
+# süresi bilinmeyen adım ortanca süreyle sayılır; tablodaki check süresi 1. dilimin yükü
+printf 'Oynatıcı\t600\nSözlük\t100\nDil noktası\t450\nTip\t500\n' > "$T/sure2.tsv"
+y=$(KAPI_SURELER="$T/sure2.tsv" python3 "$d/kapi_adimlar.py" "$Y" --dilim 1/2 2>&1 >/dev/null | grep '^dilim yükü')
+# ortanca (100, 450, 500, 600) = 475; 7 bilinmeyen adım × 475 + 600 + 100 + 450 = 4475; 1. dilim Tip 500 ile başlar → 2500 / 2475
+[ "$(sed -E 's/^[^:]*: //; s/ ·.*//' <<< "$y")" = "2500, 2475" ] && echo "✓ dilim: bilinmeyen adım ortanca süreyle, check süresi 1. dilimde ($y)" || { echo "✗ dilim ortanca/check yükü: $y"; h=1; }
+# ucuz adımlar (check) yalnız 1. dilimde
+a=$(for i in 1 2 3; do python3 "$d/kapi_adimlar.py" "$Y" --dilim "$i/3" 2>/dev/null | grep -c '^check' ; done | paste -sd, -)
+[ "$a" = "1,0,0" ] && echo "✓ dilim: check satırı yalnız 1. dilimde ($a)" || { echo "✗ dilim: check satırları $a"; h=1; }
+# geçersiz --dilim: kullanım hatası, çıkış 2
+k=""; for v in 0/3 4/3 1/7 1/1 2 a/b "1/3 --duman -"; do python3 "$d/kapi_adimlar.py" "$Y" --dilim $v >/dev/null 2>&1; k="$k$?"; done
+python3 "$d/kapi_adimlar.py" "$Y" --dilim >/dev/null 2>&1; k="$k$?"
+[ "$k" = 22222222 ] && echo "✓ dilim: geçersiz değer 8/8 çıkış 2" || { echo "✗ dilim: geçersiz değer çıkışları $k"; h=1; }
+
 # gerçek ci-v2.yml: varsayılan çıktı biçimi değişmedi (check / webkit / cihaz, base64 komut) ve depoda sıra dışı uyarısı yok
 K=$(cd "$d/.." && pwd)
 if [ -f "$K/.github/workflows/ci-v2.yml" ]; then
