@@ -6,7 +6,7 @@
  *   POST /v1/ai/canli/bitti  { sure_sn }   → { pay }   (konuşma bitince süre bildirilir; dakika sayacı)
  * Günlük sayaç hesap geneli tek KV kaydı `s:canli:<gün>` = { oturum, sn }; anahtar başına bir, bitiş başına bir yazma.
  */
-import { CANLI_SINIR_SN, CanliBittiIstek, CanliIstek, type CanliAnahtar, type CanliPay, type CanliRolKarti } from "@dw/shared";
+import { CANLI_SINIR_SN, ERROR_TR, CanliBittiIstek, CanliIstek, type CanliAnahtar, type CanliPay, type CanliRolKarti } from "@dw/shared";
 import type { Env } from "../env.ts";
 import { authenticate } from "../auth.ts";
 import { HttpError, json } from "../http.ts";
@@ -33,7 +33,7 @@ async function canliModel(env: Env, sinyal: AbortSignal): Promise<string> {
   if (tercih.length) return tercih[0]!;
   if (modelOnbellek && Date.now() - modelOnbellek.at < 6 * 3600 * 1000 && modelOnbellek.list.length) return modelOnbellek.list[0]!;
   const r = await fetch(`${BASE}/models?pageSize=200`, { headers: { "x-goog-api-key": env.GEMINI_KEY! }, signal: sinyal });
-  if (!r.ok) throw mapStatus(r.status);
+  if (!r.ok) throw new AyrintiliHata(mapStatus(r.status).code, await hataSatiri("modeller", r, env));
   const j = (await r.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] };
   const adlar = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).includes("bidiGenerateContent")).map((m) => m.name.replace(/^models\//, ""));
   const list = canliModelSec(adlar);
@@ -94,6 +94,48 @@ export function canliAnahtarGovdesi(model: string, k: CanliRolKarti, simdi = Dat
   };
 }
 
+/**
+ * K-83 biçim A (sağlayıcının başvuru sayfasındaki alan listesi): kilit `bidiGenerateContentSetup` içinde, telden giden `setup`'ın
+ * aynısı; yalnız `triggerTokens` dizgi (başvuru sayfasında int64 dizgi olarak yazılır). A 400 dönerse B (`canliAnahtarGovdesi`) denenir.
+ */
+export function canliAnahtarGovdesiA(model: string, k: CanliRolKarti, simdi = Date.now()) {
+  const s = canliSetup(model, k);
+  return {
+    uses: 1,
+    expireTime: new Date(simdi + 15 * 60_000).toISOString(),
+    newSessionExpireTime: new Date(simdi + 60_000).toISOString(),
+    bidiGenerateContentSetup: { ...s, contextWindowCompression: { ...s.contextWindowCompression, triggerTokens: String(s.contextWindowCompression.triggerTokens) } }
+  };
+}
+
+/* ---------- K-83: sağlayıcının nedeni (yalnız bu uçta; anahtar kazınır) ---------- */
+/** Ayrıntılı hata: kod öteki uçlarla aynı, `ayrinti` yalnız canlı anahtar ucunun cevabına girer */
+export class AyrintiliHata extends HttpError {
+  constructor(code: HttpError["code"], public ayrinti: string) { super(code, ayrinti); }
+}
+const ANAHTAR_DESENI = /AIza[0-9A-Za-z_-]{20,}/g;
+/** Metinden asıl anahtarı ve anahtar desenini kazır */
+export function canliKazi(metin: string, anahtar?: string): string {
+  let s = metin;
+  if (anahtar) s = s.split(anahtar).join("***");
+  return s.replace(ANAHTAR_DESENI, "***");
+}
+/** `<adım>:<http kodu> <status> <iletinin ilk 200 karakteri>`; gövde okunamazsa yalnız adım ve kod */
+async function hataSatiri(adim: string, r: Response, env: Env): Promise<string> {
+  let status = "", ileti = "";
+  try {
+    const ham = await r.text();
+    try {
+      const j = JSON.parse(ham) as { error?: { status?: unknown; message?: unknown } } | null;
+      status = typeof j?.error?.status === "string" ? j.error.status : "";
+      ileti = typeof j?.error?.message === "string" ? j.error.message : "";
+    } catch { ileti = ham; }
+  } catch { /* gövde yok */ }
+  ileti = canliKazi(ileti.replace(/\s+/g, " ").trim(), env.GEMINI_KEY).slice(0, 200);
+  return canliKazi([`${adim}:${r.status}`, canliKazi(status, env.GEMINI_KEY).slice(0, 60), ileti].filter(Boolean).join(" "), env.GEMINI_KEY);
+}
+const ayrintiBirlestir = (satirlar: string[]) => satirlar.join(" | ").slice(0, 400);
+
 /** İstemcinin ilk iletisi (`setup`, telden giden biçim): kilitli ayarın aynısı */
 export function canliSetup(model: string, k: CanliRolKarti) {
   const a = canliKilitliAyar(k);
@@ -149,12 +191,24 @@ export async function canliUc(req: Request, env: Env, cors: Record<string, strin
   try {
     const model = await canliModel(env, ac.signal);
     const kart = p.data.kart as CanliRolKarti;
-    const r = await fetch(`${BASE}/auth_tokens`, {
-      method: "POST", signal: ac.signal,
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
-      body: JSON.stringify(canliAnahtarGovdesi(model, kart))
-    });
-    if (!r.ok) throw mapStatus(r.status);
+    // K-83: önce A (başvuru sayfası), yalnız 400'de B (bugünkü gövde aynen); süre sınırı ikisinin toplamı (aynı sinyal)
+    const denemeler = [["A", canliAnahtarGovdesiA(model, kart)], ["B", canliAnahtarGovdesi(model, kart)]] as const;
+    const satirlar: string[] = [];
+    let r: Response | null = null;
+    let bicim: "A" | "B" = "A";
+    for (const [b, g] of denemeler) {
+      const x = await fetch(`${BASE}/auth_tokens`, {
+        method: "POST", signal: ac.signal,
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
+        body: JSON.stringify(g)
+      });
+      if (x.ok) { r = x; bicim = b; break; }
+      const satir = await hataSatiri(`anahtar-${b}`, x, env);
+      satirlar.push(satir);
+      if (x.status !== 400) throw new AyrintiliHata(mapStatus(x.status).code, ayrintiBirlestir(satirlar));
+      console.warn("canli", satir);
+    }
+    if (!r) throw new AyrintiliHata("invalid_request", ayrintiBirlestir(satirlar));
     const j = (await r.json().catch(() => null)) as { name?: string; expireTime?: string } | null;
     if (!j?.name) throw new HttpError("bad_output", "no token");
     const yeni = { oturum: sayac.oturum + 1, sn: sayac.sn };
@@ -162,10 +216,16 @@ export async function canliUc(req: Request, env: Env, cors: Record<string, strin
     const body: CanliAnahtar = {
       anahtar: j.name, model, ws: CANLI_WS, setup: canliSetup(model, kart),
       acilis: `Beginne jetzt das Gespräch als deine Figur mit genau diesem Satz: "${kart.acilis_de}"`,
-      bitis: j.expireTime || new Date(Date.now() + 15 * 60_000).toISOString(), sinir_sn: CANLI_SINIR_SN, pay: payOf(env, gun, yeni)
+      bitis: j.expireTime || new Date(Date.now() + 15 * 60_000).toISOString(), sinir_sn: CANLI_SINIR_SN, pay: payOf(env, gun, yeni), bicim
     };
     return json(body, 200, cors);
   } catch (e) {
+    if (e instanceof AyrintiliHata) {
+      // K-83: sağlayıcının nedeni yalnız bu ucun cevabına (öteki uçların cevabı aynı kalır)
+      if (e.code === "invalid_request" && /^modeller:400/.test(e.ayrinti)) console.warn("canli", e.ayrinti);
+      const t = ERROR_TR[e.code];
+      return json({ error: { code: e.code, message_tr: t.message_tr, retryable: t.retryable, ayrinti: e.ayrinti } }, t.status, cors);
+    }
     if (e instanceof HttpError) throw e;
     if ((e as Error).name === "AbortError") throw new HttpError("timeout");
     throw new HttpError("upstream_busy", (e as Error).message);

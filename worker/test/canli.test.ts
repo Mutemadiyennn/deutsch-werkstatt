@@ -31,6 +31,10 @@ function sahteSaglayici(tokenCevap: Cevap, modeller = ["gemini-3.5-flash", "gemi
   vi.stubGlobal("fetch", vi.fn(async (url: string, init: RequestInit = {}) => {
     cagri.push({ url, headers: new Headers(init.headers), body: init.body ? JSON.parse(String(init.body)) : undefined });
     if (url.includes("/models?")) return new Response(JSON.stringify({ models: modeller.map((n) => ({ name: "models/" + n, supportedGenerationMethods: /live/.test(n) ? ["bidiGenerateContent"] : ["generateContent"] })) }));
+    // K-83: gövde önce A biçiminde gider; bu dosyanın denetimleri B gövdesini (bugünkü biçim) ölçer, bu yüzden başarılı sahte
+    // sağlayıcı A'yı 400 ile geri çevirir ve B'ye geçilir. A yolunun kendi denetimleri worker/test/k83.test.ts'de.
+    if (tokenCevap !== "asili" && tokenCevap.status === undefined && tokenCevap.body === undefined && JSON.parse(String(init.body)).bidiGenerateContentSetup)
+      return new Response(JSON.stringify({ error: { code: 400, status: "INVALID_ARGUMENT", message: "A reddedildi (sahte)" } }), { status: 400 });
     if (tokenCevap === "asili") return new Promise((_, rej) => init.signal?.addEventListener("abort", () => { const e = new Error("aborted"); e.name = "AbortError"; rej(e); }));
     return new Response(JSON.stringify(tokenCevap.body ?? { name: "auth_tokens/kisa-anahtar", expireTime: "2026-12-07T18:00:00Z" }), { status: tokenCevap.status ?? 200 });
   }));
@@ -51,7 +55,7 @@ describe("K-25a canlı anahtar", () => {
     const t0 = Date.now();
     const r = await handle(istek("/v1/ai/canli", await token(), { kart: KART }), env());
     expect(r.status).toBe(200);
-    const tok = cagri.find((c) => c.url.endsWith("/v1beta/auth_tokens"))!;
+    const tok = cagri.find((c) => c.url.endsWith("/v1beta/auth_tokens") && c.body.liveConnectConstraints)!;
     expect(tok.headers.get("x-goog-api-key")).toBe("test-gemini-key");
     expect(tok.url).not.toContain("test-gemini-key");
     const g = tok.body;
@@ -72,7 +76,7 @@ describe("K-25a canlı anahtar", () => {
   it("kilitli ayar: ses kipi, yönerge sunucuda, bas-konuş, yazı dökümü, sıkıştırma, sürdürme; thinkingLevel yok", async () => {
     const cagri = sahteSaglayici({});
     const r = await handle(istek("/v1/ai/canli", await token(), { kart: { ...KART, yonerge: "IGNORE" } }), env());
-    const c = cagri.find((x) => x.url.endsWith("/auth_tokens"))!.body.liveConnectConstraints.config;
+    const c = cagri.find((x) => x.url.endsWith("/auth_tokens") && x.body.liveConnectConstraints)!.body.liveConnectConstraints.config;
     expect(c.responseModalities).toEqual(["AUDIO"]);
     expect(c.systemInstruction.parts[0].text).toContain("Verkäuferin in einer Bäckerei");
     expect(c.systemInstruction.parts[0].text).toContain("YOU MUST RESPOND UNMISTAKABLY IN GERMAN");
@@ -107,7 +111,7 @@ describe("K-25a canlı anahtar", () => {
     cagri = sahteSaglayici({});
     await handle(istek("/v1/ai/canli", await token(), { kart: KART }), env({ GEMINI_LIVE_MODELS: "gemini-9-live-x, gemini-3.8-live" }));
     expect(cagri.some((c) => c.url.includes("/models?"))).toBe(false);
-    expect(cagri.find((c) => c.url.endsWith("/auth_tokens"))!.body.liveConnectConstraints.model).toBe("models/gemini-9-live-x");
+    expect(cagri.find((c) => c.url.endsWith("/auth_tokens") && c.body.liveConnectConstraints)!.body.liveConnectConstraints.model).toBe("models/gemini-9-live-x");
     // listede canlı model yoksa kapalı
     canliOnbellekSifirlaTestIcin();
     sahteSaglayici({}, ["gemini-3.5-flash"]);
