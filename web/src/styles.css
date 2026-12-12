@@ -1162,3 +1162,8 @@ html.ic-ekran main .wordtap.wordtap:not(.pbar *) { font-size: var(--yz-tr) !impo
 /* Kod-3 gün sonu konuşması: öğrencinin satırı sağda, karakterin yanıtının altındaki not soluk (yazı boyutu ölçekten: .tiny = yardımcı 15) */
 .gk-sen { align-self: flex-end; max-width: 85%; padding: 6px 12px; border-radius: 14px; background: var(--soft); text-align: right; overflow-wrap: break-word; }
 .gk-not { color: var(--muted); overflow-wrap: break-word; }
+
+/* K-48 md. 7: uygulama içi geçişte "Yükleniyor…" satırı 300 ms'den önce görünmez (parça çoğunlukla önbellekte; yanıp sönmesin).
+   Açılış perdesinin kendisi index.html'de satır içi (ana CSS inmese de çizilir). */
+.perde-gec { visibility: hidden; animation: perde-gec-gor 0s 0.3s forwards; }
+@keyframes perde-gec-gor { to { visibility: visible; } }

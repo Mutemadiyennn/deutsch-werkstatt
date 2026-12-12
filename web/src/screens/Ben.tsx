@@ -28,6 +28,8 @@ import { almancaMi, KALITE_TR } from "../core/sesSec.ts";
 import { adayListesi } from "../services/provaAday.ts";
 import type { Aday } from "../core/prova.ts";
 import { SesimBolumu } from "../ui/kitap/prova/Sesim.tsx";
+import { benSatiri } from "../core/yonergeDili.ts";
+import { yonergeGunuOku } from "../services/yonergeDili.ts";
 
 const NOKTA_TR = ["anlıyorum", "söyleyebiliyorum", "kendiliğimden kullanıyorum"] as const;
 
@@ -103,6 +105,8 @@ export function BenEkrani() {
       </section>
       {/* K-6b md. 3: sunucunun son bildirdiği bugünkü pay (bilgi yoksa ya da dünküyse satır yok) */}
       <PaySatiri />
+      {/* K-41a md. 4: bugün Almanca yönergelerin kaçında Türkçeye bakıldı (yönetici dengeyi bununla ayarlar; öğüt yok) */}
+      {kitapYoluAcik() && <YonergeSatiri />}
       {/* PM-099: raf bağlı değilse tek satır (bağlıysa hiçbir şey); fotoğraflar açık lisanslı yedekle sürer. Satır doğrudan
           Ayarlar'daki Medya rafı kartına iner (#208 PM finali takip d) */}
       {rafYok && <a class="ben-raf" href="#/ben/ayarlar/raf" data-test="raf-bagla">Fotoğraf rafı bağlı değil. Bağla</a>}
@@ -184,4 +188,11 @@ function PaySatiri() {
   const [yuzde, setYuzde] = useState(() => kalanYuzde());
   useEffect(() => payDegisti(() => setYuzde(kalanYuzde())), []);
   return yuzde === null ? null : <p class="ben-atif" data-test="ben-pay">Bugünkü yapay zekâ payı: %{yuzde} kaldı.</p>;
+}
+
+/** K-41a md. 4: "Bugün 12 Almanca yönergenin 3'ünde Türkçeye baktın." (Almanca yönerge görülmediyse satır yok) */
+function YonergeSatiri() {
+  const [satir, setSatir] = useState<string | null>(null);
+  useEffect(() => { void yonergeGunuOku().then((g) => setSatir(benSatiri(g)), () => {}); }, []);
+  return satir ? <p class="ben-atif" data-test="ben-yonerge">{satir}</p> : null;
 }

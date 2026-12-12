@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, ilkHarf, karistir, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, boslukCumlesi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -35,6 +35,7 @@ import { HazirNot } from "./kit/PayHalka.tsx";
 import { CanliMikrofon, DuzeltmeSatiri, KalipOdulu, KayitDalgasi, PartnerBekleme, PartnerKipYazisi, PartnerRaporu, PartnerSahnesi, canliKart, canliSonrasi, canliYaz, enIyiCumle, haziraDuser, partnerKimlik, yeniKaliplar, type BeklemeHal } from "./kit/partner.tsx";
 import { canliKonusma, SahteKonusma, type CanliHataTur, type CanliKip, type CanliOlaylar, type SahteSenaryo, type SesliKonusma } from "../../services/canliSes.ts";
 import { IkincilDugme } from "./kit/parcalar.tsx";
+import { uzunKartBol } from "../../core/yonergeDili.ts";
 import { SOFT_WAIT_MS } from "../../services/ai.ts";
 import { hazirKonusmaMi, kalanYuzde } from "../../services/yzPay.ts";
 import { cevrimici, hazirEslesir, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerDuzeltme, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
@@ -171,6 +172,7 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: O
   const al = alintilar(g.metin_tr);
   const girdi = useContext(GirdiDurum);
   const [ozetAcik, setOzetAcik] = useState(false);
+  const [devamAcik, setDevamAcik] = useState(false);
   // K-8a md. 5: girdi adımında Türkçe kapalı; ses bitmeden düğme yok, bitince "Özeti göster", açınca adım boyunca açık kalır
   if (girdi.kapali && !ozetAcik) {
     const baglam = girdiBaglami(g.metin_tr);
@@ -191,14 +193,20 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: O
     </>;
   }
   if (ders !== null && dersSayfalari(g.metin_tr ?? "").length > 0) return <DersGovde g={g} kilit={kilit} onCevap={onCevap} oge={0} tohum="" hukum={null} onSor={onSor} />;
+  // K-41a md. 5: 450 harfi aşan kartta ilk iki paragraf; kalanı "Devamını göster" ile (Almanca örnekler hep görünen kısımda)
+  const bol = uzunKartBol(g.metin_tr);
+  const kisa = !!bol.kalan && !devamAcik;
+  const metin = kisa ? [bol.gorunen, bol.ornek.map((a) => `„${a}“`).join(" ")].filter(Boolean).join("\n") : g.metin_tr;
+  const devamDugmesi = kisa && <IkincilDugme kucuk metin="Devamını göster" simge="kitap" test="kart-devam" onClick={() => setDevamAcik(true)} />;
   if (gorunum === "kart" || gorunum === "metin") return <>
-    <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} />}</Sahne>
+    <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={metin} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={metin} dinle={(a) => <Dinle de={a} />} />}{devamDugmesi}</Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
   </>;
   return <>
     <Sahne test="bilgi-metin">
       {al.map((a) => <div key={a} class="kt-satir"><p class="kt-de grow" lang="de">{a}</p><Dinle de={a} /></div>)}
-      {g.metin_tr && <div class="kt-kart"><p>{g.metin_tr}</p></div>}
+      {g.metin_tr && <div class="kt-kart"><p>{kisa ? bol.gorunen : g.metin_tr}</p></div>}
+      {devamDugmesi}
     </Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
   </>;
@@ -207,17 +215,25 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: O
 const kisaMi = (xs: readonly string[]) => xs.length >= 2 && xs.length <= 6 && xs.every((s) => s.length <= 14);
 
 /* 2. bosluk: dört destek basamağı; diyalogda sohbet balonları */
-export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap, basamak, gorunum = null }: Ortak & { g: G<"bosluk">; basamak: Basamak }) {
+export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, basamak, gorunum = null, kumeCevap = {} }: Ortak & { g: G<"bosluk">; basamak: Basamak;
+  /** K-46a md. 3: sıra bağımsız kümede doğru verilmiş cevaplar (öğe sırası → biçim) */ kumeCevap?: Readonly<Record<number, string>> }) {
   const o = g.ogeler[oge]!;
+  const kullanilan = kumeKullanilan(g, oge, kumeCevap);
   const [secili, setSecili] = useState<string | null>(null);
+  // kümede aynı cevap ikinci kez: yanlış sayılmaz, öğe açık kalır, tek satır söylenir
+  const [tekrar, setTekrar] = useState(false);
+  const onCevap = (c: Cevap) => {
+    if (c.tur === "bosluk" && kumeTekrar(g, oge, c.metin, kullanilan)) { haptic("selection"); setSecili(null); setTekrar(true); return; }
+    setTekrar(false); cevapVer(c);
+  };
   // K-8a: kitap biçimi bağlam ister (sohbet her zaman; liste, tablo, metin birden çok maddede)
   const baglam = baglamli(gorunum) && (gorunum === "sohbet" || g.ogeler.length > 1) ? gorunum : null;
   const diyalog = !baglam && diyalogMu(g);
   const ayir = (x: { once?: string }) => { const k = konusanAyir(x.once); const t = baglam === "tablo" ? tabloHucre(k.metin) : { bas: "", hucre: k.metin }; return { kim: k.kim, bas: t.bas, metin: t.hucre }; };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
-  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, x.kabul[0]!), bos: x.bitisik ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
-  const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`) : null), [g, oge, basamak, tohum]);
+  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: x.bitisik ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
+  const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
   const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum) : null), [g, basamak, tohum]);
   const dolu = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
   const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={o.bitisik} />;
@@ -227,11 +243,12 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap, basamak, gor
       {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
       : diyalog
         ? <div class="kt-sohbet" data-test="sohbet">
-            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra, bitisik: x.bitisik }, x.kabul[0]!)} />; })}
+            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra, bitisik: x.bitisik }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap))} />; })}
             <div class="kt-son"><Balon test="balon" hal="aktif" kim={kim} rol={rol(kim)} ad={kim ?? undefined} adGoster>{cumle}</Balon></div>
           </div>
         : cumle}
-      {!kilit && basamak === 2 && <p class="kt-ipucu" lang="de" data-test="basamak-ipucu" aria-label="İlk harf ipucu">{ilkHarf(o.kabul[0]!)}</p>}
+      {!kilit && basamak === 2 && <p class="kt-ipucu" lang="de" data-test="basamak-ipucu" aria-label="İlk harf ipucu">{ilkHarf((o.kabul.find((k) => !kullanilan.includes(k)) ?? o.kabul[0])!)}</p>}
+      {!kilit && tekrar && <p class="kt-not" role="status" data-test="kume-tekrar">{KUME_TEKRAR_NOT}</p>}
     </Sahne>
     {!kilit && basamak === 0 && secenek && <Alt><Secenekler izgara={kisaMi(secenek)} test="basamak-sec">
       {secenek.map((s) => <Secenek key={s} metin={s} veri={{ "data-secenek": s }} onClick={() => { setSecili(s); onCevap({ tur: "bosluk", metin: s }); }} />)}</Secenekler></Alt>}
@@ -281,7 +298,8 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
 
 /* 4. esle: kitabın sol sütunu sırayla; o anki Almanca kelime büyük, karşılıkları altta (dokun-seç) */
 export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }) {
-  const sag = useMemo(() => karistir(g.sag.map((_, i) => i), `${tohum}:sag`), [g, tohum]);
+  // K-46a md. 4: "a)", "1." gibi etiketli karşılıklar kitaptaki sırada kalır
+  const sag = useMemo(() => (etiketliMi(g.sag) ? g.sag.map((_, i) => i) : karistir(g.sag.map((_, i) => i), `${tohum}:sag`)), [g, tohum]);
   const [tercih, setTercih] = useState<number | null>(null);
   const [bitti, setBitti] = useState<[number, number][]>([]);
   const [hata, setHata] = useState<[number, number][]>([]);

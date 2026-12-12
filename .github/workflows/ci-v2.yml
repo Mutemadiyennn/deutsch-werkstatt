@@ -122,6 +122,8 @@ jobs:
         run: cd tests/e2e && python v2_tasarim.py --out /tmp/shots/tasarim
       - name: DN-2 yükleme sınırı (ilk açılış, sekme geçişi, takılan içerik)
         run: cd tests/e2e && python yukleme.py
+      - name: "K-48 açılış filmi: tek perde → bitmiş ilk ekran (en çok 2 durum), perdeden sonra kıpırtı 0, koyu temada açık ekran 0"
+        run: cd tests/e2e && python acilis_film.py
       - name: DN-2 uçak modu günü (çevrimdışı)
         run: cd tests/e2e && python ucak.py
       - name: "Kelime Bahçesi (PM-049, #58 A3): tur, üretim yolu, duyduğum kelime"
@@ -299,6 +301,10 @@ jobs:
         run: cd tests/e2e && python v2_kitap_bitisik.py --out /tmp/shots/kitap-bitisik --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: \"Ders:\" kartı sayfa sayfa (örnek ve kural sayfası, vurgular), açık + koyu"
         run: cd tests/e2e && python v2_kitap_ders.py --out /tmp/shots/kitap-ders --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi (K-41a): dil dengesi (A2 Almanca önde, A1 ders 1–4 iki dil, uyarlanmış adım Türkçe, kalıp çipi beş görüş, Hep Türkçe ayarı, uzun kart, Ben satırı), 375×667; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_yonerge_dili.py --out /tmp/shots/kitap-yonerge-dili --browser "${E2E_BROWSER:-webkit}"
+      - name: "Sınıf kipi: numarayla alıştırma kartı (giriş, bölüm, numara, cevap kapalı, sonraki, kayıt aynı bayt, çevrimdışı)"
+        run: cd tests/e2e && python v2_kitap_sinif.py --browser "${E2E_BROWSER:-webkit}"
       - name: Görsel regresyon (açık + koyu)
         run: cd tests/e2e && python visual.py --out /tmp/visual --baseline "visual-baseline/${{ matrix.device }}"
       - uses: actions/upload-artifact@v4

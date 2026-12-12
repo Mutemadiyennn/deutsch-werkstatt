@@ -1,0 +1,9 @@
+/* K-41a dil dengesi: Almanca yönerge önde, Türkçesi bir dokunuş uzakta (yalnız belirteçlerle; yönergenin yeri ve boyu değişmez) */
+.kit-baslik-dugme.yd-de { text-decoration: none; }
+.yd-de[data-kisa="1"] .yd-de-metin { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.yd-kalip { text-decoration: underline dotted color-mix(in srgb, var(--muted) 70%, transparent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.yd-tr { display: block; max-width: calc(100% - 40px); margin: -4px 0 0 40px; padding: 0; border: 0; background: none; text-align: left;
+  font: 600 var(--y-kucuk)/1.35 var(--font-body); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yd-tr[data-acik="1"] { white-space: normal; }
+.yd-cipler { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 0 40px; }
+.yd-cip { display: inline-block; white-space: pre-wrap; line-height: 28px; min-height: 28px; padding: 0 10px; border-radius: 10px; background: var(--himmel-2); color: var(--himmel-ink); font-weight: 700; font-size: 13px; font-family: var(--font-body); }

@@ -10,6 +10,7 @@ import { karakterBul } from "../../tasarim/secim.ts";
 import { MEKANLAR } from "../../tasarim/sahne.tsx";
 import { AlmancaMetin } from "./AlmancaMetin.tsx";
 import { AnaEylem } from "./parcalar.tsx";
+import type { Ayrinti } from "../../../core/kitapOyna.ts";
 import "./kit.css";
 
 /* ---------- Yüz: bilinen karakterin çizimi; bilinmeyende role göre renkli nötr yüz (gri kişi simgesi yok) ---------- */
@@ -150,6 +151,37 @@ export function SonucCekmecesi({ tur, baslik, alt, puan, seri, dogrusu, onNeden,
       </div>
     </section>
   );
+}
+
+/* ---------- K-46a: neyin yanlış olduğu (sonuç çekmecesinin içi; bütün anahtar dökülmez) ---------- */
+/**
+ * Eşleştirmede yalnız yanlış eşlenen çiftler (öğrencinin eşlemesi üstü çizili → doğrusu; en çok `satir`, fazlası "ve N çift daha")
+ * ve doğru çift sayısı; boşlukta öğrencinin yazdığı üstü çizili, yanında doğrusu (birden çok kabulde "ya da"); çoklu seçimde
+ * "İşaretledin ama yanlış" ve "Kaçırdın". Almanca `lang="de"`.
+ */
+export function SonucAyrinti({ a, satir = 4, duzeltildi = false }: { a: Ayrinti; satir?: number;
+  /** öğrenci yanlışını aynı adımda düzeltti: satırlar ilk denemede karıştırılanlardır */ duzeltildi?: boolean }) {
+  if (a.tur === "esle") {
+    const fazla = Math.max(0, a.yanlis.length - satir);
+    return <div class="kit-cekmece-dogrusu kit-ayrinti" data-test="ayrinti" data-tur="esle" data-duzeltildi={duzeltildi ? "1" : undefined}>
+      <span>{duzeltildi ? "İlk denemede karıştırdıkların" : "Yanlış eşlediklerin"}</span>
+      <ul class="kit-ayrinti-liste">{a.yanlis.slice(0, satir).map((x) => <li key={x.sol} data-test="ayrinti-satir">
+        <b lang="de">{x.sol}</b><span class="kit-ayrinti-cift"><s data-test="ayrinti-senin">{x.senin}</s><i lang="tr">doğrusu</i><em data-test="ayrinti-dogrusu">{x.dogru}</em></span></li>)}</ul>
+      {(fazla > 0 || a.dogruSayi > 0) && <p class="kit-ayrinti-alt">
+        {fazla > 0 && <span data-test="ayrinti-fazla">ve {fazla} çift daha</span>}
+        {a.dogruSayi > 0 && <span class="kit-ayrinti-iyi" data-test="ayrinti-dogru-sayi">{a.dogruSayi} çift {duzeltildi ? "ilk denemede " : ""}doğru</span>}</p>}
+    </div>;
+  }
+  if (a.tur === "bosluk") return <div class="kit-cekmece-dogrusu kit-ayrinti" data-test="ayrinti" data-tur="bosluk">
+    <span>Doğrusu</span>
+    <p class="kit-ayrinti-cumle" lang="de">{a.once && <>{a.once} </>}<s data-test="ayrinti-senin">{a.senin}</s>{" "}
+      {a.dogrular.map((d, i) => <span key={d}>{i > 0 && <span class="kit-ayrinti-veya" lang="tr"> ya da </span>}<em data-test="ayrinti-dogrusu">{d}</em></span>)}{a.fazla && " …"}
+      {a.sonra && <> {a.sonra}</>}</p>
+  </div>;
+  return <div class="kit-cekmece-dogrusu kit-ayrinti" data-test="ayrinti" data-tur="sec">
+    {a.yanlis.length > 0 && <p class="kit-ayrinti-satir" data-test="ayrinti-yanlis"><span>İşaretledin ama yanlış:</span> <s lang="de">{a.yanlis.join(", ")}</s></p>}
+    {a.kacan.length > 0 && <p class="kit-ayrinti-satir" data-test="ayrinti-kacan"><span>Kaçırdın:</span> <em lang="de">{a.kacan.join(", ")}</em></p>}
+  </div>;
 }
 
 /* ---------- Mikrofon (108 px halkalı; hazır, dinliyor, işliyor, izin yok) ---------- */

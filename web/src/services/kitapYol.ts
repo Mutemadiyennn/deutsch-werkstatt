@@ -2,6 +2,7 @@
  * K-5 kitap yolunun yan etkileri: politika bayrağı, raftaki kitap dizini (önbellekli, çevrimdışı son kopya), ünitelerin
  * ilerleme yüzdeleri, ünite indirme yöneticisi (Yol ve ünite ekranı aynı durumu görür) ve ilerleme yedeği.
  */
+import { yedekDosyaAdi } from "../core/acilis.ts";
 import { KitapDizin, KITAP_DIZIN_YOLU, type KitapSeviye } from "@dw/shared";
 import POLICY from "../policy.json" with { type: "json" };
 import { db, getMeta, setMeta } from "../data/db.ts";
@@ -148,7 +149,7 @@ export async function yedekDisaAktar(simdi = new Date()): Promise<{ yedek: Yedek
   const tarih = simdi.toISOString();
   const yedek = yedekKur(await yedekGirdileri(), tarih);
   await setMeta(YEDEK_SON, tarih);
-  return { yedek, metin: JSON.stringify(yedek), dosyaAdi: `deutsch-werkstatt-ilerleme-${tarih.slice(0, 10)}.json` };
+  return { yedek, metin: JSON.stringify(yedek), dosyaAdi: yedekDosyaAdi("ilerleme", tarih) };
 }
 /**
  * Geri yükleme (önce onay ekranda alınır): yedeğe giren anahtarların hepsi silinir, yedektekiler yazılır; tek işlem
