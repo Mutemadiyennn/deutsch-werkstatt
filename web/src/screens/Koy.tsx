@@ -21,6 +21,10 @@ import { haftaRengi, usePlan } from "./Yol.tsx";
 import { haftaAdi } from "../core/ben.ts";
 import { kitapYoluAcik } from "../services/kitapYol.ts";
 
+/** Plan gelmezse ızgara bu süreden sonra yine görünür: Köy veri gelmese de 2 sn içinde kullanılabilir (K-84) */
+export const KOY_SABIR_MS = 1500;
+export const koyIzgaraHazir = (o: { plan: boolean; err: boolean; yok: boolean; sabir: boolean }) => o.plan || o.err || o.yok || o.sabir;
+
 const SIMGE: Record<DukkanId, IconName> = { bahce: "filiz", sinema: "film", radyo: "radyo", atolye: "kalem", kutuphane: "kitap", pazar: "pazar", kafe: "kafe", tiyatro: "sahne", gazete: "gazete" };
 
 /** Bahçe'de şu an vadesi gelmiş kart sayısı; vadesi gelen yoksa 2 MB'lık sözlük yüklenmez */
@@ -48,8 +52,8 @@ export function KoyEkrani() {
   // dükkânları aşağı itmesin: uzanan parmak yanlış yere basmasın (inceleme #200 P1-3). Plan cihazdaki gün dosyalarından
   // gelir (oturumda önbellekte); 1,5 sn'de gelmezse ızgara yine görünür (başlık baştan görünür)
   const [sabir, setSabir] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setSabir(true), 1500); return () => clearTimeout(t); }, []);
-  const hazir = !!plan || !!err || yok || sabir;
+  useEffect(() => { const t = setTimeout(() => setSabir(true), KOY_SABIR_MS); return () => clearTimeout(t); }, []);
+  const hazir = koyIzgaraHazir({ plan: !!plan, err: !!err, yok, sabir });
   if (indexError) return <ErrorPanel message={indexError} onRetry={() => location.reload()} />;
   if (!index) return <Loading />;
   const veri = { index, bekleyen, gunler: plan?.gunler ?? [], now: Date.now() };
@@ -74,7 +78,7 @@ export function KoyEkrani() {
   );
 }
 
-function DukkanKarti({ d, onKilitli }: { d: Dukkan; onKilitli: () => void }) {
+export function DukkanKarti({ d, onKilitli }: { d: Dukkan; onKilitli: () => void }) {
   const ic = <>
     <span class="mekan-ic" aria-hidden="true"><Icon name={SIMGE[d.id]} size={26} /></span>
     {d.nokta && <span class="mekan-nokta" data-test="mekan-nokta" aria-hidden="true" />}

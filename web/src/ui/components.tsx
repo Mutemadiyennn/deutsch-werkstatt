@@ -122,7 +122,9 @@ export function useAcilisBekle(bekle: boolean, ad: string) {
   const birak = useRef<(() => void) | null>(null);
   if (bekle && !birak.current && !acilis.acik()) birak.current = acilis.tut(ad);
   useLayoutEffect(() => { if (!bekle && birak.current) { birak.current(); birak.current = null; } }, [bekle]);
-  useEffect(() => () => { birak.current?.(); birak.current = null; }, []);
+  // K-84: bırakma yerleşim etkisinin temizliğinde. Sonraki karede kurulan etkinin temizliği, parça o kare gelmeden kalkarsa hiç kurulmaz
+  // (dizin hemen inince `Loading` öyle kalkar); kapı tutulu kalır, perde 10 sn'lik üst sınıra dek ekranı örterdi (WebKit, doğrudan açılış)
+  useLayoutEffect(() => () => { birak.current?.(); birak.current = null; }, []);
 }
 /** K-48 md. 7: yazı 300 ms'den önce görünmez (parça çoğunlukla önbellekte; yanıp sönmesin) */
 export function Loading({ text = "Yükleniyor…" }: { text?: string }) {
