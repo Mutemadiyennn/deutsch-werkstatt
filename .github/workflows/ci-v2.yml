@@ -120,6 +120,8 @@ jobs:
         run: cd tests/e2e && python v2_tasarim.py --out /tmp/shots/tasarim
       - name: DN-2 yükleme sınırı (ilk açılış, sekme geçişi, takılan içerik)
         run: cd tests/e2e && python yukleme.py
+      - name: "K-48 açılış filmi: tek perde → bitmiş ilk ekran (en çok 2 durum), perdeden sonra kıpırtı 0, koyu temada açık ekran 0"
+        run: cd tests/e2e && python acilis_film.py
       - name: DN-2 uçak modu günü (çevrimdışı)
         run: cd tests/e2e && python ucak.py
       - name: "Kelime Bahçesi (PM-049, #58 A3): tur, üretim yolu, duyduğum kelime"
@@ -281,6 +283,8 @@ jobs:
         run: cd tests/e2e && python v2_kitap_k6b2_partner.py --out /tmp/shots/kitap-k6b2 --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi (K-6b3): partner sağlamlığı (yedi yol, 12 sn kuralı), dört düzeltme durumu, ders kartında Öğretmene sor; açık + koyu"
         run: cd tests/e2e && python v2_kitap_k6b3_saglamlik.py --out /tmp/shots/kitap-k6b3 --browser "${E2E_BROWSER:-webkit}"
+      - name: "Kitap dersi (K-25b): partnerde canlı konuşma (sahte taşıyıcı): bas-konuş turu, tik, tek rapor çağrısı; izin yok, bağlantı yok, pay doldu → yazılı partner; geçişte balonlar kalır; açık + koyu"
+        run: cd tests/e2e && python v2_kitap_k25b_canli.py --out /tmp/shots/kitap-k25b --browser "${E2E_BROWSER:-webkit}"
       - name: "Kitap dersi: tekrarla adımının tanımalı mikrofonu (izin açıklaması, dinliyor, izin reddi, ses gelmedi), üç boy, açık + koyu"
         run: cd tests/e2e && python v2_kitap_mik.py --out /tmp/shots/kitap-mik --browser "${E2E_BROWSER:-webkit}"
       - name: "Rol al provası: gün sonu kartı, beş tur, tanındı / tutmadı / izin yok, kaldığı yerden sürme"
