@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, dikteIpucu, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, boslukCumlesi, dikteIpucu, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -264,7 +264,7 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
       <AnaDugme hazir={!!secili} onClick={() => onCevap({ tur: "bosluk", metin: secili! })} />
     </Alt>}
     {!kilit && basamak >= 2 && <Alt test={basamak === 3 ? "basamak-serbest" : undefined}>
-      <KitapGirdi placeholder="Boşluğa gelen kelime" onSubmit={(s) => { setSecili(s); onCevap({ tur: "bosluk", metin: s }); }} />
+      <KitapGirdi placeholder="Boşluğa gelen kelime" onSubmit={(s) => { const t = basamak === 2 ? ipucuylaTamamla(o.kabul, s) : s; setSecili(t); onCevap({ tur: "bosluk", metin: t }); }} />
     </Alt>}
   </>;
 }

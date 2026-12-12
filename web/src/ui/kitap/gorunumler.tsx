@@ -40,10 +40,24 @@ export interface BaglamSatir {
 function useGorunurTut(dep: unknown) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const kutu = ref.current; const s = kutu?.querySelector<HTMLElement>("[data-simdi='1']");
-    if (!kutu || !s) return;
-    const ust = s.offsetTop - kutu.offsetTop;
-    if (ust < kutu.scrollTop || ust + s.offsetHeight > kutu.scrollTop + kutu.clientHeight) kutu.scrollTop = Math.max(0, ust - 8);
+    const kutu = ref.current;
+    if (!kutu) return;
+    // K-94: kutunun boyu sonradan da değişir (kırpım yüklenir, sonuç çekmecesi açılır, klavye kapanır); o anki satır her seferinde
+    // bütünüyle görünür kalır (telefonda satır mikrofonun arkasında kesik kalıyordu). Öğrencinin elle kaydırması bozulmaz.
+    const tut = () => {
+      const s = kutu.querySelector<HTMLElement>("[data-simdi='1']");
+      if (!s) return;
+      const k = kutu.getBoundingClientRect(), r = s.getBoundingClientRect();
+      if (r.top < k.top || r.height > k.height) kutu.scrollTop += r.top - k.top - 8;
+      else if (r.bottom > k.bottom) kutu.scrollTop += r.bottom - k.bottom + 8;
+    };
+    tut();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(tut);
+    ro.observe(kutu);
+    const s = kutu.querySelector<HTMLElement>("[data-simdi='1']");
+    if (s) ro.observe(s);
+    return () => ro.disconnect();
   }, [dep]);
   return ref;
 }

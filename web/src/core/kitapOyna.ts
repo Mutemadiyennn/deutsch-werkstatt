@@ -63,6 +63,8 @@ export type Hukum = {
   duzeltildi?: boolean;
   /** düzeltilen adımda ilk denemede doğru olanların oranı (0..1) */
   ilkOran?: number;
+  /** K-94: öğrenci "Bir daha dene" ile yeniden cevapladı; ilk deneme yanlıştı, kayda yanlış geçer (puan ve oran dürüst kalır) */
+  ilkYanlis?: boolean;
   /** tekrar kuyruğuna (Hatalarım) girecek maddeler: yalnız ilk denemede yanlış yapılanlar (`ek` ekran anahtarına eklenir) */
   tekrar?: { ek: string; cevap: string }[];
   /** K-74 md. 10: kitabın "Was meinen Sie?" tahmin adımı: puansız, doğrusu sonraki (dinleme/okuma) adımında */
@@ -104,6 +106,16 @@ export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolea
   if (!c) return { ok: false, best: kabul[0]! };
   for (const k of kabul) if (esEsit(k, c) && !umlautEksik(k, c)) return { ok: true, best: k };
   return { ok: false, best: kabul[0]! };
+}
+/**
+ * K-94: ilk harf ipucu ekrandayken ("H _ _ _ _") öğrenci ipucundaki harfi yazmadan yalnız kalanını yazabilir ("elga Weber").
+ * Yazdığı kabul edilmiyor ama ipucu harfi başa eklenince ediliyorsa tamamlanmış biçim döner; değilse yazdığı aynen döner.
+ */
+export function ipucuylaTamamla(kabul: readonly string[], metin: string): string {
+  const c = metin.trim();
+  if (!c || kabulEder(kabul, c).ok) return metin;
+  for (const k of kabul) { const t = (k[0] ?? "") + c; if (kabulEder([k], t).ok) return t; }
+  return metin;
 }
 /** Kabul biçimlerinden gösterilecekler: yazımca aynı olanlar (büyük/küçük harf, noktalama) bir kez */
 export function kabulBicimleri(kabul: readonly string[]): string[] {
@@ -157,6 +169,23 @@ const ayniKume = (a: readonly (string | number)[], b: readonly (string | number)
 export const kelimeler = (metin: string): string[] => metin.split(/\s+/).map((w) => w.replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, "")).filter(Boolean);
 const hedefKelimeleri = (h: readonly string[]) => [...new Set(h.flatMap((x) => kelimeler(x).map(norm)))];
 export const TEKRAR_ESIK = 0.8;
+/**
+ * K-94: "dinle ve tekrar et"te ad ve soyadları cihazın tanıması çoğu kez başka yazar (Lienert → Linhardt, Moser → Mosa); kısa
+ * cümlede tek ad cümleyi yanlış saydırıyordu. Öğrenci cümleyi söylediyse (duyulan sözcük sayısı en çok bir eksik), tanınmayan ad
+ * sözcüğü puanı düşürmez. Ad sayılan: cümle başında olmayan büyük harfli sözcük; öncesinde Herr/Frau/heiße/bin/ist/Name ya da
+ * yine cümle başında olmayan büyük harfli bir sözcük (ad + soyad) varsa.
+ */
+const AD_ONCESI = new Set(["herr", "frau", "heisse", "heisst", "heissen", "bin", "ist", "sind", "name"]);
+export function tekrarOrani(hedef: string, duyulan: string): number {
+  const { words, score } = scoreHeard(hedef, duyulan);
+  if (score >= TEKRAR_ESIK || !words.length) return score;
+  if (duyulan.trim().split(/\s+/).filter(Boolean).length < words.length - 1) return score;
+  const buyuk = (i: number) => /^[A-ZÄÖÜ]/.test(words[i]!.w);
+  const basta = (i: number) => i === 0 || /[.!?…]$/.test(words[i - 1]!.w);
+  const sade = (i: number) => words[i]!.w.toLowerCase().replace(/ß/g, "ss").replace(/[^a-zäöü]/g, "");
+  const ad = (i: number) => !basta(i) && buyuk(i) && (AD_ONCESI.has(sade(i - 1)) || (buyuk(i - 1) && !basta(i - 1)));
+  return words.reduce((t, x, i) => t + (x.st === "ok" ? 1 : x.st === "near" ? (ad(i) ? 1 : 0.5) : ad(i) ? 1 : 0), 0) / words.length;
+}
 
 /** Etiketli seçenek ("A:", "B)", "1.", "a –"): kitap seçenekleri harf ya da numarayla sıralamış; sıra karışmaz (md. 4) */
 export const ETIKET = /^\s*(?:[A-Za-z]|\d{1,2})\s*[:.)–-]\s/u;
@@ -267,7 +296,7 @@ function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = 
       const k = g.satirlar[oge]!; const d = (c as { duyulan: string }).duyulan.trim();
       // K-74 md. 7: tanımasız "Söyledim": satır ekranda zaten yazılı; sonuçta "Örnek cevap" diye yinelenmez (aynı şey ekranda bir kez)
       if (!d) return { dogru: null, cumle: k };
-      const oran = scoreHeard(k, d).score;
+      const oran = tekrarOrani(k, d);
       return { dogru: oran >= TEKRAR_ESIK, dogrusu: k, cumle: k, oran };
     }
     case "yaz": {
@@ -412,6 +441,22 @@ export function konumUyar(k: Konum | undefined, toplam: number): Konum | undefin
   if (k.ekran > toplam) return undefined;
   return k.ekran === toplam ? { ...k, bitti: true } : k;
 }
+/** İlk oynanmamış ekranın sırası (`bas`tan başlayarak; anahtarı sonuçlarda olmayan); kalmadıysa dizinin boyu */
+export function siradakiEkran(dizi: readonly Ekran[], sonuc: Konum["sonuc"], bas = 0): number {
+  for (let i = Math.max(0, bas); i < dizi.length; i++) if (!(dizi[i]!.anahtar in sonuc)) return i;
+  return dizi.length;
+}
+/**
+ * K-94: kayıtlı konumu paketin bugünkü ekran dizisine oturtur. Paket güncellenince (araya adım eklenir ya da çıkar) sıra numarası
+ * kayar; bu yüzden kayıt "bitti" diyorsa, sıra dizinin dışındaysa ya da gösterdiği ekran zaten oynanmışsa oturum ilk oynanmamış
+ * ekrandan sürer. "Bitti" yalnız dizinin bütün ekranları oynandıysa kalır (bitmiş güne sonradan eklenen adım kaybolmaz).
+ */
+export function konumEsle(k: Konum | undefined, dizi: readonly Ekran[]): Konum | undefined {
+  if (!k || !konumGecerli(k)) return undefined;
+  const yerinde = !k.bitti && k.ekran < dizi.length && !(dizi[k.ekran]!.anahtar in k.sonuc);
+  const ekran = yerinde ? k.ekran : siradakiEkran(dizi, k.sonuc);
+  return { ...k, ekran, bitti: ekran >= dizi.length };
+}
 export const DOGRU_PUAN = 10;
 export const ACIK_PUAN = 5;
 /** Düzeltilen adım doğru sayılır, puanı ilk deneme oranıyla azalır (en az 1) */
@@ -425,7 +470,7 @@ export function ilerle(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[
   const e = dizi[k.ekran];
   if (!e || k.bitti) return k;
   const ilk = !(e.anahtar in k.sonuc);
-  const sonuc = ilk ? { ...k.sonuc, [e.anahtar]: h.dogru } : k.sonuc;
+  const sonuc = ilk ? { ...k.sonuc, [e.anahtar]: h.ilkYanlis ? false : h.dogru } : k.sonuc;
   const puan = k.puan + (ilk ? hukumPuani(h) : 0);
   const cumleler = h.dogru !== false && h.cumle && ucAdayMi(h.cumle) && !k.cumleler.includes(h.cumle) ? [...k.cumleler, h.cumle] : k.cumleler;
   const a = adimlar[e.adim]!;
@@ -435,7 +480,10 @@ export function ilerle(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[
     const ilkler = dizi.filter((x) => x.adim === e.adim).map((x) => sonuc[x.anahtar]).filter((v): v is boolean => typeof v === "boolean");
     basamak = destekGuncelle(k.basamak, ilkler);
   }
-  const ekran = k.ekran + 1;
+  // K-94: ilk kez oynanan ekrandan sonra sıradaki, oynanmamış ilk ekrandır (önce ileride, yoksa geride kalan); olağan akışta bu
+  // bir sonraki ekrandır. Yeniden oynanan ekranda (quiz "Yeniden oyna") sıra düz ilerler; dizinin sonunda yine oynanmamışa bakılır.
+  const ileri = ilk ? siradakiEkran(dizi, sonuc, k.ekran + 1) : k.ekran + 1;
+  const ekran = ileri < dizi.length ? ileri : siradakiEkran(dizi, sonuc);
   return { ...k, ekran, sonuc, puan, cumleler, basamak, bitti: ekran >= dizi.length };
 }
 
