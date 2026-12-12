@@ -16,6 +16,7 @@ import { TopBar } from "../ui/components.tsx";
 import { ElleBaslangic } from "../ui/tespitDurum.tsx";
 import { Kaynaklar } from "../ui/kaynaklar.tsx";
 import { surumOku, type SurumBilgi } from "../services/surum.ts";
+import { rafDamgaOku } from "../services/raf.ts";
 
 const ACTS = Activity.options.filter((a) => a !== "assess" && a !== "other");
 
@@ -25,6 +26,9 @@ export function ProfileView({ yalin = false }: { yalin?: boolean } = {}) {
   useEffect(() => { void persistState().then(setPersist).catch(() => {}); }, []);
   const [surum, setSurum] = useState<SurumBilgi>({ surum: null, damga: __BUILD__ });
   useEffect(() => { void surumOku(__BUILD__).then(setSurum); }, []);
+  // K-69: raf bağlıysa rafın yayın damgası sürüm satırının yanında (okunamazsa son bilinen; raf yoksa satır yok)
+  const [rafDamga, setRafDamga] = useState<string | null>(null);
+  useEffect(() => { let canli = true; void rafDamgaOku().then((d) => { if (canli) setRafDamga(d); }); return () => { canli = false; }; }, []);
   const [, tick] = useState(0);
   useEffect(() => onAiState(() => tick((n) => n + 1)), []); // sağlayıcı yoklaması sonrası yeniden çiz
   const { profile, setProfile, index, api, sonuc, user, route } = useApp();
@@ -173,7 +177,7 @@ export function ProfileView({ yalin = false }: { yalin?: boolean } = {}) {
 
       <section class="card" ref={raf} data-test="raf-karti" style={{ scrollMarginTop: "12px" }}>
         <h2 ref={rafBaslik} tabIndex={-1} style={{ outline: "none" }}>Medya rafı</h2>
-        <MedyaRafi />
+        <MedyaRafi degisti={() => void rafDamgaOku().then(setRafDamga)} />
       </section>
 
       <Kaynaklar />
@@ -212,6 +216,7 @@ export function ProfileView({ yalin = false }: { yalin?: boolean } = {}) {
       <div class="surum-satir" data-test="surum">
         {surum.surum && <p class="small muted" data-test="surum-ad">Sürüm {surum.surum}</p>}
         <p class="tiny muted" data-test="surum-damga">derleme {surum.damga}</p>
+        {rafDamga && <p class="tiny muted" data-test="surum-raf">raf {rafDamga}</p>}
       </div>
     </div>
   );

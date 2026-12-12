@@ -78,6 +78,7 @@ export async function rafTemizle() {
   for (const u of yerel.values()) URL.revokeObjectURL(u);
   yerel.clear(); kayitSoz = null;
   try { await delMetaPrefix(DEPO); } catch { /* veri tabanı yoksa geç */ }
+  try { await delMeta(RAF_DAMGA_META); } catch { /* K-69: başka rafın damgası kalmasın */ }
   try { if (typeof caches !== "undefined") await caches.delete(ONBELLEK); } catch { /* önbellek yoksa geç */ }
 }
 
@@ -102,6 +103,32 @@ export async function rafSina(a?: RafAyar | null): Promise<RafDurum> {
     }
     return r.status === 401 || r.status === 403 ? "anahtar-yanlis" : "ulasilamiyor";
   } catch { return "ulasilamiyor"; }
+}
+
+/** K-69: rafın yayın damgası (`surum.txt`: "<kısa kimlik> <UTC saat>"; kitap, kişi yok). Son okunan `meta` → `raf:damga`;
+ *  hata kaydı ve yedek dosyası bunu taşır. Koruma bu dosyayı anahtarsız verir; anahtarla istemek eski korumada da çalışır. */
+export const RAF_DAMGA = "surum.txt";
+export const RAF_DAMGA_META = "raf:damga";
+/** "abc1234 2026-12-12T16:40:00Z" → "abc1234 · 12.12 16:40 UTC"; biçim tutmazsa null */
+export function rafDamgaCoz(metin: unknown): string | null {
+  if (typeof metin !== "string") return null;
+  const m = /^([0-9a-f]{7,12})\s+(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2})?Z\s*$/.exec(metin.trim());
+  return m ? `${m[1]} · ${m[4]}.${m[3]} ${m[5]}:${m[6]} UTC` : null;
+}
+/** Son bilinen damga (okunamazsa null; hata atmaz) */
+export async function rafDamgaSon(): Promise<string | null> {
+  try { return (await getMeta<string>(RAF_DAMGA_META)) ?? null; } catch { return null; }
+}
+/** Rafın şu anki damgasını okur ve saklar; raf yoksa null, ulaşılamazsa son bilinen damga (5 sn; hata atmaz) */
+export async function rafDamgaOku(): Promise<string | null> {
+  const ayar = await rafOku().catch(() => null);
+  if (!ayar) return null;
+  try {
+    const r = await istek(ayar, RAF_DAMGA, 5_000);
+    const d = r.ok ? rafDamgaCoz(await r.text()) : null;
+    if (d) { try { await setMeta(RAF_DAMGA_META, d); } catch { /* kota dolu */ } return d; }
+  } catch { /* ağ yok: son bilinen */ }
+  return rafDamgaSon();
 }
 
 /** Kapalı dosyanın yerel adresi (blob:) ya da null (raf yok/ulaşılamaz → çağıran açık yedeği gösterir) */

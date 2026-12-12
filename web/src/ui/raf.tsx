@@ -6,7 +6,8 @@ import { useEffect, useState } from "preact/hooks";
 import { fotoSifirla } from "../services/content.ts";
 import { PAROLA_EN_AZ, RAF_DURUM_TR, rafKayitCek, rafOku, rafSina, rafYaz, type RafDurum } from "../services/raf.ts";
 
-export function MedyaRafi() {
+/** `degisti`: raf kaydedilip sınandıktan ya da silindikten sonra (K-69: Ayarlar sürüm satırındaki raf damgası yenilensin) */
+export function MedyaRafi({ degisti }: { degisti?: () => void } = {}) {
   const [adres, setAdres] = useState("");
   const [anahtar, setAnahtar] = useState("");
   const [durum, setDurum] = useState<RafDurum | null>(null);
@@ -27,9 +28,9 @@ export function MedyaRafi() {
       setDurum(d);
       // kelime fotoğrafı kaydı şimdi çekilir (kartlar beklemeden raftan açılsın); kaç kelimede fotoğraf olduğu görünür (inceleme #204 P1-1)
       if (d === "bagli") { const n = await rafKayitCek(); fotoSifirla(); setSayi(n); }
-    } catch { setDurum("ulasilamiyor"); } finally { setMesgul(false); }
+    } catch { setDurum("ulasilamiyor"); } finally { setMesgul(false); degisti?.(); }
   };
-  const sil = async () => { setAdres(""); setAnahtar(""); setDurum(null); await rafYaz(null); fotoSifirla(); setSayi(null); };
+  const sil = async () => { setAdres(""); setAnahtar(""); setDurum(null); await rafYaz(null); fotoSifirla(); setSayi(null); degisti?.(); };
   return (
     <div class="stack" style={{ gap: 8 }} data-test="medya-rafi" data-hazir={hazir ? "1" : undefined}>
       <p class="small muted" id="raf-bilgi">Sana özel fotoğraflar. Adres ve parola yalnız bu cihazda. Boşsa herkese açık görseller.</p>

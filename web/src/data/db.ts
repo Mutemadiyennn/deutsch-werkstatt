@@ -153,7 +153,9 @@ export async function exportAll() {
     assess: await db.assess.toArray(),
     scenarios: await db.scenarios.toArray(),
     personal: await db.personal.toArray(),
-    claims: await db.claims.toArray()
+    claims: await db.claims.toArray(),
+    /** K-69: yedeğin alındığı andaki rafın yayın damgası ("<kısa kimlik> · <gün.ay saat> UTC"; adres ve anahtar değil) */
+    raf: (await getMeta<string>("raf:damga").catch(() => undefined)) ?? null
   };
 }
 
