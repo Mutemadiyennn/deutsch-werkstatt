@@ -19,6 +19,7 @@ import { plain } from "../ui/rich.tsx";
 import { MevsimKarti, TekrarListesi } from "./Today.tsx";
 import { haftaRengi, usePlan } from "./Yol.tsx";
 import { haftaAdi } from "../core/ben.ts";
+import { kitapYoluAcik } from "../services/kitapYol.ts";
 
 const SIMGE: Record<DukkanId, IconName> = { bahce: "filiz", sinema: "film", radyo: "radyo", atolye: "kalem", kutuphane: "kitap", pazar: "pazar", kafe: "kafe", tiyatro: "sahne", gazete: "gazete" };
 
@@ -66,7 +67,8 @@ export function KoyEkrani() {
             <span class="mekan-yazi"><b>Telefonun</b><span>{tel.alt}</span></span>
           </a>
         )}
-        {dukkanlar(veri).map((d) => <DukkanKarti d={d} onKilitli={() => toast(`${d.ad}: ${d.alt}.`)} />)}
+        {/* K-6c4 md. 3: kitap yolunda Bahçe kısayolu Kelime Bahçesi'ne (ısınma) açılır; eski Bahçe yalnız eski günlerin içinden */}
+        {dukkanlar(veri).map((d) => (d.id === "bahce" && kitapYoluAcik() ? { ...d, href: "#/isinma" } : d)).map((d) => <DukkanKarti d={d} onKilitli={() => toast(`${d.ad}: ${d.alt}.`)} />)}
       </div>
     </div>
   );

@@ -24,7 +24,10 @@ import { hedefCumlesi } from "../core/kitapYonerge.ts";
 import { indirmeDinle, indirmeDurumlari, indirmeHali, kitapDizini, uniteDosyaDurumu, uniteIlerlemesi, uniteYuzdeleri, uniteyiIndir, type DizinSonuc, type IndirmeHali } from "../services/kitapYol.ts";
 import { isinmaDurumu } from "../services/tekrar.ts";
 import { anaEylem, bitenGunSesleri, bugunUnitesi, haftaSeridi, gunSatirlari, uzunGunMu, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
-import { kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
+import { gunAdimlari, kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
+import { dersCipleri } from "../core/bugunOlcu.ts";
+import { DersCipi } from "../ui/kitap/kit/tekrar.tsx";
+import "../ui/kitap/kit/kit.css";
 import { gunKonumAnahtari } from "../core/kitapOyna.ts";
 import { konumOku } from "../ui/kitap/oturum.ts";
 import type { Paket } from "../core/kitapTur.ts";
@@ -406,7 +409,7 @@ export function KitapBugun() {
       {v?.ikinci && <BugunKarti d={v.ikinci} ana={false} />}
       {xp && <HaftaSeridi xp={xp} />}
       {v && <YoldaDinle sesler={[v.ana, v.ikinci].flatMap((d) => d?.paket && d.il ? bitenGunSesleri(d.paket, d.il) : [])} />}
-      <a class="kb-tekrar" href="#/garden" data-test="garden-start"><Simge ad="yenile" boy={22} /><span><b>Kelime Bahçesi</b><span>Tekrar sırası gelen kelimeler</span></span><Simge ad="ileri" boy={20} /></a>
+      <a class="kb-tekrar" href="#/isinma" data-test="garden-start"><Simge ad="yenile" boy={22} /><span><b>Kelime Bahçesi</b><span>Tekrar sırası gelen kelimeler</span></span><Simge ad="ileri" boy={20} /></a>
     </div>
   );
 }
@@ -479,19 +482,21 @@ export function BugunKarti({ d, ana }: { d: BugunDers; ana: boolean }) {
       <span class="kb-ikinci-yuzde">{basladi ? `%${d.yuzde}` : "Başla"}</span>
     </a>
   );
+  // K-6c4 md. 2 (hedef 7): kapak, "A1 · Ders 3 · 2. gün" ve dakika, Almanca ad, derste ne olduğunu söyleyen en çok üç çip
+  const cipler = d.paket && k ? dersCipleri(gunAdimlari(d.paket, k.gun)) : [];
+  const dk = g ? g.dakika : u.dakika ?? 0;
   return (
-    <section class="kb-kart" data-test="bugun-dersi" data-seviye={u.seviye} data-unite={u.unite} data-gun={k?.gun ?? ""}>
-      <p class="kb-ust">Bugünün dersi</p>
-      <h2 lang="de" data-test="bugun-baslik">{u.baslik_de || `${birimAdi(u.seviye)} ${u.unite}`}</h2>
-      <p class="kb-alt">{`${u.seviye}, ${birimAdi(u.seviye)} ${u.unite}`}{g ? `. Sırada ${g.sira}. gün: ${g.rolTr}` : ""}</p>
-      <div class="kb-bilgi">
-        <span><Simge ad="saat" boy={18} />{g ? `Yaklaşık ${g.dakika} dakika` : u.dakika ? `Toplam ${u.dakika} dakika` : "Hazırlanıyor"}</span>
-        <span><Simge ad="hedef" boy={18} />{`Ünitenin ${yuzdeEki(d.yuzde)} tamam`}</span>
+    <section class="kb-kart kapakli" data-test="bugun-dersi" data-seviye={u.seviye} data-unite={u.unite} data-gun={k?.gun ?? ""}>
+      {u.paket ? <Kapak u={u} sinif="kb-kapak" test="bugun-kapak" no="1" />
+        : <span class="kb-kapak" data-test="bugun-kapak" data-dolu="0" aria-hidden="true"><span class="ku-kapak-yer"><Simge ad="kitap" boy={36} /></span></span>}
+      <div class="kb-kart-govde">
+        <p class="kb-ust"><span data-test="bugun-yer">{`${u.seviye} · ${birimAdi(u.seviye)} ${u.unite}${g ? ` · ${g.sira}. gün` : ""}`}</span>{dk > 0 && <span class="kb-dk" data-test="bugun-dk">{`${dk} dk`}</span>}</p>
+        <h2 lang="de" data-test="bugun-baslik">{u.baslik_de || `${birimAdi(u.seviye)} ${u.unite}`}</h2>
+        {cipler.length > 0 && <div class="kb-cipler" data-test="bugun-cipler" aria-label="Bugünkü derste">{cipler.map((c) => <DersCipi key={c.tur} tur={c.tur} metin={c.metin} />)}</div>}
+        {basladi && <div class="ku-yuzde" role="img" aria-label={`Ünitenin ${yuzdeEki(d.yuzde)} tamam`}><i style={{ width: `${d.yuzde}%` }} /></div>}
+        <a class="btn primary ku-birincil" href={href} data-test="bugun-surdur">{basladi ? "Derse devam et" : "Derse başla"}</a>
+        <a class="kb-unite-bag" href={uniteAdresi(u.seviye, u.unite)} data-test="bugun-unite">Ünitenin günleri</a>
       </div>
-      <div class="ku-yuzde" aria-hidden="true"><i style={{ width: `${d.yuzde}%` }} /></div>
-      {kutlamaAcik() && <span class="kb-brezi" aria-hidden="true"><Brezi poz={basladi ? "cesaretVeren" : "isaretEden"} boy={64} yon="sol" /></span>}
-      <a class="btn primary ku-birincil" href={href} data-test="bugun-surdur">{basladi ? "Sürdür" : "Başla"}</a>
-      <a class="kb-unite-bag" href={uniteAdresi(u.seviye, u.unite)} data-test="bugun-unite">Ünitenin günleri</a>
     </section>
   );
 }
