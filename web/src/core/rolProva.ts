@@ -169,7 +169,12 @@ export function cumlelereBol(de: string): string[] {
 // ---------- tanıma ----------
 export const TANIMA_ESIGI = 0.7;
 const DOLGU = new Set(["ähm", "äh", "hm", "hmm", "öhm", "puh", "na", "tja"]);
-const tanimaKelimeleri = (s: string) => kelimeler(rakamOku(s)).filter((w) => !DOLGU.has(w));
+/**
+ * Yazımı farklı ama aynı okunan kelime aynı sayılır (sahibi, 12.12: "So Lili, hier" → tanıma "So Lilly hier" yazdı, yanlış sayıldı):
+ * ß → ss, y → i, ph → f, th → t, çift harf teke. Adlar ve ödünç kelimeler tanımada çoğu zaman başka yazılır.
+ */
+export const sesNormal = (w: string) => w.replace(/ß/g, "ss").replace(/ph/g, "f").replace(/th/g, "t").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
+const tanimaKelimeleri = (s: string) => kelimeler(rakamOku(s)).filter((w) => !DOLGU.has(w)).map(sesNormal);
 /** Satırın kelimelerinin kaçta kaçı duyuldu (sıra ve tekrar önemsiz; her kelime bir kez sayılır) */
 export function tanimaOrani(hedef: string, duyulan: string): number {
   const h = tanimaKelimeleri(hedef);
@@ -225,6 +230,14 @@ export function turSiralari(s: RolSahneT, tur: Tur, kendiBilgisi = false, bilgi:
     const parcalar = kim === "karsi" ? [de] : cumlelereBol(de);
     return parcalar.map((p, j) => ({ satir: i, parca: j, parcalar: parcalar.length, de: p, kim, ...(k ? { kisisel: true } : {}) }));
   });
+}
+/**
+ * Sıranın ekrandaki görünümü. Uzun satır cümle cümle söylenirken ekranda yalnız o cümle durur ("5. cümle / 6" yazarken bütün satır
+ * değil); kendi bilgisi gününde öğrencinin doldurulmuş satırı (kitaptaki kişinin satırı değil). 1. turda görünüm gizli.
+ */
+export function siraGorunumu(s: RolSahneT, x: Sira, tur: Tur): Gorunum {
+  const satir = { ...s.satirlar[x.satir]!, de: x.de };
+  return satirGorunumu(satir, tur, x.kim, x.kisisel ? kisiselBul(s, x.satir) : null);
 }
 /** Öğrencinin söylediği sıra sayısı (tur sonu ve prova sonu sayacı bundan) */
 export const ogrenciSiraSayisi = (siralar: readonly Sira[]) => siralar.filter((x) => x.kim === "ogrenci" || x.kim === "birlikte").length;
