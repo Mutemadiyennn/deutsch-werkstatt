@@ -54,6 +54,7 @@ export function CanliDeneme() {
   const [izin, setIzin] = useState<"sorulmadi" | "verildi" | "verilmedi">("sorulmadi");
   const [baglanti, setBaglanti] = useState<"yok" | "kuruluyor" | "kuruldu" | "koptu">("yok");
   const [ilkSes, setIlkSes] = useState<number | null>(null);
+  const [bicim, setBicim] = useState<"A" | "B" | null>(null);
   const [duydugu, setDuydugu] = useState("");
   const [dedigi, setDedigi] = useState("");
   const [hata, setHata] = useState<CanliHata | null>(null);
@@ -63,10 +64,10 @@ export function CanliDeneme() {
 
   const baslat = () => {
     void k.current?.bitir();
-    setHata(null); setDuydugu(""); setDedigi(""); setIlkSes(null); setIzin("sorulmadi"); setBaglanti("kuruluyor");
+    setHata(null); setDuydugu(""); setDedigi(""); setIlkSes(null); setBicim(null); setIzin("sorulmadi"); setBaglanti("kuruluyor");
     const o: CanliOlaylar = {
       kipDegisti: (x) => { setKip(x); if (x === "hazir" || x === "dinliyor") setIzin("verildi"); },
-      baglandi: () => { setIzin("verildi"); setBaglanti("kuruldu"); },
+      baglandi: (b) => { setIzin("verildi"); setBaglanti("kuruldu"); setBicim(b.bicim ?? null); },
       ogrenciYazisi: setDuydugu,
       karsiYazisi: setDedigi,
       karsiKonusuyor: (b) => { if (b.ilkSesMs !== null) setIlkSes(b.ilkSesMs); },
@@ -110,6 +111,7 @@ export function CanliDeneme() {
           {" · "}Bağlantı: <b>{baglanti === "kuruldu" ? "kuruldu" : baglanti === "kuruluyor" ? "kuruluyor" : baglanti === "koptu" ? "koptu" : "yok"}</b>
           {" · "}İlk ses: <b data-test="canli-ilk-ses">{ilkSes !== null ? `${ilkSes} ms` : "ölçülmedi"}</b>
           {" · "}Kip: <b data-test="canli-kip">{kipYazisi}</b>
+          {baglanti === "kuruldu" && bicim && <>{" · "}Biçim: <b data-test="canli-bicim">{bicim}</b></>}
         </p>
         {hata && <DurumSatiri tur="bad">{HATA_TR[hata.tur]}</DurumSatiri>}
         {hata && <p class="small muted">Ham hata: <code data-test="canli-ham" class="selectable" style={{ overflowWrap: "anywhere" }}>{hata.ham}</code></p>}

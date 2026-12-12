@@ -16,7 +16,7 @@ import { KalipEkrani } from "./screens/Kalip.tsx";
 import { YolEkrani } from "./screens/Yol.tsx";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Assessment, ContentIndex, Profile } from "@dw/shared";
-import { Ctx, LEARNING_ROUTES, parseHash, tamEkran, yeniAdres, type AppCtx, type Route, type SonucSecenek } from "./state.ts";
+import { Ctx, KOKLER, LEARNING_ROUTES, parseHash, tamEkran, yeniAdres, type AppCtx, type Route, type SonucSecenek } from "./state.ts";
 import POLICY from "./policy.json" with { type: "json" };
 import { SonucSatiri, sonucKur, sonucSil } from "./ui/sonuc.tsx";
 
@@ -149,6 +149,13 @@ function IsinmaRota() {
 function UniteRota({ seviye, unite }: { seviye: string; unite: number }) {
   const m = useModul(kitapYolYukle);
   return m === "hata" ? yuklenemedi : m ? <m.UniteEkrani seviye={seviye} unite={unite} /> : <Loading />;
+}
+/** K-14b kitap yolu Köy ve Mekân ayrı parçada; bayrak kapalıyken hiç yüklenmez */
+type KoyKitapModul = typeof import("./ui/koy/KoyKitap.tsx");
+let koyKitapModul: Promise<KoyKitapModul> | null = null;
+function KoyKitapRota({ ekran, id = "", serbest }: { ekran: "koy" | "mekan" | "konusma"; id?: string; serbest?: boolean }) {
+  const m = useModul(() => (koyKitapModul ??= within(import("./ui/koy/KoyKitap.tsx")).catch((e) => { koyKitapModul = null; throw e; })));
+  return m === "hata" ? yuklenemedi : !m ? <Loading /> : ekran === "koy" ? <m.KoyKitapEkrani /> : ekran === "mekan" ? <m.KoyMekanEkrani id={id} /> : <m.KoyKonusmaEkrani id={id} serbest={serbest} />;
 }
 /** K-26 sınıf kipi `#/kitap/<seviye>/<unite>/sinif`: numarayla alıştırma kartı (yalnız okur) */
 function SinifRota({ seviye, unite }: { seviye: string; unite: number }) {
@@ -314,8 +321,10 @@ export function App() {
   let screen;
   if (!profile.onboardedAt || route.name === "onboarding") screen = <Onboarding />;
   else switch (route.name) {
-    case "koy": screen = <KoyEkrani />; break;
+    case "koy": screen = kitapYoluAcik() ? <KoyKitapRota ekran="koy" /> : <KoyEkrani />; break;
     case "mekan": screen = <MekanEkrani key={route.id} id={route.id} />; break;
+    case "koyMekan": screen = <KoyKitapRota key={route.id} ekran="mekan" id={route.id} />; break;
+    case "koyKonusma": screen = <KoyKitapRota key={location.hash} ekran="konusma" id={route.id} serbest={route.serbest} />; break;
     case "domain": screen = <DomainView id={route.id} />; break;
     case "scenario": screen = <PlayerHome id={route.id} />; break;
     case "section": screen = <PlayerSection id={route.id} section={route.section} />; break;
@@ -359,7 +368,7 @@ export function App() {
     default: screen = import.meta.env.MODE === "e2e" && location.hash === "#/__crash" ? <Crash /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__halka-turleri") ? <HalkaTurRota key={location.hash} /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__dil-noktasi/") ? <DilNoktasiRota key={location.hash} /> : kitapYoluAcik() ? <KitapYolRota ekran="bugun" /> : <Today />;
   }
   // tam ekran akışta (ders, sınav, tespit …) sekme çubuğu yok; tek çıkış X / geri (PM-133 md. 4)
-  const tabs = !!profile.onboardedAt && !(import.meta.env.MODE === "e2e" && (location.hash.startsWith("#/__halka-turleri") || location.hash.startsWith("#/__dil-noktasi/"))) && !tamEkran(route.name);
+  const tabs = !!profile.onboardedAt && !(import.meta.env.MODE === "e2e" && (location.hash.startsWith("#/__halka-turleri") || location.hash.startsWith("#/__dil-noktasi/"))) && !tamEkran(route.name) && (!kitapYoluAcik() || KOKLER.has(route.name));
   return (
     <Ctx.Provider value={ctx}>
       <main class={`app${tabs ? "" : " notabs"}`}>{tabs && route.name === "today" && <DurumCubugu />}<SonucSatiri yer="kok" /><ErrorBoundary resetKey={location.hash}>{screen}</ErrorBoundary></main>

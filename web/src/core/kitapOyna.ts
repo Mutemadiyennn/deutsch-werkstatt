@@ -44,7 +44,7 @@ export type Cevap =
   | { tur: "tekrarla"; duyulan: string }
   | { tur: "yaz"; metin: string }
   | { tur: "konus"; kaydedildi: boolean }
-  | { tur: "partner"; ogrenciTur: number };
+  | { tur: "partner"; ogrenciTur: number; /** K-14b: kullanılan hedef kalıplar (Köy yıldızı ve merdiven) */ kullanilan?: string[] };
 
 export type Hukum = {
   /** true doğru · false yanlış · null puansız (açık uçlu ya da tanımasız) */

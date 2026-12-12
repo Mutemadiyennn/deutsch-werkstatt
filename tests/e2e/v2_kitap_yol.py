@@ -91,6 +91,9 @@ class Raf:
         if yol in PAKETLER: return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/json"}, body=json.dumps(PAKETLER[yol]))
         if yol.endswith(".webp"): return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "image/webp"}, body=WEBP)
         if yol.endswith((".mp3", ".mp4", ".vtt")): return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/octet-stream"}, body=b"\0" * 4096)
+        # gerçek rafta `kitap/koy.json` vardır (K-14a); kitap yolu testlerinin sahte rafı da boş bir Köy dosyası verir
+        # (yoksa Köy sekmesine her dokunuş konsola 404 yazar). Köy'ün kendi testleri kendi verisini verir (v2_koy_kitap.py).
+        if yol == "kitap/koy.json": return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/json"}, body='{"surum": 1, "mekanlar": [], "konusmalar": []}')
         return route.fulfill(status=404, headers={**CORS, "X-Raf": "1"}, body="")
 
 META_YAZ = """async ([k, v]) => { const d = await new Promise((ok, no) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); q.onerror = no; });

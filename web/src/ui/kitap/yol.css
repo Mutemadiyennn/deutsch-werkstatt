@@ -114,6 +114,19 @@
 .kb-brezi { position: absolute; right: 10px; top: 14px; }
 .kb-kart .ku-birincil { margin-top: 8px; }
 .kb-unite-bag { align-self: center; min-height: 44px; display: inline-flex; align-items: center; color: var(--himmel-ink); font-weight: 650; text-decoration: none; }
+/* K-6c4 (hedef 7): kapaklı Bugün kartı: kapak üstte kendi alanında, altında yer ve dakika, Almanca ad, içerik çipleri, ana düğme */
+.kb-kart.kapakli { padding: 0; gap: 0; overflow: hidden; border-color: var(--himmel); box-shadow: 0 0 0 5px color-mix(in srgb, var(--himmel) 14%, transparent), var(--golge-2); }
+.kb-kapak { position: relative; display: block; flex: none; height: 118px; overflow: hidden; background-color: var(--himmel-2); background-repeat: no-repeat; }
+.kb-kapak.dolu { background-color: #fff; }
+.kb-kapak .ku-kapak-yer { top: 50%; width: 64px; height: 64px; border-radius: 20px; }
+.kb-kart-govde { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px; }
+.kb-kart.kapakli .kb-ust { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 900; }
+.kb-dk { flex: none; color: var(--muted); font-weight: 800; }
+.kb-kart.kapakli h2 { padding-right: 0; text-wrap: balance; }
+.kb-cipler { display: flex; flex-wrap: wrap; gap: 8px; }
+.kb-kart.kapakli .ku-birincil { margin-top: 4px; }
+.kb-kart.kapakli .kb-unite-bag { margin-top: -4px; }
+@media (max-height: 700px) { .kb-kapak { height: 96px; } }
 .kb-ikinci { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 72px; padding: 10px 14px; border-radius: var(--r-orta); background: var(--card); box-shadow: var(--golge-1); color: var(--ink); text-decoration: none; }
 .kb-ikinci-govde { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .kb-ikinci-govde > span { font-size: var(--y-not); color: var(--muted); }
@@ -220,3 +233,4 @@
 .kb-ben-govde > span { font-size: var(--y-not); color: var(--muted); }
 .kb-ben-govde b { font: 900 24px/1.15 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
 .kb-ben .kk-halka > span small { display: none; }
+.ben > .kit-tekrar-bolum { margin-top: 14px; }

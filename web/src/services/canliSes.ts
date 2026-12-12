@@ -12,7 +12,7 @@ export type CanliKip = "kapali" | "baglaniyor" | "hazir" | "dinliyor" | "karsi_k
 export type CanliHataTur = "izin_yok" | "baglanti_yok" | "pay_doldu" | "ilk_ses_gelmedi" | "kesildi" | "sunucu";
 export interface CanliHata { tur: CanliHataTur; ham: string }
 export interface CanliOlaylar {
-  baglandi?: (b: { model: string; ms: number }) => void;
+  baglandi?: (b: { model: string; ms: number; bicim?: "A" | "B" }) => void;
   /** öğrencinin konuşmasının yazısı (o turda biriken metin) */
   ogrenciYazisi?: (metin: string) => void;
   /** karşıdakinin konuşmasının yazısı (o turda biriken metin) */
@@ -154,7 +154,9 @@ export class CanliTasiyici implements SesliKonusma {
     let y: CanliYanit;
     try { y = await this.d.anahtarAl(kart); } catch (e) {
       const kod = (e as { code?: string }).code ?? "";
-      return this.hataVer(kod === "upstream_busy" || kod === "timeout" ? "baglanti_yok" : "sunucu", `${kod || (e as Error).name}: ${(e as Error).message}`);
+      // K-83: sunucu sağlayıcının nedenini (`ayrinti`) gönderdiyse ham hata onu gösterir
+      const ayrinti = (e as { ayrinti?: unknown }).ayrinti;
+      return this.hataVer(kod === "upstream_busy" || kod === "timeout" ? "baglanti_yok" : "sunucu", `${kod || (e as Error).name}: ${typeof ayrinti === "string" && ayrinti ? ayrinti : (e as Error).message}`);
     }
     if ("yedek" in y) return this.hataVer("pay_doldu", `pay_doldu: ${y.pay.dakika}/${y.pay.sinir_dk} dk`);
     if (this.bitti) return;
@@ -218,7 +220,7 @@ export class CanliTasiyici implements SesliKonusma {
   private kuruldu(t0: number) {
     this.hazir = true;
     const ilk = !this.basladi;
-    this.o.baglandi?.({ model: this.anahtar!.model, ms: this.simdi - t0 });
+    this.o.baglandi?.({ model: this.anahtar!.model, ms: this.simdi - t0, bicim: this.anahtar!.bicim });
     this.kipYap(this.basili ? "dinliyor" : "hazir");
     if (!ilk) return;
     this.basladi = true;
@@ -342,7 +344,7 @@ export class SahteKonusma implements SesliKonusma {
     if (this.senaryo === "izin-yok") return this.sonra(this.gecikme, () => this.hata("izin_yok", "NotAllowedError: Permission denied"));
     if (this.senaryo === "baglanti-yok") return this.sonra(this.gecikme, () => this.hata("baglanti_yok", "close 1006"));
     if (this.senaryo === "pay-doldu") return this.sonra(this.gecikme, () => this.hata("pay_doldu", "pay_doldu: 60/60 dk"));
-    this.sonra(this.gecikme, () => { this.o.baglandi?.({ model: "sahte-live", ms: this.gecikme }); this.kipYap("hazir"); this.sonra(this.gecikme, () => this.karsi(kart.acilis_de)); });
+    this.sonra(this.gecikme, () => { this.o.baglandi?.({ model: "sahte-live", ms: this.gecikme, bicim: "A" }); this.kipYap("hazir"); this.sonra(this.gecikme, () => this.karsi(kart.acilis_de)); });
   }
   basildi() { if (this.kip === "hazir" || this.kip === "karsi_konusuyor") this.kipYap("dinliyor"); }
   birakildi() {

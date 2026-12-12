@@ -740,7 +740,7 @@ export function PartnerGovde({ g, kilit, onCevap, api, kisi, baslangic }: Ortak 
       {rapor && <PartnerRaporu enIyi={enIyiCumle(ogrenciSoz, ogrenciSoz.map((x) => kullanilanKaliplar(g.hedef_kalip_de, [x]).filter((k) => k.kullandi).length))} iyi={iyi} duzeltmeler={rapor.duzeltmeler} yerel={rapor.cevrimdisi}
         dene={kullanilmayan ? { de: kullanilmayan, tr: "Bu kalıbı bir dahaki konuşmada kullan." } : { tr: "Bir dahaki sefere cevaplarına bir soru ekle: konuşma uzar." }} />}
     </Sahne>
-    {rapor && !kilit && <Kontrol hazir onClick={() => { haptic("success"); onCevap({ tur: "partner", ogrenciTur }); }} metin="Devam" />}
+    {rapor && !kilit && <Kontrol hazir onClick={() => { haptic("success"); onCevap({ tur: "partner", ogrenciTur, kullanilan: (rapor.kaliplar ?? kullanilan).filter((k) => k.kullandi).map((k) => k.kalip) }); }} metin="Devam" />}
   </>;
   }
   const son = gecmis.slice(-3);

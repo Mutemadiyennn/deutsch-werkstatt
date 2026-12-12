@@ -21,7 +21,8 @@ export const ErrorCode = z.enum([
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 
-export const ApiError = z.object({ error: z.object({ code: ErrorCode, message_tr: z.string(), retryable: z.boolean() }) });
+/** K-83: `ayrinti` yalnız canlı anahtar ucunda (sağlayıcının nedeni, anahtarı kazınmış; öteki uçlar göndermez) */
+export const ApiError = z.object({ error: z.object({ code: ErrorCode, message_tr: z.string(), retryable: z.boolean(), ayrinti: z.string().max(400).optional() }) });
 export type ApiError = z.infer<typeof ApiError>;
 
 /** Hata kodlarının Türkçe karşılıkları (istemci ve Worker aynı metni kullanır) */
@@ -235,6 +236,8 @@ export interface CanliAnahtar {
   /** açılış cümlesini söyleten ilk metin (`realtimeInput.text`) */
   acilis: string;
   bitis: string; sinir_sn: number; pay: CanliPay;
+  /** K-83: anahtarı hangi gövde biçimi açtı (A: başvuru sayfası, B: kılavuz örneği) */
+  bicim?: "A" | "B";
 }
 export type CanliYanit = CanliAnahtar | { yedek: true; neden: "pay_doldu"; pay: CanliPay };
 

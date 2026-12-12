@@ -4,6 +4,7 @@ K-25a canlı ses deneme ekranı (#/canli-deneme), sahte taşıyıcıyla dört de
   2) mikrofon izni yok: ham hata, izin "verilmedi", yeniden başlat düğmesi
   3) bağlantı yok: kip "yazılı partner"
   4) pay doldu: kip "yazılı partner", öğrenci dili
+  (K-83) bağlıyken durum satırında "Biçim: A", bitince yok
   python3 tests/e2e/v2_canli.py [--browser webkit] [--device "iPhone 15 Pro Max"] [--shots DIR]
 """
 from playwright.sync_api import sync_playwright
@@ -36,6 +37,7 @@ def main():
         pg.wait_for_selector("[data-test=canli-deneme][data-kip=hazir]", timeout=5000)
         durum = pg.locator("[data-test=canli-durum]")
         ilk = durum.get_attribute("data-ilk")
+        bicim = pg.locator("[data-test=canli-bicim]").inner_text() if pg.locator("[data-test=canli-bicim]").count() else ""
         btn = pg.locator("[data-test=canli-bas] button"); bb = btn.bounding_box()
         pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); pg.mouse.down()
         pg.wait_for_selector("[data-test=canli-deneme][data-kip=dinliyor]", timeout=3000)
@@ -52,6 +54,8 @@ def main():
         check(durum.get_attribute("data-izin") == "verildi" and ilk not in ("", None) and dinliyor == "dinliyor" and duydu == "Ich hätte gern zwei Brezen, bitte." and kip == "canlı ses"
               and pg.locator("[data-test=canli-baslat]").inner_text() == "Yeniden başlat",
               f"konuşma turu: bağlandı, açılış duyuldu, basılıyken dinliyor, bırakınca iki satır doldu, ilk ses {ilk} ms, kip '{kip}', bitir → yeniden başlat")
+        # K-83: bağlantı kurulunca durum satırında anahtarı açan gövde biçimi; bitince kalkar
+        check(bicim == "A" and pg.locator("[data-test=canli-bicim]").count() == 0, f"biçim satırı: bağlıyken 'Biçim: {bicim}', bitince yok")
 
         # 2) izin yok
         senaryo(pg, base, "izin-yok"); pg.wait_for_selector("[data-test=canli-ham]", timeout=5000)

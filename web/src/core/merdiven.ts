@@ -47,12 +47,95 @@ export interface TKelime {
   id: string; de: string; tr: string; tur: string; artikel?: string;
   ilk: TCumle; baska: TCumle[]; bosluk: TBosluk[];
   kendi?: { yonerge_tr: string; model: TCumle };
-  /** sonraki ünitelerdeki gerçek cümleler (ünite numarasıyla); yalnız öğrenci o üniteyi bitirince kullanılır (Ek 3) */
-  sonra?: (TCumle & { unite: number })[];
+  /**
+   * sonraki ünitelerdeki gerçek cümleler (ünite numarasıyla; başka seviyedense `seviye` ile); yalnız öğrenci o üniteyi bitirince
+   * kullanılır (Ek 3). Rafta ayrı dosyada durur (`kitap/tekrar-sonra/<sv>-uNN.json`), `sonraBirlestir` karta ekler (K-6c6).
+   */
+  sonra?: TSonraCumle[];
+  /** sonraki ünitelerin cümlelerinden boşluk maddeleri; aynı koşulla 3. ve 4. basamakta (K-6c6 md. 3) */
+  sonraBosluk?: TSonraBosluk[];
 }
+export type TSonraCumle = TCumle & { unite: number; seviye?: string };
+export type TSonraBosluk = TBosluk & { unite: number; seviye?: string };
 export interface TKalip { adim: string; de: string; tr: string; ornek: TCumle[] }
 export interface TKarisik { adim: string; no: string | null; tur: string; unite: number }
 export interface TekrarDosya { surum: number; seviye: string; unite: number; kelimeler: TKelime[]; kalip: TKalip[]; karisik: TKarisik[] }
+
+/** Rafta `kitap/tekrar-sonra/<sv>-uNN.json` (K-6c5): kartın sonraki ünitelerdeki cümleleri; `bosluk[].i` → `sonra[i]` */
+export interface TekrarSonraDosya {
+  surum: number; seviye: string; unite: number;
+  kelimeler: { id: string; sonra?: TSonraCumle[]; bosluk?: TBosluk[] }[];
+}
+export function tekrarSonraMi(v: unknown): v is TekrarSonraDosya {
+  if (!v || typeof v !== "object") return false;
+  const o = v as Partial<TekrarSonraDosya>;
+  return typeof o.seviye === "string" && typeof o.unite === "number" && Array.isArray(o.kelimeler);
+}
+
+// ── Biten ünite (K-6c6) ─────────────────────────────────────────────────────────────────────────
+/** Biten ünitenin anahtarı: seviye + numara (`a1:3`, `a2:1`). A1 ders 1 bitti diye A2 ünite 1'in cümlesi açılmaz. */
+export const bitenAnahtar = (seviye: string, unite: number) => `${seviye.toLowerCase()}:${unite}`;
+/**
+ * Sonraki ünitenin cümlesi ya da boşluğu açık mı: cümlenin seviyesi (yoksa kartın dosyasının seviyesi) + ünitesi bitmiş olmalı.
+ * Kümede sayı (eski çağrı) yalnız kartla aynı seviyedeki cümleyi açar.
+ */
+export function sonraAcik(c: { unite: number; seviye?: string }, biten: ReadonlySet<number | string>, dosyaSeviye = ""): boolean {
+  if (biten.has(bitenAnahtar(c.seviye ?? dosyaSeviye, c.unite))) return true;
+  const ayni = c.seviye === undefined || c.seviye.toLowerCase() === dosyaSeviye.toLowerCase();
+  return ayni && biten.has(c.unite);
+}
+/** Kartın ünitesinden sonra gelen bitmiş ünite var mı (sıra: A1 1–14, sonra A2): yoksa sonraki-cümle dosyası istenmez */
+export function sonrakiBitenVar(sv: Sv, unite: number, biten: ReadonlySet<string>): boolean {
+  for (const a of biten) {
+    const m = /^(a1|a2):(\d+)$/.exec(a);
+    if (!m) continue;
+    if (sv === "a1" ? m[1] === "a2" || Number(m[2]) > unite : m[1] === "a2" && Number(m[2]) > unite) return true;
+  }
+  return false;
+}
+
+const cumleMi = (c: unknown): c is TSonraCumle => {
+  const x = c as Partial<TSonraCumle> | null;
+  return !!x && typeof x.de === "string" && !!x.de && typeof x.tr === "string" && typeof x.adim === "string" && typeof x.unite === "number"
+    && (x.seviye === undefined || typeof x.seviye === "string");
+};
+const boslukMu = (b: unknown): b is TBosluk => {
+  const x = b as Partial<TBosluk> | null;
+  return !!x && typeof x.i === "number" && typeof x.once === "string" && typeof x.sonra === "string" && typeof x.cevap === "string" && !!x.cevap
+    && typeof x.tr === "string" && Array.isArray(x.celdirici) && x.celdirici.every((c) => typeof c === "string");
+};
+/**
+ * Sonraki-cümle dosyasını tekrar dosyasının kartlarına ekler (aynı kimlik). Dosya yoksa, başka üniteninse ya da madde bozuksa
+ * dokunulmaz; kartta zaten olan cümle yinelenmez. Boşluk maddesi ünitesini `sonra[i]`'den alır.
+ */
+export function sonraBirlestir(d: TekrarDosya, s: TekrarSonraDosya | null | undefined): TekrarDosya {
+  if (!s || s.unite !== d.unite || s.seviye.toLowerCase() !== d.seviye.toLowerCase()) return d;
+  const ek = new Map<string, { sonra: TSonraCumle[]; bosluk: TSonraBosluk[] }>();
+  for (const k of s.kelimeler) {
+    if (!k || typeof k.id !== "string") continue;
+    const ham = Array.isArray(k.sonra) ? k.sonra : [];
+    const sonra = ham.filter(cumleMi);
+    const bosluk = (Array.isArray(k.bosluk) ? k.bosluk : []).filter(boslukMu).flatMap((b) => {
+      const c = ham[b.i];
+      return cumleMi(c) ? [{ ...b, unite: c.unite, ...(c.seviye ? { seviye: c.seviye } : {}) }] : [];
+    });
+    if (sonra.length || bosluk.length) ek.set(k.id, { sonra, bosluk });
+  }
+  if (!ek.size) return d;
+  return {
+    ...d,
+    kelimeler: d.kelimeler.map((k) => {
+      const e = ek.get(k.id);
+      if (!e) return k;
+      // rafta `ilk`i olmayan kart da var (K-6c6 ölçümü): tip güvencesine güvenilmez
+      const gorulen = new Set<string>([(k.ilk as TCumle | undefined)?.de ?? "", ...(k.baska ?? []).map((c) => c.de), ...(k.sonra ?? []).map((c) => c.de)]);
+      const yeni = e.sonra.filter((c) => !gorulen.has(c.de) && gorulen.add(c.de));
+      const bGorulen = new Set([...(k.bosluk ?? []), ...(k.sonraBosluk ?? [])].map((b) => b.once + b.cevap + b.sonra));
+      const yeniB = e.bosluk.filter((b) => !bGorulen.has(b.once + b.cevap + b.sonra) && bGorulen.add(b.once + b.cevap + b.sonra));
+      return { ...k, sonra: [...(k.sonra ?? []), ...yeni], ...(k.sonraBosluk || yeniB.length ? { sonraBosluk: [...(k.sonraBosluk ?? []), ...yeniB] } : {}) };
+    }),
+  };
+}
 
 export function tekrarDosyaMi(v: unknown): v is TekrarDosya {
   if (!v || typeof v !== "object") return false;
@@ -171,9 +254,9 @@ export type Soru =
 /** örneği kalıbın kendisi olan ("…" içeren) cümle gösterilmez (Ek 5) */
 export const kalipOrnekMi = (c: { de: string }) => !c.de.includes("…") && !c.de.includes("...");
 
-/** kalıp ve kelime için başka-cümle havuzu: kendi `baska`sı, öğrenci o üniteyi bitirdiyse `sonra` cümleleri */
-export function baskaCumleler(k: TKelime, bitenUniteler: ReadonlySet<number> = new Set()): TCumle[] {
-  return [...k.baska, ...(k.sonra ?? []).filter((c) => bitenUniteler.has(c.unite))];
+/** kalıp ve kelime için başka-cümle havuzu: kendi `baska`sı, öğrenci o üniteyi bitirdiyse `sonra` cümleleri (seviye + numara) */
+export function baskaCumleler(k: TKelime, bitenUniteler: ReadonlySet<number | string> = new Set(), seviye = ""): TCumle[] {
+  return [...k.baska, ...(k.sonra ?? []).filter((c) => sonraAcik(c, bitenUniteler, seviye))];
 }
 
 function karistir<T>(a: readonly T[], rng: () => number): T[] {
@@ -195,17 +278,21 @@ function anlamSecenekleri(k: { tr: string; tur?: string }, havuz: readonly { tr:
  * Basamağa göre kelime sorusu. Boşluk ve çeldirici veriden aynen gelir. Boşluğu olmayan kelime (verinin ~%28'i) basamak 3–4'te
  * kitabın cümlesini dinleyip yazar (dinle_yaz); başka cümlesi varsa onu.
  */
-export function kelimeSorusu(k: TKelime, basamak: Basamak, dosya: TekrarDosya, rng: () => number, o: { id: string; sonGorev?: Gorev; bitenUniteler?: ReadonlySet<number> }): Soru {
+export function kelimeSorusu(k: TKelime, basamak: Basamak, dosya: TekrarDosya, rng: () => number, o: { id: string; sonGorev?: Gorev; bitenUniteler?: ReadonlySet<number | string> }): Soru {
   const de = k.artikel ? `${k.artikel} ${k.de}` : k.de;
-  const baska = baskaCumleler(k, o.bitenUniteler);
+  const biten = o.bitenUniteler ?? new Set<number | string>();
+  const baska = baskaCumleler(k, biten, dosya.seviye);
+  // sonraki ünitelerin boşlukları (K-6c6 md. 3): ünite bitmişse 3. ve 4. basamağın adaylarına katılır
+  const sb = (k.sonraBosluk ?? []).filter((b) => sonraAcik(b, biten, dosya.seviye));
   if (basamak <= 2) return { gorev: "duy_tani", id: o.id, ses: de, cumle: k.ilk, ...anlamSecenekleri(k, dosya.kelimeler, rng) };
   if (basamak === 3) {
-    const b = k.bosluk[0];
+    const aday = [...k.bosluk.slice(0, 1), ...sb];
+    const b = aday.length > 1 ? aday[Math.floor(rng() * aday.length)]! : aday[0];
     if (b) return { gorev: "bosluk_yaz", id: o.id, once: b.once, sonra: b.sonra, cevap: b.cevap, tr: b.tr, cumle: null };
     return { gorev: "dinle_yaz", id: o.id, cumle: k.ilk };
   }
   if (basamak === 4) {
-    const bs = k.bosluk.slice(1);
+    const bs = [...k.bosluk.slice(1), ...sb.filter((b) => b.celdirici.length)];
     if (bs.length) {
       const b = bs[Math.floor(rng() * bs.length)]!;
       const secenekler = karistir([b.cevap, ...b.celdirici.slice(0, 3)], rng);
