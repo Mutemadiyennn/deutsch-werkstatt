@@ -5,7 +5,7 @@
  */
 import type { ComponentChildren } from "preact";
 import { AlmancaMetin, AyniBoy } from "./AlmancaMetin.tsx";
-import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucCekmecesi, Yuz } from "./sahne.tsx";
+import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucAyrinti, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi, OncekiYaziKarti } from "./kagit.tsx";
@@ -98,6 +98,12 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
       <Ornek id="kit-sahne-seridi" ad="Sahne şeridi (yazı görselin altında)" genis><div style={{ height: "220px", display: "flex" }}><SahneSeridi gorsel={<Kirpim src={null} kutu={[0.06, 0.1, 0.88, 0.3]} sayfa={8} />} baslik="Im Café" alt="Sipariş veriyorsun" onDinle={bos} /></div></Ornek>
       <Ornek id="kit-cekmece-dogru" ad="Sonuç: doğru" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="dogru" baslik="Tam isabet" alt="İlk dinleyişte, yardımsız." puan={15} seri={4} onDevam={bos} /></div></Ornek>
       <Ornek id="kit-cekmece-yanlis" ad="Sonuç: yanlış, doğrusu ve Neden?" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="yanlis" baslik="Az kaldı" dogrusu="Ich hätte gern einen Kaffee." onNeden={bos} onDevam={bos} /></div></Ornek>
+      <Ornek id="kit-cekmece-ayrinti-esle" ad="Sonuç: yanlış eşlenen çiftler (K-46a)" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="yanlis" baslik="Altı çift karıştı." onNeden={bos} onDevam={bos}>
+        <SonucAyrinti a={{ tur: "esle", toplam: 17, dogruSayi: 11, yanlis: [{ sol: "Guten Morgen", senin: "İyi akşamlar", dogru: "Günaydın" }, { sol: "Gute Nacht", senin: "Günaydın", dogru: "İyi geceler" }, { sol: "Tschüs", senin: "Merhaba", dogru: "Hoşça kal" }, { sol: "Auf Wiedersehen", senin: "Hoşça kal", dogru: "Görüşmek üzere" }, { sol: "Hallo", senin: "—", dogru: "Merhaba" }, { sol: "Danke", senin: "Lütfen", dogru: "Teşekkürler" }] }} /></SonucCekmecesi></div></Ornek>
+      <Ornek id="kit-cekmece-ayrinti-bosluk" ad="Sonuç: boşlukta cevabın ve doğrusu, iki kabul" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="yanlis" baslik="Bir boşluk kaldı." onNeden={bos} onDevam={bos}>
+        <SonucAyrinti a={{ tur: "bosluk", once: "Lara: Es ist schon spät.", senin: "Hallo", dogrular: ["Tschüs", "Gute Nacht"], fazla: false, sonra: "Bis morgen!" }} /></SonucCekmecesi></div></Ornek>
+      <Ornek id="kit-cekmece-ayrinti-sec" ad="Sonuç: çoklu seçimde yanlış işaretlenen ve kaçırılan" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="yanlis" baslik="Biri yanlış, biri eksik." onNeden={bos} onDevam={bos}>
+        <SonucAyrinti a={{ tur: "sec", yanlis: ["B, Tom: Ich heißt Tom."], kacan: ["C, Eva: Ich komme aus Wien."] }} /></SonucCekmecesi></div></Ornek>
       <Ornek id="kit-cekmece-bilgi" ad="Sonuç: bilgi (açık uçlu, model)" genis><div class="kit-katalog-cekmece"><SonucCekmecesi tur="bilgi" baslik="Şöyle de denir" dogrusu="Gern. Wann haben Sie Zeit?" onDevam={bos} /></div></Ornek>
       <Ornek id="kit-mik" ad="Mikrofon: hazır, dinliyor, işliyor, izin yok" genis><div class="kit-katalog-uc kit-katalog-iki"><Mikrofon onBas={bos} /><Mikrofon hal="dinliyor" onBas={bos} /><Mikrofon hal="isliyor" onBas={bos} /><Mikrofon hal="izinYok" onBas={bos} /></div></Ornek>
       <Ornek id="kit-konfeti" ad="Konfeti (üst yarı)" genis><div style={{ position: "relative", height: "180px" }}><Konfeti /></div></Ornek>
