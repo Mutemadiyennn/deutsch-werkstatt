@@ -1,4 +1,5 @@
 /** Profil ve ayarlar: odak/Pomodoro, seans planı, alan önceliği, dinleme, hedefler, görünüm, sunucu durumu, yedek, v1 arşivi */
+import { yedekDosyaAdi } from "../core/acilis.ts";
 import { Icon } from "../ui/icons.tsx";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Activity, type Profile } from "@dw/shared";
@@ -86,7 +87,7 @@ export function ProfileView({ yalin = false }: { yalin?: boolean } = {}) {
     const data = await exportAll();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: "application/json" }));
-    a.download = `deutsch-werkstatt-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = yedekDosyaAdi("yedek", new Date().toISOString());
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
