@@ -28,7 +28,10 @@ export function KoyMekanKarti({ id, ad, alt, hal, renk, href, onKilitli }: { id:
     <span class="kit-koy-bant" aria-hidden="true"><Simge ad={hal === "kilitli" ? "kilit" : simgeOf(id)} boy={40} /></span>
     <span class="kit-koy-kart-yazi"><b lang="de">{ad}</b><span>{alt}</span></span>
   </>;
-  if (hal === "kilitli") return <button type="button" class="kit kit-koy-kart kilitli" data-test="koy-mekan" data-mekan={id} data-hal={hal} onClick={onKilitli}>{ic}</button>;
+  // kilitli kart dokununca neyle açılacağını söyler; söyleyecek işlev verilmediyse düğme değildir (basılıp hiçbir şey olmayan düğme yok, K-84)
+  if (hal === "kilitli") return onKilitli
+    ? <button type="button" class="kit kit-koy-kart kilitli" data-test="koy-mekan" data-mekan={id} data-hal={hal} onClick={onKilitli}>{ic}</button>
+    : <div class="kit kit-koy-kart kilitli" data-test="koy-mekan" data-mekan={id} data-hal={hal}>{ic}</div>;
   return <a class={`kit kit-koy-kart ${hal}`} style={renkStil(renk)} href={href} data-test="koy-mekan" data-mekan={id} data-hal={hal}>{ic}</a>;
 }
 
