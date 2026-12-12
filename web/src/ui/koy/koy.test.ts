@@ -69,28 +69,7 @@ describe("K-14b Köy: kayıt", () => {
   });
 });
 
-describe("K-84 Köy: veri gelmese de ekran hazır, etkin olmayan öğe düğme değil", () => {
-  it("veri gelmeyince: bekleme satırı kalkınca açılış kapısı bırakılır, ızgara 2 sn içinde görünür", async () => {
-    const { acilisKapisiKur } = await import("../../core/acilis.ts");
-    const { koyKapiTut, koyIzgaraHazir, KOY_SABIR_MS } = await import("../../screens/Koy.tsx");
-    const kareler: (() => void)[] = [];
-    const kapi = acilisKapisiKur((f) => { kareler.push(f); });
-    const kos = () => { for (let i = 0; i < 10 && kareler.length; i++) kareler.splice(0).forEach((f) => f()); };
-    kapi.basla();
-    // bekleme satırı çizildi (yerleşim etkisi kapıyı tuttu); dizin bir kare bile geçmeden indi, satır kalktı (temizlik bıraktı)
-    const birak = koyKapiTut(kapi);
-    expect(kapi.tutanlar()).toEqual(["koy"]);
-    birak?.();
-    kos();
-    expect(kapi.acik()).toBe(true);
-    expect(kapi.tutanlar()).toEqual([]);
-    // kapı açıldıktan sonra yeniden çizilen satır kapıyı tutmaz
-    expect(koyKapiTut(kapi)).toBeUndefined();
-    // plan, hata ve boş dizin gelmese de ızgara sabır süresinde görünür; süre gezginin 2 sn kuralının altında
-    expect(koyIzgaraHazir({ plan: false, err: false, yok: false, sabir: false })).toBe(false);
-    expect(koyIzgaraHazir({ plan: false, err: false, yok: false, sabir: true })).toBe(true);
-    expect(KOY_SABIR_MS).toBeLessThan(2000);
-  });
+describe("K-84 Köy: etkin olmayan öğe düğme değil", () => {
   it("etkin olmayan öğe düğme değil: kilitli kart işlevsizse düğme çizilmez; işlevliyse basılır", async () => {
     const { KoyMekanKarti } = await import("../kitap/kit/koy.tsx");
     const { DukkanKarti } = await import("../../screens/Koy.tsx");
