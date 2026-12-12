@@ -14,23 +14,31 @@ import { Brezi } from "../../tasarim/index.ts";
 import { OyunSeridi } from "../kit/oyun.tsx";
 import { IkincilDugme } from "../kit/parcalar.tsx";
 import { Alt, Sahne } from "../govdeler.tsx";
+import { oyunEniyiAnahtari, svNormal, type Sv } from "../../../core/kitapHata.ts";
 
 type G = Extract<Govde, { tur: "esle" }>;
-const EN_IYI = (t: string) => `kitap-oyun-eniyi:${t}`;
-const oku = (t: string): number | null => { try { const v = Number(localStorage.getItem(EN_IYI(t))); return v > 0 ? v : null; } catch { return null; } };
-const yaz = (t: string, n: number) => { try { localStorage.setItem(EN_IYI(t), String(n)); } catch { /* depolama yok: yalnız bu oturum */ } };
+/** K-43: en iyi hamle seviyeli anahtarda (A1 ve A2'de aynı kimlikli adım var); karar bekleyen eski kayıt A1'de okunur */
+const oku = (sv: Sv | null, t: string): number | null => {
+  try {
+    const v = Number(localStorage.getItem(oyunEniyiAnahtari(sv, t)) ?? (sv === "A1" ? localStorage.getItem(oyunEniyiAnahtari(null, t)) : null));
+    return v > 0 ? v : null;
+  } catch { return null; }
+};
+const yaz = (sv: Sv | null, t: string, n: number) => { try { localStorage.setItem(oyunEniyiAnahtari(sv, t), String(n)); } catch { /* depolama yok: yalnız bu oturum */ } };
 
-export function HafizaOyun({ g, tohum, kilit, hukum, onCevap, acik = false }: {
+export function HafizaOyun({ g, tohum, kilit, hukum, onCevap, acik = false, seviye }: {
   g: G; tohum: string; kilit: boolean; hukum: Hukum | null; onCevap: (c: Cevap) => void;
   /** kart oyunu: kartlar açık başlar */ acik?: boolean;
+  /** paketin seviyesi (K-43: en iyi hamle kaydının anahtarı) */ seviye?: string;
 }) {
+  const sv = svNormal(seviye);
   const turlar = useMemo(() => hafizaTurlari(g, tohum), [g, tohum]);
   const [tur, setTur] = useState(0);
   const [acikKart, setAcikKart] = useState<string[]>([]);
   const [bulunan, setBulunan] = useState<number[]>([]);
   const [hamle, setHamle] = useState(0);
   const [tepki, setTepki] = useState<"bekleyen" | "sevinen" | "cesaretVeren">("bekleyen");
-  const [enIyi] = useState(() => oku(tohum));
+  const [enIyi] = useState(() => oku(sv, tohum));
   const zaman = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (zaman.current) clearTimeout(zaman.current); }, []);
   if (!turlar) return null;
@@ -54,7 +62,7 @@ export function HafizaOyun({ g, tohum, kilit, hukum, onCevap, acik = false }: {
       const bul = [...bulunan, a!.cift];
       setBulunan(bul); setAcikKart([]);
       if (bul.length === toplamCift) {
-        if (!enIyi || hamle + 1 < enIyi) yaz(tohum, hamle + 1);
+        if (!enIyi || hamle + 1 < enIyi) yaz(sv, tohum, hamle + 1);
         onCevap({ tur: "esle", ciftler: g.ciftler.map(([l, r]) => [l, r] as [number, number]) });
       }
     } else {

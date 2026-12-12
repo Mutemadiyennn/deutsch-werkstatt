@@ -248,6 +248,18 @@ export async function rafJson<T>(yol: string, sema: z.ZodType<T>, zaman = 15_000
   return r.data;
 }
 
+/**
+ * K-43: cihazın önbelleğindeki JSON kayıtları (ağa gitmez); yolu `son` ile biten kayıtların ham değeri. Yalnız anahtarlar taranır,
+ * medya dosyalarının içeriği okunmaz. Depo yoksa boş.
+ */
+export async function rafOnbellekJsonlari(son: string): Promise<unknown[]> {
+  try {
+    const anahtarlar = (await db.meta.where("key").startsWith(DEPO).primaryKeys()).map(String).filter((k) => k.endsWith(son));
+    const v = await db.meta.bulkGet(anahtarlar);
+    return v.map((m) => (m && m.value && typeof m.value === "object" && "ham" in m.value ? (m.value as DepoKayit).ham : undefined)).filter((x) => x !== undefined);
+  } catch { return []; }
+}
+
 /** Tek dosyayı indirir; kesilirse alınan bayttan (`Range`) yeniden dener. Başarısızsa null. */
 async function dosyaIndir(ayar: RafAyar, yol: string, oran: (x: number) => void, zaman: number, deneme: number): Promise<DepoDosya | null> {
   const parca: Uint8Array[] = [];
