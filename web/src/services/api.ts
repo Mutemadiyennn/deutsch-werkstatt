@@ -8,7 +8,8 @@ import { ApiError as ApiErrorSchema, ERROR_TR, type AiInput, type AiOutput, type
 import type { CanliPay, CanliRolKarti, CanliYanit } from "@dw/shared";
 
 export class ApiError extends Error {
-  constructor(public code: ErrorCode, public message_tr: string, public retryable: boolean) { super(code); }
+  /** K-83: `ayrinti` yalnız canlı anahtar ucundan gelir (sağlayıcının nedeni); öğrenciye değil, deneme ekranının ham hatasına */
+  constructor(public code: ErrorCode, public message_tr: string, public retryable: boolean, public ayrinti?: string) { super(code); }
 }
 /** K-6b: sunucu partner görevini çağırmadı (`yedek: true`); istemci hazır konuşmaya geçer. Devre kesiciyi tetiklemez. */
 export class YedekHatasi extends ApiError {
@@ -41,7 +42,7 @@ export function createApi(d: ApiDeps) {
       if (!r.ok) {
         const p = ApiErrorSchema.safeParse(body);
         // metin istemcinin öğrenci dilindeki karşılığından (sunucunun eski sürümü teknik metin gönderebilir; PM finali #218)
-        if (p.success) throw new ApiError(p.data.error.code, ERROR_TR[p.data.error.code]?.message_tr ?? p.data.error.message_tr, p.data.error.retryable);
+        if (p.success) throw new ApiError(p.data.error.code, ERROR_TR[p.data.error.code]?.message_tr ?? p.data.error.message_tr, p.data.error.retryable, p.data.error.ayrinti);
         throw err(r.status === 503 ? "upstream_busy" : r.status === 429 ? "quota_upstream" : r.status === 502 ? "bad_output" : r.status === 504 ? "timeout" : "internal");
       }
       // 200 ama gövde JSON değil (yarım kalan ya da bozuk yanıt): öğrenciye bozuk çıktı gösterilmez (PM-087 A.4)
