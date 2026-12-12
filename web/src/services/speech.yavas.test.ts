@@ -19,19 +19,20 @@ beforeAll(() => {
   else vi.stubGlobal("window", Object.assign(Object.create(window), { speechSynthesis: synth }));
 });
 beforeEach(() => { oku.length = 0; depo.clear(); });
-afterAll(async () => { const { setYavasOran } = await import("./speech.ts"); setYavasOran(0.5); vi.unstubAllGlobals(); });
+afterAll(async () => { const { setYavasOran } = await import("./speech.ts"); setYavasOran(0.75); vi.unstubAllGlobals(); });
 
 const ses = (ad: string) => ({ ses: V.find((v) => v.name === ad)!, pitch: 1 });
 
 describe("Yavaş hızı (PM 7042161522-1)", () => {
-  it("varsayılan 0,5; yalnız 0,6/0,5/0,4 kabul edilir", async () => {
+  // K-46b md. 4 (sahibi, 11 Aralık): seçenekler 0,85 · 0,75 · 0,6, varsayılan 0,75 (eski: 0,6 · 0,5 · 0,4, varsayılan 0,5, hedef ×1,5)
+  it("varsayılan 0,75; yalnız 0,85/0,75/0,6 kabul edilir", async () => {
     const { RATE, setYavasOran } = await import("./speech.ts");
-    expect(RATE.slow).toBe(0.5);
-    setYavasOran(0.4); expect(RATE.slow).toBe(0.4);
-    setYavasOran(0.72); expect(RATE.slow).toBe(0.4);
-    setYavasOran(undefined); expect(RATE.slow).toBe(0.4);
-    setYavasOran(0.5);
-    expect(RATE.slow / RATE.normal).toBeLessThanOrEqual(1 / 1.5 + 0.03); // hedef: normalin ≥ ~1,5 katı süre
+    expect(RATE.slow).toBe(0.75);
+    setYavasOran(0.6); expect(RATE.slow).toBe(0.6);
+    setYavasOran(0.72); expect(RATE.slow).toBe(0.6);
+    setYavasOran(undefined); expect(RATE.slow).toBe(0.6);
+    setYavasOran(0.75);
+    expect(RATE.slow / RATE.normal).toBeLessThanOrEqual(0.8); // varsayılan Yavaş normalden en az %20 yavaş
   });
   it("ölçüm: onstart→onend süresi; kayıt ses adıyla saklanır, oran eşiği 1,25", async () => {
     const { olcCal, hizKaydet, yavasliyorMu, hizKaydi } = await import("./speech.ts");

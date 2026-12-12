@@ -66,10 +66,10 @@ def main():
         pg.locator("[data-test=havuz-erkek] [data-test=ses-yavas]").first.click(); pg.wait_for_function("() => window.__oku.length >= 2")
         n, y = pg.evaluate("window.__oku.slice(-2)")
         check(n["ses"] == y["ses"] == "Viktor (Erweitert)" and n["pitch"] == y["pitch"] and y["rate"] <= n["rate"] * 0.8, f"Yavaş yalnızca hız: {n['ses']} {n['rate']}→{y['rate']}, perde {n['pitch']}={y['pitch']}")
-        check(y["rate"] <= n["rate"] / 1.5 + 0.01, f"Yavaş hızı normalin en az 1,5 katı süre hedefler ({n['rate']}→{y['rate']})")
+        check(abs(y["rate"] - 0.75) < 1e-6, f"Yavaş varsayılan 0,75 hızında (K-46b md. 4; eskiden ×1,5 hedefi) ({n['rate']}→{y['rate']})")
         # hız ölçümü (PM 7042161522-1)
         sec = pg.locator("[data-test=yavas-oran] button[aria-pressed=true]").get_attribute("data-oran")
-        check(sec == "0.5", f"varsayılan yavaş hızı 0,5 ({sec})")
+        check(sec == "0.75", f"varsayılan yavaş hızı 0,75 (K-46b) ({sec})")
         # sıfır süreli ses (hiç çalmıyor): ölçülemedi; oran, uyarı ve kayıt yok (PM 7043447488-1)
         pg.evaluate("window.__sure = 0"); pg.click("[data-test=hiz-olc]")
         pg.wait_for_function("() => { const b = document.querySelector('[data-test=hiz-olc]'); return b && !b.disabled && document.querySelectorAll('[data-test=hiz-olculemedi]').length >= 4; }", timeout=15_000)
@@ -90,7 +90,7 @@ def main():
         buyuk = pg.evaluate("""() => { document.documentElement.style.fontSize = '130%'; const r = [...document.querySelectorAll('[data-test=hiz-sonuc], [data-test=hiz-baslik]')].map((p) => [p.scrollWidth <= p.clientWidth + 1 && p.getBoundingClientRect().right <= innerWidth + 1, /\\n\\s*·/.test(p.innerText)]); document.documentElement.style.fontSize = ''; return r; }""")
         check(all(sig and not bas for sig, bas in buyuk), f"%130 yazıda sonuç satırları taşmıyor, '·' satır başında değil ({buyuk})")
         KAT = lambda t: float(re.findall(r"×(\d,\d)", t)[1].replace(",", ".")) if len(re.findall(r"×(\d,\d)", t)) > 1 else 0  # Yavaş kademesi
-        check("0,6 sn · ×1,0 · ×1,0 · ×1,0" in sonuc.get("Viktor (Erweitert)", "") and KAT(sonuc.get("Helena (Erweitert)", "")) >= 1.6 and 0.85 <= KAT(sonuc.get("Viktor (Erweitert)", "")) < 1.25, f"yavaşlayan ses ≈1,9 kat, yavaşlamayan ≈1,0 kat ölçülüyor ({[KAT(t) for t in sonuc.values()]})")
+        check("0,6 sn · ×1,0 · ×1,0 · ×1,0" in sonuc.get("Viktor (Erweitert)", "") and KAT(sonuc.get("Helena (Erweitert)", "")) >= 1.25 and 0.85 <= KAT(sonuc.get("Viktor (Erweitert)", "")) < 1.25, f"yavaşlayan ses ≈1,3 kat (K-46b: Yavaş 0,75), yavaşlamayan ≈1,0 kat ölçülüyor ({[KAT(t) for t in sonuc.values()]})")
         uy = pg.inner_text("[data-test=hiz-uyari]") if pg.locator("[data-test=hiz-uyari]").count() else ""
         check(uy.startswith("Bu ses yavaşlamıyor: Viktor") and "Helena" not in uy, f"yalnız yavaşlamayan ses için uyarı ({uy[:60]})")
         check(pg.locator("[data-test=ses-hiz]").count() == 0 and not re.search(r"\d,\d", pg.locator("[data-test=havuz-kadin] [data-test=ses]").first.inner_text()), "PM 7061304527 Bulgu 2: ses satırında sayı yok, yalnız listede")
@@ -99,13 +99,13 @@ def main():
         check(re.search(r"yavaş: Helena ×\d,\d, Anna ×\d,\d, Viktor ×\d,\d yavaşlamıyor, Markus ×\d,\d$", kab) is not None, f"kabuk satırına yavaş notu ({kab[-60:]})")
         if shots: pg.locator("[data-test=hiz-olcum]").scroll_into_view_if_needed(); shot(pg, f"s00-hiz-olcum-{TEMA}", full=False)
         no_overflow(pg, "hız ölçümü")
-        pg.locator("[data-test=yavas-oran] button[data-oran='0.4']").click(); pg.wait_for_timeout(300)
+        pg.locator("[data-test=yavas-oran] button[data-oran='0.6']").click(); pg.wait_for_timeout(300)
         pg.reload(); pg.wait_for_selector("[data-test=yavas-oran]")
-        check(pg.locator("[data-test=yavas-oran] button[aria-pressed=true]").get_attribute("data-oran") == "0.4", "yavaş hızı seçimi yeniden açılışta kalıyor")
+        check(pg.locator("[data-test=yavas-oran] button[aria-pressed=true]").get_attribute("data-oran") == "0.6", "yavaş hızı seçimi yeniden açılışta kalıyor")
         check(pg.locator("[data-test=hiz-sonuc]").count() == 4, "ölçüm sonuçları yeniden açılışta kalıyor")
         pg.evaluate("window.__sure = 0; window.__oku = []")
         pg.locator("[data-test=havuz-kadin] [data-test=ses-yavas]").first.click(); pg.wait_for_function("() => window.__oku.length >= 1")
-        check(pg.evaluate("window.__oku[0].rate") == 0.4, f"'Yavaş' seçilen hızla çalıyor ({pg.evaluate('window.__oku[0].rate')})")
+        check(pg.evaluate("window.__oku[0].rate") == 0.6, f"'Yavaş' seçilen hızla çalıyor ({pg.evaluate('window.__oku[0].rate')})")
         # karakterler: liste kapalı başlar (PM 7022085356-4); açınca cinsiyete uygun, sabit; satırda teknik dil yok
         pg.wait_for_selector("[data-test=karakter-sesleri]")
         check(not pg.locator("[data-test=karakter-ses]").first.is_visible(), "karakter listesi kapalı başlıyor")
@@ -216,9 +216,9 @@ def main():
         tts = pg.evaluate("window.__tts")
         rates = sorted({round(x["rate"], 2) for x in tts})
         sonuc3 = pg.locator("[data-test=hiz-sonuc]").all_inner_texts()
-        check(rates == [0.4, 0.5, 0.6, 0.95] and all(re.search(r"sn · ×\d,\d · ×\d,\d · ×\d,\d · \d+ ms", x.replace("\xa0", " ")) for x in sonuc3) and pg.locator("[data-test=hiz-uyari]").count() == 0, f"yerel yolda hız ölçümü: üç kademe, gecikme, yavaşlıyor ({rates}; {sonuc3})")
+        check(rates == [0.6, 0.75, 0.85, 0.95] and all(re.search(r"sn · ×\d,\d · ×\d,\d · ×\d,\d · \d+ ms", x.replace("\xa0", " ")) for x in sonuc3) and pg.locator("[data-test=hiz-uyari]").count() == 0, f"yerel yolda hız ölçümü: üç kademe, gecikme, yavaşlıyor ({rates}; {sonuc3})")
         # PM 7061337043: kabukta kademeyi duraklar ayırır — Çok yavaş sözcük sözcük, Yavaş en çok 3 sözcüklük gruplar
-        cy = [x["text"] for x in tts if abs(x["rate"] - 0.4) < 1e-6]; ya = [x["text"] for x in tts if abs(x["rate"] - 0.5) < 1e-6]
+        cy = [x["text"] for x in tts if abs(x["rate"] - 0.6) < 1e-6]; ya = [x["text"] for x in tts if abs(x["rate"] - 0.75) < 1e-6]
         check(cy and all(len(t.split()) == 1 for t in cy) and ya and all(len(t.split()) <= 3 for t in ya) and len(cy) > len(ya), f"yerel yolda Çok yavaş sözcük sözcük, Yavaş gruplu ({len(cy)} / {len(ya)} parça)")
         kat3 = [[float(k.replace(",", ".")) for k in re.findall(r"×(\d,\d)", x)] for x in sonuc3]
         check(all(a < b < c for a, b, c in kat3), f"yerel yolda üç kademe ayrı süre ölçülüyor ({kat3})")

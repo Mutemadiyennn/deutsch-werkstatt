@@ -73,13 +73,68 @@ export function Kirpim({ src, kutu, sayfa, etiket, yukleniyor = false }: { src: 
     </>
   );
 }
+/** K-46b md. 1: tam sayfanın kendi büyütmesi (sayfa yakınlaşması görünüm ayarıyla kapalı): en çok bu kat */
+export const TAM_EN_COK = 4;
+/** çift dokunuşun açtığı kat */
+export const TAM_CIFT = 2.5;
+const sinirla = (x: number) => Math.min(TAM_EN_COK, Math.max(1, x));
+/**
+ * K-46b md. 1: sayfa yakınlaşması kapalıyken (görünüm ayarı) tam sayfa kendi büyür: iki parmakla açılır, çift dokunuşla 1 ↔ 2,5 kat
+ * (dokunulan nokta parmağın altında kalır). Büyütme yerleşimle yapılır (iç kutunun eni), kaydırma tarayıcının kendi kaydırmasıdır;
+ * görünür alanın ölçeği hep 1 kalır, kapatınca ders ekranı yakınlaşmış kalmaz.
+ */
+function useTamBuyutme() {
+  const alan = useRef<HTMLDivElement>(null);
+  const [olcek, setOlcek] = useState(1);
+  const olcekRef = useRef(1);
+  useEffect(() => {
+    const el = alan.current; if (!el) return;
+    /** kat değişince (cx, cy) noktası (alanın içinde, piksel) yerinde kalır */
+    const uygula = (yeni: number, cx: number, cy: number) => {
+      const eski = olcekRef.current; yeni = sinirla(yeni);
+      if (Math.abs(yeni - eski) < 0.001) return;
+      const x = (el.scrollLeft + cx) / eski, y = (el.scrollTop + cy) / eski;
+      olcekRef.current = yeni; setOlcek(yeni);
+      const ic = el.firstElementChild as HTMLElement | null;
+      if (ic) ic.style.width = `${yeni * 100}%`;
+      el.scrollLeft = x * yeni - cx; el.scrollTop = y * yeni - cy;
+    };
+    let iki: { d: number; s: number } | null = null;
+    let son = { t: 0, x: 0, y: 0 };
+    const uzaklik = (t: TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
+    const orta = (t: TouchList) => { const r = el.getBoundingClientRect(); return { x: (t[0]!.clientX + t[1]!.clientX) / 2 - r.left, y: (t[0]!.clientY + t[1]!.clientY) / 2 - r.top }; };
+    const bas = (e: TouchEvent) => { if (e.touches.length === 2) { iki = { d: uzaklik(e.touches) || 1, s: olcekRef.current }; e.preventDefault(); } };
+    const kay = (e: TouchEvent) => {
+      if (!iki || e.touches.length !== 2) return;
+      e.preventDefault();
+      const m = orta(e.touches); uygula(iki.s * (uzaklik(e.touches) / iki.d), m.x, m.y);
+    };
+    const bit = (e: TouchEvent) => {
+      if (iki) { if (e.touches.length < 2) iki = null; son = { t: 0, x: 0, y: 0 }; return; }
+      if (e.touches.length || e.changedTouches.length !== 1) return;
+      const t = e.changedTouches[0]!, r = el.getBoundingClientRect(), simdi = e.timeStamp;
+      const x = t.clientX - r.left, y = t.clientY - r.top;
+      if (simdi - son.t < 320 && Math.hypot(x - son.x, y - son.y) < 30) { e.preventDefault(); uygula(olcekRef.current > 1.01 ? 1 : TAM_CIFT, x, y); son = { t: 0, x: 0, y: 0 }; }
+      else son = { t: simdi, x, y };
+    };
+    // fare ve klavyesiz yol (masaüstü, katalog): çift tık aynı işi yapar
+    const cift = (e: MouseEvent) => { const r = el.getBoundingClientRect(); uygula(olcekRef.current > 1.01 ? 1 : TAM_CIFT, e.clientX - r.left, e.clientY - r.top); };
+    el.addEventListener("touchstart", bas, { passive: false });
+    el.addEventListener("touchmove", kay, { passive: false });
+    el.addEventListener("touchend", bit, { passive: false });
+    el.addEventListener("dblclick", cift);
+    return () => { el.removeEventListener("touchstart", bas); el.removeEventListener("touchmove", kay); el.removeEventListener("touchend", bit); el.removeEventListener("dblclick", cift); };
+  }, []);
+  return { alan, olcek };
+}
 function TamSayfa({ src, kutu, sayfa, onKapat }: { src: string | null; kutu: Kutu; sayfa?: number; onKapat: () => void }) {
   const kok = useKatman<HTMLDivElement>(true, onKapat);
+  const { alan, olcek } = useTamBuyutme();
   return (
     <div class="kt-tam" role="dialog" aria-modal="true" aria-label="Sayfanın tamamı" data-test="tam-sayfa" tabIndex={-1} ref={kok}>
       <div class="kt-tam-bas"><h2>{sayfa ? `Sayfa ${sayfa}` : "Sayfanın tamamı"}</h2>
         <button type="button" class="kt-ikon" aria-label="Kapat" data-test="tam-sayfa-kapat" onClick={onKapat}><Simge ad="kapat" boy={24} /></button></div>
-      <div class="kt-tam-sayfa"><div>
+      <div class="kt-tam-sayfa" ref={alan} data-test="tam-sayfa-alan" data-olcek={olcek.toFixed(2)}><div style={{ width: `${olcek * 100}%` }}>
         {src ? <img src={src} alt={sayfa ? `Kitap sayfası ${sayfa}` : "Kitap sayfası"} /> : <SahteSayfa kutu={kutu} />}
         {src && <span class="kt-tam-kutu" style={{ left: `${kutu[0] * 100}%`, top: `${kutu[1] * 100}%`, width: `${kutu[2] * 100}%`, height: `${kutu[3] * 100}%` }} />}
       </div></div>
