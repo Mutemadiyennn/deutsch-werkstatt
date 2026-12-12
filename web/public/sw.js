@@ -31,7 +31,7 @@ async function putAll(cache, files) {
 async function ensureShell() {
   const c = await caches.open(SHELL);
   if (await c.match(DONE)) return;
-  let files = ["./", "index.html"];
+  let files = ["./", "index.html", "perde-tema.js"];   // perde-tema.js: perdenin temasını çizimden önce yazar (K-89); public/ paket listesinde yok
   // sw-assets.json da kabukta: Ayarlar'daki sürüm satırı (yayın adı, `surum`) çevrimdışı da okunur
   try { files = files.concat("sw-assets.json", (await getJson("sw-assets.json")).files || []); } catch { /* geliştirme sunucusu: liste yok */ }
   await putAll(c, files);
