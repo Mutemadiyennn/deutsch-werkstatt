@@ -10,6 +10,7 @@ import { haptic } from "../services/haptics.ts";
 import { SonucSatiri } from "./sonuc.tsx";
 import { efekt, ustUsteDizi, ustUsteSay, xpUcur } from "../services/efekt.ts";
 import { Icon } from "./icons.tsx";
+import { useAcilisBekle } from "./components.tsx";
 import { gorevSay } from "../services/gorev.ts";
 import { cikisMi, donus } from "../services/gezinme.ts";
 import { Mucevher } from "./solen.tsx";
@@ -352,6 +353,7 @@ export function ActionBar({ children }: { children: ComponentChildren }) {
 
 /* ---------- Durumlar ---------- */
 export function LoadingCard({ lines = 3 }: { lines?: number }) {
+  useAcilisBekle(true, "kart");   // K-48: açılışta ilk ekranın verisi gelene dek perde kalkmaz
   return <div class="card stack" aria-busy="true" aria-label="Yükleniyor">{Array.from({ length: lines }, (_, i) => <div class="skeleton" style={{ width: `${90 - i * 15}%` }} />)}</div>;
 }
 export function Empty({ icon = "○", title, text, action }: { icon?: string; title: string; text?: string; action?: ComponentChildren }) {
