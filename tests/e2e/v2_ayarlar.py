@@ -72,7 +72,7 @@ def main():
         check(kur and all(s == "20:30" for s in kur[-1][1]), f"4. açıp 20:30 seçince o saatte kurulur ({kur[-1][1][:2] if kur else kur})")
         with pg.expect_download() as dl:
             pg.click("[data-test=ayar-yedekle]")
-        check(dl.value.suggested_filename.startswith("deutsch-werkstatt-ilerleme-"), f"4. yedek dosyası iner ({dl.value.suggested_filename})")
+        check(dl.value.suggested_filename.startswith("alps-deutsch-ilerleme-"), f"4. yedek dosyası iner ({dl.value.suggested_filename})")
         check(pg.locator("[data-test=ayar-yedek-alt]").inner_text() == "Son yedek bugün", "4. yedekten sonra 'Son yedek bugün'")
         # kalıcılık: yeniden aç
         pg.reload(); ac(pg, base)

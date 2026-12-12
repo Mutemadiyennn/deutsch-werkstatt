@@ -16,7 +16,7 @@ import { KalipEkrani } from "./screens/Kalip.tsx";
 import { YolEkrani } from "./screens/Yol.tsx";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Assessment, ContentIndex, Profile } from "@dw/shared";
-import { Ctx, LEARNING_ROUTES, parseHash, tamEkran, yeniAdres, type AppCtx, type Route, type SonucSecenek } from "./state.ts";
+import { Ctx, KOKLER, LEARNING_ROUTES, parseHash, tamEkran, yeniAdres, type AppCtx, type Route, type SonucSecenek } from "./state.ts";
 import POLICY from "./policy.json" with { type: "json" };
 import { SonucSatiri, sonucKur, sonucSil } from "./ui/sonuc.tsx";
 
@@ -32,7 +32,8 @@ import { setLearning, startFocus, updateFocusConfig } from "./services/focusRunt
 import { setBaslangicHizi, setKarakterler, setOgrenciHitap, setYavasOran, yerelSesleriYukle } from "./services/speech.ts";
 import { efektAyar, sesKilidiAc, ustUsteSifirla } from "./services/efekt.ts";
 import { kullanimIzle } from "./services/kullanim.ts";
-import { TabBar, Loading, KabukYukleniyor, ErrorPanel, sekme } from "./ui/components.tsx";
+import { TabBar, Loading, KabukYukleniyor, ErrorPanel, sekme, useAcilisBekle } from "./ui/components.tsx";
+import { acilis, TEMA_ANAHTARI } from "./core/acilis.ts";
 import { ErrorBoundary, recordError } from "./ui/ErrorBoundary.tsx";
 import { ensurePersist } from "./services/storage.ts";
 import { tekrarOnarimiUygula } from "./services/tekrarOnarim.ts";
@@ -61,9 +62,15 @@ import { kabukKopruKur } from "./services/kabukKopru.ts";
 
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) || "";
 
+/** eski sekme adresi (#/learn, #/progress, #/profile) yenisiyle değişir; geçmişe ikinci kayıt düşmez (PM-084 md. 3.2);
+ *  kitap yolunda #/profile → #/ben/ayarlar/diger (raf ve hesap orada; K-14c) */
+function adresDuzelt() { const y = yeniAdres(location.hash, kitapYoluAcik()); if (y) history.replaceState(history.state, "", y); }
+
 function applyTheme(p: Profile) {
   const t = p.ui.theme;
   if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  // K-48 md. 4: sonraki açılışta ilk karede doğru tema (main.tsx okur)
+  try { localStorage.setItem(TEMA_ANAHTARI, t); } catch { /* erişim yok */ }
   // Normal → iOS sistem metin boyutu (Dynamic Type); diğerleri uygulama içi ölçek (en çok %130)
   const de = document.documentElement;
   de.style.removeProperty("font-size");
@@ -116,6 +123,7 @@ type KitapModul = typeof import("./screens/Kitap.tsx");
 let kitapModul: Promise<KitapModul> | null = null;
 function KitapRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
   if (r.bolum === "") return <UniteRota seviye={r.seviye} unite={r.unite} />;
+  if (r.bolum === "sinif") return <SinifRota seviye={r.seviye} unite={r.unite} />;
   return <KitapDersRota r={r} />;
 }
 function KitapDersRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
@@ -142,6 +150,18 @@ function UniteRota({ seviye, unite }: { seviye: string; unite: number }) {
   const m = useModul(kitapYolYukle);
   return m === "hata" ? yuklenemedi : m ? <m.UniteEkrani seviye={seviye} unite={unite} /> : <Loading />;
 }
+/** K-14b kitap yolu Köy ve Mekân ayrı parçada; bayrak kapalıyken hiç yüklenmez */
+type KoyKitapModul = typeof import("./ui/koy/KoyKitap.tsx");
+let koyKitapModul: Promise<KoyKitapModul> | null = null;
+function KoyKitapRota({ ekran, id = "", serbest }: { ekran: "koy" | "mekan" | "konusma"; id?: string; serbest?: boolean }) {
+  const m = useModul(() => (koyKitapModul ??= within(import("./ui/koy/KoyKitap.tsx")).catch((e) => { koyKitapModul = null; throw e; })));
+  return m === "hata" ? yuklenemedi : !m ? <Loading /> : ekran === "koy" ? <m.KoyKitapEkrani /> : ekran === "mekan" ? <m.KoyMekanEkrani id={id} /> : <m.KoyKonusmaEkrani id={id} serbest={serbest} />;
+}
+/** K-26 sınıf kipi `#/kitap/<seviye>/<unite>/sinif`: numarayla alıştırma kartı (yalnız okur) */
+function SinifRota({ seviye, unite }: { seviye: string; unite: number }) {
+  const m = useModul(() => within(import("./ui/kitap/sinif/Sinif.tsx")));
+  return m === "hata" ? yuklenemedi : m ? <m.SinifEkrani seviye={seviye} unite={unite} /> : <Loading />;
+}
 function HalkaTurRota() {
   const m = useModul(() => within(import("./screens/HalkaTurDeneme.tsx")));
   return m === "hata" ? yuklenemedi : m ? <m.HalkaTurDeneme /> : <Loading />;
@@ -158,10 +178,15 @@ export function App() {
   const [index, setIndex] = useState<ContentIndex | null>(null);
   const [indexError, setIndexError] = useState<string | null>(null);
   const [placement, setPlacement] = useState<Assessment | undefined>();
-  const [route, setRoute] = useState<Route>(parseHash(location.hash));
+  // K-48 md. 5: eski adres ilk çizimden önce düzeltilir (ara ekran çizilmez)
+  const [route, setRoute] = useState<Route>(() => { adresDuzelt(); return parseHash(location.hash); });
   const [bildirim, setBildirim] = useState<string | null>(null);
   const [authSlow, setAuthSlow] = useState(false);
   const [profileErr, setProfileErr] = useState<string | null>(null);
+  // K-48: açılış kapısı. Kabuk ilk kararını verdi; giriş yapmış öğrencide içerik dizini (ya da hatası) gelmeden perde kalkmaz
+  // (dizinsiz Bugün bir an başka ekran çiziyordu). Ekranların kendi bekleyişleri Loading/LoadingCard/KabukYukleniyor ile tutar.
+  useEffect(() => { acilis.basla(); }, []);
+  useAcilisBekle(!!user && !index && !indexError, "dizin");
   // #58 B7: Profil'deki dinleme başlangıç hızı ses servisine
   useEffect(() => { if (profile) setBaslangicHizi(profile.listening.startSpeed); }, [profile?.listening.startSpeed]);
   useEffect(() => { if (profile) setYavasOran(profile.listening.slowRate); }, [profile?.listening.slowRate]);
@@ -191,7 +216,7 @@ export function App() {
     // ekran değişince "üst üste" sayacı sıfırlanır (inceleme #87 P2)
     // eski sekme adresi (#/learn, #/progress, #/profile) yenisiyle değişir; geçmişe ikinci kayıt düşmez (PM-084 md. 3.2)
     // kitap yolunda #/profile → #/ben/ayarlar/diger (raf ve hesap orada; K-14c)
-    const duzelt = () => { const y = yeniAdres(location.hash, kitapYoluAcik()); if (y) history.replaceState(history.state, "", y); };
+    const duzelt = adresDuzelt;
     // gezinme kuralı (PM-133): giriş noktası her adres değişiminde, ekran çizilmeden önce kaydedilir
     const on = (e: HashChangeEvent) => { duzelt(); gezinmeGecis(new URL(e.oldURL).hash, location.hash); ustUsteSifirla(); setRoute(parseHash(location.hash)); };
     duzelt();
@@ -296,8 +321,10 @@ export function App() {
   let screen;
   if (!profile.onboardedAt || route.name === "onboarding") screen = <Onboarding />;
   else switch (route.name) {
-    case "koy": screen = <KoyEkrani />; break;
+    case "koy": screen = kitapYoluAcik() ? <KoyKitapRota ekran="koy" /> : <KoyEkrani />; break;
     case "mekan": screen = <MekanEkrani key={route.id} id={route.id} />; break;
+    case "koyMekan": screen = <KoyKitapRota key={route.id} ekran="mekan" id={route.id} />; break;
+    case "koyKonusma": screen = <KoyKitapRota key={location.hash} ekran="konusma" id={route.id} serbest={route.serbest} />; break;
     case "domain": screen = <DomainView id={route.id} />; break;
     case "scenario": screen = <PlayerHome id={route.id} />; break;
     case "section": screen = <PlayerSection id={route.id} section={route.section} />; break;
@@ -341,7 +368,7 @@ export function App() {
     default: screen = import.meta.env.MODE === "e2e" && location.hash === "#/__crash" ? <Crash /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__halka-turleri") ? <HalkaTurRota key={location.hash} /> : import.meta.env.MODE === "e2e" && location.hash.startsWith("#/__dil-noktasi/") ? <DilNoktasiRota key={location.hash} /> : kitapYoluAcik() ? <KitapYolRota ekran="bugun" /> : <Today />;
   }
   // tam ekran akışta (ders, sınav, tespit …) sekme çubuğu yok; tek çıkış X / geri (PM-133 md. 4)
-  const tabs = !!profile.onboardedAt && !(import.meta.env.MODE === "e2e" && (location.hash.startsWith("#/__halka-turleri") || location.hash.startsWith("#/__dil-noktasi/"))) && !tamEkran(route.name);
+  const tabs = !!profile.onboardedAt && !(import.meta.env.MODE === "e2e" && (location.hash.startsWith("#/__halka-turleri") || location.hash.startsWith("#/__dil-noktasi/"))) && !tamEkran(route.name) && (!kitapYoluAcik() || KOKLER.has(route.name));
   return (
     <Ctx.Provider value={ctx}>
       <main class={`app${tabs ? "" : " notabs"}`}>{tabs && route.name === "today" && <DurumCubugu />}<SonucSatiri yer="kok" /><ErrorBoundary resetKey={location.hash}>{screen}</ErrorBoundary></main>

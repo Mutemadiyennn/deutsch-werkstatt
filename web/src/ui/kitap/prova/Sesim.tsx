@@ -10,6 +10,7 @@ import { Simge } from "../../tasarim/simge.tsx";
 import { konusmaKaydi } from "./veri.ts";
 import { kayitlariIndir, sesKayitlari, type SesKaydi } from "./sesGunlugu.ts";
 import { SesinKarti } from "./UniteSahnesi.tsx";
+import { speak } from "../../../services/speech.ts";
 import "./prova.css";
 
 export function SesimBolumu() {
@@ -48,4 +49,21 @@ export function SesimBolumu() {
       </div>}
     </section>
   );
+}
+
+/* ---------- K-19c: ünite sonu sesli sınavının düzeltme kartı ("Şöyle de denir", en çok üç) ---------- */
+export type SahneDuzeltme = { said: string; better: string; why_tr: string };
+/** Öğrencinin söylediği (soluk) → doğrusu (büyük, dokununca dinlenir) → bir cümle neden. Rapor beklenirken tek satır. */
+export function SoyleDeDenir({ duzeltmeler, bekliyor = false }: { duzeltmeler: readonly SahneDuzeltme[]; bekliyor?: boolean }) {
+  if (!bekliyor && !duzeltmeler.length) return null;
+  const liste = duzeltmeler.slice(0, 3);
+  return <section class="kit-partner-kart denir pv-ss-denir" data-test="sahne-denir" data-adet={bekliyor ? "" : liste.length} aria-live="polite">
+    <p class="kit-partner-etiket"><Simge ad="ampul" boy={18} />Şöyle de denir</p>
+    {bekliyor ? <p class="kit-partner-tr" role="status" data-test="sahne-denir-bekle">Düzeltmelerin hazırlanıyor…</p>
+      : liste.map((d) => <div key={d.said} class="kit-partner-duz" data-test="sahne-duzeltme">
+        <p lang="de" class="kit-partner-said">{d.said}</p>
+        <button type="button" class="pv-ss-cumle" onClick={() => void speak(d.better, "de", "slow", false)}><span lang="de">{d.better}</span><Simge ad="hoparlor" boy={20} /></button>
+        {d.why_tr && <p class="kit-partner-tr">{d.why_tr}</p>}
+      </div>)}
+  </section>;
 }

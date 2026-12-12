@@ -13,4 +13,4 @@ export { OgretmeneSor, sorHali, UZUN_SURUYOR_MS, type SorHal } from "./Ogretmene
 export { TaniMikrofonu, MIK_IZIN_ANAHTAR } from "./TaniMikrofonu.tsx";
 export { AyarBasligi, AyarGrubu, AyarSatiri, Bolumlu, Anahtar, PayCubugu, type AltTon } from "./ayar.tsx";
 export { OyunSeridi, SureHalkasi } from "./oyun.tsx";
-export { TekrarSayilari, TekrarSayi, TekrarMerdiven, type TekrarRenk } from "./tekrar.tsx";
+export { TekrarSayilari, TekrarSayi, TekrarMerdiven, TekrarCizgi, DersCipi, TekrarBolumu, type TekrarRenk, type DersCipTur } from "./tekrar.tsx";

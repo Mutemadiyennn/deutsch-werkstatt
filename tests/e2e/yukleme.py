@@ -23,7 +23,12 @@ YUKLEME_EKRANI_MS = POLICY["paket"]["yukleme_ekrani_ms"]
 # ekranın o anki hâli: ["yukleniyor" (görünür aria-busy), "icerik" (görünür başlık/düğme/metin), "bos" (#app görünür bir şey taşımıyor),
 #   kabuk opaklığı]. İskelet çizgileri biçimsizse (CSS uygulanmamış: hesaplanmış arka plan yok) yükleme ekranı sayılmaz (inceleme #348
 #   öneri 1). Opaklık: iskeletin kabı (main > .stack) ilk karede ve devirde tam görünür olmalı (P2-2: giriş animasyonu yeniden başlamaz).
-EKRAN_HALI = """() => { const a = document.getElementById('app'); if (!a) return ['bos', 1];
+# K-48: açılışta yükleme ekranı perdedir (#perde: kabuk rengi + söz markası; uygulamanın üstünde, ilk ekran bitince kalkar). Perde
+#   biçimsizse (satır içi stil uygulanmamış: sabit konum ya da zemin yok) yükleme ekranı sayılmaz; opaklığı kalkana dek tam olmalı.
+EKRAN_HALI = """() => { const pd = document.getElementById('perde');
+  if (pd && !pd.classList.contains('kalkiyor')) { const s = getComputedStyle(pd);
+    if (s.position === 'fixed' && s.backgroundColor !== 'rgba(0, 0, 0, 0)' && pd.getBoundingClientRect().height > 0) return ['yukleniyor', +s.opacity]; }
+  const a = document.getElementById('app'); if (!a) return ['bos', 1];
   const gor = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0; };
   const bicimli = (e) => { const sk = [...e.querySelectorAll('.skeleton')];
@@ -72,10 +77,10 @@ def bos_ekran_yok(pg, url, ad, hedef, tut_ms=1500, desenler=("**/assets/*.js",))
     soluk = [(t, o) for t, h, o in ornek if h == "yukleniyor" and o < 0.99]
     print(f"    {ad}: {len(ornek)} örnek, yükleme ekranı {len(yuk)}, boş {len(bos)} (ilk örnek {ornek[0][0]:.0f} ms); boyalı pay "
           + ", ".join(f"{t:.0f} ms {p:.3f}" for t, p in goruntu) if ornek else f"    {ad}: örnek yok")
-    check(bool(yuk) and min(yuk) <= YUKLEME_EKRANI_MS + 150, f"{ad}: bekleme sırasında yükleme ekranı (iskelet) {YUKLEME_EKRANI_MS} ms içinde görünür")
+    check(bool(yuk) and min(yuk) <= YUKLEME_EKRANI_MS + 150, f"{ad}: bekleme sırasında yükleme ekranı (perde) {YUKLEME_EKRANI_MS} ms içinde görünür")
     check(not bos, f"{ad}: {YUKLEME_EKRANI_MS} ms'den sonra boş ekran yok" + (f" (boş: {', '.join(f'{t:.0f}' for t in bos[:5])} ms)" if bos else ""))
-    check(bool(goruntu) and all(p >= 0.005 for _, p in goruntu), f"{ad}: bekleme sırasında boyanmış ekran düz tek renk değil (iskelet çizildi; {len(goruntu)} görüntü)")
-    check(not soluk, f"{ad}: iskelet her örnekte tam opak, devirde yeniden solup belirmiyor" + (f" (soluk: {', '.join(f'{t:.0f} ms {o:.2f}' for t, o in soluk[:5])})" if soluk else ""))
+    check(bool(goruntu) and all(p >= 0.005 for _, p in goruntu), f"{ad}: bekleme sırasında boyanmış ekran düz tek renk değil (perdenin söz markası çizildi; {len(goruntu)} görüntü)")
+    check(not soluk, f"{ad}: perde her örnekte tam opak, devirde yeniden solup belirmiyor" + (f" (soluk: {', '.join(f'{t:.0f} ms {o:.2f}' for t, o in soluk[:5])})" if soluk else ""))
     check(pg.locator(hedef).count() > 0, f"{ad}: bekleme bitince ekran açıldı ({hedef})")
 
 def js_inmez(pg, url):
@@ -95,7 +100,7 @@ def js_inmez(pg, url):
         bx = uyari.bounding_box()
         check(bx and bx["height"] >= 44, f"'Tekrar dene' dokunma alanı ≥ 44 pt ({bx and bx['height']:.0f})")
         pg.unroute("**/assets/*.js")
-        uyari.click(); pg.wait_for_selector("main h1, main h2, [data-tab]", timeout=10_000)
+        uyari.click(); pg.wait_for_selector("main h1, main h2, [data-tab]", timeout=10_000); pg.wait_for_selector("#perde", state="detached", timeout=10_000)
         check(pg.locator("[data-kabuk-uyari]").count() == 0, "'Tekrar dene' sayfayı yeniden yükledi, uygulama açıldı ve uyarı kalktı")
 
 def main():

@@ -1,6 +1,7 @@
 /** Ortak bileşenler: sekme çubuğu, üst çubuk, odak halkası, hata paneli, konuş düğmesi */
 import type { ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { acilis } from "../core/acilis.ts";
 import { sekme, type Route } from "../state.ts";
 import { SonucSatiri } from "./sonuc.tsx";
 import { cikisMi, donus, sekmeHref } from "../services/gezinme.ts";
@@ -115,12 +116,25 @@ export function Art({ art, de }: { art?: string; de: string }) {
   return <span class="de">{art && <span class={`tag-${art}`}>{art} </span>}{word}</span>;
 }
 
-export function Loading({ text = "Yükleniyor…" }: { text?: string }) {
-  return <p class="muted" aria-live="polite" aria-busy="true" data-loading>{text}</p>;
+/** K-48: açılış sürerken bekleyen parça açılış kapısını tutar (perde ilk ekran bitmiş çizilene dek kalkmaz). Kapı açıldıktan
+ *  sonra etkisiz. `bekle` false olunca ya da parça kalkınca bırakır. */
+export function useAcilisBekle(bekle: boolean, ad: string) {
+  const birak = useRef<(() => void) | null>(null);
+  if (bekle && !birak.current && !acilis.acik()) birak.current = acilis.tut(ad);
+  useLayoutEffect(() => { if (!bekle && birak.current) { birak.current(); birak.current = null; } }, [bekle]);
+  // K-84: bırakma yerleşim etkisinin temizliğinde. Sonraki karede kurulan etkinin temizliği, parça o kare gelmeden kalkarsa hiç kurulmaz
+  // (dizin hemen inince `Loading` öyle kalkar); kapı tutulu kalır, perde 10 sn'lik üst sınıra dek ekranı örterdi (WebKit, doğrudan açılış)
+  useLayoutEffect(() => () => { birak.current?.(); birak.current = null; }, []);
 }
-/** Kabuk açılışı (D-130): index.html'deki iskeletle aynı görünüm (uyarı satırı yok: burada JS inmiş, giriş yavaşsa authSlow paneli); giriş ve profil beklenirken ekran boş kalmaz */
+/** K-48 md. 7: yazı 300 ms'den önce görünmez (parça çoğunlukla önbellekte; yanıp sönmesin) */
+export function Loading({ text = "Yükleniyor…" }: { text?: string }) {
+  useAcilisBekle(true, "yukleniyor");
+  return <p class="muted perde-gec" aria-live="polite" aria-busy="true" data-loading>{text}</p>;
+}
+/** Kabuk açılışı (K-48): giriş ve profil beklenirken öğrenci index.html'deki perdeyi görür; burası yalnız açılış kapısını tutar ve
+ *  ekran okuyucuya durumu söyler (görünür iskelet yok: perdeden sonra ikinci bir bekleme görüntüsü çizilmez) */
 export function KabukYukleniyor({ text }: { text?: string }) {
-  // .kabuk: giriş animasyonu yok (index.html iskeletinden devirde aynı görüntü yeniden solup belirmesin; inceleme #348 P2-2).
-  // role=status dış kapta (VoiceOver rolsüz kaptaki aria-label'ı okumaz; görünür metin okunur), iskelet çizgileri gizli
-  return <div class="stack kabuk" role="status" aria-live="polite"><div class="card stack" aria-busy="true">{[90, 75, 60].map((w) => <div class="skeleton" aria-hidden="true" style={{ width: `${w}%` }} />)}</div><p class="muted" data-loading>{text ?? "Yükleniyor…"}</p></div>;
+  useAcilisBekle(true, "kabuk");
+  // .kabuk: giriş animasyonu yok. role=status dış kapta (VoiceOver rolsüz kaptaki aria-label'ı okumaz; görünür metin okunur)
+  return <div class="stack kabuk" role="status" aria-live="polite"><p class="sr-only" data-loading>{text ?? "Yükleniyor…"}</p></div>;
 }
