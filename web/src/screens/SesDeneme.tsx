@@ -19,7 +19,7 @@ import { kabukBilgisi, kabukSatiri, type KabukBilgisi } from "../services/kabuk.
 const ORNEK = "Guten Morgen! Ich hätte gern einen Termin am Montag, wenn möglich am Vormittag.";
 /** Başlangıç gecikmesi bunun üstündeyse her "Dinle"de öğrenci bekler (PM 7061304527 Bulgu 1 d: ayrı P1) */
 const GECIKME_ESIK_MS = 800;
-const KADEME_AD: Record<YavasOran, string> = { 0.6: "Biraz yavaş", 0.5: "Yavaş", 0.4: "Çok yavaş" };
+const KADEME_AD: Record<YavasOran, string> = { 0.85: "Biraz yavaş", 0.75: "Yavaş", 0.6: "Çok yavaş" };
 /** satır kırılabilir ayraç: "·" önceki sözcüğe bağlı (satır başına düşmez, B5), ardından kırılır — büyük yazıda taşma yok (inceleme #194 P1-1) */
 const KIRIK = "\u00A0· ";
 /** Kabuk yolu: kademeler duraklarla okunur (YAVAS_PLAN); karar "yavaşlıyor mu" değil "kademeler sırayla ayrışıyor mu" (inceleme #194 P1-2) */
@@ -94,7 +94,7 @@ function HizOlcumu({ hedef, kayit, kaydet }: { hedef: Ses[]; kayit: Kayit; kayde
     <div class="stack" data-test="hiz-olcum">
       <div class="kicker">Yavaş hızı</div>
       <div class="seg" role="group" aria-label="Yavaş hızı" data-test="yavas-oran">
-        {YAVAS_SECENEK.map((r) => <button aria-pressed={secili === r} onClick={() => sec(r)} data-oran={r}>{r === 0.6 ? "Biraz yavaş" : r === 0.5 ? "Yavaş" : "Çok yavaş"}</button>)}
+        {YAVAS_SECENEK.map((r) => <button aria-pressed={secili === r} onClick={() => sec(r)} data-oran={r}>{KADEME_AD[r]}</button>)}
       </div>
       <button class="btn block" disabled={olcuyor || !hedef.length} onClick={() => void olc()} data-test="hiz-olc">{olcuyor ? "Ölçülüyor…" : "Hızı ölç"}</button>
       {/* ölçüm sürerken yarım satır gösterilmez; sonuçlar düğmeden bir satır aşağıda (PM 7043447488-1, 2) */}

@@ -59,23 +59,23 @@ describe("Kabuk 1.5: yerel seslendirme", () => {
   it("PM 7061337043: kabukta yavaş kademeyi duraklar ayırır (Biraz yavaş noktalamada, Yavaş ≤ 3 sözcük, Çok yavaş sözcük sözcük)", async () => {
     const { speak, setYavasOran, cihazSesleri, olcCal, yavasParcalar } = await import("./speech.ts");
     const T = "Guten Morgen! Ich hätte gern einen Termin am Montag.";
-    expect(yavasParcalar(T, 0.6).parcalar).toEqual(["Guten Morgen!", "Ich hätte gern einen Termin am Montag."]);
-    expect(yavasParcalar(T, 0.5).parcalar).toEqual(["Guten Morgen!", "Ich hätte gern", "einen Termin am", "Montag."]);
-    expect(yavasParcalar(T, 0.4).parcalar).toHaveLength(9);
+    expect(yavasParcalar(T, 0.85).parcalar).toEqual(["Guten Morgen!", "Ich hätte gern einen Termin am Montag."]);
+    expect(yavasParcalar(T, 0.75).parcalar).toEqual(["Guten Morgen!", "Ich hätte gern", "einen Termin am", "Montag."]);
+    expect(yavasParcalar(T, 0.6).parcalar).toHaveLength(9);
     expect(yavasParcalar(T, 0.95).parcalar).toEqual([T]);
     const a = { ses: cihazSesleri()[2]!, pitch: 1 };
-    for (const [oran, n] of [[0.6, 2], [0.5, 4], [0.4, 9]] as const) {
+    for (const [oran, n] of [[0.85, 2], [0.75, 4], [0.6, 9]] as const) {
       setYavasOran(oran); cagri.length = 0;
       await speak(T, "de", "slow", true, a);
       expect(cagri.map((c) => c.rate)).toEqual(Array(n).fill(oran));
       expect(new Set(cagri.map((c) => c.voice))).toEqual(new Set([2]));
     }
     // ölçüm uygulamadaki okumayı ölçer (aynı parçalar ve duraklar); normal tek parça
-    setYavasOran(0.4); cagri.length = 0;
-    const yavas = await olcCal(T, cihazSesleri()[2], 0.4);
+    setYavasOran(0.6); cagri.length = 0;
+    const yavas = await olcCal(T, cihazSesleri()[2], 0.6);
     expect(cagri).toHaveLength(9); expect(yavas!).toBeGreaterThanOrEqual(8 * 300);
     cagri.length = 0; await olcCal(T, cihazSesleri()[2], 0.95); expect(cagri).toHaveLength(1);
-    setYavasOran(0.5);
+    setYavasOran(0.75);
   }, 20_000);
   it("PM kararı (inceleme #333 P1-2/P1-3): Yavaş, hoparlörün o an çaldığından bir kademe yavaş; süre oranı ≥ 1,3 — başlangıç Normal/Yavaş × tek kelime/cümle", async () => {
     const { speak, setBaslangicHizi, setYavasOran, dugmeHizi, konusanAta, hoparlorYavasMi, yavasOkuma, RATE } = await import("./speech.ts");
@@ -90,7 +90,7 @@ describe("Kabuk 1.5: yerel seslendirme", () => {
     // her hücre gerçekten taze metinle (oturumda daha önce çalınmamış): başlangıç Yavaş'ta hoparlörün İLK çalışı (B7) ölçülür
     const GUN = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
     let hucre = 0;
-    for (const kademe of [0.6, 0.5, 0.4]) {
+    for (const kademe of [0.85, 0.75, 0.6]) {
       setYavasOran(kademe);
       for (const bas of ["normal", "slow"] as const) for (const cumle of [false, true]) {
         setBaslangicHizi(bas);
@@ -98,14 +98,15 @@ describe("Kabuk 1.5: yerel seslendirme", () => {
         if (bas === "slow") expect(hoparlorYavasMi(t), `taze metin: "${t}"`).toBe(true);
         const y = await cal("yavas", t), n = await cal("normal", t);
         if (bas === "slow") expect(n.rate.every((r) => r === kademe), `hoparlör ilk çalışta seçili kademe: "${t}"`).toBe(true);
-        expect(n.sure > 0 && y.sure / n.sure, `kademe ${kademe}, başlangıç ${bas}, "${t}": yavaş ${y.rate} / hoparlör ${n.rate}`).toBeGreaterThanOrEqual(1.3);
+        // K-46b md. 4: "Biraz yavaş" (0,85) tanımı gereği normalden ×1,12 yavaş; taban ×1,3 ya da seçili kademenin kendi oranı (küçüğü)
+        expect(n.sure > 0 && y.sure / n.sure, `kademe ${kademe}, başlangıç ${bas}, "${t}": yavaş ${y.rate} / hoparlör ${n.rate}`).toBeGreaterThanOrEqual(Math.min(1.3, 0.95 / kademe) - 0.005);
         if (bas === "normal") expect(y.rate.every((r) => r === kademe), "seçili kademe ezilmez").toBe(true);
         hucre++;
       }
     }
     expect(hucre).toBe(12);
-    setBaslangicHizi("normal"); setYavasOran(0.5);
-    expect(RATE.slow).toBe(0.5);
+    setBaslangicHizi("normal"); setYavasOran(0.75);
+    expect(RATE.slow).toBe(0.75);
     }, 60000);
   it("durdur + hemen yeni cümle: yeni cümle sürerken ses etkin sayılır (inceleme #164 P2)", async () => {
     const { speak, stopSpeaking, audioActive } = await import("./speech.ts");

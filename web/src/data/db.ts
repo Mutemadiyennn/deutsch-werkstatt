@@ -49,6 +49,8 @@ export async function getProfile(): Promise<Profile> {
       // 13 → 20 alan geçişi (PEDAGOGY §4)
       const pr = migrateDomainPriority(r.data.domains.priority);
       if (pr.join() !== r.data.domains.priority.join()) { r.data.domains.priority = pr; await db.profile.put(r.data); }
+      // K-46b md. 4: eski "Yavaş" hızı (0,5 · 0,4) okunurken yeni seçeneğe taşındı; taşınan değer kayda da yazılır
+      else if ((p as Partial<Profile>).listening?.slowRate !== r.data.listening.slowRate) await db.profile.put(r.data);
       return r.data;
     }
     // şema bozulmuşsa: önce eski kayıt yedeklenir (A12: veri kaybı yok), sonra bilinen alanlar korunarak varsayılanla birleştirilir
