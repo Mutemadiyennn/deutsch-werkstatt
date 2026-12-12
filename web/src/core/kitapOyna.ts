@@ -464,6 +464,14 @@ export function esleSiradaki(solSayisi: number, biten: readonly number[], tercih
   return null;
 }
 /**
+ * Eşleştirmede sağdaki öğe kapandı mı (yeşil ve dokunulmaz): o öğeye giden bütün çiftler bitince. Eşi olmayan sağ öğe (kitabın
+ * fazladan verdiği seçenek) hiçbir zaman kapanmaz: boş listede `every` doğru döndüğü için baştan yeşil ve işaretli görünüyordu (K-91).
+ */
+export function esleSagKapali(ciftler: readonly (readonly [number, number])[], biten: readonly (readonly [number, number])[], r: number): boolean {
+  const gelen = ciftler.filter(([, b]) => b === r);
+  return gelen.length > 0 && gelen.every(([a]) => biten.some(([x, y]) => x === a && y === r));
+}
+/**
  * Kırpımın ölçeği (saf): kutuyu W×H alana sığdıran sayfa genişliği (px) ve sayfanın kayması; kutu ortada, çevresi görünür.
  * `oran` sayfanın boy/en oranı. Dönen `kutu` kutunun ekrandaki yeri (spot ışığı).
  */
