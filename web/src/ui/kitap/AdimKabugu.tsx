@@ -38,13 +38,32 @@ export function useKlavye(ref: { current: HTMLElement | null }) {
     const el = ref.current;
     if (!vv || !el) return;
     const f = () => {
-      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      // K-46b md. 2 (kök neden): yakınlaşmış sayfada görünür alan da küçülür; bu klavye sanılıp kabuk yüzlerce piksel kısalıyor,
+      // "Kontrol et" ve "kapat" ekrandan düşüyordu. Ölçek 1 değilse küçülme klavye sayılmaz.
+      const kb = (vv.scale ?? 1) > 1.01 ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       const acik = kb > 120;
       el.style.setProperty("--kt-kb", acik ? `${kb}px` : "0px");
       el.classList.toggle("kt-klavye", acik);
     };
     vv.addEventListener("resize", f); vv.addEventListener("scroll", f); f();
     return () => { vv.removeEventListener("resize", f); vv.removeEventListener("scroll", f); };
+  }, []);
+}
+/**
+ * K-46b md. 3: gövde kayınca (uzun seçenek listesi) üst kenarı solar; içerik oynatıcının ve kırpımın altında keskin bir çizgiyle
+ * kesilmez, üstlerine biniyormuş gibi görünmez. Kaydırma olayı kabarcıklanmaz: kökte yakalama evresinde dinlenir.
+ */
+export function useKaydi(ref: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const f = (e: Event) => {
+      const g = e.target as HTMLElement | null;
+      if (!g || !g.classList?.contains("kt-govde")) return;
+      const k = g.scrollTop > 2 ? "1" : "0";
+      if (g.dataset.kaydi !== k) g.dataset.kaydi = k;
+    };
+    el.addEventListener("scroll", f, { capture: true, passive: true });
+    return () => el.removeEventListener("scroll", f, { capture: true });
   }, []);
 }
 /** Uygulama arka plana geçince ses ve video durur (iPhone kabulü md. 7); adım yerinde kalır, dönünce yeniden başlatılır. */
@@ -130,7 +149,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
   const okunur = !!adim.medya?.ses || !!adim.medya?.video || adim.govde.tur === "bilgi" || adim.govde.tur === "metinde_isaretle";
   const dokum = adim.medya?.dokum_de?.trim() && okunur && dokumAcilabilir(adim, !!alt) ? adim.medya.dokum_de : null;
   const kok = useRef<HTMLDivElement>(null);
-  useKlavye(kok); useArkaPlan(kok);
+  useKlavye(kok); useArkaPlan(kok); useKaydi(kok);
   const video = !!adim.medya?.video;
   const kapali = girdiKapali(adim);
   // kapalı girdi adımında kaydı olmayan döküm cihaz sesiyle dinletilir (yoksa "önce dinle" diyen ekranda çalacak düğme olmazdı)
@@ -237,10 +256,11 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
  * Ölçü kancaları korunur: `geri-bildirim`, `puan-ucus`, `ustuste`, `cumle-dinle`, `not`, `neden`, `neden-metin`, `neden-cevrimdisi`, `devam`.
  */
 export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
-  h.dogru === true && h.duzeltildi ? { tur: "dogru", baslik: "İkinci denemede tamamladın." }
+  h.tahmin ? { tur: "bilgi", baslik: "Tahminini yaptın." }
+    : h.dogru === true && h.duzeltildi ? { tur: "dogru", baslik: "İkinci denemede tamamladın." }
     : h.dogru === true ? { tur: "dogru", baslik: "Tam isabet!" }
     : h.dogru === false ? { tur: "yanlis", baslik: "Bu sefer olmadı." }
-    : { tur: "bilgi", baslik: h.oran === undefined ? "Şimdi örneğe bak." : "Şimdi denetleyemedim." };
+    : { tur: "bilgi", baslik: h.oran !== undefined ? "Şimdi denetleyemedim." : h.dogrusu ? "Şimdi örneğe bak." : "Söyledin, sıradaki!" };
 
 /** K-6b "Bir tane daha" düğmesinin hâli: hazır (görünür) · bekliyor · bitti ("Bugünlük bu kadar"; düğme yok) */
 export type BirDahaHal = "hazir" | "bekliyor" | "bitti";

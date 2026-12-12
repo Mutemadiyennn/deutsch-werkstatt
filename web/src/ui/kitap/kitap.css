@@ -47,8 +47,9 @@
 .kt-tam { position: fixed; inset: 0; z-index: 40; background: var(--papier); display: flex; flex-direction: column; gap: var(--s3); padding: calc(var(--safe-top) + 6px) 16px calc(var(--safe-bottom) + 12px); }
 .kt-tam-bas { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 .kt-tam-bas h2 { margin: 0; font: 800 var(--y-bas)/1.2 var(--font-display); }
-.kt-tam-sayfa { position: relative; flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; overflow: auto; touch-action: pan-x pan-y pinch-zoom; }
-.kt-tam-sayfa > div { position: relative; width: 100%; }
+/* K-46b md. 1: sayfa yakınlaşması kapalı; iki parmak ve çift dokunuş tam sayfanın kendi büyütmesidir (Kirpim.tsx), tarayıcı yalnız kaydırır */
+.kt-tam-sayfa { position: relative; flex: 1; min-height: 0; display: block; overflow: auto; touch-action: pan-x pan-y; overscroll-behavior: contain; }
+.kt-tam-sayfa > div { position: relative; width: 100%; max-width: none; margin: 0 auto; }
 .kt-tam-sayfa img, .kt-tam-sayfa svg { display: block; width: 100%; height: auto; border-radius: var(--r-kucuk); box-shadow: var(--golge-1); }
 .kt-tam-kutu { position: absolute; border: 3px solid var(--himmel); border-radius: 6px; pointer-events: none; }
 
@@ -66,6 +67,8 @@
 /* gövde: sahnesi olan adımda içeriği kadar (altta); sahnesiz adımda kalan alanı alır, Almanca ortada, eylem altta */
 .kt-govde { flex: 0 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--s3); overscroll-behavior: contain; }
 .kt[data-sahne="0"] .kt-govde { flex: 1 1 auto; }
+/* K-46b md. 3: kayan gövdenin üst kenarı solar (oynatıcının ve kırpımın altında keskin kesik yok) */
+.kt-govde[data-kaydi="1"] { -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--ink) 22px); mask-image: linear-gradient(to bottom, transparent 0, var(--ink) 22px); }
 /* kırpımsız ekranda içerik başlığın altından başlar; kalan boşluk ana eylemin üstünde (HEDEF kural 8) */
 .kt[data-sahne="0"] .kt-govde > .kt-govde-sahne { margin-top: 0; }
 .kt-govde-sahne { display: flex; flex-direction: column; gap: var(--s3); }
@@ -115,6 +118,12 @@ textarea.kt-girdi.cok { min-height: 132px; }
 /* eşleştirme: kitap sırası çip olarak; o anki Almanca kelime büyük */
 .kt-esle-simdiki { align-items: center; }
 .kt-esle-liste { display: flex; flex-wrap: wrap; gap: 6px; }
+/* K-74 md. 6: uzun metinli taraf tam genişlik liste (kartların altına girmez); kısa taraf kart öbeği, çizgiyle ayrı ve yapışkan değil
+   (yapışkan öbek uzun listede son satırı örtüyordu) */
+.kt-esle-liste.uzun { flex-direction: column; flex-wrap: nowrap; }
+.kt-esle-liste.uzun > .kt-cift { width: 100%; min-width: 0; height: auto; justify-content: flex-start; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.kt-esle-liste.uzun > .kt-cift * { white-space: normal; }
+.kt-govde > .kt-yapis:has(> .kt-esle-sag-kume) { position: static; border-top: 1px solid var(--line); padding-top: var(--s2); }
 .kt:has(.kit-secenekler.sik) .kt-esle-liste { gap: 4px; }
 
 /* metinde işaretle */

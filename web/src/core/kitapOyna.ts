@@ -7,7 +7,7 @@ import type { Adim, Govde, KitapBolumT, Paket } from "./kitapTur.ts";
 import { esEsit, umlautEksik, yazimNotu } from "./esdeger.ts";
 import { norm, scoreHeard } from "./grading.ts";
 import { eksikZorunlu } from "./medya.ts";
-import { ucAdayMi } from "./kitapYonerge.ts";
+import { ucAdayMi, yonergeMetni } from "./kitapYonerge.ts";
 
 export type Tur = Govde["tur"];
 export const TURLER: readonly Tur[] = ["bilgi", "bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte", "tekrarla", "yaz", "konus", "partner"];
@@ -65,6 +65,8 @@ export type Hukum = {
   ilkOran?: number;
   /** tekrar kuyruğuna (Hatalarım) girecek maddeler: yalnız ilk denemede yanlış yapılanlar (`ek` ekran anahtarına eklenir) */
   tekrar?: { ek: string; cevap: string }[];
+  /** K-74 md. 10: kitabın "Was meinen Sie?" tahmin adımı: puansız, doğrusu sonraki (dinleme/okuma) adımında */
+  tahmin?: true;
 };
 
 /** K-46a: sonuç çekmecesinin "neyin yanlış olduğu" bilgisi (öğrencinin cevabı üstü çizili, yanında doğrusu) */
@@ -192,8 +194,27 @@ export function esleHukmu(g: Extract<Govde, { tur: "esle" }>, s: readonly (reado
   };
 }
 
+/**
+ * K-74 md. 10: kitabın tahmin adımı ("Was meinen Sie? / Was denken Sie?" ya da "dinlemeden") paketi değiştirmeden tanınır:
+ * kapalı türde (seç, sırala, eşle, metinde işaretle) görünen yönerge "tahmin et" der ve Almanca yönerge kitabın tahmin
+ * sorusunu taşır ya da Türkçe yönerge "dinlemeden" der. Bilmece ("Raten Sie") tahmin değildir: doğru cevabı vardır, puanlanır.
+ */
+const TAHMIN_TUR: ReadonlySet<string> = new Set(["sec", "sirala", "esle", "metinde_isaretle"]);
+export function tahminAdimi(a: Pick<Adim, "yonerge_tr" | "govde"> & { yonerge_de?: string; gorunum?: string; oyun?: string }): boolean {
+  if (!TAHMIN_TUR.has(a.govde.tur)) return false;
+  const tr = yonergeMetni(a).toLocaleLowerCase("tr");
+  if (!/tahmin et\b/u.test(tr)) return false;
+  return /\bwas (meinen|denken) sie\b/iu.test(a.yonerge_de ?? "") || /dinlemeden/u.test(tr);
+}
+export const TAHMIN_NOT = "Doğrusunu sonraki adımda birlikte bulacağız.";
+
 /** `kullanilan` (yalnız boşluk kümesi): kümenin öteki öğelerinde doğru verilmiş cevaplar */
 export function degerlendir(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = []): Hukum {
+  // tahmin puanlanmaz ve doğrusu şimdi söylenmez (sonraki adım karşılaştırır)
+  if (tahminAdimi(a)) { hukmEt(a, oge, c, kullanilan); return { dogru: null, tahmin: true, not: TAHMIN_NOT }; }
+  return hukmEt(a, oge, c, kullanilan);
+}
+function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = []): Hukum {
   const g = a.govde;
   if (g.tur !== c.tur) throw new Error(`tür uyuşmuyor: ${g.tur} ≠ ${c.tur}`);
   switch (g.tur) {
@@ -244,7 +265,8 @@ export function degerlendir(a: Adim, oge: number, c: Cevap, kullanilan: readonly
     }
     case "tekrarla": {
       const k = g.satirlar[oge]!; const d = (c as { duyulan: string }).duyulan.trim();
-      if (!d) return { dogru: null, dogrusu: k, cumle: k };
+      // K-74 md. 7: tanımasız "Söyledim": satır ekranda zaten yazılı; sonuçta "Örnek cevap" diye yinelenmez (aynı şey ekranda bir kez)
+      if (!d) return { dogru: null, cumle: k };
       const oran = scoreHeard(k, d).score;
       return { dogru: oran >= TEKRAR_ESIK, dogrusu: k, cumle: k, oran };
     }
@@ -337,19 +359,28 @@ export function boslukSecenekleri(g: Extract<Govde, { tur: "bosluk" }>, oge: num
   return celdirici.length ? karistir([dogru, ...celdirici], `${tohum}:s`) : null;
 }
 /** Yerleştirme havuzu: paketin havuzu ya da bütün öğelerin cevapları (en az iki farklı taş yoksa null) */
-export function boslukHavuzu(g: Extract<Govde, { tur: "bosluk" }>, tohum: string): string[] | null {
+export function boslukHavuzu(g: Extract<Govde, { tur: "bosluk" }>, tohum: string, kullanilan: readonly string[] = []): string[] | null {
   // küme öğeleri aynı kabulü taşır: havuzda kümenin bütün cevapları yer alır (yoksa ikinci öğenin cevabı havuzda olmazdı)
   const h = g.havuz?.length ? g.havuz : g.ogeler.flatMap((o, i) => (boslukKumesi(g, i) ? kabulBicimleri(o.kabul) : [o.kabul[0]!]));
   // büyük/küçük harf farkı ayrı taş: cümle başındaki "Möchten" ile ortadaki "möchten" ikisi de yerleştirilebilsin
-  const tekil = [...new Set(h)];
+  // K-74 md. 2: kümede her kart bir kez: kümenin öteki öğelerinde yerleştirilmiş kart havuzdan kalkar
+  const tekil = [...new Set(h)].filter((x) => !kullanilan.some((u) => esEsit(u, x)));
   return tekil.length >= 2 ? karistir(tekil, `${tohum}:h`) : null;
+}
+/**
+ * K-74 md. 3: dikte ipucu o anki cümleden hesaplanır (önceden her öğede ilk cümlenin sayısı kalıyordu); birden çok cümlede
+ * hangi cümlenin istendiği "2 / 3. cümle" diye söylenir.
+ */
+export function dikteIpucu(g: Extract<Govde, { tur: "dikte" }>, oge: number): { kelime: number; sira: string | null } {
+  const i = Math.min(Math.max(0, oge), Math.max(0, g.cumleler.length - 1));
+  return { kelime: kelimeler(g.cumleler[i] ?? "").length, sira: g.cumleler.length > 1 ? `${i + 1} / ${g.cumleler.length}. cümle` : null };
 }
 /** İlk harf ipucu: "m _ _ _ _" (kelime aralarındaki boşluk korunur) */
 export const ilkHarf = (k: string) => k.split(" ").map((w, i) => (i === 0 ? w[0] + " _".repeat(Math.max(0, w.length - 1)) : "_ ".repeat(w.length).trim())).join("   ");
 /** Öğenin gerçekten kullanılabilecek basamağı: şık ya da havuz kurulamıyorsa ipucuna iner */
 export function etkinBasamak(b: Basamak, g: Extract<Govde, { tur: "bosluk" }>, oge: number, tohum: string, kullanilan: readonly string[] = []): Basamak {
   if (b === 0 && !boslukSecenekleri(g, oge, tohum, kullanilan)) return 2;
-  if (b === 1 && !boslukHavuzu(g, tohum)) return 2;
+  if (b === 1 && !boslukHavuzu(g, tohum, kullanilan)) return 2;
   return b;
 }
 

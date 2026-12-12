@@ -57,15 +57,38 @@ export function kartMaddeleri(metin: string | undefined): string[] {
 
 /**
  * Tablo görünümü: kitabın tablo satırı paketlerde "satır başı – hücre" diye yazılır ("06:00 – Guten", "Karte 2 – Vorname:").
- * Ayraç yoksa ilk kelime satır başıdır ("du komm" → "du" | "komm"). Tek kelimede satır başı boş kalır.
+ * Ayraç yoksa ilk kelime satır başıdır ("du komm" → "du" | "komm"). Tek kelimede ve virgüllü hücrede ("Name, Vorname:",
+ * "Wenn man müde ist,") satır başı boş kalır.
  */
 export function tabloHucre(once: string | undefined): { bas: string; hucre: string } {
   const t = (once ?? "").trim();
   const m = /^(.+?)\s+[–—-]\s+(.*)$/u.exec(t);
   if (m) return { bas: m[1]!.trim(), hucre: m[2]!.trim() };
   if (/[–—-]$/u.test(t)) return { bas: t.replace(/\s*[–—-]$/u, ""), hucre: "" };
+  // K-74 md. 1: hücre içi virgül ve noktalama hücreyi bölmez ("Auf Wiedersehen," tek hücre; "Hallo!, Willkommen!," tek hücre)
   const i = t.indexOf(" ");
-  return i > 0 ? { bas: t.slice(0, i), hucre: t.slice(i + 1) } : { bas: "", hucre: t };
+  // (ondalık virgül "1,65" sayılmaz; "sein: ich bin" gibi iki noktalı etiket satır başı kalır)
+  if (i <= 0 || (/,(?:\s|$)/u.test(t) && !t.slice(0, i).endsWith(":"))) return { bas: "", hucre: t };
+  return { bas: t.slice(0, i), hucre: t.slice(i + 1) };
+}
+
+/** Sütun etiketi: tek büyük harf ve iki nokta ("A: Hallo!", "B: Auf Wiedersehen,"); saat ("06:00") etiket değildir */
+const SUTUN_ETIKETI = /^(\p{Lu}):\s+/u;
+
+/**
+ * K-74 md. 1: çok maddeli tablonun satırları birlikte ayrıştırılır. Kitabın sütun başlığı ("A:", "B:") satırın başı olur ve
+ * hücrenin geri kalanı bölünmez; başlıksız boş satır önceki sütunu sürdürür (kitapta aynı sütunun alt satırı). Başlık yoksa
+ * her satır `tabloHucre` ile ayrışır.
+ */
+export function tabloSatirlari(onceler: readonly (string | undefined)[], tekSatir: (t: string) => { bas: string; hucre: string } = tabloHucre): { bas: string; hucre: string }[] {
+  let sutun = "";
+  return onceler.map((o) => {
+    const t = (o ?? "").trim();
+    const m = SUTUN_ETIKETI.exec(t);
+    if (m) { sutun = m[1]!; return { bas: sutun, hucre: t.slice(m[0].length).trim() }; }
+    if (!t && sutun) return { bas: sutun, hucre: "" };
+    return tekSatir(t);
+  });
 }
 
 /**

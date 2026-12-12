@@ -9,6 +9,11 @@ import type { Profile } from "@dw/shared";
 import { almancaMi, sesAta, type Atama, type Cins, type Ses } from "../core/sesSec.ts";
 
 export const HEDEF_SECENEK = [30, 60, 90, 120] as const;
+/** K-74 md. 8: listede olmayan kayıtlı hedef (eski 100 dk gibi) en yakın seçeneğe taşınır; eşitlikte büyük olan */
+export function enYakinHedef(dk: number): number {
+  if (!Number.isFinite(dk)) return HEDEF_SECENEK[1];
+  return HEDEF_SECENEK.reduce<number>((en, x) => (Math.abs(x - dk) < Math.abs(en - dk) || (Math.abs(x - dk) === Math.abs(en - dk) && x > en) ? x : en), HEDEF_SECENEK[0]);
+}
 
 /** Günlük hedefi yazar; haftalık plan da aynı dakikaya çekilir (Bugün halkası ve hafta özeti aynı sayıyı görür) */
 export function hedefYaz(p: Profile, dk: number): Profile {
