@@ -4,17 +4,18 @@
  * ve arayüzde "cihaz sesi" olarak belirtilir.
  * Odak motoru için: konuşurken/dinlerken `audioActive()` true döner (v1 kuralı: ses açıkken süre sayılır).
  */
-import type { Speed } from "@dw/shared";
+import { YAVAS_ORANLARI, YAVAS_VARSAYILAN, type Speed, type YavasOrani } from "@dw/shared";
 import { splitForSpeech } from "../core/ttsClean.ts";
 import { almancaMi, ANLATICI_ID, BILINMEYEN_ID, konusanBul, OGRENCI_ID, sahneAta, sesCinsi, type Atama, type KarakterSes, type Konusan } from "../core/sesSec.ts";
 
 /**
- * PM 7042161522-1: iOS WebKit 0,72'yi duyulur biçimde yavaşlatmıyordu. Yavaş hedefi: normalin en az 1,5 katı süre.
- * `slow` profildeki seçime göre (0,6 / 0,5 / 0,4; varsayılan 0,5) `setYavasOran` ile değişir.
+ * PM 7042161522-1: iOS WebKit 0,72'yi duyulur biçimde yavaşlatmıyordu (o gün yavaş hedefi normalin 1,5 katı süreydi).
+ * K-46b md. 4 (sahibi, 11 Aralık): seçenekler 0,85 · 0,75 · 0,6, varsayılan 0,75; kademeyi kabukta ayrıca duraklar ayırır (YAVAS_PLAN).
+ * `slow` profildeki seçime göre `setYavasOran` ile değişir.
  */
-export const RATE: Record<Speed, number> = { slow: 0.5, normal: 0.95, natural: 1.05, fast: 1.2 };
-export const YAVAS_SECENEK = [0.6, 0.5, 0.4] as const;
-export type YavasOran = (typeof YAVAS_SECENEK)[number];
+export const RATE: Record<Speed, number> = { slow: YAVAS_VARSAYILAN, normal: 0.95, natural: 1.05, fast: 1.2 };
+export const YAVAS_SECENEK = YAVAS_ORANLARI;
+export type YavasOran = YavasOrani;
 export function setYavasOran(r: number | undefined) { if (r !== undefined && (YAVAS_SECENEK as readonly number[]).includes(r)) RATE.slow = r; }
 /** Ölçülen süre oranı (yavaş ÷ normal) bunun altındaysa ses `rate`i yok sayıyor sayılır */
 export const ORAN_ESIK = 1.25;
@@ -257,7 +258,7 @@ export function cumleParcalari(t: string, enCok = PARCA_EN_COK): string[] {
  * Yavaş en çok üç kelimelik gruplarda, Çok yavaş sözcük sözcük. Hedef süre oranı ×1,2 / ×1,45 / ×1,75 (cihazda ölçülür).
  * Tarayıcı yolu değişmez (ölçüme bağlı yedek ses / gruplu okuma).
  */
-export const YAVAS_PLAN: Record<YavasOran, { enCok: number; araMs: number }> = { 0.6: { enCok: Infinity, araMs: 250 }, 0.5: { enCok: 3, araMs: 350 }, 0.4: { enCok: 1, araMs: 300 } };
+export const YAVAS_PLAN: Record<YavasOran, { enCok: number; araMs: number }> = { 0.85: { enCok: Infinity, araMs: 250 }, 0.75: { enCok: 3, araMs: 350 }, 0.6: { enCok: 1, araMs: 300 } };
 export function yavasParcalar(t: string, oran: number): { parcalar: string[]; araMs: number } {
   const p = YAVAS_PLAN[oran as YavasOran];
   return p ? { parcalar: kelimeGruplari(t, p.enCok), araMs: p.araMs } : { parcalar: [t], araMs: 0 };

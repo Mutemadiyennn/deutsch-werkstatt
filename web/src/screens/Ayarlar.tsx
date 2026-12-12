@@ -14,7 +14,7 @@ import { HATIRLATMA_SAATLERI, hatirlatmaAyar, hatirlatmaKaydet, hatirlatmaVar, t
 import { kalanYuzde, payDegisti } from "../services/yzPay.ts";
 import { sonYedek, yedekDisaAktar } from "../services/kitapYol.ts";
 import { cihazSesleri, speak } from "../services/speech.ts";
-import { boyutYazi, HEDEF_SECENEK, hedefYaz, kullanilanYer, PARTNER_SES_AD, partnerAtamasi, partnerSesi, partnerSesiYaz, payGorunumu, yedekCumlesi, type PartnerSes } from "../services/ayarlar.ts";
+import { boyutYazi, enYakinHedef, HEDEF_SECENEK, hedefYaz, kullanilanYer, PARTNER_SES_AD, partnerAtamasi, partnerSesi, partnerSesiYaz, payGorunumu, yedekCumlesi, type PartnerSes } from "../services/ayarlar.ts";
 import { Anahtar, AyarBasligi, AyarGrubu, AyarSatiri, Bolumlu, PayCubugu } from "../ui/kitap/kit/index.ts";
 import "../ui/kitap/kit/kit.css";
 import { YONERGE_AYARLARI, type YonergeAyar } from "../core/yonergeDili.ts";
@@ -81,15 +81,25 @@ export function AyarlarEkrani() {
   };
   const yc = yedek === null ? null : yedekCumlesi(yedek);
 
+  // K-74 md. 8: listede olmayan kayıtlı hedef ("Şu an 100 dk", hiçbiri seçili değil) en yakın seçeneğe taşınır ve seçili görünür
   const hedef = profile.focus.dailyGoalMin;
   const hedefListede = (HEDEF_SECENEK as readonly number[]).includes(hedef);
+  const hedefSecili = hedefListede ? hedef : enYakinHedef(hedef);
+  useEffect(() => {
+    if (hedefListede) return;
+    const is = sira.current.then(async () => {
+      const n = hedefYaz(son.current, enYakinHedef(son.current.focus.dailyGoalMin));
+      try { await setProfile(n); son.current = n; } catch { /* kayıt olmazsa ekran yine en yakın seçeneği gösterir; sonraki açılışta yeniden denenir */ }
+    });
+    sira.current = is.catch(() => {});
+  }, [hedefListede]);
   return (
     <div class="stack kit kit-ayar-ekran" data-test="ayarlar">
       <AyarBasligi baslik="Ayarlar" geri="#/ben" />
 
       <AyarGrubu baslik="Çalışma" test="ayar-calisma">
-        <AyarSatiri ad="Günlük hedef" test="ayar-hedef" deger={hedefListede ? undefined : `Şu an ${hedef} dk`}
-          ust={<Bolumlu etiket="Günlük hedef" secenekler={HEDEFLER} secili={hedefListede ? hedef : undefined} genis test="ayar-hedef-sec"
+        <AyarSatiri ad="Günlük hedef" test="ayar-hedef"
+          ust={<Bolumlu etiket="Günlük hedef" secenekler={HEDEFLER} secili={hedefSecili} genis test="ayar-hedef-sec"
             onSec={(dk) => void kaydet((p) => hedefYaz(p, dk)).then(() => { if (hat) void hatirlatmaKaydet(hat, dk).catch(() => {}); })} />} />
         {bildirimVar && hat && <AyarSatiri ad="Hatırlatma" test="ayar-hatirlatma"
           alt={hat.acik ? `Her gün ${hat.saat}` : "Kapalı"}

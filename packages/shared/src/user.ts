@@ -28,6 +28,16 @@ export function migrateDomainPriority(list: string[]): string[] {
   return ["strategie", ...out.filter((d) => d !== "strategie")];
 }
 
+/** K-46b md. 4: "Yavaş" hızının seçenekleri (Biraz yavaş · Yavaş · Çok yavaş) ve varsayılanı */
+export const YAVAS_ORANLARI = [0.85, 0.75, 0.6] as const;
+export type YavasOrani = (typeof YAVAS_ORANLARI)[number];
+export const YAVAS_VARSAYILAN: YavasOrani = 0.75;
+/** Kayıtlı değer yeni seçeneklerden biri değilse en yakınına taşınır (eşitlikte yavaş olana); sayı değilse dokunulmaz (şema reddeder) */
+export function yavasTasi(v: unknown): unknown {
+  if (typeof v !== "number" || !Number.isFinite(v) || (YAVAS_ORANLARI as readonly number[]).includes(v)) return v;
+  return [...YAVAS_ORANLARI].sort((a, b) => Math.abs(a - v) - Math.abs(b - v) || a - b)[0];
+}
+
 export const Profile = z.object({
   id: z.literal("me"),
   schemaVersion: z.literal(1),
@@ -59,8 +69,9 @@ export const Profile = z.object({
   domains: z.object({ priority: z.array(z.string()).min(1), paused: z.array(z.string()).default([]) }),
   listening: z.object({
     startSpeed: z.enum(["slow", "normal"]).default("slow"),
-    /** "Yavaş" düğmesinin cihaz sesi hızı (PM 7042161522-1; Ses ve mikrofon ekranında kulakla seçilir) */
-    slowRate: z.union([z.literal(0.6), z.literal(0.5), z.literal(0.4)]).default(0.5)
+    /** "Yavaş" düğmesinin cihaz sesi hızı (PM 7042161522-1; Ses ve mikrofon ekranında kulakla seçilir). K-46b md. 4: seçenekler
+     *  0,85 · 0,75 · 0,6 (varsayılan 0,75); eski kayıt (0,6 · 0,5 · 0,4) okunurken en yakın yeni seçeneğe taşınır. */
+    slowRate: z.preprocess(yavasTasi, z.union([z.literal(0.85), z.literal(0.75), z.literal(0.6)])).default(YAVAS_VARSAYILAN)
   }),
   goals: z.object({
     examB1: z.object({ enabled: z.boolean(), date: z.string().optional() }).default({ enabled: false }),
