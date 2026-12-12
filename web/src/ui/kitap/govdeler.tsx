@@ -35,6 +35,7 @@ import { HazirNot } from "./kit/PayHalka.tsx";
 import { CanliMikrofon, DuzeltmeSatiri, KalipOdulu, KayitDalgasi, PartnerBekleme, PartnerKipYazisi, PartnerRaporu, PartnerSahnesi, canliKart, canliSonrasi, canliYaz, enIyiCumle, haziraDuser, partnerKimlik, yeniKaliplar, type BeklemeHal } from "./kit/partner.tsx";
 import { canliKonusma, SahteKonusma, type CanliHataTur, type CanliKip, type CanliOlaylar, type SahteSenaryo, type SesliKonusma } from "../../services/canliSes.ts";
 import { IkincilDugme } from "./kit/parcalar.tsx";
+import { uzunKartBol } from "../../core/yonergeDili.ts";
 import { SOFT_WAIT_MS } from "../../services/ai.ts";
 import { hazirKonusmaMi, kalanYuzde } from "../../services/yzPay.ts";
 import { cevrimici, hazirEslesir, partnerRaporu, partnerYanit, yazGeriBildirim, yerelKalip, type Kisi, type PartnerDuzeltme, type PartnerRapor, type Satir, type YazSonuc } from "./yz.ts";
@@ -171,6 +172,7 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: O
   const al = alintilar(g.metin_tr);
   const girdi = useContext(GirdiDurum);
   const [ozetAcik, setOzetAcik] = useState(false);
+  const [devamAcik, setDevamAcik] = useState(false);
   // K-8a md. 5: girdi adımında Türkçe kapalı; ses bitmeden düğme yok, bitince "Özeti göster", açınca adım boyunca açık kalır
   if (girdi.kapali && !ozetAcik) {
     const baglam = girdiBaglami(g.metin_tr);
@@ -191,14 +193,20 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: O
     </>;
   }
   if (ders !== null && dersSayfalari(g.metin_tr ?? "").length > 0) return <DersGovde g={g} kilit={kilit} onCevap={onCevap} oge={0} tohum="" hukum={null} onSor={onSor} />;
+  // K-41a md. 5: 450 harfi aşan kartta ilk iki paragraf; kalanı "Devamını göster" ile (Almanca örnekler hep görünen kısımda)
+  const bol = uzunKartBol(g.metin_tr);
+  const kisa = !!bol.kalan && !devamAcik;
+  const metin = kisa ? [bol.gorunen, bol.ornek.map((a) => `„${a}“`).join(" ")].filter(Boolean).join("\n") : g.metin_tr;
+  const devamDugmesi = kisa && <IkincilDugme kucuk metin="Devamını göster" simge="kitap" test="kart-devam" onClick={() => setDevamAcik(true)} />;
   if (gorunum === "kart" || gorunum === "metin") return <>
-    <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={g.metin_tr} dinle={(a) => <Dinle de={a} />} />}</Sahne>
+    <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={metin} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={metin} dinle={(a) => <Dinle de={a} />} />}{devamDugmesi}</Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
   </>;
   return <>
     <Sahne test="bilgi-metin">
       {al.map((a) => <div key={a} class="kt-satir"><p class="kt-de grow" lang="de">{a}</p><Dinle de={a} /></div>)}
-      {g.metin_tr && <div class="kt-kart"><p>{g.metin_tr}</p></div>}
+      {g.metin_tr && <div class="kt-kart"><p>{kisa ? bol.gorunen : g.metin_tr}</p></div>}
+      {devamDugmesi}
     </Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
   </>;

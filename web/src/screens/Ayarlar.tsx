@@ -1,6 +1,6 @@
 /**
  * K-14c Ayarlar (hedef 14; kitap yolu açıkken `#/ben/ayarlar`). Üç öbek: Çalışma (günlük hedef, hatırlatma) · Ses ve konuşma (hız,
- * partnerin sesi, bugünkü yapay zekâ payı) · Görünüm ve veri (tema, indirilen dersler, ilerleme yedeği). Ad, hitap, raf, hesap ve öbür
+ * partnerin sesi, bugünkü yapay zekâ payı) · Görünüm ve veri (tema, yönerge dili, indirilen dersler, ilerleme yedeği). Ad, hitap, raf, hesap ve öbür
  * eski ayarlar "Hesap ve diğer ayarlar"da (`#/ben/ayarlar/diger`); eski ayrıntılı seans planı kitap yolunda görünmez (silinmedi).
  * Her seçim hemen kaydedilir ve etkisi aynı anda görünür (tema, Bugün halkası, ses hızı); kayıt sıradadır (art arda iki seçim
  * birbirini silmez).
@@ -17,12 +17,20 @@ import { cihazSesleri, speak } from "../services/speech.ts";
 import { boyutYazi, HEDEF_SECENEK, hedefYaz, kullanilanYer, PARTNER_SES_AD, partnerAtamasi, partnerSesi, partnerSesiYaz, payGorunumu, yedekCumlesi, type PartnerSes } from "../services/ayarlar.ts";
 import { Anahtar, AyarBasligi, AyarGrubu, AyarSatiri, Bolumlu, PayCubugu } from "../ui/kitap/kit/index.ts";
 import "../ui/kitap/kit/kit.css";
+import { YONERGE_AYARLARI, type YonergeAyar } from "../core/yonergeDili.ts";
+import { yonergeAyariYaz } from "../services/yonergeDili.ts";
+import { useYonergeAyari } from "../ui/kitap/AdimYonergesi.tsx";
 
 const HEDEFLER = HEDEF_SECENEK.map((d) => ({ deger: d, ad: String(d) }));
 const HIZLAR = [{ deger: "slow", ad: "Yavaş" }, { deger: "normal", ad: "Normal" }] as const;
 const TEMALAR = [{ deger: "light", ad: "Açık" }, { deger: "dark", ad: "Koyu" }, { deger: "auto", ad: "Otomatik" }] as const;
 const SESLER = (["kadin", "erkek"] as const).map((c) => ({ deger: c, ad: PARTNER_SES_AD[c] }));
 const ORNEK_PARTNER = "Guten Tag! Was darf es sein?";
+const YONERGE_ALT: Record<YonergeAyar, string> = {
+  kademeli: "Kitabın Almanca yönergesi önde; ilk derslerde Türkçesi altında.",
+  turkce: "Yönergeler Türkçe; Almancası başlığa dokununca.",
+  almanca: "Yönergeler hep Almanca; Türkçesi başlığa dokununca."
+};
 
 export function AyarlarEkrani() {
   const { profile, setProfile, api, sonuc } = useApp();
@@ -48,6 +56,8 @@ export function AyarlarEkrani() {
   const [ses, setSes] = useState<PartnerSes>(() => partnerSesi());
   const [sesAcik, setSesAcik] = useState(false);
   const sesSec = (c: PartnerSes) => { haptic("selection"); partnerSesiYaz(c); setSes(c); void speak(ORNEK_PARTNER, "de", "normal", true, partnerAtamasi(cihazSesleri(), c)); };
+
+  const yonerge = useYonergeAyari();
 
   const [pay, setPay] = useState(() => kalanYuzde());
   useEffect(() => payDegisti(() => setPay(kalanYuzde())), []);
@@ -101,6 +111,8 @@ export function AyarlarEkrani() {
       <AyarGrubu baslik="Görünüm ve veri" test="ayar-gorunum">
         <Bolumlu etiket="Tema" secenekler={TEMALAR} secili={profile.ui.theme} genis test="ayar-tema"
           onSec={(t) => void kaydet((p) => { const n = structuredClone(p); n.ui.theme = t; return n; })} />
+        <AyarSatiri ad="Yönerge dili" test="ayar-yonerge" alt={YONERGE_ALT[yonerge]}
+          ust={<Bolumlu etiket="Yönerge dili" secenekler={YONERGE_AYARLARI} secili={yonerge} genis test="ayar-yonerge-sec" onSec={(a) => { haptic("selection"); yonergeAyariYaz(a); }} />} />
         <AyarSatiri ad="İndirilen dersler" deger={yer ?? undefined} href="#/ben/ayarlar/raf" test="ayar-indirilen" />
         <AyarSatiri ad="İlerleme yedeği" test="ayar-yedek"
           alt={yedekHal === "hata" ? "Yedek hazırlanamadı. Yeniden dene." : yc?.metin ?? " "} altTon={yedekHal === "hata" || yc?.eski ? "uyari" : yedekHal === "tamam" ? "iyi" : "soluk"}
