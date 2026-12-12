@@ -83,6 +83,14 @@ describe("yayın damgası (K-69): yalnız GET /surum.txt anahtarsız", () => {
   it("anahtarlı davranış aynı: öteki dosya özel ve kalıcı önbellekle, damga yine önbelleksiz", async () => {
     const r = await rafYanit(adresle("/foto/abc.jpg", { anahtar: ANAHTAR }), env, dosya, async () => {});
     expect(r.status).toBe(200); expect(r.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable"); expect(r.headers.get("X-Raf")).toBe("1");
+    // uygulama damgayı yalnız bu işareti görünce ister (işaretsiz rafta surum.txt isteği 404 olup konsola düşerdi)
+    expect(r.headers.get("X-Raf-Damga")).toBe("1");
+    const k = await rafYanit(adresle("/foto/abc.jpg", { anahtar: ANAHTAR, koken: RAF_KOKENLER[0] }), env, dosya, async () => {});
+    expect(k.headers.get("Access-Control-Expose-Headers")).toBe("X-Raf, X-Raf-Damga");
+    const yok = await rafYanit(adresle("/foto/yok.jpg", { anahtar: ANAHTAR }), env, async () => new Response("x", { status: 404 }), async () => {});
+    expect(yok.status).toBe(404); expect(yok.headers.get("X-Raf")).toBe("1"); expect(yok.headers.get("X-Raf-Damga")).toBe("1");
+    // anahtarsız (yanlış) istekte işaret yok
+    expect((await rafYanit(adresle("/foto/abc.jpg"), env, dosya, async () => {})).headers.get("X-Raf-Damga")).toBeNull();
     const alt = await rafYanit(adresle("/a1/surum.txt", { anahtar: ANAHTAR }), env, damga, async () => {});
     expect(alt.status).toBe(200); expect(alt.headers.get("Cache-Control")).toMatch(/^private/);
     const d = await rafYanit(adresle("/surum.txt", { anahtar: ANAHTAR }), env, damga, async () => {});

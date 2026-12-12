@@ -112,11 +112,22 @@ describe("rafın yayın damgası (K-69)", () => {
     expect(rafDamgaCoz("abc1234 2026-12-12T16:40:05Z\n")).toBe("abc1234 · 12.12 16:40 UTC");
     for (const x of ["", "abc1234", "zzz1234 2026-12-12T16:40Z", "abc1234 2026-12-12 16:40", "<html>", null, 5]) expect(rafDamgaCoz(x)).toBeNull();
   });
-  it("raf yoksa istek gitmez ve satır çıkmaz; bağlıysa okunur, saklanır; ağ yoksa son bilinen; bozuk cevapta da son bilinen", async () => {
+  it("raf yoksa istek gitmez ve satır çıkmaz; korumanın işareti yoksa istek gitmez; işaretle okunur, saklanır; ağ yoksa son bilinen; bozuk cevapta da son bilinen", async () => {
     let cevap: () => Promise<Response> = async () => new Response("def5678 2026-12-12T17:05:00Z", { status: 200 });
-    const f = vi.fn(async () => cevap()); vi.stubGlobal("fetch", f);
+    const f = vi.fn(async (_u: unknown) => cevap()); vi.stubGlobal("fetch", f);
     expect(await rafDamgaOku()).toBeNull(); expect(f).not.toHaveBeenCalled();
     await rafYaz({ adres: "https://raf.example", anahtar: ANAHTAR });
+    // eski koruma ya da sahte raf: işaret yok → damga istenmez (rafta dosya yoksa 404 konsola düşerdi)
+    cevap = async () => new Response("ok", { status: 200, headers: { "X-Raf": "1" } });
+    expect(await rafSina()).toBe("bagli");
+    expect(await rafDamgaOku()).toBeNull();
+    expect(f.mock.calls.map((c) => String(c[0])).filter((u) => u.endsWith(RAF_DAMGA))).toEqual([]);
+    // yeni koruma: doğrulanmış cevap işaretli → damga istenir; işaret kalıcı (yeniden açılışta da bilinir)
+    cevap = async () => new Response("ok", { status: 200, headers: { "X-Raf": "1", "X-Raf-Damga": "1" } });
+    expect(await rafSina()).toBe("bagli");
+    await vi.waitFor(async () => expect(await getMeta("raf:damga-var")).toBe(true));
+    cevap = async () => new Response("def5678 2026-12-12T17:05:00Z", { status: 200 });
+    f.mockClear();
     expect(await rafDamgaOku()).toBe("def5678 · 12.12 17:05 UTC");
     expect(String((f.mock.calls[0] as unknown[])[0])).toBe(`https://raf.example/${RAF_DAMGA}`);
     expect(await getMeta(RAF_DAMGA_META)).toBe("def5678 · 12.12 17:05 UTC");
@@ -128,6 +139,7 @@ describe("rafın yayın damgası (K-69)", () => {
     // raf silinince (ya da değişince) eski rafın damgası kalmaz
     await rafYaz(null);
     expect(await rafDamgaSon()).toBeNull(); expect(await rafDamgaOku()).toBeNull();
+    expect(await getMeta("raf:damga-var")).toBeUndefined();
   });
   it("yedek dosyası ve hata kaydı damgayı taşır (adres ve anahtar değil)", async () => {
     await rafYaz({ adres: "https://raf.example", anahtar: ANAHTAR });
