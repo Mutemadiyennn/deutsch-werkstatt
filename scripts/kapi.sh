@@ -30,9 +30,15 @@
 #     --sinif  süzgeci elle zorlar (yalnız daha GENİŞ sınıf seçilebilir: docs < icerik < kod)
 #     --cihaz  cihaz listesini daraltır; üç cihazın biri eksikse özet "KISMİ" der ve "bitti" sayılmaz
 #     --duman-yok  duman turunu atlar (yalnız elle; tam koşu bütün adımları koşar)
+#     --dilim i/N  (K-45a; N 2–6) yalnız i. dilim: WebKit adımları `kapi_adimlar.py --dilim` ile N dilime paylaştırılır (süre tablosuna
+#              göre dengeli, belirleyici). Ucuz adımlar (tip, birim, içerik, raf, anahtar, derleme + paket raporu, Worker, kapı sınamaları)
+#              yalnız 1. dilimde; öteki dilimler npm ci + e2e derlemesi. Duman turu yok (her adım bir kez; paralelde düşen adım tek başına
+#              bir kez yeniden). Özet başında "DİLİM i/N", koşulan ve toplam adım, birleşik ağacın kimliği ve paylaştırma imzası (beş
+#              dilim aynı paylaştırmayı kullandı mı). Dar cihaz listesi KISMİ / 3 vermez. Docs ve içerik sınıfında bütün iş 1. dilimdedir.
 #   Ortam: KAPI_PARALEL (aynı anda cihaz, 1–3) · KAPI_SERIT (cihaz başına şerit, 1–3) · KAPI_SURELER (şerit bölmede süre tablosu:
 #     önceki ozet.json; yoksa scripts/kapi_sureler.tsv) · KAPI_GECMIS (sallantı geçmişi dosyası) · KAPI_BIRIM_TEK (birim dosyasını
-#     tek başına koşan komut; varsayılan "npx vitest run")
+#     tek başına koşan komut; varsayılan "npx vitest run") · KAPI_E2E_DERLEME (dilimli koşuda 1. dilim dışındaki e2e derleme komutu;
+#     yalnız sınamalar için, varsayılan ci-v2.yml derleme adımının e2e kısmı)
 # Çıktı: <out>/ozet.md (PR'a / [KAPI] yorumuna yapıştırılacak kısa tablo), <out>/ozet.json, <out>/gunluk/NN-*.log
 # Çıkış kodu: 0 = hepsi geçti · 1 = en az bir adım düştü (duman dahil) · 3 = düşen yok ama ENGEL/KISMİ var · 2 = kullanım hatası
 #
@@ -97,11 +103,11 @@ PY
 fi
 trap 'rm -rf "$KAPI_KOPYA"' EXIT
 
-TABAN="origin/main"; REF=""; SINIF_ZORLA=""; OUT=""; CIHAZLAR=(); DUMAN=1
+TABAN="origin/main"; REF=""; SINIF_ZORLA=""; OUT=""; CIHAZLAR=(); DUMAN=1; DILIM=""; DILIM_I=0; DILIM_N=0
 deger() { [ -n "${2:-}" ] && [ "${2#--}" = "$2" ] || { echo "$1 bir değer ister" >&2; exit 2; }; }
 while [ $# -gt 0 ]; do
   case "$1" in
-    --ref|--taban|--sinif|--cihaz|--out) deger "$1" "${2:-}";;
+    --ref|--taban|--sinif|--cihaz|--out|--dilim) deger "$1" "${2:-}";;
   esac
   case "$1" in
     --ref) REF="$2"; shift 2;;
@@ -110,10 +116,18 @@ while [ $# -gt 0 ]; do
     --cihaz) CIHAZLAR+=("$2"); shift 2;;
     --out) OUT="$2"; shift 2;;
     --duman-yok) DUMAN=0; shift;;
+    --dilim) DILIM="$2"; shift 2;;
     -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$KAPI_KOPYA/kapi.sh"; exit 0;;
     *) echo "bilinmeyen seçenek: $1" >&2; exit 2;;
   esac
 done
+
+if [ -n "$DILIM" ]; then
+  if [[ "$DILIM" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] && [ "${BASH_REMATCH[2]}" -ge 2 ] && [ "${BASH_REMATCH[2]}" -le 6 ] \
+     && [ "${BASH_REMATCH[1]}" -le "${BASH_REMATCH[2]}" ]; then
+    DILIM_I=${BASH_REMATCH[1]}; DILIM_N=${BASH_REMATCH[2]}; DUMAN=0
+  else echo "--dilim <i>/<N> ister: N 2–6, 1 ≤ i ≤ N (verilen: $DILIM)" >&2; exit 2; fi
+fi
 
 KOK=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "git deposu içinde çalıştırın" >&2; exit 2; }
 BETIK_DIZIN=$(cd "$(dirname "$0")" && pwd)
@@ -148,6 +162,16 @@ mapfile -t SIRA_DISI < <(grep '^UYARI: ' "$OUT/gunluk/adimlar.err" | sed 's/^UYA
 N_CHECK=$(awk -F'\t' '$1=="check"' "$ADIMLAR" | wc -l); N_WEBKIT=$(awk -F'\t' '$1=="webkit"' "$ADIMLAR" | wc -l)
 mapfile -t TUM_CIHAZLAR < <(awk -F'\t' '$1=="cihaz"{print $2}' "$ADIMLAR")
 [ -z "$ADIM_HATA" ] && { [ "$N_CHECK" -eq 0 ] || [ "$N_WEBKIT" -eq 0 ] || [ ${#TUM_CIHAZLAR[@]} -eq 0 ]; } && ADIM_HATA="adım listesi boş (check $N_CHECK, webkit $N_WEBKIT, cihaz ${#TUM_CIHAZLAR[@]})"
+# K-45a: dilimli koşuda liste bu dilimin adımlarıdır (check satırları yalnız 1. dilimde); tam liste toplam sayı için kalır
+TOPLAM_ADIM=$((N_CHECK + N_WEBKIT)); DILIM_YUK=""
+if [ "$DILIM_N" -gt 0 ] && [ -z "$ADIM_HATA" ]; then
+  if python3 "$BETIK_DIZIN/kapi_adimlar.py" "$AGAC/.github/workflows/ci-v2.yml" --dilim "$DILIM_I/$DILIM_N" >"$OUT/gunluk/dilim.tsv" 2>"$OUT/gunluk/dilim.err"; then
+    cp "$ADIMLAR" "$OUT/gunluk/adimlar-tam.tsv"; cp "$OUT/gunluk/dilim.tsv" "$ADIMLAR"
+    DILIM_YUK=$(grep -m1 '^dilim yükü' "$OUT/gunluk/dilim.err" | sed 's/^dilim yükü/yük/')
+    N_CHECK=$(awk -F'\t' '$1=="check"' "$ADIMLAR" | wc -l); N_WEBKIT=$(awk -F'\t' '$1=="webkit"' "$ADIMLAR" | wc -l)
+    [ "$N_WEBKIT" -eq 0 ] && ADIM_HATA="dilim $DILIM_I/$DILIM_N boş (webkit 0)"
+  else ADIM_HATA="kapi_adimlar.py --dilim: $(tail -n 1 "$OUT/gunluk/dilim.err")"; fi
+fi
 if [ ${#CIHAZLAR[@]} -eq 0 ]; then CIHAZLAR=("${TUM_CIHAZLAR[@]}")
 else
   mapfile -t CIHAZLAR < <(printf '%s\n' "${CIHAZLAR[@]}" | awk '!g[$0]++')
@@ -171,6 +195,8 @@ if [ -n "$SINIF_ZORLA" ]; then
   SINIF="$SINIF_ZORLA"
 fi
 [ "$SINIF" = icerik ] && CIHAZLAR=("iPhone 15")
+# K-45a: docs ve içerik sınıfında koşu kısa; bütün işi 1. dilim yapar, öteki dilimler boş geçer
+BOS_DILIM=0; [ "$DILIM_I" -gt 1 ] && [ "$SINIF" != kod ] && BOS_DILIM=1
 
 # ---- adım koşucusu ----
 N=0; DUSEN=0; ENGEL=0; SALLANTI=(); DUZEN=""; UYARI=(); KOK_NEDEN=(); DUMAN_KIRMIZI=0; DUMAN_OZET=""; SERIT_OZET=""
@@ -235,11 +261,13 @@ PY
 }
 
 # ---- koşu ----
-kos "npm ci" "npm ci --no-audit --no-fund"
+[ "$BOS_DILIM" = 1 ] || kos "npm ci" "npm ci --no-audit --no-fund"
 [ "$SON_SONUC" = "DÜŞTÜ" ] && UCUZ_KIRMIZI="npm ci" || UCUZ_KIRMIZI=""
 if [ -n "$ADIM_HATA" ]; then N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("ci-v2.yml adımları okunamadı|0|DÜŞTÜ|${ADIM_HATA//|/\/}"); printf '▶ ci-v2.yml adımları\n  DÜŞTÜ: %s\n' "$ADIM_HATA"; UCUZ_KIRMIZI="ci-v2.yml adımları"; fi
 
-if [ "$SINIF" = docs ]; then
+if [ "$BOS_DILIM" = 1 ]; then
+  atla "Dilim $DILIM_I/$DILIM_N" "süzgeç: $SINIF; dilimli koşu yalnız kod sınıfında bölünür, bu sınıfın bütün adımları 1. dilimde"
+elif [ "$SINIF" = docs ]; then
   kos "Tip denetimi" "npm run typecheck"
   kos "İçerik kapısı (0 hata)" "npm run content:validate"
   atla "Birim, derleme, WebKit" "yol süzgeci: yalnız docs"
@@ -255,6 +283,14 @@ elif [ "$SINIF" = icerik ]; then
   else N=$((N+1)); DUSEN=$((DUSEN+1)); SATIRLAR+=("Hafta kapısı|0|DÜŞTÜ|ci-v2.yml'de 'Hafta kapısı' adımı yok"); fi
   kos "İçerik testleri" "npx vitest run content/"
   kos "e2e derlemesi" "DW_E2E_FIXTURES=1 npm run content:build && (cd web && npx vite build --mode e2e --outDir dist-e2e)"
+elif [ "$DILIM_I" -gt 1 ]; then
+  # K-45a md. 2: 1. dilim dışında ucuz adım yok; yalnız uçtan uca için gereken e2e derlemesi (ci-v2.yml'deki derleme adımının e2e kısmı,
+  # aynı sırayla: fikstürlü içerik → dist-e2e, gerçek tespit havuzu → dist-e2e-gercek). Düşerse cihaz adımları başlamaz.
+  if [ -n "$UCUZ_KIRMIZI" ]; then atla "e2e derlemesi" "kurulum kırmızı ($UCUZ_KIRMIZI): koşu durdu"
+  else
+    kos "e2e derlemesi (dilim $DILIM_I/$DILIM_N)" "${KAPI_E2E_DERLEME:-DW_E2E_FIXTURES=1 npm run content:build && (cd web && npx vite build --mode e2e --outDir dist-e2e) && DW_E2E_FIXTURES=1 DW_E2E_TESPIT=gercek npm run content:build && (cd web && npx vite build --mode e2e --outDir dist-e2e-gercek)}"
+    [ "$SON_SONUC" = "DÜŞTÜ" ] && UCUZ_KIRMIZI="e2e derlemesi"
+  fi
 else
   # K-21 md. 2: ucuz adım önce, kırmızıda dur (kalan ucuz adımlar ve bütün cihaz adımları atlanır)
   k=0
@@ -355,7 +391,7 @@ satir_ekle() {
 
 if [ "$SINIF" = kod ] && [ -n "$UCUZ_KIRMIZI" ]; then
   atla "WebKit uçtan uca" "ucuz adım kırmızı ($UCUZ_KIRMIZI): cihaz adımları başlamadı"
-elif [ "$SINIF" != docs ]; then
+elif [ "$SINIF" != docs ] && [ "$BOS_DILIM" = 0 ]; then
   if ! webkit_hazir; then
     printf '▶ WebKit kurulu değil; tek kurulum denemesi\n'
     timeout 600 python3 -m playwright install webkit >"$OUT/gunluk/webkit-kurulum.log" 2>&1 || true
@@ -366,7 +402,7 @@ elif [ "$SINIF" != docs ]; then
     kos "Duman: çekirdek akış" "cd tests/e2e && python3 v2_core.py" "iPhone 15"
   else
     # yerleşim bekçisi (PM-079 md. 4): ci-v2.yml'e henüz girmediyse her cihazda ayrıca koşar
-    if [ -f tests/e2e/yerlesim_bekcisi.py ] && ! grep -q yerlesim_bekcisi .github/workflows/ci-v2.yml; then
+    if [ -f tests/e2e/yerlesim_bekcisi.py ] && ! grep -q yerlesim_bekcisi .github/workflows/ci-v2.yml && [ "$DILIM_I" -le 1 ]; then
       printf 'webkit\t%s\t%s\n' "Yerleşim bekçisi (PM-079 md. 4)" "$(printf %s 'cd tests/e2e && python yerlesim_bekcisi.py --out /tmp/shots/yerlesim.json' | base64 -w0)" >> "$ADIMLAR"
       N_WEBKIT=$((N_WEBKIT+1))
     fi
@@ -463,19 +499,28 @@ fi
 # ---- özet ----
 SURE=$(( $(date -u +%s) - BASLA ))
 EKSIK=""
-if [ "$SINIF" = kod ] && [ "$(printf '%s\n' "${CIHAZLAR[@]}" | sort)" != "$(printf '%s\n' "${TUM_CIHAZLAR[@]}" | sort -u)" ]; then EKSIK="KISMİ (cihaz listesi matristen dar)"; fi
+if [ "$SINIF" = kod ] && [ "$DILIM_N" = 0 ] && [ "$(printf '%s\n' "${CIHAZLAR[@]}" | sort)" != "$(printf '%s\n' "${TUM_CIHAZLAR[@]}" | sort -u)" ]; then EKSIK="KISMİ (cihaz listesi matristen dar)"; fi
 if [ "$DUMAN_KIRMIZI" = 1 ]; then SONUC="KIRMIZI (duman): $DUSEN adım"; KOD=1
 elif [ $DUSEN -gt 0 ]; then SONUC="DÜŞTÜ ($DUSEN adım)"; KOD=1
 elif [ $ENGEL -gt 0 ]; then SONUC="ENGEL${EKSIK:+ / $EKSIK}"; KOD=3
 elif [ -n "$EKSIK" ]; then SONUC="$EKSIK"; KOD=3
 else SONUC="GEÇTİ"; KOD=0; fi
+DILIM_SATIR=""; AGAC_ID=""
+if [ "$DILIM_N" -gt 0 ]; then
+  SONUC="$SONUC · DİLİM $DILIM_I/$DILIM_N"
+  AGAC_ID=$(git rev-parse 'HEAD^{tree}' 2>/dev/null)
+  KOSULAN=$([ "$BOS_DILIM" = 1 ] && echo 0 || echo $((N_CHECK + N_WEBKIT)))
+  DILIM_SATIR="**DİLİM $DILIM_I/$DILIM_N** · koşulan adım $KOSULAN / toplam $TOPLAM_ADIM (cihaz başına; ucuz adımlar 1. dilimde) · birleşik ağaç \`${AGAC_ID:0:12}\`${DILIM_YUK:+ · $DILIM_YUK}"
+fi
 SURUM="node $(node -v 2>/dev/null | tr -d v) · python $(python3 -c 'import platform;print(platform.python_version())') · playwright $(python3 -c 'import importlib.metadata as m;print(m.version("playwright"))' 2>/dev/null || echo yok)"
 {
+  [ -n "$DILIM_SATIR" ] && { echo "$DILIM_SATIR"; echo; }
   echo "**Kapı (\`scripts/kapi.sh\`)** · commit \`${SHA:0:12}\` · taban \`$TABAN\` · süzgeç: **$SINIF** · cihaz: $([ "$SINIF" = docs ] && echo "—" || echo "${CIHAZLAR[*]}") · süre $((SURE/60)) dk $((SURE%60)) sn · sonuç: **$SONUC**"
   echo
   echo "<sub>$YER · WebKit ${DUZEN:-—} · $SURUM · CI'dan fark: Actions PR'da birleştirme commit'ini, kapı baş commit'i sınar</sub>"
   [ -n "$DUMAN_OZET" ] && { echo; echo "**Duman:** $DUMAN_OZET"; }
-  [ "$DUMAN" = 0 ] && [ "$SINIF" = kod ] && { echo; echo "**Duman:** atlandı (--duman-yok, elle)"; }
+  [ "$DUMAN" = 0 ] && [ "$SINIF" = kod ] && [ "$DILIM_N" = 0 ] && { echo; echo "**Duman:** atlandı (--duman-yok, elle)"; }
+  [ "$DILIM_N" -gt 0 ] && [ "$SINIF" = kod ] && { echo; echo "**Duman:** dilimli koşuda yok (her adım bir kez; paralelde düşen adım tek başına bir kez yeniden)"; }
   [ -n "$SERIT_OZET" ] && { echo; echo "**Şerit:** $SERIT_OZET"; }
   [ ${#UYARI[@]} -gt 0 ] && { echo; printf -- '- %s\n' "${UYARI[@]}"; }
   [ ${#SALLANTI[@]} -gt 0 ] && { echo; echo "**Paralelde sallantılı** (tek başına geçti): $(IFS=,; echo "${SALLANTI[*]}" | sed "s/,/, /g")"; }
@@ -490,15 +535,21 @@ SURUM="node $(node -v 2>/dev/null | tr -d v) · python $(python3 -c 'import plat
     echo "| $i | $a | ${d} sn | $r | ${n} |"
   done
 } > "$OUT/ozet.md"
-python3 - "$OUT/ozet.json" "$SHA" "$TABAN" "$SINIF" "$SURE" "$SONUC" "${SATIRLAR[@]}" <<'PY'
-import json, sys
+DILIM_JSON=""; [ "$DILIM_N" -gt 0 ] && DILIM_JSON="$DILIM_I/$DILIM_N|$KOSULAN|$TOPLAM_ADIM|$AGAC_ID|$DILIM_YUK"
+DILIM_JSON="$DILIM_JSON" python3 - "$OUT/ozet.json" "$SHA" "$TABAN" "$SINIF" "$SURE" "$SONUC" "${SATIRLAR[@]}" <<'PY'
+import json, os, sys
 yol, sha, taban, sinif, sure, sonuc, *satir = sys.argv[1:]
 adimlar = []
 for s in satir:
     a, d, r, n = (s.split("|", 3) + ["", "", "", ""])[:4]
     adimlar.append({"adim": a, "sure_sn": int(d or 0), "sonuc": r, "not": n})
-json.dump({"commit": sha, "taban": taban, "sinif": sinif, "sure_sn": int(sure), "sonuc": sonuc, "adimlar": adimlar},
-          open(yol, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+belge = {}
+if os.environ.get("DILIM_JSON"):  # K-45a: dilimli koşuda bu dört alan başta
+    dilim, kosulan, toplam, agac, yuk = (os.environ["DILIM_JSON"].split("|", 4) + [""] * 5)[:5]
+    imza = yuk.rsplit("paylaştırma imzası ", 1)[-1].strip() if "paylaştırma imzası" in yuk else ""
+    belge = {"dilim": dilim, "kosulan_adim": int(kosulan), "toplam_adim": int(toplam), "agac": agac, "paylastirma_imzasi": imza}
+belge.update({"commit": sha, "taban": taban, "sinif": sinif, "sure_sn": int(sure), "sonuc": sonuc, "adimlar": adimlar})
+json.dump(belge, open(yol, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 PY
 echo
 cat "$OUT/ozet.md"

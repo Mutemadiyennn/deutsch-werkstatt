@@ -4,6 +4,8 @@ K-12 md. 3–6 uçtan uca (sahte raf, sahte ünite; açık depoda kitap içeriğ
   - ünite ekranı: kapak üstte (ekranın en az dörtte biri), Almanca başlık altında; biten günde puan; 45 dk'yı aşan günde "uzun gün"
   - Bugün: hafta şeridi (bugün çalışıldıysa dolu), "yolda dinle" (biten gün yoksa yok; ses açılmazsa ileti, çark yok)
   - Ben: bayrak açıkken üstte kitap yolu (ünite, gün, yüzde)
+  - K-6c4: Bugün kartı (hedef 7) kapaklı; yer ve dakika satırı, Almanca ad kapağın altında, en çok üç içerik çipi; 375×667'de
+    ana düğme kaydırmadan sekme çubuğunun üstünde
   - hareketi azalt: halka geçişi yok
   - rastgele dokunma: Yol, ünite ekranı, Bugün ve Ben'de `--sure` saniye (varsayılan 300) dokunma; konsol hatası ve sayfa hatası 0
   python3 tests/e2e/v2_kitap_k12_yol.py [--sure 300] [--browser webkit]
@@ -118,6 +120,21 @@ def main():
         pg.click("[data-test=yolda-dinle-dugme]")
         pg.wait_for_function("() => /açılamadı/.test(document.querySelector('[data-test=yolda-dinle]').innerText)", timeout=20000)
         check(True, "Bugün: yolda dinle, ses açılmayınca ileti (çark ya da sessiz bekleme yok)")
+        # K-6c4 md. 2 (hedef 7): kapak üstte, altında yer ve dakika, Almanca ad, derste ne olduğunu söyleyen en çok üç çip
+        pg.wait_for_selector("[data-test=bugun-kapak][data-dolu='1']", timeout=15000)
+        kb = pg.evaluate("""() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); const k = r('[data-test=bugun-kapak]'), b = r('[data-test=bugun-baslik]');
+          return { kapak: k.height, kapakAlt: k.bottom, baslik: b.top, yer: document.querySelector('[data-test=bugun-yer]')?.innerText || '', dk: document.querySelector('[data-test=bugun-dk]')?.innerText || '' }; }""")
+        check(kb["kapak"] >= 90 and kb["baslik"] >= kb["kapakAlt"] and bool(re.fullmatch(r"A1 · Ders 1 · \d+\. gün", kb["yer"])) and bool(re.fullmatch(r"\d+ dk", kb["dk"])),
+              f"Bugün kartı: kapak üstte ({kb['kapak']:.0f} px), Almanca ad altında, yer ve dakika ({kb['yer']!r}, {kb['dk']!r})")
+        cip = pg.eval_on_selector_all("[data-test=bugun-dersi] [data-test=ders-cip]", "l => l.map((e) => [e.dataset.tur, e.innerText.trim()])")
+        SIRA = ["oyun", "dinleme", "konusma", "yazma", "okuma", "alistirma"]
+        check(1 <= len(cip) <= 3 and all(t for _, t in cip) and [SIRA.index(x) for x, _ in cip] == sorted(SIRA.index(x) for x, _ in cip) and len({x for x, _ in cip}) == len(cip),
+              f"Bugün kartı: en çok üç içerik çipi, tür başına bir, sırayla ({cip})")
+        # 375×667: ana düğme kaydırmasız, sekme çubuğunun üstünde
+        pg.set_viewport_size({"width": 375, "height": 667}); pg.reload(); pg.wait_for_selector("[data-test=bugun-surdur]", timeout=20000); pg.wait_for_selector("[data-test=isinma-duragi], [data-test=bugun-cipler]", timeout=8000)
+        d = pg.evaluate("() => { const b = document.querySelector('[data-test=bugun-surdur]').getBoundingClientRect(); const t = document.querySelector('.tabbar')?.getBoundingClientRect(); return [b.bottom, t ? t.top : innerHeight, scrollY]; }")
+        check(d[2] == 0 and d[0] <= d[1], f"375×667: Bugün kartının ana düğmesi kaydırmasız görünüyor (alt {d[0]:.0f} ≤ sekme çubuğu {d[1]:.0f})")
+        pg.set_viewport_size({"width": 430, "height": 932})
         # Ben: kitap yolu üstte
         pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben-kitap]", timeout=20000)
         t = pg.inner_text("[data-test=ben-kitap]")

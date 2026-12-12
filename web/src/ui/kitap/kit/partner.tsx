@@ -7,7 +7,9 @@ import type { ComponentChildren } from "preact";
 import { Simge } from "../../tasarim/simge.tsx";
 import { MekanCizimi, MEKANLAR } from "../../tasarim/sahne.tsx";
 import { AlmancaMetin } from "./AlmancaMetin.tsx";
-import { Yuz, Konfeti, dalga } from "./sahne.tsx";
+import { Yuz, Konfeti, dalga, Mikrofon, type MikHal } from "./sahne.tsx";
+import { CANLI_KART_SINIRI, type CanliRolKarti } from "@dw/shared";
+import type { CanliHataTur, CanliKip } from "../../../services/canliSes.ts";
 import { PayHalka } from "./PayHalka.tsx";
 import "./kit.css";
 
@@ -78,13 +80,15 @@ export function enIyiCumle(ogrenci: readonly string[], kalipSayisi: readonly num
 }
 
 /* ---------- Sahne bandı (hedef: ekranın en az dörtte biri; yüz, ad, yer, tur, pay) ---------- */
-export function PartnerSahnesi({ kim, ad, mekan, tur, pay, konusuyor = false }: {
+export function PartnerSahnesi({ kim, ad, mekan, tur, pay, konusuyor = false, durum }: {
   kim: string; ad: string; mekan?: string; /** öğrencinin şimdiye kadarki söz sayısı (ekranda "Tur n+1") */ tur: number; pay?: number | null; konusuyor?: boolean;
+  /** K-25b: kipin durum yazısı (sol üst; ekranda tek yer) */ durum?: ComponentChildren;
 }) {
   const yer = mekan && mekan in MEKANLAR ? MEKANLAR[mekan as keyof typeof MEKANLAR] : undefined;
   return (
     <figure class="kit kit-partner-sahne" data-test="partner-sahne" data-mekan={mekan ?? ""} data-kim={kim}>
       <MekanCizimi mekan={mekan} sinif="kit-partner-cizim" />
+      {durum}
       <div class="kit-partner-ust">
         <span class="kit-partner-tur" data-test="partner-tur">Tur {tur + 1}</span>
         {pay !== null && pay !== undefined && <PayHalka yuzde={pay} />}
@@ -173,5 +177,79 @@ export function PartnerBekleme({ hal, onBekle, onTekrar, onYapayZekasiz }: { hal
       <button type="button" class="kit kit-ikincil kucuk" data-test="partner-tekrar" onClick={onTekrar}><Simge ad="yenile" boy={16} /><span>Tekrar dene</span></button>
       <button type="button" class="kit kit-ikincil kucuk" data-test="partner-yzsiz" onClick={onYapayZekasiz}><span>Yapay zekâsız devam</span></button>
     </div>
+  </div>;
+}
+
+/* ---------- K-25b: partner ekranında canlı konuşma (isler YZ §3–5) ---------- */
+/** Ekranın kipi; düşüş zinciri canlı → yazılı → hazır (YZ §5). Geçiş konuşmayı sıfırlamaz: balonlar kalır. */
+export type PartnerKip = "canli" | "yazili" | "hazir";
+type CanliSatir = { r: "partner" | "learner"; de: string };
+
+/** Canlı sesin gelen yazısını balona çevirir. `yeni`: o konuşanın yeni turu (balon eklenir); değilse o konuşanın son balonu
+ *  güncellenir (yazı parça parça büyür). O konuşanın hiç balonu yoksa eklenir. Boş yazı bir şey değiştirmez. */
+export function canliYaz<T extends CanliSatir>(gecmis: readonly T[], r: T["r"], metin: string, yeni: boolean): T[] {
+  const de = metin.replace(/\s+/gu, " ").trim();
+  if (!de) return gecmis as T[];
+  const son = gecmis.map((x) => x.r).lastIndexOf(r);
+  if (yeni || son < 0) return [...gecmis, { r, de } as T];
+  if (gecmis[son]!.de === de) return gecmis as T[];
+  const g = gecmis.slice(); g[son] = { ...g[son]!, de }; return g;
+}
+
+/** Canlı konuşma bitti ya da düştü: süre dolunca (ya da öğrenci bitirince) rapor; her hata yazılı partnere düşer (hata penceresi yok) */
+export function canliSonrasi(hata: CanliHataTur | null): "rapor" | "yazili" { return hata === null ? "rapor" : "yazili"; }
+/** Yazılı partnerin sonucu hazır konuşmaya düşürür mü (pay doldu: "hazir"); başka sonuçta kip yazılı kalır */
+export function haziraDuser<T extends { durum: string }>(y: T): y is Extract<T, { durum: "hazir" }> { return y.durum === "hazir"; }
+
+/** Rol kartı (en çok 1.500 karakter; öğrencinin adı gitmez, D-061). Yönergeyi sunucu kurar. */
+export function canliKart(g: { durum_tr: string; rol_partner_tr: string; rol_ogrenci_tr: string; hedef_kalip_de: readonly string[]; acilis_de: string }, kim: string, hitap?: "Herr" | "Frau"): CanliRolKarti {
+  const kes = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
+  const kart: CanliRolKarti = {
+    durum_tr: kes(g.durum_tr, 500), rol_de: kes(g.rol_partner_tr, 400), ogrenci_rol_tr: kes(g.rol_ogrenci_tr, 200), duzey: "A2",
+    hedef_kaliplar: g.hedef_kalip_de.slice(0, 6).map((k) => kes(k, 120)), acilis_de: kes(g.acilis_de, 200), kim: kim.slice(0, 40),
+    ...(hitap ? { hitap_de: hitap } : {})
+  };
+  // sınır aşılırsa önce durum, sonra rol kısalır
+  for (const [alan, alt] of [["durum_tr", 120], ["rol_de", 120]] as const) {
+    const fazla = JSON.stringify(kart).length - CANLI_KART_SINIRI;
+    if (fazla > 0) kart[alan] = kes(kart[alan], Math.max(alt, kart[alan].length - fazla - 2));
+  }
+  return kart;
+}
+
+const YAZILI_NEDEN: Record<CanliHataTur, string> = {
+  izin_yok: "Mikrofon izni yok; yazılı partnerle sürüyoruz.",
+  baglanti_yok: "Canlı ses açılamadı; yazılı partnerle sürüyoruz.",
+  sunucu: "Canlı ses açılamadı; yazılı partnerle sürüyoruz.",
+  ilk_ses_gelmedi: "Canlı ses gecikti; yazılı partnerle sürüyoruz.",
+  pay_doldu: "Bugünkü canlı konuşma payın doldu; yazılı partnerle sürüyoruz.",
+  kesildi: "Bağlantı koptu; yazılı partnerle sürüyoruz."
+};
+/** Ekrandaki tek durum yazısı (sahne bandının sol üstünde). Kip hiç canlı olmadıysa yazı yok (bugünkü ekran). */
+export function partnerKipYazisi(kip: PartnerKip, canli: CanliKip | null, neden: CanliHataTur | null): string | null {
+  // canlıda yalnız kip: anlık hâli (bağlanıyor, dinliyor, konuşuyor) mikrofonun altındaki yazı söyler; aynı şey iki yerde yazılmaz
+  if (kip === "canli") return canli === "bitti" ? null : "Canlı ses";
+  if (kip === "yazili") return neden ? YAZILI_NEDEN[neden] : null;
+  return null; // hazır konuşmanın notu ekranda zaten var (`HazirNot`)
+}
+
+export function PartnerKipYazisi({ kip, canli, neden }: { kip: PartnerKip; canli: CanliKip | null; neden: CanliHataTur | null }) {
+  const yazi = partnerKipYazisi(kip, canli, neden);
+  if (!yazi) return null;
+  return <p class={`kit-partner-kip ${kip}`} data-test="partner-kip" data-kip={kip} data-canli={canli ?? ""} data-neden={neden ?? ""} role="status" aria-live="polite">
+    {kip === "canli" && <i class="kit-partner-kip-nokta" aria-hidden="true" />}<span>{yazi}</span></p>;
+}
+
+/** Bas-konuş mikrofonu (kitin 108 px halkası): basılı tut → dinler, bırak → karşıdaki yanıtlar. Klavyede boşluk ya da Enter. */
+export function CanliMikrofon({ kip, ad, onBas, onBirak }: { kip: CanliKip; ad: string; onBas: () => void; onBirak: () => void }) {
+  const hal: MikHal = kip === "dinliyor" ? "dinliyor" : kip === "baglaniyor" || kip === "yeniden_baglaniyor" ? "isliyor" : "hazir";
+  const yazi = kip === "dinliyor" ? "Dinliyorum; bitince bırak" : kip === "karsi_konusuyor" ? `${ad} konuşuyor`
+    : hal === "isliyor" ? "Bağlanıyor…" : "Basılı tut ve konuş";
+  return <div class="kit kit-tani kit-partner-canli-mik" data-test="canli-mik" data-durum={kip} style={{ touchAction: "none", userSelect: "none", WebkitUserSelect: "none" }}
+    onPointerDown={(e) => { e.preventDefault(); onBas(); }} onPointerUp={onBirak} onPointerCancel={onBirak} onPointerLeave={onBirak}
+    onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); onBas(); } }}
+    onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") onBirak(); }}
+    onContextMenu={(e) => e.preventDefault()}>
+    <Mikrofon hal={hal} onBas={() => undefined} yazi={yazi} />
   </div>;
 }
