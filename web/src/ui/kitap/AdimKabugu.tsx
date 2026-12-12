@@ -256,10 +256,11 @@ export function MedyaCubugu({ medya, src, tts, onBitti, kahraman = false }: { me
  * Ölçü kancaları korunur: `geri-bildirim`, `puan-ucus`, `ustuste`, `cumle-dinle`, `not`, `neden`, `neden-metin`, `neden-cevrimdisi`, `devam`.
  */
 export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
-  h.dogru === true && h.duzeltildi ? { tur: "dogru", baslik: "İkinci denemede tamamladın." }
+  h.tahmin ? { tur: "bilgi", baslik: "Tahminini yaptın." }
+    : h.dogru === true && h.duzeltildi ? { tur: "dogru", baslik: "İkinci denemede tamamladın." }
     : h.dogru === true ? { tur: "dogru", baslik: "Tam isabet!" }
     : h.dogru === false ? { tur: "yanlis", baslik: "Bu sefer olmadı." }
-    : { tur: "bilgi", baslik: h.oran === undefined ? "Şimdi örneğe bak." : "Şimdi denetleyemedim." };
+    : { tur: "bilgi", baslik: h.oran !== undefined ? "Şimdi denetleyemedim." : h.dogrusu ? "Şimdi örneğe bak." : "Söyledin, sıradaki!" };
 
 /** K-6b "Bir tane daha" düğmesinin hâli: hazır (görünür) · bekliyor · bitti ("Bugünlük bu kadar"; düğme yok) */
 export type BirDahaHal = "hazir" | "bekliyor" | "bitti";

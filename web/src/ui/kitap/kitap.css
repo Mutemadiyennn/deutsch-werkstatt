@@ -118,6 +118,12 @@ textarea.kt-girdi.cok { min-height: 132px; }
 /* eşleştirme: kitap sırası çip olarak; o anki Almanca kelime büyük */
 .kt-esle-simdiki { align-items: center; }
 .kt-esle-liste { display: flex; flex-wrap: wrap; gap: 6px; }
+/* K-74 md. 6: uzun metinli taraf tam genişlik liste (kartların altına girmez); kısa taraf kart öbeği, çizgiyle ayrı ve yapışkan değil
+   (yapışkan öbek uzun listede son satırı örtüyordu) */
+.kt-esle-liste.uzun { flex-direction: column; flex-wrap: nowrap; }
+.kt-esle-liste.uzun > .kt-cift { width: 100%; min-width: 0; height: auto; justify-content: flex-start; text-align: start; white-space: normal; overflow-wrap: anywhere; }
+.kt-esle-liste.uzun > .kt-cift * { white-space: normal; }
+.kt-govde > .kt-yapis:has(> .kt-esle-sag-kume) { position: static; border-top: 1px solid var(--line); padding-top: var(--s2); }
 .kt:has(.kit-secenekler.sik) .kt-esle-liste { gap: 4px; }
 
 /* metinde işaretle */
