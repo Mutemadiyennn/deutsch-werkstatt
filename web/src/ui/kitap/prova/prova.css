@@ -46,7 +46,8 @@
 .pv-yan[aria-pressed="true"] { background: var(--himmel-2); color: var(--himmel-ink); }
 .pv-yan.bos { visibility: hidden; }
 .pv-tik { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--ok); animation: pv-tik .35s ease-out; }
-.pv-tik span { display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 18px; color: var(--kehribar-yazi); }
+/* puan yazısı sayfa zemininde: altın yazı rengi (açık #7A5A00, koyu #FFD866); --kehribar-yazi yalnız kehribar dolgu üstündedir (koyu temada okunmuyordu) */
+.pv-tik span { display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 18px; color: var(--altin-ink); }
 @keyframes pv-tik { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .pv-tutmadi { margin: 0; font-size: 15px; font-weight: 800; color: var(--kehribar-ink); text-align: center; }
 .pv-kendin { display: flex; flex-direction: column; gap: 8px; align-items: stretch; text-align: center; }
