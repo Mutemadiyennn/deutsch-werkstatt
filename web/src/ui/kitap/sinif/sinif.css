@@ -1,0 +1,23 @@
+/* K-26 sınıf kipi: yalnız düzen; renk ve kabartma kit parçalarından (kit-karo, kit-cip, kit-madde, kit-ikincil) */
+.sk-harfler { display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-not { margin: -6px 0 0; font: 600 var(--y-kucuk)/1.4 var(--font-body); color: var(--muted); }
+.sk-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 12px 10px; padding-bottom: 6px; }
+.sk-karo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 8px; }
+.sk-karo small { font: 700 12px/1 var(--font-body); opacity: .72; }
+.sk-alt { display: flex; align-items: center; gap: 8px; }
+.sk-alt .kit-ana { flex: 1; min-width: 0; }
+.sk-ikincil a { text-decoration: none; }
+.sk-gorev p { margin: 0; font: 750 17px/1.4 var(--font-body); color: var(--ink); }
+.sk-gorev .sk-de { margin-top: 4px; font: 600 var(--y-kucuk)/1.4 var(--font-display); color: var(--muted); }
+.sk-kirpim { height: 150px; flex: none; display: flex; }
+.sk-kirpim > .kt-kirpim { height: 100%; }
+.sk-kelimeler { display: flex; flex-wrap: wrap; gap: 6px; }
+.sk-dinle { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sk-dinle .kit-ses { flex: 1 1 180px; }
+.sk-dinle .kit-kagit { flex-basis: 100%; }
+.sk-cevap h2 { margin: 0 0 6px; font: 750 var(--y-kucuk)/1.2 var(--font-body); color: var(--muted); }
+.sk-liste { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; animation: sk-ac 220ms ease-out; }
+.sk-satir { grid-template-columns: 32px minmax(0, 1fr) auto; }
+.sk-ikincil { display: flex; flex-wrap: wrap; gap: 8px; }
+@keyframes sk-ac { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .sk-liste { animation: none; } }

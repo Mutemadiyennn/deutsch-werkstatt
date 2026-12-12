@@ -123,6 +123,7 @@ type KitapModul = typeof import("./screens/Kitap.tsx");
 let kitapModul: Promise<KitapModul> | null = null;
 function KitapRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
   if (r.bolum === "") return <UniteRota seviye={r.seviye} unite={r.unite} />;
+  if (r.bolum === "sinif") return <SinifRota seviye={r.seviye} unite={r.unite} />;
   return <KitapDersRota r={r} />;
 }
 function KitapDersRota({ r }: { r: Extract<Route, { name: "kitap" }> }) {
@@ -148,6 +149,11 @@ function IsinmaRota() {
 function UniteRota({ seviye, unite }: { seviye: string; unite: number }) {
   const m = useModul(kitapYolYukle);
   return m === "hata" ? yuklenemedi : m ? <m.UniteEkrani seviye={seviye} unite={unite} /> : <Loading />;
+}
+/** K-26 sınıf kipi `#/kitap/<seviye>/<unite>/sinif`: numarayla alıştırma kartı (yalnız okur) */
+function SinifRota({ seviye, unite }: { seviye: string; unite: number }) {
+  const m = useModul(() => within(import("./ui/kitap/sinif/Sinif.tsx")));
+  return m === "hata" ? yuklenemedi : m ? <m.SinifEkrani seviye={seviye} unite={unite} /> : <Loading />;
 }
 function HalkaTurRota() {
   const m = useModul(() => within(import("./screens/HalkaTurDeneme.tsx")));
