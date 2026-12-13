@@ -1,7 +1,8 @@
 /* K-6c2: Kelime Bahçesi ve ısınma (hedef 12). Sınıf öneki `isn-`; renkler belirteçlerden, açık ve koyu tema. */
 .isn { --isn-yesil: var(--ok, #3fbf85); --isn-yesil-zemin: var(--ok-soft, #e3f6ec); --isn-yesil-yazi: var(--ok-ink, #0f5a3a);
-  display: flex; flex-direction: column; gap: 14px; min-height: 100dvh; box-sizing: border-box;
-  padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px calc(env(safe-area-inset-bottom, 0px) + 28px); background: var(--paper); color: var(--ink); font-family: var(--font-body); }
+  display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;
+  /* K-93: akış içinde `.app`'in güvenli alan payı yeter (üstte iki kez sayılmaz); sabit katmanlar payı değişkenden kendisi verir */
+  padding: 8px 20px 28px; background: var(--paper); color: var(--ink); font-family: var(--font-body); }
 .isn-bas { display: flex; align-items: center; gap: 12px; }
 .isn-bas h1 { margin: 0; font: 900 24px/1.15 var(--font-display); letter-spacing: -0.2px; }
 .isn-geri { width: 44px; height: 44px; border-radius: 14px; background: var(--soft); color: var(--muted); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -72,10 +73,12 @@
 .isn-model-ad { font-size: 13px; font-weight: 900; color: var(--muted); }
 .isn-model-soru { font-size: 16px; font-weight: 800; }
 .isn-model-eylem { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
-.isn-eylem { position: sticky; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); }
+.isn-eylem { position: sticky; bottom: calc(var(--safe-bottom) + 12px); }
 
 /* gün sonu özeti */
-.isn-son { align-items: center; justify-content: center; text-align: center; gap: 16px; }
+/* K-93: özet ders oynatıcısı gibi sabit katman (ortada durur, sayfa kaymaz); güvenli alan değişkenden */
+.isn-son { position: fixed; inset: 0; z-index: 20; max-width: 640px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(var(--safe-top) + 20px) 20px calc(var(--safe-bottom) + 28px); align-items: center; justify-content: center; text-align: center; gap: 16px; }
 .isn-son-baslik { margin: 0; font: 900 30px/1.1 var(--font-display); }
 .isn-son-alt { margin: 0; font-size: 17px; font-weight: 700; color: var(--muted); max-width: 340px; }
 .isn-son .kit-tekrar-sayilar { width: 100%; }
@@ -91,7 +94,8 @@
 :root[data-theme="dark"] .isn-kart-alt { color: #9fd9be; }
 
 /* K-6c3: ünite sonu karışık tekrar kartı (kutlamadan önce) */
-.isn-karisik-katman { position: fixed; inset: 0; z-index: 70; max-width: 640px; margin: 0 auto; min-height: 0; overflow: hidden auto; }
+.isn-karisik-katman { position: fixed; inset: 0; z-index: 70; max-width: 640px; margin: 0 auto; min-height: 0; overflow: hidden auto;
+  padding: calc(var(--safe-top) + 20px) 20px calc(var(--safe-bottom) + 28px); }
 .isn-karisik-kart { justify-content: space-between; }
 .isn-karisik-cipler { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .isn-karisik-ust { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }

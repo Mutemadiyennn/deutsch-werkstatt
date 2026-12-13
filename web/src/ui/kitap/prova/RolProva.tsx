@@ -13,7 +13,7 @@ import { Brezi } from "../../tasarim/brezi.tsx";
 import { Simge } from "../../tasarim/simge.tsx";
 import { AnaEylem, Balon, IkincilDugme, SesKahramani, TaniMikrofonu, Yuz } from "../kit/index.ts";
 import {
-  TUR_BILGI, denemeKarari, kisiselBul, ogrenciRolu, siraGorunumu, turSiralari, type GunSahnesi, type Gorunum, type KisiBilgi, type Sira, type Tur
+  TUR_BILGI, UZUN_SATIR, denemeKarari, kisiselBul, komsuKisalt, ogrenciRolu, parcaGorunumu, siraGorunumu, turSiralari, type GunSahnesi, type Gorunum, type KisiBilgi, type Sira, type Tur
 } from "../../../core/rolProva.ts";
 import type { ProvaKonum } from "./veri.ts";
 import "./prova.css";
@@ -124,7 +124,7 @@ export function RolProva({ gs, bilgi, sesSrc, baslangic, onKonum, onSure, onBitt
     if (!q) return;
     const n = deneme + 1;
     setDeneme(n); setDuyulan(t);
-    const k = denemeKarari(n, t, q.de);
+    const k = denemeKarari(n, t, q.de, s.roller);
     if (k === "gecti") {
       setHal("tanindi"); efekt("dogru"); haptic("success");
       setTimeout(() => { if (canli.current) ilerle(true, tur === 5 && !metniGor); }, 900);
@@ -145,13 +145,21 @@ export function RolProva({ gs, bilgi, sesSrc, baslangic, onKonum, onSure, onBitt
   const bilgiTur = TUR_BILGI[tur];
   const ogrRol = tur >= 3 ? ogrenciRolu(s, tur) : null;
   const sayac = bugunSatir + satir;
-  const onceki = q ? siralar[sira - 1] : siralar[siralar.length - 1];
-  const sonraki = q ? siralar[sira + 1] : undefined;
+  /* K-93: uzun satır parça parça söylenir; komşu balonlar satır değişince değişir: önceki balon bir önceki SATIRI, sıradaki bir
+     sonraki SATIRI bütün olarak gösterir (aynı satırın parçalarını değil; o anki satırı asla) */
+  const satirSiralari = (i: number) => siralar.filter((x) => x.satir === i);
+  const tamSatir = (i: number): Sira | undefined => {
+    const p = satirSiralari(i);
+    return p.length ? { ...p[0]!, parca: 0, parcalar: 1, de: p.map((x) => x.de).join(" ") } : undefined;
+  };
+  const onceki = q && q.satir > 0 ? tamSatir(q.satir - 1) : undefined;
+  const sonraki = q ? tamSatir(q.satir + 1) : undefined;
+  const parcaG = q && q.parcalar > 1 ? parcaGorunumu(tamSatir(q.satir)!.de, q.parca) : null;
   const gorunum = (x: Sira) => siraGorunumu(s, x, tur);
   const kisaBalon = (x: Sira, cls: "kucuk" | "siradaki") => {
     const g = gorunum(x);
     const ben = x.kim !== "karsi";
-    const de = g.tur === "tam" ? g.de : g.tur === "bas" ? `${g.de} …` : undefined;
+    const de = g.tur === "tam" ? komsuKisalt(g.de, cls === "kucuk" ? "son" : "bas") : g.tur === "bas" ? `${g.de} …` : undefined;
     return (
       <div class={`pv-balon-sar ${cls}`} data-test={cls === "kucuk" ? "prova-onceki" : "prova-siradaki"}>
         {de ? <Balon kimin={ben ? "ogrenci" : "karsi"} kim={s.satirlar[x.satir]?.kim} ad={s.satirlar[x.satir]?.kim} de={de} kucuk hal={cls === "siradaki" ? "siradaki" : "normal"} test="prova-balon" />
@@ -162,7 +170,7 @@ export function RolProva({ gs, bilgi, sesSrc, baslangic, onKonum, onSure, onBitt
 
   return (
     <div class="ds pv" data-test="prova" data-tur={tur} data-hal={hal} data-sira={sira} data-deneme={deneme}>
-      {E2E && q && <span hidden data-test="e2e-prova-hedef" data-de={q.de} data-kim={q.kim} />}
+      {E2E && q && <span hidden data-test="e2e-prova-hedef" data-de={q.de} data-kim={q.kim} data-parca={q.parca} data-parcalar={q.parcalar} />}
       <header class="pv-ust">
         <button type="button" class="kit-kapat" aria-label="Provayı kapat" data-test="prova-kapat" onClick={onKapat}><Simge ad="kapat" boy={20} /></button>
         <TurRauteleri tur={tur} bitti={hal === "tur-sonu"} />
@@ -186,11 +194,14 @@ export function RolProva({ gs, bilgi, sesSrc, baslangic, onKonum, onSure, onBitt
           {onceki && kisaBalon(onceki, "kucuk")}
           {q.kim === "karsi" ? (() => {
             const g = gorunum(q);
-            return g.tur === "tam" ? <Balon kimin="karsi" kim={s.satirlar[q.satir]?.kim} ad={s.satirlar[q.satir]?.kim} de={g.de} hal="aktif" test="prova-karsi" />
+            // K-93: karşı tarafın 15 kelimeden uzun satırı 20 px ile, balon ekranın yarısını geçmez (prova.css `.pv-karsi-uzun`)
+            const uzun = g.tur === "tam" && g.de.trim().split(/\s+/).length > UZUN_SATIR;
+            return g.tur === "tam" ? <div class={uzun ? "pv-karsi-uzun" : undefined} data-test={uzun ? "prova-karsi-uzun" : undefined}><Balon kimin="karsi" kim={s.satirlar[q.satir]?.kim} ad={s.satirlar[q.satir]?.kim} de={g.de} hal="aktif" test="prova-karsi" /></div>
               : <Balon kimin="karsi" kim={s.satirlar[q.satir]?.kim} ad={s.satirlar[q.satir]?.kim} hal="aktif" test="prova-karsi"><span class="pv-ipucu" lang="tr">{g.tur === "ipucu" ? g.ipucu : ""}</span></Balon>;
           })() : (
             <div class={`pv-ben ${hal}`} data-test="prova-ben" data-durum={hal}>
               <div class="pv-ben-balon">
+                {parcaG?.soylenen && (metniGor || gorunum(q).tur === "tam") && <p class="pv-soylenen" lang="de" data-test="prova-soylenen">{parcaG.soylenen}</p>}
                 <OgrenciSatiri g={gorunum(q)} acik={metniGor} de={q.de} />
                 {tur >= 4 && !metniGor && gorunum(q).tur !== "ipucu" && <p class="pv-ipucu">{(q.kisisel ? kisiselBul(s, q.satir)?.ipucu_tr : null) ?? s.satirlar[q.satir]!.ipucu_tr}</p>}
                 {q.parcalar > 1 && <p class="pv-parca">{q.parca + 1}. cümle / {q.parcalar}</p>}

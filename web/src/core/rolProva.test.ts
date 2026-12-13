@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   RolDosya, almancaVarMi, cumlelereBol, denemeKarari, gunSahneleri, gununSahnesi, haftaGunleri, kalipSay, kisisellestir, konusmaEkle, konusmaOzeti,
-  ogrenciRolu, ogrenciSiraSayisi, ornekCumleleri, rolDosyaYolu, satirGorunumu, sesBudama, soyleyen, sureMetni, tanimaOrani, tanindiMi, turSiralari, yildiz,
+  komsuKisalt, ogrenciRolu, ogrenciSiraSayisi, ornekCumleleri, parcaGorunumu, rolDosyaYolu, satirGorunumu, sesBudama, soyleyen, sureMetni, tanimaOrani, tanindiMi, turSiralari, yildiz,
   type RolDosyaT, type RolSahneT
 } from "./rolProva.ts";
 
@@ -137,6 +137,41 @@ describe("tanıma öğrenciyi cezalandırmaz", () => {
     expect(denemeKarari(2, "hallo", "Ich komme aus Graz.")).toBe("kendin_karar");
     expect(denemeKarari(1, "", "Ich komme aus Graz.")).toBe("kendin_karar");
     expect(denemeKarari(1, null, "Ich komme aus Graz.")).toBe("kendin_karar");
+  });
+});
+
+describe("K-93: uzun satırın parça görünümü ve tanıma toleransı", () => {
+  const UZUN = "Guten Morgen. Ich bin heute leider etwas spät dran. Der Bus ist nicht gekommen und ich musste lange warten. "
+    + "Dann bin ich zu Fuß gegangen, weil es nicht weit ist. Jetzt bin ich endlich hier im Büro. Wo ist denn mein Kaffee?";
+  it("parcaGorunumu: kısa satır, ilk parça, ortadaki parça, uzun söylenmiş kısım baştan kısalır", () => {
+    expect(parcaGorunumu("Guten Tag. Ich bin neu hier.", 0)).toEqual({ simdi: "Guten Tag. Ich bin neu hier.", soylenen: "", kalan: 0 });
+    const p = cumlelereBol(UZUN);
+    expect(p.length).toBeGreaterThanOrEqual(4);
+    expect(parcaGorunumu(UZUN, 0)).toEqual({ simdi: p[0], soylenen: "", kalan: p.length - 1 });
+    expect(parcaGorunumu(UZUN, 1)).toEqual({ simdi: p[1], soylenen: p[0], kalan: p.length - 2 });
+    const son = parcaGorunumu(UZUN, p.length - 1);
+    expect(son.simdi).toBe(p[p.length - 1]);
+    expect(son.kalan).toBe(0);
+    expect(son.soylenen.startsWith("… ")).toBe(true);
+    expect(son.soylenen.length).toBeLessThanOrEqual(100);
+    expect(p.slice(0, -1).join(" ").endsWith(son.soylenen.slice(2))).toBe(true);
+    for (let i = 0; i < p.length; i++) expect(parcaGorunumu(UZUN, i).simdi.split(/\s+/).length).toBeLessThanOrEqual(15);
+  });
+  it("komşu balon kısalır: önceki satırın sonu, sıradakinin başı", () => {
+    expect(komsuKisalt("Hallo, wie geht es dir?", "son")).toBe("Hallo, wie geht es dir?");
+    expect(komsuKisalt(UZUN, "bas", 4)).toBe("Guten Morgen. Ich bin …");
+    expect(komsuKisalt(UZUN, "son", 3)).toBe("… denn mein Kaffee?");
+  });
+  it("bir harf farkı (dört harf ve üstü) ve rol adında iki harf farkı tanınır; kısa kelimede tolerans yok", () => {
+    expect(tanimaOrani("So Talin, hier.", "so taline hier")).toBe(1);
+    expect(tanindiMi("So Talin, hier.", "so taline hier")).toBe(true);
+    expect(tanimaOrani("Hallo Krösel.", "hallo kroesel")).toBe(0.5);
+    expect(tanimaOrani("Hallo Krösel.", "hallo kroesel", ["Krösel", "Talin"])).toBe(1);
+    expect(tanindiMi("Guten Tag, Herr Krösel", "guten tag herr kroesel")).toBe(true);
+    expect(denemeKarari(1, "hallo kroesel", "Hallo Krösel.", ["Herr Krösel", "Talin"])).toBe("gecti");
+    expect(tanimaOrani("Ich bin da.", "ich bin du")).toBeCloseTo(2 / 3);
+    expect(tanimaOrani("Ich wohne hier.", "ich wohnt hier")).toBe(1);
+    expect(tanimaOrani("Ja, ja, ja!", "ja")).toBeCloseTo(1 / 3); // her duyulan kelime bir kez sayılır
   });
 });
 

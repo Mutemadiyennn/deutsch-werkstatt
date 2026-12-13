@@ -15,6 +15,7 @@ exec(compile(open(_yol, encoding="utf-8").read().split("\nwith sync_playwright()
 from common import serve, new_page, login_onboard, check, finish, arg, raf_bagla, default_ai
 from playwright.sync_api import sync_playwright
 gun_bitir, sira_oyna, olc, SAHTE_SR, SES_SAHTE, BAYRAK, gez = (_g[k] for k in ("gun_bitir", "sira_oyna", "olc", "SAHTE_SR", "SES_SAHTE", "BAYRAK", "gez"))
+SIGMA_STIL, SIGMA_OLC = _g["SIGMA_STIL"], _g["SIGMA_OLC"]
 from v2_kitap_ortak import yoksun_ekle
 
 RAF_KOK = arg("--raf")
@@ -53,6 +54,29 @@ def gun_sonuna(pg, gun):
     pg.wait_for_selector("[data-test=bolum-sonu], [data-test=prova-karti]", timeout=20000)
     return True
 
+# K-93: uzun satır parça parça: büyük yazı yalnız o anki parça (≤ 15 kelime, parçadan parçaya değişir), aynı metni taşıyan iki balon
+# yok, komşu balon o anki satırı göstermez; karşı tarafın uzun satırı 20 px ve ekranın yarısını geçmez; güvenli alan 59 / 34 iken taşma 0
+EKRAN = """() => { const t = (s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; };
+  const h = document.querySelector('[data-test=e2e-prova-hedef]');
+  const ku = document.querySelector('[data-test=prova-karsi-uzun]');
+  const kb = ku && ku.querySelector('.kit-balon'), kd = ku && ku.querySelector('.kit-de');
+  return { parca: h ? +h.dataset.parca : 0, parcalar: h ? +h.dataset.parcalar : 1, buyuk: t('[data-test=prova-satir-de]'), soylenen: t('[data-test=prova-soylenen]'),
+    onceki: t('[data-test=prova-onceki] .kit-balon'), siradaki: t('[data-test=prova-siradaki] .kit-balon'), karsi: t('[data-test=prova-karsi] .kit-balon'),
+    karsi_uzun: ku ? { px: parseFloat(getComputedStyle(kd).fontSize), boy: Math.round(kb.getBoundingClientRect().height), h: innerHeight } : null }; }"""
+temiz = lambda x: x.replace("…", "").strip()
+
+def ekran_olc(pg, t, olcum):
+    e = pg.evaluate(EKRAN)
+    if e["karsi_uzun"]: olcum["karsi_uzun"].append(e["karsi_uzun"])
+    if e["parcalar"] > 1 and e["buyuk"]:
+        olcum["parcalar"].append((t, e["parca"], e["parcalar"], len(e["buyuk"].split()), hash(e["buyuk"])))  # kitabın metni çıktıya yazılmaz
+    balonlar = [b for b in (e["onceki"], e["siradaki"], e["karsi"], e["buyuk"]) if b]
+    if len(set(balonlar)) != len(balonlar) or (e["buyuk"] and any(temiz(e["buyuk"]) in temiz(b) for b in (e["onceki"], e["siradaki"]) if b)):
+        olcum["ayni"].append((t, e["parca"], len(balonlar)))
+    pg.evaluate(SIGMA_STIL)
+    o = pg.evaluate(SIGMA_OLC, "[data-test=prova]")
+    if o and max(o["sayfa"], o["ic"]) > 0: olcum["tasma"].append((t, e["parca"], o["sayfa"], o["ic"]))
+
 def tur(pg, t, kip, olcum):
     if pg.get_attribute("[data-test=prova]", "data-tur") != str(t): check(False, f"tur {t} açılmadı"); return False
     if t == 1: pg.click("[data-test=prova-devam]"); return True
@@ -60,6 +84,9 @@ def tur(pg, t, kip, olcum):
     for _ in range(120):
         hal = pg.get_attribute("[data-test=prova]", "data-hal")
         if hal == "tur-sonu": break
+        if hal in ("sira", "karsi"): ekran_olc(pg, t, olcum)
+        if olcum.get("kare") and hal == "sira" and t in (2, 3) and pg.get_attribute("[data-test=e2e-prova-hedef]", "data-parcalar") not in (None, "1"):
+            olcum["kare"](f"tur{t}-parca{pg.get_attribute('[data-test=e2e-prova-hedef]', 'data-parca')}")
         if ilk and hal in ("sira", "kendin"): olc(pg, f"{olcum['ad']} tur {t}", metinsiz=(t == 5)); ilk = False
         sira = pg.get_attribute("[data-test=prova]", "data-sira")
         if hal in ("sira", "kendin") and sira not in goruldu:
@@ -68,7 +95,8 @@ def tur(pg, t, kip, olcum):
             if h.count(): kelime += len(re.findall(r"[\wÄÖÜäöüß]+", h.get_attribute("data-de") or ""))
             ogr += 1
         k = kip(ogr) if callable(kip) else kip
-        r = sira_oyna(pg, k)
+        r = sira_oyna(pg, k, olcum.get("kare_dinliyor") if t == 3 else None)
+        if r == "tanindi" and t == 3 and olcum.get("kare_dinliyor"): olcum["kare_dinliyor"]("dogru"); olcum["kare_dinliyor"] = None
         if r == "kendin": kendin += 1; sira_oyna(pg, k)  # "Oldu" ile geçer
         if r == "tanindi": pg.wait_for_function("() => { const e = document.querySelector('[data-test=prova]'); return !e || e.dataset.hal !== 'tanindi'; }", timeout=4000)
     ok = pg.get_attribute("[data-test=prova]", "data-hal") == "tur-sonu"
@@ -99,12 +127,25 @@ with sync_playwright() as p:
         if i < 2: pg.screenshot(path=os.path.join(OUT, f"a1-u01-g{gun}-kart.png"))
         pg.click("[data-test=prova-basla]"); pg.wait_for_selector("[data-test=prova]")
         kip = "izin" if i == 2 else (lambda n: "yanlis" if n <= 2 else "aynen") if i == 1 else "aynen"
-        o = {"ad": f"gün {gun}", "turlar": [], "kilit": 0}
+        o = {"ad": f"gün {gun}", "turlar": [], "kilit": 0, "parcalar": [], "ayni": [], "tasma": [], "karsi_uzun": []}
+        if i == 0:
+            pg.evaluate(SIGMA_STIL)
+            o["kare"] = lambda ad: pg.screenshot(path=os.path.join(OUT, f"a1-u01-g{gun}-{ad}.png"))
+            o["kare_dinliyor"] = lambda ad: pg.screenshot(path=os.path.join(OUT, f"a1-u01-g{gun}-{ad}.png"))
         for t in (1, 2, 3, 4, 5):
             if not tur(pg, t, kip, o): break
             if i == 0 and t in (3, 5): pg.screenshot(path=os.path.join(OUT, f"a1-u01-g{gun}-tur{t}.png"))
         pg.wait_for_selector("[data-test=bolum-sonu]", timeout=8000)
         check(o["kilit"] == 0 and len(o["turlar"]) == 4, f"gün {gun}: beş tur bitti, kilitleyen satır {o['kilit']}")
+        uzun = [x for x in o["parcalar"] if x[3] > 15]
+        check(not uzun, f"gün {gun}: parça görünümünde büyük yazı ≤ 15 kelime ({len(o['parcalar'])} parça ekranı; uzun: {[x[:4] for x in uzun[:2]]})")
+        for tt in sorted({x[0] for x in o["parcalar"]}):
+            ps = [x for x in o["parcalar"] if x[0] == tt]
+            check(all(a[4] != b[4] for a, b in zip(ps, ps[1:]) if a[1] != b[1]), f"gün {gun} tur {tt}: büyük yazı parçadan parçaya değişir ({[(x[1], x[2], x[3]) for x in ps]})")
+        check(not o["ayni"], f"gün {gun}: aynı metni taşıyan iki balon yok ({o['ayni'][:2]})")
+        check(not o["tasma"], f"gün {gun}: güvenli alan 59 / 34 iken taşma yok ({o['tasma'][:3]})")
+        check(all(k["px"] <= 20 and k["boy"] <= k["h"] / 2 for k in o["karsi_uzun"]), f"gün {gun}: karşı tarafın uzun satırı 20 px, balon ekranın yarısını geçmez ({o['karsi_uzun'][:2]})")
+        if i == 0: print(f"  K-93 gün {gun}: parça ekranı {len(o['parcalar'])}, karşı uzun ölçü {len(o['karsi_uzun'])}: {[x[:4] for x in o['parcalar']]}")
         rapor.append({"gun": gun, "sahne": ROL["gunler"][str(gun)], "kendi_bilgisi": gun in ROL["kendi_bilgisi_gunler"], "turlar": o["turlar"]})
     k = pg.evaluate("""async () => { const d = await new Promise((ok, no) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); q.onerror = no; });
       const v = await new Promise((ok, no) => { const r = d.transaction('meta').objectStore('meta').get('kitap:konusma'); r.onsuccess = () => ok(r.result); r.onerror = no; }); d.close(); return v ? v.value : null; }""")
