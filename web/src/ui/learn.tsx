@@ -158,20 +158,42 @@ export function HeardWordBox() {
 /** Kelime fotoğrafı (yalnızca somut kelimeler; sunucu yoksa gösterilmez). Aynı fotoğraf art arda gösterilmez (v1 kuralı). */
 const lastShown = new Map<string, number>();
 /**
+ * K-105: çözülmüş fotoğraf (src + atıf) yer anahtarıyla modülde saklanır. Kelime tanıtımında fotoğraf gelince kart "tam"dan "kare"
+ * düzene geçer ve `Photo` söküp yeniden kurulur; yeni bileşen boş başlayıp fotoğrafı yeniden çözüyordu (bir an çerçevesiz kalıp
+ * yeniden geliyordu). Yeniden kurulan bileşen ilk çizimde bu sonucu kullanır; görsel daha önce yüklendiyse hemen görünür başlar.
+ * Yalnız sonucu belirli olan çağrılar saklanır (yer ya da sıra verilmiş); sırasız aramada her gösterim farklı fotoğraf seçer.
+ */
+const cozulen = new Map<string, { p: PhotoResult; atif: FotoKayit | null }>();
+const yuklenen = new Set<string>();
+const COZULEN_EN_COK = 200;
+function cozulenYaz(anahtar: string | null, p: PhotoResult | null, atif: FotoKayit | null) {
+  if (!anahtar) return;
+  cozulen.delete(anahtar);
+  if (!p) return;
+  cozulen.set(anahtar, { p, atif });
+  if (cozulen.size > COZULEN_EN_COK) { const ilk = cozulen.keys().next().value; if (ilk !== undefined) cozulen.delete(ilk); }
+}
+/**
  * `sira` verilirse fotoğraf listedeki sırayla seçilir (PM-062: kartın gösterim sayacı; uygulama yeniden açılınca da döner).
  * Verilmezse oturum içinde bir önce gösterilenden farklısı.
  */
 export function Photo({ q, sira, yer, alt = "", enCok = 200, oran = "3 / 2", onYok }: { q?: string; sira?: number; /** B12 3. parça: seçilmiş fotoğrafın yeri ("lx:Kelime#kart", "lx:Kelime#ornekN") */ yer?: string[]; /** Türkçe alt metin (kelimenin anlamı) */ alt?: string; /** en çok yükseklik (px) */ enCok?: number; /** en-boy oranı (tanıtımda sığmayan kartta kare, D-123) */ oran?: string;
   /** #137 P2-1: fotoğraf yok ya da yüklenemedi (soru başlığı fotoğrafsız biçime döner) */ onYok?: () => void }) {
   const { api } = useApp();
-  const [p, setP0] = useState<PhotoResult | null>(null);
+  // K-105: sonucu belirli çağrının anahtarı (yer ya da sıra yoksa null: saklanmaz)
+  const anahtar = yer?.length || sira !== undefined ? `${yer?.join("|") ?? ""}§${q ?? ""}§${sira ?? ""}` : null;
+  const onceki = anahtar ? cozulen.get(anahtar) : undefined;
+  const [p, setP0] = useState<PhotoResult | null>(onceki?.p ?? null);
   const yokRef = useRef(onYok); yokRef.current = onYok;
-  // sonuç "yok" olduğunda (bulunamadı, servis kapalı, görsel yüklenemedi) çağıran haberdar edilir
-  const setP = (x: PhotoResult | null) => { setP0(x); if (!x) yokRef.current?.(); };
   // seçilmiş fotoğrafın atfı (CC BY/BY-SA: yazar + kaynak sayfa + lisans bağlantısı; inceleme #121 P1-1)
-  const [atif, setAtif] = useState<FotoKayit | null>(null);
+  const [atif, setAtif0] = useState<FotoKayit | null>(onceki?.atif ?? null);
+  const atifRef = useRef(atif);
+  const setAtif = (f: FotoKayit | null) => { atifRef.current = f; setAtif0(f); };
+  // sonuç "yok" olduğunda (bulunamadı, servis kapalı, görsel yüklenemedi) çağıran haberdar edilir
+  const setP = (x: PhotoResult | null) => { setP0(x); cozulenYaz(anahtar, x, atifRef.current); if (!x) yokRef.current?.(); };
   // yüklenmiş görselin adresi: alan yalnız görsel yüklenince görünür (yüklenirken ve yüklenemezse yer kaplamaz)
-  const [hazir, setHazir] = useState<string | null>(null);
+  const [hazir, setHazir0] = useState<string | null>(onceki && yuklenen.has(onceki.p.src) ? onceki.p.src : null);
+  const setHazir = (src: string) => { if (yuklenen.size >= COZULEN_EN_COK * 2) yuklenen.clear(); yuklenen.add(src); setHazir0(src); };
   useEffect(() => {
     // yenisi seçilene kadar eskisi kalır: cümle değişirken alan boşalıp dolmaz (düzen kayması yok)
     let live = true;
