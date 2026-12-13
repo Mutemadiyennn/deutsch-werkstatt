@@ -177,7 +177,7 @@ def main():
                 pg.unroute(f"{rafk}/**"); pg.route(f"{rafk}/**", lambda r: r.abort())
                 pg.goto(base + "#/today"); pg.reload()
                 pg.goto(base + "#/garden/1"); pg.wait_for_selector("[data-test=garden-intro]")
-                try: pg.wait_for_selector("[data-test=garden-intro] [data-test=foto] img", timeout=8000)
+                try: pg.wait_for_selector(bekle, timeout=20000)   # K-103: aynı yarış çevrimdışı okumada da çıkabilir (cihazdaki fotoğraf blob: olarak bağlanır)
                 except Exception: pass
                 f = pg.locator("[data-test=garden-intro] [data-test=foto]")
                 src = f.locator("img").get_attribute("src") if f.count() else None
