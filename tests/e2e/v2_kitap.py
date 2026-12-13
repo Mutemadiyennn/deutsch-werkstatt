@@ -162,6 +162,8 @@ def bolum_oyna(pg, ad, durum, cek, yeniden_yukle=False, cevrimdisi_yanlis=False)
             pg.context.set_offline(True)
             pg.click(".opt:not([data-secenek='%d'])" % c["secilen"][0])
             pg.wait_for_selector("[data-test=geri-bildirim]")
+            # K-100: ilk yanlışta cevap gizli; not ve "Neden?" "Cevabı göster"den sonra gelir
+            if pg.locator("[data-test=cevabi-goster]").count(): pg.click("[data-test=cevabi-goster]"); pg.wait_for_selector("[data-test=geri-bildirim] .kit-cekmece-dogrusu")
             check(pg.locator("[data-test=neden-cevrimdisi]").count() == 1 and pg.locator("[data-test=neden]").count() == 0, "çevrimdışı yanlış: 'Neden?' yerine 'çevrimiçi olunca' notu")
             durum["yanlis"] += 1
             pg.context.set_offline(False); cevrimdisi_yanlis = False

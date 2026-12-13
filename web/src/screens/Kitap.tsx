@@ -30,7 +30,7 @@ import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
 import { dersBittiPaket, dersHatasi, svAdi } from "../services/tekrar.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
 import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
-import { AdimKabugu, SonucPaneli, type BirDahaHal } from "../ui/kitap/AdimKabugu.tsx";
+import { AdimKabugu, SonucPaneli, cevapGizlenir, type BirDahaHal } from "../ui/kitap/AdimKabugu.tsx";
 import { dersBasligi } from "../core/dersKarti.ts";
 import { BilgiGovde, BoslukGovde, DikteGovde, EsleGovde, IsaretleGovde, KonusGovde, PartnerGovde, SecGovde, SiralaGovde, TekrarlaGovde, YazGovde } from "../ui/kitap/govdeler.tsx";
 import { CerceveGorunum } from "../ui/kitap/gorunumler.tsx";
@@ -420,6 +420,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const ekOge = ek ? 0 : e.oge;
   const sorAc = sorGoster ? () => setSorAcik(true) : undefined;
   const panelHukum = ek ? ek.hukum : hukum;
+  // K-94 "Bir daha dene" ve K-100: ilk yanlışta cevap önce gizli (sesli tekrar ve konuşma adımında açık kalır)
+  const yenidenUygun = !ek && hukum?.dogru === false && !adim.test_alani && !quiz;
   const panelDevam = ek ? () => devam(ek.asil) : hukum ? () => devam(hukum) : () => {};
   return (<>
     <AdimKabugu key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} adim={gosterilen} ek={!!ek} onSor={sorAc} seviye={paket.seviye} bolum={harfi.get(adim.id)} nefes={e.oge === 0 && nefes.has(e.adim)} centikler={centikler} seri={ustUste}
@@ -430,7 +432,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
         onNeden={() => nedenSor(api, panelHukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
         sesli={panelHukum.cumle ? () => void speak(panelHukum.cumle!, "de") : undefined}
         onSor={sorAc}
-        onYeniden={!ek && hukum?.dogru === false && !adim.test_alani && !quiz ? yenidenDene : undefined}
+        onYeniden={yenidenUygun ? yenidenDene : undefined}
+        cevapGizli={yenidenUygun && cevapGizlenir(tur, denendi.current.has(e.anahtar))}
         birDaha={birDahaGoster ? { hal: birDahaHal[adim.id] ?? "hazir", onIste: () => void birDahaIste(ek ? ek.asil : panelHukum) } : undefined} /> : undefined}>
       {E2E && <span hidden data-test="e2e-cevap" data-basamak={ekBasamak} data-cevap={JSON.stringify(dogruCevap(gosterilen, ekOge, ek ? [] : kullanilan))} />}
       <Fragment key={`deneme${secimSifir}`}>{cerceveli}</Fragment>
