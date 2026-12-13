@@ -95,7 +95,13 @@ export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Biti
 /** Diyalog satırı mı: "Ad: …" ile başlayan öğeler sohbet balonu olarak açılır */
 export const KONUSAN = /^([\p{Lu}][\p{L}.]*(?: [\p{Lu}][\p{L}.]*)?):\s*/u;
 export function diyalogMu(g: Extract<Govde, { tur: "bosluk" }>): boolean { return g.ogeler.length > 1 && g.ogeler.every((o) => KONUSAN.test(o.once ?? "")); }
-export function konusanAyir(once = ""): { kim: string | null; metin: string } {
+/**
+ * K-101 md. 2: "Ad:" yalnız sohbette konuşandır. Sohbet dışında (tablo, liste, metin, tek cümle; `sohbet` false) baştaki
+ * "Etiket:" form alanı, kısaltma, nesne ya da kişi adıdır („Nachname:“, „MM:“, „Regal:“, „Grafik A:“): metinde kalır, boşluğun
+ * önünde görünür.
+ */
+export function konusanAyir(once = "", sohbet = true): { kim: string | null; metin: string } {
+  if (!sohbet) return { kim: null, metin: once };
   const m = KONUSAN.exec(once);
   return m ? { kim: m[1]!, metin: once.slice(m[0].length) } : { kim: null, metin: once };
 }

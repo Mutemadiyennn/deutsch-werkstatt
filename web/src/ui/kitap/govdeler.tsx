@@ -230,12 +230,14 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   // K-8a: kitap biçimi bağlam ister (sohbet her zaman; liste, tablo, metin birden çok maddede)
   const baglam = baglamli(gorunum) && (gorunum === "sohbet" || g.ogeler.length > 1) ? gorunum : null;
   const diyalog = !baglam && diyalogMu(g);
+  // K-101 md. 2: "Etiket:" yalnız sohbette konuşandır; tablo, liste, metin ve tek cümlede boşluğun önünde kalır
+  const sohbet = baglam === "sohbet" || diyalog;
   // K-74 md. 1: tablo satırları birlikte ayrışır (kitabın "A:" / "B:" sütun başlığı korunur, başlıksız satır sütununu sürdürür)
-  const tablo = useMemo(() => (baglam === "tablo" ? tabloSatirlari(g.ogeler.map((x) => x.once), (t) => tabloHucre(konusanAyir(t).metin)) : null), [g, baglam]);
+  const tablo = useMemo(() => (baglam === "tablo" ? tabloSatirlari(g.ogeler.map((x) => x.once), (t) => tabloHucre(konusanAyir(t, false).metin)) : null), [g, baglam]);
   const ayir = (x: { once?: string }) => {
     const t = tablo?.[g.ogeler.indexOf(x as G<"bosluk">["ogeler"][number])];
     if (t) return { kim: null, bas: t.bas, metin: t.hucre };
-    const k = konusanAyir(x.once); return { kim: k.kim, bas: "", metin: k.metin };
+    const k = konusanAyir(x.once, sohbet); return { kim: k.kim, bas: "", metin: k.metin };
   };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
