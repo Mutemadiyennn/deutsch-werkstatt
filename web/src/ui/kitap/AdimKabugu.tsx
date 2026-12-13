@@ -298,9 +298,8 @@ export function SonucPaneli({ h: hGelen, puan, ustUste, onDevam, onNeden, devamM
       dogrusu={h.dogru !== true && h.dogrusu && !h.ayrinti ? h.dogrusu : undefined}
       puan={h.dogru === true ? puan : undefined} seri={h.dogru === true && ustUste >= 3 ? ustUste : undefined}
       testler={{ puan: "puan-ucus", seri: "ustuste" }} onNeden={nedenSor}
-      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") || (onYeniden && h.dogru === false) || gizli ? <>
+      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") || (onYeniden && h.dogru === false) ? <>
         {onYeniden && h.dogru === false && <IkincilDugme metin="Bir daha dene" simge="yenile" test="bir-daha-dene" onClick={onYeniden} />}
-        {gizli && <IkincilDugme metin="Cevabı göster" simge="ampul" test="cevabi-goster" onClick={() => setCevapAcik(true)} />}
         {onSor && h.dogru !== null && <IkincilDugme metin="Öğretmene sor" simge="soru" test="ogretmene-sor" onClick={onSor} />}
         {birDaha && h.dogru === true && birDaha.hal !== "bitti" && <IkincilDugme metin={birDaha.hal === "bekliyor" ? "Hazırlanıyor…" : "Bir tane daha"} simge="yenile" test="bir-tane-daha"
           onClick={() => { if (birDaha.hal === "hazir") birDaha.onIste(); }} />}
@@ -312,7 +311,9 @@ export function SonucPaneli({ h: hGelen, puan, ustUste, onDevam, onNeden, devamM
       {/* K-46a: yanlışta yalnız yanlış olan (bütün anahtar değil) */}
       {h.ayrinti && (h.dogru === false || h.duzeltildi) && <SonucAyrinti a={h.ayrinti} duzeltildi={!!h.duzeltildi} />}
       {h.dogru === true && h.cumle && <div class="kit-cekmece-cumle" data-test="sonuc-cumle"><AlmancaMetin metin={h.cumle} baglam="liste" /></div>}
-      {gizli && <p class="kit-cekmece-not" data-test="cevap-gizli">Cevabı görmeden bir kez daha dene.</p>}
+      {/* K-100: gizli cevap satırı ve "Cevabı göster" yan yana (yardım sırası iki düğmede kalır; üçü sığmıyordu) */}
+      {gizli && <div class="kit-cekmece-gizli"><p class="kit-cekmece-not" data-test="cevap-gizli">Cevabı görmeden bir kez daha dene.</p>
+        <IkincilDugme metin="Cevabı göster" simge="ampul" test="cevabi-goster" kucuk onClick={() => setCevapAcik(true)} /></div>}
       {h.not && <p class="kit-cekmece-not" data-test="not">{h.not}</p>}
       {neden === "bekliyor" && <p class="kit-cekmece-not soluk" aria-busy="true">Açıklama hazırlanıyor…</p>}
       {neden && neden !== "bekliyor" && neden.durum === "tamam" && <p class="kit-cekmece-not" data-test="neden-metin">{neden.note_tr}</p>}
