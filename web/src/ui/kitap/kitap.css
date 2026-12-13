@@ -81,6 +81,17 @@
 .kt:not(:has([data-test=partner-sohbet])) .kt-govde > .kt-govde-sahne:has(+ .kt-yapis > .kt-taslar, + .kt-yapis > .kt-girdi-form, + .kt-yapis > .kt-esle-sag-kume) { flex-grow: 0; }
 .kt-govde > .kt-yapis > .kt-girdi-form { flex: 1 0 auto; }
 .kt-govde > .kt-yapis > .kt-birincil:last-child, .kt-govde > .kt-yapis > .kt-girdi-form > .kt-birincil:last-child { margin-top: auto; }
+/* K-98: seçim gövdesinde "Kontrol et" hep görünür: seçenek listesi kendi içinde kayar, düğme altında sabit kalır (kalan yüksekliği
+   liste alır; gövde yalnız soru çok uzunsa kayar). Altıdan çok seçenekte satırlar sıkı (17 px, en az 44 px, aralık 6 px). */
+.kt:not(:has([data-test=partner-sohbet])) .kt-govde > .kt-yapis:has(> .kt-secenek:not(.kt-esle-sag-kume)) { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.kt:not(:has([data-test=partner-sohbet])) .kt-govde > .kt-yapis > .kt-secenek:not(.kt-esle-sag-kume) { flex: 0 1 auto; min-height: 112px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 6px; }
+.kt-govde > .kt-yapis > .kt-secenek:not(.kt-esle-sag-kume) ~ .kt-birincil { flex: none; }
+.kt-secenek:has(> .opt:nth-child(7)):not(.kt-esle-sag-kume) { gap: 6px; }
+.kt-secenek:has(> .opt:nth-child(7)):not(.kt-esle-sag-kume) > .kit.kit-secenek.opt { min-height: 44px; padding: 8px 14px; font-size: 17px; line-height: 1.2; }
+/* K-98: eşleştirmede sağ kart kümesi yarım kesik kart göstermez: küme kendi içinde kayar, alt kenarı yumuşak solar */
+.kt:not(:has([data-test=partner-sohbet])) .kt-govde > .kt-yapis:has(> .kt-esle-sag-kume) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.kt-govde > .kt-yapis > .kt-esle-sag-kume { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 18px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
 /* K-13 md. 3: sonuç kitin çekmecesidir; kabuğun yan ve alt payını aşıp ekranın kenarına oturur */
 /* cevabı gövdesinde gösteren adımda çekmece cümleyi yinelemez; girdisi kapanan diktede cümle çekmecede kalır */
 .kt:not([data-tur="dikte"]) .kt-sonuc .kit-cekmece-cumle { display: none; }
