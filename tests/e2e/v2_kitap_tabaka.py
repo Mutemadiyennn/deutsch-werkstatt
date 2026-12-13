@@ -93,6 +93,12 @@ def secili(pg, tur):
         pg.tap("[data-test=kalip] >> nth=1"); pg.wait_for_timeout(150); pg.keyboard.type("der Kuchen?")
     pg.wait_for_timeout(150)
 
+def yaziya_gec(pg):
+    """Partner sohbeti sesli kipte açılırsa (mikrofon ana eylem) yazı alanı "Yazarak"la gelir; yazılı kipte zaten açıktır"""
+    pg.wait_for_selector("[data-test=answer], [data-test=yazarak]")
+    if not pg.locator("[data-test=answer]").count(): pg.tap("[data-test=yazarak]")
+    pg.wait_for_selector("[data-test=answer]")
+
 YOK = {}  # (aile, durum) → neden
 def yok(aile, durum, neden): YOK[(aile, durum)] = neden
 
@@ -105,6 +111,7 @@ def kapali_tur(pg, aile, tur, kare):
     git(pg, EKRAN[tur]); yanlis_cevapla(pg, tur); pg.wait_for_timeout(250); kare("yanlis")
     git(pg, EKRAN[tur], ek="e2e-kitap-kirpim-bekle"); kare("yukleniyor")
     git(pg, EKRAN[tur]); pg.context.set_offline(True); yanlis_cevapla(pg, tur); pg.wait_for_timeout(250); kare("cevrimdisi"); pg.context.set_offline(False)
+    if tur == "esle": return yok(aile, "hata", "Yanlış dokunuş yerinde düzeltilir; sonuç \"İkinci denemede tamamladın\" (doğru sayılır): \"Neden?\" yok, yapay zekâya gidilmez.")
     git(pg, EKRAN[tur]); yanlis_cevapla(pg, tur); AI["kip"] = "hata"; pg.tap("[data-test=neden]"); pg.wait_for_selector("[data-test=neden-cevrimdisi], [data-test=neden-metin]"); AI["kip"] = "normal"; pg.wait_for_timeout(200); kare("hata")
 
 def aile_cek(pg, aile, kare):
@@ -160,7 +167,7 @@ def aile_cek(pg, aile, kare):
         return
     if aile == "partner":
         git(pg, EKRAN["partner"]); kare("bos")
-        pg.tap("[data-test=kontrol]"); pg.wait_for_selector("[data-test=answer]")
+        pg.tap("[data-test=kontrol]"); yaziya_gec(pg)
         pg.fill("[data-test=answer]", "Ich hätte gern einen Tee."); pg.tap("[data-test=submit]")
         pg.wait_for_function("() => document.querySelectorAll('[data-test=partner-sohbet] [data-test=balon]').length >= 3"); pg.wait_for_timeout(200)
         pg.fill("[data-test=answer]", "Was kostet"); kare("secili")
@@ -168,13 +175,15 @@ def aile_cek(pg, aile, kare):
         pg.fill("[data-test=answer]", "Zahlen, bitte."); pg.tap("[data-test=submit]"); pg.wait_for_selector("[data-test=partner-bitir]")
         pg.tap("[data-test=partner-bitir]"); pg.wait_for_selector("[data-test=duzeltme]"); pg.wait_for_timeout(250); kare("dogru")
         yok(aile, "yanlis", "Açık uçlu konuşma; düzeltmeler raporda (Doğru karesi).")
-        git(pg, EKRAN["partner"]); pg.tap("[data-test=kontrol]"); pg.wait_for_selector("[data-test=answer]")
+        git(pg, EKRAN["partner"]); pg.tap("[data-test=kontrol]"); yaziya_gec(pg)
         AI["kip"] = "bekle"; pg.fill("[data-test=answer]", "Ich hätte gern einen Tee."); pg.tap("[data-test=submit]"); pg.wait_for_selector("[data-durum=yaziliyor]"); pg.wait_for_timeout(200); kare("yukleniyor")
         AI["kip"] = "normal"; HELD.clear()
-        git(pg, EKRAN["partner"]); pg.context.set_offline(True); pg.tap("[data-test=kontrol]"); pg.wait_for_selector("[data-test=answer]")
+        git(pg, EKRAN["partner"]); pg.context.set_offline(True); pg.tap("[data-test=kontrol]"); yaziya_gec(pg)
         pg.fill("[data-test=answer]", "Ich hätte gern einen Tee."); pg.tap("[data-test=submit]"); pg.wait_for_timeout(250); kare("cevrimdisi"); pg.context.set_offline(False)
-        git(pg, EKRAN["partner"]); pg.tap("[data-test=kontrol]"); pg.wait_for_selector("[data-test=answer]")
-        AI["kip"] = "hata"; pg.fill("[data-test=answer]", "Ich hätte gern einen Tee."); pg.tap("[data-test=submit]"); pg.wait_for_selector("[data-test=ipucu]"); AI["kip"] = "normal"; pg.wait_for_timeout(200); kare("hata")
+        git(pg, EKRAN["partner"]); pg.tap("[data-test=kontrol]"); yaziya_gec(pg)
+        AI["kip"] = "hata"; pg.fill("[data-test=answer]", "Ich hätte gern einen Tee."); pg.tap("[data-test=submit]")
+        # K-6b3: sunucu hatasında karar alanı (Tekrar dene, Yapay zekâsız devam)
+        pg.wait_for_selector("[data-test=partner-hata], [data-test=ipucu]"); AI["kip"] = "normal"; pg.wait_for_timeout(200); kare("hata")
         return
     if aile == "bolum-sonu":
         # A bölümü baştan sona (doğru) → çekmece; TEST bölümü yanlışlarla → eşik altı
@@ -214,7 +223,7 @@ def oyna(pg, bolum, dogru=True):
                     if not pg.locator("[data-test=kayit-yok]").count() and pg.locator("[data-test=mikrofon] button").count(): pg.tap("[data-test=mikrofon] button")
                 pg.wait_for_selector("[data-test=kaydi-dinle], [data-test=kayit-yok]"); pg.tap("[data-test=kontrol]")
             else:
-                pg.tap("[data-test=kontrol]")
+                pg.tap("[data-test=kontrol]"); yaziya_gec(pg)
                 for s in ["Ich hätte gern einen Tee.", "Was kostet der Tee?", "Zahlen, bitte."]:
                     pg.fill("[data-test=answer]", s); pg.tap("[data-test=submit]"); pg.wait_for_timeout(250)
                 pg.tap("[data-test=partner-bitir]"); pg.wait_for_selector("[data-test=duzeltme], [data-test=rapor-yerel]"); pg.tap("[data-test=kontrol]"); continue
@@ -279,6 +288,7 @@ with sync_playwright() as p:
             ctx.add_init_script(GUVENLI); ctx.add_init_script(TANIMA_YOK)
             if aile != "konus": ctx.add_init_script(MIK_YOK)
             ctx.grant_permissions(["microphone"])
+            AI["kip"] = "normal"; HELD.clear()  # önceki ailede yarıda kalan hata kipi sonrakine geçmesin
             pg = new_page(ctx, ai); login_onboard(pg, PORT)
             def kare(durum, aile=aile, tema=tema, pg=pg):
                 pg.evaluate("() => document.fonts && document.fonts.ready"); pg.wait_for_timeout(120)
