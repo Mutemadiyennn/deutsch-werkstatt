@@ -65,4 +65,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 // e2e derlemesi: öğrenci devam betiği kartları uygulamanın kendi tekrar işleviyle üretir (inceleme #149 P1-1); üretimde yok
 // e2e: açılış kapısını tutanlar (acilis_film.py tanı satırı)
 if (import.meta.env.MODE === "e2e") (window as unknown as { __acilisKapi: unknown }).__acilisKapi = acilis;
+// e2e: kesit çaları doğrudan sınanır (gerçek motorda çözme ve aralık; v2_kitap_ses)
+if (import.meta.env.MODE === "e2e") void import("./services/kesit.ts").then((m) => { (window as unknown as { __dwKesit: unknown }).__dwKesit = { baglam: m.kesitBaglami, cal: m.kesitCal, sayac: m.kesitSayaci }; });
 if (import.meta.env.MODE === "e2e") void import("./core/srs.ts").then((m) => { (window as unknown as { __dwTest: unknown }).__dwTest = { review: m.review }; });
