@@ -1,11 +1,13 @@
 /**
  * K-101: oynatıcı kusurları 2. Md. 2: "Etiket:" yalnız sohbette konuşandır (form alanı, kısaltma, nesne adı boşluğun önünde
- * kalır) · md. 6: alfabe satırı harf harf karşılaştırılır (tanıma „ABCDEFG“ yazar).
+ * kalır) · md. 6: alfabe satırı harf harf karşılaştırılır (tanıma „ABCDEFG“ yazar) · md. 5: kelime avı sürerken tek yönerge avınkidir.
  */
 import { describe, expect, it } from "vitest";
 import type { Adim } from "./kitapTur.ts";
 import { diyalogMu, harfOrani, konusanAyir, tekrarOrani, TEKRAR_ESIK } from "./kitapOyna.ts";
 import { tabloHucre, tabloSatirlari } from "./kitapGorunum.ts";
+import { avAdimi, avYonergesi } from "../ui/kitap/oyun/IzgaraOyun.tsx";
+import { yonergeMetni } from "./kitapYonerge.ts";
 
 type Bosluk = Extract<Adim["govde"], { tur: "bosluk" }>;
 const ALFABE = "a be ce de e ef ge";
@@ -51,5 +53,18 @@ describe("K-101 md. 6: alfabe satırı harf harf", () => {
     expect(harfOrani("Guten Morgen", "GUTENMORGEN")).toBeNull();
     expect(tekrarOrani("Guten Morgen", "Guten Morgen")).toBe(1);
     expect(tekrarOrani("Guten Morgen", "Gute Nacht")).toBeLessThan(TEKRAR_ESIK);
+  });
+});
+
+describe("K-101 md. 5: kelime avında tek yönerge", () => {
+  const a = { id: "t", yonerge_tr: "[oyun: kelime avı] Oyun: bir kelime seç ve aklına gelenleri yaz.", yonerge_de: "Notieren Sie fünf Wörter." };
+  it("av sürerken üstteki yönerge avınkidir; kitabın Almanca yazma görevi gizlenir", () => {
+    const v = avAdimi(a, 7);
+    expect(yonergeMetni(v)).toBe(avYonergesi(7));
+    expect(v.yonerge_de).toBeUndefined();
+  });
+  it("yönergenin başındaki oyun notu korunur (oyun seçimi değişmez); asıl adım değişmez", () => {
+    expect(avAdimi(a, 3).yonerge_tr.startsWith("[oyun: kelime avı] ")).toBe(true);
+    expect(a.yonerge_de).toBe("Notieren Sie fünf Wörter.");
   });
 });

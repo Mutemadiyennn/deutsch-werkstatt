@@ -244,7 +244,9 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
   const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
-  const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
+  // K-101 md. 1: paketin kendi havuzu varsa ("kutudaki parçaları yerleştir") taşlar her basamakta görünür; 2–3. basamakta taş yazma alanını doldurur
+  const havuz = useMemo(() => (basamak === 1 || (basamak >= 2 && g.havuz?.length) ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
+  const [yazi, setYazi] = useState("");
   // K-119 B1–B2: ek maddesinde (fiil tablosu "du wohn" + "st") kutu köke yapışır; tam kelime yazıldıysa kök yinelenmez
   const ekli = { once, kabul: o.kabul, bitisik: o.bitisik }, bitisik = ekBitisik(ekli);
   const dolu0 = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
@@ -264,6 +266,9 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
         : cumle}
       {!kilit && basamak === 2 && <p class="kt-ipucu" lang="de" data-test="basamak-ipucu" aria-label="İlk harf ipucu">{ilkHarf((o.kabul.find((k) => !kullanilan.includes(k)) ?? o.kabul[0])!)}</p>}
       {!kilit && tekrar && <p class="kt-not" role="status" data-test="kume-tekrar">{KUME_TEKRAR_NOT}</p>}
+      {/* K-101 md. 1: 2–3. basamakta paketin kutusu cümlenin altında (alt bölümde yazma alanıyla birlikte cümleyi örtüyordu) */}
+      {!kilit && basamak >= 2 && havuz && <div class="kt-taslar kit-karo-dizi" lang="de" data-test="basamak-tas">{havuz.map((s) => <Karo key={s} metin={s} kelime kanca="kt-tas" durum={yazi === s ? "secili" : "normal"} veri={{ "data-tas": s }}
+        onClick={() => { haptic("selection"); setYazi(s); setSecili(s); }} />)}</div>}
     </Sahne>
     {!kilit && basamak === 0 && secenek && <Alt><Secenekler izgara={kisaMi(secenek)} test="basamak-sec">
       {secenek.map((s) => <Secenek key={s} metin={s} veri={{ "data-secenek": s }} onClick={() => { setSecili(s); onCevap({ tur: "bosluk", metin: s }); }} />)}</Secenekler></Alt>}
@@ -273,7 +278,8 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
       <AnaDugme hazir={!!secili} onClick={() => onCevap({ tur: "bosluk", metin: secili! })} />
     </Alt>}
     {!kilit && basamak >= 2 && <Alt test={basamak === 3 ? "basamak-serbest" : undefined}>
-      <KitapGirdi placeholder="Boşluğa gelen kelime" onSubmit={(s) => { const t = basamak === 2 ? ipucuylaTamamla(o.kabul, s) : s; setSecili(t); onCevap({ tur: "bosluk", metin: t }); }} />
+      <KitapGirdi placeholder="Boşluğa gelen kelime" {...(havuz ? { deger: yazi, onDeger: (s: string) => { setYazi(s); setSecili(null); } } : {})}
+        onSubmit={(s) => { const t = basamak === 2 ? ipucuylaTamamla(o.kabul, s) : s; setSecili(t); onCevap({ tur: "bosluk", metin: t }); }} />
     </Alt>}
   </>;
 }
