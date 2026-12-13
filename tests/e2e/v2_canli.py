@@ -77,6 +77,11 @@ def main():
         if shots:
             pg.emulate_media(color_scheme="dark"); shot(pg, "canli-06-koyu", full=False)
         check(not konsol, f"konsol hatası 0 ({konsol[:3]})")
+        # K-90 (konsol denetiminden sonra: kapatılan deneme soketi konsola satır düşürür): gerçek soket kurucusu güvenlik kuralına (CSP connect-src) takılmaz. Sahte soket bunu göremez; WebKit'te
+        # kural adresi kapsamıyorsa kurucu "SecurityError: The operation is insecure." fırlatır (sahibinin telefonu, 12 Aralık).
+        kurucu = pg.evaluate("""() => { try { const w = new WebSocket('wss://generativelanguage.googleapis.com/ws/k90?access_token=x');
+            w.onerror = () => {}; try { w.close(); } catch (e) {} return 'tamam'; } catch (e) { return e.name + ': ' + e.message; } }""")
+        check(kurucu == "tamam", f"canlı ses adresine gerçek soket kurucusu güvenlik kuralına takılmıyor ({kurucu})")
         b.close()
     srv.shutdown()
     finish()
