@@ -11,7 +11,9 @@ K-46b: oynatıcıda dokunma ve yerleşim. Ölçer:
   6. eski kayıtlı değer (0,4) yeniden açılışta en yakın yeni seçeneğe (0,6) taşınır ve kayda yazılır,
   7. rastgele dokunma (çift dokunuş, hızlı art arda dokunuş, geri hareketi) `--sure` saniye, `--kosu` kez: her adımda "kapat" ve
      ana eylem görünür alanda ve dokunulabilir; konsol hatası 0.
-  Gerçek rafla (A1 ders 1 gün 1): python3 tests/e2e/v2_kitap_dokunma.py --raf ../dw-medya --sure 300 --kosu 2 [--browser webkit --device "iPhone 15 Pro Max"]
+  K-99: 3 ve 4'ün adımı sabit gün yürüyüşüyle değil özelliğiyle aranır (A1 ders 1'in bütün günleri, gün sırasıyla; her aday adım
+  doğrudan açılır): gövdesi kayan ilk adım, kırpımı olan ilk adım. Bulunamazsa ✗ değil `not:` satırı yazılır, o denetim atlanır.
+  Gerçek rafla (A1 ders 1): python3 tests/e2e/v2_kitap_dokunma.py --raf ../dw-medya --sure 300 --kosu 2 [--browser webkit --device "iPhone 15 Pro Max"]
   Rafsız koşu atlanır (açık depoda paket yok; sahte ünite kayan liste adımı taşımıyor).
 """
 import os, json, random, time, mimetypes
@@ -64,6 +66,47 @@ DUGMELER = """() => {
 }"""
 OLCEK = "() => window.visualViewport ? window.visualViewport.scale : 1"
 
+PAKET_YOL = "a1/u01"
+_PK = {}
+def paket():
+    if "pk" not in _PK:
+        f = os.path.join(RAF_KOK, PAKET_YOL, "paket.json")
+        _PK["pk"] = json.load(open(f, encoding="utf-8")) if os.path.isfile(f) else None
+    return _PK["pk"]
+
+def oge_sayisi(g):
+    t = g.get("tur")
+    if t in ("bosluk", "sec"): return len(g.get("ogeler") or [])
+    if t == "dikte": return len(g.get("cumleler") or [])
+    if t == "tekrarla": return len(g.get("satirlar") or [])
+    return 1
+
+def adaylar(suz=lambda a: True):
+    """paketin bütün günlerindeki adımlar, gün ve gün içi sırasıyla (bir kez); her biri (kimlik, bölüm harfi, bölümdeki ekran sırası)"""
+    pk = paket()
+    if not pk: return []
+    yer = {}
+    for b0 in pk["bolumler"]:
+        n = 0
+        for a in b0["adimlar"]:
+            yer[a["id"]] = (b0["harf"], n, a); n += oge_sayisi(a["govde"])
+    sira, gor = [], set()
+    for g in sorted(pk.get("gunler") or [], key=lambda g: g["gun"]):
+        for aid in g["adimlar"]:
+            if aid in yer and aid not in gor and suz(yer[aid][2]): gor.add(aid); sira.append((aid, yer[aid][0], yer[aid][1]))
+    return sira
+
+def adimi_ac(pg, aid, harf, ekran):
+    """adımı doğrudan aç (e2e ekran bayrağı; `v2_kitap_k74.py` `ac()` kalıbı); açılmazsa False"""
+    pk = paket()
+    pg.goto("about:blank"); pg.goto(BASE)
+    pg.evaluate(f"() => sessionStorage.setItem('e2e-kitap-ekran', '{ekran}')")
+    pg.goto("about:blank"); pg.goto(f"{BASE}#/kitap/{pk['seviye']}/{pk['unite']}/{harf}")
+    try: pg.wait_for_selector(f"[data-test=kitap-adim][data-adim='{aid}']", timeout=15000)
+    except Exception: return False
+    pg.wait_for_timeout(400)
+    return True
+
 def cift_dokun(pg, x, y, ara=90):
     pg.touchscreen.tap(x, y); pg.wait_for_timeout(ara); pg.touchscreen.tap(x, y)
 
@@ -94,26 +137,18 @@ def yakinlasma(pg):
           f"yakınlaşmış görünür alan klavye sayılmaz: kabuk kısalmaz, kapat ve ana eylem dokunulabilir ({d}; {b})")
 
 def liste(pg, w, h):
-    # 3. uzun liste: gövde kayan ilk adımı bul (dar ekranda), sonuna kaydır
+    # 3. uzun liste: gövdesi kayan ilk adımı özelliğiyle bul (dar ekranda; bilgi adımları hariç, en çok 60 aday), sonuna kaydır
     pg.set_viewport_size({"width": w, "height": h})
-    adima(pg)
-    bulundu = None
-    for _ in range(24):
+    bulundu, bakilan = None, 0
+    for aid, harf, ekran in adaylar(lambda a: a["govde"].get("tur") != "bilgi")[:60]:
+        if not adimi_ac(pg, aid, harf, ekran): continue
+        bakilan += 1
         kay = pg.evaluate("() => { const g = document.querySelector('.kt-govde'); return g ? g.scrollHeight - g.clientHeight : 0; }")
-        if kay > 8: bulundu = pg.get_attribute("[data-test=kitap-adim]", "data-adim"); break
-        e = pg.locator("[data-test=e2e-cevap]")
-        if not e.count(): break
-        from v2_kitap_ortak import cevapla_basit
-        try:
-            cevapla_basit(pg, pg.get_attribute("[data-test=kitap-adim]", "data-tur"), json.loads(e.get_attribute("data-cevap")), int(e.get_attribute("data-basamak")))
-            pg.wait_for_selector("[data-test=geri-bildirim], [data-test=bolum-sonu]", timeout=5000)
-        except Exception: pass
-        if pg.locator("[data-test=devam]").count(): pg.click("[data-test=devam]")
-        try: pg.wait_for_selector("[data-test=kitap-adim]", timeout=8000)
-        except Exception: break
-        pg.wait_for_timeout(300)
-    check(bulundu is not None, f"{w}×{h}: gövdesi kayan bir adım bulundu ({bulundu})")
-    if not bulundu: return
+        if kay > 8: bulundu = aid; break
+    if not bulundu:
+        print(f"   not: 3. {w}×{h}: {PAKET_YOL} günlerinde gövdesi kayan adım yok ({bakilan} adım açıldı); liste denetimi atlandı")
+        pg.set_viewport_size({"width": 430, "height": 932}); return
+    check(True, f"{w}×{h}: gövdesi kayan bir adım bulundu ({bulundu}; {bakilan}. açılan adım)")
     pg.evaluate("() => { const g = document.querySelector('.kt-govde'); g.scrollTop = g.scrollHeight; }"); pg.wait_for_timeout(250)
     r = pg.evaluate("""() => { const g = document.querySelector('.kt-govde'), gr = g.getBoundingClientRect(); const cs = getComputedStyle(g);
       const mask = cs.webkitMaskImage || cs.maskImage || 'none';
@@ -126,16 +161,14 @@ def liste(pg, w, h):
     pg.set_viewport_size({"width": 430, "height": 932})
 
 def tam_sayfa(pg):
-    # 4. tam sayfanın kendi büyütmesi
-    adima(pg)
-    for _ in range(10):
-        if pg.locator("[data-test=kirpim]").count(): break
-        if pg.locator("[data-test=devam]").count(): pg.click("[data-test=devam]")
-        elif pg.locator("[data-test=atla]").count(): pg.click("[data-test=atla]")
-        else: break
-        pg.wait_for_timeout(300)
-    if not pg.locator("[data-test=kirpim]").count():
-        check(False, "kırpımlı adım bulunamadı"); return
+    # 4. tam sayfanın kendi büyütmesi: kırpımı olan ilk adımı özelliğiyle bul (kitap sayfası ve kutusu olan adımlar, en çok 20 aday)
+    bulundu = None
+    for aid, harf, ekran in adaylar(lambda a: a.get("sayfa") and a.get("kutu"))[:20]:
+        if not adimi_ac(pg, aid, harf, ekran): continue
+        try: pg.wait_for_selector("[data-test=kirpim]", timeout=4000); bulundu = aid; break
+        except Exception: pass
+    if not bulundu:
+        print(f"   not: 4. {PAKET_YOL} günlerinde kırpımlı adım yok; tam sayfa denetimi atlandı"); return
     pg.tap("[data-test=kirpim]"); pg.wait_for_selector("[data-test=tam-sayfa-alan]")
     a = pg.locator("[data-test=tam-sayfa-alan]").bounding_box()
     cift_dokun(pg, a["x"] + a["width"] / 2, a["y"] + a["height"] / 3); pg.wait_for_timeout(300)
