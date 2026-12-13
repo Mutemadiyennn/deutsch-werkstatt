@@ -359,10 +359,14 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
 
 /* 5. sirala: kurulan cümle büyük; kitin yuvaları (her parça için bir yer, sıradaki yer etkin) ve karoları (kullanılan karonun yerinde
    kesik çizgili boşluk kalır). Dolu yuvaya dokununca parça geri döner. Kontrolden sonra yuva yuva doğru/yanlış. */
+/** K-118: sıralama parçaları cümle mi (en az üç sözcük ya da 18 harf): kelime ve harf sıralaması kutu kalıbında kalır */
+export const siralaCumleMi = (parcalar: readonly string[]): boolean => parcalar.some((p) => p.trim().length >= 18 || p.trim().split(/\s+/u).length >= 3);
 export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala"> }) {
   const karisik = useMemo(() => { const k = karistir(g.parcalar.map((_, i) => i), `${tohum}:sir`); return k.every((x, i) => x === g.dogru[i]) ? [...k].reverse() : k; }, [g, tohum]);
   // kelime parçaları kitin kelime boyunda (52 px, 21 px): daha çok karo bir sıraya sığar; harf parçaları büyük karoda kalır
   const kelimeParca = g.parcalar.some((p) => [...p].length > 2);
+  // K-118: parçalar tam cümleyse (konuşmayı sıraya koy) kutu ve karo kalıbı taşıyordu; numaralı liste satırı olur
+  const cumleParca = siralaCumleMi(g.parcalar);
   const [dizi, setDizi] = useState<number[]>([]);
   const yuvaDurum = (j: number): YuvaDurum => {
     const i = dizi[j];
@@ -372,14 +376,14 @@ export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala
   };
   return <>
     <Sahne>
-      <div class="kt-dizi kit-yuva-dizi" lang="de" data-test="dizi" data-dolu={dizi.length} role="group" aria-label="Kurduğun cümle">
-        {g.parcalar.map((_, j) => <Yuva key={j} buyuk metin={dizi[j] !== undefined ? g.parcalar[dizi[j]!] : null} durum={yuvaDurum(j)} etiket={kilit ? undefined : "geri al"}
+      <div class={`kt-dizi kit-yuva-dizi${cumleParca ? " cumle" : ""}`} lang="de" data-test="dizi" data-dolu={dizi.length} data-cumle={cumleParca ? "1" : undefined} role="group" aria-label={cumleParca ? "Kurduğun sıra" : "Kurduğun cümle"}>
+        {g.parcalar.map((_, j) => <Yuva key={j} buyuk={!cumleParca} metin={dizi[j] !== undefined ? g.parcalar[dizi[j]!] : null} durum={yuvaDurum(j)} etiket={kilit ? undefined : "geri al"}
           veri={{ "data-yuva": j }} onClick={() => { if (!kilit && dizi[j] !== undefined) { haptic("selection"); setDizi(dizi.filter((_, x) => x !== j)); } }} />)}
       </div>
     </Sahne>
     {/* kontrolden sonra karolar kalkar: hepsi kullanıldı, geriye yalnız kesik çizgili boşluk ızgarası kalırdı */}
     {!kilit && <Alt>
-      <div class="kt-taslar kit-karo-dizi" lang="de">{karisik.map((i) => <Karo key={i} metin={g.parcalar[i]!} kelime={kelimeParca} durum={dizi.includes(i) ? "soluk" : "normal"} veri={{ "data-parca": i }}
+      <div class={`kt-taslar kit-karo-dizi${cumleParca ? " cumle" : ""}`} lang="de">{karisik.map((i) => <Karo key={i} metin={g.parcalar[i]!} kelime={kelimeParca} durum={dizi.includes(i) ? "soluk" : "normal"} veri={{ "data-parca": i }}
         onClick={() => { haptic("selection"); setDizi((d) => (d.includes(i) ? d : [...d, i])); }} />)}</div>
       <AnaDugme hazir={dizi.length === g.parcalar.length} onClick={() => onCevap({ tur: "sirala", sira: dizi })} />
     </Alt>}
