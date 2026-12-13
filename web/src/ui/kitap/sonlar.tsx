@@ -88,8 +88,9 @@ export function BolumSonu({ baslik, ust = "Bölüm bitti", o, test, cumleler, se
         {test && <TestSonucu t={test} />}
         {cumleler.length > 0 && <section class="kk-uc-alan" aria-label="Bugünün üç cümlesi">
           <h2>Bugünün üç cümlesi <small>seçtiklerin yarın karşına çıkacak</small></h2>
+          {cumleler.length > 3 && <p class="kk-uc-ipucu" data-test="uc-ipucu">{uc.length >= 3 ? "Değiştirmek için başka bir cümleye dokun." : `${3 - uc.length} cümle daha seçebilirsin.`}</p>}
           <div class="kt-uc kk-uc" role="group" aria-label="Bugünün üç cümlesi" data-test="uc-cumle">
-            {cumleler.map((c) => <button type="button" key={c} lang="de" aria-pressed={uc.includes(c)} disabled={!uc.includes(c) && uc.length >= 3}
+            {cumleler.map((c) => <button type="button" key={c} lang="de" aria-pressed={uc.includes(c)}
               onClick={() => { haptic("selection"); if (!uc.includes(c)) void speak(c, "de"); setUc(ucSec(uc, c)); }}>{uc.includes(c) && <Simge ad="tik" boy={20} />}{c}</button>)}
           </div>
         </section>}

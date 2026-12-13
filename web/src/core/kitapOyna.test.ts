@@ -151,7 +151,10 @@ describe("yardımcılar", () => {
     expect(sayfaEtiketi({ kaynak: "ek" })).toBeNull();
     expect(sonrakiBolum(ORNEK_UNITE, "A")).toBe("TEST");
     expect(sonrakiBolum(ORNEK_UNITE, "TEST")).toBeNull();
-    expect(ucSec(["a", "b", "c"], "d")).toEqual(["a", "b", "c"]);
+    // üçü doluyken başka cümleye dokunmak en eski seçimin yerine onu alır (liste hazır seçili açılır; kilitli kalmaz)
+    expect(ucSec(["a", "b", "c"], "d")).toEqual(["b", "c", "d"]);
+    expect(ucSec(["a", "b", "c"], "b")).toEqual(["a", "c"]);
+    expect(ucSec(["a", "b"], "c")).toEqual(["a", "b", "c"]);
     expect(ucSec(["a", "b"], "a")).toEqual(["b"]);
     const p = adim("kb-01-A-7").govde as Extract<ReturnType<typeof adim>["govde"], { tur: "partner" }>;
     expect(partnerBitebilir(p, 2)).toBe(false); expect(partnerBitebilir(p, 3)).toBe(true);

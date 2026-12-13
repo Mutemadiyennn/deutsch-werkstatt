@@ -40,7 +40,10 @@ describe("K-5 md. 0c: üç cümle adayı", () => {
     expect(ucAdayMi("a → b")).toBe(false);
     // K-97: ölçü, fiyat, kısaltma cümle değildir; kısa selam ve rakamlı tam cümle aday kalır
     for (const x of ["3 Zi.", "75 qm", "130 €", "2 ZKB", "EG"]) expect(ucAdayMi(x)).toBe(false);
-    for (const x of ["Hallo.", "Guten Morgen", "Die Wohnung hat 3 Zimmer.", "Ich bin 30 Jahre alt."]) expect(ucAdayMi(x)).toBe(true);
+    for (const x of ["Guten Morgen", "Die Wohnung hat 3 Zimmer.", "Ich bin 30 Jahre alt."]) expect(ucAdayMi(x)).toBe(true);
+    // tek sözcük ve yankı satırı cümle değildir; iki sözcüklü selam ve iki ayrı cümle aday kalır
+    for (const x of ["Hallo.", "Tschüs!", "sieben", "Tee! Schwarzer Tee!", "Brot! Frisches Brot!", "Herr Falkner. Guten Tag, Herr Falkner!"]) expect(ucAdayMi(x), x).toBe(false);
+    for (const x of ["Guten Abend!", "Hallo! Wie geht's?", "Danke. Das ist nett."]) expect(ucAdayMi(x), x).toBe(true);
     expect(ucAdayMi("H_us")).toBe(false);
     expect(ucAdayMi("H a u s")).toBe(false);
     expect(ucAdayMi("K-ü-c-h-e")).toBe(false);
