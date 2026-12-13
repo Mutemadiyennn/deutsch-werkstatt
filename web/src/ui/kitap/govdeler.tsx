@@ -243,7 +243,7 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
   const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
-  // K-119 B1–B2: ek maddesinde (fiil tablosu "du komm" + "st") kutu köke yapışır; tam kelime yazıldıysa kök yinelenmez
+  // K-119 B1–B2: ek maddesinde (fiil tablosu "du wohn" + "st") kutu köke yapışır; tam kelime yazıldıysa kök yinelenmez
   const ekli = { once, kabul: o.kabul, bitisik: o.bitisik }, bitisik = ekBitisik(ekli);
   const dolu0 = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
   const dolu = dolu0 ? ekCevabi(ekli, dolu0) : dolu0;

@@ -165,29 +165,29 @@ describe("yardımcılar", () => {
 describe("K-119 B1–B2: fiil tablosunda kök ile ek", () => {
   it("ek maddesini tanır: kabulde ek ve kök + ek varsa kök döner", async () => {
     const { ekKoku } = await import("./kitapOyna.ts");
-    expect(ekKoku({ once: "du komm", kabul: ["st", "kommst"] })).toBe("komm");
-    expect(ekKoku({ once: "du spr", kabul: ["ichst", "sprichst"] })).toBe("spr");
+    expect(ekKoku({ once: "du wohn", kabul: ["st", "wohnst"] })).toBe("wohn");
+    expect(ekKoku({ once: "du f", kabul: ["ährst", "fährst"] })).toBe("f");
   });
   it("ek maddesi olmayanı tanımaz: tek kabul, kökle başlamayan tam kelime", async () => {
     const { ekKoku } = await import("./kitapOyna.ts");
     expect(ekKoku({ once: "du", kabul: ["bist"] })).toBeNull();
-    expect(ekKoku({ once: "Ich komme aus", kabul: ["Polen", "Iran"] })).toBeNull();
+    expect(ekKoku({ once: "Ich wohne in", kabul: ["Graz", "Wien"] })).toBeNull();
   });
   it("biten satır bitişik: kök ile ek arasında boşluk yok", () => {
-    expect(boslukCumlesi({ once: "du komm", kabul: ["st", "kommst"] }, "st")).toBe("du kommst");
-    expect(boslukCumlesi({ once: "Sie komm", kabul: ["en", "kommen"] }, "en")).toBe("Sie kommen");
+    expect(boslukCumlesi({ once: "du wohn", kabul: ["st", "wohnst"] }, "st")).toBe("du wohnst");
+    expect(boslukCumlesi({ once: "Sie wohn", kabul: ["en", "wohnen"] }, "en")).toBe("Sie wohnen");
   });
   it("değerlendirmenin cümlesi de bitişik (sesli okuma bu cümleyi kullanır)", () => {
-    const a = { id: "x", baslik_tr: "", yonerge_tr: "", govde: { tur: "bosluk", ogeler: [{ no: "1", once: "du komm", kabul: ["st", "kommst"] }] } } as unknown as Parameters<typeof degerlendir>[0];
-    expect(degerlendir(a, 0, { tur: "bosluk", metin: "st" }).cumle).toBe("du kommst");
+    const a = { id: "x", baslik_tr: "", yonerge_tr: "", govde: { tur: "bosluk", ogeler: [{ no: "1", once: "du wohn", kabul: ["st", "wohnst"] }] } } as unknown as Parameters<typeof degerlendir>[0];
+    expect(degerlendir(a, 0, { tur: "bosluk", metin: "st" }).cumle).toBe("du wohnst");
   });
   it("tam kelime yazılınca kök yinelenmez", async () => {
     const { ekCevabi } = await import("./kitapOyna.ts");
-    expect(boslukCumlesi({ once: "du spr", kabul: ["ichst", "sprichst"] }, "sprichst")).toBe("du sprichst");
-    expect(ekCevabi({ once: "du spr", kabul: ["ichst", "sprichst"] }, "sprichst")).toBe("ichst");
+    expect(boslukCumlesi({ once: "du f", kabul: ["ährst", "fährst"] }, "fährst")).toBe("du fährst");
+    expect(ekCevabi({ once: "du f", kabul: ["ährst", "fährst"] }, "fährst")).toBe("ährst");
   });
   it("ek maddesi olmayan madde değişmez", () => {
-    expect(boslukCumlesi({ once: "Ich komme aus", kabul: ["Polen"] }, "Polen")).toBe("Ich komme aus Polen");
+    expect(boslukCumlesi({ once: "Ich wohne in", kabul: ["Graz"] }, "Graz")).toBe("Ich wohne in Graz");
     expect(boslukCumlesi({ once: "du", kabul: ["bist"] }, "bist")).toBe("du bist");
   });
 });

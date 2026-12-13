@@ -88,7 +88,7 @@ export const solaYapisir = (b?: Bitisik) => b === "once" || b === "iki";
 export const sagaYapisir = (b?: Bitisik) => b === "sonra" || b === "iki";
 /**
  * K-119 B1: "ek maddesi" (kitabın fiil tablosu): `kabul` listesinde hem bir ek (X) hem de `once`'nin son sözcüğü + X (tam kelime)
- * varsa ("du komm" + ["st", "kommst"]) boşluk kökün parçasıdır. Dönen değer kök ("komm"); ek maddesi değilse null. Şemaya alan eklenmez.
+ * varsa ("du wohn" + ["st", "wohnst"]) boşluk kökün parçasıdır. Dönen değer kök ("wohn"); ek maddesi değilse null. Şemaya alan eklenmez.
  */
 export function ekKoku(o: { once?: string; kabul?: readonly string[] }): string | null {
   const kok = /(\p{L}+)$/u.exec((o.once ?? "").trim())?.[1];
@@ -101,7 +101,7 @@ export function ekBitisik(o: { once?: string; kabul?: readonly string[]; bitisik
   if (!ekKoku(o)) return o.bitisik;
   return sagaYapisir(o.bitisik) ? "iki" : "once";
 }
-/** K-119 B2: ek maddesinde öğrenci tam kelimeyi yazdıysa ("kommst") kök yinelenmez: kutuya yalnız kökten sonrası gelir ("st") */
+/** K-119 B2: ek maddesinde öğrenci tam kelimeyi yazdıysa ("wohnst") kök yinelenmez: kutuya yalnız kökten sonrası gelir ("st") */
 export function ekCevabi(o: { once?: string; kabul?: readonly string[] }, cevap: string): string {
   const kok = ekKoku(o); const c = cevap.trim();
   if (!kok || c.length <= kok.length) return cevap;

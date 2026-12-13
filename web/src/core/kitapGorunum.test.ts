@@ -107,7 +107,7 @@ describe("K-8a md. 1: çizilen görünüm", () => {
 describe("K-119 B3: fiil tablosunda zamir satır başı", () => {
   it("yalnız zamir olan satır, öteki satırlar zamirle başlıyorsa satır başı olur", async () => {
     const { tabloSatirlari } = await import("./kitapGorunum.ts");
-    const s = tabloSatirlari(["du komm", "Sie komm", "du", "Sie"]);
+    const s = tabloSatirlari(["du wohn", "Sie wohn", "du", "Sie"]);
     expect(s.map((x) => x.bas)).toEqual(["du", "Sie", "du", "Sie"]);
     expect(s[2]).toEqual({ bas: "du", hucre: "" });
   });
