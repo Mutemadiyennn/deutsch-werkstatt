@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, dikteIpucu, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, boslukCumlesi, dikteIpucu, ekBitisik, ekCevabi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -239,18 +239,21 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
-  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: x.bitisik ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
+  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
   const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
-  const dolu = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
-  const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={o.bitisik} />;
-  const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={o.bitisik}>{bosluk}</BoslukCumle></p>;
+  // K-119 B1–B2: ek maddesinde (fiil tablosu "du komm" + "st") kutu köke yapışır; tam kelime yazıldıysa kök yinelenmez
+  const ekli = { once, kabul: o.kabul, bitisik: o.bitisik }, bitisik = ekBitisik(ekli);
+  const dolu0 = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
+  const dolu = dolu0 ? ekCevabi(ekli, dolu0) : dolu0;
+  const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={bitisik} />;
+  const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
   return <>
     <Sahne kendi={!!baglam}>
       {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
       : diyalog
         ? <div class="kt-sohbet" data-test="sohbet">
-            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra, bitisik: x.bitisik }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap))} />; })}
+            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap))} />; })}
             <div class="kt-son"><Balon test="balon" hal="aktif" kim={kim} rol={rol(kim)} ad={kim ?? undefined} adGoster>{cumle}</Balon></div>
           </div>
         : cumle}

@@ -23,7 +23,7 @@ export const birDahaUygun = (g: Govde): g is Bosluk | Sec => g.tur === "bosluk" 
 /** Adımın o maddesindeki Almanca cümle (cevapsız; boşluk "…") */
 export function maddeCumlesi(a: Pick<Adim, "govde">, oge: number): string {
   const g = a.govde;
-  if (g.tur === "bosluk") { const o = g.ogeler[oge] ?? g.ogeler[0]!; return boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra, bitisik: o.bitisik }, "…"); }
+  if (g.tur === "bosluk") { const o = g.ogeler[oge] ?? g.ogeler[0]!; return boslukCumlesi({ once: konusanAyir(o.once).metin, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, "…"); }
   if (g.tur === "sec") { const o = g.ogeler[oge] ?? g.ogeler[0]!; return (o.soru_de ?? o.secenekler.join(" / ")).replace(/_{2,}/g, "…"); }
   if (g.tur === "dikte") return g.cumleler[oge] ?? "";
   if (g.tur === "tekrarla") return g.satirlar[oge] ?? "";
