@@ -1,6 +1,9 @@
 /* K-19b "Rol al" provası (hedef 18). Yalnız yerleşim; renkler belirteçlerle (açık ve koyu tema kitten gelir). Önek: pv- */
-.pv { min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s3, 12px);
-  padding: calc(env(safe-area-inset-top, 0px) + 16px) 20px calc(env(safe-area-inset-bottom, 0px) + 20px); background: var(--papier); color: var(--ink); font-family: var(--font-body); }
+/* K-93: tam ekran katman (`.kt-tam` kalıbı); `.app`'in güvenli alan payı iki kez sayılmaz, güvenli alan yalnız değişkenden okunur */
+.pv { position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s3, 12px);
+  padding: calc(var(--safe-top) + 16px) 20px calc(var(--safe-bottom) + 20px); background: var(--papier); color: var(--ink); font-family: var(--font-body); }
+/* K-93 md. 12: kaydırılan içerik üst güvenli alanın (saat, çentik) altına girmez: zemin renginde sabit maske (`styles.css` `.app::before` kalıbı) */
+.pv::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--papier); z-index: 5; pointer-events: none; }
 .pv-bekle { background: var(--papier); }
 .pv-ust { display: flex; align-items: center; gap: 12px; }
 .pv-rauten { flex: 1; display: flex; justify-content: center; align-items: center; gap: 14px; }
@@ -32,6 +35,11 @@
 .pv-ipucu { display: block; margin: 0; line-height: 20px; font-size: 15px; font-weight: 800; color: var(--himmel-ink); }
 .pv-ipucu-buyuk { margin: 0; font-size: 22px; line-height: 29px; font-weight: 900; color: var(--ink); }
 .pv-parca { margin: 0; font-size: 13px; font-weight: 800; color: var(--muted); }
+/* K-93: uzun satırın söylenmiş parçaları küçük ve soluk, büyük yazı yalnız o anki parça */
+.pv-soylenen { margin: 0; font: 800 15px/21px var(--font-display); color: var(--muted); overflow-wrap: anywhere; }
+/* K-93: karşı tarafın 15 kelimeden uzun satırı 20 px; balon ekranın yarısını geçmez (fazlası balonun içinde kayar) */
+.pv-karsi-uzun .kit-de { font-size: 20px !important; line-height: 28px !important; }
+.pv-karsi-uzun .kit-balon { max-height: 50dvh; overflow-y: auto; }
 .pv-bos { flex: 1; }
 .pv-durum { margin: 0; font-size: 19px; line-height: 26px; font-weight: 800; }
 .pv-dinle-govde { justify-content: flex-start; gap: 24px; }
@@ -60,7 +68,7 @@
 .pv-tur-baslik { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 900; }
 
 .pv-kart-ekran { justify-content: space-between; }
-.pv-kart { margin-top: 15vh; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 20px; border-radius: 28px; background: var(--card); border: 1px solid var(--line); text-align: center; }
+.pv-kart { margin-block: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 20px; border-radius: 28px; background: var(--card); border: 1px solid var(--line); text-align: center; }
 .pv-kart-ust { margin: 0; font-weight: 900; font-size: 14px; color: var(--kehribar-ink); background: var(--kehribar-soft); padding: 6px 12px; border-radius: var(--r-tam); }
 .pv-yuzler { display: flex; gap: 8px; }
 .pv-kart-durum { margin: 0; font-size: 20px; line-height: 27px; font-weight: 900; }

@@ -11,6 +11,7 @@ K-6c2 Kelime Bahçesi ve günlük ısınma uçtan uca (sahte raf, sahte tekrar d
   - K-6c4: Ben'de kelime ölçüsü (kalıcı, pekişiyor, unutuluyor ve yedi günlük çizgi), kayıt yokken bölüm yok, "tazele"
     bağlantısı Bahçe'yi açar; Köy'deki Bahçe dükkânı `#/isinma`'ya açılır; tabakada Ben ve Bugün (`k6c4-*`)
   - K-6c6: bitmiş ünitenin cümlesi (rafta `kitap/tekrar-sonra/`) 4. basamakta görünür
+  - K-93: güvenli alan 59 / 34 iken 430×932, 393×852, 375×667'de Bahçe (boş taşma 0, 'Başla' görünür) ve ilk soru (taşma 0) sığar
   - konsol hatası 0; --tabaka DIR: Bahçe, dört görev türü, sonuç, gün sonu, açık ve koyu, 430×932
   python3 tests/e2e/v2_isinma.py [--tabaka docs/v2/qa/kitap/tabaka] [--browser webkit] [--device "iPhone 15"]
 """
@@ -27,6 +28,37 @@ Raf, baglam, META_YAZ, META_OKU, RAF, CORS = (_g[k] for k in ("Raf", "baglam", "
 PORT = int(os.environ.get("PORT", "4275")); BASE = f"http://127.0.0.1:{PORT}/"
 _g["PORT"] = PORT; _g["BASE"] = BASE
 TABAKA = arg("--tabaka")
+
+# K-93: güvenli alan 59 / 34 (bağlam `GUVENLI` ile verir; Playwright'ta env() 0 döner): üç telefon ölçüsünde içerik çentiğin hemen
+# altında başlar (üst pay iki kez sayılmaz). Soru ekranı (sabit katman) taşmaz, son düğmesi ev çubuğunun üstündedir. Bahçe bir listedir
+# (küçük ekranda kayması içeriktendir): boş taşma 0 (sayfa içerikten uzun değil) ve "Başla" ilk bakışta ev çubuğunun üstünde.
+SIGMA_OLC = """(sel) => { const k = document.querySelector(sel); if (!k) return null;
+  const g = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const se = document.scrollingElement, cs = getComputedStyle(k), r = k.getBoundingClientRect();
+  const ilk = [...k.children].find(g);
+  const dug = [...k.querySelectorAll('button, a[href]')].filter(g).map((b) => b.getBoundingClientRect());
+  return { sayfa: se.scrollHeight - innerHeight, ic: k.scrollHeight - k.clientHeight, ust: Math.round(r.top + parseFloat(cs.paddingTop)),
+    ilk: ilk ? Math.round(ilk.getBoundingClientRect().top) : null, alt: dug.length ? Math.round(Math.max(...dug.map((b) => b.bottom))) : null,
+    h: innerHeight, gorunen: dug.filter((b) => b.top >= 0 && b.bottom <= innerHeight + 0.5).length, dugme: dug.length,
+    bos: se.scrollHeight - Math.max(innerHeight, Math.ceil(r.bottom + scrollY + (k.closest('.app') ? parseFloat(getComputedStyle(k.closest('.app')).paddingBottom) : 0))),
+    ana: (() => { const b = k.querySelector('[data-test=isinma-basla]'); return b ? Math.round(b.getBoundingClientRect().bottom) : null; })() }; }"""
+OLCULER = ((430, 932), (393, 852), (375, 667))
+
+def sigma(pg, ad, sel, liste=False):
+    W0 = pg.viewport_size; pg.evaluate("() => scrollTo(0, 0)")
+    for w, h in OLCULER:
+        pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(200)
+        o = pg.evaluate(SIGMA_OLC, sel)
+        if not o: check(False, f"{ad} {w}×{h}: ekran yok"); continue
+        print(f"  ölçü {ad} {w}×{h}: {o}")
+        check(59 <= o["ust"] <= 59 + 24 and (o["ilk"] or 0) >= 59, f"{ad} {w}×{h}: içerik çentiğin altında başlar (üst {o['ust']}, ilk öğe {o['ilk']})")
+        if liste:
+            check(o["bos"] <= 0, f"{ad} {w}×{h}: boş taşma yok (sayfa içerikten {o['bos']} px uzun)")
+            check(o["ana"] is not None and o["ana"] <= h - 34, f"{ad} {w}×{h}: 'Başla' ev çubuğunun üstünde (alt {o['ana']} ≤ {h - 34})")
+        else:
+            check(max(o["sayfa"], o["ic"]) <= 0, f"{ad} {w}×{h}: taşma yok (sayfa {o['sayfa']}, iç {o['ic']})")
+            check(o["alt"] is not None and o["alt"] <= h - 34, f"{ad} {w}×{h}: son düğme ev çubuğunun üstünde (alt {o['alt']} ≤ {h - 34})")
+    pg.set_viewport_size(W0)
 
 # sahte tekrar dosyası (bu depo için yazıldı; kitap içeriği değil)
 def kel(i, de, tr, art=None, cumle="", bosluk=None, baska=None):
@@ -112,6 +144,7 @@ def akis(p, tema="light"):
     check(pg.locator("[data-test=geri-gelenler] .isn-art.der").count() == 2, "Bahçe: artikel renk çizgisi (der 2)")
     check(pg.inner_text("[data-test=hatalarim] .isn-hata-sayi") == "1", "Bahçe: Hatalarım sayısı 1")
     goruntu(pg, f"bahce-{tema}")
+    sigma(pg, f"Bahçe {tema}", "[data-test=bahce]", liste=True)
     # K-6c4 md. 1: Ben'de kelime ölçüsü: üç sayı (7 maddenin 1'i 5. basamakta) ve yedi günlük çizgi, bugünün sütunu canlı sayı
     pg.goto(BASE + "#/ben"); pg.wait_for_selector("[data-test=ben-olcu]", timeout=20000)
     sayi = [int(pg.inner_text(f"[data-test=ben-olcu-{k}] b")) for k in ("kalici", "pekisiyor", "unutulmak")]
@@ -132,6 +165,7 @@ def akis(p, tema="light"):
     if TABAKA: pg.wait_for_selector("[data-test=bugun-kapak][data-dolu='1']", timeout=15000); goruntu6c4(pg, f"bugun-{tema}")
     # tam tur: ilk soruda yanlış, sonra karışık
     bahce(pg); pg.click("[data-test=isinma-basla]"); pg.wait_for_selector("[data-test=isinma-soru]", timeout=10000)
+    sigma(pg, f"ilk soru {tema}", "[data-test=isinma-soru]")
     turler, gorunen, yanlis_dogrusu = [], 0, 0
     for i in range(30):
         if pg.locator("[data-test=isinma-son]").count(): break

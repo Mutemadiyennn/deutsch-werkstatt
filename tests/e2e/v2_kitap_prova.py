@@ -6,7 +6,8 @@ K-19b "Rol al" provası uçtan uca (sahte ünite `#/kitap/ornek/1/gun/1`; açık
   - izin yok: tanıma izni reddedilir → "kendin karar ver" yolu, prova sonuna kadar yürür,
   - "Bugün atla": kart kapanır, gün sonu gelir; aynı gün yeniden açılınca kart yok,
   - yarıda kapat → yeniden aç: kaldığı tur ve satırdan sürer.
-Her ekranda: yatay taşma yok, 44 px altı hedef yok, konsol hatası 0. Kareler `--out` altına (açık ve koyu, 430×932).
+Her ekranda: yatay taşma yok, 44 px altı hedef yok, konsol hatası 0. K-93: kart, dinle ve sıra ekranı güvenli alan 59 / 34 iken
+430×932, 393×852, 375×667'de sığar (taşma 0, içerik çentiğin altında, son düğme ev çubuğunun üstünde). Kareler `--out` altına (açık ve koyu, 430×932).
   python3 tests/e2e/v2_kitap_prova.py [--out /tmp/kitap-prova] [--browser webkit]
 """
 import json, os
@@ -50,6 +51,47 @@ OLC = """() => { const k = document.querySelector('[data-test=prova], [data-test
   const yazi = []; const w = document.createTreeWalker(k, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (n.textContent.trim() && n.parentElement && g(n.parentElement)) yazi.push(n); }
   const almanca = yazi.filter((n) => n.parentElement.closest('[lang]')?.getAttribute('lang') === 'de').map((n) => n.textContent.trim());
   return { yatay: document.documentElement.scrollWidth - innerWidth, kucuk, almanca, yonerge: k.querySelectorAll('[data-test=prova-yonerge]').length }; }"""
+
+# K-93: güvenli alan (iPhone çentiği 59, ev çubuğu 34) değişkenle taklit edilir (Playwright'ta env() 0 döner); üç telefon ölçüsünde
+# ekran sığar: taşma 0, içerik çentiğin hemen altında başlar, son düğme ev çubuğunun üstünde kalır
+SIGMA_STIL = """() => { if (document.getElementById('e2e-sigma')) return; const s = document.createElement('style'); s.id = 'e2e-sigma';
+  s.textContent = ':root{--safe-top:59px!important;--safe-bottom:34px!important}'; document.head.appendChild(s); }"""
+SIGMA_OLC = """(sel) => { const k = document.querySelector(sel); if (!k) return null;
+  const g = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const se = document.scrollingElement, cs = getComputedStyle(k), r = k.getBoundingClientRect();
+  const ilk = [...k.children].find(g);
+  const dug = [...k.querySelectorAll('button, a[href]')].filter(g).map((b) => b.getBoundingClientRect());
+  return { sayfa: se.scrollHeight - innerHeight, ic: k.scrollHeight - k.clientHeight, ust: Math.round(r.top + parseFloat(cs.paddingTop)),
+    ilk: ilk ? Math.round(ilk.getBoundingClientRect().top) : null, alt: dug.length ? Math.round(Math.max(...dug.map((b) => b.bottom))) : null,
+    h: innerHeight, gorunen: dug.filter((b) => b.top >= 0 && b.bottom <= innerHeight + 0.5).length, dugme: dug.length }; }"""
+OLCULER = ((430, 932), (393, 852), (375, 667))
+
+def sigma(pg, ad, sel, kare=None, kad=None):
+    pg.evaluate(SIGMA_STIL)
+    for w, h in OLCULER:
+        pg.set_viewport_size({"width": w, "height": h}); pg.wait_for_timeout(200)
+        o = pg.evaluate(SIGMA_OLC, sel)
+        if not o: check(False, f"{ad} {w}×{h}: ekran yok"); continue
+        print(f"  ölçü {ad} {w}×{h}: {o}")
+        check(max(o["sayfa"], o["ic"]) <= 0, f"{ad} {w}×{h}: taşma yok (sayfa {o['sayfa']}, iç {o['ic']})")
+        check(59 <= o["ust"] <= 59 + 24 and (o["ilk"] or 0) >= 59, f"{ad} {w}×{h}: içerik çentiğin altında başlar (üst {o['ust']}, ilk öğe {o['ilk']})")
+        check(o["alt"] is not None and o["alt"] <= h - 34, f"{ad} {w}×{h}: son düğme ev çubuğunun üstünde (alt {o['alt']} ≤ {h - 34})")
+        check(o["gorunen"] == o["dugme"], f"{ad} {w}×{h}: bütün düğmeler görünür ({o['gorunen']}/{o['dugme']})")
+        if kare and kad and (w, h) == (430, 932): kare(f"sigma-{kad}")
+    pg.set_viewport_size({"width": W, "height": H})
+    pg.evaluate("() => document.getElementById('e2e-sigma')?.remove()")
+
+# K-93 md. 11: doğru cevaptaki "+10" zeminiyle en az 4,5 kontrast (açık ve koyu tema)
+KONTRAST = """() => { const e = document.querySelector('[data-test=prova-tanindi] span'); if (!e) return null;
+  const rgb = (c) => { const v = (c.match(/[\\d.]+/g) || []).map(Number); return c.startsWith('color(') ? v.map((x, i) => i < 3 ? x * 255 : x) : v; };
+  let z = e, bg = null; while (z) { const v = rgb(getComputedStyle(z).backgroundColor); if (v.length >= 3 && (v.length < 4 || v[3] > 0.5)) { bg = v; break; } z = z.parentElement; }
+  return { fg: rgb(getComputedStyle(e).color), bg: bg || [255, 255, 255] }; }"""
+def kontrast(o):
+    def L(c):
+        c = [x / 255 for x in c[:3]]; c = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    a, b = sorted((L(o["fg"]), L(o["bg"])), reverse=True)
+    return round((a + 0.05) / (b + 0.05), 2)
 
 def olc(pg, ad, metinsiz=False):
     o = pg.evaluate(OLC)
@@ -103,7 +145,7 @@ def sira_oyna(pg, kip, kare=None):
 def tur_oyna(pg, tur, kip, kare=None):
     check(pg.get_attribute("[data-test=prova]", "data-tur") == str(tur), f"tur {tur} açıldı")
     if tur == 1:
-        if kare: kare("tur1-dinle")
+        if kare: kare("tur1-dinle"); sigma(pg, "tur 1 dinle", "[data-test=prova]", kare, "dinle")
         pg.click("[data-test=prova-devam]"); return
     ilk = True
     for _ in range(40):
@@ -111,8 +153,11 @@ def tur_oyna(pg, tur, kip, kare=None):
         if ilk and pg.get_attribute("[data-test=prova]", "data-hal") == "sira":
             if kare: kare(f"tur{tur}-sira")
             olc(pg, f"tur {tur} sıra sende", metinsiz=(tur == 5)); ilk = False
+            if kare and tur == 3: sigma(pg, "tur 3 sıra", "[data-test=prova]", kare, "sira")
         h = sira_oyna(pg, kip)
-        if h == "tanindi" and kare and tur == 3: kare("tur3-tanindi")
+        if h == "tanindi" and kare and tur == 3:
+            kare("tur3-tanindi"); o = pg.evaluate(KONTRAST)
+            check(bool(o) and kontrast(o) >= 4.5, f"'+10' kontrastı ≥ 4,5 ({kontrast(o) if o else 'yok'}; yazı {o and o['fg']}, zemin {o and o['bg']})")
         if h in ("tanindi",):
             pg.wait_for_function("() => { const e = document.querySelector('[data-test=prova]'); return !e || e.dataset.hal !== 'tanindi'; }", timeout=4000)
     check(pg.get_attribute("[data-test=prova]", "data-hal") == "tur-sonu", f"tur {tur} sonu")
@@ -137,7 +182,7 @@ with sync_playwright() as p:
         check(gun_ac(pg, 1), f"{tema}: gün 1 sonuna gelindi")
         check(pg.locator("[data-test=prova-karti]").count() == 1, f"{tema}: gün sonunda önce 'Bugünün sahnesi' kartı")
         check("Bugünün sahnesi" in pg.inner_text("[data-test=prova-karti]"), f"{tema}: kart başlığı")
-        olc(pg, f"{tema} kart"); kare("kart")
+        olc(pg, f"{tema} kart"); kare("kart"); sigma(pg, f"{tema} kart", "[data-test=prova-karti]", kare, "kart")
         pg.click("[data-test=prova-basla]"); pg.wait_for_selector("[data-test=prova]")
         for t in (1, 2, 3, 4, 5): tur_oyna(pg, t, "aynen", kare if t in (1, 3, 4, 5) else None)
         pg.wait_for_selector("[data-test=bolum-sonu]", timeout=5000)

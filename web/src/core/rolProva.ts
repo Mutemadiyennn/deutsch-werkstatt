@@ -166,6 +166,31 @@ export function cumlelereBol(de: string): string[] {
   return out;
 }
 
+/** Söylenmiş parçaların ekrandaki en uzun hâli (yaklaşık üç küçük satır); fazlası baştan "…" ile kısalır */
+export const SOYLENEN_SINIR = 100;
+/**
+ * Uzun satırın o anki parçası (K-93): büyük yazı yalnız `simdi`; üstte aynı satırın söylenmiş parçaları (`soylenen`, küçük ve
+ * soluk, en çok `SOYLENEN_SINIR` harf: fazlası baştan "…" ile kısalır); `kalan` sonra gelecek parça sayısı.
+ */
+export function parcaGorunumu(de: string, parca: number, sinir = SOYLENEN_SINIR): { simdi: string; soylenen: string; kalan: number } {
+  const p = cumlelereBol(de);
+  const i = Math.max(0, Math.min(parca, p.length - 1));
+  let soylenen = p.slice(0, i).join(" ");
+  if (soylenen.length > sinir) {
+    const k = soylenen.split(/\s+/);
+    let son = "";
+    for (let j = k.length - 1; j >= 0; j--) { const aday = son ? `${k[j]} ${son}` : k[j]!; if (aday.length > sinir - 2) break; son = aday; }
+    soylenen = `… ${son}`;
+  }
+  return { simdi: p[i]!, soylenen, kalan: p.length - 1 - i };
+}
+/** Komşu (önceki ya da sıradaki) satırın küçük balondaki hâli: en çok `n` kelime; önceki satırın sonu, sıradakinin başı kalır */
+export function komsuKisalt(de: string, yon: "bas" | "son", n = 12): string {
+  const k = de.trim().split(/\s+/).filter(Boolean);
+  if (k.length <= n) return de.trim();
+  return yon === "bas" ? `${k.slice(0, n).join(" ")} …` : `… ${k.slice(-n).join(" ")}`;
+}
+
 // ---------- tanıma ----------
 export const TANIMA_ESIGI = 0.7;
 const DOLGU = new Set(["ähm", "äh", "hm", "hmm", "öhm", "puh", "na", "tja"]);
@@ -175,26 +200,53 @@ const DOLGU = new Set(["ähm", "äh", "hm", "hmm", "öhm", "puh", "na", "tja"]);
  */
 export const sesNormal = (w: string) => w.replace(/ß/g, "ss").replace(/ph/g, "f").replace(/th/g, "t").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
 const tanimaKelimeleri = (s: string) => kelimeler(rakamOku(s)).filter((w) => !DOLGU.has(w)).map(sesNormal);
-/** Satırın kelimelerinin kaçta kaçı duyuldu (sıra ve tekrar önemsiz; her kelime bir kez sayılır) */
-export function tanimaOrani(hedef: string, duyulan: string): number {
+/** İki kelime en çok `sinir` harf farkla (ekleme, silme, değiştirme) aynı mı; fark sınırı aşınca erken döner */
+function harfYakin(a: string, b: string, sinir: number): boolean {
+  if (Math.abs(a.length - b.length) > sinir) return false;
+  let onceki = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const simdi = [i];
+    let enAz = i;
+    for (let j = 1; j <= b.length; j++) {
+      const v = Math.min(onceki[j]! + 1, simdi[j - 1]! + 1, onceki[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      simdi.push(v); if (v < enAz) enAz = v;
+    }
+    if (enAz > sinir) return false;
+    onceki = simdi;
+  }
+  return onceki[b.length]! <= sinir;
+}
+/**
+ * Satırın kelimelerinin kaçta kaçı duyuldu (sıra ve tekrar önemsiz; her duyulan kelime bir kez sayılır). Önce harfi harfine
+ * eşleşme; kalan hedef kelime dört harf ve üstündeyse bir harf farkla eşleşen duyulan kelime de sayılır (K-93: tanıma adı ve
+ * kelimeyi bir harf başka yazar), sahnenin rol adlarında (`adlar`) iki harf fark.
+ */
+export function tanimaOrani(hedef: string, duyulan: string, adlar: readonly string[] = []): number {
   const h = tanimaKelimeleri(hedef);
   if (!h.length) return 1;
-  const kalan = new Map<string, number>();
-  for (const w of tanimaKelimeleri(duyulan)) kalan.set(w, (kalan.get(w) ?? 0) + 1);
+  const kalan = tanimaKelimeleri(duyulan);
+  const adKelimeleri = new Set(adlar.flatMap(tanimaKelimeleri));
   let bulunan = 0;
-  for (const w of h) { const n = kalan.get(w) ?? 0; if (n > 0) { bulunan++; kalan.set(w, n - 1); } }
+  const bulunmayan: string[] = [];
+  for (const w of h) { const i = kalan.indexOf(w); if (i >= 0) { bulunan++; kalan.splice(i, 1); } else bulunmayan.push(w); }
+  for (const w of bulunmayan) {
+    if (w.length < 4) continue;
+    const sinir = adKelimeleri.has(w) ? 2 : 1;
+    const i = kalan.findIndex((d) => harfYakin(w, d, sinir));
+    if (i >= 0) { bulunan++; kalan.splice(i, 1); }
+  }
   return bulunan / h.length;
 }
-export const tanindiMi = (hedef: string, duyulan: string, esik = TANIMA_ESIGI) => tanimaOrani(hedef, duyulan) >= esik - 1e-9;
+export const tanindiMi = (hedef: string, duyulan: string, esik = TANIMA_ESIGI, adlar: readonly string[] = []) => tanimaOrani(hedef, duyulan, adlar) >= esik - 1e-9;
 
 export type Karar = "gecti" | "bir_daha" | "kendin_karar";
 /**
  * Bir denemenin sonucu. Tanıma tutmazsa bir kez daha; ikinci denemeden sonra ya da tanıma boş dönerse/izin yoksa
  * "Kaydını ve örneği dinle, kendin karar ver". Hiçbir yol satırı kilitlemez.
  */
-export function denemeKarari(deneme: number, duyulan: string | null, hedef: string): Karar {
+export function denemeKarari(deneme: number, duyulan: string | null, hedef: string, adlar: readonly string[] = []): Karar {
   if (duyulan === null || !duyulan.trim()) return "kendin_karar";
-  if (tanindiMi(hedef, duyulan)) return "gecti";
+  if (tanindiMi(hedef, duyulan, TANIMA_ESIGI, adlar)) return "gecti";
   return deneme < 2 ? "bir_daha" : "kendin_karar";
 }
 
