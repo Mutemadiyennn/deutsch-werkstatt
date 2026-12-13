@@ -4,7 +4,7 @@ const raf = vi.hoisted(() => ({ rafJson: vi.fn(), rafVeri: vi.fn() }));
 const efekt = vi.hoisted(() => ({ sesBaglami: vi.fn() }));
 vi.mock("./raf.ts", () => raf);
 vi.mock("./efekt.ts", () => efekt);
-import { kesitBaglami, kesitCal, kesitCaliyor, kesitDur, kesitSayaci, kesitYolu, KESIT_YAVAS } from "./kesit.ts";
+import { kesitBaglami, kesitCal, kesitCaliyor, kesitDur, kesitSayaci, kesitYolu, KESIT_DIZINI, KESIT_YAVAS } from "./kesit.ts";
 
 /** Sahte ses bağlamı: çözme sayılır, `start` çağrıları kaydedilir, kaynak 30 ms sonra biter */
 class SahteBaglam {
@@ -38,8 +38,12 @@ const DOSYA = { kesitler: {
   "guten morgen": [{ dosya: "a2/ses/x.mp3", bas: 12.5, bit: 14 }], "wie gehts": [{ dosya: "a2/ses/x.mp3", bas: 20, bit: 21 }],
   "uzun": [{ dosya: "a2/ses/x.mp3", bas: 70, bit: 72 }], "kommst du": [{ dosya: "a2/ses/y.mp3", bas: 1, bit: 2, son: "?" }]
 } };
+/** Rafın kesit dizini: yalnız A2 ünite 2 ve 3'ün dosyası var */
+const DIZIN = { paketler: { "a2:02": { dosya: "kitap/ses/kesit-a2-u02.json" }, "a2:03": { dosya: "kitap/ses/kesit-a2-u03.json" } } };
+/** `rafJson`: dizin istenince dizin, kesit dosyası istenince `kesit` */
+const rafYonlendir = (kesit: unknown) => raf.rafJson.mockImplementation(async (yol: string) => (yol === KESIT_DIZINI ? DIZIN : kesit));
 let ac: SahteBaglam;
-const yukle = async (u = 2) => { kesitBaglami({ seviye: "A2", unite: u }); await Promise.resolve(); await Promise.resolve(); };
+const yukle = async (u = 2, seviye = "A2") => { kesitBaglami({ seviye, unite: u }); for (let i = 0; i < 6; i++) await Promise.resolve(); };
 const cal = async (metin: string, o: Parameters<typeof kesitCal>[1] = {}, ms = 300) => { const p = kesitCal(metin, o); await vi.advanceTimersByTimeAsync(ms); return p; };
 
 describe("K-27c: kesit çalar", () => {
@@ -48,7 +52,7 @@ describe("K-27c: kesit çalar", () => {
     ac = new SahteBaglam(); efekt.sesBaglami.mockReset().mockReturnValue(ac);
     (globalThis as unknown as { Audio: unknown }).Audio = SahteSes; SahteSes.son = null; SahteSes.ret = false;
     URL.createObjectURL = vi.fn(() => "blob:wav"); URL.revokeObjectURL = vi.fn();
-    raf.rafJson.mockReset().mockResolvedValue(DOSYA); raf.rafVeri.mockReset().mockImplementation(async () => new ArrayBuffer(8));
+    raf.rafJson.mockReset(); rafYonlendir(DOSYA); raf.rafVeri.mockReset().mockImplementation(async () => new ArrayBuffer(8));
     kesitBaglami(null);
   });
   afterEach(() => { kesitDur(); vi.unstubAllGlobals(); vi.useRealTimers(); });
@@ -131,10 +135,43 @@ describe("K-27c: kesit çalar", () => {
   });
   it("ünite değişince eski dosya kullanılmaz", async () => {
     await yukle();
-    raf.rafJson.mockResolvedValue({ kesitler: {} });
+    rafYonlendir({ kesitler: {} });
     await yukle(3);
     expect(await kesitCal("Guten Morgen!")).toBe(false);
     expect(raf.rafJson).toHaveBeenLastCalledWith("kitap/ses/kesit-a2-u03.json", expect.anything());
+  });
+  it("dizinde olmayan ünitenin kesit dosyası istenmez (404 konsola düşmez); cihaz sesi", async () => {
+    await yukle(2, "A1");
+    expect(raf.rafJson).not.toHaveBeenCalledWith("kitap/ses/kesit-a1-u02.json", expect.anything());
+    expect(await kesitCal("Guten Morgen!")).toBe(false);
+    await yukle(9);
+    expect(raf.rafJson).not.toHaveBeenCalledWith("kitap/ses/kesit-a2-u09.json", expect.anything());
+    expect(ac.baslatilan).toEqual([]);
+  });
+  it("yavaşta durdurulan çalma tampondan yeniden çalınmaz (iki ses üst üste gelmez)", async () => {
+    await yukle();
+    const p = kesitCal("Guten Morgen! Wie geht's?", { hiz: KESIT_YAVAS });
+    await vi.advanceTimersByTimeAsync(5);
+    expect(kesitCaliyor()).toBe(true);
+    // yeni konuşma ya da durdur: iptal henüz doğru olmasa da durdurma hata sayılmaz
+    kesitDur();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(await p).toBe(true);
+    expect(SahteSes.son!.duraklatildi).toBe(true);
+    expect(ac.baslatilan).toEqual([]);
+    expect(kesitCaliyor()).toBe(false);
+  });
+  it("kayıt çözülürken durdurulursa hiç çalınmaz", async () => {
+    await yukle();
+    let ver: (b: ArrayBuffer) => void = () => {};
+    raf.rafVeri.mockReturnValue(new Promise<ArrayBuffer>((r) => { ver = r; }));
+    let iptal = false;
+    const p = kesitCal("Guten Morgen!", { iptal: () => iptal });
+    await vi.advanceTimersByTimeAsync(5);
+    iptal = true; kesitDur(); ver(new ArrayBuffer(8));
+    await vi.advanceTimersByTimeAsync(300);
+    expect(await p).toBe(true);
+    expect(ac.baslatilan).toEqual([]);
   });
 });
 

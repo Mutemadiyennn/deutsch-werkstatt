@@ -3,13 +3,16 @@
  * kitabın kaydındaki aralığından çalar. Kayıt bir kez çözülür ve aralık ÖRNEK HASSASİYETİYLE çalınır: tarayıcının kayıt içinde
  * sarması değişken bit hızlı dosyada yüzlerce milisaniye kayabilir (yarım kelime, komşu cümle), çözülmüş tamponda kaymaz.
  * Her başarısızlıkta (dosya yok, cümle yok, ses cihazda yok, ses bağlamı kapalı, çözme ya da çalma hatası) `false` döner: çağıran
- * bugünkü yolla (cihaz sesi) sürer; konsola hata yazılmaz.
+ * bugünkü yolla (cihaz sesi) sürer; konsola hata yazılmaz. Hangi ünitenin kesit dosyası olduğu `kitap/ses/dizin.json`'dan okunur:
+ * dizinde olmayan ünitenin dosyası istenmez (404 konsola düşmesin).
  */
 import { z } from "zod";
 import { kesitDizisi, type Kesit, type KesitDosyasi } from "../core/sesCoz.ts";
 import { sesBaglami } from "./efekt.ts";
 import { rafJson, rafVeri } from "./raf.ts";
 
+const DizinSema = z.object({ paketler: z.record(z.string(), z.object({ dosya: z.string() })) });
+export const KESIT_DIZINI = "kitap/ses/dizin.json";
 const Sema = z.object({ kesitler: z.record(z.string(), z.array(z.object({ dosya: z.string(), bas: z.number(), bit: z.number(), adim: z.string().optional(), kim: z.string().optional(), son: z.string().optional() }))) });
 export const kesitYolu = (seviye: string, unite: number) => `kitap/ses/kesit-${seviye.toLowerCase()}-u${String(unite).padStart(2, "0")}.json`;
 /** Yavaş okuma hızı (perde korunur) */
@@ -20,7 +23,19 @@ let baglam: Baglam | null = null;
 let dosya: KesitDosyasi | null = null;
 /** Son çözülen kayıt (tek dosya tutulur: 95 saniyelik kayıt bellekte yaklaşık 30 MB) */
 let cozuk: { yol: string; tampon: AudioBuffer } | null = null;
-let aktif: { bitir: (ok: boolean) => void } | null = null;
+/** Çalmanın sonu: bitti, çalınamadı ya da durduruldu (durdurulan çalma yeniden denenmez, cihaz sesine de düşmez) */
+type Sonuc = "tamam" | "hata" | "durdu";
+let aktif: { bitir: (s: Sonuc) => void } | null = null;
+/** Kesit dizini (oturumda bir kez okunur; okunamazsa sonraki ünitede yeniden denenir) */
+let dizin: Promise<Record<string, { dosya: string }> | null> | null = null;
+const dizinOku = () => {
+  if (!dizin) {
+    const p = rafJson(KESIT_DIZINI, DizinSema).then((d) => d?.paketler ?? null).catch(() => null);
+    dizin = p;
+    void p.then((d) => { if (!d && dizin === p) dizin = null; });
+  }
+  return dizin;
+};
 /** Bu oturumda okunan Almanca cümleler, kaynağına göre (yalnız bellekte) */
 const sayac = { kesit: 0, cihaz: 0 };
 export const kesitSayaci = (): Readonly<typeof sayac> => sayac;
@@ -32,12 +47,20 @@ export function kesitBaglami(b: Baglam | null): void {
   if (b && baglam && b.seviye === baglam.seviye && b.unite === baglam.unite) return;
   baglam = b; dosya = null;
   if (!b) { cozuk = null; return; }
-  void rafJson(kesitYolu(b.seviye, b.unite), Sema).then((d) => { if (baglam === b) dosya = d; }).catch(() => { /* raf yok: cihaz sesi */ });
+  const yol = kesitYolu(b.seviye, b.unite);
+  void dizinOku()
+    .then((d) => {
+      // dizinde olmayan ünitenin kesit dosyası yoktur: istenmez (cihaz sesi)
+      if (baglam !== b || !d || d[`${b.seviye.toLowerCase()}:${String(b.unite).padStart(2, "0")}`]?.dosya !== yol) return null;
+      return rafJson(yol, Sema);
+    })
+    .then((d) => { if (baglam === b && d) dosya = d; })
+    .catch(() => { /* raf yok: cihaz sesi */ });
 }
 
 export function kesitDur(): void {
   const a = aktif; aktif = null;
-  a?.bitir(false);
+  a?.bitir("durdu");
 }
 
 const bekle = <T>(p: Promise<T>, ms: number): Promise<T | null> => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
@@ -55,10 +78,10 @@ async function tampon(ac: AudioContext, yol: string): Promise<AudioBuffer | null
 }
 
 /** Aralığı tampondan çalar (örnek hassasiyeti; baş ve sonda 12 ve 30 ms yumuşatma: tık sesi olmaz) */
-function tamponCal(ac: AudioContext, t: AudioBuffer, k: Kesit, hiz: number): Promise<boolean> {
-  return new Promise<boolean>((res) => {
+function tamponCal(ac: AudioContext, t: AudioBuffer, k: Kesit, hiz: number): Promise<Sonuc> {
+  return new Promise<Sonuc>((res) => {
     let fin = false, z: ReturnType<typeof setTimeout> | undefined, src: AudioBufferSourceNode | undefined;
-    const bitir = (ok: boolean) => {
+    const bitir = (ok: Sonuc) => {
       if (fin) return; fin = true;
       if (z) clearTimeout(z);
       try { src?.stop(); } catch { /* başlamadı */ }
@@ -68,17 +91,17 @@ function tamponCal(ac: AudioContext, t: AudioBuffer, k: Kesit, hiz: number): Pro
     try {
       const sure = Math.min(k.bit, t.duration) - k.bas;
       // aralık kaydın süresini aşıyorsa kayıt bu dosyanın değildir
-      if (k.bit > t.duration + 0.5 || sure < 0.3) return res(false);
+      if (k.bit > t.duration + 0.5 || sure < 0.3) return res("hata");
       src = ac.createBufferSource(); const g = ac.createGain();
       src.buffer = t; src.playbackRate.value = hiz; src.connect(g); g.connect(ac.destination);
       const t0 = ac.currentTime + 0.02, son = t0 + sure / hiz;
       g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + 0.012);
       g.gain.setValueAtTime(1, Math.max(t0 + 0.012, son - 0.03)); g.gain.linearRampToValueAtTime(0, son);
-      src.onended = () => bitir(true);
-      z = setTimeout(() => bitir(true), (sure / hiz) * 1000 + 800);
+      src.onended = () => bitir("tamam");
+      z = setTimeout(() => bitir("tamam"), (sure / hiz) * 1000 + 800);
       aktif = { bitir };
       src.start(t0, k.bas, sure);
-    } catch { bitir(false); }
+    } catch { bitir("hata"); }
   });
 }
 
@@ -100,11 +123,11 @@ function wavParca(t: AudioBuffer, bas: number, bit: number): Blob {
   return new Blob([v.buffer], { type: "audio/wav" });
 }
 
-function ogeyleCal(url: string, hiz: number, sureSn: number): Promise<boolean> {
-  return new Promise<boolean>((res) => {
+function ogeyleCal(url: string, hiz: number, sureSn: number): Promise<Sonuc> {
+  return new Promise<Sonuc>((res) => {
     let fin = false, z: ReturnType<typeof setTimeout> | undefined;
     const ses = new Audio();
-    const bitir = (ok: boolean) => {
+    const bitir = (ok: Sonuc) => {
       if (fin) return; fin = true;
       if (z) clearTimeout(z);
       try { ses.pause(); } catch { /* yok */ }
@@ -116,24 +139,29 @@ function ogeyleCal(url: string, hiz: number, sureSn: number): Promise<boolean> {
       ses.preload = "auto"; ses.src = url;
       const p = ses as HTMLAudioElement & { preservesPitch?: boolean; webkitPreservesPitch?: boolean };
       p.preservesPitch = true; p.webkitPreservesPitch = true;
-      ses.addEventListener("error", () => bitir(false));
-      ses.addEventListener("ended", () => bitir(true));
+      ses.addEventListener("error", () => bitir("hata"));
+      ses.addEventListener("ended", () => bitir("tamam"));
       ses.playbackRate = hiz;
-      void ses.play().then(() => { z = setTimeout(() => bitir(true), (sureSn / hiz) * 1000 + 1500); }, () => bitir(false));
-    } catch { bitir(false); }
+      void ses.play().then(() => { if (!fin) z = setTimeout(() => bitir("tamam"), (sureSn / hiz) * 1000 + 1500); }, () => bitir("hata"));
+    } catch { bitir("hata"); }
   });
 }
 
-async function birKesit(ac: AudioContext, k: Kesit, hiz: number): Promise<boolean> {
+async function birKesit(ac: AudioContext, k: Kesit, hiz: number, iptal?: () => boolean): Promise<Sonuc> {
   const t = await bekle(tampon(ac, k.dosya), 4000);
-  if (!t) return false;
+  // kayıt çözülürken durdurulduysa (yeni konuşma, durdur) hiç çalınmaz: iki ses üst üste gelmez
+  if (iptal?.()) return "durdu";
+  if (!t) return "hata";
   if (hiz >= 1) return tamponCal(ac, t, k, hiz);
-  // yavaş: perde korunsun diye ses öğesiyle; öğe çalamazsa (dokunuş şartı) tampondan, perde biraz kalınlaşır
+  // yavaş: perde korunsun diye ses öğesiyle; öğe ÇALAMAZSA (dokunuş şartı) tampondan, perde biraz kalınlaşır. Durdurulan çalma
+  // tampondan yeniden çalınmaz.
   let url: string | null = null;
   try {
     url = URL.createObjectURL(wavParca(t, k.bas, Math.min(k.bit, t.duration)));
-    if (await ogeyleCal(url, hiz, k.bit - k.bas)) return true;
+    const s = await ogeyleCal(url, hiz, k.bit - k.bas);
+    if (s !== "hata") return s;
   } catch { /* tampona düş */ } finally { if (url) { try { URL.revokeObjectURL(url); } catch { /* yok */ } } }
+  if (iptal?.()) return "durdu";
   return tamponCal(ac, t, k, 0.85);
 }
 
@@ -152,10 +180,11 @@ export async function kesitCal(metin: string, o: { hiz?: number; kim?: string | 
   if (!calisiyor()) { await bekle(ac.resume().catch(() => undefined), 400); if (!calisiyor()) return false; }
   if (o.iptal?.()) return true;
   for (const [i, k] of dizi.entries()) {
-    const ok = await birKesit(ac, k, o.hiz ?? 1);
-    if (o.iptal?.()) return true;
+    const s = await birKesit(ac, k, o.hiz ?? 1, o.iptal);
+    // durduruldu: kesilir, cihaz sesiyle yeniden okunmaz
+    if (o.iptal?.() || s === "durdu") return true;
     // ilk cümle çalınamadıysa cihaz sesi bütün metni okur; ortada kesildiyse baştan okutulmaz
-    if (!ok) return i > 0;
+    if (s === "hata") return i > 0;
   }
   sayac.kesit++;
   return true;
