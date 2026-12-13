@@ -3,6 +3,7 @@ K-101: oynatıcı kusurları 2, gerçek rafla. Her denetim kusurun görüldüğ�
 + e2e ekran bayrağı; ekran sırası paketten hesaplanır). Etiketler ve kelimeler paketten okunur (açık depoda ders metni yok).
   2. sohbet dışında "Etiket:" düşmez: tablo (a1/u01 `ub-01-E-29`), liste (a2/u04 `ub-04-YAZIM-1`), metin (a1/u03 `kb-03-E-3a`),
      iki sözcüklü tablo etiketi (a2/u06 `kb-06-A-1d`): o anki ve öteki satırların etiketi gövdede görünür
+  3. bağlamsız çok maddeli boşlukta öğenin numarası boşluğun başında (a2/u04 `ub-04-B-W`)
   4. dikte ipucu tek satır (a1/u01 `ub-01-D-21b`, a2/u05 `ek-05-A-04`): yükseklik ≤ iki satır, genişlik ≥ 200 px
   python3 tests/e2e/v2_kitap_k101.py --raf ../dw-medya [--browser webkit --device "iPhone 15 Pro Max"] [--out /tmp/k101]
 Açık depoda paket yoktur: `--raf` verilmezse betik "atlandı" der ve başarıyla biter.
@@ -106,6 +107,13 @@ def main():
             govde = re.sub(r"\s+", " ", pg.inner_text("[data-test=govde]"))
             eksik = [e for e in etiketler if e not in govde]
             check(etiketler and not eksik, f"2. {aid}: satır etiketleri görünür ({len(etiketler) - len(eksik)}/{len(etiketler)})" + (f", eksik: {len(eksik)}" if eksik else ""))
+
+        # 3. bağlamsız çok maddeli boşlukta öğe numarası boşluğun başında (a2/u04 `ub-04-B-W`, ikinci öğe)
+        if paket("a2/u04"):
+            a = ac(pg, "a2/u04", "ub-04-B-W", 1); cek(pg, "3-ub-04-B-W")
+            no = a["govde"]["ogeler"][1]["no"]
+            n = pg.inner_text("[data-test=oge-no]").strip() if pg.locator("[data-test=oge-no]").count() else ""
+            check(n.startswith(no) and "·" in n, f"3. ub-04-B-W: öğe numarası boşluğun başında (\"{n}\", beklenen {no})")
 
         # 4. dikte ipucu tek satır, kutunun üstünde
         for yol, aid in (("a1/u01", "ub-01-D-21b"), ("a2/u05", "ek-05-A-04")):
