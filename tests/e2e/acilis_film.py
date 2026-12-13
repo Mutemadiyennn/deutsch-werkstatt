@@ -2,10 +2,10 @@
 K-48 — açılış filmi: uygulama açılırken art arda kaç ayrı görüntü çiziliyor?
 Gezinmenin başından ilk ekran 1 sn kıpırtısız kalana dek olabildiğince sık (hedef 50 ms) ekran görüntüsü alınır; art arda farklı
 görüntüler "durum" sayılır (küçültülmüş gri görüntüde ortalama fark eşiği; iskelet parıltısı gibi döngüsel animasyon dondurulur).
-Altı koşul: soğuk (servis işçisi önbelleği yok) · sıcak (servis işçisi önbelleği dolu) · yavaş ağ (her yanıt 400 ms gecikmeli) ·
-koyu tema kayıtlı · girişsiz · kurulumsuz; ek olarak kitap yolu (telefondaki varsayılan Bugün ekranı).
+Yedi koşul: soğuk (servis işçisi önbelleği yok) · sıcak (servis işçisi önbelleği dolu) · yavaş ağ (her yanıt 400 ms gecikmeli) ·
+koyu tema kayıtlı · sistem koyu, kayıt yok (K-89) · girişsiz · kurulumsuz; ek olarak kitap yolu (telefondaki varsayılan Bugün ekranı).
 Kapı: her koşulda en çok 2 durum (perde → bitmiş ilk ekran); perde kalktıktan sonraki 1 sn'de yeri ya da boyutu değişen ana öğe 0;
-koyu temada açık renkli uygulama görüntüsü 0 (perde hariç).
+koyu temada açık renkli görüntü 0, perde dahil (K-89: perde temaya uyar).
   python3 tests/e2e/acilis_film.py [--browser webkit] [--device "iPhone 15 Pro Max"] [--film <klasör>] [--olcum]
 --olcum: kapıyı uygulamadan yalnız ölçer (iş öncesi filmi için); --film: koşul başına küçük resim şeridi (PNG) yazılır.
 """
@@ -55,11 +55,13 @@ def kucuk(png):
 def fark(a, b):
     return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean)
 
+PERDE_RENK = ((0xF1, 0xF6, 0xFB), (0x0B, 0x14, 0x24))   # açık ve koyu perde zemini (K-89)
+
 def perde_mi(im):
-    """Perde: düz #F1F6FB zemin + ortada söz markası. Görüntünün %93'ünden fazlası perde rengindeyse perde sayılır."""
+    """Perde: düz perde zemini (açık #F1F6FB ya da koyu #0B1424) + ortada söz markası. Görüntünün %93'ünden fazlası aynı perde
+    rengindeyse perde sayılır."""
     k = im.resize((86, 186)); px = list(k.get_flattened_data()) if hasattr(k, 'get_flattened_data') else list(k.getdata())
-    yakin = sum(1 for r, g, b in px if abs(r - 0xF1) < 6 and abs(g - 0xF6) < 6 and abs(b - 0xFB) < 6)
-    return yakin / len(px) > 0.93
+    return any(sum(1 for r, g, b in px if abs(r - R) < 6 and abs(g - G) < 6 and abs(b - B) < 6) / len(px) > 0.93 for R, G, B in PERDE_RENK)
 
 def acik_mi(im):
     k = im.convert("L").resize((43, 93)); return ImageStat.Stat(k).mean[0] > 150
@@ -126,8 +128,8 @@ def kapi(ad, durumlar, olc, en_cok=2, koyu=False):
     if olc is not None:
         check(olc.get("kalkti") is not None and olc.get("olcum", 0) >= 10 and not olc.get("kayma"), f"{ad}: perde kalktıktan sonraki 1 sn'de yer/boyut değişen ana öğe 0 ({olc.get('kayma')}, {olc.get('olcum')} ölçüm)")
     if koyu:
-        acik = [t for t, _, im in durumlar if not perde_mi(im) and acik_mi(im)]
-        check(not acik, f"{ad}: koyu temada açık renkli uygulama görüntüsü 0 ({len(acik)})")
+        acik = [t for t, _, im in durumlar if acik_mi(im)]
+        check(not acik, f"{ad}: koyu temada açık renkli görüntü 0, perde dahil ({len(acik)})")
 
 def main():
     srv = serve(PORT); base = f"http://127.0.0.1:{PORT}/"
@@ -155,6 +157,12 @@ def main():
         # koyu tema kayıtlı (cihaz açık temada)
         pg.evaluate(PROFIL_TEMA, "dark")
         d, o = film(pg, base + "#/today", "koyu", HAZIR); kapi("koyu tema", d, o, koyu=True); sonuc["koyu"] = (len(d), o)
+        b.close()
+        # sistem koyu, kayıt yok (K-89): cihaz koyu temada, uygulamada tema seçilmemiş; perde ve ilk ekran sistemden koyu
+        b, ctx = launch(p, color_scheme="dark"); ctx.add_init_script(DONDUR); ctx.add_init_script(KAYMA); pg = new_page(ctx)
+        login_onboard(pg, PORT); pg.wait_for_selector(HAZIR); pg.wait_for_load_state("networkidle")
+        pg.evaluate("() => { try { const t = localStorage.getItem('dw:tema'); if (t === 'light' || t === 'dark') localStorage.removeItem('dw:tema'); } catch (e) {} }")
+        d, o = film(pg, base + "#/today", "sistemkoyu", HAZIR); kapi("sistem koyu, kayıt yok", d, o, koyu=True); sonuc["sistemkoyu"] = (len(d), o)
         b.close()
         # sıcak: servis işçisi açık, önbelleği dolu (ikinci açılış)
         b, ctx = launch(p, service_workers="allow"); ctx.add_init_script(DONDUR); ctx.add_init_script(KAYMA); pg = new_page(ctx)

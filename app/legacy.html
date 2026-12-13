@@ -2,12 +2,28 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script>/* PM-116: kök adres doğrudan v2'yi açar (v1 verisine dokunulmaz). Tek kaçış: adreste ?eski=1 (bu sekmede sürer: yenileme
-   ve güncelleme v1'de kalır). Sayfanın geri kalanı yüklenmeden çalışır; çevrimdışında da (servis çalışanı bu sayfayı önbellekten verir). */
-(function(){ var e = /[?&]eski=1(&|$)/.test(location.search);
+<script>/* PM-116, K-89: kök adres v2'yi açar (v1 verisine dokunulmaz). Tek kaçış: adreste ?eski=1 (bu sekmede sürer: yenileme
+   ve güncelleme v1'de kalır). Kaçış yoksa önce tema renkli perde ("Alps Deutsch") yazılır, ardından <plaintext hidden>: sayfanın geri
+   kalanı ayrıştırılmaz, v1'in açılış kodu (depolama, eşitleme, bildirim) hiç çalışmaz (inceleme #262 P2-4). Yönlenme belge bütünüyle
+   indikten sonra (load + setTimeout 0) yapılır: belge inerken yapılan yönlenme kabukta offline.html döngüsü kurmuştu (24 Kasım).
+   load 5 sn'de gelmezse aynı yönlenme bir kez yapılır. Çevrimdışında da çalışır (servis çalışanı bu sayfayı önbellekten verir). */
+(function(){ var HEDEF = "./v2/";
+  var e = /[?&]eski=1(&|$)/.test(location.search);
   try { if (e) sessionStorage.setItem("dw-eski", "1"); else e = sessionStorage.getItem("dw-eski") === "1"; } catch (x) {}
-  // yönlenirken sayfanın geri kalanı ayrıştırılmasın: v1'in açılış kodu (depolama, eşitleme, bildirim) hiç çalışmasın (inceleme #262 P2-4)
-  if (!e && !/\/v2\//.test(location.pathname)) { location.replace("./v2/"); document.write('<plaintext hidden>'); } })();
+  if (e || /\/v2\//.test(location.pathname)) return;
+  var t = null; try { t = localStorage.getItem("dw:tema"); } catch (x) {}
+  var koyu = t === "dark" || (t !== "light" && !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches));
+  var zemin = koyu ? "#0B1424" : "#F1F6FB", yazi = koyu ? "#EEF3FB" : "#14233B";
+  document.write('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+    + '<meta name="theme-color" content="' + zemin + '"><style>html,body{margin:0;background:' + zemin + '}</style>'
+    + '<div id="perde" data-perde role="status" style="position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;'
+    + 'justify-content:center;margin:0;background:' + zemin + ';color:' + yazi + ';color-scheme:' + (koyu ? "dark" : "light") + '">'
+    + '<p class="perde-marka" lang="de" style="margin:0;font:800 34px/1.1 ui-rounded,\'SF Pro Rounded\',-apple-system,system-ui,sans-serif;'
+    + 'letter-spacing:-.01em">Alps Deutsch</p></div><plaintext hidden>');
+  var gitti = false;
+  function git() { if (gitti) return; gitti = true; location.replace(HEDEF); }
+  window.addEventListener("load", function () { setTimeout(git, 0); });
+  setTimeout(git, 5000); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F1F6FB">
