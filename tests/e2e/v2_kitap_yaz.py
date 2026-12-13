@@ -125,6 +125,9 @@ with sync_playwright() as p:
         o, m = kart(pg)
         check(o == "0" and etiket(pg) == "Senin metnin", f"{ad}: düzeltme adımında kart 'Senin metnin'")
         check(KENDI.split(".")[0] in m.replace("\u00a0", " ") and MODEL not in m, f"{ad}: kart öğrencinin metnini taşır (model değil)")
+        # K-94: alan, kart geldikten bir çizim sonra dolar (etki); hemen okumak üç koşudan birinde boş alan görüyordu (ana dalda da)
+        try: pg.wait_for_function("(k) => { const e = document.querySelector('[data-test=yaz-alan]'); return !!e && e.value === k; }", arg=KENDI, timeout=5000)
+        except Exception: pass
         check(pg.locator("[data-test=yaz-alan]").input_value() == KENDI, f"{ad}: düzeltme adımında alan öğrencinin metniyle dolu açılır")
         pg.screenshot(path=os.path.join(OUT, f"onceki-kendi-{ad}.png"))
         kaymaz(pg, f"kendi-{ad}")

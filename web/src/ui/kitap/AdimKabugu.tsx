@@ -264,7 +264,7 @@ export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
 
 /** K-6b "Bir tane daha" düğmesinin hâli: hazır (görünür) · bekliyor · bitti ("Bugünlük bu kadar"; düğme yok) */
 export type BirDahaHal = "hazir" | "bekliyor" | "bitti";
-export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer, onSor, birDaha }: {
+export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer, onSor, birDaha, onYeniden }: {
   h: Hukum; puan: number; ustUste: number; onDevam: () => void;
   /** "Neden?" (yalnız yanlışta) */ onNeden?: () => Promise<Neden>;
   devamMetni?: string;
@@ -273,6 +273,7 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
   /** başlığın yerine */ baslik?: string;
   /** K-6b: "Öğretmene sor" (doğru ve yanlışta; çevrimdışıyken de görünür, çekmece tek satırla söyler) */ onSor?: () => void;
   /** K-6b: "Bir tane daha" (yalnız doğruda; çağıran uygunluğu, sınırı ve çevrimiçi olmayı denetler) */ birDaha?: { hal: BirDahaHal; onIste: () => void };
+  /** K-94: "Bir daha dene" (yalnız yanlışta; aynı madde yeniden açılır, ilk deneme yanlış sayılır) */ onYeniden?: () => void;
 }) {
   const [neden, setNeden] = useState<Neden | "bekliyor" | null>(nedenBaslangic);
   const { tur, baslik } = sonucBasligi(h);
@@ -286,7 +287,8 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
       dogrusu={h.dogru !== true && h.dogrusu && !h.ayrinti ? h.dogrusu : undefined}
       puan={h.dogru === true ? puan : undefined} seri={h.dogru === true && ustUste >= 3 ? ustUste : undefined}
       testler={{ puan: "puan-ucus", seri: "ustuste" }} onNeden={nedenSor}
-      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") ? <>
+      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") || (onYeniden && h.dogru === false) ? <>
+        {onYeniden && h.dogru === false && <IkincilDugme metin="Bir daha dene" simge="yenile" test="bir-daha-dene" onClick={onYeniden} />}
         {onSor && h.dogru !== null && <IkincilDugme metin="Öğretmene sor" simge="soru" test="ogretmene-sor" onClick={onSor} />}
         {birDaha && h.dogru === true && birDaha.hal !== "bitti" && <IkincilDugme metin={birDaha.hal === "bekliyor" ? "Hazırlanıyor…" : "Bir tane daha"} simge="yenile" test="bir-tane-daha"
           onClick={() => { if (birDaha.hal === "hazir") birDaha.onIste(); }} />}
