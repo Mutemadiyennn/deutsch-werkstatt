@@ -5,7 +5,7 @@
  */
 import type { Adim, Govde, KitapBolumT, Paket } from "./kitapTur.ts";
 import { esEsit, umlautEksik, yazimNotu } from "./esdeger.ts";
-import { norm, scoreHeard } from "./grading.ts";
+import { lev, norm, scoreHeard } from "./grading.ts";
 import { eksikZorunlu } from "./medya.ts";
 import { ucAdayMi, yonergeMetni } from "./kitapYonerge.ts";
 
@@ -108,7 +108,7 @@ export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolea
   return { ok: false, best: kabul[0]! };
 }
 /**
- * K-94: ilk harf ipucu ekrandayken ("H _ _ _ _") öğrenci ipucundaki harfi yazmadan yalnız kalanını yazabilir ("elga Weber").
+ * K-94: ilk harf ipucu ekrandayken ("J _ _ _ _") öğrenci ipucundaki harfi yazmadan yalnız kalanını yazabilir ("onas Keller").
  * Yazdığı kabul edilmiyor ama ipucu harfi başa eklenince ediliyorsa tamamlanmış biçim döner; değilse yazdığı aynen döner.
  */
 export function ipucuylaTamamla(kabul: readonly string[], metin: string): string {
@@ -170,21 +170,46 @@ export const kelimeler = (metin: string): string[] => metin.split(/\s+/).map((w)
 const hedefKelimeleri = (h: readonly string[]) => [...new Set(h.flatMap((x) => kelimeler(x).map(norm)))];
 export const TEKRAR_ESIK = 0.8;
 /**
- * K-94: "dinle ve tekrar et"te ad ve soyadları cihazın tanıması çoğu kez başka yazar (Lienert → Linhardt, Moser → Mosa); kısa
- * cümlede tek ad cümleyi yanlış saydırıyordu. Öğrenci cümleyi söylediyse (duyulan sözcük sayısı en çok bir eksik), tanınmayan ad
- * sözcüğü puanı düşürmez. Ad sayılan: cümle başında olmayan büyük harfli sözcük; öncesinde Herr/Frau/heiße/bin/ist/Name ya da
- * yine cümle başında olmayan büyük harfli bir sözcük (ad + soyad) varsa.
+ * K-94: "dinle ve tekrar et"te ad ve soyadları cihazın tanıması çoğu kez başka yazar (Keller → Köhler, Berger → Bergmann); kısa
+ * cümlede tek ad cümleyi yanlış saydırıyordu. Öğrenci cümleyi söylediyse (duyulan sözcük sayısı en çok bir eksik), başka yazılan ad
+ * puanı düşürmez. Ad sayılan: cümle başında olmayan büyük harfli sözcük; öncesinde Herr/Frau/heiße/bin/ist/Name ya da yine cümle
+ * başında olmayan büyük harfli bir sözcük (ad + soyad) varsa. Sie/Ihr/Ihnen ad değildir (du/Sie yanlışı geçmez).
+ * Almancada her ad (isim) büyük harfle yazıldığı için bu tanım "Kaffee"yi, "Lehrer"i de kapsar; o yüzden tanınmayan sözcük ancak
+ * duyulanda aynı sesle başlayan, hedefte karşılığı olmayan bir sözcük varsa bağışlanır: tanıma adı benzer yazar, başka sözcükle
+ * değiştirmez ("Kaffee" yerine "Tee" yanlıştır; hiç söylenmeyen ad da yanlıştır).
  */
 const AD_ONCESI = new Set(["herr", "frau", "heisse", "heisst", "heissen", "bin", "ist", "sind", "name"]);
+const AD_DEGIL = new Set(["sie", "ihr", "ihre", "ihren", "ihrem", "ihrer", "ihres", "ihnen"]);
+const tekrarSade = (s: string) => s.toLowerCase().replace(/ß/g, "ss").replace(/[^a-zäöü]/g, "");
+/** İlk ses: tanımanın sık karıştırdığı yazımlar aynı sayılır (c/q → k, v → f, y → j, ph → f; iki noktasız) */
+const ilkSes = (s: string) => {
+  const t = tekrarSade(s).replace(/^ph/, "f").replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u");
+  const h = t[0] ?? "";
+  return h === "c" || h === "q" ? "k" : h === "v" ? "f" : h === "y" ? "j" : h;
+};
 export function tekrarOrani(hedef: string, duyulan: string): number {
   const { words, score } = scoreHeard(hedef, duyulan);
   if (score >= TEKRAR_ESIK || !words.length) return score;
-  if (duyulan.trim().split(/\s+/).filter(Boolean).length < words.length - 1) return score;
+  const duy = duyulan.trim().split(/\s+/).map(tekrarSade).filter(Boolean);
+  if (duy.length < words.length - 1) return score;
   const buyuk = (i: number) => /^[A-ZÄÖÜ]/.test(words[i]!.w);
   const basta = (i: number) => i === 0 || /[.!?…]$/.test(words[i - 1]!.w);
-  const sade = (i: number) => words[i]!.w.toLowerCase().replace(/ß/g, "ss").replace(/[^a-zäöü]/g, "");
-  const ad = (i: number) => !basta(i) && buyuk(i) && (AD_ONCESI.has(sade(i - 1)) || (buyuk(i - 1) && !basta(i - 1)));
-  return words.reduce((t, x, i) => t + (x.st === "ok" ? 1 : x.st === "near" ? (ad(i) ? 1 : 0.5) : ad(i) ? 1 : 0), 0) / words.length;
+  const sade = (i: number) => tekrarSade(words[i]!.w);
+  const adOlur = (i: number) => !basta(i) && buyuk(i) && !AD_DEGIL.has(sade(i));
+  const ad = (i: number) => adOlur(i) && (AD_ONCESI.has(sade(i - 1)) || adOlur(i - 1));
+  // duyulanda hedefte karşılığı olmayan sözcükler (her biri en çok bir adı bağışlatır)
+  const kalan = [...duy];
+  const cikar = (uy: (d: string) => boolean) => { const k = kalan.findIndex(uy); if (k >= 0) kalan.splice(k, 1); return k >= 0; };
+  words.forEach((x, i) => {
+    if (x.st === "ok") cikar((d) => d === sade(i));
+    else if (x.st === "near") cikar((d) => lev(d, sade(i)) <= 2);
+  });
+  const puan = words.map((x, i): number => {
+    if (x.st === "ok") return 1;
+    if (x.st === "near") return ad(i) ? 1 : 0.5;
+    return ad(i) && cikar((d) => ilkSes(d) === ilkSes(words[i]!.w)) ? 1 : 0;
+  });
+  return puan.reduce((t, x) => t + x, 0) / words.length;
 }
 
 /** Etiketli seçenek ("A:", "B)", "1.", "a –"): kitap seçenekleri harf ya da numarayla sıralamış; sıra karışmaz (md. 4) */

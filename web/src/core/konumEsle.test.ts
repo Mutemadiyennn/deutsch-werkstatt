@@ -71,7 +71,7 @@ describe("K-94 kayıtlı konum paketin bugünkü hâline oturur", () => {
   });
   it("\"Bir daha dene\" ile verilen ikinci cevap: kayda yanlış geçer, düzeltme puanı en az, cümle listeye girer", () => {
     const d = ekranlar({ adimlar: HEPSI });
-    const k = ilerle(yeniKonum(), d, HEPSI, { dogru: true, dogrusu: "x", cumle: "Ich heiße Helga Weber.", duzeltildi: true, ilkOran: 0, ilkYanlis: true });
+    const k = ilerle(yeniKonum(), d, HEPSI, { dogru: true, dogrusu: "x", cumle: "Ich heiße Jonas Keller.", duzeltildi: true, ilkOran: 0, ilkYanlis: true });
     expect(k.sonuc[d[0]!.anahtar]).toBe(false);
     expect(k.puan).toBe(1);
     expect(k.ekran).toBe(1);
