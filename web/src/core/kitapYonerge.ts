@@ -79,6 +79,9 @@ export function ucAdayMi(c: string): boolean {
   const t = c.trim();
   if (!t || /[→_]/u.test(t)) return false;
   if (etiketSatiriMi(t)) return false;
+  // K-97: ölçü, fiyat ve kısaltma cümle değildir ("3 Zi.", "75 qm", "130 €" gün sonunda "bugünün üç cümlesi" diye çıkıyordu):
+  // rakam taşıyan en çok üç sözcüklük parça ve en az üç harfli sözcüğü olmayan parça aday olmaz
+  if ((/\d/u.test(t) && t.split(/\s+/u).length <= 3) || !/\p{L}{3,}/u.test(t)) return false;
   // K-6c2 Ek 1: yalnız tam cümle — büyük harfle (ya da tırnak/rakamla) başlar, cümle sonu işaretiyle biter; koşan metnin satır parçası
   // aday olmaz. İki kelimelik selamlama ve hitap ("Guten Morgen", "Frau Weber") işaretsiz de aday kalır (K-12 md. 2).
   if (!/^[„"»(]?[\p{Lu}\d]/u.test(t)) return false;
