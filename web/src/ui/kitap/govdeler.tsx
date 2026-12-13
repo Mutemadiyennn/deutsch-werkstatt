@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, dikteIpucu, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, boslukCumlesi, dikteIpucu, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -19,7 +19,7 @@ import { cihazSesleri, speak, sttAvailable } from "../../services/speech.ts";
 import { partnerAtamasi } from "../../services/ayarlar.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
-import { girdiBaglami, tabloHucre, tabloSatirlari } from "../../core/kitapGorunum.ts";
+import { girdiBaglami, numaraliParagraflar, tabloHucre, tabloSatirlari } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
 import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, konusanRolu, type BaglamSatir } from "./gorunumler.tsx";
 import { Balon, KonusanSeridi, Mikrofon } from "./kit/sahne.tsx";
@@ -28,6 +28,7 @@ import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts"
 import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { OncekiYaziKarti } from "./kit/kagit.tsx";
+import { esleSagKapali } from "../../core/kitapOyna.ts";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
 import { cumleler } from "../../core/okuma.ts";
@@ -205,7 +206,7 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: O
   return <>
     <Sahne test="bilgi-metin">
       {al.map((a) => <div key={a} class="kt-satir"><p class="kt-de grow" lang="de">{a}</p><Dinle de={a} /></div>)}
-      {g.metin_tr && <div class="kt-kart"><p>{kisa ? bol.gorunen : g.metin_tr}</p></div>}
+      {g.metin_tr && <div class="kt-kart" data-test="bilgi-kart">{numaraliParagraflar(kisa ? bol.gorunen : g.metin_tr).map((p, i) => <p key={i}>{p}</p>)}</div>}
       {devamDugmesi}
     </Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
@@ -264,7 +265,7 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
       <AnaDugme hazir={!!secili} onClick={() => onCevap({ tur: "bosluk", metin: secili! })} />
     </Alt>}
     {!kilit && basamak >= 2 && <Alt test={basamak === 3 ? "basamak-serbest" : undefined}>
-      <KitapGirdi placeholder="Boşluğa gelen kelime" onSubmit={(s) => { setSecili(s); onCevap({ tur: "bosluk", metin: s }); }} />
+      <KitapGirdi placeholder="Boşluğa gelen kelime" onSubmit={(s) => { const t = basamak === 2 ? ipucuylaTamamla(o.kabul, s) : s; setSecili(t); onCevap({ tur: "bosluk", metin: t }); }} />
     </Alt>}
   </>;
 }
@@ -322,7 +323,7 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
   const atla = g.sol.map((_, i) => i).filter((i) => !eslesir.has(i));
   // sağdaki öğe birden çok sola gidebilir (kitabın gruplama görevi: "a" sütununa üç kelime): o öğeye giden bütün çiftler bitince kapanır
   const solBitti = (l: number) => bitti.some(([a]) => a === l);
-  const sagBitti = (r: number) => g.ciftler.filter(([, b]) => b === r).every(([a]) => bitti.some(([x, y]) => x === a && y === r));
+  const sagBitti = (r: number) => esleSagKapali(g.ciftler, bitti, r);
   const simdiki = kilit ? null : esleSiradaki(g.sol.length, [...bitti.map(([a]) => a), ...atla], tercih);
   const sagDokun = (r: number) => {
     if (simdiki === null || sagBitti(r)) return;

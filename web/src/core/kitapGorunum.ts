@@ -56,6 +56,22 @@ export function kartMaddeleri(metin: string | undefined): string[] {
 }
 
 /**
+ * K-97: özet kartı tek paragraf duvar olmasın. Metinde sırayla "1) … 2) …" numaralı maddeler varsa her madde ayrı paragraftır; maddelerden
+ * önceki giriş ve cümle başındaki etiketli bölümler ("Dikkat: …", "İletişim: …") de ayrı paragraf olur. Numaralı madde yoksa metin tek
+ * paragraf kalır (satır sonları korunur).
+ */
+export function numaraliParagraflar(metin: string | null | undefined): string[] {
+  const satirlar = (metin ?? "").split(/\n+/u).map((x) => x.trim()).filter(Boolean);
+  return satirlar.flatMap((t) => {
+    if (!/(^|\s)1\)\s/u.test(t) || !/\s2\)\s/u.test(t)) return [t];
+    let sira = 1;
+    // sıradaki numara (1, 2, 3 …) gelince satır başı; metnin içindeki başka "5)" gibi yazımlar bölmez
+    const numarali = t.replace(/(^|\s)(\d{1,2})\)\s/gu, (m, bos: string, n: string) => (Number(n) === sira ? (sira++, `${bos ? "\n" : ""}${n}) `) : m));
+    return numarali.split("\n").flatMap((x) => x.split(/(?<=[.!?…])\s+(?=\p{Lu}[\p{L}]{2,}:\s)/u)).map((x) => x.trim()).filter(Boolean);
+  });
+}
+
+/**
  * Tablo görünümü: kitabın tablo satırı paketlerde "satır başı – hücre" diye yazılır ("06:00 – Guten", "Karte 2 – Vorname:").
  * Ayraç yoksa ilk kelime satır başıdır ("du komm" → "du" | "komm"). Tek kelimede ve virgüllü hücrede ("Name, Vorname:",
  * "Wenn man müde ist,") satır başı boş kalır.

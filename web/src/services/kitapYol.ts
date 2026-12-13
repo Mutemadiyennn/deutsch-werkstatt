@@ -11,7 +11,8 @@ import { ilerlemeAnahtari, kitapIlerleme, kitapPaketi, uniteDosyalari, uniteDuru
 import { ilerlemeYuzde, uniteAnahtari, yedekAnahtariMi, yedekKur, type IndirmeDurumu, type Yedek } from "../core/kitapYol.ts";
 import type { KitapIlerleme } from "../core/kitap.ts";
 import type { Paket } from "../core/kitapTur.ts";
-import { HATA_ONEK, hataAnahtari, hataKaydiKur, type HataKaydi } from "../core/kitapHata.ts";
+import { HATA_ONEK, hataAnahtari, hataAnahtariSv, hataKaydiKur, svNormal, type HataKaydi } from "../core/kitapHata.ts";
+import { kimlikGocu } from "./kimlikGoc.ts";
 
 /**
  * Bayrak `policy.kitap_yolu.acik` (varsayılan açık): açıkken Yol ve Bugün yalnız iki kitabı gösterir. Yalnız e2e paketinde
@@ -174,5 +175,28 @@ export async function hataBildir(adim: string, not?: string | null, simdi = new 
   return k;
 }
 export const hataIsaretliMi = async (adim: string): Promise<boolean> => !!(await getMeta<HataKaydi>(hataAnahtari(adim)).catch(() => undefined));
-/** işaretlenen adım sayısı (Ben ekranı) */
-export const hataSayisiOku = async (): Promise<number> => db.meta.where("key").startsWith(HATA_ONEK).count().catch(() => 0);
+/** işaretlenen adım sayısı (Ben ekranı); önce seviyesiz eski kayıtlar taşınır (K-43) */
+export const hataSayisiOku = async (): Promise<number> => { await kimlikGocu(); return db.meta.where("key").startsWith(HATA_ONEK).count().catch(() => 0); };
+/**
+ * K-43: seviyeli işaret (`kitap-hata:<A1|A2>:<adım>`): A1 ve A2'deki aynı kimlikli adımlar birbirini işaretlemez. Seviye A1/A2 değilse
+ * (sahte ünite) eski anahtar. A1'de yeniden işaretlenen adımın karar bekleyen eski kaydı silinir (tek kayıt; sayaç iki saymaz).
+ */
+export async function adimHataBildir(seviye: string | null | undefined, adim: string, not?: string | null, simdi = new Date()): Promise<HataKaydi> {
+  const sv = svNormal(seviye);
+  if (!sv) return hataBildir(adim, not, simdi);
+  await kimlikGocu();
+  const k: HataKaydi = { ...hataKaydiKur(adim, not, simdi), seviye: sv };
+  await db.transaction("rw", db.meta, async () => {
+    await db.meta.put({ key: hataAnahtariSv(sv, adim), value: k });
+    if (sv === "A1") await db.meta.delete(hataAnahtari(adim));
+  });
+  return k;
+}
+/** K-43: adım bu seviyede işaretli mi; karar bekleyen eski kayıt A1'de okunur (öğrenci A1'den başladı) */
+export async function adimHataIsaretli(seviye: string | null | undefined, adim: string): Promise<boolean> {
+  const sv = svNormal(seviye);
+  if (!sv) return hataIsaretliMi(adim);
+  await kimlikGocu();
+  if (await getMeta<HataKaydi>(hataAnahtariSv(sv, adim)).catch(() => undefined)) return true;
+  return sv === "A1" && (await hataIsaretliMi(adim));
+}

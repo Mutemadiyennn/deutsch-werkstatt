@@ -20,7 +20,7 @@ import { AdimYonergesi } from "./AdimYonergesi.tsx";
 import { SesKahramani, SonucAyrinti, SonucCekmecesi, type SonucTur } from "./kit/sahne.tsx";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { IkincilDugme } from "./kit/parcalar.tsx";
-import { hataBildir, hataIsaretliMi } from "../../services/kitapYol.ts";
+import { adimHataBildir, adimHataIsaretli } from "../../services/kitapYol.ts";
 
 /**
  * K-8a md. 5: girdi adımında (dinle, oku) Türkçe özet kapalı gelir; ses en az bir kez sonuna kadar çalınınca "Özeti göster"
@@ -168,7 +168,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
       data-kitap={kitapTemasi(seviye)} data-gorunum={gorunum ?? "yok"}>
       <header class="kt-bas">
         <UstBolum toplam={adimToplam} sira={adimSira} centikler={centikler} seri={seri} geri={geri} sonuclu={!!alt}
-          ek={<AdimMenusu key={adim.id} kaydet={(n) => hataBildir(adim.id, n)} sorgula={() => hataIsaretliMi(adim.id)} onSor={onSor} />} />
+          ek={<AdimMenusu key={adim.id} kaydet={(n) => adimHataBildir(seviye, adim.id, n)} sorgula={() => adimHataIsaretli(seviye, adim.id)} onSor={onSor} />} />
       </header>
       <section class="kt-ust">
         {nefes && <p class="kt-nefes" data-test="nefes" role="status"><Simge ad="yildiz" boy={20} />{rozet ? `${rozet} bölümü: ` : ""}{adimSira} adım geride kaldı. Yeni sayfaya geçiyoruz.</p>}
@@ -264,7 +264,7 @@ export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
 
 /** K-6b "Bir tane daha" düğmesinin hâli: hazır (görünür) · bekliyor · bitti ("Bugünlük bu kadar"; düğme yok) */
 export type BirDahaHal = "hazir" | "bekliyor" | "bitti";
-export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer, onSor, birDaha }: {
+export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer, onSor, birDaha, onYeniden }: {
   h: Hukum; puan: number; ustUste: number; onDevam: () => void;
   /** "Neden?" (yalnız yanlışta) */ onNeden?: () => Promise<Neden>;
   devamMetni?: string;
@@ -273,6 +273,7 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
   /** başlığın yerine */ baslik?: string;
   /** K-6b: "Öğretmene sor" (doğru ve yanlışta; çevrimdışıyken de görünür, çekmece tek satırla söyler) */ onSor?: () => void;
   /** K-6b: "Bir tane daha" (yalnız doğruda; çağıran uygunluğu, sınırı ve çevrimiçi olmayı denetler) */ birDaha?: { hal: BirDahaHal; onIste: () => void };
+  /** K-94: "Bir daha dene" (yalnız yanlışta; aynı madde yeniden açılır, ilk deneme yanlış sayılır) */ onYeniden?: () => void;
 }) {
   const [neden, setNeden] = useState<Neden | "bekliyor" | null>(nedenBaslangic);
   const { tur, baslik } = sonucBasligi(h);
@@ -286,7 +287,8 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
       dogrusu={h.dogru !== true && h.dogrusu && !h.ayrinti ? h.dogrusu : undefined}
       puan={h.dogru === true ? puan : undefined} seri={h.dogru === true && ustUste >= 3 ? ustUste : undefined}
       testler={{ puan: "puan-ucus", seri: "ustuste" }} onNeden={nedenSor}
-      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") ? <>
+      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") || (onYeniden && h.dogru === false) ? <>
+        {onYeniden && h.dogru === false && <IkincilDugme metin="Bir daha dene" simge="yenile" test="bir-daha-dene" onClick={onYeniden} />}
         {onSor && h.dogru !== null && <IkincilDugme metin="Öğretmene sor" simge="soru" test="ogretmene-sor" onClick={onSor} />}
         {birDaha && h.dogru === true && birDaha.hal !== "bitti" && <IkincilDugme metin={birDaha.hal === "bekliyor" ? "Hazırlanıyor…" : "Bir tane daha"} simge="yenile" test="bir-tane-daha"
           onClick={() => { if (birDaha.hal === "hazir") birDaha.onIste(); }} />}

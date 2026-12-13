@@ -5,13 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#F4F1EA" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1B1A18" media="(prefers-color-scheme: dark)" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https:; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' https: wss://generativelanguage.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'" />
     <title>Alps Deutsch</title>
     <!-- K-48 açılış perdesi: bütün ekran kabuğun açılış rengi (#F1F6FB; kabuktan devir görünmez), ortada söz markası. Uygulama altında
          çizilir; perde ilk ekran bitmiş çizilene dek kalkmaz (core/acilis.ts), tek 180 ms solmayla kalkar. Yazı değişmez, kart ve
          parıltı yok; 700 ms'den uzun sürerse markanın altında ince çizgi belirir. JS hiç inmezse 8 sn sonra "Tekrar dene" (betiksiz;
          boş href sayfayı JS olmadan yeniden yükler; D-130, inceleme #348 P2-1). Satır içi stil (CSP style-src 'unsafe-inline'):
-         ana CSS inmese de çizilir. Perde her temada aynı renk (kabuk görseli değiştirilemiyor). -->
+         ana CSS inmese de çizilir. K-89: perde temaya uyar: kayıtlı tema `perde-tema.js` ile stilden önce `data-theme`'e yazılır
+         (satır içi betik yasak); kayıt yoksa sistem teması. Koyu: zemin #0B1424 (--papier), yazı #EEF3FB (--tinte). -->
+    <script src="./perde-tema.js"></script>
     <style>#perde{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F1F6FB;color:#14233B;transition:opacity .18s ease-out;-webkit-user-select:none;user-select:none}
 #perde.kalkiyor{opacity:0;pointer-events:none}
 .perde-marka{margin:0;font:800 34px/1.1 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;letter-spacing:-.01em}
@@ -21,6 +23,10 @@
 .kabuk-uyari{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);margin:0;padding:0 24px;font:15px/1.4 -apple-system,system-ui,sans-serif;text-align:center;visibility:hidden;animation:perde-gor 0s 8s forwards}
 .kabuk-uyari a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 10px;font-weight:600;color:inherit;text-decoration:underline}
 .perde-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root[data-theme="dark"] #perde{background:#0B1424;color:#EEF3FB}
+:root[data-theme="dark"] .perde-cizgi{background:rgba(238,243,251,.10)}:root[data-theme="dark"] .perde-cizgi i{background:rgba(238,243,251,.38)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #perde{background:#0B1424;color:#EEF3FB}
+:root:not([data-theme="light"]) .perde-cizgi{background:rgba(238,243,251,.10)}:root:not([data-theme="light"]) .perde-cizgi i{background:rgba(238,243,251,.38)}}
 @media (prefers-reduced-motion:reduce){#perde{transition:none}.perde-cizgi i{animation:none;width:100%;opacity:.5}}</style>
   </head>
   <body>

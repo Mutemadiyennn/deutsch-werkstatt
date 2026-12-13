@@ -157,7 +157,11 @@ def main():
             if durum == "raf-yok": check(d == "ulasilamiyor", f"raf-yok: Profil 'Ulaşılamıyor' ({d})")
             else: check(d == "bagli" and "Rafta 1 kelimenin fotoğrafı var." in satir, f"{durum}: Profil 'Bağlandı' + kelime fotoğrafı sayısı ({satir!r})")
             pg.goto(base + "#/garden/1"); pg.wait_for_selector("[data-test=garden-intro]")
-            try: pg.wait_for_selector("[data-test=garden-intro] [data-test=foto] img", timeout=8000)
+            # K-103: raf fotoğrafı anahtarla indirilip blob: olarak bağlanır; denetimin dilim koşusunda (yük altında) 8 sn yetmedi, çerçeve
+            # `data-kaynak=raf` ile çizilmiş ama resmin adresi henüz bağlanmamışken okundu (13 Aralık: dokuz iş bu tek sav yüzünden birleşmedi).
+            # Raf durumlarında resmin blob: adresi 20 sn beklenir; hiç gelmezse sav yine düşer.
+            bekle = "[data-test=garden-intro] [data-test=foto] img[src^='blob:']" if durum in ("raf", "raf-cachesiz") else "[data-test=garden-intro] [data-test=foto] img"
+            try: pg.wait_for_selector(bekle, timeout=20000 if durum in ("raf", "raf-cachesiz") else 8000)
             except Exception: pass
             f = pg.locator("[data-test=garden-intro] [data-test=foto]")
             src = f.locator("img").get_attribute("src") if f.count() else None
@@ -173,7 +177,7 @@ def main():
                 pg.unroute(f"{rafk}/**"); pg.route(f"{rafk}/**", lambda r: r.abort())
                 pg.goto(base + "#/today"); pg.reload()
                 pg.goto(base + "#/garden/1"); pg.wait_for_selector("[data-test=garden-intro]")
-                try: pg.wait_for_selector("[data-test=garden-intro] [data-test=foto] img", timeout=8000)
+                try: pg.wait_for_selector(bekle, timeout=20000)   # K-103: aynı yarış çevrimdışı okumada da çıkabilir (cihazdaki fotoğraf blob: olarak bağlanır)
                 except Exception: pass
                 f = pg.locator("[data-test=garden-intro] [data-test=foto]")
                 src = f.locator("img").get_attribute("src") if f.count() else None

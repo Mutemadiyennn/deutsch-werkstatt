@@ -5,6 +5,7 @@
  * adım ünite ilerlemesine de yazılır (`kitapAdimKaydet`). `<destek>` (0–3) `bosluk`un başlangıç destek basamağıdır.
  * Paket tek kapıdan: gerçek ünite `services/kitap.ts`, sahte ünite (seviye `ornek`) `ui/kitap/yukle.ts`.
  */
+import { Fragment } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
 import { BulmacaOyun } from "../ui/kitap/oyun/BulmacaOyun.tsx";
@@ -18,7 +19,7 @@ import "../ui/tasarim/index.ts";
 import { useApp } from "../state.ts";
 import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
 import {
-  ACIK_TURLER, adimBitisi, degerlendir, dogruCevap, ekranlar, etkinBasamak, gunKonumAnahtari, ilerle, konumAnahtari, konumUyar, ozet, sonrakiBolum,
+  ACIK_TURLER, adimBitisi, degerlendir, dogruCevap, ekranlar, etkinBasamak, gunKonumAnahtari, ilerle, konumAnahtari, konumEsle, ozet, sonrakiBolum,
   testPuani, uniteBitti, yeniKonum, hukumPuani, kumeKullanilan, type Basamak, type Cevap, type Hukum, type Konum,
   duzeltmeAdimi, oncekiYazi, yaziAnahtari, type OncekiYazi
 } from "../core/kitapOyna.ts";
@@ -38,6 +39,7 @@ import { ProvaKapisi } from "../ui/kitap/prova/ProvaKapisi.tsx";
 import { UniteSahnesiKapisi } from "../ui/kitap/prova/UniteSahnesi.tsx";
 import { KarisikKapisi } from "../ui/kitap/tekrar/Karisik.tsx";
 import { konumOku, konumYaz, sonucBildir, yaziKaydet, yaziOku } from "../ui/kitap/oturum.ts";
+import { kimlikGocu } from "../services/kimlikGoc.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
 import { birTaneDaha, cevrimici, gorevAcik, nedenSor, ogretmeneSor, yardimDegisti, type Kisi } from "../ui/kitap/yz.ts";
 import { birDahaGirdisi, birDahaUygun, EK_SINIR, ekAdim, soruGirdisi } from "../core/kitapYardim.ts";
@@ -141,6 +143,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const anahtar = kapsam.anahtar;
   const adimlar = kapsam.adimlar;
   const dizi = useMemo(() => ekranlar({ adimlar }), [adimlar]);
+  // K-43: seviyesiz eski kayıtlar (hata işareti, hafıza oyunu en iyisi) paket önbellekteyken seviyeli anahtara taşınır
+  useEffect(() => { void kimlikGocu(); }, []);
   // K-8a: kitap kılığı — adım başına görünüm, tek tip akışta nefes noktaları, adımın bölüm harfi
   const gorunumler = useMemo(() => adimlar.map((a) => gorunumSec(a)), [adimlar]);
   const nefes = useMemo(() => nefesNoktalari(gorunumler), [gorunumler]);
@@ -158,6 +162,9 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const [kumeCevap, setKumeCevap] = useState<Record<string, Record<number, string>>>({});
   const [birDahaHal, setBirDahaHal] = useState<Record<string, BirDahaHal>>({});
   const sonCevap = useRef<string | undefined>(undefined);
+  /** K-94: bu oturumda "Bir daha dene" denilen ekranlar (anahtar) ve gövdeyi yeniden kuran sayaç */
+  const denendi = useRef<Set<string>>(new Set());
+  const [secimSifir, setSecimSifir] = useState(0);
   const [, yardimYenile] = useState(0);
   useEffect(() => yardimDegisti(() => yardimYenile((n) => n + 1)), []);
   const [ustUste, setUstUste] = useState(0);
@@ -210,9 +217,9 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   useEffect(() => {
     // e2e tabakası: istenen ekrandan başla (yalnız e2e derlemesi)
     const e2eEkran = E2E ? e2eBayrak("e2e-kitap-ekran") : null;
-    if (e2eEkran !== null) { try { sessionStorage.removeItem("e2e-kitap-ekran"); } catch { /* yok */ } setKonum({ ...yeniKonum(destek ?? 1), ekran: Math.min(dizi.length - 1, Number(e2eEkran) || 0) }); return; }
+    if (e2eEkran !== null) { try { sessionStorage.removeItem("e2e-kitap-ekran"); } catch { /* yok */ } const n = Math.min(dizi.length - 1, Number(e2eEkran) || 0); setKonum({ ...yeniKonum(destek ?? 1), ekran: n, sonuc: Object.fromEntries(dizi.slice(0, n).map((x) => [x.anahtar, null])) }); return; }
     void konumOku(anahtar).then((k) => {
-      const u = konumUyar(k, dizi.length);
+      const u = konumEsle(k, dizi);
       setKonum(u ? (destek !== undefined && u.ekran === 0 ? { ...u, basamak: destek } : u) : yeniKonum(destek ?? 1));
     });
   }, [anahtar]);
@@ -306,15 +313,27 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const tohum = `${adim.id}`;
   const kullanilan = tur === "bosluk" ? kumeKullanilan(adim.govde as Extract<Adim["govde"], { tur: "bosluk" }>, e.oge, kumeCevap[adim.id] ?? {}) : [];
   const basamak = tur === "bosluk" ? etkinBasamak(konum.basamak, adim.govde as Extract<Adim["govde"], { tur: "bosluk" }>, e.oge, `${tohum}:${e.oge}`, kullanilan) : konum.basamak;
-  const devam = (h: Hukum) => {
-    setEk(null); setSorAcik(false); sonCevap.current = undefined;
-    const k = ilerle(konum, dizi, adimlar, h); setKonum(k); setHukum(null); void konumYaz(anahtar, k);
-    // K-6c2: dersteki yanlış kapalı madde Hatalarım kuyruğuna (yalnız gerçek ünite; doğrusu olan madde)
+  /* K-94: yanlışta "Bir daha dene": aynı madde yeniden açılır; ilk deneme yanlış sayılır, hata Hatalarım'a o an yazılır */
+  const hataYaz = (h: Hukum) => {
     const sv = gs ? svAdi(gs) : null;
     // K-46a md. 6: maddeli adımda (eşleştirme) yalnız ilk denemede yanlış yapılan çiftler, her biri ayrı madde
     const hataId = `${sv}:u${String(paket.unite).padStart(2, "0")}:${adim.id}#${e.oge}`;
     if (sv && h.tekrar?.length) for (const t of h.tekrar) void dersHatasi({ id: `${hataId}:${t.ek}`, adim: adim.id, cevap: t.cevap }).catch(() => { /* yok */ });
     else if (sv && h.dogru === false && h.dogrusu) void dersHatasi({ id: hataId, adim: adim.id, cevap: h.dogrusu, ...(h.cumle ? { cumle: h.cumle } : {}) }).catch(() => { /* yok */ });
+  };
+  const yenidenDene = () => {
+    if (!hukum || hukum.dogru !== false) return;
+    if (!denendi.current.has(e.anahtar)) hataYaz(hukum);
+    denendi.current.add(e.anahtar);
+    sonCevap.current = undefined; setSecimSifir((n) => n + 1); setHukum(null);
+  };
+  const devam = (h0: Hukum) => {
+    const ikinci = denendi.current.has(e.anahtar);
+    const h: Hukum = ikinci ? { ...h0, ilkYanlis: true } : h0;
+    setEk(null); setSorAcik(false); sonCevap.current = undefined;
+    const k = ilerle(konum, dizi, adimlar, h); setKonum(k); setHukum(null); void konumYaz(anahtar, k);
+    // K-6c2: dersteki yanlış kapalı madde Hatalarım kuyruğuna (yalnız gerçek ünite; doğrusu olan madde)
+    if (!ikinci) hataYaz(h);
     // biten adım ünite ilerlemesine (uniteYuzde, gunYuzde, kaldigiAdim bundan dolar); sahte ünitede kayıt yok
     const bitis = adimBitisi(k, dizi, adimlar, konum.ekran);
     if (bitis && gs) { const { id, ...s } = bitis; void kitapAdimKaydet(gs, paket.unite, id, s).catch(() => { /* depolama yoksa yalnız bu oturum */ }); }
@@ -327,6 +346,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     if (c.tur === "bosluk" && h.dogru === true && h.dogrusu) setKumeCevap((x) => ({ ...x, [adim.id]: { ...x[adim.id], [e.oge]: h.dogrusu! } }));
     setUstUste(sonucBildir(h));
     if (ACIK_TURLER.includes(tur) && tur !== "yaz") { devam(h); return; }
+    // K-94: yeniden denemede doğru: "İkinci denemede tamamladın", puan en az (ilk deneme yanlıştı)
+    if (denendi.current.has(e.anahtar) && h.dogru === true && !h.duzeltildi) { h.duzeltildi = true; h.ilkOran = 0; }
     // tamamlanan cümle seslenir: adımın kaydı varsa öğrenci onu medya çubuğundan dinler, yoksa cihaz sesi okur
     if (h.dogru === true && h.cumle && !adim.medya?.ses) void speak(h.cumle, "de");
     setHukum(h);
@@ -378,7 +399,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} onYeniden={quizYeniden} />
     : g.tur === "sec" ? <SecGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "esle" && zarOyun ? <ZarOyun key={adim.id} {...ortak} g={g} />
-    : g.tur === "esle" && hafiza ? <HafizaOyun key={adim.id} {...ortak} g={g} acik={hafiza.acik} />
+    : g.tur === "esle" && hafiza ? <HafizaOyun key={adim.id} {...ortak} g={g} acik={hafiza.acik} seviye={seviye} />
     : g.tur === "esle" ? <EsleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "sirala" ? <SiralaGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
@@ -406,9 +427,10 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
         onNeden={() => nedenSor(api, panelHukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
         sesli={panelHukum.cumle ? () => void speak(panelHukum.cumle!, "de") : undefined}
         onSor={sorAc}
+        onYeniden={!ek && hukum?.dogru === false && !adim.test_alani && !quiz ? yenidenDene : undefined}
         birDaha={birDahaGoster ? { hal: birDahaHal[adim.id] ?? "hazir", onIste: () => void birDahaIste(ek ? ek.asil : panelHukum) } : undefined} /> : undefined}>
       {E2E && <span hidden data-test="e2e-cevap" data-basamak={ekBasamak} data-cevap={JSON.stringify(dogruCevap(gosterilen, ekOge, ek ? [] : kullanilan))} />}
-      {cerceveli}
+      <Fragment key={`deneme${secimSifir}`}>{cerceveli}</Fragment>
     </AdimKabugu>
     {sorAcik && sorGoster && <OgretmeneSor key={`${gosterilen.id}#${ekOge}`} cevrimici={cevrimici()} onKapat={() => setSorAcik(false)} dinle={(de) => void speak(de, "de")}
       sor={(soru) => ogretmeneSor(api, soruGirdisi(gosterilen, ekOge, soru, panelHukum?.dogrusu ?? "", panelHukum ? sonCevap.current : undefined))} />}

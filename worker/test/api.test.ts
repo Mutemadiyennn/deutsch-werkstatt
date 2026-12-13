@@ -201,6 +201,8 @@ describe("yapılandırılmış çıktı, onarım ve yeni görevler", () => {
     const j = await (await handle(run(await token(), "roleplay_turn", vars), env())).json();
     expect(j.output.reply_de).toContain("Donnerstag");
     expect(j.model).toBe("gemini-3.5-flash");
+    // K-94: partner turu güçlü modelde ama düşünme en düşükte (tur süresi)
+    expect(calls[1]!.body.generationConfig.thinkingConfig).toEqual({ thinkingLevel: "minimal" });
     const sys = calls[1]!.body.systemInstruction.parts[0].text as string;
     expect(sys).toContain("KEIN Lehrer");
     expect(sys).toContain("NIE darum, einen bestimmten Satz");

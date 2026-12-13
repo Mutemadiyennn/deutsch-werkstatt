@@ -80,6 +80,13 @@ export function baslikSigdir(baslik: string, devam: string | null, genislik: num
     if (bas0.length < 8 || bas0.trim().split(/\s+/u).length < 2) continue;
     // K-74 md. 4: sayı listesi ("1., 3. ve 4. konuşmanın", "fotoğraf 3, 4, 7 ve 8") madde imi ya da cümle sonu değildir: "…yaz: 1.." diye bölünmez
     if (/\d\.$/u.test(bas0) || /^\d/u.test(baslik.slice(i + n))) continue;
+    // K-97: sayma listesinin virgülü cümle sınırı değildir ("Bu benim: ad, ülke, şehir ve dil satırlarını doldur" → "Bu benim: ad, ülke." diye
+    // bölünüyor, anlam kopuyordu; "…çözeceğiz: kelime, dil bilgisi ve iletişim", "…aç: A1 kitabı, Lektion 1, Film 2" de öyle). Liste öğesi:
+    // virgülden önceki parça en çok iki sözcük ve (başlıkta ondan önce iki nokta var, ya da sonraki parça da kısa, ya da "ve / ya da" ile bitiyor).
+    const onceki = bas0.slice(Math.max(bas0.lastIndexOf(","), bas0.lastIndexOf(";"), bas0.lastIndexOf(":")) + 1).trim();
+    const sonraki = (/^[^,;]*/u.exec(baslik.slice(i + n))?.[0] ?? "").replace(/[.!?]+$/u, "").trim();
+    const soz = (x: string) => x.split(/\s+/u).filter(Boolean).length;
+    if (soz(onceki) <= 2 && (bas0.includes(":") || soz(sonraki) <= 2 || /^(\S+\s+){0,2}(ve|veya|ya da|und|oder)\s/u.test(`${sonraki} `))) continue;
     const bas = /[.!?]$/u.test(bas0) ? bas0 : `${bas0}.`;
     if (!yonergeBoyut(bas, genislik, olcer).tekSatir) continue;
     let kalan = baslik.slice(i + n);

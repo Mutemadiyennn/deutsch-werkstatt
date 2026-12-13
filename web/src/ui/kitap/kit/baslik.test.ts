@@ -33,3 +33,22 @@ describe("baslikSigdir: kısa baş bölünmez", () => {
     expect(baslikSigdir("A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P", null, 150).baslik).not.toBe("A.");
   });
 });
+
+describe("baslikSigdir: sayma listesi bölünmez (K-97)", () => {
+  it("iki noktadan sonraki liste öğeleri başlık sonu olmaz", () => {
+    for (const m of ["Bu benim: ad, ülke, şehir ve dil satırlarını doldur, sonra üç cümle yaz.",
+      "Şimdi testi çözeceğiz: kelime, dil bilgisi ve iletişim.",
+      "Uygulamada aç: birinci kitap, Lektion 1, Video-Training, Film 2."]) {
+      for (const g of [200, 300, 340, 390]) {
+        const r = baslikSigdir(m, null, g);
+        expect(r.baslik.endsWith("ülke.") || r.baslik.endsWith("kelime.") || r.baslik.endsWith("kitap.") || r.baslik.endsWith("Lektion 1.") || r.baslik.endsWith("Video-Training.")).toBe(false);
+        expect(`${r.baslik} ${r.devam ?? ""}`.replace(/\s+/gu, " ").trim().toLocaleLowerCase("tr").replace(/[.]/gu, "")).toBe(m.toLocaleLowerCase("tr").replace(/[.]/gu, "").replace(/, sonra/u, r.devam ? " sonra" : ", sonra"));
+      }
+    }
+  });
+  it("iki noktasız kısa liste de bölünmez; gerçek cümle sınırı yine bölünür", () => {
+    expect(baslikSigdir("Renkleri, sayıları ve günleri sırayla söyle, sonra yaz.", null, 200).baslik).not.toBe("Renkleri, sayıları.");
+    expect(baslikSigdir("Sorulara sesli cevap ver, kaydını dinle.", null, 300)).toEqual({ baslik: "Sorulara sesli cevap ver.", devam: "Kaydını dinle." });
+    expect(baslikSigdir("Oku, dinle, sonra kendi cevabını yaz ve arkadaşına sor.", null, 200).baslik).toBe("Oku, dinle.");
+  });
+});

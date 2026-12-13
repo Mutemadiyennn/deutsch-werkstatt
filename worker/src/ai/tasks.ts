@@ -6,7 +6,7 @@
  * (`dilYedegi`, @dw/shared) ya da yedek yoksa bad_output (istemci yapay zekâsız yola düşer).
  */
 import { z } from "zod";
-import { AiTasks, birTaneDahaDenetle, dilBozuk, dilYedegi, type AiTaskName, type KapaliMadde } from "@dw/shared";
+import { AiTasks, PARTNER_GOREVLERI, birTaneDahaDenetle, dilBozuk, dilYedegi, type AiTaskName, type KapaliMadde } from "@dw/shared";
 import { HttpError } from "../http.ts";
 import type { Env } from "../env.ts";
 import { generateJSON, models, type CagriKullanimi } from "./gemini.ts";
@@ -194,8 +194,11 @@ const ONBELLEKLI: readonly AiTaskName[] = ["ogretmene_sor", "bir_tane_daha"];
 const ONBELLEK_EN_COK = 200, ONBELLEK_MS = 24 * 3600 * 1000;
 const onbellek = new Map<string, { at: number; sonuc: GorevCiktisi }>();
 export function onbellekSifirlaTestIcin() { onbellek.clear(); }
-/** K-6a kural 3: düşünme en düşükte (yalnız yeni görevler; eski görevlerin istekleri değişmedi) */
-const DUSUNMESIZ: readonly AiTaskName[] = ["ogretmene_sor", "bir_tane_daha"];
+/**
+ * K-6a kural 3: düşünme en düşükte. K-94: konuşma partneri de (sahibinin telefonunda bir tur 12 saniyeyi aşıyordu: model her
+ * turda varsayılan düşünmeyle çalışıyordu; kısa bir karşılık için gereksiz). Model aynı (güçlü), yalnız düşünme kısılır.
+ */
+const DUSUNMESIZ: readonly AiTaskName[] = ["ogretmene_sor", "bir_tane_daha", ...PARTNER_GOREVLERI];
 
 /** `secenek.sayac`: kullanım sayaca yazılsın mı (yalnız öğrenci ucu /v1/ai/run; öz-sınama ve ölçüm KV'ye yazmaz, PM-087 A) */
 export async function runTask(env: Env, taskName: string, vars: unknown, secenek: { sayac?: boolean } = {}): Promise<GorevCiktisi> {

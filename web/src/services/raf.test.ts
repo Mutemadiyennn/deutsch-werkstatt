@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { DwDB, useDb, getMeta } from "../data/db.ts";
-import { rafAdres, rafYaz, rafOku, rafSina, rafDosya, rafTemizle, PAROLA_EN_AZ } from "./raf.ts";
+import { DwDB, useDb, getMeta, setMeta, exportAll } from "../data/db.ts";
+import { recordError } from "../ui/ErrorBoundary.tsx";
+import { rafAdres, rafYaz, rafOku, rafSina, rafDosya, rafTemizle, PAROLA_EN_AZ, rafDamgaCoz, rafDamgaOku, rafDamgaSon, RAF_DAMGA, RAF_DAMGA_META } from "./raf.ts";
 import { ANAHTAR_EN_AZ } from "../../../worker/src/raf.ts";
 
 const ANAHTAR = "sahte-anahtar-0123456789abcdef-0123456789";
@@ -101,5 +102,52 @@ describe("kapalı medya rafı, uygulama tarafı (D-112, #58 B12)", () => {
     await rafYaz({ adres: "https://raf.ornek.dev", anahtar: "yanlis-anahtar" });
     expect(await rafDosya("foto/b.jpg")).toBeNull();
     expect(await getMeta("raf:depo:https://raf.ornek.dev/foto/b.jpg")).toBeUndefined();
+  });
+});
+
+describe("rafın yayın damgası (K-69)", () => {
+  beforeEach(() => { useDb(new DwDB(`raf-damga-${n++}`)); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+  it("damga çözülür; bozuk, boş ya da kimliksiz metin null", () => {
+    expect(rafDamgaCoz("abc1234 2026-12-12T16:40:05Z\n")).toBe("abc1234 · 12.12 16:40 UTC");
+    for (const x of ["", "abc1234", "zzz1234 2026-12-12T16:40Z", "abc1234 2026-12-12 16:40", "<html>", null, 5]) expect(rafDamgaCoz(x)).toBeNull();
+  });
+  it("raf yoksa istek gitmez ve satır çıkmaz; korumanın işareti yoksa istek gitmez; işaretle okunur, saklanır; ağ yoksa son bilinen; bozuk cevapta da son bilinen", async () => {
+    let cevap: () => Promise<Response> = async () => new Response("def5678 2026-12-12T17:05:00Z", { status: 200 });
+    const f = vi.fn(async (_u: unknown) => cevap()); vi.stubGlobal("fetch", f);
+    expect(await rafDamgaOku()).toBeNull(); expect(f).not.toHaveBeenCalled();
+    await rafYaz({ adres: "https://raf.example", anahtar: ANAHTAR });
+    // eski koruma ya da sahte raf: işaret yok → damga istenmez (rafta dosya yoksa 404 konsola düşerdi)
+    cevap = async () => new Response("ok", { status: 200, headers: { "X-Raf": "1" } });
+    expect(await rafSina()).toBe("bagli");
+    expect(await rafDamgaOku()).toBeNull();
+    expect(f.mock.calls.map((c) => String(c[0])).filter((u) => u.endsWith(RAF_DAMGA))).toEqual([]);
+    // yeni koruma: doğrulanmış cevap işaretli → damga istenir; işaret kalıcı (yeniden açılışta da bilinir)
+    cevap = async () => new Response("ok", { status: 200, headers: { "X-Raf": "1", "X-Raf-Damga": "1" } });
+    expect(await rafSina()).toBe("bagli");
+    await vi.waitFor(async () => expect(await getMeta("raf:damga-var")).toBe(true));
+    cevap = async () => new Response("def5678 2026-12-12T17:05:00Z", { status: 200 });
+    f.mockClear();
+    expect(await rafDamgaOku()).toBe("def5678 · 12.12 17:05 UTC");
+    expect(String((f.mock.calls[0] as unknown[])[0])).toBe(`https://raf.example/${RAF_DAMGA}`);
+    expect(await getMeta(RAF_DAMGA_META)).toBe("def5678 · 12.12 17:05 UTC");
+    cevap = async () => { throw new TypeError("Load failed"); };
+    expect(await rafDamgaOku()).toBe("def5678 · 12.12 17:05 UTC");
+    cevap = async () => new Response("<html>bozuk</html>", { status: 200 });
+    expect(await rafDamgaOku()).toBe("def5678 · 12.12 17:05 UTC");
+    expect(await rafDamgaSon()).toBe("def5678 · 12.12 17:05 UTC");
+    // raf silinince (ya da değişince) eski rafın damgası kalmaz
+    await rafYaz(null);
+    expect(await rafDamgaSon()).toBeNull(); expect(await rafDamgaOku()).toBeNull();
+    expect(await getMeta("raf:damga-var")).toBeUndefined();
+  });
+  it("yedek dosyası ve hata kaydı damgayı taşır (adres ve anahtar değil)", async () => {
+    await rafYaz({ adres: "https://raf.example", anahtar: ANAHTAR });
+    await setMeta(RAF_DAMGA_META, "def5678 · 12.12 17:05 UTC");
+    const y = await exportAll();
+    expect(y.raf).toBe("def5678 · 12.12 17:05 UTC");
+    expect(JSON.stringify(y)).not.toContain("raf.example"); expect(JSON.stringify(y)).not.toContain(ANAHTAR);
+    recordError("sınama", new Error("x"));
+    await vi.waitFor(async () => expect((await getMeta<{ raf?: string }>("lastError"))?.raf).toBe("def5678 · 12.12 17:05 UTC"));
   });
 });

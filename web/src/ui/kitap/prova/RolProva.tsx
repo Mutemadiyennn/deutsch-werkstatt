@@ -13,7 +13,7 @@ import { Brezi } from "../../tasarim/brezi.tsx";
 import { Simge } from "../../tasarim/simge.tsx";
 import { AnaEylem, Balon, IkincilDugme, SesKahramani, TaniMikrofonu, Yuz } from "../kit/index.ts";
 import {
-  TUR_BILGI, denemeKarari, kisiselBul, ogrenciRolu, satirGorunumu, turSiralari, type GunSahnesi, type Gorunum, type KisiBilgi, type Sira, type Tur
+  TUR_BILGI, denemeKarari, kisiselBul, ogrenciRolu, siraGorunumu, turSiralari, type GunSahnesi, type Gorunum, type KisiBilgi, type Sira, type Tur
 } from "../../../core/rolProva.ts";
 import type { ProvaKonum } from "./veri.ts";
 import "./prova.css";
@@ -147,7 +147,7 @@ export function RolProva({ gs, bilgi, sesSrc, baslangic, onKonum, onSure, onBitt
   const sayac = bugunSatir + satir;
   const onceki = q ? siralar[sira - 1] : siralar[siralar.length - 1];
   const sonraki = q ? siralar[sira + 1] : undefined;
-  const gorunum = (x: Sira) => satirGorunumu(s.satirlar[x.satir]!, tur, x.kim, x.kisisel ? kisiselBul(s, x.satir) : null);
+  const gorunum = (x: Sira) => siraGorunumu(s, x, tur);
   const kisaBalon = (x: Sira, cls: "kucuk" | "siradaki") => {
     const g = gorunum(x);
     const ben = x.kim !== "karsi";
