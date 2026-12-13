@@ -127,7 +127,12 @@ def k46a_zar(pg):
         pg.wait_for_timeout(150); tur += 1
         pg.wait_for_selector("[data-test=oyun-zar-dugme], [data-test=devam]", timeout=8000)
     pg.wait_for_selector("[data-test=devam]", timeout=6000); pg.wait_for_timeout(300)
+    goster(pg)
     return yanlis
+
+def goster(pg):
+    """K-100: ilk yanlışta cevap gizli; ayrıntıyı okuyan savlar önce "Cevabı göster"e dokunur"""
+    if pg.locator("[data-test=cevabi-goster]").count(): pg.tap("[data-test=cevabi-goster]"); pg.wait_for_selector("[data-test=geri-bildirim] .kit-cekmece-dogrusu"); pg.wait_for_timeout(250)
 
 def k46a(tar):
     for boy in ((430, 932), (375, 667)):
@@ -167,6 +172,7 @@ def k46a(tar):
         taslar = pg.locator("[data-test=basamak-yerlestir] [data-tas]").evaluate_all("(xs) => xs.map((x) => x.dataset.tas)")
         baska = next(x for x in taslar if x.lower() != dogru.lower())
         pg.locator(f"[data-tas='{baska}']").first.tap(); pg.tap("[data-test=kontrol]"); pg.wait_for_selector("[data-test=devam]"); pg.wait_for_timeout(250)
+        goster(pg)
         b = pg.evaluate(CEKMECE)
         if OUT: pg.screenshot(path=os.path.join(OUT, f"k46a-bosluk-yanlis-{ad}.png"))
         if boy[0] == 430:

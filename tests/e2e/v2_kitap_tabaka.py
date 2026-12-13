@@ -76,6 +76,8 @@ def yanlis_cevapla(pg, tur):
     elif tur == "metinde_isaretle": pg.tap(".kt-kelime >> nth=1"); pg.tap("[data-test=kontrol]")
     elif tur == "dikte": pg.fill("[data-test=answer]", "Die Rechnung bitte schnell"); pg.tap("[data-test=submit]")
     pg.wait_for_selector("[data-test=geri-bildirim]")
+    # K-100: ilk yanlışta cevap gizli; tabakanın yanlış hâli cevabı ve "Neden?"i açık çekmecedir
+    if pg.locator("[data-test=cevabi-goster]").count(): pg.tap("[data-test=cevabi-goster]"); pg.wait_for_selector("[data-test=geri-bildirim] .kit-cekmece-dogrusu")
 
 def secili(pg, tur):
     c, b = cevap(pg)

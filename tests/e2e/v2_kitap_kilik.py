@@ -52,6 +52,8 @@ def cevapla(pg, tur, dogru):
         else: pg.fill("[data-test=answer]", c["metin"] if dogru else "falsch"); pg.tap("[data-test=submit]")
     elif tur == "sec": pg.tap(f".opt[data-secenek='{c['secilen'][0]}']" if dogru else f".opt:not([data-secenek='{c['secilen'][0]}'])")
     pg.wait_for_selector("[data-test=geri-bildirim]"); pg.wait_for_timeout(150)
+    # K-100: ilk yanlışta cevap gizli; ölçülen yanlış hâli cevabın açık olduğu en dolu çekmecedir
+    if not dogru and pg.locator("[data-test=cevabi-goster]").count(): pg.tap("[data-test=cevabi-goster]"); pg.wait_for_timeout(150)
 
 def secili(pg, tur):
     c, b = cevap(pg)
