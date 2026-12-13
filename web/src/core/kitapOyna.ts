@@ -108,7 +108,7 @@ export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolea
   return { ok: false, best: kabul[0]! };
 }
 /**
- * K-94: ilk harf ipucu ekrandayken ("J _ _ _ _") öğrenci ipucundaki harfi yazmadan yalnız kalanını yazabilir ("onas Keller").
+ * K-94: ilk harf ipucu ekrandayken ("E _ _ _ _") öğrenci ipucundaki harfi yazmadan yalnız kalanını yazabilir ("nno Quast").
  * Yazdığı kabul edilmiyor ama ipucu harfi başa eklenince ediliyorsa tamamlanmış biçim döner; değilse yazdığı aynen döner.
  */
 export function ipucuylaTamamla(kabul: readonly string[], metin: string): string {
@@ -170,7 +170,7 @@ export const kelimeler = (metin: string): string[] => metin.split(/\s+/).map((w)
 const hedefKelimeleri = (h: readonly string[]) => [...new Set(h.flatMap((x) => kelimeler(x).map(norm)))];
 export const TEKRAR_ESIK = 0.8;
 /**
- * K-94: "dinle ve tekrar et"te ad ve soyadları cihazın tanıması çoğu kez başka yazar (Keller → Köhler, Berger → Bergmann); kısa
+ * K-94: "dinle ve tekrar et"te ad ve soyadları cihazın tanıması çoğu kez başka yazar (Quast → Kwast, Brinkhoff → Brinkmann); kısa
  * cümlede tek ad cümleyi yanlış saydırıyordu. Öğrenci cümleyi söylediyse (duyulan sözcük sayısı en çok bir eksik), başka yazılan ad
  * puanı düşürmez. Ad sayılan: cümle başında olmayan büyük harfli sözcük; öncesinde Herr/Frau/heiße/bin/ist/Name ya da yine cümle
  * başında olmayan büyük harfli bir sözcük (ad + soyad) varsa. Sie/Ihr/Ihnen ad değildir (du/Sie yanlışı geçmez).
