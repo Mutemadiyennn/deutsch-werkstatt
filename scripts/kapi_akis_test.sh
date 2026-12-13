@@ -64,6 +64,12 @@ if "--shots" in sys.argv:
 time.sleep(0.2)
 if os.path.exists(os.path.join("..", "..", "sahte", "dus", ad)):
     print(f"  ✗ {ad} bilerek düşüyor"); sys.exit(1)
+# K-104: sahte/kez/<dosya> bu koşudaki kaçıncı çağrıların düşeceğini yazar ("1 2" = ilk iki çağrı düşer, sonrakiler geçer)
+kez = os.path.join("..", "..", "sahte", "kez", ad)
+if os.path.exists(kez):
+    n = sum(1 for s in open(os.environ["KAYIT"]) if s.startswith(ad + "\t"))
+    if str(n) in open(kez).read().split():
+        print(f"  ✗ {ad} {n}. çağrıda bilerek düşüyor"); sys.exit(1)
 if ad == "v2_sallanti.py" and os.environ.get("KAPI_AG_AYRI") == "1":
     print("  ✗ paralelde süre aşımı"); sys.exit(1)
 print(f"  ✓ {ad}")
@@ -211,6 +217,33 @@ iddia "dilim: ucuz adımlar ve kapı sınamaları yalnız 1. dilimde" 'grep -q "
 iddia "dilim: duman turu yok, özette nedeni yazıyor" 'for i in 1 2 3; do ! grep -q "duman turu" $T/dilim$i/ozet.md && grep -q "Duman:\*\* dilimli koşuda yok" $T/dilim$i/ozet.md || exit 1; done'
 iddia "dilim: ozet.json başında dilim, aynı ağaç ve aynı paylaştırma imzası" '[ "$(for i in 1 2 3; do python3 -c "import json,sys; b=json.load(open(sys.argv[1])); assert list(b)[0]==\"dilim\"; print(b[\"agac\"], b[\"paylastirma_imzasi\"])" $T/dilim$i/ozet.json || echo x$i; done | sort -u | wc -l)" = 1 ]'
 for v in 4/3 1/1 0/2 1/7 x; do kos "dilimhata" --dilim "$v"; iddia "dilim: geçersiz --dilim $v → kullanım hatası (2), hiçbir adım koşmadı" '[ "$(cat $T/dilimhata.kod)" = 2 ] && [ ! -s $T/dilimhata.kayit ]'; done
+
+# 10) K-104: dilimli koşuda düşen uçtan uca adım sonda tek başına üç kez daha koşar (paralel: iki şerit, kendi yeniden koşusu var)
+mapfile -t D2 < <(cd "$R" && python3 scripts/kapi_adimlar.py .github/workflows/ci-v2.yml --dilim 2/2 2>/dev/null \
+  | awk -F'\t' '$1=="webkit"{print $3}' | while read -r b; do printf %s "$b" | base64 -d | grep -oE '[a-z0-9_]+\.py' | head -n1; done | grep -vx v2_sallanti.py)
+iddia "sallantı: 2/2 diliminde en az üç sahte adım var (${D2[*]})" '[ ${#D2[@]} -ge 3 ]'
+dilim2() { KAPI_SERIT=2 KAPI_E2E_DERLEME="bash sahte/adim.sh e2e" kos "$1" --cihaz "iPhone 15" --dilim 2/2; }
+mkdir -p "$R/sahte/kez"
+# (a) dilim koşusunda ve kendi yeniden koşusunda düşer, sondaki üç tek başına koşuda geçer → sallantı, çıkış 0
+echo "1 2" > "$R/sahte/kez/${D2[0]}"; dilim2 salla
+iddia "sallantı (a): iki düşüş + 3/3 → çıkış 0, sonuç GEÇTİ" '[ "$(cat $T/salla.kod)" = 0 ] && grep -q "sonuç: \*\*GEÇTİ · DİLİM 2/2" $T/salla/ozet.md'
+iddia "sallantı (a): satır \"sallantı (dilim koşusunda düştü, tek başına 3/3 geçti)\", özette Dilimde sallantı" 'grep -qE "\| sallantı \(dilim koşusunda düştü, tek başına 3/3 geçti\) \| ilk düşüş: " $T/salla/ozet.md && grep -q "^\*\*Dilimde sallantı\*\*.* · iPhone 15" $T/salla/ozet.md'
+iddia "sallantı (a): adım beş kez koştu (paralel, kendi yeniden koşusu, sonda üç)" '[ "$(sayi salla "^${D2[0]}	")" = 5 ]'
+iddia "sallantı (a): sondaki üç koşu ağ ad alanı dışında, tek şeritle" '[ "$(grep "^${D2[0]}	" $T/salla.kayit | tail -n 3 | awk -F"\t" "\$3==\"0\"" | wc -l)" = 3 ]'
+iddia "sallantı (a): ozet.json'da düşen adım yok" 'python3 -c "import json,sys; b=json.load(open(sys.argv[1])); assert not [a for a in b[\"adimlar\"] if a[\"sonuc\"]==\"DÜŞTÜ\"]" $T/salla/ozet.json'
+# (b) sondaki üç koşunun ikincisinde düşer → DÜŞTÜ, çıkış 1, üçüncü koşu yapılmaz
+echo "1 2 4" > "$R/sahte/kez/${D2[0]}"; dilim2 sallb
+iddia "sallantı (b): yeniden koşuda düşen adım → çıkış 1, satır DÜŞTÜ" '[ "$(cat $T/sallb.kod)" = 1 ] && grep -qE "\| DÜŞTÜ \| tek başına yeniden koşuda da düştü \(2\. koşu; önce 1 geçti\)" $T/sallb/ozet.md && ! grep -q "Dilimde sallantı" $T/sallb/ozet.md'
+iddia "sallantı (b): ilk düşüşte durdu (dört koşu)" '[ "$(sayi sallb "^${D2[0]}	")" = 4 ]'
+rm -f "$R/sahte/kez/${D2[0]}"
+# (c) üç adım düşer → yeniden koşu yok (gerçek gerileme), çıkış 1
+for f in "${D2[@]:0:3}"; do touch "$R/sahte/dus/$f"; done; dilim2 sallc
+for f in "${D2[@]:0:3}"; do rm -f "$R/sahte/dus/$f"; done
+iddia "sallantı (c): üç adım düştü → çıkış 1, Gerçek gerileme satırı" '[ "$(cat $T/sallc.kod)" = 1 ] && grep -q "^\*\*Gerçek gerileme:\*\* 3 uçtan uca adım düştü" $T/sallc/ozet.md && [ "$(grep -c "| DÜŞTÜ |" $T/sallc/ozet.md)" = 3 ]'
+iddia "sallantı (c): hiçbiri sonda yeniden koşmadı (her biri iki kez: paralel + kendi yeniden koşusu)" 'for f in "${D2[@]:0:3}"; do [ "$(sayi sallc "^$f	")" = 2 ] || exit 1; done && ! grep -q "dilimde düştü, tek başına yeniden" $T/sallc.cikti'
+# (d) dilimsiz koşu bu kuraldan etkilenmez: düşen adım sonda yeniden koşmaz
+touch "$R/sahte/dus/${D2[0]}"; KAPI_SERIT=2 kos sallyok --cihaz "iPhone 15" --duman-yok; rm -f "$R/sahte/dus/${D2[0]}"
+iddia "sallantı (d): dilimsiz koşuda kural yok (iki kez koştu, çıkış 1)" '[ "$(cat $T/sallyok.kod)" = 1 ] && [ "$(sayi sallyok "^${D2[0]}	")" = 2 ] && ! grep -q "dilimde düştü" $T/sallyok.cikti'
 
 [ $h -eq 0 ] || { echo "--- son özet ---"; for f in "$T"/*.cikti; do echo "== $f"; tail -n 25 "$f"; done; }
 exit $h
