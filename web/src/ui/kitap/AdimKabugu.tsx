@@ -20,7 +20,7 @@ import { AdimYonergesi } from "./AdimYonergesi.tsx";
 import { SesKahramani, SonucAyrinti, SonucCekmecesi, type SonucTur } from "./kit/sahne.tsx";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { IkincilDugme } from "./kit/parcalar.tsx";
-import { hataBildir, hataIsaretliMi } from "../../services/kitapYol.ts";
+import { adimHataBildir, adimHataIsaretli } from "../../services/kitapYol.ts";
 
 /**
  * K-8a md. 5: girdi adımında (dinle, oku) Türkçe özet kapalı gelir; ses en az bir kez sonuna kadar çalınınca "Özeti göster"
@@ -168,7 +168,7 @@ export function AdimKabugu({ adim, seviye, bolum, nefes = false, centikler, seri
       data-kitap={kitapTemasi(seviye)} data-gorunum={gorunum ?? "yok"}>
       <header class="kt-bas">
         <UstBolum toplam={adimToplam} sira={adimSira} centikler={centikler} seri={seri} geri={geri} sonuclu={!!alt}
-          ek={<AdimMenusu key={adim.id} kaydet={(n) => hataBildir(adim.id, n)} sorgula={() => hataIsaretliMi(adim.id)} onSor={onSor} />} />
+          ek={<AdimMenusu key={adim.id} kaydet={(n) => adimHataBildir(seviye, adim.id, n)} sorgula={() => adimHataIsaretli(seviye, adim.id)} onSor={onSor} />} />
       </header>
       <section class="kt-ust">
         {nefes && <p class="kt-nefes" data-test="nefes" role="status"><Simge ad="yildiz" boy={20} />{rozet ? `${rozet} bölümü: ` : ""}{adimSira} adım geride kaldı. Yeni sayfaya geçiyoruz.</p>}

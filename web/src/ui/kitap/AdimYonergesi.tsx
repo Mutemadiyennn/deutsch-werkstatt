@@ -8,6 +8,7 @@ import { cipKaliplari, kipSec } from "../../core/yonergeDili.ts";
 import { kalipBul, type YonergeKalibi } from "../../core/yonergeSozluk.ts";
 import { kalipGorus, yonergeAyari, yonergeAyariDinle, yonergeOlay } from "../../services/yonergeDili.ts";
 import { Yonerge } from "./kit/parcalar.tsx";
+import { seviyeliAdim } from "../../core/kitapHata.ts";
 
 export function useYonergeAyari() {
   const [ayar, setAyar] = useState(yonergeAyari);
@@ -24,11 +25,11 @@ export function AdimYonergesi({ adim, seviye, harf, baslik, devam }: { adim: Adi
     setCip([]);
     if (kip !== "almanca_once") return;
     let canli = true;
-    void yonergeOlay("gorulen", adim.id);
+    void yonergeOlay("gorulen", seviyeliAdim(seviye, adim.id));
     const ks = kaliplar.map((k) => k.kalip);
     void kalipGorus(ks.map((k) => k.id)).then((once) => { if (canli) setCip(cipKaliplari(ks, once)); }).catch(() => {});
     return () => { canli = false; };
   }, [adim.id, kip]);
   return <Yonerge key={`${adim.id}:${kip}`} harf={harf} baslik={baslik} devam={devam} de={adim.yonerge_de} uyarlama={adim.uyarlama?.not_tr}
-    kip={kip} kaliplar={kaliplar} cip={cip} onTurkce={kip === "almanca_once" ? () => void yonergeOlay("bakilan", adim.id) : undefined} />;
+    kip={kip} kaliplar={kaliplar} cip={cip} onTurkce={kip === "almanca_once" ? () => void yonergeOlay("bakilan", seviyeliAdim(seviye, adim.id)) : undefined} />;
 }

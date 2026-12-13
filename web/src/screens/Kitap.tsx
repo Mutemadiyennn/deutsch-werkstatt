@@ -39,6 +39,7 @@ import { ProvaKapisi } from "../ui/kitap/prova/ProvaKapisi.tsx";
 import { UniteSahnesiKapisi } from "../ui/kitap/prova/UniteSahnesi.tsx";
 import { KarisikKapisi } from "../ui/kitap/tekrar/Karisik.tsx";
 import { konumOku, konumYaz, sonucBildir, yaziKaydet, yaziOku } from "../ui/kitap/oturum.ts";
+import { kimlikGocu } from "../services/kimlikGoc.ts";
 import { ORNEK, paketYukle, rafAdresi, type Yukleme } from "../ui/kitap/yukle.ts";
 import { birTaneDaha, cevrimici, gorevAcik, nedenSor, ogretmeneSor, yardimDegisti, type Kisi } from "../ui/kitap/yz.ts";
 import { birDahaGirdisi, birDahaUygun, EK_SINIR, ekAdim, soruGirdisi } from "../core/kitapYardim.ts";
@@ -142,6 +143,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const anahtar = kapsam.anahtar;
   const adimlar = kapsam.adimlar;
   const dizi = useMemo(() => ekranlar({ adimlar }), [adimlar]);
+  // K-43: seviyesiz eski kayıtlar (hata işareti, hafıza oyunu en iyisi) paket önbellekteyken seviyeli anahtara taşınır
+  useEffect(() => { void kimlikGocu(); }, []);
   // K-8a: kitap kılığı — adım başına görünüm, tek tip akışta nefes noktaları, adımın bölüm harfi
   const gorunumler = useMemo(() => adimlar.map((a) => gorunumSec(a)), [adimlar]);
   const nefes = useMemo(() => nefesNoktalari(gorunumler), [gorunumler]);
@@ -396,7 +399,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "sec" && quiz ? <QuizOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} onSure={onSure} ustUste={ustUste} sureli={konum.basamak < 2} onYeniden={quizYeniden} />
     : g.tur === "sec" ? <SecGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "esle" && zarOyun ? <ZarOyun key={adim.id} {...ortak} g={g} />
-    : g.tur === "esle" && hafiza ? <HafizaOyun key={adim.id} {...ortak} g={g} acik={hafiza.acik} />
+    : g.tur === "esle" && hafiza ? <HafizaOyun key={adim.id} {...ortak} g={g} acik={hafiza.acik} seviye={seviye} />
     : g.tur === "esle" ? <EsleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "sirala" ? <SiralaGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
