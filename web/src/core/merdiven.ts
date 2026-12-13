@@ -223,6 +223,40 @@ export interface HataMaddesi {
 }
 export type Hatalarim = Record<string, HataMaddesi>;
 
+/**
+ * Isınmada sorulabilir hata mı: yalnız tek ve kısa bir Almanca cevap. Dersteki her yanlış "doğrusu" metniyle kaydediliyordu;
+ * kelime listesinin tamamı ("ich – ben · heißen – …"), eşleştirmenin cevap anahtarı ("… – B · … – C") ve çok satırlı metin
+ * ısınmada "dinle ve yaz" diye soruluyordu (sahibi telefonda gördü). Bunlar soru olamaz.
+ */
+export function hataSorulurMu(cevap: string | undefined): boolean {
+  const t = (cevap ?? "").trim();
+  if (!t || t.length > 80 || /[·\n]/u.test(t) || /\s[–—]\s/u.test(t)) return false;
+  return t.split(/\s+/u).length <= 12;
+}
+const HATA_ETIKETI = /^\s*\p{L}\d?\s+[–—-]\s+(?=\S)/u;
+/**
+ * Hatanın boşluk cümlesi: baştaki madde harfi ("b – ") atılır. Cümle hâlâ liste ya da etiket satırıysa (Türkçe başlık ve iki
+ * nokta: "vedalaşma: Auf Wiedersehen, …"; konuşma sırası ayracı; kelime listesi) boşluk tahmin edilemez: cümle düşer, yalnız
+ * cevap dinletilip yazdırılır.
+ */
+export function hataCumlesi(cumle: string | undefined, cevap: string): string | undefined {
+  const t = (cumle ?? "").replace(HATA_ETIKETI, "").trim();
+  if (!t || t === cevap.trim() || !t.includes(cevap.trim())) return undefined;
+  if (/[·\n]/u.test(t) || /\s[–—]\s/u.test(t) || t.length > 160) return undefined;
+  if (/^\p{Ll}[^:]{0,30}:\s/u.test(t)) return undefined;
+  return t;
+}
+/** Sorulamayan kayıtları ayıklar, kalanların cümlesini `hataCumlesi` ile düzeltir (cihazda birikmiş eski kayıtlar için de) */
+export function hatalariSuz(h: Hatalarim): Hatalarim {
+  const out: Hatalarim = {};
+  for (const [id, m] of Object.entries(h)) {
+    if (!hataSorulurMu(m.cevap)) continue;
+    const { cumle: _c, ...kalan } = m;
+    const c = hataCumlesi(m.cumle, m.cevap);
+    out[id] = c ? { ...kalan, cumle: c } : kalan;
+  }
+  return out;
+}
 export function hataEkle(h: Hatalarim, m: { id: string; adim: string; cevap: string; cumle?: string; kardes?: string[] }, simdi: Date): Hatalarim {
   const eski = h[m.id];
   return { ...h, [m.id]: { ...m, seri: 0, vade: gunEkle(simdi, HATA_ARALIK[0]).toISOString(), kez: (eski?.kez ?? 0) + 1 } };
