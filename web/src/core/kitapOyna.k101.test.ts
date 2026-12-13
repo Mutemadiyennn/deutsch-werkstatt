@@ -4,10 +4,11 @@
  */
 import { describe, expect, it } from "vitest";
 import type { Adim } from "./kitapTur.ts";
-import { diyalogMu, konusanAyir } from "./kitapOyna.ts";
+import { diyalogMu, harfOrani, konusanAyir, tekrarOrani, TEKRAR_ESIK } from "./kitapOyna.ts";
 import { tabloHucre, tabloSatirlari } from "./kitapGorunum.ts";
 
 type Bosluk = Extract<Adim["govde"], { tur: "bosluk" }>;
+const ALFABE = "a be ce de e ef ge";
 
 describe("K-101 md. 2: sohbet dışında etiket konuşan değil", () => {
   it("tek sözcüklü etiket, kısaltma ve yemek adı metinde kalır", () => {
@@ -29,5 +30,25 @@ describe("K-101 md. 2: sohbet dışında etiket konuşan değil", () => {
     expect(satir[0]).toEqual({ bas: "Grafik A:", hucre: "> 50 km:" });
     expect(tabloHucre("Regal: ein /")).toEqual({ bas: "Regal:", hucre: "ein /" });
     expect(tabloHucre("Nachname:")).toEqual({ bas: "", hucre: "Nachname:" });
+  });
+});
+
+describe("K-101 md. 6: alfabe satırı harf harf", () => {
+  it("bitişik „ABCDEFG“ ve harf adlarıyla söylenen satır doğru", () => {
+    expect(tekrarOrani(ALFABE, "ABCDEFG")).toBe(1);
+    expect(tekrarOrani(ALFABE, "a be ce de e ef ge")).toBe(1);
+  });
+  it("aralıklı „A B C D E F G“ doğru", () => {
+    expect(tekrarOrani(ALFABE, "A B C D E F G")).toBe(1);
+    expect(tekrarOrani("ha i jot ka el em en o pe ku er es te u vau we ix ypsilon zett", "HIJKLMNOPQRSTUVWXYZ")).toBe(1);
+  });
+  it("bir harf farklıysa harf karşılaştırması bağışlamaz", () => {
+    expect(harfOrani(ALFABE, "ABCDEFX")).toBeNull();
+    expect(tekrarOrani(ALFABE, "ABCDEFX")).toBeLessThan(TEKRAR_ESIK);
+  });
+  it("harf adı olmayan hedefte davranış değişmez", () => {
+    expect(harfOrani("Guten Morgen", "GUTENMORGEN")).toBeNull();
+    expect(tekrarOrani("Guten Morgen", "Guten Morgen")).toBe(1);
+    expect(tekrarOrani("Guten Morgen", "Gute Nacht")).toBeLessThan(TEKRAR_ESIK);
   });
 });
