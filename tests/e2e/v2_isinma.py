@@ -211,7 +211,9 @@ def unite_sonuna(pg, unite):
     pg.evaluate(META_YAZ, [f"kitap:A2:u{unite:02d}", {"surum": 1, "adimlar": {i: {"tamam": True, "deneme": 1, "sure_sn": 30, "ilk": 1, "son": 1} for i in ids}}])
     gun = max(g["gun"] for g in pk["gunler"]); adim = next(g for g in pk["gunler"] if g["gun"] == gun)["adimlar"]
     ekran = sum(len(ids[x]["govde"][OGE[ids[x]["govde"]["tur"]]]) if ids[x]["govde"]["tur"] in OGE else 1 for x in adim)
-    pg.evaluate(META_YAZ, [f"kitap-oyna:A2:u{unite:02d}:gun{gun}", {"surum": 1, "ekran": ekran, "sonuc": {}, "puan": 40, "basamak": 1, "cumleler": [], "bitti": True}])
+    # K-94: "bitti" artık günün bütün ekranlarının sonucu yazılıysa kalır (sonucu olmayan ekran sonradan eklenmiş adım sayılır ve oynatılır)
+    sonuc = {f"{x}#{o}": True for x in adim for o in range(len(ids[x]["govde"][OGE[ids[x]["govde"]["tur"]]]) if ids[x]["govde"]["tur"] in OGE else 1)}
+    pg.evaluate(META_YAZ, [f"kitap-oyna:A2:u{unite:02d}:gun{gun}", {"surum": 1, "ekran": ekran, "sonuc": sonuc, "puan": 40, "basamak": 1, "cumleler": [], "bitti": True}])
     # açık kutlama katmanı ilk adres değişimini "geri" sayıp yola döner: önce yola, sonra güne, yeniden yükleyerek
     pg.goto(BASE + "#/yol"); pg.wait_for_timeout(300)
     pg.goto(BASE + f"#/kitap/A2/{unite}/gun/{gun}"); pg.reload(); pg.wait_for_selector("[data-test=bolum-ozet-kok]", timeout=20000)
