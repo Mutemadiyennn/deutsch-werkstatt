@@ -32,7 +32,13 @@ def kos(p, tema):
     if OUT: os.makedirs(OUT, exist_ok=True); pg.screenshot(path=os.path.join(OUT, f"k13-hata-{tema}.png"))
     pg.click("[data-test=hata-kaydet]"); pg.wait_for_selector("[data-test=hata-tamam]")
     kayit = pg.evaluate(f"""() => new Promise((r) => {{ const q = indexedDB.open('dw2'); q.onsuccess = () => {{
-        try {{ const t = q.result.transaction('meta').objectStore('meta').get('kitap-hata:{adim}'); t.onsuccess = () => r(t.result ? t.result.value : null); t.onerror = () => r(null); }} catch (e) {{ r(String(e)); }} }}; q.onerror = () => r(null); }})""")
+        try {{ const s = q.result.transaction('meta').objectStore('meta'); const ks = s.getAllKeys(); ks.onerror = () => r(null);
+          ks.onsuccess = () => {{
+            // K-43: işaret seviyeli anahtarda durur (kitap-hata:<A1|A2>:<adım>); seviyesiz pakette eski biçim (kitap-hata:<adım>)
+            const k = ['kitap-hata:A1:{adim}', 'kitap-hata:A2:{adim}', 'kitap-hata:{adim}'].find((x) => ks.result.includes(x));
+            if (!k) return r(null);
+            const t = s.get(k); t.onsuccess = () => r(t.result ? t.result.value : null); t.onerror = () => r(null); }};
+        }} catch (e) {{ r(String(e)); }} }}; q.onerror = () => r(null); }})""")
     check(isinstance(kayit, dict) and kayit.get("not") == "Cevap anahtarı sayfayla tutmuyor" and kayit.get("adim") == adim, f"{tema}: kayıt cihazda (adım, not, tarih) — {kayit}")
     pg.click("[data-test=hata-kaydet]")
     check(pg.locator("[data-test=hata-bildir]").count() == 0, f"{tema}: 'Derse dön' çekmeceyi kapatır")
