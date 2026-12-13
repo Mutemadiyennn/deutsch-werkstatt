@@ -31,11 +31,15 @@ jobs:
           mkdir -p .medya
           gh release download m1-medya --dir .medya --pattern '*.mp4' --pattern '*.jpg' --pattern '*.m4a' --pattern '*.metin.json' --clobber || echo "::warning::m1-medya indirilemedi; bu yayında video yok (oynatıcı kaynağa bağlantı gösterir)"
           ls -la .medya || true
-      - name: Derle
+      # K-112: sınama ayrı adım; scripts/yayin.sh denetimin aynı ağacı sınadığı yayında bu adımdan yalnız `npm test`i atlar
+      - name: Sına
         if: ${{ !inputs.rollback_to }}
         run: |
           npm ci
           npm run content:validate && npm test
+      - name: Derle
+        if: ${{ !inputs.rollback_to }}
+        run: |
           npm run content:build && npm run build -w web
       - name: gh-pages/v2/ klasörüne yaz ve etiketle
         env: { ROLLBACK: "${{ inputs.rollback_to }}" }
