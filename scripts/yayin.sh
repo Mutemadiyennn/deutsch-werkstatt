@@ -8,7 +8,9 @@
 #   3. Temiz worktree'de deploy-v2.yml'deki adımları koşar (tek kaynak; adımlar oradan okunur):
 #        "M1 medyası" adımının --pattern listesi → Releases m1-medya varlıkları REST ile .medya/'ya (GraphQL bu ortamda kapalı),
 #        sonra `medya` dalı (varsa) üstüne açılır: aynı adda dosyada dal kazanır (PM-081 A2)
-#        "Derle" adımının run: metni aynen (npm ci, doğrulayıcı + birim, içerik + web derlemesi)
+#        "Sına" adımının run: metni (npm ci, doğrulayıcı + birim), sonra "Derle" adımınınki (içerik + web derlemesi), aynen.
+#        K-112: "[KAPI] <commit> — YEŞİL" satırı "ana dal ağacı <kimlik> = sınanan ağaç" diyorsa ve commit'in ağacı o kimlikle
+#        başlıyorsa "Sına"dan yalnız `npm test` atlanır (denetim aynı ağacın birim testlerini dakikalar önce koştu); --birim ile hepsi koşar.
 #   4. gh-pages/v2/ klasörünü web/dist ile değiştirir, commit'ler, iter. Her yayın v2-YYYYMMDD-n adını alır (phases/07): ad varsayılan
 #      olarak gh-pages commit iletisine yazılır, git etiketi atılmaz (PM 7053100321: vekil etiket itmesini reddediyor);
 #      --etiketli: ad ayrıca git etiketi olarak atomik itilir (eski yol).
@@ -16,21 +18,56 @@
 #      "[KAPI-İSTEK] yayın denetimi: beklenen sürüm <damga>" ekler (--yorum-yok ile yalnız ekrana basar).
 # Geri alma: scripts/v2-rollback.sh v2-YYYYMMDD-n (etiket ya da gh-pages commit iletisindeki ad) | <gh-pages commit>.
 #
-# Kullanım: scripts/yayin.sh [--commit <sha>] [--kuru] [--yorum-yok] [--etiketli]
+# Kullanım: scripts/yayin.sh [--commit <sha>] [--kuru] [--yorum-yok] [--etiketli] [--birim]
+# Sınama yardımcıları (ağ yok; scripts/yayin_test.sh): --karar "<KAPI ilk satırı>" <ağaç> [--birim] · --adimlar <deploy-v2.yml>
 # Çıkış: 0 yayın (ya da kuru) · 1 derleme/itme düştü · 2 kullanım/okuma · 3 KAPI YEŞİL yok ya da son karar KIRMIZI · 4 yayın yapıldı, #12 yazılamadı
 # Fark (deploy-v2.yml'den): medya indirilemezse iş akışı uyarıp sürerdi, bu betik durur (eksik videolu yayın olmasın).
 #   --kuru       derler ve damgayı söyler; gh-pages'e itmez, etiket atmaz, yorum yazmaz
+#   --birim      birim testleri denetim aynı ağacı sınamış olsa da koşar
 # Gizlilik: Worker adresi derleme paketine girer (web/.env.production) ama günlüğe/yoruma basılmaz.
 set -euo pipefail
 
 DEPO="Mutemadiyennn/deutsch-werkstatt"
-COMMIT=""; KURU=0; YORUM=1; ETIKET_AT=0
+COMMIT=""; KURU=0; YORUM=1; ETIKET_AT=0; BIRIM=0
+
+# K-112: birim testleri atlanır mı? $1 KAPI YEŞİL yorumunun ilk satırı · $2 yayınlanacak commit'in ağacı · $3 1 = --birim.
+# Çıktı: "atla <kimlik>" ya da "kos <neden>".
+birim_karari() {
+  local kimlik
+  [ "${3:-0}" = 1 ] && { echo "kos --birim"; return; }
+  kimlik=$(printf '%s\n' "$1" | sed -n -E 's/.*ana dal ağacı ([0-9a-f]{7,40}) = sınanan ağaç.*/\1/p' | head -1)
+  [ -n "$kimlik" ] || { echo "kos kimlik yok"; return; }
+  case "$2" in "$kimlik"*) echo "atla $kimlik";; *) echo "kos kimlik farklı ($kimlik)";; esac
+}
+# deploy-v2.yml'den medya, "Sına" ve "Derle" adımları (JSON); biri yoksa "yayin.sh güncellenmeli" ile durur. $1: yml yolu
+read -r -d '' ADIMLAR_PY <<'PY' || true
+import json, re, sys, yaml
+y = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+adim = {a.get("name", ""): a for a in y["jobs"]["publish"]["steps"]}
+medya = next((a for n, a in adim.items() if n.startswith("M1 medyası")), None)
+sina, derle = adim.get("Sına"), adim.get("Derle")
+if not medya or not sina or not derle: sys.exit("deploy-v2.yml'de 'M1 medyası', 'Sına' ya da 'Derle' adımı yok; yayin.sh güncellenmeli")
+desen = re.findall(r"--pattern '([^']+)'", medya["run"])
+m = re.search(r"release download (\S+)", medya["run"])
+if not desen or not m: sys.exit("deploy-v2.yml 'M1 medyası' adımından sürüm adı ya da --pattern okunamadı; yayin.sh güncellenmeli")
+# birimsiz sınama: yalnız `npm test` düşer (npm ci ve doğrulayıcı kalır)
+satirlar = []
+for s in sina["run"].splitlines():
+    s = re.sub(r"\s*&&\s*npm test\b", "", s)
+    if s.strip() != "npm test": satirlar.append(s)
+birimsiz = "\n".join(satirlar) + "\n"
+if "npm test" in birimsiz or "npm test" not in sina["run"]: sys.exit("deploy-v2.yml 'Sına' adımında `npm test` ayrılamadı; yayin.sh güncellenmeli")
+print(json.dumps({"etiket": m.group(1), "desen": desen, "sina": sina["run"], "sina_birimsiz": birimsiz, "derle": derle["run"]}))
+PY
 while [ $# -gt 0 ]; do
   case "$1" in
     --commit) [ -n "${2:-}" ] || { echo "--commit bir değer ister" >&2; exit 2; }; COMMIT="$2"; shift 2;;
     --kuru) KURU=1; shift;;
     --yorum-yok) YORUM=0; shift;;
     --etiketli) ETIKET_AT=1; shift;;
+    --birim) BIRIM=1; shift;;
+    --karar) [ $# -ge 3 ] || { echo "--karar \"<satır>\" <ağaç> [--birim]" >&2; exit 2; }; B=0; [ "${4:-}" = --birim ] && B=1; birim_karari "$2" "$3" "$B"; exit 0;;
+    --adimlar) [ -n "${2:-}" ] || { echo "--adimlar <yml>" >&2; exit 2; }; python3 -c "$ADIMLAR_PY" "$2" || exit 2; exit 0;;
     -h|--help) awk 'NR>1 && /^#/ {sub(/^# ?/,""); print; next} NR>1 {exit}' "$0"; exit 0;;
     *) echo "bilinmeyen seçenek: $1" >&2; exit 2;;
   esac
@@ -62,11 +99,12 @@ for satir in open(yol, encoding="utf-8"):
     bel = re.findall(r"(?<![0-9a-f])[0-9a-f]{7,40}(?![0-9a-f])", y["b"])
     if not bel or not sha.startswith(bel[0]): continue
     karar = "KIRMIZI" if "KIRMIZI" in y["b"] else ("YEŞİL" if re.search(r"—\s*YEŞİL", y["b"]) else None)
-    if karar and (son is None or y["t"] >= son[0]): son = (y["t"], karar, y["u"])
-print(son[2] if son and son[1] == "YEŞİL" else ("KIRMIZI " + son[2] if son else ""))
+    if karar and (son is None or y["t"] >= son[0]): son = (y["t"], karar, y["u"], y["b"])
+print(son[2] + "\t" + son[3] if son and son[1] == "YEŞİL" else ("KIRMIZI " + son[2] if son else ""))
 PY
 )
 rm -f "$YORUMLAR"
+KAPI_SATIR=""; case "$KAPI" in *$'\t'*) KAPI_SATIR=${KAPI#*$'\t'}; KAPI=${KAPI%%$'\t'*};; esac
 if [ "${KAPI#KIRMIZI }" != "$KAPI" ]; then echo "KAPI son kararı KIRMIZI: ${KAPI#KIRMIZI }. Yayın yapılmadı." >&2; [ "$KURU" = 1 ] || exit 3; KAPI=""; fi
 if [ -z "$KAPI" ]; then
   echo "KAPI YEŞİL yok: $K7 için \"[KAPI] $K7 … YEŞİL\" yorumu bulunamadı. Yayın yapılmadı. (#12'ye \"[KAPI-İSTEK] main $K7\" yazın.)" >&2
@@ -81,20 +119,7 @@ temizle() { git -C "$KOK" worktree remove --force "$AGAC" >/dev/null 2>&1 || tru
 trap temizle EXIT
 git -C "$KOK" worktree add -q --detach "$AGAC" "$COMMIT"
 cd "$AGAC"
-read -r -d '' ADIMLAR_PY <<'PY' || true
-import json, re, sys, yaml
-y = yaml.safe_load(open(".github/workflows/deploy-v2.yml", encoding="utf-8"))
-adim = {a.get("name", ""): a for a in y["jobs"]["publish"]["steps"]}
-medya = next((a for n, a in adim.items() if n.startswith("M1 medyası")), None)
-derle = adim.get("Derle")
-if not medya or not derle: sys.exit("deploy-v2.yml'de 'M1 medyası' ya da 'Derle' adımı yok; yayin.sh güncellenmeli")
-desen = re.findall(r"--pattern '([^']+)'", medya["run"])
-m = re.search(r"release download (\S+)", medya["run"])
-if not desen or not m: sys.exit("deploy-v2.yml 'M1 medyası' adımından sürüm adı ya da --pattern okunamadı; yayin.sh güncellenmeli")
-etiket = m.group(1)
-print(json.dumps({"etiket": etiket, "desen": desen, "derle": derle["run"]}))
-PY
-ADIMLAR=$(python3 -c "$ADIMLAR_PY") || exit 2
+ADIMLAR=$(python3 -c "$ADIMLAR_PY" .github/workflows/deploy-v2.yml) || exit 2
 ETIKET=$(python3 -c 'import json,sys;print(json.loads(sys.argv[1])["etiket"])' "$ADIMLAR")
 mkdir -p .medya
 DESEN=$(mktemp /tmp/yayin-desen-XXXXXX); DERLE=$(mktemp /tmp/yayin-derle-XXXXXX); DLOG="$AGAC.derle.log"
@@ -130,9 +155,15 @@ if git -C "$KOK" fetch -q origin +refs/heads/medya:refs/remotes/origin/medya 2>/
 fi
 rm -f "$DESEN"
 echo "medya: $(find .medya -maxdepth 1 -type f | wc -l) dosya ($ETIKET; medya dalından $DAL_SAY), açık fotoğraf $FOTO_SAY"
-python3 -c 'import json,sys;print(json.loads(sys.argv[1])["derle"])' "$ADIMLAR" > "$DERLE"
+# K-112: denetim bu ağacı sınadıysa "Sına"dan yalnız `npm test` atlanır
+KARAR=$(birim_karari "$KAPI_SATIR" "$(git -C "$KOK" rev-parse "$COMMIT^{tree}")" "$BIRIM"); BIRIM_NOTU=""
+if [ "${KARAR%% *}" = atla ]; then
+  SINA_ANAHTAR=sina_birimsiz; BIRIM_NOTU="birim testleri atlandı: denetim aynı ağacı sınadı (${KARAR#atla })"; echo "$BIRIM_NOTU"
+else SINA_ANAHTAR=sina; echo "birim testleri koşuyor (${KARAR#kos })"; fi
+python3 -c 'import json,sys;d=json.loads(sys.argv[1]);print(d[sys.argv[2]]);print(d["derle"])' "$ADIMLAR" "$SINA_ANAHTAR" > "$DERLE"
+T0=$(date +%s)
 bash --noprofile --norc -e "$DERLE" > "$DLOG" 2>&1 || { rm -f "$DERLE"; echo "derleme düştü: $DLOG" >&2; exit 1; }
-rm -f "$DERLE"; echo "derleme günlüğü: $DLOG"
+rm -f "$DERLE"; echo "derleme günlüğü: $DLOG · sınama ve derleme $(( $(date +%s) - T0 )) sn"
 DAMGA=$(python3 -c 'import json;print(json.load(open("web/dist/sw-assets.json"))["build"])')
 echo "derlendi: kaynak $K7 · sürüm damgası $DAMGA"
 [ "$KURU" = 1 ] && { echo "(--kuru: itilmedi)"; exit 0; }
@@ -163,7 +194,8 @@ GHC=$(git rev-parse --short=12 HEAD); SAAT=$(date -u +%H:%M)
 echo "yayınlandı: gh-pages $GHC · etiket $ET · damga $DAMGA · $SAAT UTC"
 
 # ---- 5. #12 ----
-GOVDE="[ANA] $SAAT UTC — **v2 yayını** (\`scripts/yayin.sh\`): kaynak main \`$K7\` (KAPI YEŞİL: $KAPI) → gh-pages \`$GHC\`, etiket \`$ET\`, sürüm damgası \`$DAMGA\` (\`/v2/sw-assets.json\` → \`build\`). Geri alma (önceki yayına): \`scripts/v2-rollback.sh $ONCEKI\`.
+GOVDE="[ANA] $SAAT UTC — **v2 yayını** (\`scripts/yayin.sh\`): kaynak main \`$K7\` (KAPI YEŞİL: $KAPI) → gh-pages \`$GHC\`, etiket \`$ET\`, sürüm damgası \`$DAMGA\` (\`/v2/sw-assets.json\` → \`build\`). Geri alma (önceki yayına): \`scripts/v2-rollback.sh $ONCEKI\`.${BIRIM_NOTU:+
+$BIRIM_NOTU}
 
 [KAPI-İSTEK] yayın denetimi: beklenen sürüm $DAMGA (\`/v2/sw-assets.json\` → \`build\`), gh-pages \`$GHC\`, kaynak \`$K7\`"
 if [ "$YORUM" = 1 ]; then
