@@ -269,8 +269,10 @@ export function yavasParcalar(t: string, oran: number): { parcalar: string[]; ar
  * Seslendirmeden önce gösterim yer tutucuları temizlenir (D-061): ad girilmemişse "(adın)" okunmaz; hitap seçilmemişse
  * "Herr/Frau" gibi çift biçimin ilki okunur. (Metin ekranda kişiselleştirilmiş hâliyle gelir.)
  */
+/** Alıştırma maddesinin başındaki harf etiketi ("a – Hallo!", "b2 – Guten Tag.") okunmaz; sesli harf dizisi ("a – e – i") etiket değildir */
+const MADDE_ETIKETI = /^\s*[a-z]\d?\s+[–—-]\s+(?=[\p{Lu}„"«(])/u;
 export function sesMetni(t: string): string {
-  return t.replace(/\s*\((?:adın|ülken|şehrin|yaşın|dillerin|mesleğin|hobin|medeni durumun)\)/g, "").replace(/(\p{Lu}\p{Ll}+)\/(\p{Lu}\p{Ll}+)/gu, "$1").replace(/\s+([,.!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
+  return t.replace(MADDE_ETIKETI, "").replace(/\s*\((?:adın|ülken|şehrin|yaşın|dillerin|mesleğin|hobin|medeni durumun)\)/g, "").replace(/(\p{Lu}\p{Ll}+)\/(\p{Lu}\p{Ll}+)/gu, "$1").replace(/\s+([,.!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
 }
 /**
  * #58 B7: "Dinlemeye başlangıç hızı" (Profil) gerçekten etkili. Yavaş seçiliyse normal hızda istenen her Almanca cümle

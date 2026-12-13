@@ -137,3 +137,15 @@ describe("K-27c: kesit çalar", () => {
     expect(raf.rafJson).toHaveBeenLastCalledWith("kitap/ses/kesit-a2-u03.json", expect.anything());
   });
 });
+
+describe("madde etiketi sesli okunmaz", () => {
+  it("baştaki harf etiketi atılır; cümle ve sesli harf dizisi değişmez", async () => {
+    const { sesMetni } = await import("./speech.ts");
+    expect(sesMetni("b – Guten Morgen, Frau Falkner. Woher kommen Sie?")).toBe("Guten Morgen, Frau Falkner. Woher kommen Sie?");
+    expect(sesMetni("a - Hallo!")).toBe("Hallo!");
+    expect(sesMetni("b2 – „Ach so!“")).toBe("„Ach so!“");
+    expect(sesMetni("a – e – i – o – u")).toBe("a – e – i – o – u");
+    expect(sesMetni("Ich komme – aus Wien.")).toBe("Ich komme – aus Wien.");
+    expect(sesMetni("a – b")).toBe("a – b");
+  });
+});
