@@ -66,8 +66,10 @@ function useGorunurTut(dep: unknown) {
  * Çok maddeli gövdenin kitap biçimindeki bağlamı: önceki maddeler çözülmüş, o anki madde (`children`, büyük) yerinde,
  * sonrakiler soluk. `sutunlar`: tablo + seçimde sütun başlıkları (seçenekler).
  */
-export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunlar }: {
+export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunlar, izgara }: {
   gorunum: BaglamGorunum; satirlar: BaglamSatir[]; simdiki: number; kilit: boolean; children: ComponentChildren; sutunlar?: string[];
+  /** K-119: "kim söylüyor" ızgarası: satır `i`, sütun `k` hücresinin kutusu (verilirse o anki satır da sütunlara bölünür; `children` çizilmez) */
+  izgara?: (i: number, k: number) => ComponentChildren;
 }) {
   const ref = useGorunurTut(`${simdiki}:${kilit}`);
   const durum = (i: number) => (i < simdiki ? "cozuldu" : i === simdiki ? "simdi" : "sonra");
@@ -94,6 +96,11 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
     // K-13 (yarım 10): satır başı cümleyse (kitabın richtig/falsch tablosu) o anki satırın cümlesi baş sütununda bir kez durur,
     // satır boyunca tek hücre (önceden cümle bir de sütunlar boyunca kahraman boyunda yineleniyor, alttaki satırların üstüne taşıyordu)
     const uzunBas = n > 0 && satirlar.some((s) => (s.bas ?? "").length > 24);
+    // K-119: ızgarada satır adı yalnız satır başında; her sütunun altında kutu (o anki satırda adı hücrede yinelenmez)
+    if (n && izgara) return <Tablo sutunlar={sutunlar} kutu={ref} uzunBas={uzunBas} izgara>
+      {satirlar.map((s, i) => <TabloSatiri key={s.no} durum={durum(i)} bas={s.bas || s.no}>
+        {sutunlar!.map((_, k) => <TabloHucre key={k}>{izgara(i, k)}</TabloHucre>)}</TabloSatiri>)}
+    </Tablo>;
     return <Tablo sutunlar={sutunlar} kutu={ref} uzunBas={uzunBas}>
       {satirlar.map((s, i) => {
         const simdi = i === simdiki; const gecti = i < simdiki || (simdi && kilit);
