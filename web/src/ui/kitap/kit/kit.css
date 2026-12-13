@@ -117,6 +117,15 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 /* Yuva ve karo dizileri (sırala; oyun tahtaları): yuva satırı asıl Almanca boyunda (28 px), karolar ortalı; dolan yuva yerine oturur */
 .kit-yuva-dizi { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 8px; min-height: 64px; font: 900 28px/1 var(--font-display); }
 .kit-karo-dizi { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 8px; padding-bottom: 5px; }
+/* K-118 cümle sıralama (konuşmayı sıraya koy): yuva ve karo numaralı liste satırıdır; boş yuva ve kullanılmış karo yer tutmaz */
+.kit-yuva-dizi.cumle { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; gap: 6px; counter-reset: kit-sira; font: 700 17px/1.3 var(--font-display); }
+.kit-yuva-dizi.cumle .kit-yuva { counter-increment: kit-sira; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; font: 700 17px/1.3 var(--font-display); text-align: left; white-space: normal; overflow-wrap: break-word; }
+.kit-yuva-dizi.cumle .kit-yuva::before { content: counter(kit-sira); flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; font: 800 13px/1 var(--font-body); background: color-mix(in srgb, currentColor 18%, transparent); }
+.kit-yuva-dizi.cumle .kit-yuva.bos { display: none; }
+.kit-yuva-dizi.cumle .kit-yuva.aktif::after { content: "Sıradaki cümleye dokun"; font: 600 15px/1.2 var(--font-body); color: var(--muted); }
+.kit-karo-dizi.cumle { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.kit-karo-dizi.cumle .kit-karo { min-height: 48px; padding: 8px 14px; font-size: 17px; line-height: 1.3; text-align: left; white-space: normal; overflow-wrap: break-word; }
+.kit-karo-dizi.cumle .kit-karo.soluk { display: none; }
 .kit-yuva.dolu, .kit-yuva.dogru { animation: kit-yuva-otur 180ms ease-out; }
 @keyframes kit-yuva-otur { from { transform: translateY(-6px) scale(.94); } to { transform: none; } }
 
