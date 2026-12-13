@@ -262,9 +262,15 @@ export const sonucBasligi = (h: Hukum): { tur: SonucTur; baslik: string } =>
     : h.dogru === false ? { tur: "yanlis", baslik: "Bu sefer olmadı." }
     : { tur: "bilgi", baslik: h.oran !== undefined ? "Şimdi denetleyemedim." : h.dogrusu ? "Şimdi örneğe bak." : "Söyledin, sıradaki!" };
 
+/**
+ * K-100: ilk yanlışta cevap hemen gösterilmez ("önce 'Bir daha dene'"); bu madde yeniden denendiyse (ikinci yanlış) cevap açıktır.
+ * Sesli tekrar ve konuşma adımlarında değişiklik yok. Çağıran ayrıca "Bir daha dene"nin uygun olduğunu denetler.
+ */
+export const cevapGizlenir = (tur: string, yenidenDenendi: boolean): boolean => !yenidenDenendi && !["tekrarla", "konus", "partner"].includes(tur);
+
 /** K-6b "Bir tane daha" düğmesinin hâli: hazır (görünür) · bekliyor · bitti ("Bugünlük bu kadar"; düğme yok) */
 export type BirDahaHal = "hazir" | "bekliyor" | "bitti";
-export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer, onSor, birDaha, onYeniden }: {
+export function SonucPaneli({ h: hGelen, puan, ustUste, onDevam, onNeden, devamMetni, sesli, nedenBaslangic = null, baslik: baslikVer, onSor, birDaha, onYeniden, cevapGizli = false }: {
   h: Hukum; puan: number; ustUste: number; onDevam: () => void;
   /** "Neden?" (yalnız yanlışta) */ onNeden?: () => Promise<Neden>;
   devamMetni?: string;
@@ -274,21 +280,27 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
   /** K-6b: "Öğretmene sor" (doğru ve yanlışta; çevrimdışıyken de görünür, çekmece tek satırla söyler) */ onSor?: () => void;
   /** K-6b: "Bir tane daha" (yalnız doğruda; çağıran uygunluğu, sınırı ve çevrimiçi olmayı denetler) */ birDaha?: { hal: BirDahaHal; onIste: () => void };
   /** K-94: "Bir daha dene" (yalnız yanlışta; aynı madde yeniden açılır, ilk deneme yanlış sayılır) */ onYeniden?: () => void;
+  /** K-100: ilk yanlışta cevap gizli: doğrusu, ayrıntı, not ve "Neden?" yerine tek satır ve "Cevabı göster" */ cevapGizli?: boolean;
 }) {
   const [neden, setNeden] = useState<Neden | "bekliyor" | null>(nedenBaslangic);
+  const [cevapAcik, setCevapAcik] = useState(false);
+  // gizliyken cevabı söyleyen her şey (doğrusu, ayrıntı, ümlaut notu) çekmeceden çıkar; "Cevabı göster" hepsini geri açar
+  const gizli = cevapGizli && !cevapAcik && hGelen.dogru === false;
+  const h: Hukum = gizli ? { dogru: false } : hGelen;
   const { tur, baslik } = sonucBasligi(h);
-  const nedenSor = h.dogru === false && onNeden && neden === null && cevrimici()
+  const nedenSor = h.dogru === false && !gizli && onNeden && neden === null && cevrimici()
     ? () => { setNeden("bekliyor"); void onNeden().then(setNeden, () => setNeden({ durum: "cevrimdisi" })); } : undefined;
   // "Neden?" cevabı gelmedi (çevrimdışı ya da hata) ya da çevrimdışıyken hiç sorulamaz: tek satır not
   const nedenYok = neden && neden !== "bekliyor" && neden.durum !== "tamam" ? (neden.durum === "hata" ? neden.ileti : CEVRIMDISI_NOT)
-    : h.dogru === false && onNeden && neden === null && !cevrimici() ? CEVRIMDISI_NOT : null;
+    : h.dogru === false && !gizli && onNeden && neden === null && !cevrimici() ? CEVRIMDISI_NOT : null;
   return (
     <SonucCekmecesi tur={tur} baslik={baslikVer ?? baslik} onDevam={onDevam} devamMetin={devamMetni}
       dogrusu={h.dogru !== true && h.dogrusu && !h.ayrinti ? h.dogrusu : undefined}
       puan={h.dogru === true ? puan : undefined} seri={h.dogru === true && ustUste >= 3 ? ustUste : undefined}
       testler={{ puan: "puan-ucus", seri: "ustuste" }} onNeden={nedenSor}
-      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") || (onYeniden && h.dogru === false) ? <>
+      yardim={(onSor && h.dogru !== null) || (birDaha && h.dogru === true && birDaha.hal !== "bitti") || (onYeniden && h.dogru === false) || gizli ? <>
         {onYeniden && h.dogru === false && <IkincilDugme metin="Bir daha dene" simge="yenile" test="bir-daha-dene" onClick={onYeniden} />}
+        {gizli && <IkincilDugme metin="Cevabı göster" simge="ampul" test="cevabi-goster" onClick={() => setCevapAcik(true)} />}
         {onSor && h.dogru !== null && <IkincilDugme metin="Öğretmene sor" simge="soru" test="ogretmene-sor" onClick={onSor} />}
         {birDaha && h.dogru === true && birDaha.hal !== "bitti" && <IkincilDugme metin={birDaha.hal === "bekliyor" ? "Hazırlanıyor…" : "Bir tane daha"} simge="yenile" test="bir-tane-daha"
           onClick={() => { if (birDaha.hal === "hazir") birDaha.onIste(); }} />}
@@ -300,6 +312,7 @@ export function SonucPaneli({ h, puan, ustUste, onDevam, onNeden, devamMetni, se
       {/* K-46a: yanlışta yalnız yanlış olan (bütün anahtar değil) */}
       {h.ayrinti && (h.dogru === false || h.duzeltildi) && <SonucAyrinti a={h.ayrinti} duzeltildi={!!h.duzeltildi} />}
       {h.dogru === true && h.cumle && <div class="kit-cekmece-cumle" data-test="sonuc-cumle"><AlmancaMetin metin={h.cumle} baglam="liste" /></div>}
+      {gizli && <p class="kit-cekmece-not" data-test="cevap-gizli">Cevabı görmeden bir kez daha dene.</p>}
       {h.not && <p class="kit-cekmece-not" data-test="not">{h.not}</p>}
       {neden === "bekliyor" && <p class="kit-cekmece-not soluk" aria-busy="true">Açıklama hazırlanıyor…</p>}
       {neden && neden !== "bekliyor" && neden.durum === "tamam" && <p class="kit-cekmece-not" data-test="neden-metin">{neden.note_tr}</p>}
