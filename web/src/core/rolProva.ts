@@ -170,7 +170,7 @@ export function cumlelereBol(de: string): string[] {
 export const TANIMA_ESIGI = 0.7;
 const DOLGU = new Set(["ähm", "äh", "hm", "hmm", "öhm", "puh", "na", "tja"]);
 /**
- * Yazımı farklı ama aynı okunan kelime aynı sayılır (sahibi, 12.12: "So Lili, hier" → tanıma "So Lilly hier" yazdı, yanlış sayıldı):
+ * Yazımı farklı ama aynı okunan kelime aynı sayılır (sahibi, 12.12: tanıma bir adı başka harflerle yazdı, örneğin "Josi" yerine "Jossy"; cümle yanlış sayıldı):
  * ß → ss, y → i, ph → f, th → t, çift harf teke. Adlar ve ödünç kelimeler tanımada çoğu zaman başka yazılır.
  */
 export const sesNormal = (w: string) => w.replace(/ß/g, "ss").replace(/ph/g, "f").replace(/th/g, "t").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
