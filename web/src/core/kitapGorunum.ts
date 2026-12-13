@@ -103,14 +103,20 @@ const SUTUN_ETIKETI = /^(\p{Lu}):\s+/u;
  */
 export function tabloSatirlari(onceler: readonly (string | undefined)[], tekSatir: (t: string) => { bas: string; hucre: string } = tabloHucre): { bas: string; hucre: string }[] {
   let sutun = "";
-  return onceler.map((o) => {
+  const satirlar = onceler.map((o) => {
     const t = (o ?? "").trim();
     const m = SUTUN_ETIKETI.exec(t);
     if (m) { sutun = m[1]!; return { bas: sutun, hucre: t.slice(m[0].length).trim() }; }
     if (!t && sutun) return { bas: sutun, hucre: "" };
     return tekSatir(t);
   });
+  // K-119 B3: fiil tablosunda satır başı zamirse yalnız zamirden oluşan satır ("du", "Sie") da zamirle başlar (numarayla değil)
+  if (!satirlar.some((s) => zamirMi(s.bas))) return satirlar;
+  return satirlar.map((s) => (!s.bas && zamirMi(s.hucre) ? { bas: s.hucre, hucre: "" } : s));
 }
+/** K-119 B3: tek sözcüklü şahıs zamiri ("ich", "du", "Sie" …) */
+const ZAMIRLER: ReadonlySet<string> = new Set(["ich", "du", "er", "sie", "es", "wir", "ihr", "man"]);
+export const zamirMi = (t: string | undefined) => ZAMIRLER.has((t ?? "").trim().toLocaleLowerCase("de"));
 
 /**
  * K-8a düzeltme md. 5 (sahibinin isteği): girdi adımında (dinle, oku) Türkçe özet ve çeviri baştan açık durmaz. Girdi adımı:
