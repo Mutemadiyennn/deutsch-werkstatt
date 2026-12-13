@@ -3,9 +3,6 @@
 .pv { position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s3, 12px);
   padding: calc(var(--safe-top) + 16px) 20px calc(var(--safe-bottom) + 20px); background: var(--papier); color: var(--ink); font-family: var(--font-body); }
 /* K-93 md. 12: kaydırılan içerik üst güvenli alanın (saat, çentik) altına girmez: zemin renginde sabit maske (`styles.css` `.app::before` kalıbı) */
-/* kaydırma çubuğu yer kaplamaz (telefondaki gibi): genişlik değişip Almanca metnin boyu yeniden ölçülmez */
-.pv, .pv-karsi-uzun .kit-balon { scrollbar-width: none; }
-.pv::-webkit-scrollbar, .pv-karsi-uzun .kit-balon::-webkit-scrollbar { display: none; }
 .pv::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); background: var(--papier); z-index: 5; pointer-events: none; }
 .pv-bekle { background: var(--papier); }
 .pv-ust { display: flex; align-items: center; gap: 12px; }
