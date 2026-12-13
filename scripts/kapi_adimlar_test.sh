@@ -126,6 +126,9 @@ K=$(cd "$d/.." && pwd)
 if [ -f "$K/.github/workflows/ci-v2.yml" ]; then
   o=$(python3 "$d/kapi_adimlar.py" "$K/.github/workflows/ci-v2.yml" 2>"$T/gercek.err")
   if [ -n "$o" ] && echo "$o" | awk -F'\t' '$1!="check" && $1!="webkit" && $1!="cihaz"{e=1} END{exit e}' && [ "$(echo "$o" | grep -c '^cihaz')" = 3 ]; then echo "✓ gerçek ci-v2.yml: biçim aynı, 3 cihaz"; else echo "✗ gerçek ci-v2.yml biçimi"; h=1; fi
+  # K-86: duman tabanı gezgini (her ekranda her düğme) de koşar: boş farkta 5 adım, biri gezgin
+  g=$(python3 "$d/kapi_adimlar.py" "$K/.github/workflows/ci-v2.yml" --duman /dev/null 2>/dev/null | awk -F'\t' '$1=="webkit"{print $3}' | while read -r b; do printf '%s\n' "$b" | base64 -d; echo; done)
+  if [ "$(grep -c . <<< "$g")" = 5 ] && grep -qE '\bpython3? gezgin\.py\b' <<< "$g"; then echo "✓ gerçek ci-v2.yml: duman tabanı 5 adım, gezgin dahil"; else echo "✗ gerçek ci-v2.yml duman tabanı: $(grep -c . <<< "$g") adım"; h=1; fi
   if [ ! -s "$T/gercek.err" ]; then echo "✓ gerçek depo: sıra dışı uyarısı yok"; else echo "⚠ gerçek depo: $(wc -l < "$T/gercek.err") sıra dışı uyarısı (bilgi; sınamayı düşürmez)"; sed 's/^/    /' "$T/gercek.err"; fi
 fi
 exit $h
