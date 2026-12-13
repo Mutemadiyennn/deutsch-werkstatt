@@ -4,6 +4,7 @@ K-94 — sahibinin telefonda karşılaştığı üç kusur, uçtan uca (sahte ü
   1. ilk harf ipucu ("m _ _ _ _") ekrandayken ipucundaki harfi yazmadan kalanını yazan cevap doğru sayılır; tam yazılan da
   2. yanlışta sonuç çekmecesinde "Bir daha dene": aynı madde yeniden açılır (girdi boş, çekmece kapalı); ikinci denemede doğru
      "İkinci denemede tamamladın."; kayıtta ilk deneme yanlış kalır; doğruda düğme yok; çekmece ekrana sığar
+     K-100: ilk yanlışta doğrusu gizli ve "Cevabı göster" var; dokununca açılır; yeniden denemedeki yanlışta açık
   3. partner ekranının yan düğmesinde tek sözcüklü etiket ("Yazarak") tek satırdır
   python v2_kitap_k94.py [--browser webkit --device "iPhone 15 Pro Max"] [--out /tmp/k94]
 """
@@ -76,18 +77,28 @@ def kos(p, tema):
     yaz(pg, "xyz")
     check(baslik(pg) == "Bu sefer olmadı.", f"{tema}: yanlış cevap yanlış")
     check(pg.locator("[data-test=bir-daha-dene]").count() == 1, f"{tema}: yanlışta 'Bir daha dene' görünür")
+    # K-100: ilk yanlışta doğru cevap gösterilmez; "Cevabı göster" ile aynı çekmecede açılır
+    check(pg.locator("[data-test=geri-bildirim] .kit-cekmece-dogrusu").count() == 0 and pg.locator("[data-test=cevabi-goster]").count() == 1,
+          f"{tema}: K-100 ilk yanlışta doğrusu gizli, 'Cevabı göster' var")
     pg.wait_for_timeout(500)  # çekmecenin yükselme hareketi bitsin
     vh = pg.evaluate("() => window.innerHeight")
     kutu = pg.locator("[data-test=geri-bildirim] [data-test=devam]").bounding_box()
     yk = pg.locator("[data-test=bir-daha-dene]").bounding_box()
     check(kutu and yk and kutu["y"] + kutu["height"] <= vh and yk["y"] >= 0 and yk["height"] >= 44, f"{tema}: çekmece ve iki düğme ekranda, dokunma alanı ≥44 ({yk and round(yk['height'])})")
     foto(pg, f"k94-yanlis-{tema}.png")
+    pg.click("[data-test=cevabi-goster]")
+    bekle_kosul(pg, "() => !!document.querySelector('[data-test=geri-bildirim] .kit-cekmece-dogrusu')")
+    check(pg.locator("[data-test=geri-bildirim] .kit-cekmece-dogrusu").count() == 1 and pg.locator("[data-test=cevabi-goster]").count() == 0,
+          f"{tema}: K-100 'Cevabı göster'e dokununca doğrusu aynı çekmecede açıldı")
+    foto(pg, f"k100-goster-{tema}.png")
     pg.click("[data-test=bir-daha-dene]")
     bekle_kosul(pg, "() => !document.querySelector('[data-test=geri-bildirim]') && !!document.querySelector('[data-test=answer]')")
     check(pg.input_value("[data-test=answer]") == "", f"{tema}: madde yeniden açıldı, girdi boş")
     check(pg.get_attribute("[data-test=kitap-adim]", "data-adim") == adim, f"{tema}: aynı maddede kaldı")
     yaz(pg, "xyz")
     check(pg.locator("[data-test=bir-daha-dene]").count() == 1, f"{tema}: ikinci yanlışta yine denenebilir")
+    check(pg.locator("[data-test=geri-bildirim] .kit-cekmece-dogrusu").count() == 1 and pg.locator("[data-test=cevabi-goster]").count() == 0,
+          f"{tema}: K-100 'Bir daha dene'den sonraki yanlışta doğrusu açık")
     pg.click("[data-test=bir-daha-dene]")
     bekle_kosul(pg, "() => !document.querySelector('[data-test=geri-bildirim]') && !!document.querySelector('[data-test=answer]')")
     yaz(pg, c["metin"])

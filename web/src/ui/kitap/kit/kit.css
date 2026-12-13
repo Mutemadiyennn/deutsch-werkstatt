@@ -447,6 +447,10 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-cekmece-yardim { display: flex; gap: 10px; }
 .kit-cekmece-yardim > .kit-ikincil { flex: 1 1 0; min-width: 0; min-height: 48px; justify-content: center; }
 .kit-cekmece-yardim > .kit-ikincil span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* K-100: ilk yanlışta cevap gizli: tek satır ve "Cevabı göster" yan yana */
+.kit-cekmece-gizli { display: flex; align-items: center; gap: 12px; }
+.kit-cekmece-gizli > .kit-cekmece-not { flex: 1 1 auto; min-width: 0; }
+.kit-cekmece-gizli > .kit-ikincil { flex: none; }
 .kit-cekmece-yardim-not { margin: 0; font: 700 var(--y-kucuk)/1.35 var(--font-body); color: var(--muted); }
 .kit-ek-rozet { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 12px; border-radius: var(--r-tam); background: var(--himmel-2); color: var(--himmel-ink);
   font: 900 13px/1 var(--font-display); letter-spacing: .4px; text-transform: uppercase; }
