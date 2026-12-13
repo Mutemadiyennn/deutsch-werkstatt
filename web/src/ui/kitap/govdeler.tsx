@@ -28,6 +28,7 @@ import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts"
 import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { OncekiYaziKarti } from "./kit/kagit.tsx";
+import { esleSagKapali } from "../../core/kitapOyna.ts";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
 import { cumleler } from "../../core/okuma.ts";
@@ -322,7 +323,7 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
   const atla = g.sol.map((_, i) => i).filter((i) => !eslesir.has(i));
   // sağdaki öğe birden çok sola gidebilir (kitabın gruplama görevi: "a" sütununa üç kelime): o öğeye giden bütün çiftler bitince kapanır
   const solBitti = (l: number) => bitti.some(([a]) => a === l);
-  const sagBitti = (r: number) => g.ciftler.filter(([, b]) => b === r).every(([a]) => bitti.some(([x, y]) => x === a && y === r));
+  const sagBitti = (r: number) => esleSagKapali(g.ciftler, bitti, r);
   const simdiki = kilit ? null : esleSiradaki(g.sol.length, [...bitti.map(([a]) => a), ...atla], tercih);
   const sagDokun = (r: number) => {
     if (simdiki === null || sagBitti(r)) return;
