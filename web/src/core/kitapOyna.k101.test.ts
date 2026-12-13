@@ -28,6 +28,7 @@ describe("K-101 md. 2: sohbet dışında etiket konuşan değil", () => {
   it("tabloda iki sözcüklü etiket hücrede kalır, satır başı olur", () => {
     const satir = tabloSatirlari(["Grafik A: > 50 km:", "25–50 km:"], (t) => tabloHucre(konusanAyir(t, false).metin));
     expect(satir[0]).toEqual({ bas: "Grafik A:", hucre: "> 50 km:" });
+    expect(satir[1]).toEqual({ bas: "", hucre: "25–50 km:" });
     expect(tabloHucre("Regal: ein /")).toEqual({ bas: "Regal:", hucre: "ein /" });
     expect(tabloHucre("Nachname:")).toEqual({ bas: "", hucre: "Nachname:" });
   });
