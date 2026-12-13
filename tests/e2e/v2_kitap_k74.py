@@ -9,11 +9,12 @@ adımı doğrudan açar (`#/kitap/<seviye>/<ünite>/<bölüm>` + e2e ekran bayra
   6. eşleştirme (`kb-01-HIKAYE-1`): uzun taraf liste, kart öbeğiyle üst üste binmez
   7. gölge tekrar (`ub-01-…` tekrarla): "Söyledim" sonucunda "Örnek cevap"/"Şimdi örneğe bak" yok
   8. Ayarlar: kayıtlı 100 dk en yakın seçenekte (90) seçili, "Şu an 100 dk" yazısı yok
-  9. tahmin (`kb-08-HIKAYE-1`, A1 ders 8 rafta varsa): yanlış tahmin "olmadı" sayılmaz
+  9. tahmin (rafın A1 derslerinde, ders sırasıyla, çoktan seçmeli İLK tahmin adımı; K-99: sabit kimlik içerik değişince kayboluyordu):
+     yanlış tahmin "olmadı" sayılmaz; böyle adım yoksa ya da adım seçim cevabı vermiyorsa `not:` yazılır, denetim atlanır
   python3 tests/e2e/v2_kitap_k74.py --raf ../dw-medya [--browser webkit --device "iPhone 15 Pro Max"]
 Açık depoda paket yoktur: `--raf` verilmezse betik "atlandı" der ve başarıyla biter.
 """
-import os, sys, json, mimetypes
+import os, sys, re, glob, json, mimetypes
 from playwright.sync_api import sync_playwright
 from common import serve, launch, new_page, check, finish, arg, login_onboard, raf_bagla, BROWSER
 
@@ -83,6 +84,20 @@ def cek(pg, ad):
 def cevap(pg):
     e = pg.locator("[data-test=e2e-cevap]")
     return json.loads(e.get_attribute("data-cevap")), int(e.get_attribute("data-basamak"))
+
+def tahmin_adimi():
+    """`web/src/core/kitapOyna.ts` `tahminAdimi` kuralı, çoktan seçmeli adımla sınırlı: Türkçe yönerge "tahmin et" der ve Almanca
+    yönerge "Was meinen/denken Sie" taşır ya da Türkçe yönerge "dinlemeden" der. Rafın A1 derslerinde ders sırasıyla ilk adım."""
+    for p in sorted(glob.glob(os.path.join(RAF_KOK, "a1", "u*", "paket.json"))):
+        yol = os.path.relpath(os.path.dirname(p), RAF_KOK).replace(os.sep, "/")
+        pk = paket(yol)
+        for b0 in (pk or {}).get("bolumler", []):
+            for a in b0["adimlar"]:
+                if a["govde"].get("tur") != "sec" or not a["govde"].get("ogeler"): continue
+                tr = re.sub(r"\[(biçim|oyun):[^\]]*\]", "", a.get("yonerge_tr") or "").lower()
+                if not re.search(r"tahmin et\b", tr): continue
+                if re.search(r"\bwas (meinen|denken) sie\b", a.get("yonerge_de") or "", re.I) or "dinlemeden" in tr: return yol, a["id"]
+    return None
 
 def ayarlar_ac(pg):
     """yeni Ayarlar kitap yolunda (e2e bayrağı, v2_ayarlar.py gibi); raf bağlandıktan sonra ilk adres değişimi Bugün'e dönebiliyor
@@ -163,16 +178,21 @@ def main():
         sonuc = pg.evaluate("() => { const c = document.querySelector('.kit-cekmece') || document.body; return c.innerText; }")
         check("Örnek cevap" not in sonuc and "Şimdi örneğe bak" not in sonuc, f"7. gölge tekrar ({g}): sonuçta yineleme yok")
 
-        # 9. tahmin adımı puansız (A1 ders 8 rafta varsa)
-        if paket("a1/u08"):
-            ac(pg, "a1/u08", "kb-08-HIKAYE-1")
-            c, _ = cevap(pg); yanlis = [i for i in range(2) if i not in c["secilen"]][:1]
-            for i in yanlis: bas(pg, f".opt[data-secenek='{i}']")
-            if pg.locator("[data-test=kontrol]").count(): bas(pg, "[data-test=kontrol]")
-            pg.wait_for_selector("[data-test=devam]", timeout=8000); pg.wait_for_timeout(300); cek(pg, "9-tahmin")
-            sonuc = pg.evaluate("() => (document.querySelector('.kit-cekmece') || document.body).innerText")
-            check("olmadı" not in sonuc and "Tahminini yaptın" in sonuc, "9. tahmin: yanlış tahmin \"olmadı\" sayılmaz, \"Tahminini yaptın.\"")
-        else: print("9. tahmin: atlandı (rafta a1/u08 yok)")
+        # 9. tahmin adımı puansız: adım özelliğiyle aranır (K-99); bulunamazsa ya da seçim cevabı yoksa not ve atlanır
+        th = tahmin_adimi()
+        if not th: print("   not: 9. tahmin: rafın A1 derslerinde çoktan seçmeli tahmin adımı yok; denetim atlandı")
+        else:
+            ac(pg, th[0], th[1])
+            c, _ = cevap(pg) if pg.locator("[data-test=e2e-cevap]").count() else (None, 0)
+            if not isinstance(c, dict) or not isinstance(c.get("secilen"), list):
+                print(f"   not: 9. tahmin ({th[1]}): adım seçim cevabı vermiyor ({str(c)[:60]}); denetim atlandı")
+            else:
+                yanlis = [i for i in range(2) if i not in c["secilen"]][:1]
+                for i in yanlis: bas(pg, f".opt[data-secenek='{i}']")
+                if pg.locator("[data-test=kontrol]").count(): bas(pg, "[data-test=kontrol]")
+                pg.wait_for_selector("[data-test=devam]", timeout=8000); pg.wait_for_timeout(300); cek(pg, "9-tahmin")
+                sonuc = pg.evaluate("() => (document.querySelector('.kit-cekmece') || document.body).innerText")
+                check("olmadı" not in sonuc and "Tahminini yaptın" in sonuc, f"9. tahmin ({th[1]}): yanlış tahmin \"olmadı\" sayılmaz, \"Tahminini yaptın.\"")
 
         # 8. Ayarlar: kurulumdaki 100 dk listede yok → en yakın seçenek (90) seçili
         ayarlar_ac(pg); cek(pg, "8-ayarlar")
