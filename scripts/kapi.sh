@@ -35,6 +35,9 @@
 #              yalnız 1. dilimde; öteki dilimler npm ci + e2e derlemesi. Duman turu yok (her adım bir kez; paralelde düşen adım tek başına
 #              bir kez yeniden). Özet başında "DİLİM i/N", koşulan ve toplam adım, birleşik ağacın kimliği ve paylaştırma imzası (beş
 #              dilim aynı paylaştırmayı kullandı mı). Dar cihaz listesi KISMİ / 3 vermez. Docs ve içerik sınıfında bütün iş 1. dilimdedir.
+#              K-104: paralelde ve kendi yeniden koşusunda düşen uçtan uca adım koşunun sonunda tek başına, tek şeritle üç kez daha
+#              koşar; üçü de geçerse satır "sallantı (dilim koşusunda düştü, tek başına 3/3 geçti)" olur ve dilim geçer (çıkış 0).
+#              Biri düşerse DÜŞTÜ (çıkış 1). En çok iki adım: üç ya da daha çok uçtan uca adım düştüyse hiçbiri yeniden koşmaz.
 #   Ortam: KAPI_PARALEL (aynı anda cihaz, 1–3) · KAPI_SERIT (cihaz başına şerit, 1–3) · KAPI_SURELER (şerit bölmede süre tablosu:
 #     önceki ozet.json; yoksa scripts/kapi_sureler.tsv) · KAPI_GECMIS (sallantı geçmişi dosyası) · KAPI_BIRIM_TEK (birim dosyasını
 #     tek başına koşan komut; varsayılan "npx vitest run") · KAPI_E2E_DERLEME (dilimli koşuda 1. dilim dışındaki e2e derleme komutu;
@@ -388,6 +391,47 @@ satir_ekle() {
     SATIRLAR+=("$ad · $c|$sure|$sonuc|$not")
   done < <(cat "$@" 2>/dev/null | sort -t $'\x1f' -k5,5n)
 }
+# K-104: dilimli koşuda düşen uçtan uca adım (paralelde ve kendi yeniden koşusunda düştü) koşunun SONUNDA, şeritler boşalınca, tek
+# başına ve tek şeritle üç kez daha koşar (ilk düşüşte durur). Üçü de geçerse satır "sallantı" olur ve düşen sayılmaz; biri düşerse
+# DÜŞTÜ kalır. Üç ya da daha çok adım düştüyse hiçbiri yeniden koşmaz (gerçek gerileme). Yalnız tam koşunun WebKit satırları; ucuz
+# adımlar (tip, birim, içerik, derleme) kapsam dışı. Adım listesi ve dilim paylaştırması değişmez.
+DILIM_SALLANTI=(); DILIM_GERILEME=""
+dilim_sallanti() {
+  local c d s ad sira kb64 komut k gecti log b2 ek dusen=()
+  for c in "${CIHAZLAR[@]}"; do
+    d=$(cihaz_dir "$c")
+    while IFS=$'\x1f' read -r ad _ _ _ sira; do dusen+=("$c"$'\x1f'"$sira"$'\x1f'"$ad"); done < <(awk -F'\x1f' '$3=="DÜŞTÜ"' "$d/tam.tsv" 2>/dev/null)
+  done
+  [ ${#dusen[@]} -eq 0 ] && return 0
+  if [ ${#dusen[@]} -ge 3 ]; then
+    DILIM_GERILEME="${#dusen[@]} uçtan uca adım düştü: tek başına yeniden koşu yapılmadı (en çok iki adım yeniden koşar; gerçek gerileme)"
+    printf '  ✗ %s\n' "$DILIM_GERILEME" >&2; return 0
+  fi
+  for s in "${dusen[@]}"; do
+    IFS=$'\x1f' read -r c sira ad <<< "$s"; d=$(cihaz_dir "$c")
+    kb64=$(awk -F'\t' -v s="$sira" '$4==s{print $3; exit}' "$TUM_W")
+    [ -n "$kb64" ] || continue
+    komut=$(printf %s "$kb64" | base64 -d)
+    komut=${komut//'${{ matrix.device }}'/$c}
+    mkdir -p "$d/sallanti/tmp/shots" "$d/sallanti/tmp/visual"
+    komut=${komut//\/tmp\//$d\/sallanti\/tmp\/}
+    gecti=0; b2=$(date +%s)
+    for k in 1 2 3; do
+      log="$d/sallanti/$(printf %02d "$sira")-$k.log"
+      printf '  ↻ %s [%s]: dilimde düştü, tek başına yeniden %s/3\n' "$ad" "$c" "$k" >&2
+      if ( cd "$AGAC" && export E2E_BROWSER=webkit E2E_DEVICE="$c" && bash --noprofile --norc -eo pipefail -c "$komut" ) </dev/null >"$log" 2>&1
+      then gecti=$((gecti+1)); else break; fi
+    done
+    ek=$(( $(date +%s) - b2 ))
+    if [ "$gecti" -eq 3 ]; then DILIM_SALLANTI+=("$ad · $c"); fi
+    awk -F'\x1f' -v OFS='\x1f' -v s="$sira" -v g="$gecti" -v ek="$ek" -v k="$k" '
+      $5==s && $3=="DÜŞTÜ" {
+        $2 = $2 + ek
+        if (g == 3) { $4 = "ilk düşüş: " $4; $3 = "sallantı (dilim koşusunda düştü, tek başına 3/3 geçti)" }
+        else $4 = "tek başına yeniden koşuda da düştü (" k ". koşu; önce " g " geçti) · " $4
+      } { print }' "$d/tam.tsv" > "$d/tam.tsv.yeni" && mv "$d/tam.tsv.yeni" "$d/tam.tsv"
+  done
+}
 
 if [ "$SINIF" = kod ] && [ -n "$UCUZ_KIRMIZI" ]; then
   atla "WebKit uçtan uca" "ucuz adım kırmızı ($UCUZ_KIRMIZI): cihaz adımları başlamadı"
@@ -472,6 +516,7 @@ elif [ "$SINIF" != docs ] && [ "$BOS_DILIM" = 0 ]; then
       TB=$(date +%s)
       printf '▶ WebKit tam koşu: %s adım × %s cihaz, %s\n' "$(wc -l < "$KALAN_W")" "${#CIHAZLAR[@]}" "$DUZEN"
       faz_kos tam "$SERIT" "$KALAN_W" "$ATAMA"
+      [ "$DILIM_N" -gt 0 ] && dilim_sallanti
       TS=$(( $(date +%s) - TB ))
       SERIT_OZET="$SERIT_OZET · tam koşu $((TS/60)) dk $((TS%60)) sn$([ -s "$OUT/gunluk/serit-yuk.txt" ] && echo " · $(cat "$OUT/gunluk/serit-yuk.txt")")"
       for c in "${CIHAZLAR[@]}"; do
@@ -490,7 +535,7 @@ elif [ "$SINIF" != docs ] && [ "$BOS_DILIM" = 0 ]; then
     # ---- sallantı geçmişi (K-21 md. 3): son üç koşudan ikisinde sallanan adım → kök neden işi ----
     GECMIS=${KAPI_GECMIS:-${XDG_CACHE_HOME:-$HOME/.cache}/dw-kapi/sallanti.tsv}
     if mkdir -p "$(dirname "$GECMIS")" 2>/dev/null; then
-      printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "${SHA:0:12}" "$(printf '%s\n' "${SALLANTI[@]}" | sed -E 's/ · [^·]+$//' | awk 'NF && !g[$0]++' | paste -sd $'\x1e' -)" >> "$GECMIS"
+      printf '%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "${SHA:0:12}" "$(printf '%s\n' "${SALLANTI[@]}" "${DILIM_SALLANTI[@]}" | sed -E 's/ · [^·]+$//' | awk 'NF && !g[$0]++' | paste -sd $'\x1e' -)" >> "$GECMIS"
       mapfile -t KOK_NEDEN < <(tail -n 3 "$GECMIS" | cut -f3 | tr $'\x1e' '\n' | awk 'NF{n[$0]++} END{for(a in n) if(n[a]>=2) print a}' | sort)
     fi
   fi
@@ -520,10 +565,12 @@ SURUM="node $(node -v 2>/dev/null | tr -d v) · python $(python3 -c 'import plat
   echo "<sub>$YER · WebKit ${DUZEN:-—} · $SURUM · CI'dan fark: Actions PR'da birleştirme commit'ini, kapı baş commit'i sınar</sub>"
   [ -n "$DUMAN_OZET" ] && { echo; echo "**Duman:** $DUMAN_OZET"; }
   [ "$DUMAN" = 0 ] && [ "$SINIF" = kod ] && [ "$DILIM_N" = 0 ] && { echo; echo "**Duman:** atlandı (--duman-yok, elle)"; }
-  [ "$DILIM_N" -gt 0 ] && [ "$SINIF" = kod ] && { echo; echo "**Duman:** dilimli koşuda yok (her adım bir kez; paralelde düşen adım tek başına bir kez yeniden)"; }
+  [ "$DILIM_N" -gt 0 ] && [ "$SINIF" = kod ] && { echo; echo "**Duman:** dilimli koşuda yok (her adım bir kez; paralelde düşen adım tek başına bir kez yeniden; yine düşen en çok iki adım sonda tek başına üç kez daha)"; }
   [ -n "$SERIT_OZET" ] && { echo; echo "**Şerit:** $SERIT_OZET"; }
   [ ${#UYARI[@]} -gt 0 ] && { echo; printf -- '- %s\n' "${UYARI[@]}"; }
   [ ${#SALLANTI[@]} -gt 0 ] && { echo; echo "**Paralelde sallantılı** (tek başına geçti): $(IFS=,; echo "${SALLANTI[*]}" | sed "s/,/, /g")"; }
+  [ ${#DILIM_SALLANTI[@]} -gt 0 ] && { echo; echo "**Dilimde sallantı** (dilim koşusunda düştü, tek başına 3/3 geçti; düşen sayılmadı): $(IFS=,; echo "${DILIM_SALLANTI[*]}" | sed "s/,/, /g")"; }
+  [ -n "$DILIM_GERILEME" ] && { echo; echo "**Gerçek gerileme:** $DILIM_GERILEME"; }
   [ ${#KOK_NEDEN[@]} -gt 0 ] && { echo; echo "**Kök neden işi açılmalı** (son üç koşunun ikisinde sallandı): $(IFS=,; echo "${KOK_NEDEN[*]}" | sed "s/,/, /g")"; }
   [ ${#SIRA_DISI[@]} -gt 0 ] && { echo; echo "**Sıra dışı test uyarısı** (\`tests/e2e/SIRA_DISI.txt\`): ${#SIRA_DISI[@]}"; printf -- '- %s\n' "${SIRA_DISI[@]}"; }
   echo
