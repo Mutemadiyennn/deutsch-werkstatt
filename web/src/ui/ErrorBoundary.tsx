@@ -16,8 +16,11 @@ const focusOnce = (el: HTMLElement | null) => { if (el && !el.dataset.f) { el.da
 
 export function recordError(where: string, e: unknown) {
   const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
-  const rec = { where, msg: msg.slice(0, 300), at: new Date().toISOString() };
+  const rec: { where: string; msg: string; at: string; raf?: string } = { where, msg: msg.slice(0, 300), at: new Date().toISOString() };
   void (async () => {
+    // K-69: hata kaydı rafın son bilinen yayın damgasını taşır (hangi içerikle çıktığı görülsün; adres ve anahtar değil)
+    const raf = await getMeta<string>("raf:damga").catch(() => undefined);
+    if (raf) rec.raf = raf;
     await setMeta("lastError", rec);
     const list = (await getMeta<typeof rec[]>("errors")) ?? [];
     await setMeta("errors", [...list, rec].slice(-5));

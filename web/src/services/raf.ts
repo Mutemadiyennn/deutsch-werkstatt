@@ -68,8 +68,18 @@ export const PAROLA_EN_AZ = 32;
 const istek = (a: RafAyar, yol: string, zaman = 10_000) => {
   const adres = rafAdres(a.adres);
   if (!adres) return Promise.reject(new Error("raf adresi geçersiz"));
-  return fetch(`${adres}/${yol.replace(/^\/+/, "")}`, { headers: { Authorization: `Bearer ${a.anahtar}` }, cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout?.(zaman) });
+  return fetch(`${adres}/${yol.replace(/^\/+/, "")}`, { headers: { Authorization: `Bearer ${a.anahtar}` }, cache: "no-store", credentials: "omit", redirect: "error", signal: AbortSignal.timeout?.(zaman) })
+    .then((r) => { damgaIsaret(r); return r; });
 };
+/** K-69: koruma damgayı veriyor mu. Yeni koruma doğrulanmış her cevaba `X-Raf-Damga: 1` koyar; işaret görülmeden `surum.txt`
+ *  istenmez (eski korumada ya da damgasız rafta istek 404 olur ve tarayıcı bunu konsola hata diye yazar). Raf silinince sıfırlanır. */
+const DAMGA_VAR = "raf:damga-var";
+let damgaVar = false;
+function damgaIsaret(r: Response) {
+  if (damgaVar || r.headers?.get("X-Raf-Damga") !== "1") return;
+  damgaVar = true;
+  void setMeta(DAMGA_VAR, true).catch(() => { /* kota dolu: bu oturumda yine bilinir */ });
+}
 
 /** Bu oturumda verilen yerel (blob:) adresler: aynı dosya ikinci kez istenince yenisi yaratılmaz; Sil hepsini bırakır */
 const yerel = new Map<string, string>();
@@ -78,6 +88,8 @@ export async function rafTemizle() {
   for (const u of yerel.values()) URL.revokeObjectURL(u);
   yerel.clear(); kayitSoz = null;
   try { await delMetaPrefix(DEPO); } catch { /* veri tabanı yoksa geç */ }
+  damgaVar = false;
+  try { await delMeta(RAF_DAMGA_META); await delMeta(DAMGA_VAR); } catch { /* K-69: başka rafın damgası ve işareti kalmasın */ }
   try { if (typeof caches !== "undefined") await caches.delete(ONBELLEK); } catch { /* önbellek yoksa geç */ }
 }
 
@@ -102,6 +114,36 @@ export async function rafSina(a?: RafAyar | null): Promise<RafDurum> {
     }
     return r.status === 401 || r.status === 403 ? "anahtar-yanlis" : "ulasilamiyor";
   } catch { return "ulasilamiyor"; }
+}
+
+/** K-69: rafın yayın damgası (`surum.txt`: "<kısa kimlik> <UTC saat>"; kitap, kişi yok). Son okunan `meta` → `raf:damga`;
+ *  hata kaydı ve yedek dosyası bunu taşır. Koruma bu dosyayı anahtarsız verir; uygulama yalnız korumanın işaretini
+ *  (`X-Raf-Damga`) gördükten sonra ister. */
+export const RAF_DAMGA = "surum.txt";
+export const RAF_DAMGA_META = "raf:damga";
+/** "abc1234 2026-12-12T16:40:00Z" → "abc1234 · 12.12 16:40 UTC"; biçim tutmazsa null */
+export function rafDamgaCoz(metin: unknown): string | null {
+  if (typeof metin !== "string") return null;
+  const m = /^([0-9a-f]{7,12})\s+(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2})?Z\s*$/.exec(metin.trim());
+  return m ? `${m[1]} · ${m[4]}.${m[3]} ${m[5]}:${m[6]} UTC` : null;
+}
+/** Son bilinen damga (okunamazsa null; hata atmaz) */
+export async function rafDamgaSon(): Promise<string | null> {
+  try { return (await getMeta<string>(RAF_DAMGA_META)) ?? null; } catch { return null; }
+}
+/** Rafın şu anki damgasını okur ve saklar; raf yoksa null, ulaşılamazsa ya da koruma damga vermiyorsa son bilinen damga
+ *  (5 sn; hata atmaz) */
+export async function rafDamgaOku(): Promise<string | null> {
+  const ayar = await rafOku().catch(() => null);
+  if (!ayar) return null;
+  if (!damgaVar) { try { damgaVar = (await getMeta<boolean>(DAMGA_VAR)) === true; } catch { /* veri tabanı yok */ } }
+  if (!damgaVar) return rafDamgaSon();
+  try {
+    const r = await istek(ayar, RAF_DAMGA, 5_000);
+    const d = r.ok ? rafDamgaCoz(await r.text()) : null;
+    if (d) { try { await setMeta(RAF_DAMGA_META, d); } catch { /* kota dolu */ } return d; }
+  } catch { /* ağ yok: son bilinen */ }
+  return rafDamgaSon();
 }
 
 /** Kapalı dosyanın yerel adresi (blob:) ya da null (raf yok/ulaşılamaz → çağıran açık yedeği gösterir) */

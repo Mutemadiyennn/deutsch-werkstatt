@@ -158,6 +158,8 @@ jobs:
         run: cd tests/e2e && python v2_ayarlar.py --shots /tmp/shots
       - name: "Seçilmiş açık fotoğraf (#58 B12 3. parça): kartta atıfla, kayıt yoksa alan yok"
         run: cd tests/e2e && python v2_foto.py
+      - name: "Rafın yayın damgası (K-69): Ayarlar sürüm satırında, ağ yokken son bilinen, rafsız ve bozuk damgada satır yok"
+        run: cd tests/e2e && python v2_raf_damga.py --shots /tmp/shots
       - name: "Ses ve mikrofon (#58 B15 1. adım, PM-064): karaktere göre ses, Yavaş yalnızca hız, mikrofon yolu ve Türkçe hata türleri"
         run: cd tests/e2e && python v2_ses.py --shots /tmp/shots
       - name: "Canlı ses deneme ekranı (K-25a): sahte taşıyıcıyla konuşma turu, izin yok, bağlantı yok, pay doldu"
