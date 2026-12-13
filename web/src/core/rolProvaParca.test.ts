@@ -6,12 +6,12 @@
 import { describe, expect, it } from "vitest";
 import { cumlelereBol, siraGorunumu, turSiralari, type RolSahneT } from "./rolProva.ts";
 
-const UZUN = "Also gut: Guten Abend. Mein Name ist Tobias Kern. Ähm … ich komme aus Österreich. Ich spreche Deutsch und ein bisschen Italienisch. Tschüss. Puh. So, fertig.";
+const UZUN = "Also gut: Guten Abend. Mein Name ist Enno Kern. Ähm … ich komme aus Österreich. Ich spreche Deutsch und ein bisschen Italienisch. Tschüss. Puh. So, fertig.";
 const sahne: RolSahneT = {
-  id: "a1-u01-ornek", adim: "adim-ornek", gun: 1, ses: "ses/ornek.mp3", parca: null, durum_tr: "Tobias kendini tanıtıyor.",
-  roller: ["Tobias", "Nele"],
+  id: "a1-u01-ornek", adim: "adim-ornek", gun: 1, ses: "ses/ornek.mp3", parca: null, durum_tr: "Enno kendini tanıtıyor.",
+  roller: ["Enno", "Nele"],
   satirlar: [
-    { kim: "Tobias", de: UZUN, tr: "Uzun tanıtım.", ipucu_tr: "Kendini tanıt." },
+    { kim: "Enno", de: UZUN, tr: "Uzun tanıtım.", ipucu_tr: "Kendini tanıt." },
     { kim: "Nele", de: "Super, danke!", tr: "Harika, teşekkürler!", ipucu_tr: "Teşekkür et." }
   ],
   kisisel: [{ satir: 1, alan: "ad", de: "Ich heiße {ad}.", ipucu_tr: "Kendi adını söyle." }],
@@ -23,7 +23,7 @@ describe("siraGorunumu", () => {
     const parcalar = cumlelereBol(UZUN);
     expect(parcalar.length).toBeGreaterThan(1);
     // 2. turda herkes kayıtla birlikte söyler; 3. turda uzun satır öğrencinin rolünde olsun diye roller ters sırada
-    const ters: RolSahneT = { ...sahne, roller: ["Nele", "Tobias"], kisisel: [] };
+    const ters: RolSahneT = { ...sahne, roller: ["Nele", "Enno"], kisisel: [] };
     for (const [sh, tur] of [[sahne, 2], [ters, 3]] as const) {
       const siralar = turSiralari(sh, tur).filter((x) => x.satir === 0 && x.kim !== "karsi");
       expect(siralar.length).toBeGreaterThan(1);
