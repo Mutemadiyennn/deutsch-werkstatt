@@ -28,7 +28,7 @@ import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts"
 import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { OncekiYaziKarti } from "./kit/kagit.tsx";
-import { esleSagKapali } from "../../core/kitapOyna.ts";
+import { cumleDevami, enUzunParca, esleSagKapali, isaretSatirlari, UZUN_ISARET_METNI, UZUN_PARCA } from "../../core/kitapOyna.ts";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
 import { IzgaraKutu, type IzgaraDurum } from "./kit/baglam.tsx";
@@ -254,7 +254,8 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
-  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
+  const devam = useMemo(() => cumleDevami(g.ogeler.map((x) => x.once)), [g]);
+  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x, i) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, devam: devam[i], de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
   const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
   // K-119 B1–B2: ek maddesinde (fiil tablosu "du wohn" + "st") kutu köke yapışır; tam kelime yazıldıysa kök yinelenmez
@@ -267,10 +268,14 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={bitisik} no={numara} />;
   // K-106 md. 7: maddenin konuşması (cümle sonundan sonra „ – “) sıra sıra balonda; boşluk kendi sırasının içinde
   const konusma = konusmaYeri(baglam, diyalog) && !bitisik ? konusmaVar(boslukSiralari(once, o.sonra)) : null;
+  const uz = enUzunParca(once, o.sonra);
   const cumle = konusma
     ? <div class="kit-konusma-kap" lang="de" data-test="cumle"><KonusmaBalonlari etiket={konusma.etiket} siralar={konusma.siralar} parca={(m) => imliParca(m, (sol, sag) =>
         <BoslukCumle once={sol} sonra={sag}>{bosluk}</BoslukCumle>)} /></div>
-    : <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
+    : uz >= UZUN_PARCA
+      // K-114 md. 5: uzun sözcük („Vorstellungsgespräch.“) satıra sığmıyorsa harf ortasından bölünmez; punto satır genişliğine göre küçülür
+      ? <p class="kt-de kit-bc-uzun" lang="de" data-test="cumle" style={{ "--uz": uz }}><span class="kit-bc-ic"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></span></p>
+      : <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
   // sohbet görünümünde konuşmalı madde kendi sahnesidir (balon içinde balon olmaz); listede madde satırının içinde kalır
   const tekBasina = !!konusma && baglam !== "liste";
   return <>
@@ -472,16 +477,24 @@ export function IsaretleGovde({ g, kilit, onCevap }: Ortak & { g: G<"metinde_isa
   const [sec, setSec] = useState<number[]>([]);
   const parca = useMemo(() => g.metin_de.split(/(\s+)/), [g]);
   const hedef = useMemo(() => new Set(g.hedefler.flatMap((h) => kelimeler(h).map(norm))), [g]);
+  // K-114 md. 8: uzun metinde (üç kısa konuşma) gövde punto ve her „soru – cevap“ çifti kendi satırında; kısa metin değişmez
+  const uzun = g.metin_de.length > UZUN_ISARET_METNI;
+  const satir = useMemo(() => (uzun ? isaretSatirlari(parca) : null), [parca, uzun]);
   let n = -1;
+  const kelime = (p: string) => {
+    if (/^\s+$/.test(p) || !p) return p;
+    const i = ++n; const w = kelimeler(p)[0] ?? p; const s = sec.includes(i); const h = hedef.has(norm(w));
+    const durum: IsaretDurum = kilit ? (s && h ? "dogru" : s ? "yanlis" : h ? "eksik" : "normal") : s ? "secili" : "normal";
+    return <IsaretKelime key={i} metin={p} durum={durum} kapali={kilit} kanca="kt-kelime" veri={{ "data-kelime": w }}
+      onClick={() => { haptic("selection"); setSec((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i])); }} />;
+  };
+  const satirlar: string[][] = [];
+  if (satir) parca.forEach((p, j) => { const k = satir[j] ?? 0; (satirlar[k] ??= []).push(p); });
   return <>
     <Sahne>
-      <p class="kt-metin" lang="de" data-test="metin">{parca.map((p) => {
-        if (/^\s+$/.test(p) || !p) return p;
-        const i = ++n; const w = kelimeler(p)[0] ?? p; const s = sec.includes(i); const h = hedef.has(norm(w));
-        const durum: IsaretDurum = kilit ? (s && h ? "dogru" : s ? "yanlis" : h ? "eksik" : "normal") : s ? "secili" : "normal";
-        return <IsaretKelime key={i} metin={p} durum={durum} kapali={kilit} kanca="kt-kelime" veri={{ "data-kelime": w }}
-          onClick={() => { haptic("selection"); setSec((x) => (x.includes(i) ? x.filter((y) => y !== i) : [...x, i])); }} />;
-      })}</p>
+      {satir
+        ? <p class="kt-metin kt-metin-uzun" lang="de" data-test="metin">{satirlar.map((sp, k) => <span key={k} class="kt-metin-satir" data-test="metin-satir">{sp.map((p, j) => (j === 0 && /^\s+$/.test(p) ? null : kelime(p)))}</span>)}</p>
+        : <p class="kt-metin" lang="de" data-test="metin">{parca.map(kelime)}</p>}
     </Sahne>
     {!kilit && <Kontrol hazir={sec.length > 0} onClick={() => { const w = parca.filter((p) => p && !/^\s+$/.test(p)); onCevap({ tur: "metinde_isaretle", secilen: sec.map((i) => kelimeler(w[i]!)[0] ?? w[i]!) }); }} />}
   </>;

@@ -134,12 +134,81 @@ export function konusanAyir(once = "", sohbet = true): { kim: string | null; met
   return m ? { kim: m[1]!, metin: once.slice(m[0].length) } : { kim: null, metin: once };
 }
 
-/** Kabul listesindeki bir biçimle eşdeğer mi (saat/sayı eşdeğerliği; ümlautu unutulmuş biçim doğru sayılmaz) */
-export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolean; best: string } {
+/**
+ * K-114 md. 4: aynı cümlenin birden çok boşluğu ayrı maddedir: sonraki maddenin metni aynı etiketle („a – “) başlar ve öncekinin
+ * metnini sürdürür („a – Das ist …“ → „a – Das ist meine Tochter …“). `cumleDevami`: her madde öncekinin devamı mı. Aynı etiketli
+ * ama ayrı cümle olan satırlar (bir küçük konuşmanın satırları) devam sayılmaz, hepsi çizilir.
+ */
+// kitabın madde etiketi küçük harf ya da sayıdır; büyük harf („A – “) konuşandır
+const SATIR_ETIKETI = /^\s*([a-z]|\d{1,2})\s*[–-](?:\s|$)/u;
+export function cumleDevami(onceler: readonly (string | undefined)[]): boolean[] {
+  return onceler.map((m, i) => {
+    if (i === 0) return false;
+    const a = (onceler[i - 1] ?? "").trim(), b = (m ?? "").trim(), et = SATIR_ETIKETI.exec(a)?.[1];
+    return !!et && SATIR_ETIKETI.exec(b)?.[1] === et && b.startsWith(a);
+  });
+}
+/**
+ * K-114 md. 5: boşluk cümlesinin en uzun bölünmez parçasının harf sayısı (bitişik noktalama dahil: „Vorstellungsgespräch.“ 21).
+ * Bu ortamın tarayıcısında Almanca heceleme yok; uzun sözcük satıra sığmayınca harf ortasından bölünüyordu: punto bu sayıya göre küçülür.
+ */
+export function enUzunParca(...metinler: readonly (string | undefined)[]): number {
+  let n = 0;
+  for (const m of metinler) for (const p of (m ?? "").split(/\s+/u)) n = Math.max(n, [...p].length);
+  return n;
+}
+/** Bu harf sayısından itibaren boşluk cümlesi uzun sözcük kuralına girer (kısa sözcüklü cümlede punto değişmez) */
+export const UZUN_PARCA = 14;
+
+/**
+ * K-114 md. 8: metinde işaretle adımının uzun metni (120 harften uzun) satırlara ayrılır: her „soru – cevap“ çifti kendi satırında.
+ * Cevap („– …“ ile başlayan cümle) geldikten sonra tire ile başlamayan yeni cümle yeni satır açar. Döndürülen: her parçanın satır sırası
+ * (`metin.split(/(\s+)/)` parçalarıyla aynı uzunlukta). Kısa metin ya da konuşmasız metin tek satırdır.
+ */
+export const UZUN_ISARET_METNI = 120;
+export function isaretSatirlari(parcalar: readonly string[]): number[] {
+  const out: number[] = []; let satir = 0, cevapVar = false, cumleBasi = true;
+  for (const p of parcalar) {
+    if (!p || /^\s+$/u.test(p)) { out.push(satir); continue; }
+    if (cumleBasi) {
+      if (/^[–—-]$/u.test(p) || /^[–—]/u.test(p)) cevapVar = true;
+      else if (cevapVar) { satir++; cevapVar = false; }
+    }
+    out.push(satir);
+    cumleBasi = /[.!?…]["“”»«)]*$/u.test(p) || /^[–—-]$/u.test(p) ? !/^[–—-]$/u.test(p) : false;
+  }
+  return out;
+}
+/** Liste ve sohbet görünümünde çizilecek satırlar: aynı cümlenin satırlarından yalnız biri (o anki madde o cümledeyse o, cümle bittiyse sonuncusu, sonradaysa ilki) */
+export function tekilSatirlar(devam: readonly boolean[], simdiki: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < devam.length;) {
+    let j = i; while (j + 1 < devam.length && devam[j + 1]) j++;
+    out.push(simdiki >= i && simdiki <= j ? simdiki : j < simdiki ? j : i);
+    i = j + 1;
+  }
+  return out;
+}
+
+/**
+ * Kabul listesindeki bir biçimle eşdeğer mi (saat/sayı eşdeğerliği; ümlautu unutulmuş biçim doğru sayılmaz).
+ * `yazimAyir`: adım iki yazımı ayırıyorsa (K-114 md. 1: günlük ve resmî saat) eşdeğerlik değil yalnız `norm` eşitliği ölçülür.
+ */
+export function kabulEder(kabul: readonly string[], cevap: string, yazimAyir = false): { ok: boolean; best: string } {
   const c = cevap.trim();
   if (!c) return { ok: false, best: kabul[0]! };
-  for (const k of kabul) if (esEsit(k, c) && !umlautEksik(k, c)) return { ok: true, best: k };
+  for (const k of kabul) if ((yazimAyir ? norm(k) === norm(c) : esEsit(k, c)) && !umlautEksik(k, c)) return { ok: true, best: k };
   return { ok: false, best: kabul[0]! };
+}
+/**
+ * İki AYRI maddenin kabul biçimleri birbirine eşdeğer (`esEsit`) ama yazımı (`norm`) farklı mı: adım o iki yazımı ayırıyor demektir
+ * („halb fünf“ bir satırda, „vier Uhr dreißig“ öbüründe). Aynı maddenin seçenekleri („30 €“, „30 Euro“) yazarın eşdeğer saydığı
+ * biçimlerdir; adımı ayıran yapmaz (rafta 27 adım böyle; ayıran 2 adım, K-114 ölçümü).
+ */
+export function yazimAyiranAdim(kabuller: readonly (readonly string[])[]): boolean {
+  for (let i = 0; i < kabuller.length; i++) for (let j = i + 1; j < kabuller.length; j++)
+    for (const k of kabuller[i]!) for (const l of kabuller[j]!) if (norm(k) !== norm(l) && esEsit(k, l)) return true;
+  return false;
 }
 
 /**
@@ -372,7 +441,8 @@ function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = 
       // küme öğesinde kümenin bütün cevapları geçerlidir; gösterilen doğrusu henüz kullanılmamış olanlardır (md. 2, 3)
       const kume = boslukKumesi(g, oge);
       const kabul = kume ? kabulBicimleri(kume.flatMap((i) => g.ogeler[i]!.kabul)) : o.kabul;
-      const r = kabulEder(kabul, metin);
+      // K-114 md. 1: adım günlük ve resmî saati (ya da başka iki eşdeğer yazımı) ayırıyorsa cevap yalnız aynı yazımla doğrudur
+      const r = kabulEder(kabul, metin, yazimAyiranAdim(g.ogeler.map((x) => x.kabul)));
       const once = konusanAyir(o.once).metin;
       if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukHukumCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, r.best), not: yazimNotu(r.best, metin.trim()) };
       // kişi adında tek harflik yazım farkı: doğru, adın yazımı notta
@@ -666,16 +736,22 @@ export function dokumAlintilari(al: readonly string[], dokum?: string | null): s
 }
 /** Partner ve konuşma sahnesinin mekânı: durum metnindeki kelimelerden (bilinmiyorsa yok; sahne çizimsiz kalır) */
 export type SahneMekan = "kafe" | "praxis" | "baeckerei" | "buero" | "haus";
-const MEKAN_KURAL: [SahneMekan, RegExp][] = [
-  ["praxis", /\b(doktor|muayene|eczane|hastane|hekim|praxis)/iu],
-  ["baeckerei", /\b(fırın|ekmek|pastane|bäckerei)/iu],
-  ["kafe", /\b(kafe|café|kahve|restoran|lokanta|garson|bistro)/iu],
-  ["buero", /\b(iş yeri|işyeri|ofis|büro|şirket|patron|toplantı|iş arkadaş)/iu],
-  ["haus", /\b(ev\b|evde|evin|evine|evi\b|daire|komşu|oda\b|wohnung)/iu]
+// K-114 md. 2: sözcük sınırı harf sınıfıyla (`\b` Türkçe harfi sözcük harfi saymaz: „şirkette“ hiç eşleşmiyordu; „şirket kurmak“ yer değildir). Ev
+// yalnız yer bildiren biçimle („evde“, „evine“, „komşu“) ve yalnız ilk metinden (durum ya da yönerge) çıkar: „ev ayırtmak“, „ev
+// arkadaşı“, „tatil evi“, „oda“ (otel odası) yer değildir; partnerin rol metni onun hayatını anlatır („yağmur yağarsa evde kalır“).
+const MEKAN_KURAL: [SahneMekan, RegExp, boolean][] = [
+  ["praxis", /(?<!\p{L})(doktor|muayene|eczane|hastane|hekim|praxis)/iu, false],
+  ["baeckerei", /(?<!\p{L})(fırın|ekmek|pastane|bäckerei)/iu, false],
+  ["kafe", /(?<!\p{L})(kafe|café|kahve|restoran|lokanta|garson|bistro)/iu, false],
+  ["buero", /(?<!\p{L})(iş yeri|işyeri|ofis|büro|şirket(?:te|inde)|patron|toplantı|iş arkadaş)/iu, false],
+  ["haus", /(?<!\p{L})(evde|evinde|evine|ev arkadaş|daire|komşu|wohnung)/iu, true]
 ];
+/** Durum sahneyi kursa koyuyorsa („Kursta …“) başka yer etiketi çıkmaz: kursun çizimi yok, sözü geçen şirket ya da ev sahne değildir */
+const KURSTA = /(?<!\p{L})kursta(?!\p{L})/iu;
 export function mekanBul(...metinler: (string | undefined)[]): SahneMekan | undefined {
-  const t = metinler.filter(Boolean).join(" ");
-  return MEKAN_KURAL.find(([, r]) => r.test(t))?.[0];
+  const t = metinler.filter(Boolean).join(" "), ilk = metinler.find(Boolean) ?? "";
+  if (KURSTA.test(ilk)) return undefined;
+  return MEKAN_KURAL.find(([, r, yalnizIlk]) => r.test(yalnizIlk ? ilk : t))?.[0];
 }
 /** Eşleştirmede sıradaki sol öğe: istenen (`tercih`) hâlâ eşleşmemişse o, değilse kitap sırasıyla ilk eşleşmemiş */
 export function esleSiradaki(solSayisi: number, biten: readonly number[], tercih: number | null = null): number | null {
