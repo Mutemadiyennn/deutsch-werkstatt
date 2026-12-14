@@ -82,6 +82,10 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
   background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--line); text-align: left; font: 800 var(--y-bas)/1.2 var(--font-display); letter-spacing: -.2px;
   overflow-wrap: anywhere; transition: transform 150ms, box-shadow 150ms, background 200ms; }
 .kit-secenekler.izgara > .kit.kit-secenek.opt { justify-content: center; text-align: center; }
+/* K-106 md. 5: partner görev kartında kalıplar alt alta dev puntoda "Başla" düğmesinin altına taşıyordu: kalıplar yan yana sarılan Almanca
+   kutucuklar (20 px, kalın); liste düğmenin üstünde biter */
+[data-test=gorev-karti] .kt-hedefler { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+[data-test=gorev-karti] .kt-hedefler > .kt-de { font-size: 20px; line-height: 1.25; padding: 4px 10px; border-radius: 12px; background: var(--himmel-2); color: var(--ink); }
 /* K-106 md. 1: Almanca taş hece yerinden bölünür, harf ortasından bölünmez; iki sütunda uzun sözcük (10 harf ve üstü) taşa sığacak kadar küçülür */
 .kit.kit-secenek.opt[lang="de"] { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
 .kit-secenekler.izgara > .kit.kit-secenek.opt.kit-uzun-sozcuk { container-type: inline-size; }
