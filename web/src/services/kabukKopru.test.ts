@@ -69,14 +69,14 @@ describe("K-16 A: rozet", () => {
     kabuk({ Badge: { set: async () => { throw new Error("izin yok"); } } });
     expect(await rozetYaz(3)).toBe("yok");
   });
-  it("vadesi gelen tekrar sayısı rozete gider (yalnız vadesi gelmiş sözcükler)", async () => {
+  it("kitap yolu kapalıyken vadesi gelen tekrar sayısı rozete gider (yalnız vadesi gelmiş sözcükler)", async () => {
     const B = { set: vi.fn(async () => undefined), clear: vi.fn(async () => undefined) };
     kabuk({ Badge: B });
     await db.items.clear();
     const gecmis = "2026-12-01T00:00:00.000Z", gelecek = "2027-01-01T00:00:00.000Z";
     const kart = (id: string, due: string, kind = "lexeme") => ({ itemId: id, kind, passive: { fsrs: { due } }, active: { fsrs: { due: gelecek } } });
     await db.items.bulkPut([kart("a", gecmis), kart("b", gecmis), kart("c", gelecek), kart("d", gecmis, "chunk")] as never[]);
-    expect(await rozetYenile(new Date("2026-12-07T12:00:00Z"))).toBe(2);
+    expect(await rozetYenile(new Date("2026-12-07T12:00:00Z"), false)).toBe(2);
     expect(B.set).toHaveBeenLastCalledWith({ count: 2 });
     await db.items.clear();
   });

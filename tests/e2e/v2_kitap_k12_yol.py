@@ -120,6 +120,32 @@ def main():
         pg.click("[data-test=yolda-dinle-dugme]")
         pg.wait_for_function("() => /açılamadı/.test(document.querySelector('[data-test=yolda-dinle]').innerText)", timeout=20000)
         check(True, "Bugün: yolda dinle, ses açılmayınca ileti (çark ya da sessiz bekleme yok)")
+        # K-124: karta dokununca kayıt listesi; listeden seçilen kayıttan çalar; yeniden açınca kaldığı yerden
+        # (sahte A1 dersinde 1. ve 3. gün ayrı kayıt taşır: ikisi bitmiş sayılır, sonunda ilerleme eski hâline döner)
+        ilerleme_yaz(pg, "A1", 1, gun_ids(A1, 0) + gun_ids(A1, 2))
+        pg.reload(); pg.wait_for_selector("[data-test=yolda-dinle][data-ses='2']", timeout=20000)
+        n_ses = int(pg.get_attribute("[data-test=yolda-dinle]", "data-ses") or 0)
+        pg.click("[data-test=yolda-dinle-ac]"); pg.wait_for_selector("[data-test=yolda-dinle-liste]", timeout=5000)
+        srcs = pg.eval_on_selector_all("[data-test=yolda-dinle-kayit]", "l => l.map((e) => e.dataset.src)")
+        adlar = pg.eval_on_selector_all("[data-test=yolda-dinle-kayit] .kb-dinle-ad", "l => l.map((e) => e.innerText.trim())")
+        check(n_ses >= 2 and len(srcs) == n_ses and len(adlar) == n_ses and all(re.match(r"\d+\. gün", a) for a in adlar),
+              f"K-124: karta dokununca kayıt listesi açılır ({len(srcs)} / {n_ses} kayıt, başlıklı: {adlar[:2]})")
+        pg.evaluate("""() => { window.__k124 = []; const o = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (k, v) { if (k === 'yolda-dinle:konum') window.__k124.push(JSON.parse(v).src); return o.call(this, k, v); }; }""")
+        pg.click("[data-test=yolda-dinle-kayit] >> nth=1")
+        pg.wait_for_function("() => (window.__k124 || []).length > 0", timeout=5000)
+        ilk = pg.evaluate("() => window.__k124[0]")
+        check(ilk == srcs[1] and pg.locator("[data-test=yolda-dinle-liste]").count() == 0, f"K-124: listeden seçilen kayıttan çalar ({ilk!r}), liste kapanır")
+        pg.wait_for_function("() => /açılamadı/.test(document.querySelector('[data-test=yolda-dinle]').innerText)", timeout=20000)
+        pg.evaluate("([s, a]) => localStorage.setItem('yolda-dinle:konum', JSON.stringify({ src: s, sn: 3, dinlenen: [a], sure: { [a]: 75 } }))", [srcs[1], srcs[0]])
+        pg.reload(); pg.wait_for_selector("[data-test=yolda-dinle]", timeout=20000)
+        metin = pg.inner_text("[data-test=yolda-dinle-metin]").strip()
+        pg.click("[data-test=yolda-dinle-ac]"); pg.wait_for_selector("[data-test=yolda-dinle-liste]", timeout=5000)
+        k0 = pg.locator("[data-test=yolda-dinle-kayit] >> nth=0")
+        check(metin == f"Kaldığın yerden: 2 / {n_ses}" and k0.get_attribute("data-dinlendi") == "1" and "1:15" in k0.inner_text(),
+              f"K-124: yeniden açınca kaldığı yer ({metin!r}), dinlenen kayıt işaretli, süresi yazılı")
+        ilerleme_yaz(pg, "A1", 1, gun_ids(A1, 0))
+        pg.reload(); pg.wait_for_selector("[data-test=yolda-dinle]", timeout=20000)
         # K-6c4 md. 2 (hedef 7): kapak üstte, altında yer ve dakika, Almanca ad, derste ne olduğunu söyleyen en çok üç çip
         pg.wait_for_selector("[data-test=bugun-kapak][data-dolu='1']", timeout=15000)
         kb = pg.evaluate("""() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); const k = r('[data-test=bugun-kapak]'), b = r('[data-test=bugun-baslik]');
