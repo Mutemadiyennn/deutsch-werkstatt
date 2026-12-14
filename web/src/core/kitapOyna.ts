@@ -4,7 +4,7 @@
  * aynı işlevleri kullanır.
  */
 import type { Adim, Govde, KitapBolumT, Paket } from "./kitapTur.ts";
-import { esEsit, umlautEksik, yazimNotu } from "./esdeger.ts";
+import { esEsit, harfler, umlautEksik, yazimNotu } from "./esdeger.ts";
 import { lev, norm, scoreHeard } from "./grading.ts";
 import { eksikZorunlu } from "./medya.ts";
 import { ucAdayMi, yonergeMetni } from "./kitapYonerge.ts";
@@ -117,7 +117,13 @@ export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Biti
 /** Diyalog satırı mı: "Ad: …" ile başlayan öğeler sohbet balonu olarak açılır */
 export const KONUSAN = /^([\p{Lu}][\p{L}.]*(?: [\p{Lu}][\p{L}.]*)?):\s*/u;
 export function diyalogMu(g: Extract<Govde, { tur: "bosluk" }>): boolean { return g.ogeler.length > 1 && g.ogeler.every((o) => KONUSAN.test(o.once ?? "")); }
-export function konusanAyir(once = ""): { kim: string | null; metin: string } {
+/**
+ * K-101 md. 2: "Ad:" yalnız sohbette konuşandır. Sohbet dışında (tablo, liste, metin, tek cümle; `sohbet` false) baştaki
+ * "Etiket:" form alanı, kısaltma, nesne ya da kişi adıdır („Nachname:“, „MM:“, „Regal:“, „Grafik A:“): metinde kalır, boşluğun
+ * önünde görünür.
+ */
+export function konusanAyir(once = "", sohbet = true): { kim: string | null; metin: string } {
+  if (!sohbet) return { kim: null, metin: once };
   const m = KONUSAN.exec(once);
   return m ? { kim: m[1]!, metin: once.slice(m[0].length) } : { kim: null, metin: once };
 }
@@ -248,7 +254,26 @@ const ilkSes = (s: string) => {
   const h = t[0] ?? "";
   return h === "c" || h === "q" ? "k" : h === "v" ? "f" : h === "y" ? "j" : h;
 };
+/** Almanca harf adları (K-101 md. 6: alfabe satırı "a be ce de e ef ge") */
+const HARF_ADLARI = new Set(["a", "be", "ce", "de", "e", "ef", "ge", "ha", "i", "jot", "ka", "el", "em", "en", "o", "pe", "ku", "er", "es", "te", "u", "vau", "we", "ix", "ypsilon", "zett", "ä", "ö", "ü", "eszett"]);
+const sozcukler = (s: string) => s.toLowerCase().replace(/[^\p{L}]+/gu, " ").split(" ").filter(Boolean);
+/** Hedef yalnız harf adlarıysa harf dizisi ("a be ce" → a, b, c); değilse null */
+export function harfAdiDizisi(hedef: string): string[] | null {
+  const w = sozcukler(hedef);
+  return w.length && w.every((x) => HARF_ADLARI.has(x)) ? harfler(w.join(" ")) : null;
+}
+/**
+ * K-101 md. 6: tanıma harf adlarını harf olarak yazar („ABCDEFG“, „A B C“); hedef harf adlarıysa karşılaştırma harf harf yapılır.
+ * Harf dizisi aynıysa 1; değilse null (bugünkü sözcük karşılaştırması ve eşik sürer).
+ */
+export function harfOrani(hedef: string, duyulan: string): 1 | null {
+  const h = harfAdiDizisi(hedef);
+  if (!h) return null;
+  const d = harfler(duyulan) ?? harfler([...sozcukler(duyulan).join("")].join(" "));
+  return d && d.join("") === h.join("") ? 1 : null;
+}
 export function tekrarOrani(hedef: string, duyulan: string): number {
+  if (harfOrani(hedef, duyulan) === 1) return 1;
   const { words, score } = scoreHeard(hedef, duyulan);
   if (score >= TEKRAR_ESIK || !words.length) return score;
   const duy = duyulan.trim().split(/\s+/).map(tekrarSade).filter(Boolean);

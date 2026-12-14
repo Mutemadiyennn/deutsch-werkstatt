@@ -231,12 +231,14 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   // K-8a: kitap biçimi bağlam ister (sohbet her zaman; liste, tablo, metin birden çok maddede)
   const baglam = baglamli(gorunum) && (gorunum === "sohbet" || g.ogeler.length > 1) ? gorunum : null;
   const diyalog = !baglam && diyalogMu(g);
+  // K-101 md. 2: "Etiket:" yalnız sohbette konuşandır; tablo, liste, metin ve tek cümlede boşluğun önünde kalır
+  const sohbet = baglam === "sohbet" || diyalog;
   // K-74 md. 1: tablo satırları birlikte ayrışır (kitabın "A:" / "B:" sütun başlığı korunur, başlıksız satır sütununu sürdürür)
-  const tablo = useMemo(() => (baglam === "tablo" ? tabloSatirlari(g.ogeler.map((x) => x.once), (t) => tabloHucre(konusanAyir(t).metin)) : null), [g, baglam]);
+  const tablo = useMemo(() => (baglam === "tablo" ? tabloSatirlari(g.ogeler.map((x) => x.once), (t) => tabloHucre(konusanAyir(t, false).metin)) : null), [g, baglam]);
   const ayir = (x: { once?: string }) => {
     const t = tablo?.[g.ogeler.indexOf(x as G<"bosluk">["ogeler"][number])];
     if (t) return { kim: null, bas: t.bas, metin: t.hucre };
-    const k = konusanAyir(x.once); return { kim: k.kim, bas: "", metin: k.metin };
+    const k = konusanAyir(x.once, sohbet); return { kim: k.kim, bas: "", metin: k.metin };
   };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
@@ -248,7 +250,9 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   const dolu0 = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
   const dolu = dolu0 ? ekCevabi(ekli, dolu0) : dolu0;
   const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={bitisik} />;
-  const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
+  // K-101 md. 3: bağlamsız çok maddeli adımda (resimli, düz) öğenin kitaptaki numarası boşluğun başında: hangi resmin sırası belli olsun
+  const numara = !baglam && !diyalog && g.ogeler.length > 1 && o.no ? <span class="kt-oge-no" data-test="oge-no">{o.no} · </span> : null;
+  const cumle = <p class="kt-de" lang="de" data-test="cumle">{numara}<BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
   return <>
     <Sahne kendi={!!baglam}>
       {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
@@ -446,7 +450,8 @@ export function DikteGovde({ g, oge, kilit, onCevap }: Ortak & { g: G<"dikte"> }
   // K-74 md. 3: sayı o anki cümleden; birden çok cümlede hangi cümlenin istendiği
   const { kelime: n, sira } = dikteIpucu(g, oge);
   return <>
-    {(n > 0 || sira) && <Sahne><p class="kt-dikte-ipucu" data-test="dikte-ipucu">{sira && <span class="kt-dikte-sira" data-test="dikte-sira">{sira}</span>}{sira && n > 0 && " · "}{n > 0 && `${n} kelime duyacaksın`}</p></Sahne>}
+    {/* K-101 md. 4: ipucu tek satırdır; kitap çerçevesine (sohbet balonu, kart, madde kartı) girmez, yoksa dar sütunda hece hece bölünür */}
+    {(n > 0 || sira) && <Sahne kendi><p class="kt-dikte-ipucu" data-test="dikte-ipucu">{sira && <span class="kt-dikte-sira" data-test="dikte-sira">{sira}</span>}{sira && n > 0 && " · "}{n > 0 && `${n} kelime duyacaksın`}</p></Sahne>}
     {!kilit && <Alt><KitapGirdi placeholder="Duyduğun cümle" onSubmit={(s) => onCevap({ tur: "dikte", metin: s })} /></Alt>}
   </>;
 }

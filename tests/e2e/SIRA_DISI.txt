@@ -6,6 +6,7 @@ v2_kitap_ortak.py yardımcı modül (kitap testlerinin ortak işlevleri), kendi 
 compare_v1_v2.py araç: v1 sitesini ayrıca ister (app/tests/srv.sh), yan yana görüntü üretir; geçti/kaldı vermez
 perf.py ölçüm: makine gerçek iPhone değil, değerler göreli; geçti/kaldı vermez, gerçek cihaz kontrol listesinden gelir
 ogrenci_akis.py araç: öğrenci benzetimi raporu ("öğretilmeden istenen" sayımı), içerik denetiminde elle koşulur
+v2_kitap_k101.py gerçek raf ister (--raf): açık depoda kitap paketi yok, --raf verilmezse "atlandı" der; ön kabulde ve elle koşulur
 v2_kitap_tabaka.py araç: tasarım kapısı tabakası (birleşik görüntü üretir), geçti/kaldı vermez
 v2_kitap_gercek.py gerçek kitap paketi ister (gizli raf ve parola); denetim ortamında raf yok
 v2_kitap_yol_gercek.py gerçek kitap paketi ister (gizli raf ve parola); denetim ortamında raf yok
