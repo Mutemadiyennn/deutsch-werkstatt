@@ -18,7 +18,7 @@ describe("K-106 md. 2: başlık Almanca tırnak içinde, \"x, y ya da z\" sayım
     }
   });
   it("soru cümlesinin içindeki virgül sınır değildir; ardındaki cümle yine ayrılabilir", () => {
-    const m = "Komşu Bay Demir bugün nasıl, kasiyer Bayan Arslan nasıl? İşaretle.";
+    const m = "Komşun bugün nasıl, kasadaki genç kadın nasıl? İşaretle.";
     for (const g of [160, 200, 260]) {
       const r = baslikSigdir(m, null, g);
       expect(r.baslik.endsWith("nasıl.")).toBe(false);
