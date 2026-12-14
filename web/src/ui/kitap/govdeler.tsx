@@ -340,6 +340,19 @@ export function SecGovde({ g, oge, tohum, kilit, hukum, onCevap: onCevap0, gorun
 /* 4. esle: kitabın sol sütunu sırayla; o anki Almanca kelime büyük, karşılıkları altta (dokun-seç) */
 /** K-74 md. 6: sol taraf uzun metin mi (cümle, konuşma satırı): o zaman tam genişlik liste */
 export const esleUzunMu = (sol: readonly string[]) => sol.some((s) => s.length > 24);
+/** K-128: sağ öğelerden biri 25 harften uzunsa (tam cevap cümlesi) sağ küme tek sütundur; iki sütunda yazı karttan taşıyordu */
+export const esleSagUzunMu = (sag: readonly string[]) => sag.some((s) => s.trim().length > 25);
+const TR_IZ = /[çğışİĞŞÇ]|(?<![\p{L}])(?:ve|bir|bu|için|değil|evet|hayır|ile|gibi|ama|çok|yok|nasıl|neden|hangi|lütfen|merhaba|nerede)(?![\p{L}])/iu;
+const DE_IZ = /[äöüßÄÖÜ]|(?<![\p{L}])(?:ich|du|er|es|wir|ihr|sie|ist|bin|sind|hat|habe|der|die|das|den|dem|ein|eine|nicht|kein|und|oder|mit|zu|auf|im|am|mein|wie|wo|was|für|von|aus|bei|nach|ja|nein|gern|kann|bitte|danke)(?![\p{L}])/iu;
+/** K-128: sağ kartın dili. Türkçe işareti (harf ya da sık sözcük) varsa ve Almanca işareti yoksa `tr`; Almanca işareti varsa `de`;
+ *  hiçbiri yoksa adımın öteki kartlarına bakılır (çoğu Almancaysa `de`), o da yoksa `tr` (eşleştirmenin karşılıkları çoğunlukla Türkçe) */
+export function esleSagDili(sag: readonly string[], i: number): "de" | "tr" {
+  const dil = (s: string): "de" | "tr" | null => (DE_IZ.test(s) && !/[çğışİĞŞÇ]/u.test(s) ? "de" : TR_IZ.test(s) ? "tr" : null);
+  const kendi = dil(sag[i] ?? "");
+  if (kendi) return kendi;
+  const say = sag.map(dil);
+  return say.filter((d) => d === "de").length > say.filter((d) => d === "tr").length ? "de" : "tr";
+}
 export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }) {
   // K-46a md. 4: "a)", "1." gibi etiketli karşılıklar kitaptaki sırada kalır
   const sag = useMemo(() => (etiketliMi(g.sag) ? g.sag.map((_, i) => i) : karistir(g.sag.map((_, i) => i), `${tohum}:sag`)), [g, tohum]);
@@ -366,6 +379,7 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
   const cift = (l: number) => bitti.find(([a]) => a === l)?.[1];
   // K-74 md. 6: uzun metinli sol taraf tam genişlik listedir; o anki madde listede işaretli (büyük kopyası yinelenmez)
   const uzun = esleUzunMu(g.sol);
+  const sagUzun = esleSagUzunMu(g.sag);
   return <>
     <Sahne test="esle">
       {uzun ? null : simdiki !== null
@@ -380,8 +394,8 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
       </div>
     </Sahne>
     <Alt>
-      <Secenekler izgara sik={g.sag.length > 8} etiket="Türkçe karşılıklar" kanca="kt-esle-sag-kume">{sag.map((r) => <Secenek key={`${r}${salla === r ? hata.length : ""}`}
-        metin={g.sag[r]!} de={false} durum={sagBitti(r) ? "dogru" : "normal"} salla={salla === r} yeni={son === r} kapali={kilit || sagBitti(r)} veri={{ "data-sag": r }}
+      <Secenekler izgara={!sagUzun} sik={!sagUzun && g.sag.length > 8} etiket="Türkçe karşılıklar" kanca={`kt-esle-sag-kume${sagUzun ? " kt-esle-sag-uzun" : ""}`}>{sag.map((r) => <Secenek key={`${r}${salla === r ? hata.length : ""}`}
+        metin={g.sag[r]!} de={esleSagDili(g.sag, r) === "de"} durum={sagBitti(r) ? "dogru" : "normal"} salla={salla === r} yeni={son === r} kapali={kilit || sagBitti(r)} veri={{ "data-sag": r }}
         onClick={() => sagDokun(r)} />)}</Secenekler>
     </Alt>
   </>;

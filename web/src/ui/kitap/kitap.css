@@ -92,6 +92,11 @@
 .kt:not(:has([data-test=partner-sohbet])) .kt-govde > .kt-yapis:has(> .kt-esle-sag-kume) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .kt-govde > .kt-yapis > .kt-esle-sag-kume { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 18px;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
+/* K-128: uzun cevaplı sağ küme tek sütun; kartlar sol çiplerle aynı punto, sola yaslı, yazı karttan taşmaz */
+.kt-esle-sag-uzun { gap: 8px; }
+.kt-esle-sag-uzun > .kit.kit-secenek.opt { min-height: 48px; height: auto; padding: 10px 14px; justify-content: flex-start; text-align: start;
+  font: 800 var(--y-kucuk)/1.25 var(--font-display); white-space: normal; overflow-wrap: break-word; hyphens: auto; }
+.kt-esle-sag-uzun > .kit.kit-secenek.opt > span { min-width: 0; }
 /* K-13 md. 3: sonuç kitin çekmecesidir; kabuğun yan ve alt payını aşıp ekranın kenarına oturur */
 /* cevabı gövdesinde gösteren adımda çekmece cümleyi yinelemez; girdisi kapanan diktede cümle çekmecede kalır */
 .kt:not([data-tur="dikte"]) .kt-sonuc .kit-cekmece-cumle { display: none; }
