@@ -109,12 +109,12 @@ def main():
             eksik = [e for e in etiketler if e not in govde]
             check(etiketler and not eksik, f"2. {aid}: satır etiketleri görünür ({len(etiketler) - len(eksik)}/{len(etiketler)})" + (f", eksik: {len(eksik)}" if eksik else ""))
 
-        # 3. bağlamsız çok maddeli boşlukta öğe numarası boşluğun başında (a2/u04 `ub-04-B-W`, ikinci öğe)
+        # 3. bağlamsız çok maddeli boşlukta öğe numarası boş kutunun içinde (cümleyi uzatmaz) (a2/u04 `ub-04-B-W`, ikinci öğe)
         if paket("a2/u04"):
             a = ac(pg, "a2/u04", "ub-04-B-W", 1); cek(pg, "3-ub-04-B-W")
             no = a["govde"]["ogeler"][1]["no"]
             n = pg.inner_text("[data-test=oge-no]").strip() if pg.locator("[data-test=oge-no]").count() else ""
-            check(n.startswith(no) and "·" in n, f"3. ub-04-B-W: öğe numarası boşluğun başında (\"{n}\", beklenen {no})")
+            check(n == no and pg.locator("[data-test=bosluk] [data-test=oge-no]").count() == 1, f"3. ub-04-B-W: öğe numarası boş kutunun içinde (\"{n}\", beklenen {no})")
 
         # 4. dikte ipucu tek satır, kutunun üstünde
         for yol, aid in (("a1/u01", "ub-01-D-21b"), ("a2/u05", "ek-05-A-04")):
