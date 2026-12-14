@@ -507,10 +507,15 @@ export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null }: Ortak 
   const baglam = baglamli(gorunum) && (gorunum === "sohbet" || g.satirlar.length > 1) ? gorunum : null;
   const satirlar: BaglamSatir[] = baglam ? g.satirlar.map((x, i) => { const k = konusanAyir(x); const t = baglam === "tablo" ? tabloHucre(k.metin) : { bas: "", hucre: k.metin }; return { no: String(i + 1), kim: k.kim, bas: t.bas, de: t.hucre, bos: t.hucre }; }) : [];
   const simdiki = baglam ? konusanAyir(satir).metin : satir;
+  // K-133: satır birden çok konuşma sırasıysa („Wer möchte …? – Ich! …“) her sıra kendi balonunda, iki konuşan dönüşümlü (boşluk gövdesinin çizimi);
+  // sohbet görünümünde balon içinde balon olmaz: konuşmalı satır kendi sahnesidir. Tek sıralı satır değişmez.
+  const konusma = useMemo(() => { const r = konusmaSiralari(konusanAyir(satir).metin); return r.siralar.length > 1 ? r : null; }, [satir]);
+  const tekBasina = !!konusma && baglam !== "liste";
+  const balonlar = konusma && <div class="kit-konusma-kap" lang="de" data-test="satir"><KonusmaBalonlari etiket={konusma.etiket} siralar={konusma.siralar} /></div>;
   return <>
-    <Sahne kendi={!!baglam}>{baglam
+    <Sahne kendi={!!baglam || tekBasina}>{tekBasina ? balonlar : baglam
       ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{/* K-13 md. 2: o anki satır duruma göre boy seçer (yetim satır yok; 375–393 px'te "Abend!" tek başına kalıyordu) */}
-        <AlmancaMetin metin={baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki} baglam="liste" test="satir" /></OgeBaglami>
+        {balonlar || <AlmancaMetin metin={baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki} baglam="liste" test="satir" />}</OgeBaglami>
       : <AlmancaMetin metin={satir} test="satir" />}</Sahne>
     {!kilit && <Alt>
       {/* kitin mikrofonu (108 px halkalı); tanıma yoksa ya da izin verilmediyse öğrenci yine söyler ve "Sesli söyledim" der */}
