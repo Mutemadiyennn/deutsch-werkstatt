@@ -8,6 +8,7 @@ import { esEsit, harfler, umlautEksik, yazimNotu } from "./esdeger.ts";
 import { lev, norm, scoreHeard } from "./grading.ts";
 import { eksikZorunlu } from "./medya.ts";
 import { ucAdayMi, yonergeMetni } from "./kitapYonerge.ts";
+import { okunurMetin } from "./okunur.ts";
 
 export type Tur = Govde["tur"];
 export const TURLER: readonly Tur[] = ["bilgi", "bosluk", "sec", "esle", "sirala", "metinde_isaretle", "dikte", "tekrarla", "yaz", "konus", "partner"];
@@ -114,6 +115,11 @@ export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Biti
   const once = sol ? (o.once ?? "").replace(/\s+$/, "") : o.once ?? "", sonra = sag ? (o.sonra ?? "").replace(/^\s+/, "") : o.sonra ?? "";
   return bosluklu(`${once}${sol ? "" : " "}${cevap.trim()}${sag ? "" : " "}${sonra}`);
 };
+/**
+ * K-125 ek: boşluk hükmünün cümlesi (seslenen, çekmecede görünen, üç cümle adayı ve Hatalarım cümlesi) okunur süzgecinden geçer:
+ * "ipucu → cevap" maddesinde ipucu, madde numarası, harf yılanı ve boşluk izi düşer. Balondaki görünüm `boslukCumlesi`'dir, değişmez.
+ */
+export const boslukHukumCumlesi = (o: Parameters<typeof boslukCumlesi>[0], cevap: string): string | undefined => okunurMetin(boslukCumlesi(o, cevap)) || undefined;
 /** Diyalog satırı mı: "Ad: …" ile başlayan öğeler sohbet balonu olarak açılır */
 export const KONUSAN = /^([\p{Lu}][\p{L}.]*(?: [\p{Lu}][\p{L}.]*)?):\s*/u;
 export function diyalogMu(g: Extract<Govde, { tur: "bosluk" }>): boolean { return g.ogeler.length > 1 && g.ogeler.every((o) => KONUSAN.test(o.once ?? "")); }
@@ -368,15 +374,15 @@ function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = 
       const kabul = kume ? kabulBicimleri(kume.flatMap((i) => g.ogeler[i]!.kabul)) : o.kabul;
       const r = kabulEder(kabul, metin);
       const once = konusanAyir(o.once).metin;
-      if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, r.best), not: yazimNotu(r.best, metin.trim()) };
+      if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukHukumCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, r.best), not: yazimNotu(r.best, metin.trim()) };
       // kişi adında tek harflik yazım farkı: doğru, adın yazımı notta
       const ad = adYazimi(kabul, metin);
-      if (ad) return { dogru: true, dogrusu: ad.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, ad.best), not: [yazimNotu(ad.best, metin.trim()), ad.not].filter(Boolean).join(" · ") };
+      if (ad) return { dogru: true, dogrusu: ad.best, cumle: boslukHukumCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, ad.best), not: [yazimNotu(ad.best, metin.trim()), ad.not].filter(Boolean).join(" · ") };
       const goster = kabulBicimleri(kalanKabul(kabul, kullanilan));
       // ümlautu unutulmuş biçim doğru sayılmaz; notu tam bu yanlışı söyler (genel açıklama değil)
       const umlaut = goster.map((k) => umlautEksik(k, metin.trim())).find(Boolean);
       return {
-        dogru: false, dogrusu: goster[0]!, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, goster[0]!), ...(umlaut ? { not: umlaut } : {}),
+        dogru: false, dogrusu: goster[0]!, cumle: boslukHukumCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, goster[0]!), ...(umlaut ? { not: umlaut } : {}),
         ayrinti: { tur: "bosluk", once: kirpSol(once.trim()), senin: metin.trim(), dogrular: goster.slice(0, KABUL_GOSTER), fazla: goster.length > KABUL_GOSTER, sonra: kirpSag((o.sonra ?? "").trim()) }
       };
     }
@@ -543,6 +549,8 @@ export type Konum = {
   basamak: Basamak;
   /** doğru tamamlanan Almanca cümleler (sırasıyla, tekil) */
   cumleler: string[];
+  /** K-125: ilk denemesi yanlış olup sonra doğru tamamlanan cümleler (gün sonunda adayların başına gelir; eski kayıtta yok) */
+  yanlis?: string[];
   bitti: boolean;
   /** bölüm sonunda seçilen "bugünün üç cümlesi" */
   uc?: string[];
@@ -552,7 +560,7 @@ export const yeniKonum = (basamak: Basamak = 1): Konum => ({ surum: 1, ekran: 0,
 export function konumGecerli(x: unknown): x is Konum {
   const k = x as Konum;
   return !!k && typeof k === "object" && k.surum === 1 && Number.isInteger(k.ekran) && k.ekran >= 0 && typeof k.sonuc === "object" && k.sonuc !== null
-    && typeof k.puan === "number" && basamakGecerli(k.basamak) && Array.isArray(k.cumleler) && typeof k.bitti === "boolean";
+    && typeof k.puan === "number" && basamakGecerli(k.basamak) && Array.isArray(k.cumleler) && (k.yanlis === undefined || Array.isArray(k.yanlis)) && typeof k.bitti === "boolean";
 }
 /** Kayıtlı konum bu bölüme uyar mı: ekran sırası dizinin içinde (paket değiştiyse baştan) */
 export function konumUyar(k: Konum | undefined, toplam: number): Konum | undefined {
@@ -591,8 +599,11 @@ export function ilerle(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[
   const ilk = !(e.anahtar in k.sonuc);
   const sonuc = ilk ? { ...k.sonuc, [e.anahtar]: h.ilkYanlis ? false : h.dogru } : k.sonuc;
   const puan = k.puan + (ilk ? hukumPuani(h) : 0);
-  const cumleler = h.dogru !== false && h.cumle && ucAdayMi(h.cumle) && !k.cumleler.includes(h.cumle) ? [...k.cumleler, h.cumle] : k.cumleler;
   const a = adimlar[e.adim]!;
+  // K-125: sıralama adımının birleşik cevabı ("Ich – gehe – nach – Hause" dizilişi) aday olmaz; seslenmesi değişmez
+  const aday = h.dogru !== false && !!h.cumle && a.govde.tur !== "sirala" && ucAdayMi(h.cumle);
+  const cumleler = aday && !k.cumleler.includes(h.cumle!) ? [...k.cumleler, h.cumle!] : k.cumleler;
+  const yanlis = aday && ilk && h.ilkYanlis && !(k.yanlis ?? []).includes(h.cumle!) ? [...(k.yanlis ?? []), h.cumle!] : k.yanlis;
   let basamak = k.basamak;
   const sonOge = e.oge === ogeSayisi(a.govde) - 1;
   if (a.govde.tur === "bosluk" && sonOge) {
@@ -603,7 +614,7 @@ export function ilerle(k: Konum, dizi: readonly Ekran[], adimlar: readonly Adim[
   // bir sonraki ekrandır. Yeniden oynanan ekranda (quiz "Yeniden oyna") sıra düz ilerler; dizinin sonunda yine oynanmamışa bakılır.
   const ileri = ilk ? siradakiEkran(dizi, sonuc, k.ekran + 1) : k.ekran + 1;
   const ekran = ileri < dizi.length ? ileri : siradakiEkran(dizi, sonuc);
-  return { ...k, ekran, sonuc, puan, cumleler, basamak, bitti: ekran >= dizi.length };
+  return { ...k, ekran, sonuc, puan, cumleler, ...(yanlis ? { yanlis } : {}), basamak, bitti: ekran >= dizi.length };
 }
 
 /* ---------- Özet ---------- */

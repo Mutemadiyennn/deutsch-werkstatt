@@ -71,6 +71,18 @@ export function etiketSatiriMi(c: string): boolean {
   // iki büyük harfli sözcük ("Guten Morgen", "Frau Weber") selamlama ya da hitap olabilir: başlık sayılmak için üç sözcük ya da işlev sözcüğü gerekir
   return (s.length >= 3 || s.some(islev)) && s.every((w) => /^[\p{Lu}\d&]/u.test(w) || islev(w));
 }
+/** K-125: bir adayın en çok cümle ve sözcük sayısı; gün sonunda gösterilen en çok aday */
+export const UC_EN_CUMLE = 2, UC_EN_SOZCUK = 12, UC_EN_ADAY = 6;
+/** Selamlama, vedalaşma ve kalıp teşekkürün ilk sözcüğü ("Guten Morgen", "Bis bald", "Danke schön") */
+const SELAM = new Set(["guten", "gute", "hallo", "hi", "tschüss", "tschüs", "servus", "grüß", "moin", "auf", "bis", "danke", "bitte", "vielen",
+  "herzlich", "herzlichen", "schönen", "schönes", "frohe", "frohes", "alles", "willkommen"]);
+/** Hitabın ilk sözcüğü; ardından büyük harfli ad gelir ("Frau Berger", "Lieber Jonas") */
+const HITAP = new Set(["frau", "herr", "liebe", "lieber", "hallo"]);
+function selamMi(s: readonly string[]): boolean {
+  const [a, b] = s.map((w) => w.replace(/[,;:„“"»«]+/gu, "")) as [string, string];
+  const k = a.toLocaleLowerCase("de");
+  return SELAM.has(k) || (HITAP.has(k) && /^\p{Lu}/u.test(b));
+}
 /**
  * K-5 md. 0c: "bugünün üç cümlesi" adayı olabilir mi. Bulmaca öğesi aday olmaz: ok (`→`), alt çizgi (`_`) ya da tek harf
  * dizisi ("H a u s", "a-b-c") içeren metin. Boş metin de aday değildir.
@@ -90,10 +102,25 @@ export function ucAdayMi(c: string): boolean {
   // K-6c2 Ek 1: yalnız tam cümle — büyük harfle (ya da tırnak/rakamla) başlar, cümle sonu işaretiyle biter; koşan metnin satır parçası
   // aday olmaz. İki kelimelik selamlama ve hitap ("Guten Morgen", "Frau Weber") işaretsiz de aday kalır (K-12 md. 2).
   if (!/^[„"»(]?[\p{Lu}\d]/u.test(t)) return false;
-  if (!/[.!?…][“"«)]?$/u.test(t) && t.split(/\s+/u).length > 2) return false;
+  const sozcuk = t.split(/\s+/u);
+  // K-125: tam konuşma ve uzun paragraf aday olmaz: en çok iki cümle ve on iki sözcük (yarın tekrar edilecek kısa cümle)
+  if (sozcuk.length > UC_EN_SOZCUK || t.split(/(?<=[.!?…][“"«)]?)\s+/u).filter(Boolean).length > UC_EN_CUMLE) return false;
+  const isaretli = /[.!?…][“"«)]?$/u.test(t);
+  if (!isaretli && sozcuk.length > 2) return false;
+  // K-125: işaretsiz iki sözcük yalnız selamlama ya da hitapsa aday kalır; tablo satırı (zamir + fiil: „Sie sind“) aday değildir
+  if (!isaretli && sozcuk.length === 2 && !selamMi(sozcuk)) return false;
   const parca = t.split(/[\s,;/·\-–]+/u).filter(Boolean);
   const tek = parca.filter((p) => /^\p{L}\.?$/u.test(p)).length;
   return !(tek >= 3 && tek * 2 >= parca.length);
+}
+/**
+ * K-125: gün sonunda gösterilen "bugünün üç cümlesi" adayları: yalnız aday olabilenler, her biri bir kez; önce o gün ilk denemede
+ * yanlış yapılan maddelerin cümleleri, sonra kalanlar gün sırasıyla; en çok altı (on beşe yakın aday arasında seçim yapılmıyordu).
+ */
+export function ucAdaylari(cumleler: readonly string[], yanlis: readonly string[] = [], en = UC_EN_ADAY): string[] {
+  const aday = cumleler.filter((c, i) => ucAdayMi(c) && cumleler.indexOf(c) === i);
+  const y = new Set(yanlis);
+  return [...aday.filter((c) => y.has(c)), ...aday.filter((c) => !y.has(c))].slice(0, en);
 }
 
 /** K-12 md. 1 (HEDEF kural 6): ünite sonunun tek cümlelik "artık yapabiliyorsun"u: ilk hedef, parantez içi dil bilgisi notu atılır */
