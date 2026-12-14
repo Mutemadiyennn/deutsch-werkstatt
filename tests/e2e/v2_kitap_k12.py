@@ -118,6 +118,8 @@ def bolum_sonu(pg, kare, dogru=True):
     say = "() => { const l = [...document.querySelectorAll('[data-test=uc-cumle] button')]; return { n: l.length, kilit: l.filter((e) => e.disabled).length, secili: l.filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.innerText.trim()), tek: l.filter((e) => e.innerText.trim().split(/\\s+/).length < 2).length }; }"
     d = pg.evaluate(say)
     check(d["kilit"] == 0 and d["tek"] == 0, f"{ad}: kilitli aday 0, tek sözcüklü aday 0 ({d['n']} aday, {len(d['secili'])} seçili)")
+    # K-125: en çok altı aday; her aday en çok on iki sözcük (tam konuşma aday değil)
+    check(d["n"] <= 6 and all(len(t.split()) <= 12 for t, _ in aday), f"{ad}: aday ≤ 6, her biri ≤ 12 sözcük ({d['n']} aday)")
     if d["n"] > 3:
         check(pg.locator("[data-test=uc-ipucu]").count() == 1, f"{ad}: üçten çok adayda 'değiştirmek için dokun' satırı")
         yeni = pg.inner_text("[data-test=uc-cumle] button[aria-pressed=false] >> nth=0").strip()
