@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, dikteIpucu, ekBitisik, ekCevabi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, dokumAlintilari, boslukCumlesi, dikteIpucu, ekBitisik, ekCevabi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -33,6 +33,8 @@ import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
 import { IzgaraKutu, type IzgaraDurum } from "./kit/baglam.tsx";
 import { cumleler } from "../../core/okuma.ts";
+import { BOSLUK_IMI, boslukSiralari, konusmaSiralari } from "../../core/konusmaSira.ts";
+import { KonusmaBalonlari } from "./konusma.tsx";
 import { HazirNot } from "./kit/PayHalka.tsx";
 import { CanliMikrofon, DuzeltmeSatiri, KalipOdulu, KayitDalgasi, PartnerBekleme, PartnerKipYazisi, PartnerRaporu, PartnerSahnesi, canliKart, canliSonrasi, canliYaz, enIyiCumle, haziraDuser, partnerKimlik, yeniKaliplar, type BeklemeHal } from "./kit/partner.tsx";
 import { canliKonusma, SahteKonusma, type CanliHataTur, type CanliKip, type CanliOlaylar, type SahteSenaryo, type SesliKonusma } from "../../services/canliSes.ts";
@@ -169,9 +171,10 @@ export function DersGovde({ g, kilit, onCevap, baslangic = 0, onSor }: Ortak & {
   </>;
 }
 
-export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null;
-  /** K-6b3: ders kartında "Öğretmene sor" */ onSor?: () => void }) {
-  const al = alintilar(g.metin_tr);
+export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor, dokum = null }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null;
+  /** K-6b3: ders kartında "Öğretmene sor" */ onSor?: () => void;
+  /** K-106 md. 3: adımın dökümü; varsa yalnız dökümde geçen alıntı Almanca satır olur */ dokum?: string | null }) {
+  const al = dokumAlintilari(alintilar(g.metin_tr), dokum);
   const girdi = useContext(GirdiDurum);
   const [ozetAcik, setOzetAcik] = useState(false);
   const [devamAcik, setDevamAcik] = useState(false);
@@ -217,6 +220,14 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: O
 const kisaMi = (xs: readonly string[]) => xs.length >= 2 && xs.length <= 6 && xs.every((s) => s.length <= 14);
 
 /* 2. bosluk: dört destek basamağı; diyalogda sohbet balonları */
+/** K-106 md. 7: konuşma balonları bağlamsız adımda, sohbette ve listede (tablo ve düz metin kendi biçiminde kalır; diyalog zaten balonda) */
+const konusmaYeri = (baglam: string | null, diyalog: boolean) => !diyalog && (baglam === null || baglam === "sohbet" || baglam === "liste");
+const konusmaVar = (r: ReturnType<typeof konusmaSiralari>) => (r.siralar.length > 1 ? r : null);
+/** sıranın metni: boşluk imi varsa iki yanı ile kutu, yoksa düz metin */
+const imliParca = (m: string, kutu: (sol: string, sag: string) => ComponentChildren): ComponentChildren => {
+  const i = m.indexOf(BOSLUK_IMI);
+  return i < 0 ? m : kutu(m.slice(0, i).trimEnd(), m.slice(i + BOSLUK_IMI.length).trimStart());
+};
 export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, basamak, gorunum = null, kumeCevap = {} }: Ortak & { g: G<"bosluk">; basamak: Basamak;
   /** K-46a md. 3: sıra bağımsız kümede doğru verilmiş cevaplar (öğe sırası → biçim) */ kumeCevap?: Readonly<Record<number, string>> }) {
   const o = g.ogeler[oge]!;
@@ -253,10 +264,18 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   // Cümlenin önüne yazılınca satırı uzatıyordu (gerçek turda resimli adımda gövde iç kaydırmaya düştü); kutunun içi genişliği değiştirmez.
   const numara = !baglam && !diyalog && g.ogeler.length > 1 && o.no ? o.no : undefined;
   const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={bitisik} no={numara} />;
-  const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
+  // K-106 md. 7: maddenin konuşması (cümle sonundan sonra „ – “) sıra sıra balonda; boşluk kendi sırasının içinde
+  const konusma = konusmaYeri(baglam, diyalog) && !bitisik ? konusmaVar(boslukSiralari(once, o.sonra)) : null;
+  const cumle = konusma
+    ? <div class="kit-konusma-kap" lang="de" data-test="cumle"><KonusmaBalonlari etiket={konusma.etiket} siralar={konusma.siralar} parca={(m) => imliParca(m, (sol, sag) =>
+        <BoslukCumle once={sol} sonra={sag}>{bosluk}</BoslukCumle>)} /></div>
+    : <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
+  // sohbet görünümünde konuşmalı madde kendi sahnesidir (balon içinde balon olmaz); listede madde satırının içinde kalır
+  const tekBasina = !!konusma && baglam !== "liste";
   return <>
-    <Sahne kendi={!!baglam}>
-      {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
+    <Sahne kendi={!!baglam || tekBasina}>
+      {baglam && !tekBasina ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
+      : tekBasina ? cumle
       : diyalog
         ? <div class="kt-sohbet" data-test="sohbet">
             {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap))} />; })}
@@ -290,10 +309,15 @@ export function SecGovde({ g, oge, tohum, kilit, hukum, onCevap: onCevap0, gorun
   const [sec, setSec] = useState<number[]>([]);
   const sira = useMemo(() => secimSirasi(o.secenekler, `${tohum}:${oge}`), [o, tohum, oge]);
   const soru = o.soru_de?.split(/_{2,}/);
-  const soruP = soru && <p class="kt-de" lang="de" data-test="cumle">{soru.map((p, i) => <>{i > 0 && <BoslukYeri test="soru-bosluk" metin={kilit ? o.secenekler[o.dogru[0]!] : null} durum={kilit ? "dogru" : "bos"} />}{p}</>)}</p>;
+  const soruBosluk = () => <BoslukYeri test="soru-bosluk" metin={kilit ? o.secenekler[o.dogru[0]!] : null} durum={kilit ? "dogru" : "bos"} />;
+  const soruP = soru && <p class="kt-de" lang="de" data-test="cumle">{soru.map((p, i) => <>{i > 0 && soruBosluk()}{p}</>)}</p>;
   // K-8a: soru metni olan çok maddeli seçimde kitap biçimi; tabloda ortak seçenekler sütun başlığı olur ("kim neyi söylüyor?")
   // soru metni olmayan çok maddeli seçim liste görünümünde madde kartı olur (o anki madde numarasıyla; düzeltme md. 1)
   const baglam = baglamli(gorunum) && g.ogeler.length > 1 && (g.ogeler.every((x) => x.soru_de) || gorunum === "liste") ? gorunum : null;
+  // K-106 md. 7: sorunun konuşması sıra sıra balonda (ızgara ve tablo değişmez)
+  const konusma = o.soru_de && konusmaYeri(baglam, false) ? konusmaVar(konusmaSiralari(o.soru_de.replace(/_{2,}/, BOSLUK_IMI))) : null;
+  const konusmaP = konusma && <div class="kit-konusma-kap" lang="de" data-test="cumle"><KonusmaBalonlari etiket={konusma.etiket} siralar={konusma.siralar}
+    parca={(m) => imliParca(m, (sol, sag) => <>{sol}{sol && " "}{soruBosluk()}{sag && !/^[.,!?;:]/u.test(sag) ? " " : ""}{sag}</>)} /></div>;
   const ortakSutun = baglam === "tablo" && o.secenekler.length <= 4 && g.ogeler.every((x) => x.secenekler.join("|") === o.secenekler.join("|")) ? o.secenekler : undefined;
   // K-119 A: ortak sütunlu tablo kitabın ızgarasıdır: kutuya dokunulur, alttaki seçenek düğmeleri çizilmez. Tablonun bir satırında
   // birden çok doğru varsa her satır çoklu seçimdir (kutu sayısı cevabın kaç kişi olduğunu ele vermesin)
@@ -325,11 +349,12 @@ export function SecGovde({ g, oge, tohum, kilit, hukum, onCevap: onCevap0, gorun
   return <>
     {izgara ? <Sahne kendi>{yonerge && <p class="kit-izgara-soru" data-test="izgara-soru">{yonerge}</p>}
       <OgeBaglami gorunum="tablo" satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun} izgara={kutu}>{null}</OgeBaglami></Sahne>
-      : baglam ? <Sahne kendi><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{soruP ?? <p class="kt-de orta" data-test="madde-sec">{o.no}</p>}</OgeBaglami></Sahne>
+      : konusmaP && baglam !== "liste" ? <Sahne kendi>{konusmaP}</Sahne>
+      : baglam ? <Sahne kendi><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{konusmaP ?? soruP ?? <p class="kt-de orta" data-test="madde-sec">{o.no}</p>}</OgeBaglami></Sahne>
       : soruYeri(!!baglam, !!soru) === "secenek-ustu" ? null : gorunum && gorunum !== "resimli" && <Sahne><p class="kt-de orta" data-test="madde-sec">{o.no}</p></Sahne>}
     {izgara ? (coklu && !kilit && <Alt><AnaDugme hazir={sec.length > 0} onClick={() => onCevap({ tur: "sec", secilen: sec })} /></Alt>) : <Alt>
       {/* K-74 md. 5: soru seçeneklerle tek blokta (yapışkan seçenek bloğu uzun listede soruyu örtüyordu); başlık hep seçeneklerin üstünde */}
-      {soruYeri(!!baglam, !!soru) === "secenek-ustu" && <div class="kt-soru-bas" data-test="soru-basligi">{soruP}</div>}
+      {!konusmaP && soruYeri(!!baglam, !!soru) === "secenek-ustu" && <div class="kt-soru-bas" data-test="soru-basligi">{soruP}</div>}
       <Secenekler izgara={kisaMi(o.secenekler)} buyuk={!soru}>
         {sira.map((i) => {
           const durum: SecenekDurum = kilit ? (o.dogru.includes(i) ? "dogru" : sec.includes(i) ? "yanlis" : "normal") : sec.includes(i) ? "secili" : "normal";

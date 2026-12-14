@@ -645,6 +645,14 @@ export function alintilar(metin = ""): string[] {
   for (const m of metin.matchAll(/[„"“]([^„"“”]{2,80})[“”"]/gu)) { const s = m[1]!.trim(); if (s && !out.includes(s)) out.push(s); }
   return out;
 }
+/** K-106 md. 3: adımın dökümü (`dokum_de`) varsa yalnız dökümde geçen alıntı Almanca satırdır; dökümde geçmeyen tırnaklı söz
+ *  (Türkçe özetteki Türkçe söz) özet metninde düz yazı kalır. Karşılaştırma küçük harfle, noktalama atılarak. Dökümsüz adım değişmez */
+export function dokumAlintilari(al: readonly string[], dokum?: string | null): string[] {
+  const sade = (s: string) => ` ${s.toLocaleLowerCase("de").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+  if (!dokum?.trim()) return [...al];
+  const d = sade(dokum);
+  return al.filter((a) => sade(a).trim() !== "" && d.includes(sade(a)));
+}
 /** Partner ve konuşma sahnesinin mekânı: durum metnindeki kelimelerden (bilinmiyorsa yok; sahne çizimsiz kalır) */
 export type SahneMekan = "kafe" | "praxis" | "baeckerei" | "buero" | "haus";
 const MEKAN_KURAL: [SahneMekan, RegExp][] = [
