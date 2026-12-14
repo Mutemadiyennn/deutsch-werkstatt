@@ -86,9 +86,31 @@ const bosluklu = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g,
 export type Bitisik = "once" | "sonra" | "iki";
 export const solaYapisir = (b?: Bitisik) => b === "once" || b === "iki";
 export const sagaYapisir = (b?: Bitisik) => b === "sonra" || b === "iki";
-/** Boşluğun cümlesi: önce + cevap + sonra (alan yoksa araya boşluk; `bitisik` varsa o yanda boşluksuz) */
-export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Bitisik }, cevap: string) => {
-  const sol = solaYapisir(o.bitisik), sag = sagaYapisir(o.bitisik);
+/**
+ * K-119 B1: "ek maddesi" (kitabın fiil tablosu): `kabul` listesinde hem bir ek (X) hem de `once`'nin son sözcüğü + X (tam kelime)
+ * varsa ("du wohn" + ["st", "wohnst"]) boşluk kökün parçasıdır. Dönen değer kök ("wohn"); ek maddesi değilse null. Şemaya alan eklenmez.
+ */
+export function ekKoku(o: { once?: string; kabul?: readonly string[] }): string | null {
+  const kok = /(\p{L}+)$/u.exec((o.once ?? "").trim())?.[1];
+  if (!kok || !o.kabul?.length) return null;
+  const k = kok.toLocaleLowerCase("de"), kucuk = o.kabul.map((x) => x.trim().toLocaleLowerCase("de"));
+  return kucuk.some((x) => x && !/\s/u.test(x) && kucuk.includes(k + x)) ? kok : null;
+}
+/** K-119 B1: ek maddesinde boşluk köke boşluksuz yapışır (paketin `bitisik` alanı varsa onunla birleşir) */
+export function ekBitisik(o: { once?: string; kabul?: readonly string[]; bitisik?: Bitisik }): Bitisik | undefined {
+  if (!ekKoku(o)) return o.bitisik;
+  return sagaYapisir(o.bitisik) ? "iki" : "once";
+}
+/** K-119 B2: ek maddesinde öğrenci tam kelimeyi yazdıysa ("wohnst") kök yinelenmez: kutuya yalnız kökten sonrası gelir ("st") */
+export function ekCevabi(o: { once?: string; kabul?: readonly string[] }, cevap: string): string {
+  const kok = ekKoku(o); const c = cevap.trim();
+  if (!kok || c.length <= kok.length) return cevap;
+  return c.toLocaleLowerCase("de").startsWith(kok.toLocaleLowerCase("de")) ? c.slice(kok.length) : cevap;
+}
+/** Boşluğun cümlesi: önce + cevap + sonra (alan yoksa araya boşluk; `bitisik` varsa o yanda boşluksuz; `kabul` verilirse ek maddesi bitişik) */
+export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Bitisik; kabul?: readonly string[] }, cevap: string) => {
+  const bitisik = ekBitisik(o); cevap = ekCevabi(o, cevap);
+  const sol = solaYapisir(bitisik), sag = sagaYapisir(bitisik);
   const once = sol ? (o.once ?? "").replace(/\s+$/, "") : o.once ?? "", sonra = sag ? (o.sonra ?? "").replace(/^\s+/, "") : o.sonra ?? "";
   return bosluklu(`${once}${sol ? "" : " "}${cevap.trim()}${sag ? "" : " "}${sonra}`);
 };
@@ -319,15 +341,15 @@ function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = 
       const kabul = kume ? kabulBicimleri(kume.flatMap((i) => g.ogeler[i]!.kabul)) : o.kabul;
       const r = kabulEder(kabul, metin);
       const once = konusanAyir(o.once).metin;
-      if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik }, r.best), not: yazimNotu(r.best, metin.trim()) };
+      if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, r.best), not: yazimNotu(r.best, metin.trim()) };
       // kişi adında tek harflik yazım farkı: doğru, adın yazımı notta
       const ad = adYazimi(kabul, metin);
-      if (ad) return { dogru: true, dogrusu: ad.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik }, ad.best), not: [yazimNotu(ad.best, metin.trim()), ad.not].filter(Boolean).join(" · ") };
+      if (ad) return { dogru: true, dogrusu: ad.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, ad.best), not: [yazimNotu(ad.best, metin.trim()), ad.not].filter(Boolean).join(" · ") };
       const goster = kabulBicimleri(kalanKabul(kabul, kullanilan));
       // ümlautu unutulmuş biçim doğru sayılmaz; notu tam bu yanlışı söyler (genel açıklama değil)
       const umlaut = goster.map((k) => umlautEksik(k, metin.trim())).find(Boolean);
       return {
-        dogru: false, dogrusu: goster[0]!, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik }, goster[0]!), ...(umlaut ? { not: umlaut } : {}),
+        dogru: false, dogrusu: goster[0]!, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, goster[0]!), ...(umlaut ? { not: umlaut } : {}),
         ayrinti: { tur: "bosluk", once: kirpSol(once.trim()), senin: metin.trim(), dogrular: goster.slice(0, KABUL_GOSTER), fazla: goster.length > KABUL_GOSTER, sonra: kirpSag((o.sonra ?? "").trim()) }
       };
     }

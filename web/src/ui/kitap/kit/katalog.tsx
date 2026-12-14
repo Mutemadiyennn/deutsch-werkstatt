@@ -7,7 +7,7 @@ import type { ComponentChildren } from "preact";
 import { AlmancaMetin, AyniBoy } from "./AlmancaMetin.tsx";
 import { Balon, Konfeti, KonusanSeridi, Mikrofon, SahneSeridi, SesKahramani, SonucAyrinti, SonucCekmecesi, Yuz } from "./sahne.tsx";
 import { Kirpim } from "../Kirpim.tsx";
-import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
+import { IzgaraKutu, ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./baglam.tsx";
 import { Kagit, KagitNotu, KuralKarti, KuralMaddeleri, KuralOrnegi, MetinParcasi, MetinSimdi, OncekiYaziKarti } from "./kagit.tsx";
 import { OgretmeneSor } from "./OgretmeneSor.tsx";
 import { Anahtar, AyarGrubu, AyarSatiri, Bolumlu, PayCubugu } from "./ayar.tsx";
@@ -145,6 +145,11 @@ export function KitKatalogu({ Ornek, Bolum }: { Ornek: OrnekT; Bolum: BolumT }) 
         <TabloSatiri durum="cozuldu" bas="ich"><TabloHucre><AlmancaMetin metin="wohne" baglam="liste" /></TabloHucre></TabloSatiri>
         <TabloSatiri durum="simdi" bas="du"><TabloHucre simdi><AlmancaMetin metin="wohnst" baglam="liste" /></TabloHucre></TabloSatiri>
         <TabloSatiri durum="sonra" bas="er/sie"><TabloHucre><AlmancaMetin metin="…" baglam="liste" /></TabloHucre></TabloSatiri>
+      </Tablo></Ornek>
+      <Ornek id="kit-izgara" ad="Izgara (K-119): kim söylüyor; biten satır, o anki satır (bir kutu seçili), sıradaki" genis><Tablo sutunlar={["Mira", "Tomek", "Ela"]} test="kit-izgara-ornek" izgara>
+        <TabloSatiri durum="cozuldu" bas="Wien"><TabloHucre><IzgaraKutu etkin={false} etiket="Wien: Mira" durum="dogru" /></TabloHucre><TabloHucre><IzgaraKutu etkin={false} etiket="Wien: Tomek" durum="yanlis" /></TabloHucre><TabloHucre><IzgaraKutu etkin={false} etiket="Wien: Ela" /></TabloHucre></TabloSatiri>
+        <TabloSatiri durum="simdi" bas="Bremen"><TabloHucre><IzgaraKutu etkin etiket="Bremen: Mira" /></TabloHucre><TabloHucre><IzgaraKutu etkin etiket="Bremen: Tomek" durum="secili" /></TabloHucre><TabloHucre><IzgaraKutu etkin etiket="Bremen: Ela" /></TabloHucre></TabloSatiri>
+        <TabloSatiri durum="sonra" bas="Graz"><TabloHucre><IzgaraKutu etkin={false} etiket="Graz: Mira" /></TabloHucre><TabloHucre><IzgaraKutu etkin={false} etiket="Graz: Tomek" /></TabloHucre><TabloHucre><IzgaraKutu etkin={false} etiket="Graz: Ela" /></TabloHucre></TabloSatiri>
       </Tablo></Ornek>
       <Ornek id="kit-tablo-sutun" ad="Tablo ve seçim: sütun başlıkları, işaretli hücreler" genis><Tablo sutunlar={["richtig", "falsch"]} test="kit-tablo-sutun-ornek">
         <TabloSatiri durum="cozuldu" bas="1"><TabloHucre isaret /><TabloHucre /></TabloSatiri>
