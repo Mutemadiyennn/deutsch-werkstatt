@@ -220,6 +220,9 @@ export function BoslukYeri({ metin, durum = metin ? "secili" : "bos", test = "bo
  */
 export function BoslukCumle({ once = "", sonra = "", bitisik, children }: { once?: string; sonra?: string; bitisik?: BoslukBitisik; children: ComponentChildren }) {
   const sol = bitisik === "once" || bitisik === "iki", sag = bitisik === "sonra" || bitisik === "iki";
+  // K-114 md. 5: kutudan sonra gelen noktalama („[…], es ist warm.“) kutuyla aynı satırda kalır; tek başına satır başına düşmez
+  const nk = !sol && !sag ? /^\s*([.,!?;:]+)([\s\S]*)$/.exec(sonra) : null;
+  if (nk) return <>{once} <span class="kit-bitisik">{children}{nk[1]}</span>{nk[2]}</>;
   if (!sol && !sag) return <>{once} {children} {sonra}</>;
   const o = sol ? /^([\s\S]*?)(\S*)$/.exec(once.replace(/\s+$/, ""))! : null;
   const s = sag ? /^(\S*)([\s\S]*)$/.exec(sonra.replace(/^\s+/, ""))! : null;
