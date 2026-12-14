@@ -1,7 +1,7 @@
 // K-114 md. 1: günlük ve resmî saat biçimini ayıran adımda öteki biçim doğru sayılmaz (cümleler bu test için yazıldı)
 import { describe, expect, it } from "vitest";
 import type { Adim } from "./kitapTur.ts";
-import { cumleDevami, degerlendir, kabulEder, mekanBul, tekilSatirlar, yazimAyiranAdim } from "./kitapOyna.ts";
+import { cumleDevami, degerlendir, enUzunParca, isaretSatirlari, kabulEder, mekanBul, tekilSatirlar, UZUN_ISARET_METNI, UZUN_PARCA, yazimAyiranAdim } from "./kitapOyna.ts";
 
 const bosluk = (ogeler: { once: string; kabul: string[] }[]): Adim =>
   ({ id: "t-k114", tur: "bosluk", yonerge_tr: "Saati yaz.", govde: { tur: "bosluk", ogeler: ogeler.map((o) => ({ ...o, sonra: "." })) } }) as unknown as Adim;
@@ -77,5 +77,36 @@ describe("K-114 md. 4 aynı cümlenin satırları", () => {
     expect(cumleDevami(["c – Wie heißt du?", "c – Ich heiße"])).toEqual([false, false]);
     expect(cumleDevami(["A – Guten Tag.", "A – Guten Tag. Wie geht's?"])).toEqual([false, false]);
     expect(tekilSatirlar([false, false, false], 1)).toEqual([0, 1, 2]);
+  });
+});
+
+// K-114 md. 5 ve md. 8 (2. oturum; metinler bu test için yazıldı)
+
+describe("K-114 md. 5 boşluk cümlesinde uzun sözcük", () => {
+  it("en uzun parça bitişik noktalamayla sayılır", () => {
+    expect(enUzunParca("Wir haben morgen ein Bewerbungsgespräch.", "")).toBe(19);
+    expect(enUzunParca("Ich gehe", "nach Hause.")).toBe(6);
+  });
+  it("kısa sözcüklü cümle uzun kurala girmez, uzun sözcüklü girer", () => {
+    expect(enUzunParca("Ich gehe heute", "ins Kino.") >= UZUN_PARCA).toBe(false);
+    expect(enUzunParca("Das ist eine", "Krankenversicherung.") >= UZUN_PARCA).toBe(true);
+  });
+});
+
+describe("K-114 md. 8 uzun işaretle metninde soru – cevap satırları", () => {
+  const satirSay = (m: string) => new Set(isaretSatirlari(m.split(/(\s+)/))).size;
+  const ilkSatir = (m: string, k: number) => { const p = m.split(/(\s+)/), s = isaretSatirlari(p); return p.filter((_, i) => s[i] === k).join("").trim(); };
+  const uc = "Siehst du den Hund von Lea? – Ja, ich sehe den Hund. Und? Wie ist die Suppe? – Die Gemüsesuppe ist sehr gut. Guten Tag. Ich nehme gern den Bürostuhl. – Gern, der Bürostuhl kostet zwanzig Euro.";
+  it("üç kısa konuşma üç satır; her satır sorusuyla başlar, cevabıyla biter", () => {
+    expect(uc.length).toBeGreaterThan(UZUN_ISARET_METNI);
+    expect(satirSay(uc)).toBe(3);
+    expect(ilkSatir(uc, 0)).toBe("Siehst du den Hund von Lea? – Ja, ich sehe den Hund.");
+    expect(ilkSatir(uc, 1)).toBe("Und? Wie ist die Suppe? – Die Gemüsesuppe ist sehr gut.");
+    expect(ilkSatir(uc, 2)).toBe("Guten Tag. Ich nehme gern den Bürostuhl. – Gern, der Bürostuhl kostet zwanzig Euro.");
+  });
+  it("konuşmasız metin ve cümle içindeki tire tek satır; parça sayısı korunur", () => {
+    const m = "Heute ist Montag. Ich gehe zur Arbeit – wie jeden Tag. Am Abend koche ich.";
+    expect(satirSay(m)).toBe(1);
+    expect(isaretSatirlari(m.split(/(\s+)/)).length).toBe(m.split(/(\s+)/).length);
   });
 });

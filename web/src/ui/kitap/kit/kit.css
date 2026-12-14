@@ -144,6 +144,13 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
   cursor: pointer; transition: background 150ms, transform 150ms; }
 .kit-isaret:active:not(:disabled) { transform: translateY(2px); }
 .kit-isaret:disabled { cursor: default; opacity: 1; }
+/* K-114 md. 8: uzun işaretle metni (üç kısa konuşma, 120 harften uzun) gövde puntosunda; her „soru – cevap“ çifti kendi satırında. Kısa metin değişmez */
+.kt-metin.kt-metin-uzun { font: 600 20px/1.45 var(--font-body); text-wrap: pretty; }
+.kt-metin-uzun > .kt-metin-satir { display: block; }
+.kt-metin-uzun > .kt-metin-satir + .kt-metin-satir { margin-top: 10px; }
+/* K-114 md. 5: boşluk cümlesinde uzun sözcük (14 harf ve üstü) satıra sığmıyorsa harf ortasından bölünmez: punto satırın genişliğine göre küçülür (en az 18 px; sığan cümlede değişmez) */
+.kt-de.kit-bc-uzun { container-type: inline-size; }
+.kt-de.kit-bc-uzun > .kit-bc-ic { display: block; font-size: max(18px, min(1em, calc(100cqi / (var(--uz) * .6)))); }
 .kit-isaret.secili { background: var(--dugme); color: var(--kit-beyaz); box-shadow: 0 3px 0 var(--himmel-alt); }
 .kit-isaret.dogru { background: var(--ok); color: var(--kit-dogru-yazi); box-shadow: 0 3px 0 var(--ok-alt); }
 .kit-isaret.yanlis { background: var(--bad-soft); color: var(--bad-ink); text-decoration: line-through 2px; }

@@ -142,6 +142,37 @@ export function cumleDevami(onceler: readonly (string | undefined)[]): boolean[]
     return !!et && SATIR_ETIKETI.exec(b)?.[1] === et && b.startsWith(a);
   });
 }
+/**
+ * K-114 md. 5: boşluk cümlesinin en uzun bölünmez parçasının harf sayısı (bitişik noktalama dahil: „Vorstellungsgespräch.“ 21).
+ * Bu ortamın tarayıcısında Almanca heceleme yok; uzun sözcük satıra sığmayınca harf ortasından bölünüyordu: punto bu sayıya göre küçülür.
+ */
+export function enUzunParca(...metinler: readonly (string | undefined)[]): number {
+  let n = 0;
+  for (const m of metinler) for (const p of (m ?? "").split(/\s+/u)) n = Math.max(n, [...p].length);
+  return n;
+}
+/** Bu harf sayısından itibaren boşluk cümlesi uzun sözcük kuralına girer (kısa sözcüklü cümlede punto değişmez) */
+export const UZUN_PARCA = 14;
+
+/**
+ * K-114 md. 8: metinde işaretle adımının uzun metni (120 harften uzun) satırlara ayrılır: her „soru – cevap“ çifti kendi satırında.
+ * Cevap („– …“ ile başlayan cümle) geldikten sonra tire ile başlamayan yeni cümle yeni satır açar. Döndürülen: her parçanın satır sırası
+ * (`metin.split(/(\s+)/)` parçalarıyla aynı uzunlukta). Kısa metin ya da konuşmasız metin tek satırdır.
+ */
+export const UZUN_ISARET_METNI = 120;
+export function isaretSatirlari(parcalar: readonly string[]): number[] {
+  const out: number[] = []; let satir = 0, cevapVar = false, cumleBasi = true;
+  for (const p of parcalar) {
+    if (!p || /^\s+$/u.test(p)) { out.push(satir); continue; }
+    if (cumleBasi) {
+      if (/^[–—-]$/u.test(p) || /^[–—]/u.test(p)) cevapVar = true;
+      else if (cevapVar) { satir++; cevapVar = false; }
+    }
+    out.push(satir);
+    cumleBasi = /[.!?…]["“”»«)]*$/u.test(p) || /^[–—-]$/u.test(p) ? !/^[–—-]$/u.test(p) : false;
+  }
+  return out;
+}
 /** Liste ve sohbet görünümünde çizilecek satırlar: aynı cümlenin satırlarından yalnız biri (o anki madde o cümledeyse o, cümle bittiyse sonuncusu, sonradaysa ilki) */
 export function tekilSatirlar(devam: readonly boolean[], simdiki: number): number[] {
   const out: number[] = [];
