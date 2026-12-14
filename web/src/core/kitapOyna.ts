@@ -135,11 +135,19 @@ export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolea
  * yalnız tek harflik fark affediliyordu). Ad yuvasındaki sözcük nasıl yazılırsa yazılsın (en az iki harf) cevap doğru sayılır ve not
  * adın yazımını söyler. Ad yuvası: "heiße / heißt / heißen", "Name ist", "Herr", "Frau"dan hemen sonra gelen büyük harfli sözcükler;
  * "bin / ist"ten sonra yalnız ad ve soyad birlikteyse (tek sözcük meslek ya da nesne olabilir: "Ich bin Lehrer"). Fiil ve artikel
- * sonu, ümlaut, sözcük sayısı ve öteki her sözcük bu kuralın dışındadır: onlar `kabulEder` ile ölçülür.
+ * sonu, ümlaut, sözcük sayısı ve öteki her sözcük bu kuralın dışındadır: onlar `kabulEder` ile ölçülür. Zamir, iyelik, artikel ve
+ * hitap (Sie, Ihr, Ihre, Herr, Frau …) büyük harfle yazılsa da ad değildir: yuvayı kurmaz, yuvaya yazılınca da ad sayılmaz.
  */
 const YAZI_AD_ONCESI = new Set(["heiße", "heisse", "heißt", "heisst", "heißen", "heissen", "herr", "frau"]);
 const AD_SOZCUGU = /^\p{Lu}[\p{Ll}-]+$/u;
 const YAZILAN_AD = /^[\p{L}-]{2,}$/u;
+/** Büyük harfle yazılsa da ad olmayan sözcükler: zamir, iyelik, artikel ve hitap (sen/siz ayrımı, iyelik eki ve Herr/Frau ölçülür) */
+const ADDA_YOK = new Set([
+  "ich", "du", "er", "sie", "es", "wir", "ihr", "mich", "dich", "sich", "uns", "euch", "ihnen", "ihm", "ihn", "mir", "dir",
+  ...["mein", "dein", "sein", "ihr", "unser", "euer", "eur", "ein", "kein", "dies", "jen"].flatMap((w) => ["e", "en", "em", "er", "es", ""].map((e) => w + e)),
+  "der", "die", "das", "den", "dem", "des", "herr", "herrn", "frau",
+]);
+const adOlabilir = (w: string) => !ADDA_YOK.has(adSade(w).toLowerCase());
 const adSade = (w: string) => w.replace(/^[„"«(]+|[.,!?;:…“"»)]+$/gu, "");
 export function adYazimi(kabul: readonly string[], cevap: string): { best: string; not: string } | null {
   const c = cevap.trim().split(/\s+/u);
@@ -152,11 +160,11 @@ export function adYazimi(kabul: readonly string[], cevap: string): { best: strin
       const kesin = YAZI_AD_ONCESI.has(once) || (once === "ist" && i >= 2 && adSade(s[i - 2]!).toLowerCase() === "name");
       if (!kesin && once !== "bin" && once !== "ist") continue;
       let j = i;
-      while (j < s.length && AD_SOZCUGU.test(adSade(s[j]!))) { j++; if (/[.!?…]$/u.test(s[j - 1]!)) break; }
+      while (j < s.length && AD_SOZCUGU.test(adSade(s[j]!)) && adOlabilir(s[j]!)) { j++; if (/[.!?…]$/u.test(s[j - 1]!)) break; }
       if (kesin ? j > i : j - i >= 2) for (let n = i; n < j; n++) yuva.add(n);
     }
     const fark = s.map((_, i) => i).filter((i) => adSade(s[i]!).toLowerCase() !== adSade(c[i]!).toLowerCase());
-    if (!fark.length || !fark.every((i) => yuva.has(i) && YAZILAN_AD.test(adSade(c[i]!)))) continue;
+    if (!fark.length || !fark.every((i) => yuva.has(i) && YAZILAN_AD.test(adSade(c[i]!)) && adOlabilir(c[i]!))) continue;
     if (!kabulEder([k], c.map((w, i) => (fark.includes(i) ? s[i]! : w)).join(" ")).ok) continue;
     return { best: k, not: `Bu ad şöyle yazılır: ${fark.map((i) => adSade(s[i]!)).join(", ")}` };
   }

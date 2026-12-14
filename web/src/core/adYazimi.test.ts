@@ -37,6 +37,17 @@ describe("kişi adının yazımı cümleyi yanlış yapmaz", () => {
     expect(adYazimi(["Ich habe einen Hund."], "Ich habe einem Hund")).toBeNull();
     expect(adYazimi(["Frau Brandner kommt aus Wien."], "Frau Brandner kommt aus Wein")).toBeNull();
   });
+  it("zamir, iyelik ve hitap ad değildir: sen/siz ayrımı ve sözcük yanlışı yanlış kalır", () => {
+    expect(adYazimi(["Wie heißen Sie eigentlich?"], "Wie heißen du eigentlich?")).toBeNull();
+    expect(adYazimi(["Wie heißt Ihr Hund?"], "Wie heißt dein Hund?")).toBeNull();
+    expect(adYazimi(["Hier ist Ihr Kaffee."], "Hier ist dein Kaffee.")).toBeNull();
+    expect(adYazimi(["Hier ist Ihr Kaffee."], "Hier ist Ihr Tee.")).toBeNull();
+    expect(adYazimi(["Das ist Ihre Tasche."], "Das ist Ihre Brille.")).toBeNull();
+    expect(adYazimi(["Das ist Ihre Tasche."], "Das ist Ihr Tasche.")).toBeNull();
+    expect(adYazimi(["Das ist Frau Brandner."], "Das ist Herr Brandner.")).toBeNull();
+    expect(adYazimi(["Ich heiße Wibke."], "Ich heiße Sie")).toBeNull();
+    expect(adYazimi(["Das ist Frau Brandner."], "Das ist Frau Brander.")?.not).toBe("Bu ad şöyle yazılır: Brandner");
+  });
   it("tam doğru cevapta not üretmez", () => {
     expect(adYazimi(K, "Mein Name ist Jorinde Falkner.")).toBeNull();
   });
