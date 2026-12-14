@@ -26,7 +26,7 @@ import {
 } from "../core/kitapOyna.ts";
 import { paketAdimlari } from "@dw/shared";
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
-import { ucAdayMi, yonergeMetni } from "../core/kitapYonerge.ts";
+import { ucAdaylari, yonergeMetni } from "../core/kitapYonerge.ts";
 import { dersBittiPaket, dersHatasi, svAdi } from "../services/tekrar.ts";
 import { adimSayfaYolu, kitapAdimKaydet, kitapIlerleme, kitapPaketi } from "../services/kitap.ts";
 import { gorunumSec, nefesNoktalari } from "../core/kitapGorunum.ts";
@@ -277,7 +277,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
       const gunler = [...paket.gunler].map((g) => g.gun).sort((a, b) => a - b);
       const sonrakiGun = yolda ? null : gunler.find((g) => g > kapsam.gun) ?? null;
       return <ProvaKapisi seviye={seviye} unite={paket.unite} gun={kapsam.gun} ornek={ornek} bilgi={{ ...(profile.displayName ? { ad: profile.displayName } : {}) }}><div class="ds kt" data-test="bolum-sonu" data-gun={kapsam.gun}>
-        <BolumSonu baslik={paket.baslik_de} ust={`${kapsam.baslik} bitti`} seri={seri} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
+        <BolumSonu baslik={paket.baslik_de} ust={`${kapsam.baslik} bitti`} seri={seri} o={o} test={test} cumleler={ucAdaylari(konum.cumleler, konum.yanlis)} secili={konum.uc} sonraki={sonrakiGun !== null ? "gun" : null} sonrakiMetin="Sonraki gün"
           not={yedekNotu ? <p class="kt-yedek-not" data-test="yedek-hatirlatma">Son yedeğin bir haftadan eski. <a href="#/ben">Ben'de ilerlemeni dışa aktar.</a></p> : undefined}
           onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = geri; }); }}
           onBitir={async (uc) => {
@@ -296,7 +296,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     const b = kapsam.b;
     const sonraki = sonrakiBolum(paket, b.harf);
     return <div class="ds kt" data-test="bolum-sonu">
-      <BolumSonu baslik={b.baslik_de} seri={seri} o={o} test={test} cumleler={konum.cumleler.filter(ucAdayMi)} secili={konum.uc} sonraki={sonraki}
+      <BolumSonu baslik={b.baslik_de} seri={seri} o={o} test={test} cumleler={ucAdaylari(konum.cumleler, konum.yanlis)} secili={konum.uc} sonraki={sonraki}
         onKapat={() => { if (!cikiyor.current) katmandanCik(() => { location.hash = GERI; }); }}
         onBitir={async (uc) => {
           const k = { ...konum, uc }; await konumYaz(anahtar, k);
