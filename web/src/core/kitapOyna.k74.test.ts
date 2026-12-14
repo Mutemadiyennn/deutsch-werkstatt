@@ -12,11 +12,11 @@ type G = Adim["govde"];
 type Bosluk = Extract<G, { tur: "bosluk" }>;
 type Dikte = Extract<G, { tur: "dikte" }>;
 
-// kitabın iki sütunlu tablosu: A sütunu selamlar, B sütunu vedalar; iki boş satır sütunu sürdürür
+// iki sütunlu tablo (uydurma): A sütunu selamlar, B sütunu vedalar; iki boş satır sütunu sürdürür
 const iki: Bosluk = { tur: "bosluk", ogeler: [
-  { no: "1", once: "A: Hallo!, Willkommen!,", kabul: ["Guten Abend", "Guten Morgen"] },
+  { no: "1", once: "A: Hi!, Servus!,", kabul: ["Guten Abend", "Guten Morgen"] },
   { no: "2", kabul: ["Guten Abend", "Guten Morgen"] },
-  { no: "3", once: "B: Auf Wiedersehen,", kabul: ["Tschüs", "Gute Nacht", "Nacht"] },
+  { no: "3", once: "B: Bis bald,", kabul: ["Tschüs", "Gute Nacht", "Nacht"] },
   { no: "4", kabul: ["Tschüs", "Gute Nacht", "Nacht"] }
 ] };
 const ayir = (t: string) => tabloHucre(konusanAyir(t).metin);
@@ -26,9 +26,9 @@ describe("K-74 md. 1: tablo ayrıştırıcısı", () => {
     expect(tabloSatirlari(iki.ogeler.map((o) => o.once), ayir).map((s) => s.bas)).toEqual(["A", "A", "B", "B"]);
   });
   it("hücre içi virgül ve boşluk hücreyi bölmez", () => {
-    expect(tabloSatirlari(iki.ogeler.map((o) => o.once), ayir).map((s) => s.hucre)).toEqual(["Hallo!, Willkommen!,", "", "Auf Wiedersehen,", ""]);
-    expect(tabloHucre("Auf Wiedersehen,")).toEqual({ bas: "", hucre: "Auf Wiedersehen," });
-    expect(tabloHucre("Hallo!, Willkommen!,")).toEqual({ bas: "", hucre: "Hallo!, Willkommen!," });
+    expect(tabloSatirlari(iki.ogeler.map((o) => o.once), ayir).map((s) => s.hucre)).toEqual(["Hi!, Servus!,", "", "Bis bald,", ""]);
+    expect(tabloHucre("Bis bald,")).toEqual({ bas: "", hucre: "Bis bald," });
+    expect(tabloHucre("Hi!, Servus!,")).toEqual({ bas: "", hucre: "Hi!, Servus!," });
   });
   it("ayraçlı ve tek kelime başlı eski tablolar değişmez", () => {
     expect(tabloHucre("06:00 – Guten")).toEqual({ bas: "06:00", hucre: "Guten" });
@@ -50,7 +50,7 @@ describe("K-74 md. 2: sıra bağımsız kümede kart havuzu", () => {
 });
 
 describe("K-74 md. 3: dikte ipucu", () => {
-  const d: Dikte = { tur: "dikte", cumleler: ["Auf Wiedersehen, Herr Schröder.", "Guten Morgen, Frau Fleckenstein.", "Gute Nacht."] };
+  const d: Dikte = { tur: "dikte", cumleler: ["Bis morgen, Herr Kollberg.", "Guten Morgen, Frau Taubert.", "Gute Nacht."] };
   it("kelime sayısı o anki cümleden (ilk cümlenin sayısında kalmaz)", () => {
     expect([0, 1, 2].map((i) => dikteIpucu(d, i).kelime)).toEqual([4, 4, 2]);
   });
@@ -74,7 +74,7 @@ describe("K-74 md. 8: günlük hedef taşıma", () => {
 describe("K-74 md. 10: kitabın tahmin adımı puanlanmaz", () => {
   const sec = (yonerge_tr: string, yonerge_de?: string) => ({ id: "t", kaynak: "ub", evre: "giris", kulvar: "girdi", sure_sn: 45, yonerge_tr,
     ...(yonerge_de ? { yonerge_de } : {}),
-    govde: { tur: "sec", ogeler: [{ no: "1", soru_de: "B (der Chefarzt)", secenekler: ["du", "Sie"], dogru: [1] }] } }) as unknown as Adim;
+    govde: { tur: "sec", ogeler: [{ no: "1", soru_de: "B (die Nachbarin)", secenekler: ["du", "Sie"], dogru: [1] }] } }) as unknown as Adim;
   it("\"Was meinen Sie?\" + \"Tahmin et\": yanlış tahmin \"olmadı\" sayılmaz, doğrusu şimdi söylenmez", () => {
     const a = sec("[biçim: resimli] İş: ilk gün. Tahmin et: dört resimde du mu, Sie mi?", "Du oder Sie? Was meinen Sie?");
     for (const secilen of [[0], [1]]) {
