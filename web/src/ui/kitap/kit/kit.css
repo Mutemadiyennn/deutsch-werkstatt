@@ -198,6 +198,14 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-balon-kol > .kit-balon { max-width: 100%; }
 .kit-balon-ad { margin: 0 0 0 4px; font: 800 13px/1.2 var(--font-body); color: var(--muted); }
 .kit-balon.kucuk { padding: 9px 14px; }
+/* K-106 md. 7: tek satıra inmiş konuşma sıra sıra; ikinci konuşan karşıda (sağda, yüz sağda), boşluklu sıra vurgulu; etiket küçük */
+.kit-konusma { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.kit-konusma-etiket { align-self: flex-start; min-width: 28px; padding: 2px 9px; border-radius: 999px; background: var(--line); font: 800 14px/1.5 var(--font-body); color: var(--muted); text-align: center; }
+.kit-konusma-sira.sag .kit-balon-sira { flex-direction: row-reverse; }
+.kit-konusma-sira.sag .kit-balon-kol { align-items: flex-end; }
+.kit-konusma-sira.sag .kit-balon { border-radius: 20px 20px 6px 20px; }
+.kit-konusma-sira .kit-balon-ic { font-size: 20px; line-height: 1.6; }
+.kit-konusma-sira:has(.kit-bosluk-yer) .kit-balon { border: 2px solid var(--himmel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--himmel) 12%, transparent); }
 .kit-balon-ic.kucuk { margin: 0; font: 800 17px/1.4 var(--font-display); }
 .kit-yaziyor { display: inline-flex; gap: 5px; align-items: center; min-height: 26px; }
 .kit-yaziyor i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); animation: kit-yaziyor 1s ease-in-out infinite; }
