@@ -96,11 +96,11 @@ describe("K-114 md. 5 boşluk cümlesinde uzun sözcük", () => {
 describe("K-114 md. 8 uzun işaretle metninde soru – cevap satırları", () => {
   const satirSay = (m: string) => new Set(isaretSatirlari(m.split(/(\s+)/))).size;
   const ilkSatir = (m: string, k: number) => { const p = m.split(/(\s+)/), s = isaretSatirlari(p); return p.filter((_, i) => s[i] === k).join("").trim(); };
-  const uc = "Siehst du den Hund von Lea? – Ja, ich sehe den Hund. Und? Wie ist die Suppe? – Die Gemüsesuppe ist sehr gut. Guten Tag. Ich nehme gern den Bürostuhl. – Gern, der Bürostuhl kostet zwanzig Euro.";
+  const uc = "Siehst du den Hund von nebenan? – Ja, ich sehe den Hund. Und? Wie ist die Suppe? – Die Gemüsesuppe ist sehr gut. Guten Tag. Ich nehme gern den Bürostuhl. – Gern, der Bürostuhl kostet zwanzig Euro.";
   it("üç kısa konuşma üç satır; her satır sorusuyla başlar, cevabıyla biter", () => {
     expect(uc.length).toBeGreaterThan(UZUN_ISARET_METNI);
     expect(satirSay(uc)).toBe(3);
-    expect(ilkSatir(uc, 0)).toBe("Siehst du den Hund von Lea? – Ja, ich sehe den Hund.");
+    expect(ilkSatir(uc, 0)).toBe("Siehst du den Hund von nebenan? – Ja, ich sehe den Hund.");
     expect(ilkSatir(uc, 1)).toBe("Und? Wie ist die Suppe? – Die Gemüsesuppe ist sehr gut.");
     expect(ilkSatir(uc, 2)).toBe("Guten Tag. Ich nehme gern den Bürostuhl. – Gern, der Bürostuhl kostet zwanzig Euro.");
   });
