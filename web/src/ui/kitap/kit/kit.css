@@ -208,6 +208,8 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-konusma-sira .kt-de { font-size: 24px; line-height: 1.4; }
 .kit-konusma-sira:has(.kit-bosluk-yer) .kt-de { font-size: 28px; }
 .kit-konusma-sira:has(.kit-bosluk-yer) .kit-balon { border: 2px solid var(--himmel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--himmel) 12%, transparent); }
+/* K-133: tekrar adımında kaydı olmayan konuşmanın iki sesli oynatıcısı balonların altında, son balondan ayrık */
+.kit-konusma + .kit-ses { margin-top: 16px; }
 .kit-balon-ic.kucuk { margin: 0; font: 800 17px/1.4 var(--font-display); }
 .kit-yaziyor { display: inline-flex; gap: 5px; align-items: center; min-height: 26px; }
 .kit-yaziyor i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); animation: kit-yaziyor 1s ease-in-out infinite; }

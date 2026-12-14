@@ -22,7 +22,7 @@ import type { Adim, KitapBolumT, Paket } from "../core/kitapTur.ts";
 import {
   ACIK_TURLER, adimBitisi, degerlendir, dogruCevap, ekranlar, etkinBasamak, gunKonumAnahtari, ilerle, konumAnahtari, konumEsle, ozet, sonrakiBolum,
   testPuani, uniteBitti, yeniKonum, hukumPuani, kumeKullanilan, type Basamak, type Cevap, type Hukum, type Konum,
-  duzeltmeAdimi, oncekiYazi, yaziAnahtari, type OncekiYazi
+  duzeltmeAdimi, oncekiYazi, yaziAnahtari, type OncekiYazi, konusanAyir
 } from "../core/kitapOyna.ts";
 import { paketAdimlari } from "@dw/shared";
 import { gunAdimlari, uniteYuzde } from "../core/kitap.ts";
@@ -399,6 +399,9 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const quizYeniden = () => { const i = dizi.findIndex((x) => x.adim === e.adim); if (i >= 0) { setHukum(null); setKonum({ ...konum, ekran: i }); } };
   // quizde süre biterse doğrusu puansız gösterilir: ceza yok, üst üste sayacı bozulmaz
   const onSure = () => { if (!hukum) setHukum({ ...degerlendir(adim, e.oge, dogruCevap(adim, e.oge)), dogru: null }); };
+  // K-133: kaydı olmayan konuşmalı tekrar satırı iki sesle okunur (tekrar gövdesinin kendi ses düğmesi); kabuk tek sesle okumaz
+  const okuAdim = ek ? ek.adim : adim;
+  const ikiSes = g.tur === "tekrarla" && !okuAdim.medya?.ses ? okumaSatirlari(okuAdim, ortak.oge, konusanAyir(g.satirlar[ortak.oge] ?? "").metin) : null;
   const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} dokum={adim.medya?.dokum_de} onSor={sorGoster ? () => setSorAcik(true) : undefined} />
     : g.tur === "bosluk" && izgara ? <IzgaraOyun key={adim.id} {...ortak} kip="bosluk" g={g} kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} />
     : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
@@ -411,7 +414,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "sirala" ? <SiralaGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "dikte" ? <DikteGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
-    : g.tur === "tekrarla" ? <TekrarlaGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
+    : g.tur === "tekrarla" ? <TekrarlaGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} okuma={ikiSes} />
     : g.tur === "yaz" && izgara ? <KelimeAviYaz key={adim.id} bitti={avBitti === adim.id} onEvre={() => setAvBitti(adim.id)} av={(bitti) => <IzgaraOyun kip="av" kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} tohum={tohum} onBitti={bitti} />}
       yaz={() => <YazGovde {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} onceki={onceki?.id === adim.id ? onceki.v : null} duzeltme={duzeltmeAdimi(adim.yonerge_tr)} />} />
     : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} onceki={onceki?.id === adim.id ? onceki.v : null} duzeltme={duzeltmeAdimi(adim.yonerge_tr)} />
@@ -419,7 +422,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : <PartnerGovde key={adim.id} {...ortak} g={g} api={api} kisi={kisi} />;
   // K-8a düzeltme md. 1: kendi düzeni olmayan gövdenin sahnesi kitabın biçimiyle çerçevelenir
   const cerceveli = <CerceveGorunum.Provider value={ortak.gorunum}>{govde}</CerceveGorunum.Provider>;
-  const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
+  const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" && !ikiSes ? g.satirlar[e.oge] : undefined;
   // K-101 md. 5: kelime avı sürerken üstteki tek yönerge avınkidir (kitabın yazma görevi av bitince gelir)
   const gosterilen = ek ? ek.adim : adim.govde.tur === "yaz" && izgara && avBitti !== adim.id ? avAdimi(adim, izgara.kelimeler.length) : adim;
   const ekOge = ek ? 0 : e.oge;
