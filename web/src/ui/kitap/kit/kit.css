@@ -130,8 +130,8 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 @keyframes kit-yuva-otur { from { transform: translateY(-6px) scale(.94); } to { transform: none; } }
 
 /* Metinde işaretlenen kelime: metnin yazısını taşır (punto ve kalınlık metinden); seçilince Yuva gibi dolu */
-/* K-108 md. 4: dolgu sözcük arasına taşmaz (kutu kendi dolgusu kadar geri çekilir), en dar genişlik yok: sözcük arası olağan boşluk kadar; dokunma yüksekliği 44 px */
-.kit-isaret { min-height: 44px; min-width: 0; padding: 0 4px; margin: 2px -4px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit;
+/* K-108 md. 4: dolgu sözcük arasına taşmaz (kutu dolgusunun çoğu kadar geri çekilir; komşu kutular üst üste binmez), en dar genişlik yok: sözcük arası olağan boşluk kadar; dokunma yüksekliği 44 px */
+.kit-isaret { min-height: 44px; min-width: 0; padding: 0 3px; margin: 2px -2px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit;
   cursor: pointer; transition: background 150ms, transform 150ms; }
 .kit-isaret:active:not(:disabled) { transform: translateY(2px); }
 .kit-isaret:disabled { cursor: default; opacity: 1; }
