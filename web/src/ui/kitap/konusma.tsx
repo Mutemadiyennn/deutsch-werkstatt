@@ -15,7 +15,7 @@ export function KonusmaBalonlari({ etiket, siralar, parca }: {
   return <div class="kit-konusma" data-test="konusma" data-sira={siralar.length}>
     {etiket && <span class="kit-konusma-etiket" data-test="konusma-etiket" aria-hidden="true">{etiket}</span>}
     {siralar.map((s, i) => <div key={i} class={`kit-konusma-sira${s.kim ? " sag" : ""}`} data-test="konusma-balon" data-kim={s.kim}>
-      <Balon test="konusma-sira" rol={s.kim ? "partner" : "karsi"} ad={s.kim ? "İkinci konuşan" : "Birinci konuşan"}>{parca ? parca(s.metin, i) : s.metin}</Balon>
+      <Balon test="konusma-sira" rol={s.kim ? "partner" : "karsi"} ad={s.kim ? "İkinci konuşan" : "Birinci konuşan"}><span class="kt-de" lang="de">{parca ? parca(s.metin, i) : s.metin}</span></Balon>
     </div>)}
   </div>;
 }
