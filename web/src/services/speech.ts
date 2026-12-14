@@ -6,6 +6,7 @@
  */
 import { YAVAS_ORANLARI, YAVAS_VARSAYILAN, type Speed, type YavasOrani } from "@dw/shared";
 import { splitForSpeech } from "../core/ttsClean.ts";
+import { kesitCal, kesitCaliyor, kesitCihazSay, kesitDur, KESIT_YAVAS } from "./kesit.ts";
 import { almancaMi, ANLATICI_ID, BILINMEYEN_ID, konusanBul, OGRENCI_ID, sahneAta, sesCinsi, type Atama, type KarakterSes, type Konusan } from "../core/sesSec.ts";
 
 /**
@@ -23,7 +24,7 @@ let speakingN = 0;
 let listening = false;
 /** yerel seslendirmede süren çağrılar (her biri kendi işaretiyle; durdurulan eski çağrı yenisinin sayacını düşürmez — inceleme #164 P2) */
 const yerelAktif = new Set<symbol>();
-export const audioActive = () => speakingN > 0 || yerelAktif.size > 0 || listening || (typeof speechSynthesis !== "undefined" && speechSynthesis.speaking);
+export const audioActive = () => speakingN > 0 || yerelAktif.size > 0 || listening || kesitCaliyor() || (typeof speechSynthesis !== "undefined" && speechSynthesis.speaking);
 
 export const ttsAvailable = () => (typeof window !== "undefined" && "speechSynthesis" in window) || sesYolu() === "yerel";
 
@@ -268,8 +269,10 @@ export function yavasParcalar(t: string, oran: number): { parcalar: string[]; ar
  * Seslendirmeden önce gösterim yer tutucuları temizlenir (D-061): ad girilmemişse "(adın)" okunmaz; hitap seçilmemişse
  * "Herr/Frau" gibi çift biçimin ilki okunur. (Metin ekranda kişiselleştirilmiş hâliyle gelir.)
  */
+/** Alıştırma maddesinin başındaki harf etiketi ("a – Hallo!", "b2 – Guten Tag.") okunmaz; sesli harf dizisi ("a – e – i") etiket değildir */
+const MADDE_ETIKETI = /^\s*[a-z]\d?\s+[–—-]\s+(?=[\p{Lu}„"«(])/u;
 export function sesMetni(t: string): string {
-  return t.replace(/\s*\((?:adın|ülken|şehrin|yaşın|dillerin|mesleğin|hobin|medeni durumun)\)/g, "").replace(/(\p{Lu}\p{Ll}+)\/(\p{Lu}\p{Ll}+)/gu, "$1").replace(/\s+([,.!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
+  return t.replace(MADDE_ETIKETI, "").replace(/\s*\((?:adın|ülken|şehrin|yaşın|dillerin|mesleğin|hobin|medeni durumun)\)/g, "").replace(/(\p{Lu}\p{Ll}+)\/(\p{Lu}\p{Ll}+)/gu, "$1").replace(/\s+([,.!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
 }
 /**
  * #58 B7: "Dinlemeye başlangıç hızı" (Profil) gerçekten etkili. Yavaş seçiliyse normal hızda istenen her Almanca cümle
@@ -355,6 +358,13 @@ export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed
   const yr = speed === "slow" ? (oran ?? RATE.slow) : RATE[speed];
   // açık kalmış tanıma oturumu seslendirmeyi susturur (PM P0-8)
   if (yt && sttYolu() === "yerel" && !listening) { await tanimaKapat(); if (iptalNo !== konusmaNo) return; }
+  // K-27c: cümle kitabın kaydında varsa oradan çalınır (yavaşta 0,75; perde korunur); yoksa bugünkü yol (cihaz sesi)
+  if (lang === "de") {
+    kesitDur();
+    if (await kesitCal(text, { hiz: speed === "slow" ? KESIT_YAVAS : 1, kim: typeof kim === "string" ? kim : undefined, iptal: () => iptalNo !== konusmaNo })) return;
+    if (iptalNo !== konusmaNo) return;
+    kesitCihazSay();
+  }
   for (const seg of splitForSpeech(text, lang)) {
     const de = seg.lang === "de";
     const av = de && atama?.ses ? sesBul(atama.ses) : undefined;
@@ -458,6 +468,7 @@ function soyle(text: string, lang: string, v: SpeechSynthesisVoice | undefined, 
 }
 export function stopSpeaking() {
   konusmaNo++; speakingN = 0; yerelAktif.clear();
+  kesitDur();
   const yt = sesYolu() === "yerel" ? yerelTts() : undefined;
   if (yt) void yt.stop().catch(() => {}); else if (typeof window !== "undefined" && "speechSynthesis" in window) speechSynthesis.cancel();
 }

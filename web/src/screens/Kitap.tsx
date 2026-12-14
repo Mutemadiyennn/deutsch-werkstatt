@@ -6,6 +6,7 @@
  * Paket tek kapıdan: gerçek ünite `services/kitap.ts`, sahte ünite (seviye `ornek`) `ui/kitap/yukle.ts`.
  */
 import { Fragment } from "preact";
+import { kesitBaglami } from "../services/kesit.ts";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
 import { BulmacaOyun } from "../ui/kitap/oyun/BulmacaOyun.tsx";
@@ -105,6 +106,8 @@ type Kapsam = { tur: "bolum"; b: KitapBolumT; adimlar: Adim[]; anahtar: string; 
 
 export function KitapEkrani({ seviye, unite, bolum: harf, destek, gun }: { seviye: string; unite: number; bolum: string; destek?: Basamak; gun?: number }) {
   const [y, setY] = useState<Yukleme | null>(null);
+  // K-27c: açık ünitenin kesit dosyası (Almanca cümle kitabın kaydından çalınır; yoksa cihaz sesi)
+  useEffect(() => { kesitBaglami(seviye === ORNEK ? null : { seviye, unite }); return () => kesitBaglami(null); }, [seviye, unite]);
   useEffect(() => {
     let canli = true;
     // e2e tabakası: "yükleniyor" hâlini görüntülemek için paket bekletilir (yalnız e2e derlemesi)

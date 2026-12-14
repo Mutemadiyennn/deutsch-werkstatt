@@ -8,7 +8,7 @@ import { getMeta, setMeta } from "../data/db.ts";
 import { rafJson } from "./raf.ts";
 import { ucAdayMi } from "../core/kitapYonerge.ts";
 import {
-  GECMIS_ANAHTAR, HATALARIM_ANAHTAR, MERDIVEN_ANAHTAR, gecmisYaz, kalipSorusu, kelimeSorusu, turKaristir, bekleyenSayisi, type Soru, hataCevap, hataEkle, hatalarimMi, isinmaKur, merdivenCevap, merdivenId,
+  GECMIS_ANAHTAR, HATALARIM_ANAHTAR, MERDIVEN_ANAHTAR, gecmisYaz, kalipSorusu, kelimeSorusu, turKaristir, bekleyenSayisi, type Soru, hataCevap, hataEkle, hatalarimMi, hatalariSuz, hataSorulurMu, isinmaKur, merdivenCevap, merdivenId,
   merdivenMi, merdiveneEkle, olcu, tekrarDosyaMi, tekrarSonraMi, sonraBirlestir, sonrakiBitenVar, bitenAnahtar, type TekrarSonraDosya, type Gecmis, type Gorev, type Hatalarim, type IsinmaMaddesi, type Merdiven, type Sv,
   type TekrarDosya,
 } from "../core/merdiven.ts";
@@ -53,7 +53,8 @@ export async function tekrarDosyasiSonrali(sv: Sv, unite: number, biten: Readonl
 }
 
 export async function merdivenOku(): Promise<Merdiven> { const v = await getMeta<unknown>(MERDIVEN_ANAHTAR); return merdivenMi(v) ? v : {}; }
-export async function hatalarOku(): Promise<Hatalarim> { const v = await getMeta<unknown>(HATALARIM_ANAHTAR); return hatalarimMi(v) ? v : {}; }
+/** Hatalarım: yalnız ısınmada sorulabilir kayıtlar (liste, cevap anahtarı ve tahmin edilemeyen boşluk ayıklanır) */
+export async function hatalarOku(): Promise<Hatalarim> { const v = await getMeta<unknown>(HATALARIM_ANAHTAR); return hatalarimMi(v) ? hatalariSuz(v) : {}; }
 
 /** Ders bitti: ünitenin o derste geçen kelime ve kalıpları merdivene girer (2. basamaktan, ertesi gün) */
 export async function dersBitti(sv: Sv, unite: number, kelimeler: readonly string[], kaliplar: readonly number[], simdi = new Date()): Promise<Merdiven> {
@@ -67,6 +68,8 @@ export async function dersBitti(sv: Sv, unite: number, kelimeler: readonly strin
 
 /** Dersteki yanlış kapalı madde Hatalarım kuyruğuna girer */
 export async function dersHatasi(madde: { id: string; adim: string; cevap: string; cumle?: string; kardes?: string[] }, simdi = new Date()): Promise<void> {
+  // tek ve kısa cevabı olmayan yanlış (kelime listesi, eşleştirme anahtarı) Hatalarım'a yazılmaz
+  if (!hataSorulurMu(madde.cevap)) return;
   await setMeta(HATALARIM_ANAHTAR, hataEkle(await hatalarOku(), madde, simdi));
 }
 
