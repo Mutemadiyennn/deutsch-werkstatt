@@ -249,10 +249,11 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   const ekli = { once, kabul: o.kabul, bitisik: o.bitisik }, bitisik = ekBitisik(ekli);
   const dolu0 = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
   const dolu = dolu0 ? ekCevabi(ekli, dolu0) : dolu0;
-  const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={bitisik} />;
-  // K-101 md. 3: bağlamsız çok maddeli adımda (resimli, düz) öğenin kitaptaki numarası boşluğun başında: hangi resmin sırası belli olsun
-  const numara = !baglam && !diyalog && g.ogeler.length > 1 && o.no ? <span class="kt-oge-no" data-test="oge-no">{o.no} · </span> : null;
-  const cumle = <p class="kt-de" lang="de" data-test="cumle">{numara}<BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
+  // K-101 md. 3: bağlamsız çok maddeli adımda (resimli, düz) öğenin kitaptaki numarası boş kutunun içinde: hangi resmin sırası belli olsun.
+  // Cümlenin önüne yazılınca satırı uzatıyordu (gerçek turda resimli adımda gövde iç kaydırmaya düştü); kutunun içi genişliği değiştirmez.
+  const numara = !baglam && !diyalog && g.ogeler.length > 1 && o.no ? o.no : undefined;
+  const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={bitisik} no={numara} />;
+  const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
   return <>
     <Sahne kendi={!!baglam}>
       {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
