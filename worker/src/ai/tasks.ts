@@ -246,22 +246,22 @@ async function uret(env: Env, name: AiTaskName, saglayici: string, order: string
   const schema = schemaOf(name);
   const sema = modelSema(name);
   const sys = tpl.system(data), usr = tpl.user(data) + ek;
-  let last: HttpError = new HttpError("upstream_busy");
-  for (let i = 0; i < Math.min(2, order.length); i++) {
+  /** Tek model denemesi: geçerli sonuç `{ ok }`, yedek modelin deneyebileceği hata `{ hata }`; öteki hatalar fırlar */
+  const dene = async (i: number, butce: number): Promise<Deneme> => {
     const model = order[i]!;
     const t0 = Date.now();
     try {
-      const text = await gen(env, model, sys, usr, budget[i]!, schema);
+      const text = await gen(env, model, sys, usr, butce, schema);
       const ok = sema.safeParse(safeJson(text));
-      if (ok.success) return await dilGuvencesi(name, kisa(name, ok.data), model, () => budget[i]! - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), sema);
+      if (ok.success) return { ok: await dilGuvencesi(name, kisa(name, ok.data), model, () => butce - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), sema) };
       // bir kez onarım denemesi (aynı model, kalan bütçe içinde)
-      const left = budget[i]! - (Date.now() - t0);
+      const left = butce - (Date.now() - t0);
       if (left > 1500) {
         const fixed = await gen(env, model, "Repariere das JSON, sodass es exakt dem Schema entspricht. Inhalt beibehalten. Nur JSON ausgeben.", `Schema: ${J(schema)}\nFehlerhaftes JSON: ${text.slice(0, 3000)}\nFehler: ${ok.error.issues[0]?.message}`, left, schema);
         const ok2 = sema.safeParse(safeJson(fixed));
-        if (ok2.success) return await dilGuvencesi(name, kisa(name, ok2.data), model, () => budget[i]! - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), sema);
+        if (ok2.success) return { ok: await dilGuvencesi(name, kisa(name, ok2.data), model, () => butce - (Date.now() - t0), (u, kalan) => gen(env, model, sys + u, usr, kalan, schema), sema) };
       }
-      last = new HttpError("bad_output", ok.error.issues[0]?.message);
+      return { hata: new HttpError("bad_output", ok.error.issues[0]?.message) };
     } catch (e) {
       if (!(e instanceof HttpError)) throw e;
       if (["not_configured", "invalid_request", "quota_user"].includes(e.code)) throw e;
@@ -269,10 +269,44 @@ async function uret(env: Env, name: AiTaskName, saglayici: string, order: string
       if (e.code === "bad_output" && e.detail === "dil") throw e;
       // Workers AI: ücretsiz pay bittiyse yedek model de aynı paydan yer; denenmez
       if (saglayici === "workers-ai" && e.code === "quota_upstream") throw e;
-      last = e;
+      return { hata: e };
     }
+  };
+  const n = Math.min(2, order.length);
+  // K-116: partner turunda iki model yarışır (güçlü model gecikirse hızlı model de yola çıkar; ilk geçerli cevap alınır)
+  if (n === 2 && saglayici === "gemini" && (PARTNER_GOREVLERI as readonly string[]).includes(name)) return yaris(dene);
+  let last: HttpError = new HttpError("upstream_busy");
+  for (let i = 0; i < n; i++) {
+    const r = await dene(i, budget[i]!);
+    if ("ok" in r) return r.ok;
+    last = r.hata;
   }
   throw last;
+}
+
+type Deneme = { ok: GorevCiktisi } | { hata: HttpError };
+/**
+ * K-116 (sahibi, 13 Aralık: partner cevabı 12 saniyeyi aşıyor, "tadı kaçıyor"): güçlü model `gecikme` içinde cevap vermezse hızlı
+ * model de yola çıkar; hangisi önce geçerli cevap verirse o alınır. Güçlü model çabuk hata verirse hızlı model beklemeden başlar.
+ * En kötü durum `gecikme + butce[1]` = 10 sn (ekrandaki 12 sn uyarısının altında); eski sıra 20 + 10 sn bekliyordu.
+ * Bedel: geciken turda iki istek harcanır (ücretsiz payın günlük istek sayısından).
+ */
+export const PARTNER_YARIS = { gecikme: 3000, butce: [9000, 7000] } as const;
+function yaris(dene: (i: number, butce: number) => Promise<Deneme>): Promise<GorevCiktisi> {
+  return new Promise<GorevCiktisi>((res, rej) => {
+    let bitti = false, ikinci = false, biten = 0;
+    const kapat = (f: () => void) => { if (bitti) return; bitti = true; clearTimeout(z); f(); };
+    const al = (r: Deneme) => {
+      if ("ok" in r) return kapat(() => res(r.ok));
+      biten++;
+      if (biten === 2) kapat(() => rej(r.hata)); else baslat();
+    };
+    // dil güvencesinden dönen hata (bad_output) yarışta kurtarılabilir: öteki model hâlâ cevap verebilir; kalanlar herkesi durdurur
+    const firladi = (e: unknown) => (e instanceof HttpError && e.code === "bad_output" ? al({ hata: e }) : kapat(() => rej(e)));
+    const baslat = () => { if (ikinci || bitti) return; ikinci = true; clearTimeout(z); dene(1, PARTNER_YARIS.butce[1]).then(al, firladi); };
+    const z = setTimeout(baslat, PARTNER_YARIS.gecikme);
+    dene(0, PARTNER_YARIS.butce[0]).then(al, firladi);
+  });
 }
 
 /** K-6a: düz model çıktısını madde biçimine çevirir; eksik alan → ret nedeni */

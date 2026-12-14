@@ -61,12 +61,13 @@ export function MaddeCercevesi({ children, test = "gorunum-liste" }: { children:
 }
 
 /** Tablo: satır başlıklı ızgara; `sutunlar` varsa üstte sütun başlıkları (tablo + seçim) */
-export function Tablo({ children, sutunlar, test = "gorunum-tablo", kutu, uzunBas = false }: {
+export function Tablo({ children, sutunlar, test = "gorunum-tablo", kutu, uzunBas = false, izgara = false }: {
   children: ComponentChildren; sutunlar?: readonly string[]; test?: string; kutu?: Ref<HTMLDivElement>;
   /** satır başları cümle (kitabın "richtig / falsch" tablosu): baş sütunu geniş, işaret sütunları dar */ uzunBas?: boolean;
+  /** K-119: kitabın "kim söylüyor" ızgarası: her satırda her sütunun altında dokunulur kutu (`IzgaraKutu`) */ izgara?: boolean;
 }) {
   const coklu = !!sutunlar?.length;
-  return <div class="kit kit-baglam kit-tablo" data-test={test} ref={kutu} role="table" aria-label="Tablo"
+  return <div class={`kit kit-baglam kit-tablo${izgara ? " kit-izgara" : ""}`} data-test={test} ref={kutu} role="table" aria-label="Tablo"
     style={{ "--kit-sutun": String(coklu ? sutunlar!.length : 1) }} data-sutun={coklu ? "coklu" : "tek"} data-bas={coklu && uzunBas ? "uzun" : undefined}>
     {coklu && <div class="kit-tsatir kit-tbaslik" role="row">
       <span role="columnheader" class="kit-tbas" />
@@ -89,6 +90,19 @@ export function TabloHucre({ children, simdi = false, isaret = false, yayil }: {
   return <span role="cell" class={`kit-thucre${simdi ? " simdi" : ""}${isaret ? " isaret" : ""}`} style={yayil ? { gridColumn: `span ${yayil}` } : undefined}>
     {isaret ? <Simge ad="tik" boy={18} /> : children}
   </span>;
+}
+
+/** K-119: ızgara kutusunun hâli: boş · seçili (dolu) · doğru (yeşil, tik) · yanlış (kırmızı çerçeve) */
+export type IzgaraDurum = "bos" | "secili" | "dogru" | "yanlis";
+/**
+ * K-119: "kim söylüyor" ızgarasının kutusu (en az 44×44). Etkin satırda dokunulur ve seçenek kancasını taşır (`opt`, `data-secenek`);
+ * biten ve sıradaki satırlarda kapalıdır (kanca yok: testler ve yürüyüş yalnız etkin satırın kutusuna dokunur).
+ */
+export function IzgaraKutu({ durum = "bos", etkin, etiket, onClick, veri }: { durum?: IzgaraDurum; etkin: boolean; etiket: string; onClick?: () => void; veri?: Record<string, string | number> }) {
+  return <button type="button" class={`kit kit-izgara-kutu${etkin ? " opt" : ""} ${durum}`} disabled={!etkin} aria-label={etiket}
+    aria-pressed={durum === "secili" || durum === "dogru" ? true : durum === "bos" ? false : undefined} data-durum={durum} {...(etkin ? veri : undefined)} onClick={() => onClick?.()}>
+    {durum === "dogru" ? <Simge ad="tik" boy={20} /> : durum === "yanlis" ? <Simge ad="kapat" boy={18} /> : null}
+  </button>;
 }
 
 /** Tek maddeli gövdenin tablo çerçevesi (ızgara hücresi gibi; vurgu bantlı) */

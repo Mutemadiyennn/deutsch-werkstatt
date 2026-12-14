@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, dikteIpucu, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, boslukCumlesi, dikteIpucu, ekBitisik, ekCevabi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -31,6 +31,7 @@ import { OncekiYaziKarti } from "./kit/kagit.tsx";
 import { esleSagKapali } from "../../core/kitapOyna.ts";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
+import { IzgaraKutu, type IzgaraDurum } from "./kit/baglam.tsx";
 import { cumleler } from "../../core/okuma.ts";
 import { HazirNot } from "./kit/PayHalka.tsx";
 import { CanliMikrofon, DuzeltmeSatiri, KalipOdulu, KayitDalgasi, PartnerBekleme, PartnerKipYazisi, PartnerRaporu, PartnerSahnesi, canliKart, canliSonrasi, canliYaz, enIyiCumle, haziraDuser, partnerKimlik, yeniKaliplar, type BeklemeHal } from "./kit/partner.tsx";
@@ -239,18 +240,21 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
-  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: x.bitisik ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
+  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
   const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
-  const dolu = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
-  const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={o.bitisik} />;
-  const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={o.bitisik}>{bosluk}</BoslukCumle></p>;
+  // K-119 B1–B2: ek maddesinde (fiil tablosu "du wohn" + "st") kutu köke yapışır; tam kelime yazıldıysa kök yinelenmez
+  const ekli = { once, kabul: o.kabul, bitisik: o.bitisik }, bitisik = ekBitisik(ekli);
+  const dolu0 = kilit ? (hukum?.dogru ? hukum.dogrusu : secili ?? "…") : secili;
+  const dolu = dolu0 ? ekCevabi(ekli, dolu0) : dolu0;
+  const bosluk = <BoslukYeri metin={dolu} durum={kilit ? (hukum?.dogru ? "dogru" : "yanlis") : dolu ? "secili" : "bos"} bitisik={bitisik} />;
+  const cumle = <p class="kt-de" lang="de" data-test="cumle"><BoslukCumle once={once} sonra={o.sonra ?? ""} bitisik={bitisik}>{bosluk}</BoslukCumle></p>;
   return <>
     <Sahne kendi={!!baglam}>
       {baglam ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
       : diyalog
         ? <div class="kt-sohbet" data-test="sohbet">
-            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra, bitisik: x.bitisik }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap))} />; })}
+            {g.ogeler.slice(Math.max(0, oge - 2), oge).map((x) => { const k = konusanAyir(x.once); return <Balon key={x.no} test="balon" kim={k.kim} rol={rol(k.kim)} ad={k.kim ?? undefined} adGoster kucuk de={boslukCumlesi({ once: k.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap))} />; })}
             <div class="kt-son"><Balon test="balon" hal="aktif" kim={kim} rol={rol(kim)} ad={kim ?? undefined} adGoster>{cumle}</Balon></div>
           </div>
         : cumle}
@@ -273,9 +277,11 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
 /* 3. sec */
 /** K-74 md. 5: seçimde sorunun yeri: bağlamda (tablo, sohbet) satırın içinde; değilse seçeneklerle aynı blokta, hep üstlerinde */
 export const soruYeri = (baglam: boolean, soru: boolean): "baglam" | "secenek-ustu" | null => (baglam ? "baglam" : soru ? "secenek-ustu" : null);
-export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Ortak & { g: G<"sec"> }) {
+/** K-119 A4: ızgaranın biten satırlarında öğrencinin son seçimi (gövde her satırda yeniden kurulur; adımın verisine bağlı) */
+const izgaraSecim = new WeakMap<object, Map<number, number[]>>();
+export function SecGovde({ g, oge, tohum, kilit, hukum, onCevap: onCevap0, gorunum = null, soru: yonerge }: Ortak & { g: G<"sec">;
+  /** K-119 A2: adımın Türkçe yönergesinin tamamı ("kim söylüyor" ızgarasının üstünde, kesilmeden) */ soru?: string }) {
   const o = g.ogeler[oge]!;
-  const coklu = o.dogru.length > 1;
   const [sec, setSec] = useState<number[]>([]);
   const sira = useMemo(() => secimSirasi(o.secenekler, `${tohum}:${oge}`), [o, tohum, oge]);
   const soru = o.soru_de?.split(/_{2,}/);
@@ -284,15 +290,39 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
   // soru metni olmayan çok maddeli seçim liste görünümünde madde kartı olur (o anki madde numarasıyla; düzeltme md. 1)
   const baglam = baglamli(gorunum) && g.ogeler.length > 1 && (g.ogeler.every((x) => x.soru_de) || gorunum === "liste") ? gorunum : null;
   const ortakSutun = baglam === "tablo" && o.secenekler.length <= 4 && g.ogeler.every((x) => x.secenekler.join("|") === o.secenekler.join("|")) ? o.secenekler : undefined;
+  // K-119 A: ortak sütunlu tablo kitabın ızgarasıdır: kutuya dokunulur, alttaki seçenek düğmeleri çizilmez. Tablonun bir satırında
+  // birden çok doğru varsa her satır çoklu seçimdir (kutu sayısı cevabın kaç kişi olduğunu ele vermesin)
+  const izgara = !!ortakSutun;
+  const coklu = izgara ? g.ogeler.some((x) => x.dogru.length > 1) : o.dogru.length > 1;
+  const onCevap = (c: Cevap) => {
+    if (izgara && c.tur === "sec") { const m = izgaraSecim.get(g) ?? new Map<number, number[]>(); m.set(oge, c.secilen); izgaraSecim.set(g, m); }
+    onCevap0(c);
+  };
+  const kutu = (i: number, k: number) => {
+    const x = g.ogeler[i]!; const etiket = `${x.soru_de ?? x.no}: ${x.secenekler[k] ?? ""}`;
+    if (i !== oge) {
+      const s = i < oge ? izgaraSecim.get(g)?.get(i) ?? [] : [];
+      return <IzgaraKutu etkin={false} etiket={etiket} durum={i < oge && x.dogru.includes(k) ? "dogru" : s.includes(k) ? "yanlis" : "bos"} />;
+    }
+    // etkin satır: kontrolden sonra seçilen doğrular yeşil, yanlış seçilen kırmızı; seçilmemiş doğru yalnız cevap doğruysa (K-100: ilk yanlışta ele verilmez)
+    const durum: IzgaraDurum = kilit ? (sec.includes(k) ? (o.dogru.includes(k) ? "dogru" : "yanlis") : hukum?.dogru === true && o.dogru.includes(k) ? "dogru" : "bos") : sec.includes(k) ? "secili" : "bos";
+    return <IzgaraKutu etkin={!kilit} etiket={etiket} durum={durum} veri={{ "data-secenek": k }} onClick={() => {
+      haptic("selection");
+      if (coklu) setSec((y) => (y.includes(k) ? y.filter((z) => z !== k) : [...y, k]));
+      else { setSec([k]); onCevap({ tur: "sec", secilen: [k] }); }
+    }} />;
+  };
   const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => {
     const k = konusanAyir(x.soru_de); const cevap = x.dogru.map((d) => x.secenekler[d]).join(", ");
     const de = /_{2,}/.test(k.metin) ? k.metin.replace(/_{2,}/, cevap) : `${k.metin} ${cevap}`;
     return { no: x.no, kim: k.kim, bas: ortakSutun ? k.metin : tabloHucre(k.metin).bas, de: ortakSutun ? cevap : de, bos: k.metin.replace(/_{2,}/, "…"), sutun: x.dogru };
   }) : [];
   return <>
-    {baglam ? <Sahne kendi><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{ortakSutun ? <p class="kt-de" lang="de" data-test="cumle">{o.soru_de}</p> : soruP ?? <p class="kt-de orta" data-test="madde-sec">{o.no}</p>}</OgeBaglami></Sahne>
+    {izgara ? <Sahne kendi>{yonerge && <p class="kit-izgara-soru" data-test="izgara-soru">{yonerge}</p>}
+      <OgeBaglami gorunum="tablo" satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun} izgara={kutu}>{null}</OgeBaglami></Sahne>
+      : baglam ? <Sahne kendi><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{soruP ?? <p class="kt-de orta" data-test="madde-sec">{o.no}</p>}</OgeBaglami></Sahne>
       : soruYeri(!!baglam, !!soru) === "secenek-ustu" ? null : gorunum && gorunum !== "resimli" && <Sahne><p class="kt-de orta" data-test="madde-sec">{o.no}</p></Sahne>}
-    <Alt>
+    {izgara ? (coklu && !kilit && <Alt><AnaDugme hazir={sec.length > 0} onClick={() => onCevap({ tur: "sec", secilen: sec })} /></Alt>) : <Alt>
       {/* K-74 md. 5: soru seçeneklerle tek blokta (yapışkan seçenek bloğu uzun listede soruyu örtüyordu); başlık hep seçeneklerin üstünde */}
       {soruYeri(!!baglam, !!soru) === "secenek-ustu" && <div class="kt-soru-bas" data-test="soru-basligi">{soruP}</div>}
       <Secenekler izgara={kisaMi(o.secenekler)} buyuk={!soru}>
@@ -303,7 +333,7 @@ export function SecGovde({ g, oge, tohum, kilit, onCevap, gorunum = null }: Orta
         })}
       </Secenekler>
       {coklu && !kilit && <AnaDugme hazir={sec.length > 0} onClick={() => onCevap({ tur: "sec", secilen: sec })} />}
-    </Alt>
+    </Alt>}
   </>;
 }
 
@@ -359,10 +389,14 @@ export function EsleGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"esle"> }
 
 /* 5. sirala: kurulan cümle büyük; kitin yuvaları (her parça için bir yer, sıradaki yer etkin) ve karoları (kullanılan karonun yerinde
    kesik çizgili boşluk kalır). Dolu yuvaya dokununca parça geri döner. Kontrolden sonra yuva yuva doğru/yanlış. */
+/** K-118: sıralama parçaları cümle mi (en az üç sözcük ya da 18 harf): kelime ve harf sıralaması kutu kalıbında kalır */
+export const siralaCumleMi = (parcalar: readonly string[]): boolean => parcalar.some((p) => p.trim().length >= 18 || p.trim().split(/\s+/u).length >= 3);
 export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala"> }) {
   const karisik = useMemo(() => { const k = karistir(g.parcalar.map((_, i) => i), `${tohum}:sir`); return k.every((x, i) => x === g.dogru[i]) ? [...k].reverse() : k; }, [g, tohum]);
   // kelime parçaları kitin kelime boyunda (52 px, 21 px): daha çok karo bir sıraya sığar; harf parçaları büyük karoda kalır
   const kelimeParca = g.parcalar.some((p) => [...p].length > 2);
+  // K-118: parçalar tam cümleyse (konuşmayı sıraya koy) kutu ve karo kalıbı taşıyordu; numaralı liste satırı olur
+  const cumleParca = siralaCumleMi(g.parcalar);
   const [dizi, setDizi] = useState<number[]>([]);
   const yuvaDurum = (j: number): YuvaDurum => {
     const i = dizi[j];
@@ -372,14 +406,14 @@ export function SiralaGovde({ g, tohum, kilit, onCevap }: Ortak & { g: G<"sirala
   };
   return <>
     <Sahne>
-      <div class="kt-dizi kit-yuva-dizi" lang="de" data-test="dizi" data-dolu={dizi.length} role="group" aria-label="Kurduğun cümle">
-        {g.parcalar.map((_, j) => <Yuva key={j} buyuk metin={dizi[j] !== undefined ? g.parcalar[dizi[j]!] : null} durum={yuvaDurum(j)} etiket={kilit ? undefined : "geri al"}
+      <div class={`kt-dizi kit-yuva-dizi${cumleParca ? " cumle" : ""}`} lang="de" data-test="dizi" data-dolu={dizi.length} data-cumle={cumleParca ? "1" : undefined} role="group" aria-label={cumleParca ? "Kurduğun sıra" : "Kurduğun cümle"}>
+        {g.parcalar.map((_, j) => <Yuva key={j} buyuk={!cumleParca} metin={dizi[j] !== undefined ? g.parcalar[dizi[j]!] : null} durum={yuvaDurum(j)} etiket={kilit ? undefined : "geri al"}
           veri={{ "data-yuva": j }} onClick={() => { if (!kilit && dizi[j] !== undefined) { haptic("selection"); setDizi(dizi.filter((_, x) => x !== j)); } }} />)}
       </div>
     </Sahne>
     {/* kontrolden sonra karolar kalkar: hepsi kullanıldı, geriye yalnız kesik çizgili boşluk ızgarası kalırdı */}
     {!kilit && <Alt>
-      <div class="kt-taslar kit-karo-dizi" lang="de">{karisik.map((i) => <Karo key={i} metin={g.parcalar[i]!} kelime={kelimeParca} durum={dizi.includes(i) ? "soluk" : "normal"} veri={{ "data-parca": i }}
+      <div class={`kt-taslar kit-karo-dizi${cumleParca ? " cumle" : ""}`} lang="de">{karisik.map((i) => <Karo key={i} metin={g.parcalar[i]!} kelime={kelimeParca} durum={dizi.includes(i) ? "soluk" : "normal"} veri={{ "data-parca": i }}
         onClick={() => { haptic("selection"); setDizi((d) => (d.includes(i) ? d : [...d, i])); }} />)}</div>
       <AnaDugme hazir={dizi.length === g.parcalar.length} onClick={() => onCevap({ tur: "sirala", sira: dizi })} />
     </Alt>}

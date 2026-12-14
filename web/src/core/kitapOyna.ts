@@ -86,9 +86,31 @@ const bosluklu = (s: string) => s.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g,
 export type Bitisik = "once" | "sonra" | "iki";
 export const solaYapisir = (b?: Bitisik) => b === "once" || b === "iki";
 export const sagaYapisir = (b?: Bitisik) => b === "sonra" || b === "iki";
-/** Boşluğun cümlesi: önce + cevap + sonra (alan yoksa araya boşluk; `bitisik` varsa o yanda boşluksuz) */
-export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Bitisik }, cevap: string) => {
-  const sol = solaYapisir(o.bitisik), sag = sagaYapisir(o.bitisik);
+/**
+ * K-119 B1: "ek maddesi" (kitabın fiil tablosu): `kabul` listesinde hem bir ek (X) hem de `once`'nin son sözcüğü + X (tam kelime)
+ * varsa ("du wohn" + ["st", "wohnst"]) boşluk kökün parçasıdır. Dönen değer kök ("wohn"); ek maddesi değilse null. Şemaya alan eklenmez.
+ */
+export function ekKoku(o: { once?: string; kabul?: readonly string[] }): string | null {
+  const kok = /(\p{L}+)$/u.exec((o.once ?? "").trim())?.[1];
+  if (!kok || !o.kabul?.length) return null;
+  const k = kok.toLocaleLowerCase("de"), kucuk = o.kabul.map((x) => x.trim().toLocaleLowerCase("de"));
+  return kucuk.some((x) => x && !/\s/u.test(x) && kucuk.includes(k + x)) ? kok : null;
+}
+/** K-119 B1: ek maddesinde boşluk köke boşluksuz yapışır (paketin `bitisik` alanı varsa onunla birleşir) */
+export function ekBitisik(o: { once?: string; kabul?: readonly string[]; bitisik?: Bitisik }): Bitisik | undefined {
+  if (!ekKoku(o)) return o.bitisik;
+  return sagaYapisir(o.bitisik) ? "iki" : "once";
+}
+/** K-119 B2: ek maddesinde öğrenci tam kelimeyi yazdıysa ("wohnst") kök yinelenmez: kutuya yalnız kökten sonrası gelir ("st") */
+export function ekCevabi(o: { once?: string; kabul?: readonly string[] }, cevap: string): string {
+  const kok = ekKoku(o); const c = cevap.trim();
+  if (!kok || c.length <= kok.length) return cevap;
+  return c.toLocaleLowerCase("de").startsWith(kok.toLocaleLowerCase("de")) ? c.slice(kok.length) : cevap;
+}
+/** Boşluğun cümlesi: önce + cevap + sonra (alan yoksa araya boşluk; `bitisik` varsa o yanda boşluksuz; `kabul` verilirse ek maddesi bitişik) */
+export const boslukCumlesi = (o: { once?: string; sonra?: string; bitisik?: Bitisik; kabul?: readonly string[] }, cevap: string) => {
+  const bitisik = ekBitisik(o); cevap = ekCevabi(o, cevap);
+  const sol = solaYapisir(bitisik), sag = sagaYapisir(bitisik);
   const once = sol ? (o.once ?? "").replace(/\s+$/, "") : o.once ?? "", sonra = sag ? (o.sonra ?? "").replace(/^\s+/, "") : o.sonra ?? "";
   return bosluklu(`${once}${sol ? "" : " "}${cevap.trim()}${sag ? "" : " "}${sonra}`);
 };
@@ -106,6 +128,45 @@ export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolea
   if (!c) return { ok: false, best: kabul[0]! };
   for (const k of kabul) if (esEsit(k, c) && !umlautEksik(k, c)) return { ok: true, best: k };
   return { ok: false, best: kabul[0]! };
+}
+
+/**
+ * Kişi adında tek harflik yazım farkı cümleyi yanlış yapmaz (sahibi, 13 Aralık: "buna yanlış diyecek kadar abartmaya gerek yok").
+ * Ad yuvasındaki sözcük kabul biçimindekinden tek harf ayrıysa (değişik, eksik, fazla ya da yer değiştirmiş komşu iki harf; ilk harf
+ * aynı) cevap doğru sayılır ve not adın yazımını söyler. Ad yuvası: "heiße / heißt / heißen", "Name ist", "Herr", "Frau"dan hemen
+ * sonra gelen büyük harfli sözcükler; "bin / ist"ten sonra yalnız ad ve soyad birlikteyse (tek sözcük meslek ya da nesne olabilir:
+ * "Ich bin Lehrer"). Fiil ve artikel sonu, ümlaut ve öteki her sözcük bu kuralın dışındadır: onlar `kabulEder` ile ölçülür.
+ */
+const YAZI_AD_ONCESI = new Set(["heiße", "heisse", "heißt", "heisst", "heißen", "heissen", "herr", "frau"]);
+const AD_SOZCUGU = /^\p{Lu}[\p{Ll}-]{3,}$/u;
+const adSade = (w: string) => w.replace(/^[„"«(]+|[.,!?;:…“"»)]+$/gu, "");
+function tekHarfUzak(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+  const [u, k] = a.length >= b.length ? [a, b] : [b, a];
+  let i = 0; while (i < k.length && u[i] === k[i]) i++;
+  if (u.length !== k.length) return u.slice(i + 1) === k.slice(i);
+  return u.slice(i + 1) === k.slice(i + 1) || (u[i] === k[i + 1] && u[i + 1] === k[i] && u.slice(i + 2) === k.slice(i + 2));
+}
+export function adYazimi(kabul: readonly string[], cevap: string): { best: string; not: string } | null {
+  const c = cevap.trim().split(/\s+/u);
+  for (const k of kabul) {
+    const s = k.trim().split(/\s+/u);
+    if (s.length !== c.length) continue;
+    const yuva = new Set<number>();
+    for (let i = 1; i < s.length; i++) {
+      const once = adSade(s[i - 1]!).toLowerCase();
+      const kesin = YAZI_AD_ONCESI.has(once) || (once === "ist" && i >= 2 && adSade(s[i - 2]!).toLowerCase() === "name");
+      if (!kesin && once !== "bin" && once !== "ist") continue;
+      let j = i;
+      while (j < s.length && AD_SOZCUGU.test(adSade(s[j]!))) { j++; if (/[.!?…]$/u.test(s[j - 1]!)) break; }
+      if (kesin ? j > i : j - i >= 2) for (let n = i; n < j; n++) yuva.add(n);
+    }
+    const fark = s.map((_, i) => i).filter((i) => adSade(s[i]!).toLowerCase() !== adSade(c[i]!).toLowerCase());
+    if (!fark.length || !fark.every((i) => yuva.has(i) && tekHarfUzak(adSade(s[i]!).toLowerCase(), adSade(c[i]!).toLowerCase()))) continue;
+    if (!kabulEder([k], c.map((w, i) => (fark.includes(i) ? s[i]! : w)).join(" ")).ok) continue;
+    return { best: k, not: `Bu ad şöyle yazılır: ${fark.map((i) => adSade(s[i]!)).join(", ")}` };
+  }
+  return null;
 }
 /**
  * K-94: ilk harf ipucu ekrandayken ("E _ _ _ _") öğrenci ipucundaki harfi yazmadan yalnız kalanını yazabilir ("nno Quast").
@@ -280,12 +341,15 @@ function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = 
       const kabul = kume ? kabulBicimleri(kume.flatMap((i) => g.ogeler[i]!.kabul)) : o.kabul;
       const r = kabulEder(kabul, metin);
       const once = konusanAyir(o.once).metin;
-      if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik }, r.best), not: yazimNotu(r.best, metin.trim()) };
+      if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, r.best), not: yazimNotu(r.best, metin.trim()) };
+      // kişi adında tek harflik yazım farkı: doğru, adın yazımı notta
+      const ad = adYazimi(kabul, metin);
+      if (ad) return { dogru: true, dogrusu: ad.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, ad.best), not: [yazimNotu(ad.best, metin.trim()), ad.not].filter(Boolean).join(" · ") };
       const goster = kabulBicimleri(kalanKabul(kabul, kullanilan));
       // ümlautu unutulmuş biçim doğru sayılmaz; notu tam bu yanlışı söyler (genel açıklama değil)
       const umlaut = goster.map((k) => umlautEksik(k, metin.trim())).find(Boolean);
       return {
-        dogru: false, dogrusu: goster[0]!, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik }, goster[0]!), ...(umlaut ? { not: umlaut } : {}),
+        dogru: false, dogrusu: goster[0]!, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, goster[0]!), ...(umlaut ? { not: umlaut } : {}),
         ayrinti: { tur: "bosluk", once: kirpSol(once.trim()), senin: metin.trim(), dogrular: goster.slice(0, KABUL_GOSTER), fazla: goster.length > KABUL_GOSTER, sonra: kirpSag((o.sonra ?? "").trim()) }
       };
     }
@@ -521,10 +585,13 @@ export function ozet(k: Konum, b?: Pick<KitapBolumT, "test">): Ozet {
   // TEST bölümü: kitabın geçme eşiği (toplamın oranı olarak) doğru oranına uygulanır
   return { dogru, toplam, oran, puan: k.puan, ...(b?.test ? { gecti: oran >= b.test.gecme_esigi / b.test.toplam } : {}) };
 }
-/** Bugünün üç cümlesi: en çok üç, sıra korunur */
+/**
+ * Bugünün üç cümlesi: en çok üç, seçim sırası korunur. Seçili cümleye dokunmak onu bırakır; üçü doluyken başka bir cümleye
+ * dokunmak en eski seçimin yerine onu alır (öğrenci önce birini bırakmak zorunda kalmaz: liste hazır seçili açılıyor).
+ */
 export function ucSec(secili: readonly string[], cumle: string): string[] {
   if (secili.includes(cumle)) return secili.filter((c) => c !== cumle);
-  return secili.length >= 3 ? [...secili] : [...secili, cumle];
+  return secili.length >= 3 ? [...secili.slice(secili.length - 2), cumle] : [...secili, cumle];
 }
 /** Ünite bitti mi: paketin bütün bölümleri bitmiş */
 export const uniteBitti = (p: Pick<Paket, "bolumler">, konumlar: Record<string, Konum | undefined>) => p.bolumler.every((b) => konumlar[b.harf]?.bitti === true);

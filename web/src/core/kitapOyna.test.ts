@@ -151,11 +151,44 @@ describe("yardımcılar", () => {
     expect(sayfaEtiketi({ kaynak: "ek" })).toBeNull();
     expect(sonrakiBolum(ORNEK_UNITE, "A")).toBe("TEST");
     expect(sonrakiBolum(ORNEK_UNITE, "TEST")).toBeNull();
-    expect(ucSec(["a", "b", "c"], "d")).toEqual(["a", "b", "c"]);
+    // üçü doluyken başka cümleye dokunmak en eski seçimin yerine onu alır (liste hazır seçili açılır; kilitli kalmaz)
+    expect(ucSec(["a", "b", "c"], "d")).toEqual(["b", "c", "d"]);
+    expect(ucSec(["a", "b", "c"], "b")).toEqual(["a", "c"]);
+    expect(ucSec(["a", "b"], "c")).toEqual(["a", "b", "c"]);
     expect(ucSec(["a", "b"], "a")).toEqual(["b"]);
     const p = adim("kb-01-A-7").govde as Extract<ReturnType<typeof adim>["govde"], { tur: "partner" }>;
     expect(partnerBitebilir(p, 2)).toBe(false); expect(partnerBitebilir(p, 3)).toBe(true);
     expect(kullanilanKaliplar(p.hedef_kalip_de, ["Ich hätte gern einen Tee.", "Zahlen, bitte!"]).map((x) => x.kullandi)).toEqual([true, false, true]);
+  });
+});
+
+describe("K-119 B1–B2: fiil tablosunda kök ile ek", () => {
+  it("ek maddesini tanır: kabulde ek ve kök + ek varsa kök döner", async () => {
+    const { ekKoku } = await import("./kitapOyna.ts");
+    expect(ekKoku({ once: "du wohn", kabul: ["st", "wohnst"] })).toBe("wohn");
+    expect(ekKoku({ once: "du f", kabul: ["ährst", "fährst"] })).toBe("f");
+  });
+  it("ek maddesi olmayanı tanımaz: tek kabul, kökle başlamayan tam kelime", async () => {
+    const { ekKoku } = await import("./kitapOyna.ts");
+    expect(ekKoku({ once: "du", kabul: ["bist"] })).toBeNull();
+    expect(ekKoku({ once: "Ich wohne in", kabul: ["Graz", "Wien"] })).toBeNull();
+  });
+  it("biten satır bitişik: kök ile ek arasında boşluk yok", () => {
+    expect(boslukCumlesi({ once: "du wohn", kabul: ["st", "wohnst"] }, "st")).toBe("du wohnst");
+    expect(boslukCumlesi({ once: "Sie wohn", kabul: ["en", "wohnen"] }, "en")).toBe("Sie wohnen");
+  });
+  it("değerlendirmenin cümlesi de bitişik (sesli okuma bu cümleyi kullanır)", () => {
+    const a = { id: "x", baslik_tr: "", yonerge_tr: "", govde: { tur: "bosluk", ogeler: [{ no: "1", once: "du wohn", kabul: ["st", "wohnst"] }] } } as unknown as Parameters<typeof degerlendir>[0];
+    expect(degerlendir(a, 0, { tur: "bosluk", metin: "st" }).cumle).toBe("du wohnst");
+  });
+  it("tam kelime yazılınca kök yinelenmez", async () => {
+    const { ekCevabi } = await import("./kitapOyna.ts");
+    expect(boslukCumlesi({ once: "du f", kabul: ["ährst", "fährst"] }, "fährst")).toBe("du fährst");
+    expect(ekCevabi({ once: "du f", kabul: ["ährst", "fährst"] }, "fährst")).toBe("ährst");
+  });
+  it("ek maddesi olmayan madde değişmez", () => {
+    expect(boslukCumlesi({ once: "Ich wohne in", kabul: ["Graz"] }, "Graz")).toBe("Ich wohne in Graz");
+    expect(boslukCumlesi({ once: "du", kabul: ["bist"] }, "bist")).toBe("du bist");
   });
 });
 

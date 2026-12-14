@@ -114,6 +114,18 @@ def bolum_sonu(pg, kare, dogru=True):
     aday = pg.eval_on_selector_all("[data-test=uc-cumle] button", "(l) => l.map((e) => [e.innerText, parseFloat(getComputedStyle(e).fontSize)])")
     check(all(b >= 20 for _, b in aday), f"{ad}: aday Almancası ≥20 px ({min([b for _, b in aday] or [0]):.0f})")
     check(not any(__import__('re').match(r"^\w\s*[-–—:]\s", t) for t, _ in aday), f"{ad}: etiket satırı aday değil ({len(aday)} aday)")
+    # üç cümle seçimi kilitlenmez: liste hazır seçili açılır, başka cümleye dokunmak en eski seçimin yerine onu alır
+    say = "() => { const l = [...document.querySelectorAll('[data-test=uc-cumle] button')]; return { n: l.length, kilit: l.filter((e) => e.disabled).length, secili: l.filter((e) => e.getAttribute('aria-pressed') === 'true').map((e) => e.innerText.trim()), tek: l.filter((e) => e.innerText.trim().split(/\\s+/).length < 2).length }; }"
+    d = pg.evaluate(say)
+    check(d["kilit"] == 0 and d["tek"] == 0, f"{ad}: kilitli aday 0, tek sözcüklü aday 0 ({d['n']} aday, {len(d['secili'])} seçili)")
+    if d["n"] > 3:
+        check(pg.locator("[data-test=uc-ipucu]").count() == 1, f"{ad}: üçten çok adayda 'değiştirmek için dokun' satırı")
+        yeni = pg.inner_text("[data-test=uc-cumle] button[aria-pressed=false] >> nth=0").strip()
+        pg.click("[data-test=uc-cumle] button[aria-pressed=false] >> nth=0"); pg.wait_for_timeout(150)
+        d2 = pg.evaluate(say)
+        check(len(d2["secili"]) == 3 and yeni in d2["secili"] and d["secili"][0] not in d2["secili"], f"{ad}: dördüncü cümleye dokununca seçildi, en eski seçim bırakıldı (seçili {len(d2['secili'])})")
+        pg.click("[data-test=uc-cumle] button[aria-pressed=true] >> nth=0"); pg.wait_for_timeout(150)
+        check(len(pg.evaluate(say)["secili"]) == 2, f"{ad}: seçili cümleye dokununca bırakıldı")
     t = pg.get_attribute("[data-test=bolum-ozet-kok]", "data-tepki"); check(t == ("hepsi" if dogru else "zor"), f"{ad}: Brezi tepkisi {t}")
     kare("hepsi-dogru" if dogru else "zor")
 

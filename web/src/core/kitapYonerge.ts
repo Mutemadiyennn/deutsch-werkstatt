@@ -79,6 +79,11 @@ export function ucAdayMi(c: string): boolean {
   const t = c.trim();
   if (!t || /[→_]/u.test(t)) return false;
   if (etiketSatiriMi(t)) return false;
+  // Tek sözcük cümle değildir ("Hallo.", "sieben"): yarın tekrar edilecek üç cümlenin yerini tutmasın
+  if (t.split(/\s+/u).length < 2) return false;
+  // Yankı satırı ("Tee! Schwarzer Tee!": ilk parça sonrakinin sonunda yineleniyor) söyleme alıştırmasının satırıdır, cümle değil
+  const parcalar = t.split(/(?<=[.!?…])\s+/u).map((x) => x.replace(/[.!?…,;„“"«»]+/gu, "").trim().toLowerCase()).filter(Boolean);
+  if (parcalar.length >= 2 && parcalar.slice(1).some((x) => x !== parcalar[0] && x.endsWith(" " + parcalar[0]!))) return false;
   // K-97: ölçü, fiyat ve kısaltma cümle değildir ("3 Zi.", "75 qm", "130 €" gün sonunda "bugünün üç cümlesi" diye çıkıyordu):
   // rakam taşıyan en çok üç sözcüklük parça ve en az üç harfli sözcüğü olmayan parça aday olmaz
   if ((/\d/u.test(t) && t.split(/\s+/u).length <= 3) || !/\p{L}{3,}/u.test(t)) return false;
