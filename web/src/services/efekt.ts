@@ -42,8 +42,11 @@ function baglam(): AudioContext | null {
  * iOS ses kilidi: AudioContext ancak bir dokunuşun içinde oluşturulup sürdürülürse ses çıkar. İlk dokunuşta bir kez
  * boş bir tampon çalınır (inceleme #87 P2). app.tsx bunu `pointerdown`/`touchend`'e bağlar.
  */
+/** K-27c: kesit çaları aynı (dokunuşla açılmış) bağlamı kullanır; tarayıcıda ses bağlamı yoksa `null` */
+export const sesBaglami = (): AudioContext | null => { try { return typeof window === "undefined" ? null : baglam(); } catch { return null; } };
 export function sesKilidiAc() {
-  if (!ses || ac?.state === "running") return;
+  // kilit, efekt sesi kapalıyken de açılır (boş tek örnek; duyulmaz): kitabın kaydından çalınan cümle bu bağlamdan çıkar
+  if (ac?.state === "running") return;
   try {
     const c = baglam(); if (!c) return;
     if (c.state === "suspended") void c.resume();

@@ -94,6 +94,9 @@ class Raf:
         # gerçek rafta `kitap/koy.json` vardır (K-14a); kitap yolu testlerinin sahte rafı da boş bir Köy dosyası verir
         # (yoksa Köy sekmesine her dokunuş konsola 404 yazar). Köy'ün kendi testleri kendi verisini verir (v2_koy_kitap.py).
         if yol == "kitap/koy.json": return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/json"}, body='{"surum": 1, "mekanlar": [], "konusmalar": []}')
+        # gerçek rafta `kitap/ses/dizin.json` vardır (kesit dizini, K-27c): sahte raf da boş bir dizin verir
+        # (yoksa her ünite açılışı konsola 404 yazar). Boş dizinde hiçbir kesit dosyası istenmez: ses bugünkü yolla okunur.
+        if yol == "kitap/ses/dizin.json": return route.fulfill(status=200, headers={**CORS, "X-Raf": "1", "Content-Type": "application/json"}, body='{"surum": 1, "paketler": {}}')
         return route.fulfill(status=404, headers={**CORS, "X-Raf": "1"}, body="")
 
 META_YAZ = """async ([k, v]) => { const d = await new Promise((ok, no) => { const q = indexedDB.open('dw2'); q.onsuccess = () => ok(q.result); q.onerror = no; });
