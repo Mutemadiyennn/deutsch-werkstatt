@@ -15,14 +15,14 @@ import {
 import { norm } from "../../core/grading.ts";
 import { AltCekmece, IpucuKarti, Simge } from "../tasarim/index.ts";
 import { haptic } from "../../services/haptics.ts";
-import { cihazSesleri, speak, sttAvailable } from "../../services/speech.ts";
+import { cihazSesleri, speak, speakDizi, stopSpeaking, sttAvailable } from "../../services/speech.ts";
 import { partnerAtamasi } from "../../services/ayarlar.ts";
 import type { Api } from "../../services/api.ts";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { girdiBaglami, numaraliParagraflar, tabloHucre, tabloSatirlari } from "../../core/kitapGorunum.ts";
 import { GirdiDurum } from "./AdimKabugu.tsx";
 import { BilgiKarti, BilgiMetni, CerceveGorunum, GorunumCercevesi, OgeBaglami, baglamli, konusanRolu, type BaglamSatir } from "./gorunumler.tsx";
-import { Balon, KonusanSeridi, Mikrofon } from "./kit/sahne.tsx";
+import { Balon, KonusanSeridi, Mikrofon, SesKahramani } from "./kit/sahne.tsx";
 import { BoslukCumle, BoslukYeri, Cip, IsaretKelime, Karo, Secenek, Secenekler, Yuva, type IsaretDurum, type SecenekDurum, type YuvaDurum } from "./kit/parcalar.tsx";
 import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts";
 import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
@@ -35,6 +35,7 @@ import { IzgaraKutu, type IzgaraDurum } from "./kit/baglam.tsx";
 import { cumleler } from "../../core/okuma.ts";
 import { BOSLUK_IMI, boslukSiralari, konusmaSiralari } from "../../core/konusmaSira.ts";
 import { KonusmaBalonlari } from "./konusma.tsx";
+import type { OkumaSatiri } from "../../core/konusmaSira.ts";
 import { HazirNot } from "./kit/PayHalka.tsx";
 import { CanliMikrofon, DuzeltmeSatiri, KalipOdulu, KayitDalgasi, PartnerBekleme, PartnerKipYazisi, PartnerRaporu, PartnerSahnesi, canliKart, canliSonrasi, canliYaz, enIyiCumle, haziraDuser, partnerKimlik, yeniKaliplar, type BeklemeHal } from "./kit/partner.tsx";
 import { canliKonusma, SahteKonusma, type CanliHataTur, type CanliKip, type CanliOlaylar, type SahteSenaryo, type SesliKonusma } from "../../services/canliSes.ts";
@@ -513,17 +514,43 @@ export function DikteGovde({ g, oge, kilit, onCevap }: Ortak & { g: G<"dikte"> }
 }
 
 /* 8. tekrarla: dinle, söyle, tanıma puanı */
-export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null }: Ortak & { g: G<"tekrarla"> }) {
+/**
+ * K-133: kaydı olmayan konuşmalı satırın okunuşu: sıra sıra, iki konuşan iki ayrı cihaz sesiyle (`speakDizi`, iki `kim`). Çalarken
+ * dokunuş durdurur. Kaydı olan satır kabuğun ses düğmesiyle kayıttan çalar (bu düğme çizilmez).
+ */
+export function ikiSesleOku(okuma: readonly OkumaSatiri[], iptal?: () => boolean, yavas = false): Promise<void> {
+  return speakDizi(okuma.map((s) => ({ de: s.de, kim: s.kim })), yavas ? "slow" : "normal", 0, iptal);
+}
+export function TekrarlaGovde({ g, oge, kilit, onCevap, gorunum = null, okuma = null }: Ortak & { g: G<"tekrarla">;
+  /** K-133: kaydı olmayan konuşmalı satırın iki sesli okuma satırları (ekran verir; kabuk o zaman tek sesle okumaz) */ okuma?: OkumaSatiri[] | null }) {
   const satir = g.satirlar[oge]!;
   const [tanima] = useState(() => sttAvailable());
   const [izinYok, setIzinYok] = useState(false);
   const baglam = baglamli(gorunum) && (gorunum === "sohbet" || g.satirlar.length > 1) ? gorunum : null;
   const satirlar: BaglamSatir[] = baglam ? g.satirlar.map((x, i) => { const k = konusanAyir(x); const t = baglam === "tablo" ? tabloHucre(k.metin) : { bas: "", hucre: k.metin }; return { no: String(i + 1), kim: k.kim, bas: t.bas, de: t.hucre, bos: t.hucre }; }) : [];
   const simdiki = baglam ? konusanAyir(satir).metin : satir;
+  // K-133: satır birden çok konuşma sırasıysa („Wer möchte …? – Ich! …“) her sıra kendi balonunda, iki konuşan dönüşümlü (boşluk gövdesinin çizimi);
+  // sohbet görünümünde balon içinde balon olmaz: konuşmalı satır kendi sahnesidir. Tek sıralı satır değişmez.
+  const konusma = useMemo(() => { const r = konusmaSiralari(konusanAyir(satir).metin); return r.siralar.length > 1 ? r : null; }, [satir]);
+  const tekBasina = !!konusma && baglam !== "liste";
+  const [caliyor, setCaliyor] = useState(false);
+  const [yavas, setYavas] = useState(false);
+  const calNo = useRef(0);
+  useEffect(() => () => { if (calNo.current) stopSpeaking(); }, []);
+  const cal = async () => {
+    const no = ++calNo.current;
+    if (caliyor) { stopSpeaking(); setCaliyor(false); return; }
+    if (!okuma) return;
+    setCaliyor(true);
+    await ikiSesleOku(okuma, () => no !== calNo.current, yavas);
+    if (no === calNo.current) setCaliyor(false);
+  };
+  const balonlar = konusma && <div class="kit-konusma-kap" lang="de" data-test="satir"><KonusmaBalonlari etiket={konusma.etiket} siralar={konusma.siralar} />
+    {okuma && <SesKahramani tohum={satir} kucuk oynuyor={caliyor} yavas={yavas} onYavas={() => setYavas(!yavas)} onCal={() => void cal()} />}</div>;
   return <>
-    <Sahne kendi={!!baglam}>{baglam
+    <Sahne kendi={!!baglam || tekBasina}>{tekBasina ? balonlar : baglam
       ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{/* K-13 md. 2: o anki satır duruma göre boy seçer (yetim satır yok; 375–393 px'te "Abend!" tek başına kalıyordu) */}
-        <AlmancaMetin metin={baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki} baglam="liste" test="satir" /></OgeBaglami>
+        {balonlar || <AlmancaMetin metin={baglam === "tablo" ? tabloHucre(simdiki).hucre : simdiki} baglam="liste" test="satir" />}</OgeBaglami>
       : <AlmancaMetin metin={satir} test="satir" />}</Sahne>
     {!kilit && <Alt>
       {/* kitin mikrofonu (108 px halkalı); tanıma yoksa ya da izin verilmediyse öğrenci yine söyler ve "Sesli söyledim" der */}
