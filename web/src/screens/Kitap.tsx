@@ -46,6 +46,8 @@ import { birTaneDaha, cevrimici, gorevAcik, nedenSor, ogretmeneSor, yardimDegist
 import { birDahaGirdisi, birDahaUygun, EK_SINIR, ekAdim, soruGirdisi } from "../core/kitapYardim.ts";
 import { OgretmeneSor } from "../ui/kitap/kit/OgretmeneSor.tsx";
 import { speak } from "../services/speech.ts";
+import { okumaSatirlari } from "../core/konusmaSira.ts";
+import { cumleOku } from "../ui/kitap/konusma.tsx";
 import { BosDurumKarti, Brezi, Simge } from "../ui/tasarim/index.ts";
 import { kutlamaAcik } from "../services/efekt.ts";
 import { go } from "../state.ts";
@@ -354,7 +356,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     // K-94: yeniden denemede doğru: "İkinci denemede tamamladın", puan en az (ilk deneme yanlıştı)
     if (denendi.current.has(e.anahtar) && h.dogru === true && !h.duzeltildi) { h.duzeltildi = true; h.ilkOran = 0; }
     // tamamlanan cümle seslenir: adımın kaydı varsa öğrenci onu medya çubuğundan dinler, yoksa cihaz sesi okur
-    if (h.dogru === true && h.cumle && !adim.medya?.ses) void speak(h.cumle, "de");
+    if (h.dogru === true && h.cumle && !adim.medya?.ses) void cumleOku(h.cumle, okumaSatirlari(adim, e.oge, h.cumle, h.dogrusu));
     setHukum(h);
   };
   // K-6b "Bir tane daha": ek madde aynı gövdeyle (tek madde), puan verir, konuma ve ünite ilerlemesine yazılmaz
@@ -363,7 +365,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     sonCevap.current = cevapMetni(ek.adim, 0, c);
     const h = degerlendir(ek.adim, 0, c);
     setUstUste(sonucBildir(h));
-    if (h.dogru === true && h.cumle) void speak(h.cumle, "de");
+    if (h.dogru === true && h.cumle) void cumleOku(h.cumle, okumaSatirlari(ek.adim, 0, h.cumle, h.dogrusu));
     setEk({ ...ek, hukum: h });
   };
   const sayilan = ekSay[adim.id] ?? 0;
@@ -397,7 +399,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const quizYeniden = () => { const i = dizi.findIndex((x) => x.adim === e.adim); if (i >= 0) { setHukum(null); setKonum({ ...konum, ekran: i }); } };
   // quizde süre biterse doğrusu puansız gösterilir: ceza yok, üst üste sayacı bozulmaz
   const onSure = () => { if (!hukum) setHukum({ ...degerlendir(adim, e.oge, dogruCevap(adim, e.oge)), dogru: null }); };
-  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} onSor={sorGoster ? () => setSorAcik(true) : undefined} />
+  const govde = g.tur === "bilgi" ? <BilgiGovde {...ortak} g={g} ders={dersBasligi(adim.yonerge_tr)} dokum={adim.medya?.dokum_de} onSor={sorGoster ? () => setSorAcik(true) : undefined} />
     : g.tur === "bosluk" && izgara ? <IzgaraOyun key={adim.id} {...ortak} kip="bosluk" g={g} kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} />
     : g.tur === "bosluk" && bulmaca ? <BulmacaOyun key={`${adim.id}#${e.oge}`} {...ortak} g={g} alt={bulmaca} cozulen={g.ogeler.slice(0, e.oge).map((o) => bulmacaCevabi(o.kabul))} anlam={kelimeAnlami(paket.kelimeler, bulmacaCevabi(g.ogeler[e.oge]!.kabul))} />
     : g.tur === "bosluk" ? <BoslukGovde key={ek ? `${adim.id}#ek${ek.sira}` : `${adim.id}#${e.oge}`} {...ortak} g={g} basamak={ekBasamak} kumeCevap={ek ? {} : kumeCevap[adim.id] ?? {}} />
@@ -433,7 +435,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
       medyaSrc={{ ses: src.ses, video: src.video, altyazi: src.altyazi }} tts={tts}
       alt={panelHukum ? <SonucPaneli key={ek ? `ek${ek.sira}` : "asil"} h={panelHukum} puan={panelHukum.dogru ? hukumPuani(panelHukum) * (quiz ? quizCarpan(ustUste - 1) : 1) : 0} ustUste={ustUste} onDevam={panelDevam}
         onNeden={() => nedenSor(api, panelHukum.dogrusu ?? "", `${yonergeMetni(adim)}${adim.yonerge_de ? ` (${adim.yonerge_de})` : ""}`)}
-        sesli={panelHukum.cumle ? () => void speak(panelHukum.cumle!, "de") : undefined}
+        sesli={panelHukum.cumle ? () => void cumleOku(panelHukum.cumle!, okumaSatirlari(ek ? ek.adim : adim, ek ? 0 : e.oge, panelHukum.cumle, panelHukum.dogrusu)) : undefined}
         onSor={sorAc}
         onYeniden={yenidenUygun ? yenidenDene : undefined}
         cevapGizli={yenidenUygun && cevapGizlenir(tur, denendi.current.has(e.anahtar))}

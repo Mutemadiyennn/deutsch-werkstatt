@@ -87,6 +87,12 @@ export function baslikSigdir(baslik: string, devam: string | null, genislik: num
     const sonraki = (/^[^,;]*/u.exec(baslik.slice(i + n))?.[0] ?? "").replace(/[.!?]+$/u, "").trim();
     const soz = (x: string) => x.split(/\s+/u).filter(Boolean).length;
     if (soz(onceki) <= 2 && (bas0.includes(":") || soz(sonraki) <= 2 || /^(\S+\s+){0,2}(ve|veya|ya da|und|oder)\s/u.test(`${sonraki} `))) continue;
+    // K-106 md. 2: Almanca tırnak („…“) içindeki virgül sınır değildir; "x, y ya da z" sayımı bölünmez ("…boşluğa er, Sie ya da Sie yaz");
+    // soru cümlesinin içindeki virgül de sınır değildir ("A nasıl, B nasıl?" ilk yarısı noktalı düz cümleye dönüyordu)
+    const tirnak = bas0.lastIndexOf("„");
+    if (tirnak >= 0 && !/[“”]/u.test(bas0.slice(tirnak + 1))) continue;
+    if (/^(\S+\s+){0,2}(ya da|veya|oder)\s/u.test(`${sonraki} `)) continue;
+    if (/^[^.!?]*\?/u.test(baslik.slice(i + n))) continue;
     const bas = /[.!?]$/u.test(bas0) ? bas0 : `${bas0}.`;
     if (!yonergeBoyut(bas, genislik, olcer).tekSatir) continue;
     let kalan = baslik.slice(i + n);
@@ -239,12 +245,16 @@ export function IsaretKelime({ metin, durum = "normal", kapali = false, onClick,
 /** Seçenek durumu. `secili`: çoklu seçimde işaretli (mavi); kontrolden sonra `dogru` (yeşil dolu, tik) ya da `yanlis` (sıcak zemin,
  *  üstü çizili); `kapali` + `normal`: kontrol sonrası seçilmemiş, soluk. `yeni` doğru eşleşme anı (kısa kabarma), `salla` yanlış dokunuş. */
 export type SecenekDurum = "normal" | "secili" | "dogru" | "yanlis";
+/** K-106 md. 1: metindeki en uzun sözcüğün harf sayısı. İki sütunlu taşta bu sayı 10'u bulursa yazı sözcük taşa sığacak kadar
+ *  küçülür (`kit-uzun-sozcuk`, `--uz`); Almanca taş hece yerinden bölünür, harf ortasından bölünmez */
+export const enUzunSozcuk = (metin: string): number => Math.max(0, ...metin.split(/[\s\-–/]+/u).map((w) => [...w.replace(/[^\p{L}\p{N}]/gu, "")].length));
 export function Secenek({ metin, durum = "normal", de = true, kapali = false, yeni = false, salla = false, basili, onClick, veri }: {
   metin: string; durum?: SecenekDurum; de?: boolean; kapali?: boolean; yeni?: boolean; salla?: boolean;
   /** çoklu seçimde basılı mı (ekran okuyucu) */ basili?: boolean; onClick?: () => void; veri?: Veri }) {
   /* `opt`: ekranların ve testlerin kancası (seçenek); görünüş yalnız `kit-secenek` */
-  return <button type="button" class={`kit kit-secenek opt ${durum}${kapali ? " kapali" : ""}${yeni ? " yeni" : ""}${salla ? " salla" : ""}`} lang={de ? "de" : "tr"}
-    aria-pressed={basili} disabled={kapali} {...veri} onClick={() => onClick?.()}>
+  const uz = enUzunSozcuk(metin);
+  return <button type="button" class={`kit kit-secenek opt ${durum}${kapali ? " kapali" : ""}${yeni ? " yeni" : ""}${salla ? " salla" : ""}${uz >= 10 ? " kit-uzun-sozcuk" : ""}`} lang={de ? "de" : "tr"}
+    style={uz >= 10 ? { "--uz": String(uz) } : undefined} aria-pressed={basili} disabled={kapali} {...veri} onClick={() => onClick?.()}>
     {durum === "dogru" && <Simge ad="tik" boy={18} />}<span>{metin}</span></button>;
 }
 /** Seçenek kümesi: kısa seçenekler iki sütun (`izgara`), dokuz ve fazlası sık ızgara (`sik`; ekran kaydırmasız kalır) */
