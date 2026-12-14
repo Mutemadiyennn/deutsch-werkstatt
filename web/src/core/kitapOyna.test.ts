@@ -57,7 +57,8 @@ describe("11 gövde türü uçtan uca (sahte ünite, motor)", () => {
     expect(ozet(konumlar.TEST!, ORNEK_UNITE.bolumler[1]).gecti).toBe(true);
     // tamamlanan cümleler bölüm sonunun adayları
     expect(konumlar.A!.cumleler).toContain("Was möchten Sie trinken?");
-    expect(konumlar.A!.cumleler).toContain("Ich möchte gern bezahlen.");
+    // K-125: sıralama adımının birleşik cevabı aday olmaz (yeni davranış; tarif K-125 "Kural")
+    expect(konumlar.A!.cumleler).not.toContain("Ich möchte gern bezahlen.");
   });
   it("kapalı türlerde yanlış cevap yanlış sayılır ve doğrusu gelir", () => {
     const yanlis: [string, Cevap][] = [
