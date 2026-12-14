@@ -16,6 +16,7 @@ import { haptic } from "../../../services/haptics.ts";
 import { xpVer } from "../../../services/ilerleme.ts";
 import { getMeta, setMeta } from "../../../data/db.ts";
 import { dikteKarar } from "../../../core/answer.ts";
+import { adYazimi } from "../../../core/kitapOyna.ts";
 import { bekleyenSayisi, isinmaSuresi, olcu, type Olcu, type Soru } from "../../../core/merdiven.ts";
 import { ISINMA_GUN, bugunAdi, bugunGelenler, hatalarOku, isinmaCevap, isinmaHazirla, isinmaSorulari, merdivenOku, ucCumleOku, type IsinmaSoru } from "../../../services/tekrar.ts";
 import { zayifOnekleri } from "./karisik.ts";
@@ -216,7 +217,8 @@ export function IsinmaSorusu({ s, ilerleme, sira, seri, onKapat, onSonuc, onDeva
     if (!hazir || sonuc) return;
     if (q.gorev === "kendi_cumle") { setKendiBak(true); return; }
     if (secmeli) { void bitir(secili === q.dogru); return; }
-    void bitir(dikteKarar(dogruCevap(q), yazi).kind === "correct");
+    // kişi adının yazımı cümleyi yanlış yapmaz (dersteki kuralın aynısı: `adYazimi`)
+    void bitir(dikteKarar(dogruCevap(q), yazi).kind === "correct" || adYazimi([dogruCevap(q)], yazi) !== null);
   };
   const secenekler = useMemo(() => (secmeli ? q.secenekler : []), [q]);
   const durum = (i: number) => (!sonuc ? (secili === i ? "secili" : "normal") : i === (q as { dogru: number }).dogru ? "dogru" : secili === i ? "yanlis" : "normal") as "normal" | "secili" | "dogru" | "yanlis";
