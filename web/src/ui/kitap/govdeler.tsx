@@ -204,7 +204,8 @@ export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor, dok
   const metin = kisa ? [bol.gorunen, bol.ornek.map((a) => `„${a}“`).join(" ")].filter(Boolean).join("\n") : g.metin_tr;
   const devamDugmesi = kisa && <IkincilDugme kucuk metin="Devamını göster" simge="kitap" test="kart-devam" onClick={() => setDevamAcik(true)} />;
   if (gorunum === "kart" || gorunum === "metin") return <>
-    <Sahne test="bilgi-metin" kendi>{gorunum === "kart" ? <BilgiKarti metin={metin} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={metin} dinle={(a) => <Dinle de={a} />} />}{devamDugmesi}</Sahne>
+    {/* K-108 md. 2: metni olmayan bilgi adımında boş kâğıt çizilmez (yönerge ve "Anladım" kalır) */}
+    <Sahne test="bilgi-metin" kendi>{!(metin ?? "").trim() ? null : gorunum === "kart" ? <BilgiKarti metin={metin} dinle={(a) => <Dinle de={a} />} /> : <BilgiMetni metin={metin} dinle={(a) => <Dinle de={a} />} />}{devamDugmesi}</Sahne>
     {!kilit && <Kontrol hazir onClick={() => onCevap({ tur: "bilgi" })} metin="Anladım" />}
   </>;
   return <>

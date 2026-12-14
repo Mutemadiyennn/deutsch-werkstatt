@@ -80,9 +80,19 @@ export function Tablo({ children, sutunlar, test = "gorunum-tablo", kutu, uzunBa
 /** Tablo satırı: satır başı (varsa) ve hücreler (`children`) */
 export function TabloSatiri({ durum, bas, children }: { durum: ParcaDurum; bas?: string | null; children: ComponentChildren }) {
   return <div class={`kit-tsatir ${durum}`} role="row" {...simdiVeri(durum)}>
-    {bas != null && <span role="rowheader" class="kit-tbas" lang="de">{bas}</span>}
+    {bas != null && tabloBasi(bas)}
     {children}
   </div>;
+}
+
+/** K-108 md. 1: satır başındaki en uzun sözcüğün harf sayısı; 8 ve üstünde baş dar sütuna sığacak kadar küçülür (harf ortasından bölünmez) */
+export const enUzunSozcuk = (metin: string): number => Math.max(0, ...metin.split(/[\s/–-]+/u).map((w) => [...w].length));
+
+/** satır başı hücresi (düz işlev: satırın doğrudan çocuğu kalır) */
+function tabloBasi(bas: string) {
+  const uz = enUzunSozcuk(bas);
+  if (uz < 8) return <span role="rowheader" class="kit-tbas" lang="de">{bas}</span>;
+  return <span role="rowheader" class="kit-tbas kit-tbas-uzun" lang="de" style={{ "--uz": String(uz) }}><span>{bas}</span></span>;
 }
 
 /** Tablo hücresi: o anki madde (`simdi`, sütunlar boyunca), işaret (tik) ya da Almanca */

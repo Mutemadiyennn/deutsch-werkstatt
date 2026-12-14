@@ -139,7 +139,8 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 @keyframes kit-yuva-otur { from { transform: translateY(-6px) scale(.94); } to { transform: none; } }
 
 /* Metinde işaretlenen kelime: metnin yazısını taşır (punto ve kalınlık metinden); seçilince Yuva gibi dolu */
-.kit-isaret { min-height: 44px; min-width: 44px; padding: 0 5px; margin: 2px -1px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit;
+/* K-108 md. 4: dolgu sözcük arasına taşmaz (kutu dolgusunun çoğu kadar geri çekilir; komşu kutular üst üste binmez), en dar genişlik yok: sözcük arası olağan boşluk kadar; dokunma yüksekliği 44 px */
+.kit-isaret { min-height: 44px; min-width: 0; padding: 0 3px; margin: 2px -2px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit;
   cursor: pointer; transition: background 150ms, transform 150ms; }
 .kit-isaret:active:not(:disabled) { transform: translateY(2px); }
 .kit-isaret:disabled { cursor: default; opacity: 1; }
@@ -436,6 +437,10 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-tsatir:first-child { border-top: 0; }
 .kit-tsatir > span { padding: 8px 10px; min-width: 0; overflow-wrap: anywhere; }
 .kit-tbas { font: 800 var(--y-kucuk)/1.3 var(--font-body); color: var(--kt-vurgu-ink, var(--himmel-ink)); background: var(--kt-vurgu-2, var(--himmel-2)); align-self: stretch; display: flex; align-items: center; }
+/* K-108 md. 1: satır başındaki Almanca sözcük harf ortasından bölünmez: hece yerinden bölünür; uzun sözcük (8 harf ve üstü) sütuna sığacak kadar küçülür (en az 12 px) */
+.kit-tsatir > .kit-tbas { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.kit-tablo .kit-tsatir > span.kit-tbas.kit-tbas-uzun { container-type: inline-size; padding-right: 2px; }
+.kit-tsatir > .kit-tbas.kit-tbas-uzun > span { min-width: 0; font-size: max(12px, min(1em, calc(100cqi / (var(--uz) * .68)))); }
 .kit-tbaslik > span { font: 800 var(--y-not)/1.2 var(--font-body); color: var(--muted); text-align: center; }
 .kit-thucre { font: 650 var(--y-govde)/1.35 var(--font-body); color: var(--ink); text-align: start; }
 .kit-tsatir.sonra .kit-thucre { color: var(--muted); }
