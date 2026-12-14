@@ -87,6 +87,12 @@ export function baslikSigdir(baslik: string, devam: string | null, genislik: num
     const sonraki = (/^[^,;]*/u.exec(baslik.slice(i + n))?.[0] ?? "").replace(/[.!?]+$/u, "").trim();
     const soz = (x: string) => x.split(/\s+/u).filter(Boolean).length;
     if (soz(onceki) <= 2 && (bas0.includes(":") || soz(sonraki) <= 2 || /^(\S+\s+){0,2}(ve|veya|ya da|und|oder)\s/u.test(`${sonraki} `))) continue;
+    // K-106 md. 2: Almanca tırnak („…“) içindeki virgül sınır değildir; "x, y ya da z" sayımı bölünmez ("…boşluğa er, Sie ya da Sie yaz");
+    // soru cümlesinin içindeki virgül de sınır değildir ("A nasıl, B nasıl?" ilk yarısı noktalı düz cümleye dönüyordu)
+    const tirnak = bas0.lastIndexOf("„");
+    if (tirnak >= 0 && !/[“”]/u.test(bas0.slice(tirnak + 1))) continue;
+    if (/^(\S+\s+){0,2}(ya da|veya|oder)\s/u.test(`${sonraki} `)) continue;
+    if (/^[^.!?]*\?/u.test(baslik.slice(i + n))) continue;
     const bas = /[.!?]$/u.test(bas0) ? bas0 : `${bas0}.`;
     if (!yonergeBoyut(bas, genislik, olcer).tekSatir) continue;
     let kalan = baslik.slice(i + n);
