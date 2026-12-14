@@ -34,7 +34,7 @@ SES_YAKALA = """(() => {
 
 SIRALAR = ["Wo wohnst du?", "In Bonn. Und", "In Köln."]
 KONUSMA = {"no": "1", "once": "a – Wo wohnst du? – In Bonn. Und", "sonra": "? – In Köln.", "kabul": ["du"]}
-SEC = {"no": "1", "soru_de": "b – Wie geht es Ihnen? – ___. – Schön!", "secenekler": ["Danke, gut", "Bis morgen"], "dogru": [0]}
+SEC = {"no": "1", "soru_de": "b – Wie geht es Ihnen? – ___. – Prima!", "secenekler": ["Danke, gut", "Bis morgen"], "dogru": [0]}
 TAS = {"no": "1", "soru_de": "___! Ist hier noch frei?", "secenekler": ["Entschuldigung", "Hallo", "Tschüss", "Danke"], "dogru": [0]}
 
 def adim(aid, yonerge, govde, evre="alistir", kulvar="dil", de=None):

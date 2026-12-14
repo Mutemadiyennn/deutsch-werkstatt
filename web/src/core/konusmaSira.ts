@@ -28,7 +28,7 @@ export function konusmaSiralari(metin: string): { etiket: string | null; siralar
 export const konusmaMi = (metin: string): boolean => konusmaSiralari(metin).siralar.length > 1;
 
 /**
- * Boşluklu madde („a – Wer sind Sie? – Ich bin … – ___, Frau …? – Aus …“): boşluğun yeri `BOSLUK_IMI` ile sıralara bölünür. Önce kısmı
+ * Boşluklu madde („a – Wie geht's? – Gut. – ___, und dir? – Auch gut.“): boşluğun yeri `BOSLUK_IMI` ile sıralara bölünür. Önce kısmı
  * cümle sonuyla bitiyor ve sonra kısmı „–“ ile başlıyorsa boşluk kendi başına bir sıradır (cevap bütün bir söz).
  */
 export function boslukSiralari(once: string | undefined, sonra: string | undefined): { etiket: string | null; siralar: KonusmaSirasi[] } {
@@ -46,7 +46,7 @@ const temiz = (t: string) => t.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$
 
 /**
  * Cümle sıralama adımı konuşma mı (#424 „konuşmayı sıraya koy“): her parça cümle sonuyla biter ve yönerge konuşma der. Anlatı sıralaması
- * („Lara steht früh auf.“ …) tek sesle kalır.
+ * (bir günün olayları) tek sesle kalır.
  */
 export function konusmaSiralamaMi(parcalar: readonly string[], yonerge: string): boolean {
   return parcalar.length > 1 && parcalar.every((p) => /[.!?…][“”"»]?$/u.test(p.trim())) && /gespr[äa]ch|dialog|chat|konuşma|diyalog|sohbet/iu.test(yonerge);
