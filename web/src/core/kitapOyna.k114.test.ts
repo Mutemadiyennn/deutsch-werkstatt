@@ -1,0 +1,40 @@
+// K-114 md. 1: günlük ve resmî saat biçimini ayıran adımda öteki biçim doğru sayılmaz (cümleler bu test için yazıldı)
+import { describe, expect, it } from "vitest";
+import type { Adim } from "./kitapTur.ts";
+import { degerlendir, kabulEder, yazimAyiranAdim } from "./kitapOyna.ts";
+
+const bosluk = (ogeler: { once: string; kabul: string[] }[]): Adim =>
+  ({ id: "t-k114", tur: "bosluk", yonerge_tr: "Saati yaz.", govde: { tur: "bosluk", ogeler: ogeler.map((o) => ({ ...o, sonra: "." })) } }) as unknown as Adim;
+
+// ayıran adım: aynı saat bir satırda günlük, öbüründe resmî biçimle isteniyor
+const AYIRAN = bosluk([
+  { once: "Der Film beginnt um", kabul: ["halb sieben"] },
+  { once: "Im Fahrplan steht:", kabul: ["sechs Uhr dreißig"] }
+]);
+// ayırmayan adım: tek biçim
+const AYIRMAYAN = bosluk([{ once: "Wir treffen uns um", kabul: ["halb zehn"] }]);
+
+describe("K-114 md. 1 saat biçimini ayıran adım", () => {
+  it("adımın iki eşdeğer ama farklı yazımı varsa adım ayıran sayılır; tek biçimli adım sayılmaz", () => {
+    expect(yazimAyiranAdim([["halb sieben"], ["sechs Uhr dreißig"]])).toBe(true);
+    expect(yazimAyiranAdim([["halb zehn"]])).toBe(false);
+    expect(yazimAyiranAdim([["Viertel nach acht"], ["zwanzig Uhr fünfzehn"]])).toBe(false);
+    // aynı maddenin seçenekleri adımı ayıran yapmaz
+    expect(yazimAyiranAdim([["30 €", "30 Euro"], ["halb zehn"]])).toBe(false);
+  });
+  it("ayıran adımda günlük satıra resmî biçim yanlış", () => {
+    expect(degerlendir(AYIRAN, 0, { tur: "bosluk", metin: "sechs Uhr dreißig" }).dogru).toBe(false);
+  });
+  it("ayıran adımda resmî satıra günlük biçim yanlış", () => {
+    expect(degerlendir(AYIRAN, 1, { tur: "bosluk", metin: "halb sieben" }).dogru).toBe(false);
+  });
+  it("ayıran adımda aynı biçim doğru (büyük harf ve boşluk farkı önemsiz)", () => {
+    expect(degerlendir(AYIRAN, 0, { tur: "bosluk", metin: "Halb sieben " }).dogru).toBe(true);
+    expect(degerlendir(AYIRAN, 1, { tur: "bosluk", metin: "sechs Uhr dreißig" }).dogru).toBe(true);
+  });
+  it("ayırmayan adımda „9:30“ ile „halb zehn“ hâlâ eşdeğer", () => {
+    expect(degerlendir(AYIRMAYAN, 0, { tur: "bosluk", metin: "9:30" }).dogru).toBe(true);
+    expect(kabulEder(["halb zehn"], "9:30").ok).toBe(true);
+    expect(kabulEder(["halb zehn"], "9:30", true).ok).toBe(false);
+  });
+});

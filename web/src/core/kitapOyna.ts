@@ -128,12 +128,25 @@ export function konusanAyir(once = "", sohbet = true): { kim: string | null; met
   return m ? { kim: m[1]!, metin: once.slice(m[0].length) } : { kim: null, metin: once };
 }
 
-/** Kabul listesindeki bir biçimle eşdeğer mi (saat/sayı eşdeğerliği; ümlautu unutulmuş biçim doğru sayılmaz) */
-export function kabulEder(kabul: readonly string[], cevap: string): { ok: boolean; best: string } {
+/**
+ * Kabul listesindeki bir biçimle eşdeğer mi (saat/sayı eşdeğerliği; ümlautu unutulmuş biçim doğru sayılmaz).
+ * `yazimAyir`: adım iki yazımı ayırıyorsa (K-114 md. 1: günlük ve resmî saat) eşdeğerlik değil yalnız `norm` eşitliği ölçülür.
+ */
+export function kabulEder(kabul: readonly string[], cevap: string, yazimAyir = false): { ok: boolean; best: string } {
   const c = cevap.trim();
   if (!c) return { ok: false, best: kabul[0]! };
-  for (const k of kabul) if (esEsit(k, c) && !umlautEksik(k, c)) return { ok: true, best: k };
+  for (const k of kabul) if ((yazimAyir ? norm(k) === norm(c) : esEsit(k, c)) && !umlautEksik(k, c)) return { ok: true, best: k };
   return { ok: false, best: kabul[0]! };
+}
+/**
+ * İki AYRI maddenin kabul biçimleri birbirine eşdeğer (`esEsit`) ama yazımı (`norm`) farklı mı: adım o iki yazımı ayırıyor demektir
+ * („halb fünf“ bir satırda, „vier Uhr dreißig“ öbüründe). Aynı maddenin seçenekleri („30 €“, „30 Euro“) yazarın eşdeğer saydığı
+ * biçimlerdir; adımı ayıran yapmaz (rafta 27 adım böyle; ayıran 2 adım, K-114 ölçümü).
+ */
+export function yazimAyiranAdim(kabuller: readonly (readonly string[])[]): boolean {
+  for (let i = 0; i < kabuller.length; i++) for (let j = i + 1; j < kabuller.length; j++)
+    for (const k of kabuller[i]!) for (const l of kabuller[j]!) if (norm(k) !== norm(l) && esEsit(k, l)) return true;
+  return false;
 }
 
 /**
@@ -366,7 +379,8 @@ function hukmEt(a: Adim, oge: number, c: Cevap, kullanilan: readonly string[] = 
       // küme öğesinde kümenin bütün cevapları geçerlidir; gösterilen doğrusu henüz kullanılmamış olanlardır (md. 2, 3)
       const kume = boslukKumesi(g, oge);
       const kabul = kume ? kabulBicimleri(kume.flatMap((i) => g.ogeler[i]!.kabul)) : o.kabul;
-      const r = kabulEder(kabul, metin);
+      // K-114 md. 1: adım günlük ve resmî saati (ya da başka iki eşdeğer yazımı) ayırıyorsa cevap yalnız aynı yazımla doğrudur
+      const r = kabulEder(kabul, metin, yazimAyiranAdim(g.ogeler.map((x) => x.kabul)));
       const once = konusanAyir(o.once).metin;
       if (r.ok) return { dogru: true, dogrusu: r.best, cumle: boslukCumlesi({ once, sonra: o.sonra, bitisik: o.bitisik, kabul: o.kabul }, r.best), not: yazimNotu(r.best, metin.trim()) };
       // kişi adında tek harflik yazım farkı: doğru, adın yazımı notta
