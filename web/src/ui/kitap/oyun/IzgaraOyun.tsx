@@ -164,7 +164,8 @@ export function IzgaraOyun({ kip, kelimeler, yazim, anlamlar, tohum, kilit = fal
         {...(E2E ? { "data-yer": JSON.stringify(kelimeler.map((k) => { const y = yer(kelimeler.indexOf(k)); return [y.satir, y.sutun, y.yon, k.length]; })), "data-sayfa-sutun": iz.sayfa, "data-sayfa-satir": R, "data-sutun-bant": sutunBant } : {})}>
         <OyunSeridi toplam={kelimeler.length} cozulen={bulunan.length} hamle={hamle} ipucu={ipucu} />
         <div class={`kit-oyun-tahta kit-izg-tahta${dogru || hepsi ? " dogru" : ""}`}>
-          {!bosluk && <p class="kit-izg-ara" data-test="izgara-gorev">{hepsi ? "Hepsini buldun. Şimdi yazma sırası." : `Önce tabloda saklı ${kelimeler.length} kelimeyi bul, sonra yaz.`}</p>}
+          {/* K-101 md. 5: avın görevi adımın tek yönergesidir (üstte, `avYonergesi`); tahtada yalnız bitiş durumu */}
+          {!bosluk && hepsi && <p class="kit-izg-ara" role="status" data-test="izgara-gorev">Hepsini buldun. Şimdi yazma sırası.</p>}
           {bosluk && <p class="kt-de kit-oyun-ipucu" lang="de" data-test="oyun-ipucu">
             {bag?.sonra || bag?.once ? <BoslukCumle once={bag.once} sonra={bag.sonra}><BoslukYeri metin={kilit ? cevap.replace(/[.!?]$/u, "") : null} durum={dogru ? "dogru" : "bos"} /></BoslukCumle>
               : <span class="kit-izg-ara">{anlamlar[oge] ?? `${harfSay} harf`}</span>}
@@ -210,7 +211,17 @@ export function IzgaraOyun({ kip, kelimeler, yazim, anlamlar, tohum, kilit = fal
 }
 
 /** Yaz gövdesinin kelime avı ön ısınması: önce ızgara, sonra adımın kendi yazma alanı (bulunan kelimeler yazmada çip olarak kalmaz; yazma bugünkü gibi) */
-export function KelimeAviYaz({ av, yaz }: { av: (bitti: () => void) => preact.JSX.Element; yaz: () => preact.JSX.Element }) {
-  const [bitti, setBitti] = useState(false);
-  return bitti ? yaz() : av(() => setBitti(true));
+/** K-101 md. 5: kelime avı sürerken adımın tek yönergesi (kitabın yazma görevi av bitince yönergeye döner) */
+export const avYonergesi = (n: number) => `Tabloda saklı ${n} kelimeyi bul.`;
+/**
+ * Av sürerken üstteki yönerge avınkidir: adımın Türkçe yönergesinin başındaki `[biçim: …]`, `[oyun: …]` notları korunur; kitabın
+ * Almanca yönergesi (yazma görevi) av bitince gelir (yoksa A2'de üstte yazma görevi, tahtada av: iki görev).
+ */
+export const avAdimi = <A extends { yonerge_tr: string; yonerge_de?: string }>(a: A, n: number): A =>
+  ({ ...a, yonerge_de: undefined, yonerge_tr: `${/^(?:\s*\[[^\]]*\])*\s*/.exec(a.yonerge_tr)?.[0] ?? ""}${avYonergesi(n)}` });
+export function KelimeAviYaz({ av, yaz, bitti: disBitti, onEvre }: { av: (bitti: () => void) => preact.JSX.Element; yaz: () => preact.JSX.Element;
+  /** denetimli kullanım: av bitti mi (çağıran üstteki yönergeyi buna göre seçer) */ bitti?: boolean;
+  /** av bitti (yazma açıldı) */ onEvre?: () => void }) {
+  const [icBitti, setBitti] = useState(false);
+  return (disBitti ?? icBitti) ? yaz() : av(() => { setBitti(true); onEvre?.(); });
 }

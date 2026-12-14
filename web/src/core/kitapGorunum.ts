@@ -81,6 +81,11 @@ export function tabloHucre(once: string | undefined): { bas: string; hucre: stri
   const m = /^(.+?)\s+[–—-]\s+(.*)$/u.exec(t);
   if (m) return { bas: m[1]!.trim(), hucre: m[2]!.trim() };
   if (/[–—-]$/u.test(t)) return { bas: t.replace(/\s*[–—-]$/u, ""), hucre: "" };
+  // K-101 md. 2: iki sözcüklü satır etiketi („Grafik A: > 50 km:“) bölünmez, satır başı olur
+  const e = /^(\p{L}+ [\p{Lu}\d]{1,3}:)\s+(.+)$/u.exec(t);
+  if (e) return { bas: e[1]!, hucre: e[2]!.trim() };
+  // tek etiketli satır („25–50 km:“, „Nachname:“) bölünmez: bütünü hücrede kalır
+  if (t.endsWith(":") && !/:\s/u.test(t)) return { bas: "", hucre: t };
   // K-74 md. 1: hücre içi virgül ve noktalama hücreyi bölmez ("Auf Wiedersehen," tek hücre; "Hallo!, Willkommen!," tek hücre)
   const i = t.indexOf(" ");
   // (ondalık virgül "1,65" sayılmaz; "sein: ich bin" gibi iki noktalı etiket satır başı kalır)

@@ -207,10 +207,11 @@ export function Yuva({ metin, durum = metin ? "dolu" : "bos", onClick, test, buy
  */
 export type BoslukDurum = "bos" | "secili" | "dogru" | "yanlis";
 export type BoslukBitisik = "once" | "sonra" | "iki";
-export function BoslukYeri({ metin, durum = metin ? "secili" : "bos", test = "bosluk", bitisik }: { metin?: string | null; durum?: BoslukDurum; test?: string;
-  /** Ek 8: kutu bu yandaki sözcüğe boşluksuz yapışır (kelimenin parçası) */ bitisik?: BoslukBitisik }) {
+export function BoslukYeri({ metin, durum = metin ? "secili" : "bos", test = "bosluk", bitisik, no }: { metin?: string | null; durum?: BoslukDurum; test?: string;
+  /** Ek 8: kutu bu yandaki sözcüğe boşluksuz yapışır (kelimenin parçası) */ bitisik?: BoslukBitisik;
+  /** K-101 md. 3: boş kutuda öğenin kitaptaki numarası (kitaptaki numaralı boşluk gibi; kutunun genişliğini ve cümlenin satırını değiştirmez) */ no?: string }) {
   const yap = bitisik === "iki" ? " yap-sol yap-sag" : bitisik === "once" ? " yap-sol" : bitisik === "sonra" ? " yap-sag" : "";
-  return <span class={`kit-bosluk-yer ${durum}${yap}`} lang="de" data-test={test} data-durum={durum} data-bitisik={bitisik} aria-label={metin ? undefined : "Boş yer"}>{metin || "\u00a0"}</span>;
+  return <span class={`kit-bosluk-yer ${durum}${yap}`} lang="de" data-test={test} data-durum={durum} data-bitisik={bitisik} aria-label={metin ? undefined : no ? `Boş yer ${no}` : "Boş yer"}>{metin || (no ? <span class="kit-bosluk-no" data-test="oge-no" aria-hidden="true">{no}</span> : "\u00a0")}</span>;
 }
 
 /**
