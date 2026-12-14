@@ -28,7 +28,7 @@ import { kalipKullanildi, soruOrnekleri, yazMetni } from "../../core/yazSoru.ts"
 import { dersSayfalari, dersZamirleri, fiilEkleri, satirParcalari, vurguParcalari, zamirEkleri } from "../../core/dersKarti.ts";
 import { AlmancaMetin } from "./kit/AlmancaMetin.tsx";
 import { OncekiYaziKarti } from "./kit/kagit.tsx";
-import { esleSagKapali } from "../../core/kitapOyna.ts";
+import { cumleDevami, esleSagKapali } from "../../core/kitapOyna.ts";
 import { TaniMikrofonu } from "./kit/TaniMikrofonu.tsx";
 import { AnaEylem } from "./kit/parcalar.tsx";
 import { IzgaraKutu, type IzgaraDurum } from "./kit/baglam.tsx";
@@ -242,7 +242,8 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   };
   const { kim, metin: once } = ayir(o);
   const rol = useMemo(() => konusanRolu(g.ogeler.map((x) => konusanAyir(x.once).kim)), [g]);
-  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
+  const devam = useMemo(() => cumleDevami(g.ogeler.map((x) => x.once)), [g]);
+  const satirlar: BaglamSatir[] = baglam ? g.ogeler.map((x, i) => { const a = ayir(x); return { no: x.no, kim: a.kim, bas: a.bas, devam: devam[i], de: boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, ogeCevabi(g, g.ogeler.indexOf(x), kumeCevap)), bos: ekBitisik({ once: a.metin, kabul: x.kabul, bitisik: x.bitisik }) ? boslukCumlesi({ once: a.metin, sonra: x.sonra, bitisik: x.bitisik, kabul: x.kabul }, "…") : `${a.metin} … ${x.sonra ?? ""}`.trim() }; }) : [];
   const secenek = useMemo(() => (basamak === 0 ? boslukSecenekleri(g, oge, `${tohum}:${oge}`, kullanilan) : null), [g, oge, basamak, tohum, kullanilan.join("|")]);
   const havuz = useMemo(() => (basamak === 1 ? boslukHavuzu(g, tohum, kullanilan) : null), [g, basamak, tohum, kullanilan.join("\u0001")]);
   // K-119 B1–B2: ek maddesinde (fiil tablosu "du wohn" + "st") kutu köke yapışır; tam kelime yazıldıysa kök yinelenmez

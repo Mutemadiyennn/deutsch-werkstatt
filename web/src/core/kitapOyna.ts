@@ -129,6 +129,31 @@ export function konusanAyir(once = "", sohbet = true): { kim: string | null; met
 }
 
 /**
+ * K-114 md. 4: aynı cümlenin birden çok boşluğu ayrı maddedir: sonraki maddenin metni aynı etiketle („a – “) başlar ve öncekinin
+ * metnini sürdürür („a – Das ist …“ → „a – Das ist meine Tochter …“). `cumleDevami`: her madde öncekinin devamı mı. Aynı etiketli
+ * ama ayrı cümle olan satırlar (bir küçük konuşmanın satırları) devam sayılmaz, hepsi çizilir.
+ */
+// kitabın madde etiketi küçük harf ya da sayıdır; büyük harf („A – “) konuşandır
+const SATIR_ETIKETI = /^\s*([a-z]|\d{1,2})\s*[–-](?:\s|$)/u;
+export function cumleDevami(onceler: readonly (string | undefined)[]): boolean[] {
+  return onceler.map((m, i) => {
+    if (i === 0) return false;
+    const a = (onceler[i - 1] ?? "").trim(), b = (m ?? "").trim(), et = SATIR_ETIKETI.exec(a)?.[1];
+    return !!et && SATIR_ETIKETI.exec(b)?.[1] === et && b.startsWith(a);
+  });
+}
+/** Liste ve sohbet görünümünde çizilecek satırlar: aynı cümlenin satırlarından yalnız biri (o anki madde o cümledeyse o, cümle bittiyse sonuncusu, sonradaysa ilki) */
+export function tekilSatirlar(devam: readonly boolean[], simdiki: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < devam.length;) {
+    let j = i; while (j + 1 < devam.length && devam[j + 1]) j++;
+    out.push(simdiki >= i && simdiki <= j ? simdiki : j < simdiki ? j : i);
+    i = j + 1;
+  }
+  return out;
+}
+
+/**
  * Kabul listesindeki bir biçimle eşdeğer mi (saat/sayı eşdeğerliği; ümlautu unutulmuş biçim doğru sayılmaz).
  * `yazimAyir`: adım iki yazımı ayırıyorsa (K-114 md. 1: günlük ve resmî saat) eşdeğerlik değil yalnız `norm` eşitliği ölçülür.
  */

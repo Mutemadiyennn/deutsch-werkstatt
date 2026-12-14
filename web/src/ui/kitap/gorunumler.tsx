@@ -11,7 +11,7 @@ import { createContext, type ComponentChildren, type Ref } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import type { Gorunum } from "../../core/kitapGorunum.ts";
 import { kartMaddeleri } from "../../core/kitapGorunum.ts";
-import { alintilar } from "../../core/kitapOyna.ts";
+import { alintilar, tekilSatirlar } from "../../core/kitapOyna.ts";
 import type { Rol } from "./kit/sahne.tsx";
 import { ListeKutusu, ListeMaddesi, MaddeCercevesi, SiraBalonu, SohbetKutusu, SohbetSatiri, Tablo, TabloCercevesi, TabloHucre, TabloSatiri } from "./kit/baglam.tsx";
 import { AlmancaMetin, AyniBoy } from "./kit/AlmancaMetin.tsx";
@@ -34,6 +34,7 @@ export interface BaglamSatir {
   /** çözülmüş hâli (önceki maddeler) */ de: string;
   /** çözülmemiş hâli (sonraki maddeler; boşluk "…") */ bos: string;
   /** tablo + seçim: doğru sütunlar */ sutun?: number[];
+  /** K-114 md. 4: önceki maddenin cümlesinin devamı (liste ve sohbette cümle bir kez çizilir) */ devam?: boolean;
 }
 
 /** O anki satır görünür kalsın (kutunun içinde kayar; sayfa kaymaz) */
@@ -76,8 +77,10 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
   if (gorunum === "sohbet") {
     // K-13 (HEDEF kural 3): konuşan herkesin yüzü var; bilinmeyen konuşmacı sırasına göre kendi rengiyle (gri kişi simgesi yok)
     const rol = konusanRolu(satirlar.map((s) => s.kim));
+    // K-114 md. 4: bir cümlenin boşlukları ayrı maddeyken cümle bir kez çizilir
+    const ciz = new Set(tekilSatirlar(satirlar.map((s) => !!s.devam), simdiki));
     return <SohbetKutusu kutu={ref}>
-      {satirlar.slice(0, simdiki + 1).map((s, i) => <SohbetSatiri key={s.no} kim={s.kim} rol={rol(s.kim)} durum={i === simdiki ? "simdi" : "cozuldu"} de={s.de}>
+      {satirlar.slice(0, simdiki + 1).map((s, i) => !ciz.has(i) ? null : <SohbetSatiri key={s.no} kim={s.kim} rol={rol(s.kim)} durum={i === simdiki ? "simdi" : "cozuldu"} de={s.de}>
         {i === simdiki ? children : null}</SohbetSatiri>)}
     </SohbetKutusu>;
   }
@@ -115,8 +118,9 @@ export function OgeBaglami({ gorunum, satirlar, simdiki, kilit, children, sutunl
       })}
     </Tablo>;
   }
+  const ciz = new Set(tekilSatirlar(satirlar.map((s) => !!s.devam), simdiki));
   return <ListeKutusu kutu={ref as unknown as Ref<HTMLOListElement>}>
-    {satirlar.map((s, i) => <ListeMaddesi key={s.no} no={s.no} durum={durum(i)} metin={i < simdiki ? s.de : s.bos}>{i === simdiki ? children : null}</ListeMaddesi>)}
+    {satirlar.map((s, i) => !ciz.has(i) ? null : <ListeMaddesi key={s.no} no={s.no} durum={durum(i)} metin={i < simdiki ? s.de : s.bos}>{i === simdiki ? children : null}</ListeMaddesi>)}
   </ListeKutusu>;
 }
 
