@@ -150,6 +150,9 @@ textarea.kt-girdi.cok { min-height: 132px; }
 /* dikte ipucu tek satırdır: kitap çerçevesi (kâğıt, madde kartı, ızgara) onu kutuya koymaz; düz yazı, kahraman ses paneli (HEDEF ekran 1) */
 .kt-cerceve:has(.kt-dikte-ipucu) { background: none; box-shadow: none; border: 0; padding: 0 var(--s1); }
 .kt-cerceve:has(.kt-dikte-ipucu) > .kit-madde-no { display: none; }
+/* K-101 md. 4: çerçeve tek sütundur (madde kartının 32 px numara sütunu ipucunu hece hece bölüyordu); süsü (başlık, sıra balonu) yok */
+.kt-govde-sahne > .kt-cerceve:has(.kt-dikte-ipucu) { display: block; }
+.kt-govde-sahne > .kt-cerceve:has(.kt-dikte-ipucu) > :not(:has(.kt-dikte-ipucu)):not(.kt-dikte-ipucu) { display: none; }
 /* K-13: ses kitin SesKahramani'sıdır (diktede büyük, başka adımda küçük); kabuk yalnız yerini verir */
 .kt-medya > .kit-ses { flex: 1 1 100%; min-width: 0; }
 .kt-medya.kahraman { display: block; }

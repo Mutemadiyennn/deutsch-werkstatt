@@ -451,8 +451,8 @@ export function DikteGovde({ g, oge, kilit, onCevap }: Ortak & { g: G<"dikte"> }
   // K-74 md. 3: sayı o anki cümleden; birden çok cümlede hangi cümlenin istendiği
   const { kelime: n, sira } = dikteIpucu(g, oge);
   return <>
-    {/* K-101 md. 4: ipucu tek satırdır; kitap çerçevesine (sohbet balonu, kart, madde kartı) girmez, yoksa dar sütunda hece hece bölünür */}
-    {(n > 0 || sira) && <Sahne kendi><p class="kt-dikte-ipucu" data-test="dikte-ipucu">{sira && <span class="kt-dikte-sira" data-test="dikte-sira">{sira}</span>}{sira && n > 0 && " · "}{n > 0 && `${n} kelime duyacaksın`}</p></Sahne>}
+    {/* K-101 md. 4: ipucu tek satırdır; çerçeve kalır (gövde kendi görünümüyle), ama düz yazı ve tek sütun (kitap.css `:has(.kt-dikte-ipucu)`) */}
+    {(n > 0 || sira) && <Sahne><p class="kt-dikte-ipucu" data-test="dikte-ipucu">{sira && <span class="kt-dikte-sira" data-test="dikte-sira">{sira}</span>}{sira && n > 0 && " · "}{n > 0 && `${n} kelime duyacaksın`}</p></Sahne>}
     {!kilit && <Alt><KitapGirdi placeholder="Duyduğun cümle" onSubmit={(s) => onCevap({ tur: "dikte", metin: s })} /></Alt>}
   </>;
 }
