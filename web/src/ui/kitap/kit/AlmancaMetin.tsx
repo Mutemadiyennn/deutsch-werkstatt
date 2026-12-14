@@ -52,9 +52,12 @@ export function AlmancaMetin({ metin, baglam = "kahraman", tr, trGizli = false, 
     if (!el || typeof ResizeObserver === "undefined") return;
     const al = () => { const w = el.clientWidth; if (w > 0) setOlcu(w); };
     al();
-    const ro = new ResizeObserver(al);
+    // K-130: balonda kabın eni yazının boyuna bağlı; gözlemcinin içinde boy değişince düzen aynı karede yeniden değişir ve WebKit
+    // "ResizeObserver loop" sayfa hatası verir (gerçek rafla prova ve konuş adımı). Ölçüm sonraki kareye, kare başına tek ölçüm.
+    let kare = 0;
+    const ro = new ResizeObserver(() => { if (!kare) kare = requestAnimationFrame(() => { kare = 0; al(); }); });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); cancelAnimationFrame(kare); };
   }, [genislik]);
   const grup = useContext(BoyGrubu);
   const kimlik = useRef(0);

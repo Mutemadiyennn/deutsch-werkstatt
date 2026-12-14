@@ -82,6 +82,15 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
   background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--line); text-align: left; font: 800 var(--y-bas)/1.2 var(--font-display); letter-spacing: -.2px;
   overflow-wrap: anywhere; transition: transform 150ms, box-shadow 150ms, background 200ms; }
 .kit-secenekler.izgara > .kit.kit-secenek.opt { justify-content: center; text-align: center; }
+/* K-106 md. 5: partner görev kartında kalıplar alt alta dev puntoda "Başla" düğmesinin altına taşıyordu: kalıplar yan yana sarılan Almanca
+   kutucuklar (asıl Almanca boyu 28 px, kalın); liste düğmenin üstünde biter */
+[data-test=gorev-karti] .kt-hedefler { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+[data-test=gorev-karti] .kt-hedefler > .kt-de { font-size: 28px; line-height: 1.2; padding: 4px 12px; border-radius: 12px; background: var(--himmel-2); color: var(--ink); }
+/* K-106 md. 1: Almanca taş hece yerinden bölünür, harf ortasından bölünmez; iki sütunda uzun sözcük (10 harf ve üstü) taşa sığacak kadar küçülür */
+.kit.kit-secenek.opt[lang="de"] { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.kit-secenekler.izgara > .kit.kit-secenek.opt.kit-uzun-sozcuk { container-type: inline-size; }
+.kit-secenekler.izgara > .kit.kit-secenek.opt.kit-uzun-sozcuk > span { min-width: 0; font-size: max(13px, min(1em, calc(100cqi / (var(--uz) * .62)))); }
+.kit-secenekler.izgara > .kit.kit-secenek.opt.kit-uzun-sozcuk.dogru > span { font-size: max(13px, min(1em, calc((100cqi - 26px) / (var(--uz) * .62)))); }
 .kit-secenekler.sik > .kit.kit-secenek.opt { min-height: 44px; padding: 6px 10px; border-radius: 14px; font-size: 15px; line-height: 1.15; box-shadow: 0 3px 0 var(--line); }
 .kit.kit-secenek.opt:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 .kit.kit-secenek.opt.secili { background: var(--himmel-2); border: 2px solid var(--himmel); color: var(--himmel-ink); box-shadow: 0 4px 0 var(--himmel-alt); }
@@ -130,7 +139,8 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 @keyframes kit-yuva-otur { from { transform: translateY(-6px) scale(.94); } to { transform: none; } }
 
 /* Metinde işaretlenen kelime: metnin yazısını taşır (punto ve kalınlık metinden); seçilince Yuva gibi dolu */
-.kit-isaret { min-height: 44px; min-width: 44px; padding: 0 5px; margin: 2px -1px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit;
+/* K-108 md. 4: dolgu sözcük arasına taşmaz (kutu dolgusunun çoğu kadar geri çekilir; komşu kutular üst üste binmez), en dar genişlik yok: sözcük arası olağan boşluk kadar; dokunma yüksekliği 44 px */
+.kit-isaret { min-height: 44px; min-width: 0; padding: 0 3px; margin: 2px -2px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit;
   cursor: pointer; transition: background 150ms, transform 150ms; }
 .kit-isaret:active:not(:disabled) { transform: translateY(2px); }
 .kit-isaret:disabled { cursor: default; opacity: 1; }
@@ -189,6 +199,15 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-balon-kol > .kit-balon { max-width: 100%; }
 .kit-balon-ad { margin: 0 0 0 4px; font: 800 13px/1.2 var(--font-body); color: var(--muted); }
 .kit-balon.kucuk { padding: 9px 14px; }
+/* K-106 md. 7: tek satıra inmiş konuşma sıra sıra; ikinci konuşan karşıda (sağda, yüz sağda), boşluklu sıra vurgulu; etiket küçük */
+.kit-konusma { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.kit-konusma-etiket { align-self: flex-start; min-width: 28px; padding: 2px 9px; border-radius: 999px; background: var(--line); font: 800 14px/1.5 var(--font-body); color: var(--muted); text-align: center; }
+.kit-konusma-sira.sag .kit-balon-sira { flex-direction: row-reverse; }
+.kit-konusma-sira.sag .kit-balon-kol { align-items: flex-end; }
+.kit-konusma-sira.sag .kit-balon { border-radius: 20px 20px 6px 20px; }
+.kit-konusma-sira .kt-de { font-size: 24px; line-height: 1.4; }
+.kit-konusma-sira:has(.kit-bosluk-yer) .kt-de { font-size: 28px; }
+.kit-konusma-sira:has(.kit-bosluk-yer) .kit-balon { border: 2px solid var(--himmel); box-shadow: 0 0 0 4px color-mix(in srgb, var(--himmel) 12%, transparent); }
 .kit-balon-ic.kucuk { margin: 0; font: 800 17px/1.4 var(--font-display); }
 .kit-yaziyor { display: inline-flex; gap: 5px; align-items: center; min-height: 26px; }
 .kit-yaziyor i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); animation: kit-yaziyor 1s ease-in-out infinite; }
@@ -418,6 +437,10 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
 .kit-tsatir:first-child { border-top: 0; }
 .kit-tsatir > span { padding: 8px 10px; min-width: 0; overflow-wrap: anywhere; }
 .kit-tbas { font: 800 var(--y-kucuk)/1.3 var(--font-body); color: var(--kt-vurgu-ink, var(--himmel-ink)); background: var(--kt-vurgu-2, var(--himmel-2)); align-self: stretch; display: flex; align-items: center; }
+/* K-108 md. 1: satır başındaki Almanca sözcük harf ortasından bölünmez: hece yerinden bölünür; uzun sözcük (8 harf ve üstü) sütuna sığacak kadar küçülür (en az 12 px) */
+.kit-tsatir > .kit-tbas { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.kit-tablo .kit-tsatir > span.kit-tbas.kit-tbas-uzun { container-type: inline-size; padding-right: 2px; }
+.kit-tsatir > .kit-tbas.kit-tbas-uzun > span { min-width: 0; font-size: max(12px, min(1em, calc(100cqi / (var(--uz) * .68)))); }
 .kit-tbaslik > span { font: 800 var(--y-not)/1.2 var(--font-body); color: var(--muted); text-align: center; }
 .kit-thucre { font: 650 var(--y-govde)/1.35 var(--font-body); color: var(--ink); text-align: start; }
 .kit-tsatir.sonra .kit-thucre { color: var(--muted); }

@@ -78,6 +78,8 @@ export function numaraliParagraflar(metin: string | null | undefined): string[] 
  */
 export function tabloHucre(once: string | undefined): { bas: string; hucre: string } {
   const t = (once ?? "").trim();
+  // K-106 md. 6: birden çok „ – “ ayracı olan satır (sayı dizisi „hundert – zweihundert – dreihundert“) bölünmez
+  if ((t.match(/\s[–—-]\s/gu) ?? []).length > 1) return { bas: "", hucre: t };
   const m = /^(.+?)\s+[–—-]\s+(.*)$/u.exec(t);
   if (m) return { bas: m[1]!.trim(), hucre: m[2]!.trim() };
   if (/[–—-]$/u.test(t)) return { bas: t.replace(/\s*[–—-]$/u, ""), hucre: "" };
@@ -90,8 +92,14 @@ export function tabloHucre(once: string | undefined): { bas: string; hucre: stri
   const i = t.indexOf(" ");
   // (ondalık virgül "1,65" sayılmaz; "sein: ich bin" gibi iki noktalı etiket satır başı kalır)
   if (i <= 0 || (/,(?:\s|$)/u.test(t) && !t.slice(0, i).endsWith(":"))) return { bas: "", hucre: t };
-  return { bas: t.slice(0, i), hucre: t.slice(i + 1) };
+  // K-106 md. 6: ilk boşluktan bölme çekim tablosu içindir („du komm“, „sein: ich bin“). Ayraçsız satır yalnız ilk sözcük şahıs zamiri
+  // (ya da iki noktalı etiket), kalan en çok iki sözcük ve satır `.`, `!`, `?` ile bitmiyorsa bölünür; öteki satır tek hücredir
+  const bas = t.slice(0, i), kalan = t.slice(i + 1).trim();
+  if (!(ZAMIR.test(bas) || bas.endsWith(":")) || kalan.split(/\s+/u).length > 2 || /[.!?]$/u.test(t)) return { bas: "", hucre: t };
+  return { bas, hucre: kalan };
 }
+/** K-106 md. 6: şahıs zamiri ve eğik çizgili birleşimleri („er/sie“, „er/es/sie“, „sie/Sie“) */
+const ZAMIR = /^(?:ich|du|er|sie|es|wir|ihr|man)(?:\/(?:ich|du|er|sie|es|wir|ihr|man))*$/iu;
 
 /** Sütun etiketi: tek büyük harf ve iki nokta ("A: Hallo!", "B: Auf Wiedersehen,"); saat ("06:00") etiket değildir */
 const SUTUN_ETIKETI = /^(\p{Lu}):\s+/u;

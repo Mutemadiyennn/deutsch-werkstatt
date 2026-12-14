@@ -6,6 +6,7 @@
  */
 import { YAVAS_ORANLARI, YAVAS_VARSAYILAN, type Speed, type YavasOrani } from "@dw/shared";
 import { splitForSpeech } from "../core/ttsClean.ts";
+import { okunurMetin } from "../core/okunur.ts";
 import { kesitCal, kesitCaliyor, kesitCihazSay, kesitDur, KESIT_YAVAS } from "./kesit.ts";
 import { almancaMi, ANLATICI_ID, BILINMEYEN_ID, konusanBul, OGRENCI_ID, sahneAta, sesCinsi, type Atama, type KarakterSes, type Konusan } from "../core/sesSec.ts";
 
@@ -271,8 +272,9 @@ export function yavasParcalar(t: string, oran: number): { parcalar: string[]; ar
  */
 /** Alıştırma maddesinin başındaki harf etiketi ("a – Hallo!", "b2 – Guten Tag.") okunmaz; sesli harf dizisi ("a – e – i") etiket değildir */
 const MADDE_ETIKETI = /^\s*[a-z]\d?\s+[–—-]\s+(?=[\p{Lu}„"«(])/u;
-export function sesMetni(t: string): string {
-  return t.replace(MADDE_ETIKETI, "").replace(/\s*\((?:adın|ülken|şehrin|yaşın|dillerin|mesleğin|hobin|medeni durumun)\)/g, "").replace(/(\p{Lu}\p{Ll}+)\/(\p{Lu}\p{Ll}+)/gu, "$1").replace(/\s+([,.!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
+export function sesMetni(t: string, lang: "de" | "tr" = "de"): string {
+  // K-126: okunamayan dizi (harf yılanı, "ipucu → cevap" maddesinin ipucu, madde numarası) sese gitmez; Türkçe parça Almanca sesle okunmaz
+  return okunurMetin(t, lang === "de").replace(MADDE_ETIKETI, "").replace(/\s*\((?:adın|ülken|şehrin|yaşın|dillerin|mesleğin|hobin|medeni durumun)\)/g, "").replace(/(\p{Lu}\p{Ll}+)\/(\p{Lu}\p{Ll}+)/gu, "$1").replace(/\s+([,.!?])/g, "$1").replace(/\s{2,}/g, " ").trim();
 }
 /**
  * #58 B7: "Dinlemeye başlangıç hızı" (Profil) gerçekten etkili. Yavaş seçiliyse normal hızda istenen her Almanca cümle
@@ -348,7 +350,8 @@ export async function speakDizi(lines: { de: string; speed?: Speed; kim?: string
 export async function speak(text: string, lang: "de" | "tr" = "de", speed: Speed = "normal", kesin = false, kim?: string | Atama, dolu?: ReadonlySet<string>, oran?: number): Promise<void> {
   const atama: Atama | undefined = typeof kim === "string" ? konusanAta([kim]).get(kim) : kim;
   if (!ttsAvailable()) return;
-  text = sesMetni(text);
+  text = sesMetni(text, lang);
+  if (!text) return; // K-126: okunacak bir şey kalmadı (yalnız harf yılanı): sessiz
   if (lang === "de" && !kesin) speed = ilkHiz(text, speed);
   const yt = sesYolu() === "yerel" ? yerelTts() : undefined;
   if (!yt) speechSynthesis.cancel();
