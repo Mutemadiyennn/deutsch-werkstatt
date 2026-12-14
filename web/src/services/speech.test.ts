@@ -33,18 +33,18 @@ describe("dinleme başlangıç hızı (#58 B7)", () => {
   it("kesin hız (seviye ölçümü) başlangıç kuralını atlar", async () => {
     const { speak, setBaslangicHizi, RATE } = await import("./speech.ts");
     setBaslangicHizi("slow"); rates.length = 0;
-    await speak("Ölçüm cümlesi eins.", "de", "normal", true);
+    await speak("Messsatz eins.", "de", "normal", true);
     expect(rates[0]!.rate).toBe(RATE.normal);
   });
   it("dizi: hız bütün dizi için bir kez; içerik hızı korunur", async () => {
     const { speak, speakDizi, setBaslangicHizi, RATE } = await import("./speech.ts");
     setBaslangicHizi("slow"); rates.length = 0;
-    await speak("Satır A.");                       // tek başına duyulmuş satır
+    await speak("Zeile A.");                       // tek başına duyulmuş satır
     rates.length = 0;
-    await speakDizi([{ de: "Satır A." }, { de: "Satır B." }, { de: "Satır C.", speed: "natural" }]);
+    await speakDizi([{ de: "Zeile A." }, { de: "Zeile B." }, { de: "Zeile C.", speed: "natural" }]);
     expect(rates.map((r) => r.rate)).toEqual([RATE.slow, RATE.slow, RATE.natural]);
     rates.length = 0;
-    await speakDizi([{ de: "Satır A." }, { de: "Satır B." }, { de: "Satır C.", speed: "natural" }]);
+    await speakDizi([{ de: "Zeile A." }, { de: "Zeile B." }, { de: "Zeile C.", speed: "natural" }]);
     expect(rates.map((r) => r.rate)).toEqual([RATE.normal, RATE.normal, RATE.natural]);
   });
   it("Normal'de dinlenen cümle 'çalındı' sayılmaz", async () => {
