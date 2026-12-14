@@ -55,8 +55,9 @@ describe("K-5 md. 0c: üç cümle adayı", () => {
       govde: { tur: "sirala" as const, parcalar: ["H", "a", "u", "s"], dogru: [0, 1, 2, 3] } }] };
     const k = ilerle(yeniKonum(), ekranlar(b), b.adimlar, { dogru: true, dogrusu: "H a u s", cumle: "H a u s" });
     expect(k.cumleler).toEqual([]);
+    // K-125: sıralama adımının birleşik cevabı tam cümle olsa da aday olmaz (yeni davranış; tarif K-125 "Kural")
     const k2 = ilerle(yeniKonum(), ekranlar(b), b.adimlar, { dogru: true, dogrusu: "Das Haus ist groß.", cumle: "Das Haus ist groß." });
-    expect(k2.cumleler).toEqual(["Das Haus ist groß."]);
+    expect(k2.cumleler).toEqual([]);
   });
 });
 
