@@ -344,11 +344,12 @@ export const esleUzunMu = (sol: readonly string[]) => sol.some((s) => s.length >
  *  Ayraç içindeki açıklama sayılmaz ("yan giderler (ısınma, su)" kısa karşılıktır; sekiz kısa kart iki sütunda kalır) */
 export const esleSagUzunMu = (sag: readonly string[]) => sag.some((s) => s.replace(/\s*\([^()]*\)/gu, "").trim().length > 25);
 const TR_IZ = /[çğışİĞŞÇ]|(?<![\p{L}])(?:ve|bir|bu|için|değil|evet|hayır|ile|gibi|ama|çok|yok|nasıl|neden|hangi|lütfen|merhaba|nerede)(?![\p{L}])/iu;
-const DE_IZ = /[äöüßÄÖÜ]|(?<![\p{L}])(?:ich|du|er|es|wir|ihr|sie|ist|bin|sind|hat|habe|der|die|das|den|dem|ein|eine|nicht|kein|und|oder|mit|zu|auf|im|am|mein|wie|wo|was|für|von|aus|bei|nach|ja|nein|gern|kann|bitte|danke)(?![\p{L}])/iu;
-/** K-128: sağ kartın dili. Türkçe işareti (harf ya da sık sözcük) varsa ve Almanca işareti yoksa `tr`; Almanca işareti varsa `de`;
- *  hiçbiri yoksa adımın öteki kartlarına bakılır (çoğu Almancaysa `de`), o da yoksa `tr` (eşleştirmenin karşılıkları çoğunlukla Türkçe) */
+const DE_IZ = /[äßÄ]|(?<![\p{L}'’\-…])(?:ich|du|er|es|wir|ihr|sie|ist|bin|sind|hat|habe|der|die|das|den|dem|ein|eine|nicht|kein|und|oder|mit|zu|auf|im|am|mein|wie|wo|was|für|von|aus|bei|nach|ja|nein|gern|kann|bitte|danke)(?![\p{L}])/iu;
+/** K-128: sağ kartın dili. Türkçe işareti (harf ya da sık sözcük) önce gelir: varsa `tr`; yoksa Almanca işareti (ä, ß ya da sık sözcük) varsa `de`.
+ *  ö ve ü işaret sayılmaz: iki dilde de var ("lütfen", "güzel", "süt" Türkçedir); kesme ya da tireden sonraki ek ("-den", "…'den") Almanca sözcük değildir. Hiçbiri yoksa adımın öteki kartlarına bakılır
+ *  (çoğu Almancaysa `de`), o da yoksa `tr` (eşleştirmenin karşılıkları çoğunlukla Türkçe) */
 export function esleSagDili(sag: readonly string[], i: number): "de" | "tr" {
-  const dil = (s: string): "de" | "tr" | null => (DE_IZ.test(s) && !/[çğışİĞŞÇ]/u.test(s) ? "de" : TR_IZ.test(s) ? "tr" : null);
+  const dil = (s: string): "de" | "tr" | null => (TR_IZ.test(s) ? "tr" : DE_IZ.test(s) ? "de" : null);
   const kendi = dil(sag[i] ?? "");
   if (kendi) return kendi;
   const say = sag.map(dil);
