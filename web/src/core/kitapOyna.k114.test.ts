@@ -1,7 +1,7 @@
 // K-114 md. 1: günlük ve resmî saat biçimini ayıran adımda öteki biçim doğru sayılmaz (cümleler bu test için yazıldı)
 import { describe, expect, it } from "vitest";
 import type { Adim } from "./kitapTur.ts";
-import { degerlendir, kabulEder, yazimAyiranAdim } from "./kitapOyna.ts";
+import { degerlendir, kabulEder, mekanBul, yazimAyiranAdim } from "./kitapOyna.ts";
 
 const bosluk = (ogeler: { once: string; kabul: string[] }[]): Adim =>
   ({ id: "t-k114", tur: "bosluk", yonerge_tr: "Saati yaz.", govde: { tur: "bosluk", ogeler: ogeler.map((o) => ({ ...o, sonra: "." })) } }) as unknown as Adim;
@@ -36,5 +36,26 @@ describe("K-114 md. 1 saat biçimini ayıran adım", () => {
     expect(degerlendir(AYIRMAYAN, 0, { tur: "bosluk", metin: "9:30" }).dogru).toBe(true);
     expect(kabulEder(["halb zehn"], "9:30").ok).toBe(true);
     expect(kabulEder(["halb zehn"], "9:30", true).ok).toBe(false);
+  });
+});
+
+// K-114 md. 2: partner kartının yer etiketi yalnız metin o yeri söylüyorsa (rol metinleri bu test için yazıldı)
+describe("K-114 md. 2 yer etiketi", () => {
+  it("otel, kurs ve dergi sahnesinde etiket yok", () => {
+    expect(mekanBul("Bir otele telefon edip oda ayırtıyorsun.", "Resepsiyon: tarih ve oda sorar.")).toBeUndefined();
+    expect(mekanBul("Kursta tatil için ev ayırtmayı anlatıyorsunuz.", "Kursiyer: geçen yaz bir tatil evini internetten ayırttın.")).toBeUndefined();
+    expect(mekanBul("Kursta hafta sonu planlarını soruyorsunuz.", "Kursiyer: hava kötüyse evde kalırsın.")).toBeUndefined();
+    expect(mekanBul("Dergide iki kişi şehirdeki hayatı anlatıyor.", "Okur: öğrenci olduğun için ortak evde oturursun.")).toBeUndefined();
+    expect(mekanBul("Kursta şirket gezisini konuşuyorsunuz.", "Kursiyer: geçen ay bir fabrikayı gezdin.")).toBeUndefined();
+  });
+  it("„evde“, „komşu“, „Wohnung“ ve ev arkadaşı ev sahnesidir", () => {
+    expect(mekanBul("Akşam evdesin; kapı çalıyor.")).toBe("haus");
+    expect(mekanBul("Komşunla merdivende konuşuyorsun.")).toBe("haus");
+    expect(mekanBul("Wohnung: neue Küche")).toBe("haus");
+    expect(mekanBul("Ev arkadaşınla akşam yemeğini planlıyorsun.")).toBe("haus");
+  });
+  it("Türkçe harfle başlayan sözcük de eşleşir; sözcük ortasında eşleşme yok", () => {
+    expect(mekanBul("Bir şirkette iş görüşmesi yapıyorsun.")).toBe("buero");
+    expect(mekanBul("Sevdeyle parkta yürüyorsun.")).toBeUndefined();
   });
 });

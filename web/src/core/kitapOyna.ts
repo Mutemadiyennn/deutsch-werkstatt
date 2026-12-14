@@ -661,16 +661,22 @@ export function alintilar(metin = ""): string[] {
 }
 /** Partner ve konuşma sahnesinin mekânı: durum metnindeki kelimelerden (bilinmiyorsa yok; sahne çizimsiz kalır) */
 export type SahneMekan = "kafe" | "praxis" | "baeckerei" | "buero" | "haus";
-const MEKAN_KURAL: [SahneMekan, RegExp][] = [
-  ["praxis", /\b(doktor|muayene|eczane|hastane|hekim|praxis)/iu],
-  ["baeckerei", /\b(fırın|ekmek|pastane|bäckerei)/iu],
-  ["kafe", /\b(kafe|café|kahve|restoran|lokanta|garson|bistro)/iu],
-  ["buero", /\b(iş yeri|işyeri|ofis|büro|şirket|patron|toplantı|iş arkadaş)/iu],
-  ["haus", /\b(ev\b|evde|evin|evine|evi\b|daire|komşu|oda\b|wohnung)/iu]
+// K-114 md. 2: sözcük sınırı harf sınıfıyla (`\b` Türkçe harfi sözcük harfi saymaz: „şirkette“ hiç eşleşmiyordu; „şirket kurmak“ yer değildir). Ev
+// yalnız yer bildiren biçimle („evde“, „evine“, „komşu“) ve yalnız ilk metinden (durum ya da yönerge) çıkar: „ev ayırtmak“, „ev
+// arkadaşı“, „tatil evi“, „oda“ (otel odası) yer değildir; partnerin rol metni onun hayatını anlatır („yağmur yağarsa evde kalır“).
+const MEKAN_KURAL: [SahneMekan, RegExp, boolean][] = [
+  ["praxis", /(?<!\p{L})(doktor|muayene|eczane|hastane|hekim|praxis)/iu, false],
+  ["baeckerei", /(?<!\p{L})(fırın|ekmek|pastane|bäckerei)/iu, false],
+  ["kafe", /(?<!\p{L})(kafe|café|kahve|restoran|lokanta|garson|bistro)/iu, false],
+  ["buero", /(?<!\p{L})(iş yeri|işyeri|ofis|büro|şirket(?:te|inde)|patron|toplantı|iş arkadaş)/iu, false],
+  ["haus", /(?<!\p{L})(evde|evinde|evine|ev arkadaş|daire|komşu|wohnung)/iu, true]
 ];
+/** Durum sahneyi kursa koyuyorsa („Kursta …“) başka yer etiketi çıkmaz: kursun çizimi yok, sözü geçen şirket ya da ev sahne değildir */
+const KURSTA = /(?<!\p{L})kursta(?!\p{L})/iu;
 export function mekanBul(...metinler: (string | undefined)[]): SahneMekan | undefined {
-  const t = metinler.filter(Boolean).join(" ");
-  return MEKAN_KURAL.find(([, r]) => r.test(t))?.[0];
+  const t = metinler.filter(Boolean).join(" "), ilk = metinler.find(Boolean) ?? "";
+  if (KURSTA.test(ilk)) return undefined;
+  return MEKAN_KURAL.find(([, r, yalnizIlk]) => r.test(yalnizIlk ? ilk : t))?.[0];
 }
 /** Eşleştirmede sıradaki sol öğe: istenen (`tercih`) hâlâ eşleşmemişse o, değilse kitap sırasıyla ilk eşleşmemiş */
 export function esleSiradaki(solSayisi: number, biten: readonly number[], tercih: number | null = null): number | null {
