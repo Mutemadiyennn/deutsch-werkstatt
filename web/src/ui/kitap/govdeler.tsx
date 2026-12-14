@@ -273,7 +273,7 @@ export function BoslukGovde({ g, oge, tohum, kilit, hukum, onCevap: cevapVer, ba
   // sohbet görünümünde konuşmalı madde kendi sahnesidir (balon içinde balon olmaz); listede madde satırının içinde kalır
   const tekBasina = !!konusma && baglam !== "liste";
   return <>
-    <Sahne kendi={!!baglam && !tekBasina}>
+    <Sahne kendi={!!baglam || tekBasina}>
       {baglam && !tekBasina ? <OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit}>{cumle}</OgeBaglami>
       : tekBasina ? cumle
       : diyalog
@@ -349,7 +349,7 @@ export function SecGovde({ g, oge, tohum, kilit, hukum, onCevap: onCevap0, gorun
   return <>
     {izgara ? <Sahne kendi>{yonerge && <p class="kit-izgara-soru" data-test="izgara-soru">{yonerge}</p>}
       <OgeBaglami gorunum="tablo" satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun} izgara={kutu}>{null}</OgeBaglami></Sahne>
-      : konusmaP && baglam !== "liste" ? <Sahne>{konusmaP}</Sahne>
+      : konusmaP && baglam !== "liste" ? <Sahne kendi>{konusmaP}</Sahne>
       : baglam ? <Sahne kendi><OgeBaglami gorunum={baglam} satirlar={satirlar} simdiki={oge} kilit={kilit} sutunlar={ortakSutun}>{konusmaP ?? soruP ?? <p class="kt-de orta" data-test="madde-sec">{o.no}</p>}</OgeBaglami></Sahne>
       : soruYeri(!!baglam, !!soru) === "secenek-ustu" ? null : gorunum && gorunum !== "resimli" && <Sahne><p class="kt-de orta" data-test="madde-sec">{o.no}</p></Sahne>}
     {izgara ? (coklu && !kilit && <Alt><AnaDugme hazir={sec.length > 0} onClick={() => onCevap({ tur: "sec", secilen: sec })} /></Alt>) : <Alt>
