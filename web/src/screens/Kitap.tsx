@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import "../ui/kitap/kitap.css";
 import { BulmacaOyun } from "../ui/kitap/oyun/BulmacaOyun.tsx";
 import { oyunBulmaca, oyunHafiza, oyunIzgara, oyunQuiz, oyunZar } from "../ui/kitap/oyun/sec.ts";
-import { IzgaraOyun, KelimeAviYaz } from "../ui/kitap/oyun/IzgaraOyun.tsx";
+import { avAdimi, IzgaraOyun, KelimeAviYaz } from "../ui/kitap/oyun/IzgaraOyun.tsx";
 import { HafizaOyun } from "../ui/kitap/oyun/HafizaOyun.tsx";
 import { QuizOyun } from "../ui/kitap/oyun/QuizOyun.tsx";
 import { ZarOyun } from "../ui/kitap/oyun/ZarOyun.tsx";
@@ -159,6 +159,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   const [hukum, setHukum] = useState<Hukum | null>(null);
   /* K-6b: "Öğretmene sor" çekmecesi, "Bir tane daha" ek maddesi (ilerlemeye yazılmaz), öğrencinin son cevabı (soruya bağlam) */
   const [sorAcik, setSorAcik] = useState(false);
+  /** K-101 md. 5: kelime avı biten yazma adımı (üstteki yönerge avınkinden kitabınkine döner; av ile yönerge hep aynı evrede) */
+  const [avBitti, setAvBitti] = useState<string | null>(null);
   const [ek, setEk] = useState<{ adim: Adim; sira: number; asil: Hukum; hukum: Hukum | null } | null>(null);
   const [ekSay, setEkSay] = useState<Record<string, number>>({});
   /* K-46a md. 3: sıra bağımsız kümede doğru verilen cevaplar (adım → öğe → biçim); aynı cevap ikinci öğede geçmez */
@@ -408,7 +410,7 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
     : g.tur === "metinde_isaretle" ? <IsaretleGovde key={adim.id} {...ortak} g={g} />
     : g.tur === "dikte" ? <DikteGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
     : g.tur === "tekrarla" ? <TekrarlaGovde key={`${adim.id}#${e.oge}`} {...ortak} g={g} />
-    : g.tur === "yaz" && izgara ? <KelimeAviYaz key={adim.id} av={(bitti) => <IzgaraOyun kip="av" kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} tohum={tohum} onBitti={bitti} />}
+    : g.tur === "yaz" && izgara ? <KelimeAviYaz key={adim.id} bitti={avBitti === adim.id} onEvre={() => setAvBitti(adim.id)} av={(bitti) => <IzgaraOyun kip="av" kelimeler={izgara.kelimeler} yazim={izgara.yazim} anlamlar={izgaraAnlam} tohum={tohum} onBitti={bitti} />}
       yaz={() => <YazGovde {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} onceki={onceki?.id === adim.id ? onceki.v : null} duzeltme={duzeltmeAdimi(adim.yonerge_tr)} />} />
     : g.tur === "yaz" ? <YazGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} api={api} kisi={kisi} onceki={onceki?.id === adim.id ? onceki.v : null} duzeltme={duzeltmeAdimi(adim.yonerge_tr)} />
     : g.tur === "konus" ? <KonusGovde key={adim.id} {...ortak} g={g} adimYonerge={yonergeMetni(adim)} />
@@ -416,7 +418,8 @@ function BolumOynatici({ seviye, paket, k: kapsam, ornek, destek }: { seviye: st
   // K-8a düzeltme md. 1: kendi düzeni olmayan gövdenin sahnesi kitabın biçimiyle çerçevelenir
   const cerceveli = <CerceveGorunum.Provider value={ortak.gorunum}>{govde}</CerceveGorunum.Provider>;
   const tts = g.tur === "dikte" ? g.cumleler[e.oge] : g.tur === "tekrarla" ? g.satirlar[e.oge] : undefined;
-  const gosterilen = ek ? ek.adim : adim;
+  // K-101 md. 5: kelime avı sürerken üstteki tek yönerge avınkidir (kitabın yazma görevi av bitince gelir)
+  const gosterilen = ek ? ek.adim : adim.govde.tur === "yaz" && izgara && avBitti !== adim.id ? avAdimi(adim, izgara.kelimeler.length) : adim;
   const ekOge = ek ? 0 : e.oge;
   const sorAc = sorGoster ? () => setSorAcik(true) : undefined;
   const panelHukum = ek ? ek.hukum : hukum;

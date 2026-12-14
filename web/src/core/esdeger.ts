@@ -225,7 +225,7 @@ export function rakamEsit(kabul: string, cevap: string): boolean {
 
 /* ───────────── harf harf söyleme ───────────── */
 /** Harf adları (sesle girişte "be", "ka" gelir) ve DIN 5009 kodlama sözcükleri (eski kişi adları, 2022 şehir adları); r0-10 tablosu */
-const HARF_AD: Record<string, string> = { ch: "ch", sch: "sch", a: "a", be: "b", ce: "c", tse: "c", ze: "c", de: "d", e: "e", ef: "f", ge: "g", ha: "h", i: "i", jot: "j", yot: "j", ka: "k", el: "l", em: "m", en: "n", o: "o", pe: "p", ku: "q", er: "r", es: "s", te: "t", u: "u", fau: "v", we: "w", ix: "x", iks: "x", ypsilon: "y", zett: "z", tset: "z", eszett: "ß", ae: "ä", oe: "ö", ue: "ü" };
+const HARF_AD: Record<string, string> = { ch: "ch", sch: "sch", a: "a", be: "b", ce: "c", tse: "c", ze: "c", de: "d", e: "e", ef: "f", ge: "g", ha: "h", i: "i", jot: "j", yot: "j", ka: "k", el: "l", em: "m", en: "n", o: "o", pe: "p", ku: "q", er: "r", es: "s", te: "t", u: "u", fau: "v", vau: "v", we: "w", ix: "x", iks: "x", ypsilon: "y", zett: "z", tset: "z", eszett: "ß", ae: "ä", oe: "ö", ue: "ü" };
 const KOD: Record<string, string> = {
   anton: "a", aachen: "a", berta: "b", berlin: "b", caesar: "c", chemnitz: "c", dora: "d", duesseldorf: "d", emil: "e", essen: "e",
   friedrich: "f", frankfurt: "f", gustav: "g", goslar: "g", heinrich: "h", hamburg: "h", ida: "i", ingelheim: "i", julius: "j", jena: "j",
