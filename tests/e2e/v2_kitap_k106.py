@@ -5,6 +5,8 @@ K-106 — oynatıcı kusurları 3, uçtan uca (sahte raf: testin kendi yazdığ�
   md. 7  tek satıra inmiş konuşma (boşluk, sohbet biçimi; seçim, bağlamsız): üç sıralı madde → balon 3, iki farklı yüz
          (karşılıklı), "a" etiketi küçük etiket olarak görünür ve balon metninde yok, boşluk kendi sırasının balonunda;
          biten madde sıra sıra okunur: üç ayrı söz, etiket sesli metinde yok
+  K-133  tekrar adımı (sohbet biçimi): dört sıralı satır → balon 4, iki farklı yüz; kaydı olmayan satırı gövdenin ses düğmesi
+         sıra sıra okur (dört ayrı söz; kabukta ikinci ses düğmesi yok); tek sıralı satır balonsuz, kabuğun ses düğmesiyle
   430×932 açık ve koyu; konsol hatası 0
   python3 v2_kitap_k106.py [--browser webkit --device "iPhone 15 Pro Max"] [--out /tmp/k106]
 """
@@ -35,6 +37,8 @@ SES_YAKALA = """(() => {
 SIRALAR = ["Wo wohnst du?", "In Bonn. Und", "In Köln."]
 KONUSMA = {"no": "1", "once": "a – Wo wohnst du? – In Bonn. Und", "sonra": "? – In Köln.", "kabul": ["du"]}
 SEC = {"no": "1", "soru_de": "b – Wie geht es Ihnen? – ___. – Prima!", "secenekler": ["Danke, gut", "Bis morgen"], "dogru": [0]}
+TEKRAR = ["Wer möchte Tee? – Ich! Mit Zucker, bitte. – Und du? – Nein, danke.", "Ich trinke gern Tee."]
+TEKRAR_SIRALAR = ["Wer möchte Tee?", "Ich! Mit Zucker, bitte.", "Und du?", "Nein, danke."]
 TAS = {"no": "1", "soru_de": "___! Ist hier noch frei?", "secenekler": ["Entschuldigung", "Hallo", "Tschüss", "Danke"], "dogru": [0]}
 
 def adim(aid, yonerge, govde, evre="alistir", kulvar="dil", de=None):
@@ -44,11 +48,12 @@ def adim(aid, yonerge, govde, evre="alistir", kulvar="dil", de=None):
 
 PAKET = {
     "surum": 1, "seviye": "A1", "unite": 1, "baslik_de": "Probe", "hedefler_tr": ["Bugün konuşmayı deneyeceğiz."],
-    "gunler": [{"gun": 1, "rol": "deneme", "adimlar": ["ub-01-A-1", "ub-01-A-2", "ub-01-A-3"]}],
+    "gunler": [{"gun": 1, "rol": "deneme", "adimlar": ["ub-01-A-1", "ub-01-A-2", "ub-01-A-3", "ub-01-A-4"]}],
     "bolumler": [{"harf": "A", "baslik_de": "Probe", "kb_sayfa": [], "ub_sayfa": [1], "adimlar": [
         adim("ub-01-A-1", "[biçim: sohbet] Konuşmayı tamamla.", {"tur": "bosluk", "ogeler": [KONUSMA], "havuz": ["du", "ich", "Sie"]}, de="Ergänzen Sie."),
         adim("ub-01-A-2", "Doğru cevabı seç.", {"tur": "sec", "ogeler": [SEC]}, de="Kreuzen Sie an."),
         adim("ub-01-A-3", "Doğru kelimeyi seç.", {"tur": "sec", "ogeler": [TAS]}, de="Kreuzen Sie an."),
+        adim("ub-01-A-4", "[biçim: sohbet] Dinle ve tekrarla.", {"tur": "tekrarla", "satirlar": TEKRAR}, de="Hören Sie und sprechen Sie nach."),
     ]}],
     "kelimeler": []
 }
@@ -158,6 +163,24 @@ def main():
         check(bool(t) and all(len(s.replace("-", "").replace("­", "")) > 1 for x in t for s in x["satirlar"]), f"md. 1: taşların hiçbir satırı tek harf değil ({uzun['satirlar'] if uzun else t})")
         check(all(x["tasma"] <= 0 for x in t), f"md. 1: taş kutusundan taşan yazı 0 ({[x['tasma'] for x in t]})")
         cek(pg, "md1-tas")
+
+        # K-133 tekrar adımı: dört sıralı satır dört balonda, iki yüz; kayıtsız satır gövdenin düğmesiyle sıra sıra okunur
+        ac(pg, 3)
+        m = konusma_olc(pg)
+        check(bool(m) and m["n"] == 4 and m["metin"] == TEKRAR_SIRALAR, f"K-133: dört sıralı tekrar satırı dört balonda ({m and m['n']}, {m and m['metin']})")
+        check(bool(m) and len({("partner" in y) for y in m["yuz"]}) == 2 and m["sag"] == [False, True, False, True], f"K-133: iki ayrı yüz, karşılıklı ({m and m['yuz']}, sağda {m and m['sag']})")
+        dug = pg.locator("[data-test=medya-oynat]").count(); gdug = pg.locator("[data-test=govde] [data-test=medya-oynat]").count()
+        pg.evaluate("() => { window.__soz = []; }")
+        if gdug: bas(pg, "[data-test=govde] [data-test=medya-oynat]")
+        bekle_kosul(pg, "() => (window.__soz || []).length >= 4", sure=6000)
+        soz = pg.evaluate("() => window.__soz || []")
+        check(dug == 1 and gdug == 1 and soz[:4] == TEKRAR_SIRALAR, f"K-133: kayıtsız satır tek düğmeyle, dört ayrı sözle okunur (düğme {dug}, gövdede {gdug}; {soz[:5]})")
+        cek(pg, "k133-tekrar-konusma")
+        ac(pg, 4)
+        n = pg.evaluate("() => document.querySelectorAll('[data-test=govde] [data-test=konusma-balon]').length")
+        check(n == 0 and pg.locator("[data-test=medya-oynat]").count() == 1 and pg.locator("[data-test=govde] [data-test=medya-oynat]").count() == 0,
+              f"K-133: tek sıralı satır balonsuz, kabuğun ses düğmesiyle ({n} balon)")
+        cek(pg, "k133-tekrar-tek")
 
         check(not konsol, f"konsol hatası 0 ({konsol[:3]})")
         b.close()
