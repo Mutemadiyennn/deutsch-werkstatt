@@ -7,7 +7,7 @@ Almanca yok, 44 px altı hedef yok, konsol hatası 0; sonda konuşma sayacının
 (sesli konuşma süresinin hesabı için). Açık depoda kitap içeriği yoktur: `--raf` verilmezse "atlandı" der ve başarıyla biter.
   python3 tests/e2e/v2_kitap_prova_gercek.py --raf ../dw-medya [--browser webkit] [--out DIR]
 """
-import os, sys, json, mimetypes, re
+import os, sys, json, mimetypes, re, time
 
 _yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), "v2_kitap_prova.py")
 _g = {"__file__": _yol, "__name__": "k19_prova"}
@@ -16,6 +16,13 @@ from common import serve, new_page, login_onboard, check, finish, arg, raf_bagla
 from playwright.sync_api import sync_playwright
 gun_bitir, sira_oyna, olc, SAHTE_SR, SES_SAHTE, BAYRAK, gez = (_g[k] for k in ("gun_bitir", "sira_oyna", "olc", "SAHTE_SR", "SES_SAHTE", "BAYRAK", "gez"))
 SIGMA_STIL, SIGMA_OLC = _g["SIGMA_STIL"], _g["SIGMA_OLC"]
+# K-130: gerçek rafta karşı rolün satırı kitabın kaydından çalınır (K-27c), 5 sn'yi geçebilir: karşı sıra 30 sn bekler, süresi ölçülür
+KARSI_SN = []
+def sira_oyna(pg, kip, kare=None):
+    if pg.get_attribute("[data-test=prova]", "data-hal") != "karsi": return _g["sira_oyna"](pg, kip, kare)
+    s, t0 = pg.get_attribute("[data-test=prova]", "data-sira"), time.time()
+    pg.wait_for_function("(s) => { const e = document.querySelector('[data-test=prova]'); return !e || e.dataset.sira !== s || e.dataset.hal === 'tur-sonu'; }", arg=s, timeout=30000)
+    KARSI_SN.append(time.time() - t0); return "gecti"
 from v2_kitap_ortak import yoksun_ekle
 
 RAF_KOK = arg("--raf")
@@ -113,7 +120,12 @@ with sync_playwright() as p:
     hatalar = []
     pg = new_page(ctx, default_ai)
     pg.on("console", lambda m: hatalar.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
-    pg.on("pageerror", lambda e: hatalar.append(str(e)))
+    # K-130: sayfa hatası o anki adımla ve saatle yazılır (sayfadaki dinleyici bağlamı hata anında konsola bırakır)
+    ctx.add_init_script("""addEventListener('error', () => { const a = document.querySelector('[data-test=kitap-adim]'), p = document.querySelector('[data-test=prova]');
+      console.debug('[k130] ' + (a ? 'adım ' + a.dataset.adim : p ? 'prova tur ' + p.dataset.tur + ' ' + p.dataset.hal : location.hash)); }, true)""")
+    baglam = ["?"]
+    pg.on("console", lambda m: baglam.__setitem__(0, m.text[7:]) if m.text.startswith("[k130] ") else None)
+    pg.on("pageerror", lambda e: (hatalar.append(f"{e} [{baglam[0]} · {time.strftime('%H:%M:%S')}]"), print("  sayfa hatası:", hatalar[-1], flush=True)))
     pg.route(f"{RAF}/**", raf)
     login_onboard(pg, PORT)
     check(raf_bagla(pg, f"http://127.0.0.1:{PORT}/", RAF) == "bagli", "sahte raf bağlandı")
@@ -153,7 +165,9 @@ with sync_playwright() as p:
     beklenen = sum(t[1] for r in rapor for t in r["turlar"])
     check(toplam == beklenen, f"konuşma sayacı satır toplamı {toplam} = söylenen sıra {beklenen}")
     json.dump({"gunler": rapor, "sayac": k}, open(os.path.join(OUT, "prova-gercek.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"karşı satır: {len(KARSI_SN)}, en uzun {max(KARSI_SN, default=0):.1f} sn")
     print("ÖZET:", json.dumps([(r["gun"], [t[1] for t in r["turlar"]], sum(t[2] for t in r["turlar"])) for r in rapor]))
+    check(not [h for h in hatalar if "ResizeObserver" in h], "ResizeObserver döngüsü yok (K-130: balondaki Almanca metnin ölçümü sonraki karede)")
     check(not hatalar, f"konsol hatası yok ({hatalar[:3]})")
     ctx.close(); tarayici.close()
 finish()
