@@ -2,13 +2,15 @@
  * K-16 basamak A: bugünkü iPhone kabuğunun eklentileriyle (yeniden derleme gerekmez) ince web köprüsü.
  * Her parça önce `kabuk.ts`'teki yetenek tablosuna sorar; yetenek yoksa web yedeğine düşer, hata hiçbir zaman ekrana çıkmaz.
  * - bildirim düğmeleri: mola bitişinde "Devam et" ve "5 dk daha", günlük hatırlatmada "Devam et" ve "1 saat sonra"
- * - rozet: vadesi gelen tekrar sayısı (uygulama arka plana geçerken ve açılışta)
+ * - rozet: kitap yolunda bugünkü ısınmanın bekleyen sayısı, yoksa vadesi gelen tekrar sayısı (arka plana geçerken ve açılışta)
  * - durum çubuğu temaya göre; klavye açılınca odaktaki cevap alanı görünür yere kayar
  * - ilerleme yedeği paylaşım sayfasıyla (Dosyalar'a kaydet); olmazsa indirme
  */
 import { eklentiAl, yetenekVar } from "./kabuk.ts";
 import { db } from "../data/db.ts";
 import { vadesiGelen } from "../core/koy.ts";
+import { kitapYoluAcik } from "./kitapYol.ts";
+import { isinmaDurumu } from "./tekrar.ts";
 
 /* ---------- bildirim düğmeleri ---------- */
 
@@ -94,10 +96,15 @@ export async function rozetYaz(sayi: number): Promise<"kabuk" | "web" | "yok"> {
   return "yok";
 }
 
-/** vadesi gelen tekrar sayısını sayar ve rozete yazar (sözlük yüklenmez; Bahçe'nin ön elemesiyle aynı ölçü) */
-export async function rozetYenile(simdi = new Date()): Promise<number> {
+/**
+ * Rozete yazılacak sayı. K-124: kitap yolu açıksa bugünkü ısınmada bekleyen madde sayısı (ısınma bittiyse 0); kapalıysa eski
+ * öğrenme motorunun vadesi gelen tekrar sayısı (sözlük yüklenmez; Bahçe'nin ön elemesiyle aynı ölçü).
+ */
+export async function rozetYenile(simdi = new Date(), kitapYolu = kitapYoluAcik()): Promise<number> {
   try {
-    const n = await db.items.filter((it) => vadesiGelen(it, simdi)).count();
+    const n = kitapYolu
+      ? await isinmaDurumu(simdi).then((d) => (d.bitti ? 0 : d.bekleyen))
+      : await db.items.filter((it) => vadesiGelen(it, simdi)).count();
     await rozetYaz(n);
     return n;
   } catch { return 0; }

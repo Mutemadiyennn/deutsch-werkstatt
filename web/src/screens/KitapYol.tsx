@@ -23,7 +23,7 @@ import { kapakKirp, kitapYuzdesi, yuzdeEki } from "../core/kitapYol.ts";
 import { hedefCumlesi } from "../core/kitapYonerge.ts";
 import { indirmeDinle, indirmeDurumlari, indirmeHali, kitapDizini, uniteDosyaDurumu, uniteIlerlemesi, uniteYuzdeleri, uniteyiIndir, type DizinSonuc, type IndirmeHali } from "../services/kitapYol.ts";
 import { isinmaDurumu } from "../services/tekrar.ts";
-import { anaEylem, bitenGunSesleri, bugunUnitesi, haftaSeridi, gunSatirlari, uzunGunMu, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
+import { anaEylem, bitenGunKayitlari, bugunUnitesi, dinleBaslangic, dinleKonumOku, dinleKonumYaz, dinleSonraki, dinleSure, type DinleKaydi, haftaSeridi, gunSatirlari, uzunGunMu, hatKartlari, KART_DURUM_TR, uniteAnahtari, uniteEvresi, type IndirmeDurumu, type KartDurum, type UniteKarti } from "../core/kitapYol.ts";
 import { gunAdimlari, kaldigiAdim, uniteYuzde, type KitapIlerleme } from "../core/kitap.ts";
 import { dersCipleri } from "../core/bugunOlcu.ts";
 import { DersCipi } from "../ui/kitap/kit/tekrar.tsx";
@@ -408,7 +408,7 @@ export function KitapBugun() {
         : <section class="kb-bos" data-test="bugun-bos"><BosDurumKarti baslik={v.dz.dizin ? "Hazır ders kalmadı" : "Ders listesi gelmedi"} aciklama={v.dz.dizin ? "Hazır olan bütün A1 derslerini bitirdin. Yenisi hazırlanınca burada görünür." : "İnternete bağlanınca bugünün dersi burada görünür."} brezi={kutlamaAcik()} /></section>}
       {v?.ikinci && <BugunKarti d={v.ikinci} ana={false} />}
       {xp && <HaftaSeridi xp={xp} />}
-      {v && <YoldaDinle sesler={[v.ana, v.ikinci].flatMap((d) => d?.paket && d.il ? bitenGunSesleri(d.paket, d.il) : [])} />}
+      {v && <YoldaDinle kayitlar={[v.ana, v.ikinci].flatMap((d) => d?.paket && d.il ? bitenGunKayitlari(d.paket, d.il) : [])} />}
       <a class="kb-tekrar" href="#/isinma" data-test="garden-start"><Simge ad="yenile" boy={22} /><span><b>Kelime Bahçesi</b><span>Tekrar sırası gelen kelimeler</span></span><Simge ad="ileri" boy={20} /></a>
     </div>
   );
@@ -426,44 +426,104 @@ export function HaftaSeridi({ xp, simdi = new Date() }: { xp: XpKayit; simdi?: D
   );
 }
 
-/** K-12 md. 5: "Yolda dinle": biten günlerin sesleri art arda (raftan); ses yoksa kart yok; açılmayan ses atlanır */
-export function YoldaDinle({ sesler }: { sesler: string[] }) {
+/**
+ * K-12 md. 5: "Yolda dinle": biten günlerin sesleri art arda (raftan); ses yoksa kart yok; açılmayan ses atlanır.
+ * K-124: son çalınan kayıt ve saniyesi cihazda saklanır, kart oradan sürer ("Kaldığın yerden: 6 / 18"); karta dokununca kayıt
+ * listesi açılır (başlık, süre, dinlendi işareti), herhangi birine dokununca oradan çalar; liste bitince konum baştandır.
+ */
+export function YoldaDinle({ kayitlar }: { kayitlar: DinleKaydi[] }) {
+  const sesler = kayitlar.map((k) => k.src);
+  const [konum, setKonum] = useState(() => dinleKonumOku());
+  const bas = dinleBaslangic(sesler, konum);
   const [cal, setCal] = useState(false);
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(bas.i);
+  const [acik, setAcik] = useState(false);
   const [hata, setHata] = useState(false);
   const a = useRef<HTMLAudioElement | null>(null);
   const calindi = useRef(false);
   const nesil = useRef(0);
-  useEffect(() => () => { nesil.current++; a.current?.pause(); }, []);
+  const kk = useRef(konum); kk.current = konum;
+  const sakla = (k: typeof konum) => { kk.current = k; setKonum(k); dinleKonumYaz(k); };
+  useEffect(() => () => {
+    nesil.current++;
+    const el = a.current; if (!el) return;
+    if (!el.paused && kk.current.src) dinleKonumYaz({ ...kk.current, sn: el.currentTime || 0 });
+    el.pause();
+  }, []);
   if (!sesler.length) return null;
-  const oynat = async (n: number, ns: number): Promise<void> => {
+  const oynat = async (n: number, ns: number, sn = 0): Promise<void> => {
     if (ns !== nesil.current) return;
-    if (n >= sesler.length) { setCal(false); setI(0); if (!calindi.current) setHata(true); calindi.current = false; return; }
-    setI(n); setCal(true);
-    const src = await rafDosya(sesler[n]!).catch(() => null);
+    if (n >= sesler.length) {
+      setCal(false); setI(0); sakla({ ...kk.current, src: sesler[0], sn: 0 });
+      if (!calindi.current) setHata(true); calindi.current = false; return;
+    }
+    const src0 = sesler[n]!;
+    setI(n); setCal(true); sakla({ ...kk.current, src: src0, sn });
+    const src = await rafDosya(src0).catch(() => null);
     if (ns !== nesil.current) return;
     if (!src) return oynat(n + 1, ns);
     const el = a.current ?? new Audio(); a.current = el;
-    el.onended = () => void oynat(n + 1, ns);
+    let son = 0;
+    el.onloadedmetadata = () => {
+      if (ns !== nesil.current) return;
+      if (sn > 0 && Number.isFinite(el.duration) && sn < el.duration) el.currentTime = sn;
+      if (Number.isFinite(el.duration) && el.duration > 0) sakla({ ...kk.current, sure: { ...kk.current.sure, [src0]: Math.round(el.duration) } });
+    };
+    el.ontimeupdate = () => {
+      if (ns !== nesil.current || Date.now() - son < 2000) return;
+      son = Date.now(); dinleKonumYaz({ ...kk.current, src: src0, sn: el.currentTime || 0 });
+    };
+    el.onended = () => {
+      if (ns !== nesil.current) return;
+      const d = kk.current.dinlenen.includes(src0) ? kk.current.dinlenen : [...kk.current.dinlenen, src0];
+      const m = dinleSonraki(n, sesler.length);
+      sakla({ ...kk.current, dinlenen: d, src: sesler[m], sn: 0 });
+      if (m === 0) { setCal(false); setI(0); calindi.current = false; return; }
+      void oynat(m, ns);
+    };
     el.onerror = () => void oynat(n + 1, ns);
     el.src = src;
     try { await el.play(); calindi.current = true; setHata(false); } catch { if (ns === nesil.current) void oynat(n + 1, ns); }
   };
+  const durdur = () => {
+    nesil.current++;
+    const el = a.current;
+    if (el && !el.paused) { sakla({ ...kk.current, sn: el.currentTime || 0 }); el.pause(); }
+    setCal(false);
+  };
   const dokun = () => {
     haptic("selection");
-    if (cal) { nesil.current++; a.current?.pause(); setCal(false); return; }
-    setHata(false); void oynat(i, ++nesil.current);
+    if (cal) { durdur(); return; }
+    const b = dinleBaslangic(sesler, kk.current);
+    setHata(false); void oynat(b.i, ++nesil.current, b.sn);
   };
+  const sec = (n: number) => {
+    haptic("selection");
+    if (cal) durdur();
+    setAcik(false); setHata(false); void oynat(n, ++nesil.current, 0);
+  };
+  const surer = !cal && !hata && !!konum.src && (bas.i > 0 || bas.sn > 0);
   return (
-    <section class={`kb-dinle${cal ? " caliyor" : ""}`} data-test="yolda-dinle" data-ses={sesler.length}>
-      <button type="button" class="kb-dinle-dugme" onClick={dokun} aria-label={cal ? "Durdur" : "Dinlemeye başla"} data-test="yolda-dinle-dugme">
+    <section class={`kb-dinle${cal ? " caliyor" : ""}${acik ? " acik" : ""}`} data-test="yolda-dinle" data-ses={sesler.length}>
+      <button type="button" class="kb-dinle-dugme" onClick={dokun} aria-label={cal ? "Durdur" : surer ? "Kaldığın yerden sürdür" : "Dinlemeye başla"} data-test="yolda-dinle-dugme">
         <Simge ad={cal ? "dur" : "oynat"} boy={26} />
       </button>
-      <span class="kb-dinle-govde">
+      <button type="button" class="kb-dinle-govde" onClick={() => { haptic("selection"); setAcik(!acik); }} aria-expanded={acik} aria-label={acik ? "Kayıt listesini kapat" : "Kayıt listesini aç"} data-test="yolda-dinle-ac">
         <b>Yolda dinle</b>
-        <span>{hata ? "Sesler şu an açılamadı. Bağlantı gelince yeniden dene." : cal ? `${i + 1} / ${sesler.length} çalıyor` : `Biten günlerinden ${sesler.length} kayıt`}</span>
-      </span>
+        <span data-test="yolda-dinle-metin">{hata ? "Sesler şu an açılamadı. Bağlantı gelince yeniden dene." : cal ? `${i + 1} / ${sesler.length} çalıyor` : surer ? `Kaldığın yerden: ${bas.i + 1} / ${sesler.length}` : `Biten günlerinden ${sesler.length} kayıt`}</span>
+      </button>
       <Simge ad="kulaklik" boy={22} />
+      {acik && <ol class="kb-dinle-liste" data-test="yolda-dinle-liste">
+        {kayitlar.map((k, n) => {
+          const sure = konum.sure[k.src]; const dinlendi = konum.dinlenen.includes(k.src);
+          return <li key={k.src}><button type="button" class={`kb-dinle-kayit${cal && n === i ? " simdi" : ""}`} onClick={() => sec(n)} data-test="yolda-dinle-kayit" data-src={k.src} data-dinlendi={dinlendi ? "1" : "0"} aria-current={cal && n === i ? "true" : undefined}>
+            <span class="kb-dinle-no" aria-hidden="true">{n + 1}</span>
+            <span class="kb-dinle-ad">{`${k.gun}. gün${k.sayfa ? ` · sayfa ${k.sayfa}` : ""}`}</span>
+            {sure ? <small>{dinleSure(sure)}</small> : null}
+            {dinlendi ? <span class="kb-dinle-tik" aria-label="dinlendi"><Simge ad="tik" boy={16} /></span> : null}
+          </button></li>;
+        })}
+      </ol>}
     </section>
   );
 }

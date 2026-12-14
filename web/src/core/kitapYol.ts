@@ -138,16 +138,57 @@ export function bugunDakika(iller: readonly (KitapIlerleme | null | undefined)[]
   for (const il of iller) for (const k of Object.values(il?.adimlar ?? {})) if (k && k.son >= gunBasi) sn += Math.max(0, k.sure_sn || 0);
   return Math.round(sn / 60);
 }
-/** "Yolda dinle": biten günlerin ses dosyaları, gün ve adım sırasıyla, tekrarsız (biten gün yoksa boş: kart görünmez) */
-export function bitenGunSesleri(p: Paket, il: KitapIlerleme): string[] {
-  const out: string[] = [];
+/** K-124: "Yolda dinle" listesinin bir kaydı (ses yolu, günü, kitap sayfası) */
+export interface DinleKaydi { src: string; gun: number; sayfa?: number }
+/** "Yolda dinle": biten günlerin kayıtları, gün ve adım sırasıyla, tekrarsız (biten gün yoksa boş: kart görünmez) */
+export function bitenGunKayitlari(p: Paket, il: KitapIlerleme): DinleKaydi[] {
+  const out: DinleKaydi[] = [];
   for (const g of [...p.gunler].sort((a, b) => a.gun - b.gun)) {
     const a = gunAdimlari(p, g.gun);
     if (!a.length || gunYuzde(p, il, g.gun) < 100) continue;
-    for (const x of a) { const y = x.medya?.ses?.replace(/^\/+/, ""); if (y && !out.includes(y)) out.push(y); }
+    for (const x of a) {
+      const y = x.medya?.ses?.replace(/^\/+/, "");
+      if (y && !out.some((k) => k.src === y)) out.push({ src: y, gun: g.gun, ...(x.sayfa ? { sayfa: x.sayfa } : {}) });
+    }
   }
   return out;
 }
+/** "Yolda dinle": biten günlerin ses dosyaları (yalnız yollar) */
+export function bitenGunSesleri(p: Paket, il: KitapIlerleme): string[] {
+  return bitenGunKayitlari(p, il).map((k) => k.src);
+}
+
+/* ---------- K-124: "Yolda dinle" kaldığı yerden sürer ---------- */
+/** cihazda saklanan konum: son çalınan kayıt ve saniyesi; dinlenen kayıtlar; öğrenilen süreler (sn) */
+export const DINLE_KONUM = "yolda-dinle:konum";
+export interface DinleKonum { src?: string; sn: number; dinlenen: string[]; sure: Record<string, number> }
+type Depo = Pick<Storage, "getItem" | "setItem">;
+const yerelDepo = (): Depo | null => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+export function dinleKonumOku(depo: Depo | null = yerelDepo()): DinleKonum {
+  const bos: DinleKonum = { sn: 0, dinlenen: [], sure: {} };
+  try {
+    const x = JSON.parse(depo?.getItem(DINLE_KONUM) ?? "null") as Partial<DinleKonum> | null;
+    if (!x || typeof x !== "object") return bos;
+    return {
+      ...(typeof x.src === "string" ? { src: x.src } : {}),
+      sn: typeof x.sn === "number" && x.sn > 0 ? x.sn : 0,
+      dinlenen: Array.isArray(x.dinlenen) ? x.dinlenen.filter((d): d is string => typeof d === "string") : [],
+      sure: x.sure && typeof x.sure === "object" ? x.sure : {}
+    };
+  } catch { return bos; }
+}
+export function dinleKonumYaz(k: DinleKonum, depo: Depo | null = yerelDepo()): void {
+  try { depo?.setItem(DINLE_KONUM, JSON.stringify(k)); } catch { /* depo dolu ya da kapalı: konum saklanmaz */ }
+}
+/** saklanan konumun listedeki yeri; kayıt listede yoksa baştan */
+export function dinleBaslangic(sesler: readonly string[], k: DinleKonum): { i: number; sn: number } {
+  const i = k.src ? sesler.indexOf(k.src) : -1;
+  return i < 0 ? { i: 0, sn: 0 } : { i, sn: k.sn };
+}
+/** sıradaki kayıt; liste bitince baştan (0) */
+export const dinleSonraki = (n: number, uzunluk: number): number => (n + 1 >= uzunluk ? 0 : n + 1);
+/** süre yazısı: 75 → "1:15" */
+export const dinleSure = (sn: number): string => `${Math.floor(sn / 60)}:${String(Math.floor(sn % 60)).padStart(2, "0")}`;
 
 /** Bugün ekranının hafta şeridi: son yedi gün (eskiden yeniye), çalışılan ya da dondurulan gün dolu; son öğe bugün */
 export interface HaftaGunu { tarih: string; harf: string; dolu: boolean; bugun: boolean }
