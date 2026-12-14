@@ -154,16 +154,34 @@ export async function rafDosya(yol: string): Promise<string | null> {
   const hazir = yerel.get(anahtarUrl);
   if (hazir) return hazir;
   try {
-    let d = await depoOku<DepoDosya>(anahtarUrl);
-    if (!d?.veri || typeof d.veri.byteLength !== "number") {
-      const y = await istek(ayar, yol, 15_000);
-      if (!y.ok) return null;
-      d = { tur: y.headers.get("content-type") ?? "", veri: await y.arrayBuffer(), at: Date.now() };
-      await depoYaz(anahtarUrl, d);
-    }
+    const d = await dosyaVerisi(ayar, yol, anahtarUrl);
+    if (!d) return null;
     const u = URL.createObjectURL(new Blob([d.veri], d.tur ? { type: d.tur } : {}));
     yerel.set(anahtarUrl, u);
     return u;
+  } catch { return null; }
+}
+/** Kapalı dosyanın saklı kopyası; yoksa raftan çekilip saklanır (`rafDosya` ve `rafVeri` aynı yolu kullanır) */
+async function dosyaVerisi(ayar: RafAyar, yol: string, anahtarUrl: string): Promise<DepoDosya | null> {
+  let d = await depoOku<DepoDosya>(anahtarUrl);
+  if (!d?.veri || typeof d.veri.byteLength !== "number") {
+    const y = await istek(ayar, yol, 15_000);
+    if (!y.ok) return null;
+    d = { tur: y.headers.get("content-type") ?? "", veri: await y.arrayBuffer(), at: Date.now() };
+    await depoYaz(anahtarUrl, d);
+  }
+  return d;
+}
+/**
+ * K-27c: kapalı dosyanın ham baytları (ses çözmek için) ya da null. `blob:` adresi `fetch` ile okunamaz (içerik güvenlik
+ * kuralı bağlantıya izin vermez); baytlar saklı kopyadan verilir. Dönen tampon kopyadır: çözücü onu tüketebilir.
+ */
+export async function rafVeri(yol: string): Promise<ArrayBuffer | null> {
+  const ayar = await rafOku();
+  if (!ayar) return null;
+  try {
+    const d = await dosyaVerisi(ayar, yol, `${ayar.adres}/${yol.replace(/^\/+/, "")}`);
+    return d ? d.veri.slice(0) : null;
   } catch { return null; }
 }
 
