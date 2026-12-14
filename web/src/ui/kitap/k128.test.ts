@@ -8,6 +8,7 @@ describe("K-128 eşleştirmede uzun cevap kartları", () => {
     expect(esleSagUzunMu(["Ja, gern.", "In zehn Minuten, aber nur bis zur Brücke."])).toBe(true);
     expect(esleSagUzunMu(["abcdefghijklmnopqrstuvwxy"])).toBe(false); // tam 25 harf: iki sütun kalır
     expect(esleSagUzunMu(["abcdefghijklmnopqrstuvwxyz"])).toBe(true);
+    expect(esleSagUzunMu(["metrekare", "yan masraflar (su, ısınma, çöp, aidat)"])).toBe(false); // ayraç içi açıklama sayılmaz
   });
   it("kartın dili: Türkçe metin tr, Almanca metin de", () => {
     expect(esleSagDili(["çay", "hesap", "pasta", "su"], 0)).toBe("tr");

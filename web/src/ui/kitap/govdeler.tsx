@@ -340,8 +340,9 @@ export function SecGovde({ g, oge, tohum, kilit, hukum, onCevap: onCevap0, gorun
 /* 4. esle: kitabın sol sütunu sırayla; o anki Almanca kelime büyük, karşılıkları altta (dokun-seç) */
 /** K-74 md. 6: sol taraf uzun metin mi (cümle, konuşma satırı): o zaman tam genişlik liste */
 export const esleUzunMu = (sol: readonly string[]) => sol.some((s) => s.length > 24);
-/** K-128: sağ öğelerden biri 25 harften uzunsa (tam cevap cümlesi) sağ küme tek sütundur; iki sütunda yazı karttan taşıyordu */
-export const esleSagUzunMu = (sag: readonly string[]) => sag.some((s) => s.trim().length > 25);
+/** K-128: sağ öğelerden biri 25 harften uzunsa (tam cevap cümlesi) sağ küme tek sütundur; iki sütunda yazı karttan taşıyordu.
+ *  Ayraç içindeki açıklama sayılmaz ("yan giderler (ısınma, su)" kısa karşılıktır; sekiz kısa kart iki sütunda kalır) */
+export const esleSagUzunMu = (sag: readonly string[]) => sag.some((s) => s.replace(/\s*\([^()]*\)/gu, "").trim().length > 25);
 const TR_IZ = /[çğışİĞŞÇ]|(?<![\p{L}])(?:ve|bir|bu|için|değil|evet|hayır|ile|gibi|ama|çok|yok|nasıl|neden|hangi|lütfen|merhaba|nerede)(?![\p{L}])/iu;
 const DE_IZ = /[äöüßÄÖÜ]|(?<![\p{L}])(?:ich|du|er|es|wir|ihr|sie|ist|bin|sind|hat|habe|der|die|das|den|dem|ein|eine|nicht|kein|und|oder|mit|zu|auf|im|am|mein|wie|wo|was|für|von|aus|bei|nach|ja|nein|gern|kann|bitte|danke)(?![\p{L}])/iu;
 /** K-128: sağ kartın dili. Türkçe işareti (harf ya da sık sözcük) varsa ve Almanca işareti yoksa `tr`; Almanca işareti varsa `de`;
