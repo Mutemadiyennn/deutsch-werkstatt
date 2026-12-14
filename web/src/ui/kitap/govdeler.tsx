@@ -9,7 +9,7 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Govde } from "../../core/kitapTur.ts";
 import {
-  alintilar, boslukCumlesi, dikteIpucu, ekBitisik, ekCevabi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
+  alintilar, dokumAlintilari, boslukCumlesi, dikteIpucu, ekBitisik, ekCevabi, boslukHavuzu, boslukSecenekleri, diyalogMu, esleSiradaki, etiketliMi, ilkHarf, ipucuylaTamamla, karistir, kumeKullanilan, kumeTekrar, KUME_TEKRAR_NOT, ogeCevabi, secimSirasi, kelimeler, konusanAyir, mekanBul, partnerBitebilir,
   kullanilanKaliplar, yaziBaslangic, type Basamak, type Cevap, type Hukum, type OncekiYazi
 } from "../../core/kitapOyna.ts";
 import { norm } from "../../core/grading.ts";
@@ -169,9 +169,10 @@ export function DersGovde({ g, kilit, onCevap, baslangic = 0, onSor }: Ortak & {
   </>;
 }
 
-export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null;
-  /** K-6b3: ders kartında "Öğretmene sor" */ onSor?: () => void }) {
-  const al = alintilar(g.metin_tr);
+export function BilgiGovde({ g, kilit, onCevap, gorunum, ders = null, onSor, dokum = null }: Ortak & { g: G<"bilgi">; /** yönerge "Ders:" ile başlıyorsa (K-13 Ek md. 5) */ ders?: string | null;
+  /** K-6b3: ders kartında "Öğretmene sor" */ onSor?: () => void;
+  /** K-106 md. 3: adımın dökümü; varsa yalnız dökümde geçen alıntı Almanca satır olur */ dokum?: string | null }) {
+  const al = dokumAlintilari(alintilar(g.metin_tr), dokum);
   const girdi = useContext(GirdiDurum);
   const [ozetAcik, setOzetAcik] = useState(false);
   const [devamAcik, setDevamAcik] = useState(false);
