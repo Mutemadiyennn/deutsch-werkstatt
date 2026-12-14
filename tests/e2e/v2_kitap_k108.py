@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-K-108 — oynatıcı kusurları 4 (sahte ünite `#/kitap/ornek/9/A`; cümleler bu proje için yazıldı). 430×932, açık ve koyu temada:
+K-108 — oynatıcı kusurları 4 (sahte ünite `#/kitap/ornek/10/A`; cümleler bu proje için yazıldı). 430×932, açık ve koyu temada:
   1. ızgaralı tabloda satır başındaki uzun Almanca sözcük harf ortasından bölünmez: satır başlarındaki hiçbir sözcük iki satıra
      ayrılmış değil (ayrılan parça varsa en az üç harf) ve satır başı taşmıyor (`scrollWidth <= clientWidth`);
   2. metni olmayan bilgi adımında gövde kutusu (boş kâğıt ya da kart) yok; yönerge ve "Anladım" var;
@@ -20,7 +20,7 @@ HATA = []
 
 def ac(pg, ekran, sec):
     pg.evaluate("(e) => { for (const k of ['e2e-kitap-bekle', 'e2e-kitap-kirpim-bekle']) sessionStorage.removeItem(k); sessionStorage.setItem('e2e-kitap-yolu', '1'); sessionStorage.setItem('e2e-kitap-ekran', String(e)); }", ekran)
-    pg.goto("about:blank"); pg.goto(BASE + "#/kitap/ornek/9/A")
+    pg.goto("about:blank"); pg.goto(BASE + "#/kitap/ornek/10/A")
     pg.wait_for_selector("[data-test=kitap-adim]", state="attached", timeout=20000)
     pg.wait_for_selector(sec, timeout=10000); pg.wait_for_timeout(400)
 
@@ -61,7 +61,7 @@ with sync_playwright() as p:
         check(o["bas"] >= 4 and not kotu and not bolunen,
               f"{ad} 1: satır başlarında harf ortasından bölünen sözcük ve taşma yok ({o['bas']} satır başı; kusur {o['kusur'][:2]})")
 
-        ac(pg, 4, "[data-test=kitap-adim][data-adim='ek-09-TEST-01']")
+        ac(pg, 4, "[data-test=kitap-adim][data-adim='ek-10-TEST-01']")
         pg.wait_for_selector("[data-test=kontrol]", timeout=5000); cek("2-bilgi")
         kutu = pg.evaluate("() => [...document.querySelectorAll('[data-test=bilgi-metin] .kit-kagit, [data-test=bilgi-metin] .kt-kart, [data-test=bilgi-metin] [data-test=bilgi-kart]')].filter((e) => e.getBoundingClientRect().height > 0).length")
         check(kutu == 0 and pg.locator("[data-test=kontrol]").count() == 1, f"{ad} 2: metinsiz bilgi adımında gövde kutusu yok ({kutu}), Anladım var")
