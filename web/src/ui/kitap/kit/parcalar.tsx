@@ -239,12 +239,16 @@ export function IsaretKelime({ metin, durum = "normal", kapali = false, onClick,
 /** Seçenek durumu. `secili`: çoklu seçimde işaretli (mavi); kontrolden sonra `dogru` (yeşil dolu, tik) ya da `yanlis` (sıcak zemin,
  *  üstü çizili); `kapali` + `normal`: kontrol sonrası seçilmemiş, soluk. `yeni` doğru eşleşme anı (kısa kabarma), `salla` yanlış dokunuş. */
 export type SecenekDurum = "normal" | "secili" | "dogru" | "yanlis";
+/** K-106 md. 1: metindeki en uzun sözcüğün harf sayısı. İki sütunlu taşta bu sayı 10'u bulursa yazı sözcük taşa sığacak kadar
+ *  küçülür (`kit-uzun-sozcuk`, `--uz`); Almanca taş hece yerinden bölünür, harf ortasından bölünmez */
+export const enUzunSozcuk = (metin: string): number => Math.max(0, ...metin.split(/[\s\-–/]+/u).map((w) => [...w.replace(/[^\p{L}\p{N}]/gu, "")].length));
 export function Secenek({ metin, durum = "normal", de = true, kapali = false, yeni = false, salla = false, basili, onClick, veri }: {
   metin: string; durum?: SecenekDurum; de?: boolean; kapali?: boolean; yeni?: boolean; salla?: boolean;
   /** çoklu seçimde basılı mı (ekran okuyucu) */ basili?: boolean; onClick?: () => void; veri?: Veri }) {
   /* `opt`: ekranların ve testlerin kancası (seçenek); görünüş yalnız `kit-secenek` */
-  return <button type="button" class={`kit kit-secenek opt ${durum}${kapali ? " kapali" : ""}${yeni ? " yeni" : ""}${salla ? " salla" : ""}`} lang={de ? "de" : "tr"}
-    aria-pressed={basili} disabled={kapali} {...veri} onClick={() => onClick?.()}>
+  const uz = enUzunSozcuk(metin);
+  return <button type="button" class={`kit kit-secenek opt ${durum}${kapali ? " kapali" : ""}${yeni ? " yeni" : ""}${salla ? " salla" : ""}${uz >= 10 ? " kit-uzun-sozcuk" : ""}`} lang={de ? "de" : "tr"}
+    style={uz >= 10 ? { "--uz": String(uz) } : undefined} aria-pressed={basili} disabled={kapali} {...veri} onClick={() => onClick?.()}>
     {durum === "dogru" && <Simge ad="tik" boy={18} />}<span>{metin}</span></button>;
 }
 /** Seçenek kümesi: kısa seçenekler iki sütun (`izgara`), dokuz ve fazlası sık ızgara (`sik`; ekran kaydırmasız kalır) */

@@ -82,6 +82,11 @@ button.kit-cip.notr:disabled { opacity: .55; box-shadow: none; }
   background: var(--card); color: var(--ink); box-shadow: 0 4px 0 var(--line); text-align: left; font: 800 var(--y-bas)/1.2 var(--font-display); letter-spacing: -.2px;
   overflow-wrap: anywhere; transition: transform 150ms, box-shadow 150ms, background 200ms; }
 .kit-secenekler.izgara > .kit.kit-secenek.opt { justify-content: center; text-align: center; }
+/* K-106 md. 1: Almanca taş hece yerinden bölünür, harf ortasından bölünmez; iki sütunda uzun sözcük (10 harf ve üstü) taşa sığacak kadar küçülür */
+.kit.kit-secenek.opt[lang="de"] { overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.kit-secenekler.izgara > .kit.kit-secenek.opt.kit-uzun-sozcuk { container-type: inline-size; }
+.kit-secenekler.izgara > .kit.kit-secenek.opt.kit-uzun-sozcuk > span { min-width: 0; font-size: max(13px, min(1em, calc(100cqi / (var(--uz) * .62)))); }
+.kit-secenekler.izgara > .kit.kit-secenek.opt.kit-uzun-sozcuk.dogru > span { font-size: max(13px, min(1em, calc((100cqi - 26px) / (var(--uz) * .62)))); }
 .kit-secenekler.sik > .kit.kit-secenek.opt { min-height: 44px; padding: 6px 10px; border-radius: 14px; font-size: 15px; line-height: 1.15; box-shadow: 0 3px 0 var(--line); }
 .kit.kit-secenek.opt:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
 .kit.kit-secenek.opt.secili { background: var(--himmel-2); border: 2px solid var(--himmel); color: var(--himmel-ink); box-shadow: 0 4px 0 var(--himmel-alt); }
