@@ -76,7 +76,7 @@ export const UC_EN_CUMLE = 2, UC_EN_SOZCUK = 12, UC_EN_ADAY = 6;
 /** Selamlama, vedalaşma ve kalıp teşekkürün ilk sözcüğü ("Guten Morgen", "Bis bald", "Danke schön") */
 const SELAM = new Set(["guten", "gute", "hallo", "hi", "tschüss", "tschüs", "servus", "grüß", "moin", "auf", "bis", "danke", "bitte", "vielen",
   "herzlich", "herzlichen", "schönen", "schönes", "frohe", "frohes", "alles", "willkommen"]);
-/** Hitabın ilk sözcüğü; ardından büyük harfli ad gelir ("Frau Berger", "Lieber Jonas") */
+/** Hitabın ilk sözcüğü; ardından büyük harfli ad gelir ("Frau Wendlinger", "Herr Ostrowski") */
 const HITAP = new Set(["frau", "herr", "liebe", "lieber", "hallo"]);
 function selamMi(s: readonly string[]): boolean {
   const [a, b] = s.map((w) => w.replace(/[,;:„“"»«]+/gu, "")) as [string, string];
