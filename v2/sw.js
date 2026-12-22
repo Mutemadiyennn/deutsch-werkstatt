@@ -180,7 +180,18 @@ self.addEventListener("fetch", (e) => {
   if (!inScope(u)) return; // Worker, Firebase, arama fotoğrafları: doğrudan ağ
   const key = rel(u);
   // Sürüm denetimi önbelleğe düşmez. Ayarlar ise çalışan kabuğun sürümünü gösterir.
-  if (key === "sw-assets.json" && req.cache === "no-store") return;
+  // Bazı tarayıcı ayarları istek önbelleği kipini değiştirir. Açık denetim adresini her zaman ağa bırak.
+  if (key === "sw-assets.json" && (u.searchParams.get("guncelle") === "1" || req.cache === "no-store")) return;
+  if (req.mode === "navigate" && key === "guncel.html") {
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      try {
+        const r = await withTimeout(fetch(req, { cache: "no-store" }), 5500);
+        return r.ok ? r : (await c.match("index.html")) || r;
+      } catch { return (await c.match("index.html")) || Response.error(); }
+    })());
+    return;
+  }
   if (req.mode === "navigate" && (key === "" || key === "index.html")) {
     e.respondWith((async () => {
       const c = await caches.open(SHELL);
