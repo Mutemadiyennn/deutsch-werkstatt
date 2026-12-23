@@ -1,0 +1,1 @@
+import{kc as e}from"./index-CdR5zggd.js";var t=`ornek`;async function n(e,t){return{durum:`yok`,ileti:`Bu ünite bu kapıdan açılmaz.`}}async function r(t,n){return!t||n?null:e(t)}export{n,r,t};
