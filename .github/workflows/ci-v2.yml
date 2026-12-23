@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - name: Tip denetimi
         run: npm run typecheck
+      - name: "Döngüsel içe aktarma denetimi (KAPI toplu t): izinli listede olmayan döngü yok"
+        run: node scripts/import-dongu.mjs
       - name: Birim testleri (çekirdek, veri, servisler, Worker, içerik)
         run: npm test
       - name: İçerik kapısı (0 hata)
