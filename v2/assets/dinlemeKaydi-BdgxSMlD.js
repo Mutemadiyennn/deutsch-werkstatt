@@ -1,0 +1,1 @@
+import{c as e,d as t}from"./cep-BnU3Be6K.js";import{fl as n}from"./index-DJ7lVmcd.js";async function r(r,i){let a=r.medya?.ses;if(!a)return null;try{let o,s=await n(a,async n=>{let a=await t(r,n);return i&&a.oge!==i||!await e(a)?!1:(o=a,!0)});return s&&o?{veri:s,iz:o}:null}catch{return null}}export{r as t};
